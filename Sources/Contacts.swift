@@ -19,7 +19,7 @@ struct Kisi: Codable, Identifiable, Equatable {
             let n = Array(String(k.name.prefix(20)).utf8.prefix(40))
             let t = Array(clean(k.number).utf8.prefix(20))
             let e: [UInt8] = [1, 1, UInt8(i + 1), 2, UInt8(n.count)] + n + [3, UInt8(t.count)] + t
-            if cur.count + e.count > 230 && cur.count > head.count { out.append(cur); cur = head }
+            if cur.count + e.count > 170 && cur.count > head.count { out.append(cur); cur = head }
             cur += e
         }
         out.append(cur)

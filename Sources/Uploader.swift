@@ -250,7 +250,13 @@ final class Uploader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
         var f: [UInt8] = [0x6f, code, type, UInt8(payload.count & 0xff), UInt8((payload.count >> 8) & 0xff)]
         f += payload
         f.append(0x8f)
-        try write(p, c, f)
+        // iPhone çoğu zaman MTU 185 ile bağlanır (tek yazma en fazla ~182 bayt); uzun paketler (rehber) parça parça yazılır, saat birleştirir
+        let maxLen = max(20, p.maximumWriteValueLength(for: .withoutResponse))
+        var i = 0
+        while i < f.count {
+            try write(p, c, Array(f[i..<min(f.count, i + maxLen)]))
+            i += maxLen
+        }
     }
 
     /// KIE OS tüm yazmaları yanıtsız (write command) yapıyor; akış kontrolü canSendWriteWithoutResponse ile
