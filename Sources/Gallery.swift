@@ -12,7 +12,8 @@ enum Gallery {
                            "Hız göstergesi", "Devir saati", "Yarış", "Gece sürüşü", "Yakıt",
                            "Okyanus", "Orman", "Çöl", "Karlı dağ", "Ay", "Galaksi"]
 
-    static let all: [T] = [
+    static let all: [T] = base + extra.enumerated().map { T(name: $0.element.0, cat: $0.element.1, template: 117 + $0.offset) }
+    static let base: [T] = [
         T(name: "Neon tabela", cat: "Dijital", template: 100), T(name: "Terminal", cat: "Dijital", template: 101),
         T(name: "Retro LCD", cat: "Dijital", template: 102), T(name: "Mermer", cat: "Dijital", template: 16),
         T(name: "Klasik", cat: "Dijital", template: 0), T(name: "Modüler", cat: "Dijital", template: 1),
@@ -184,7 +185,8 @@ enum Gallery {
         case 13: return desert(s)
         case 14: return snowPeak(s)
         case 15: return moon(s)
-        default: return galaxy(s)
+        case 16: return galaxy(s)
+        default: return extra[min(k - 17, extra.count - 1)].2(s)
         }
     }
 
