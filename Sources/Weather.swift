@@ -322,8 +322,10 @@ enum Weather {
         // üstte pil
         let sd = Renderer.digitSet(Renderer.font(sf, 22), .white, .white)
         let pct = Renderer.textImage(Renderer.font(sf, 18), "%", .white)
-        L.items.append(Renderer.Item(4, [Renderer.icon(2, 22, .white)], W / 2 - 46, 12))
-        Templates.pctNumber(&L, sd, pct, W / 2 + 24, 12, DataType.battery, 85)
+        if s.battery {
+            L.items.append(Renderer.Item(4, [Renderer.icon(2, 22, .white)], W / 2 - 46, 12))
+            Templates.pctNumber(&L, sd, pct, W / 2 + 24, 12, DataType.battery, 85)
+        }
         // büyük hava resmi
         L.items.append(Renderer.Item(5, (0..<24).map { icon($0, 140) }, (W - 140) / 2, 40, type: typeIcon, sample: 11))
         // durum satırı: sıcaklık | durum | nabız
@@ -340,10 +342,12 @@ enum Weather {
         L.items.append(Renderer.Item(5, units.imgs, tRight + 2, rowY + 2, type: typeUnit, sample: 0))
         let words = Renderer.wordSet(Renderer.font(sf, 24), names, .white)
         L.items.append(Renderer.Item(5, words.imgs, W / 2 - words.w / 2, rowY + (td.h - words.h) / 2, type: typeIcon, sample: 11))
-        L.items.append(Renderer.Item(4, [Renderer.icon(1, 22, UIColor(red: 1, green: 0.35, blue: 0.4, alpha: 1))], W - 96, rowY + (td.h - 22) / 2))
-        L.items.append(Renderer.Item(6, td.imgs, W - 30, rowY, type: DataType.heart, align: Align.right, dw: td.w, dh: td.h, sample: 72))
+        if s.heart {
+            L.items.append(Renderer.Item(4, [Renderer.icon(1, 22, UIColor(red: 1, green: 0.35, blue: 0.4, alpha: 1))], W - 96, rowY + (td.h - 22) / 2))
+            L.items.append(Renderer.Item(6, td.imgs, W - 30, rowY, type: DataType.heart, align: Align.right, dw: td.w, dh: td.h, sample: 72))
+        }
         // tarih
-        Templates.date(&L, s, sf, W / 2, rowY + td.h + 14, 24, center: true)
+        if s.date { Templates.date(&L, s, sf, W / 2, rowY + td.h + 14, 24, center: true) }
         // büyük saat
         let ck = Templates.clock(s, s.font, min(130, s.size), W - 40, 4, true)
         let cy = 288
@@ -351,8 +355,8 @@ enum Weather {
         // altta adım, kalori, nabız yerine pil zaten üstte
         let nd = Renderer.digitSet(Renderer.font(sf, 26), .white, .white)
         let by = min(H - 50, cy + ck.dh + 30)
-        let cols: [(Int, Int, Int)] = [(0, DataType.steps, 6240), (3, DataType.kcal, 245)]
-        let colW = (W - 60) / cols.count
+        let cols: [(Int, Int, Int)] = s.steps ? [(0, DataType.steps, 6240), (3, DataType.kcal, 245)] : []
+        let colW = (W - 60) / max(1, cols.count)
         for (i, c) in cols.enumerated() {
             let cx = 30 + colW * i + colW / 2
             L.items.append(Renderer.Item(4, [Renderer.icon(c.0, 24, acc)], cx - 52, by + (nd.h - 24) / 2))
