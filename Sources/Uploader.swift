@@ -9,7 +9,7 @@ final class Uploader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
     static let sCmd = CBUUID(string: "6006"), cCmdW = CBUUID(string: "8001"), cCmdN = CBUUID(string: "8002"), cAuxN = CBUUID(string: "8004")
     static let sFile = CBUUID(string: "1530"), cFileCtrl = CBUUID(string: "1531"), cFileData = CBUUID(string: "1532")
 
-    struct Found: Identifiable { let id: UUID; let name: String; let peripheral: CBPeripheral }
+    struct Found: Identifiable { let id: UUID; let name: String; let peripheral: CBPeripheral; let connected: Bool }
 
     var onLog: ((String) -> Void)?
     var onProgress: ((Int) -> Void)?
@@ -29,6 +29,7 @@ final class Uploader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
     private let msg = DispatchSemaphore(value: 0)
     private var connected = false
     private var pendingServices = 0
+    private var lastError: String?
 
     override init() {
         super.init()
@@ -40,8 +41,9 @@ final class Uploader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
     func scan() {
         q.async {
             guard self.central.state == .poweredOn else { return }
-            for p in self.central.retrieveConnectedPeripherals(withServices: [Uploader.sCmd, Uploader.sFile]) {
-                self.found[p.identifier] = Found(id: p.identifier, name: p.name ?? "Saat", peripheral: p)
+            // Saat iPhone'a zaten bağlıysa (KIE OS aracılığıyla) reklam yapmaz; sistemden bağlı olanları al
+            for p in self.central.retrieveConnectedPeripherals(withServices: [Uploader.sCmd, Uploader.sFile, CBUUID(string: "180A"), CBUUID(string: "1800")]) {
+                self.found[p.identifier] = Found(id: p.identifier, name: (p.name ?? "Saat") + " (bağlı)", peripheral: p, connected: true)
             }
             self.publish()
             self.central.scanForPeripherals(withServices: nil, options: nil)
@@ -57,7 +59,9 @@ final class Uploader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
     private func publish() {
         let list = found.values.sorted { a, b in
             let ak = a.name.lowercased().contains("ks"), bk = b.name.lowercased().contains("ks")
-            return ak != bk ? ak : a.name < b.name
+            if ak != bk { return ak }
+            if a.connected != b.connected { return a.connected }
+            return a.name < b.name
         }
         DispatchQueue.main.async { self.onFound?(list) }
     }
@@ -70,7 +74,7 @@ final class Uploader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
         let name = p.name ?? (advertisementData[CBAdvertisementDataLocalNameKey] as? String) ?? ""
         guard !name.isEmpty else { return }
         if found[p.identifier] == nil {
-            found[p.identifier] = Found(id: p.identifier, name: name, peripheral: p)
+            found[p.identifier] = Found(id: p.identifier, name: name, peripheral: p, connected: false)
             publish()
         }
     }
@@ -105,15 +109,24 @@ final class Uploader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
         guard central.state == .poweredOn else { throw Fail("Bluetooth kapalı") }
         guard let p = q.sync(execute: { self.lookup(id: id) }) else { throw Fail("saat bulunamadı") }
         peripheral = p
+        // önceki denemeden kalan sinyalleri temizle
+        while op.wait(timeout: .now()) == .success {}
+        while msg.wait(timeout: .now()) == .success {}
         lock.lock(); cmdQ.removeAll(); fileQ.removeAll(); lock.unlock()
         chars.removeAll()
-        log("Saate bağlanılıyor…")
+        log("Saate bağlanılıyor… (\(p.name ?? "saat"), durum \(p.state.rawValue))")
         p.delegate = self
         connected = false
         central.connect(p, options: nil)
-        if op.wait(timeout: .now() + 20) == .timedOut || !connected { throw Fail("bağlantı kurulamadı") }
+        if op.wait(timeout: .now() + 25) == .timedOut {
+            central.cancelPeripheralConnection(p)
+            throw Fail("bağlantı kurulamadı (zaman aşımı). Saati listeden yeniden seç.")
+        }
+        if !connected { throw Fail("bağlantı kurulamadı (\(lastError ?? "saat bağlantıyı reddetti"))") }
+        lastError = nil
         p.discoverServices([Uploader.sCmd, Uploader.sFile])
         try waitOp(15, "servisler bulunamadı")
+        if chars.isEmpty { throw Fail("saat servisleri bulunamadı (bu cihaz saat olmayabilir)") }
         guard let cw = chars[Uploader.cCmdW], let cn = chars[Uploader.cCmdN],
               let fc = chars[Uploader.cFileCtrl], let fd = chars[Uploader.cFileData] else { throw Fail("saat özellikleri eksik") }
         for c in [cn, chars[Uploader.cAuxN], fc].compactMap({ $0 }) {
@@ -237,7 +250,9 @@ final class Uploader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
     // MARK: - CoreBluetooth geri çağrıları
 
     func centralManager(_ c: CBCentralManager, didConnect p: CBPeripheral) { connected = true; op.signal() }
-    func centralManager(_ c: CBCentralManager, didFailToConnect p: CBPeripheral, error: Error?) { connected = false; op.signal() }
+    func centralManager(_ c: CBCentralManager, didFailToConnect p: CBPeripheral, error: Error?) {
+        lastError = error?.localizedDescription; connected = false; op.signal()
+    }
     func centralManager(_ c: CBCentralManager, didDisconnectPeripheral p: CBPeripheral, error: Error?) { connected = false; op.signal(); ready.signal() }
 
     func peripheral(_ p: CBPeripheral, didDiscoverServices error: Error?) {
