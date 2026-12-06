@@ -23,6 +23,7 @@ final class Model: ObservableObject {
     @Published var busy = false
 
     let up = Uploader()
+    let wx = WeatherFetcher()
 
     init() {
         if let data = UserDefaults.standard.data(forKey: "design"), let v = try? JSONDecoder().decode(Design.self, from: data) {
@@ -56,14 +57,45 @@ final class Model: ObservableObject {
         UserDefaults.standard.set(f.name, forKey: "devName")
     }
 
+    func sendWeather() {
+        guard let id = deviceId else { status = "Önce saati seç."; return }
+        busy = true; progress = 0; statusColor = Color(white: 0.6)
+        status = "Hava durumu alınıyor…"
+        wx.fetch { r, err in
+            guard let r = r else {
+                self.busy = false
+                self.status = "Hava durumu alınamadı: \(err ?? "")"
+                self.statusColor = Color(red: 1, green: 0.54, blue: 0.5)
+                return
+            }
+            self.status = r.summary
+            self.up.upload(id: id, file: nil, faceId: 0, weather: r.payload) { ok, m in
+                self.busy = false
+                self.status = r.summary + "\n" + m
+                self.statusColor = ok ? Color(red: 0.49, green: 0.88, blue: 0.65) : Color(red: 1, green: 0.54, blue: 0.5)
+            }
+        }
+    }
+
     func send(file: Data? = nil, label: String = "") {
         guard let id = deviceId else { status = "Önce saati seç."; return }
+        if file == nil && d.template == 9 {
+            // hava durumu kadranı: önce havayı al, kadranla birlikte gönder
+            busy = true
+            status = "Hava durumu alınıyor…"
+            wx.fetch { r, _ in self.sendFace(id: id, file: nil, label: label, weather: r?.payload) }
+            return
+        }
+        sendFace(id: id, file: file, label: label, weather: nil)
+    }
+
+    private func sendFace(id: UUID, file: Data?, label: String, weather: [UInt8]?) {
         busy = true; progress = 0; statusColor = Color(white: 0.6)
         status = label.isEmpty ? "Kadran hazırlanıyor…" : label
         let s = d, ph = photo
         DispatchQueue.global(qos: .userInitiated).async {
             let data = file ?? Renderer.buildFile(s, photo: ph)
-            self.up.upload(id: id, file: data, faceId: FaceBuilder.crc16(data)) { ok, m in
+            self.up.upload(id: id, file: data, faceId: FaceBuilder.crc16(data), weather: weather) { ok, m in
                 self.busy = false
                 self.status = ok ? m + " Saatin ekranına bak; görünmezse kadranlardan seç." : m + "\nKIE OS kapalı mı ve saat yakında mı kontrol et, sonra tekrar dene."
                 self.statusColor = ok ? Color(red: 0.49, green: 0.88, blue: 0.65) : Color(red: 1, green: 0.54, blue: 0.5)
@@ -160,6 +192,10 @@ struct ContentView: View {
                 .disabled(m.busy)
                 ProgressView(value: m.progress).tint(acc)
                 Text(m.status).font(.callout).foregroundColor(m.statusColor)
+                Button("Hava durumunu gönder") { m.sendWeather() }
+                    .frame(maxWidth: .infinity).frame(height: 46)
+                    .background(Capsule().fill(Color(white: 0.16)))
+                    .disabled(m.busy)
                 Button("Test dosyası gönder") { showTest = true }
                     .frame(maxWidth: .infinity).frame(height: 46)
                     .background(Capsule().fill(Color(white: 0.16)))

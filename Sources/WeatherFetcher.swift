@@ -1,0 +1,146 @@
+import Foundation
+import CoreLocation
+
+/// Konuma göre hava durumunu Open-Meteo'dan (ücretsiz, anahtarsız) alır ve saatin hava komutu (0x78)
+/// için veri paketini hazırlar. Paket biçimi KIE OS Bluetooth kaydından çıkarıldı. Design: Ali Kıyak
+final class WeatherFetcher: NSObject, CLLocationManagerDelegate {
+    struct Result { let payload: [UInt8]; let summary: String }
+
+    private let lm = CLLocationManager()
+    private var done: ((Result?, String?) -> Void)?
+
+    override init() {
+        super.init()
+        lm.delegate = self
+        lm.desiredAccuracy = kCLLocationAccuracyKilometer
+    }
+
+    func fetch(_ cb: @escaping (Result?, String?) -> Void) {
+        done = cb
+        switch lm.authorizationStatus {
+        case .notDetermined: lm.requestWhenInUseAuthorization()
+        case .denied, .restricted: finish(nil, "konum izni kapalı (Ayarlar > Kadran Atölyesi > Konum)")
+        default: lm.requestLocation()
+        }
+    }
+
+    func locationManagerDidChangeAuthorization(_ m: CLLocationManager) {
+        guard done != nil else { return }
+        switch m.authorizationStatus {
+        case .authorizedWhenInUse, .authorizedAlways: m.requestLocation()
+        case .denied, .restricted: finish(nil, "konum izni verilmedi")
+        default: break
+        }
+    }
+
+    func locationManager(_ m: CLLocationManager, didFailWithError error: Error) { finish(nil, "konum alınamadı") }
+
+    func locationManager(_ m: CLLocationManager, didUpdateLocations locs: [CLLocation]) {
+        guard let l = locs.last, done != nil else { return }
+        load(l)
+    }
+
+    private func finish(_ r: Result?, _ e: String?) {
+        let cb = done; done = nil
+        DispatchQueue.main.async { cb?(r, e) }
+    }
+
+    static func toWatch(_ wmo: Int) -> Int {
+        switch wmo {
+        case 0, 1: return 0
+        case 2: return 1
+        case 3: return 2
+        case 45, 48: return 18
+        case 51, 53, 55, 61: return 7
+        case 63: return 8
+        case 65: return 9
+        case 56, 57, 66, 67: return 19
+        case 71, 77: return 14
+        case 73: return 15
+        case 75: return 16
+        case 80, 81: return 3
+        case 82: return 10
+        case 85: return 13
+        case 86: return 17
+        case 95: return 4
+        case 96, 99: return 5
+        default: return 1
+        }
+    }
+
+    static func name(_ w: Int) -> String {
+        if w <= 1 { return "Açık" }
+        if w == 2 { return "Parçalı bulutlu" }
+        if w == 3 { return "Kapalı" }
+        if w == 45 || w == 48 { return "Sisli" }
+        if (51...67).contains(w) { return "Yağmurlu" }
+        if (71...77).contains(w) { return "Karlı" }
+        if (80...82).contains(w) { return "Sağanak" }
+        if w == 85 || w == 86 { return "Kar sağanağı" }
+        return "Fırtına"
+    }
+
+    static func beaufort(_ kmh: Double) -> Int {
+        let lim: [Double] = [1, 6, 12, 20, 29, 39, 50, 62, 75, 89, 103, 118]
+        var b = 0
+        while b < lim.count && kmh >= lim[b] { b += 1 }
+        return b
+    }
+
+    private func json(_ url: String) async throws -> [String: Any] {
+        let (data, _) = try await URLSession.shared.data(from: URL(string: url)!)
+        return (try JSONSerialization.jsonObject(with: data)) as? [String: Any] ?? [:]
+    }
+
+    private func load(_ l: CLLocation) {
+        let lat = l.coordinate.latitude, lon = l.coordinate.longitude
+        Task {
+            do {
+                let url = String(format: "https://api.open-meteo.com/v1/forecast?latitude=%.4f&longitude=%.4f&current=temperature_2m,relative_humidity_2m,weather_code,surface_pressure,wind_speed_10m,visibility,uv_index&daily=weather_code,temperature_2m_max,temperature_2m_min&forecast_days=3&timezone=auto", lat, lon)
+                let j = try await json(url)
+                guard let cur = j["current"] as? [String: Any], let daily = j["daily"] as? [String: Any],
+                      let dc = daily["weather_code"] as? [Int], let mx = daily["temperature_2m_max"] as? [Double],
+                      let mn = daily["temperature_2m_min"] as? [Double] else { finish(nil, "hava verisi okunamadı"); return }
+                var aqi = 30
+                if let a = try? await json(String(format: "https://air-quality-api.open-meteo.com/v1/air-quality?latitude=%.4f&longitude=%.4f&current=european_aqi", lat, lon)),
+                   let ac = a["current"] as? [String: Any], let v = ac["european_aqi"] as? Double { aqi = Int(v.rounded()) }
+                var city = "Konum"
+                if let p = try? await CLGeocoder().reverseGeocodeLocation(l, preferredLocale: Locale(identifier: "tr_TR")).first {
+                    city = p.subAdministrativeArea ?? p.locality ?? p.administrativeArea ?? "Konum"
+                }
+                let code = cur["weather_code"] as? Int ?? 1
+                let temp = Int(((cur["temperature_2m"] as? Double) ?? 0).rounded())
+                let hum = Int(((cur["relative_humidity_2m"] as? Double) ?? 50).rounded())
+                let press = Int(((cur["surface_pressure"] as? Double) ?? 1013).rounded())
+                let wind = (cur["wind_speed_10m"] as? Double) ?? 0
+                let vis = Int(((cur["visibility"] as? Double) ?? 10000).rounded())
+                let uv = Int(((cur["uv_index"] as? Double) ?? 0).rounded())
+                func s8(_ v: Double) -> UInt8 { UInt8(bitPattern: Int8(max(-128, min(127, Int(v.rounded()))))) }
+                func le32(_ v: Int) -> [UInt8] { [UInt8(v & 0xff), UInt8((v >> 8) & 0xff), UInt8((v >> 16) & 0xff), UInt8((v >> 24) & 0xff)] }
+                var o: [UInt8] = [0]
+                func tlv(_ t: UInt8, _ v: [UInt8]) { o.append(t); o.append(UInt8(v.count)); o += v }
+                var cb = Array(city.utf8)
+                if cb.count > 24 { cb = Array(String(city.prefix(10)).utf8) }
+                tlv(0x02, cb)
+                tlv(0x03, [UInt8(max(0, min(255, aqi)))])
+                tlv(0x04, [UInt8(WeatherFetcher.toWatch(code))])
+                tlv(0x08, [s8(mn.first ?? 0)])
+                tlv(0x09, [s8(mx.first ?? 0)])
+                tlv(0x05, [UInt8(max(0, min(100, hum)))])
+                tlv(0x0a, [s8(Double(temp))])
+                tlv(0x0b, [UInt8(max(0, min(20, uv)))])
+                tlv(0x11, le32(vis))
+                tlv(0x0c, le32(press))
+                tlv(0x1f, [UInt8(WeatherFetcher.beaufort(wind))])
+                for d in 0..<min(3, dc.count, mn.count, mx.count) {
+                    let wc = WeatherFetcher.toWatch(dc[d])
+                    tlv(0x1d, [UInt8(d + 1), UInt8(wc & 0xff), UInt8((wc >> 8) & 0xff), s8(mn[d]), s8(mx[d])])
+                }
+                let sum = "\(city): \(temp)°C, \(WeatherFetcher.name(code)) (\(Int((mn.first ?? 0).rounded()))° / \(Int((mx.first ?? 0).rounded()))°)"
+                finish(Result(payload: o, summary: sum), nil)
+            } catch {
+                finish(nil, "internet bağlantısı yok ya da hava servisi yanıt vermedi")
+            }
+        }
+    }
+}

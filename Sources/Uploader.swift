@@ -82,10 +82,12 @@ final class Uploader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
 
     // MARK: - gönderme
 
-    func upload(id: UUID, file: Data, faceId: Int, done: @escaping (Bool, String) -> Void) {
+    /// file nil ise yalnız hava durumu gönderilir
+    func upload(id: UUID, file: Data?, faceId: Int, weather: [UInt8]? = nil, done: @escaping (Bool, String) -> Void) {
         DispatchQueue.global().async {
-            var ok = true, message = "Kadran saate gönderildi."
-            do { try self.run(id: id, file: file, faceId: faceId) } catch {
+            var ok = true
+            var message = file == nil ? "Hava durumu saate gönderildi." : (weather != nil ? "Kadran ve hava durumu saate gönderildi." : "Kadran saate gönderildi.")
+            do { try self.run(id: id, file: file, faceId: faceId, weather: weather) } catch {
                 ok = false; message = "Hata: \(error.localizedDescription)"
             }
             if let p = self.peripheral { self.central.cancelPeripheralConnection(p) }
@@ -106,7 +108,7 @@ final class Uploader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
         if !connected { throw Fail("bağlantı koptu") }
     }
 
-    private func run(id: UUID, file: Data, faceId: Int) throws {
+    private func run(id: UUID, file: Data?, faceId: Int, weather: [UInt8]?) throws {
         guard central.state == .poweredOn else { throw Fail("Bluetooth kapalı") }
         guard let p = q.sync(execute: { self.lookup(id: id) }) else { throw Fail("saat bulunamadı") }
         peripheral = p
@@ -136,6 +138,17 @@ final class Uploader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
         }
         Thread.sleep(forTimeInterval: 0.4)
         lock.lock(); cmdQ.removeAll(); fileQ.removeAll(); lock.unlock()
+        if let file = file { try sendFile(p, cw, fc, fd, file, faceId) }
+        if let w = weather {
+            log("Hava durumu gönderiliyor…")
+            try cmd(p, cw, 0x22, 0x71, [1, 0])
+            _ = try waitCmd(0x01, 8)
+            try cmd(p, cw, 0x78, 0x71, w)
+            _ = try waitCmd(0x01, 8)
+        }
+    }
+
+    private func sendFile(_ p: CBPeripheral, _ cw: CBCharacteristic, _ fc: CBCharacteristic, _ fd: CBCharacteristic, _ file: Data, _ faceId: Int) throws {
         let maxLen = p.maximumWriteValueLength(for: .withoutResponse)
         let chunk = min(240, maxLen)
         log("Saat hazırlanıyor… (paket \(chunk))")
