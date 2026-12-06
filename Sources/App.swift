@@ -291,10 +291,6 @@ struct ContentView: View {
                         .foregroundColor(.white)
                         .disabled(m.busy || m.kisiler.isEmpty)
                 }
-                Button("Veri testi kadranı gönder") { m.sendProbe() }
-                    .frame(maxWidth: .infinity).frame(height: 46)
-                    .background(Capsule().fill(Color(white: 0.16)))
-                    .disabled(m.busy)
                 Button("Test dosyası gönder") { showTest = true }
                     .frame(maxWidth: .infinity).frame(height: 46)
                     .background(Capsule().fill(Color(white: 0.16)))
