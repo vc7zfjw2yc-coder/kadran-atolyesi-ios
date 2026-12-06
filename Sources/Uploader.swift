@@ -182,12 +182,24 @@ final class Uploader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
                 let r = (try? waitCmd(t == 0x70 ? c : 0x01, 4)) ?? []
                 diag += String(format: "%02x", c) + "→" + hex(r) + " "
             }
+            // bilgi amaçlı: saatin aktarım durumu ve rehber okuma
+            for (c, pl) in [(UInt8(0x19), [UInt8(2)]), (0x06, [0])] as [(UInt8, [UInt8])] {
+                try cmd(p, cw, c, 0x70, pl)
+                let r = (try? waitCmd(c, 4)) ?? []
+                diag += String(format: "g%02x", c) + "→" + hex(Array(r.prefix(24))) + " "
+            }
+            Thread.sleep(forTimeInterval: 1)
             diag += "; "
             for (i, pk) in list.enumerated() {
                 log("Rehber gönderiliyor… (\(i + 1)/\(list.count))")
-                try cmd(p, cw, 0x06, 0x71, pk)
-                let r = try waitCmd(0x01, 8)
-                diag += "p\(i + 1) \(pk.count + 6)B → \(hex(r)); "
+                // saat meşgulse (yanıt 0601) biraz bekleyip yeniden dene
+                for attempt in 0..<3 {
+                    if attempt > 0 { Thread.sleep(forTimeInterval: 2) }
+                    try cmd(p, cw, 0x06, 0x71, pk)
+                    let r = try waitCmd(0x01, 8)
+                    diag += "p\(i + 1) \(pk.count + 6)B → \(hex(r)); "
+                    if r.count >= 2 && r[1] == 0 { break }
+                }
             }
         }
     }
