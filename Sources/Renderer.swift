@@ -379,6 +379,7 @@ enum Renderer {
         case 13: return Weather.cloudsFace(s, photo: photo)
         case 14, 15, 16, 17: return Themes.layout(s, s.template - 14)
         case 99: return Weather.probe(s)
+        case 98: return Themes.aodTest(s)
         default: break
         }
         var L = Layout(bg: background(s, photo: photo))
@@ -491,10 +492,11 @@ enum Renderer {
         return b
     }
 
-    static func buildFile(_ s: Design, photo: UIImage?) -> Data {
+    static func buildFile(_ s: Design, photo: UIImage?, kind: Int = 1) -> Data {
         let L = layout(s, photo: photo)
         let fb = FaceBuilder()
         fb.faceNumber = 901
+        fb.kind = kind
         var pv = compose(L).scaled(FaceBuilder.PW, FaceBuilder.PH).faceImage(alpha: false)
         pv.dither = 0
         fb.setPreview(pv)

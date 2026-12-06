@@ -182,4 +182,17 @@ enum Themes {
         }
         return L
     }
+
+    /// Daima açık ekran denemesi: siyah zemin, ince gri saat, tarih
+    static func aodTest(_ s: Design) -> Renderer.Layout {
+        let bg = Bitmap(W, H)
+        bg.ctx.setFillColor(UIColor.black.cgColor); bg.ctx.fill(CGRect(x: 0, y: 0, width: W, height: H))
+        var L = Renderer.Layout(bg: bg)
+        var t = s; t.color = 5; t.fill = 1
+        let ck = Templates.clock(t, 3, 130, W - 40, 4, true)
+        let cy = (H - ck.dh) / 2 - 20
+        Templates.hhmm(&L, ck, (W - (4 * ck.dw + ck.cw)) / 2, cy)
+        Templates.date(&L, t, 2, W / 2, cy + ck.dh + 18, 24, center: true, dayColor: UIColor(white: 0.7, alpha: 1))
+        return L
+    }
 }

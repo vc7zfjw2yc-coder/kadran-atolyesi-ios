@@ -39,6 +39,8 @@ final class FaceBuilder {
     private var images: [[UInt8]] = []
     private var elements: [Element] = []
     private var preview: [UInt8]?
+    /// Kadran türü işareti (orijinallerde hep 1). Daima açık ekran denemesi için değiştirilebilir
+    var kind = 1
     var faceNumber = 901
 
     func setPreview(_ img: FaceImage) { preview = FaceBuilder.encode(img) }
@@ -192,7 +194,7 @@ final class FaceBuilder {
             FaceBuilder.pbBytes(&wrap, e.kind, inner)
             FaceBuilder.pbBytes(&cfg, 1, wrap)
         }
-        FaceBuilder.pbVarint(&cfg, 5, 1)
+        FaceBuilder.pbVarint(&cfg, 5, kind)
         return cfg
     }
 

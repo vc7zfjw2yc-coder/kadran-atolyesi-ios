@@ -186,6 +186,19 @@ final class Model: ObservableObject {
         kisiler = Array(all.prefix(Kisi.max))
     }
 
+    @Published var aodKind = max(2, UserDefaults.standard.integer(forKey: "aodKind"))
+
+    /// Deneme: kadran dosyasındaki tür işaretini değiştirerek daima açık ekran kadranı olarak tanınıyor mu bak
+    func sendAODTest() {
+        guard let id = deviceId else { status = "Önce saati seç."; return }
+        let k = aodKind
+        var t = d; t.template = 98
+        let data = Renderer.buildFile(t, photo: nil, kind: k)
+        sendFace(id: id, file: data, label: "Daima açık ekran denemesi (tür \(k))", weather: nil)
+        aodKind = k >= 4 ? 2 : k + 1
+        UserDefaults.standard.set(aodKind, forKey: "aodKind")
+    }
+
     func setAOD(_ on: Bool) {
         guard let id = deviceId else { status = "Önce saati seç."; return }
         aod = on; UserDefaults.standard.set(on, forKey: "aod")
@@ -338,6 +351,10 @@ struct ContentView: View {
                 Text("Uygulama açılınca ve kapalıyken de arka planda güncellenir. Ne zaman çalışacağına iPhone karar verir (genelde günde birkaç kez). Uygulamayı uygulama değiştiriciden yukarı kaydırıp kapatma, yoksa arka plan güncellemesi durur. Ayarlar > Genel > Arka Planda Uygulama Yenileme açık olmalı." + lastBgText)
                     .font(.footnote).foregroundColor(.gray)
                 Toggle("Daima açık ekran", isOn: Binding(get: { m.aod }, set: { m.setAOD($0) })).tint(acc).disabled(m.busy)
+                Button("Daima açık ekran denemesi (tür \(m.aodKind))") { m.sendAODTest() }
+                    .frame(maxWidth: .infinity).frame(height: 46)
+                    .background(Capsule().fill(Color(white: 0.16)))
+                    .disabled(m.busy)
                 Button("Saati şimdi ayarla") { m.syncTime() }
                     .frame(maxWidth: .infinity).frame(height: 46)
                     .background(Capsule().fill(Color(white: 0.16)))
