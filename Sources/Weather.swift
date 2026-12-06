@@ -458,33 +458,81 @@ enum Weather {
         func stars(_ n: Int) {
             for _ in 0..<n { circle(c, rnd() * CGFloat(W), rnd() * CGFloat(H) * 0.8, 0.8 + rnd() * 1.4, UIColor(white: 1, alpha: 0.4 + rnd() * 0.5)) }
         }
-        let dim: CGFloat = day ? 1 : 0.4
-        // sade: yalnızca havayı anlatan gökyüzü rengi ve en fazla birkaç ince ayrıntı
+        // gerçekçi bulutlar (fraktal gürültü); açık havada yalnızca gökyüzü rengi
+        let night = !day
+        func cs(_ cover: Double, _ s0: [Double], _ s1: [Double], _ li: [Double], _ sh: [Double], soft: Double = 0.25, k: Double = 1) {
+            cloudSky(c, cover: cover, sky0: s0.map { $0 * k }, sky1: s1.map { $0 * k }, light: li.map { $0 * k }, shade: sh.map { $0 * k }, soft: soft)
+        }
         switch code {
-        case 0, 1, 2:
+        case 0:
             if day {
-                grad(code == 0 ? [30, 110, 220] : [44, 104, 190], code == 0 ? [150, 205, 250] : [150, 190, 230], 1)
-                if code == 0 { circle(c, 345, 62, 70, UIColor(red: 1, green: 0.9, blue: 0.6, alpha: 0.12)); circle(c, 345, 62, 34, UIColor(red: 1, green: 0.85, blue: 0.4, alpha: 0.9)) }
-            } else {
-                grad([6, 12, 38], [30, 40, 82], 1)
-                stars(code == 0 ? 45 : 20)
-            }
+                grad([30, 110, 220], [150, 205, 250], 1)
+                circle(c, 345, 62, 70, UIColor(red: 1, green: 0.9, blue: 0.6, alpha: 0.12)); circle(c, 345, 62, 34, UIColor(red: 1, green: 0.85, blue: 0.4, alpha: 0.9))
+            } else { grad([6, 12, 38], [30, 40, 82], 1); stars(45) }
+        case 1, 2:
+            if day { cs(code == 1 ? 0.3 : 0.45, [40, 110, 210], [140, 195, 245], [250, 250, 252], [170, 180, 195]) }
+            else { cs(code == 1 ? 0.3 : 0.45, [8, 14, 40], [30, 40, 80], [70, 76, 96], [30, 34, 50]); stars(20) }
         case 3:
-            grad([82, 90, 104], [132, 140, 152], dim)
+            cs(0.75, [105, 114, 128], [150, 156, 166], [222, 225, 230], [112, 118, 130], k: night ? 0.3 : 1)
         case 45, 48:
-            grad([128, 132, 140], [168, 170, 176], dim)
+            cs(0.9, [170, 174, 180], [190, 192, 196], [215, 217, 220], [175, 178, 184], soft: 0.5, k: night ? 0.35 : 1)
         case 51...67, 80...82:
-            grad([44, 52, 66], [84, 94, 110], dim)
+            cs(0.82, [60, 66, 78], [92, 98, 110], [140, 145, 155], [62, 66, 76], k: night ? 0.45 : 1)
             c.setStrokeColor(UIColor(red: 0.75, green: 0.85, blue: 1, alpha: 0.16).cgColor); c.setLineWidth(1.4); c.setLineCap(.round)
             for _ in 0..<((code == 65 || code == 82) ? 45 : 28) {
                 let x = rnd() * CGFloat(W + 40), y = rnd() * CGFloat(H)
                 c.move(to: CGPoint(x: x, y: y)); c.addLine(to: CGPoint(x: x - 6, y: y + 20)); c.strokePath()
             }
         case 71...77, 85, 86:
-            grad([96, 110, 134], [176, 186, 204], dim)
-            for _ in 0..<35 { circle(c, rnd() * CGFloat(W), rnd() * CGFloat(H), 1.5 + rnd() * 1.5, UIColor(white: 1, alpha: 0.5)) }
+            cs(0.8, [120, 132, 150], [175, 184, 198], [232, 236, 242], [130, 140, 158], k: night ? 0.4 : 1)
+            for _ in 0..<35 { circle(c, rnd() * CGFloat(W), rnd() * CGFloat(H), 1.5 + rnd() * 1.5, UIColor(white: 1, alpha: 0.55)) }
         default:
-            grad([28, 22, 48], [66, 56, 92], day ? 1 : 0.7)
+            cs(0.85, [40, 34, 60], [70, 62, 90], [120, 112, 140], [38, 32, 52], k: night ? 0.6 : 1)
+        }
+    }
+
+    /// Fraktal gürültüyle gerçekçi bulutlu gökyüzü; doğrudan piksellere yazılır. Renkler 3'ün katına yuvarlanır (dosya küçük kalsın)
+    static func cloudSky(_ c: CGContext, cover: Double, sky0: [Double], sky1: [Double], light: [Double], shade: [Double], soft: Double) {
+        guard let data = c.data else { return }
+        let w = c.width, h = c.height, row = c.bytesPerRow
+        var seed: UInt64 = 0x9E3779B97F4A7C15
+        func rnd() -> Double { seed = seed &* 6364136223846793005 &+ 1442695040888963407; return Double((seed >> 11) & 0xFFFFFFFF) / 4294967296.0 }
+        var n = [Double](repeating: 0, count: w * h)
+        var amp = 1.0, tot = 0.0, scale = 190.0
+        for o in 0..<4 {
+            let g = (0..<(64 * 64)).map { _ in rnd() }
+            let ang = 0.6 * Double(o) + 0.3, ca = cos(ang), sa = sin(ang)
+            let ox = rnd() * 20, oy = rnd() * 20
+            for y in 0..<h {
+                for x in 0..<w {
+                    let u = (Double(x) * ca - Double(y) * sa) / scale + ox + 1000, v = (Double(x) * sa + Double(y) * ca) / scale + oy + 1000
+                    let fu = floor(u), fv = floor(v)
+                    var fx = u - fu, fy = v - fv
+                    fx = fx * fx * (3 - 2 * fx); fy = fy * fy * (3 - 2 * fy)
+                    let x0 = Int(fu) & 63, y0 = Int(fv) & 63, x1 = (x0 + 1) & 63, y1 = (y0 + 1) & 63
+                    let a = g[y0 * 64 + x0], b = g[y0 * 64 + x1], cc = g[y1 * 64 + x0], d = g[y1 * 64 + x1]
+                    n[y * w + x] += amp * ((a * (1 - fx) + b * fx) * (1 - fy) + (cc * (1 - fx) + d * fx) * fy)
+                }
+            }
+            tot += amp; amp *= 0.5; scale /= 2
+        }
+        let p = data.bindMemory(to: UInt8.self, capacity: row * h)
+        for y in 0..<h {
+            let k = Double(y) / Double(max(1, h - 1))
+            for x in 0..<w {
+                let v = n[y * w + x] / tot
+                var t = min(1, max(0, (v - (1 - cover)) / soft)); t = t * t * (3 - 2 * t)
+                let up = y >= 8 ? n[(y - 8) * w + x] / tot : v - 0.01
+                let lit = min(1, max(0, (v - up) * 5 + 0.55))
+                var rgb = [0.0, 0.0, 0.0]
+                for i in 0..<3 {
+                    let sky = sky0[i] * (1 - k) + sky1[i] * k
+                    let cl = shade[i] * (1 - lit) + light[i] * lit
+                    rgb[i] = min(255, max(0, ((sky * (1 - t) + cl * t) / 3).rounded() * 3))
+                }
+                let o = y * row + x * 4
+                p[o] = UInt8(rgb[2]); p[o + 1] = UInt8(rgb[1]); p[o + 2] = UInt8(rgb[0]); p[o + 3] = 255
+            }
         }
     }
 }
