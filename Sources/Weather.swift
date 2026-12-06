@@ -346,14 +346,10 @@ enum Weather {
         L.items.append(Renderer.Item(6, td.imgs, W - 30, rowY, type: DataType.heart, align: Align.right, dw: td.w, dh: td.h, sample: 72))
         // tarih
         Templates.date(&L, s, sf, W / 2, rowY + td.h + 14, 24, center: true)
-        // büyük saat + saniye
-        let secF = Renderer.font(s.font, 44)
-        let sec = Renderer.digitSet(secF, acc, acc)
-        let ck = Templates.clock(s, s.font, min(120, s.size), W - 40 - 2 * sec.w - 10, 4, true)
-        let total = 4 * ck.dw + ck.cw + 10 + 2 * sec.w
-        let cx0 = (W - total) / 2, cy = 288
-        Templates.hhmm(&L, ck, cx0, cy)
-        L.items.append(Renderer.Item(6, sec.imgs, cx0 + 4 * ck.dw + ck.cw + 10, cy + ck.dh - sec.h - 4, type: 14, dw: sec.w, dh: sec.h, sample: 36, pad2: true))
+        // büyük saat
+        let ck = Templates.clock(s, s.font, min(130, s.size), W - 40, 4, true)
+        let cy = 288
+        Templates.hhmm(&L, ck, (W - (4 * ck.dw + ck.cw)) / 2, cy)
         // altta adım, kalori, nabız yerine pil zaten üstte
         let nd = Renderer.digitSet(Renderer.font(sf, 26), .white, .white)
         let by = min(H - 50, cy + ck.dh + 30)
