@@ -197,8 +197,14 @@ enum Weather {
         let r = CGRect(x: 0, y: 0, width: w, height: h)
         c.addPath(UIBezierPath(roundedRect: r, cornerRadius: 30).cgPath)
         c.clip()
-        let pal = wxPal[g].map { UIColor(red: $0[0] / 255, green: $0[1] / 255, blue: $0[2] / 255, alpha: 1) }
-        Renderer.linear(c, pal, [0, 0.6, 1], CGPoint(x: 0, y: 0), CGPoint(x: 0, y: h))
+        // degrade satır satır düz renkle çizilir: iOS'un degrade çiziminin piksel gürültüsü dosyayı şişiriyordu
+        let p = wxPal[g]
+        for y in 0..<h {
+            let t = CGFloat(y) / CGFloat(max(1, h - 1))
+            let (a, b, k) = t < 0.6 ? (p[0], p[1], t / 0.6) : (p[1], p[2], (t - 0.6) / 0.4)
+            c.setFillColor(red: (a[0] + (b[0] - a[0]) * k) / 255, green: (a[1] + (b[1] - a[1]) * k) / 255, blue: (a[2] + (b[2] - a[2]) * k) / 255, alpha: 1)
+            c.fill(CGRect(x: 0, y: CGFloat(y), width: CGFloat(w), height: 1))
+        }
         if g == 2 {
             for (x, y) in [(300, 40), (340, 90), (250, 70), (200, 30), (360, 150)] as [(CGFloat, CGFloat)] { circle(c, x, y, 2, UIColor(white: 1, alpha: 0.7)) }
         } else if g != 0 {
