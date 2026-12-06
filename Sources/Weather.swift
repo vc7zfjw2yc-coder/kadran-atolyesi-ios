@@ -438,6 +438,13 @@ enum Weather {
         L.items.append(Renderer.Item(5, words.imgs, Int(cx) - words.w / 2, Int(cy) + 82, type: typeIcon, sample: 11))
         // altta tarih
         if s.date { Templates.date(&L, s, sf, W / 2, H - 44, 24, center: true, dayColor: UIColor(white: 1, alpha: 0.85)) }
+        // sağ altta pil (halkanın dışında, köşede)
+        if s.battery {
+            let nd = Renderer.digitSet(Renderer.font(sf, 22), .white, .white)
+            let pct = Renderer.textImage(Renderer.font(sf, 18), "%", .white)
+            L.items.append(Renderer.Item(4, [Renderer.icon(2, 22, .white)], W - 100, H - 76))
+            Templates.pctNumber(&L, nd, pct, W - 30, H - 76, DataType.battery, 85)
+        }
         return L
     }
 
