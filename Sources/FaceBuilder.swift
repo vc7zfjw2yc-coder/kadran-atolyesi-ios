@@ -33,6 +33,7 @@ final class FaceBuilder {
         var x: Int, y: Int
         var dataType = 0, dw = 0, dh = 0, align = 0
         var px = 0, py = 0, radius = 0
+        var minusId = 0
     }
 
     private var images: [[UInt8]] = []
@@ -63,8 +64,10 @@ final class FaceBuilder {
         elements.append(Element(kind: 5, ids: ids, x: x, y: y, dataType: type))
     }
 
-    func addNumber(_ ids: [Int], _ x: Int, _ y: Int, _ type: Int, _ dw: Int, _ dh: Int, _ align: Int = Align.left) {
-        elements.append(Element(kind: 6, ids: ids, x: x, y: y, dataType: type, dw: dw, dh: dh, align: align))
+    func addNumber(_ ids: [Int], _ x: Int, _ y: Int, _ type: Int, _ dw: Int, _ dh: Int, _ align: Int = Align.left, minusId: Int = 0) {
+        var e = Element(kind: 6, ids: ids, x: x, y: y, dataType: type, dw: dw, dh: dh, align: align)
+        e.minusId = minusId
+        elements.append(e)
     }
 
     // MARK: - RLE kodlama
@@ -180,6 +183,7 @@ final class FaceBuilder {
                 FaceBuilder.pbBytes(&inner, 3, FaceBuilder.pos(e.x, e.y))
                 if e.align != 0 { FaceBuilder.pbVarint(&inner, 4, e.align) }
                 if e.dataType != 0 { FaceBuilder.pbVarint(&inner, 5, e.dataType) }
+                if e.minusId != 0 { FaceBuilder.pbVarint(&inner, 6, e.minusId) }
                 FaceBuilder.pbVarint(&inner, 21, e.dw)
                 FaceBuilder.pbVarint(&inner, 22, e.dh)
                 FaceBuilder.pbVarint(&inner, 23, 25)

@@ -90,7 +90,7 @@ enum Renderer {
                             "AnonymousPro-Bold", "CrimsonText-Bold"]
     static let fills = ["Gümüş", "Beyaz", "Renkli", "İki ton"]
     static let positions = ["Üstte", "Ortada", "Altta"]
-    static let templates = ["Klasik", "Modüler", "Dev rakam", "Halka", "Minimal", "Analog", "Analog spor", "Karma", "Gradyan rakam"]
+    static let templates = ["Klasik", "Modüler", "Dev rakam", "Halka", "Minimal", "Analog", "Analog spor", "Karma", "Gradyan rakam", "Hava durumu"]
     static let days = ["PZT", "SAL", "ÇAR", "PER", "CUM", "CMT", "PAZ"]
     static let months = ["OCA", "ŞUB", "MAR", "NİS", "MAY", "HAZ", "TEM", "AĞU", "EYL", "EKİ", "KAS", "ARA"]
 
@@ -349,6 +349,7 @@ enum Renderer {
         let imgs: [Bitmap]
         let x: Int, y: Int, type: Int, align: Int, dw: Int, dh: Int, sample: Int
         let pad2: Bool
+        var minus: Bitmap? = nil   // sayı: eksi işareti (sıcaklık)
         var px = 0, py = 0   // ibre: resim içindeki dönme noktası (x, y = ekran merkezi)
         init(_ kind: Int, _ imgs: [Bitmap], _ x: Int, _ y: Int, type: Int = 0, align: Int = 0, dw: Int = 0, dh: Int = 0, sample: Int = 0, pad2: Bool = false) {
             self.kind = kind; self.imgs = imgs; self.x = x; self.y = y; self.type = type; self.align = align
@@ -371,6 +372,7 @@ enum Renderer {
         case 6: return Analog.sport(s, photo: photo)
         case 7: return Analog.hybrid(s, photo: photo)
         case 8: return Templates.gradient(s)
+        case 9: return Weather.layout(s, photo: photo)
         default: break
         }
         var L = Layout(bg: background(s, photo: photo))
@@ -469,9 +471,11 @@ enum Renderer {
             case 4: b.draw(it.imgs[0], CGFloat(it.x), CGFloat(it.y))
             case 5: b.draw(it.imgs[max(0, min(it.imgs.count - 1, it.sample))], CGFloat(it.x), CGFloat(it.y))
             default:
-                let v = it.pad2 ? String(format: "%02d", it.sample) : String(it.sample)
-                let w = v.count * it.dw
-                let x = it.align == Align.center ? it.x - w / 2 : (it.align == Align.right ? it.x - w : it.x)
+                let v = it.pad2 ? String(format: "%02d", it.sample) : String(abs(it.sample))
+                let mw = (it.sample < 0 && it.minus != nil) ? it.minus!.w : 0
+                let w = v.count * it.dw + mw
+                var x = it.align == Align.center ? it.x - w / 2 : (it.align == Align.right ? it.x - w : it.x)
+                if mw > 0 { b.draw(it.minus!, CGFloat(x), CGFloat(it.y)); x += mw }
                 for (i, ch) in v.enumerated() {
                     let d = Int(String(ch)) ?? 0
                     b.draw(it.imgs[d], CGFloat(x + i * it.dw), CGFloat(it.y))
@@ -506,7 +510,9 @@ enum Renderer {
             case 8: fb.addHand(ids![0], it.x, it.y, it.px, it.py, it.imgs[0].h, it.type)
             case 4: fb.addStatic(ids![0], it.x, it.y)
             case 5: fb.addList(ids!, it.x, it.y, it.type)
-            default: fb.addNumber(ids!, it.x, it.y, it.type, it.dw, it.dh, it.align)
+            default:
+                let minusId = it.minus.map { fb.addImage($0.faceImage(alpha: true)) } ?? 0
+                fb.addNumber(ids!, it.x, it.y, it.type, it.dw, it.dh, it.align, minusId: minusId)
             }
         }
         return fb.build()
