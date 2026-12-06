@@ -90,7 +90,7 @@ enum Renderer {
                             "AnonymousPro-Bold", "CrimsonText-Bold"]
     static let fills = ["Gümüş", "Beyaz", "Renkli", "İki ton"]
     static let positions = ["Üstte", "Ortada", "Altta"]
-    static let templates = ["Klasik", "Modüler", "Dev rakam", "Halka", "Minimal", "Analog", "Analog spor", "Karma", "Gradyan rakam", "Hava durumu", "Gökyüzü", "Süper Hava", "Hava kadranı", "Canlı bulut"]
+    static let templates = ["Klasik", "Modüler", "Dev rakam", "Halka", "Minimal", "Analog", "Analog spor", "Karma", "Gradyan rakam", "Hava durumu", "Gökyüzü", "Süper Hava", "Hava kadranı", "Canlı bulut", "Kutup ışıkları", "Gün batımı", "Mermer", "Kozmos"]
     static let days = ["PZT", "SAL", "ÇAR", "PER", "CUM", "CMT", "PAZ"]
     static let months = ["OCA", "ŞUB", "MAR", "NİS", "MAY", "HAZ", "TEM", "AĞU", "EYL", "EKİ", "KAS", "ARA"]
 
@@ -377,6 +377,7 @@ enum Renderer {
         case 11: return Weather.superWx(s, photo: photo)
         case 12: return Weather.dial(s, photo: photo)
         case 13: return Weather.cloudsFace(s, photo: photo)
+        case 14, 15, 16, 17: return Themes.layout(s, s.template - 14)
         case 99: return Weather.probe(s)
         default: break
         }
