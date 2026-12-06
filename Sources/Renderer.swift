@@ -90,7 +90,7 @@ enum Renderer {
                             "AnonymousPro-Bold", "CrimsonText-Bold"]
     static let fills = ["Gümüş", "Beyaz", "Renkli", "İki ton"]
     static let positions = ["Üstte", "Ortada", "Altta"]
-    static let templates = ["Klasik", "Modüler", "Dev rakam", "Halka", "Minimal"]
+    static let templates = ["Klasik", "Modüler", "Dev rakam", "Halka", "Minimal", "Analog", "Analog spor", "Karma", "Gradyan rakam"]
     static let days = ["PZT", "SAL", "ÇAR", "PER", "CUM", "CMT", "PAZ"]
     static let months = ["OCA", "ŞUB", "MAR", "NİS", "MAY", "HAZ", "TEM", "AĞU", "EYL", "EKİ", "KAS", "ARA"]
 
@@ -349,6 +349,7 @@ enum Renderer {
         let imgs: [Bitmap]
         let x: Int, y: Int, type: Int, align: Int, dw: Int, dh: Int, sample: Int
         let pad2: Bool
+        var px = 0, py = 0   // ibre: resim içindeki dönme noktası (x, y = ekran merkezi)
         init(_ kind: Int, _ imgs: [Bitmap], _ x: Int, _ y: Int, type: Int = 0, align: Int = 0, dw: Int = 0, dh: Int = 0, sample: Int = 0, pad2: Bool = false) {
             self.kind = kind; self.imgs = imgs; self.x = x; self.y = y; self.type = type; self.align = align
             self.dw = dw; self.dh = dh; self.sample = sample; self.pad2 = pad2
@@ -366,6 +367,10 @@ enum Renderer {
         case 2: return Templates.giant(s, photo: photo)
         case 3: return Templates.rings(s, photo: photo)
         case 4: return Templates.minimal(s)
+        case 5: return Analog.classic(s, photo: photo)
+        case 6: return Analog.sport(s, photo: photo)
+        case 7: return Analog.hybrid(s, photo: photo)
+        case 8: return Templates.gradient(s)
         default: break
         }
         var L = Layout(bg: background(s, photo: photo))
@@ -455,6 +460,12 @@ enum Renderer {
         let b = L.bg.copy()
         for it in L.items {
             switch it.kind {
+            case 8:
+                b.ctx.saveGState()
+                b.ctx.translateBy(x: CGFloat(it.x), y: CGFloat(it.y))
+                b.ctx.rotate(by: CGFloat(it.sample) * .pi / 180)
+                b.draw(it.imgs[0], CGFloat(-it.px), CGFloat(-it.py))
+                b.ctx.restoreGState()
             case 4: b.draw(it.imgs[0], CGFloat(it.x), CGFloat(it.y))
             case 5: b.draw(it.imgs[max(0, min(it.imgs.count - 1, it.sample))], CGFloat(it.x), CGFloat(it.y))
             default:
@@ -484,10 +495,15 @@ enum Renderer {
             let key = ObjectIdentifier(it.imgs[0])
             var ids = done[key]
             if ids == nil {
-                ids = it.imgs.map { fb.addImage($0.faceImage(alpha: true)) }
+                ids = it.imgs.map { bm -> Int in
+                    var im = bm.faceImage(alpha: true)
+                    if it.kind == 8 { im.raw = true; im.dither = 0 }
+                    return fb.addImage(im)
+                }
                 done[key] = ids
             }
             switch it.kind {
+            case 8: fb.addHand(ids![0], it.x, it.y, it.px, it.py, it.imgs[0].h, it.type)
             case 4: fb.addStatic(ids![0], it.x, it.y)
             case 5: fb.addList(ids!, it.x, it.y, it.type)
             default: fb.addNumber(ids!, it.x, it.y, it.type, it.dw, it.dh, it.align)

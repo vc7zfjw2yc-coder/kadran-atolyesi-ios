@@ -11,10 +11,13 @@ struct FaceImage {
     let alpha: Bool
     /// 0: titreşim yok, 1: satır bazlı (dosya küçük kalır)
     var dither = 1
+    /// true: sıkıştırmasız (format 5) — saatin döndürdüğü ibreler için
+    var raw = false
 }
 
 enum DataType {
     static let steps = 0, kcal = 1, heart = 2, battery = 9, hour = 12, minute = 13, day = 17, month = 51, weekday = 52
+    static let handHour = 150, handMinute = 153, handSecond = 154
 }
 
 enum Align {
@@ -29,6 +32,7 @@ final class FaceBuilder {
         var ids: [Int]
         var x: Int, y: Int
         var dataType = 0, dw = 0, dh = 0, align = 0
+        var px = 0, py = 0, radius = 0
     }
 
     private var images: [[UInt8]] = []
@@ -46,6 +50,13 @@ final class FaceBuilder {
 
     func addStatic(_ id: Int, _ x: Int, _ y: Int) {
         elements.append(Element(kind: 4, ids: [id], x: x, y: y))
+    }
+
+    /// Saatin döndürdüğü ibre: resim yukarı bakar, (px,py) resim içindeki dönme noktası, (cx,cy) ekran merkezi
+    func addHand(_ id: Int, _ cx: Int, _ cy: Int, _ px: Int, _ py: Int, _ imgH: Int, _ type: Int) {
+        var e = Element(kind: 8, ids: [id], x: cx, y: cy, dataType: type)
+        e.px = px; e.py = py; e.radius = max(py, imgH - py)
+        elements.append(e)
     }
 
     func addList(_ ids: [Int], _ x: Int, _ y: Int, _ type: Int) {
@@ -80,6 +91,14 @@ final class FaceBuilder {
     }
 
     static func encode(_ img: FaceImage) -> [UInt8] {
+        if img.raw {
+            var o: [UInt8] = []
+            u32(&o, 5 | ((img.w & 0x7ff) << 10) | ((img.h & 0x7ff) << 21))
+            for y in 0..<img.h {
+                for x in 0..<img.w { put(&o, pixel(img.argb[y * img.w + x], true, x, y, 0), true) }
+            }
+            return o
+        }
         let fmt = img.alpha ? 25 : 24
         var rows: [UInt8] = []
         var lens: [Int] = []
@@ -140,6 +159,18 @@ final class FaceBuilder {
             case 4:
                 FaceBuilder.pbVarint(&inner, 1, e.ids[0])
                 FaceBuilder.pbBytes(&inner, 2, FaceBuilder.pos(e.x, e.y))
+            case 8:
+                FaceBuilder.pbVarint(&inner, 1, e.ids[0])
+                var r: [UInt8] = []
+                let rx = e.x - e.radius, ry = e.y - e.radius
+                if rx != 0 { FaceBuilder.pbVarint(&r, 1, rx) }
+                if ry != 0 { FaceBuilder.pbVarint(&r, 2, ry) }
+                FaceBuilder.pbVarint(&r, 3, 2 * e.radius)
+                FaceBuilder.pbVarint(&r, 4, 2 * e.radius)
+                FaceBuilder.pbBytes(&inner, 2, r)
+                FaceBuilder.pbBytes(&inner, 3, FaceBuilder.pos(e.px, e.py))
+                FaceBuilder.pbVarint(&inner, 5, 360)
+                FaceBuilder.pbVarint(&inner, 6, e.dataType)
             case 5:
                 FaceBuilder.pbBytes(&inner, 1, e.ids.map { UInt8($0 & 0xff) })
                 FaceBuilder.pbBytes(&inner, 2, FaceBuilder.pos(e.x, e.y))

@@ -211,4 +211,56 @@ enum Templates {
         }
         return L
     }
+
+    // MARK: Gradyan rakam
+    static func gradient(_ s: Design) -> Renderer.Layout {
+        let bg = Bitmap(W, H)
+        let c = bg.ctx
+        c.setFillColor(UIColor.black.cgColor)
+        c.fill(CGRect(x: 0, y: 0, width: W, height: H))
+        let c1 = Renderer.ui(s), c2 = Renderer.mix(s, 0.75, 1)
+        let k = CGFloat(s.glow) / 100
+        for i in 0..<5 {
+            let base = CGFloat(H) * (0.55 + CGFloat(i) * 0.09), amp = CGFloat(26 + i * 6)
+            let path = CGMutablePath()
+            path.move(to: CGPoint(x: 0, y: CGFloat(H)))
+            path.addLine(to: CGPoint(x: 0, y: base))
+            var x: CGFloat = 0
+            while x <= CGFloat(W) {
+                path.addLine(to: CGPoint(x: x, y: base + amp * sin(x / CGFloat(W) * .pi * 2 + CGFloat(i) * 0.9)))
+                x += 10
+            }
+            path.addLine(to: CGPoint(x: CGFloat(W), y: CGFloat(H)))
+            path.closeSubpath()
+            let col = i % 2 == 0 ? c1 : c2
+            c.saveGState()
+            c.addPath(path); c.clip()
+            Renderer.linear(c, [col.withAlphaComponent(0.35 * k), col.withAlphaComponent(0)], [0, 1], CGPoint(x: 0, y: base - amp), CGPoint(x: 0, y: CGFloat(H)))
+            c.restoreGState()
+        }
+        var L = Renderer.Layout(bg: bg)
+        var f = Renderer.font(s.font, 100)
+        var ts = 100 * CGFloat(s.size) * 0.92 / max(1, Renderer.glyphHeight(f, "0"))
+        for _ in 0..<6 {
+            f = Renderer.font(s.font, ts)
+            var mw: CGFloat = 0
+            for i in 0..<10 { mw = max(mw, Renderer.advance(f, String(i))) }
+            let dw = ceil(mw) + 4, cw = ceil(Renderer.advance(f, ":")) + 10
+            if 4 * dw + cw <= CGFloat(W - 24) { break }
+            ts *= CGFloat(W - 24) / (4 * dw + cw)
+        }
+        f = Renderer.font(s.font, ts)
+        let top = Renderer.mix(s, 0.2, 1)
+        let d = Renderer.digitSet(f, top, c2)
+        let cw = Int(ceil(Renderer.advance(f, ":"))) + 10
+        let colon = Bitmap(cw, d.h)
+        let zh = Renderer.glyphHeight(f, "0")
+        Renderer.drawText(colon, ":", f, (CGFloat(cw) - Renderer.advance(f, ":")) / 2, (CGFloat(d.h) + zh) / 2 - CGFloat(d.h) * 0.04, .white)
+        Renderer.tint(colon, top, c2)
+        let clk = Clock(hd: d.imgs, md: d.imgs, colon: colon, dw: d.w, dh: d.h, cw: cw)
+        let y = s.position == 0 ? 50 : (s.position == 1 ? (H - d.h) / 2 - 40 : H - d.h - 140)
+        hhmm(&L, clk, (W - (4 * d.w + cw)) / 2, y)
+        if s.date { date(&L, s, smallFont(s), W / 2, y + d.h + 14, 26, center: true) }
+        return L
+    }
 }
