@@ -385,15 +385,9 @@ enum Weather {
     static func dial(_ s: Design, photo: UIImage?) -> Renderer.Layout {
         let bg = Bitmap(W, H)
         let c = bg.ctx
-        // alacakaranlık gökyüzü
-        let top: [CGFloat] = [40, 52, 96], bot: [CGFloat] = [122, 98, 140]
-        for y in 0..<H {
-            let k = CGFloat(y) / CGFloat(H - 1)
-            c.setFillColor(red: (top[0] + (bot[0] - top[0]) * k) / 255, green: (top[1] + (bot[1] - top[1]) * k) / 255, blue: (top[2] + (bot[2] - top[2]) * k) / 255, alpha: 1)
-            c.fill(CGRect(x: 0, y: CGFloat(y), width: CGFloat(W), height: 1))
-        }
-        cloud(c, 90, 120, 200, UIColor(white: 1, alpha: 0.06))
-        cloud(c, 330, 420, 240, UIColor(white: 1, alpha: 0.06))
+        // arka plan: kadran gönderildiği andaki gerçek hava (açık, bulutlu, yağmurlu, karlı, gece …)
+        let dd = UserDefaults.standard
+        scene(c, dd.object(forKey: "cCode") as? Int ?? 2, dd.object(forKey: "cDay") as? Bool ?? true)
         let cx: CGFloat = 205, cy: CGFloat = 268
         // halka
         let ring = CGMutablePath()
@@ -450,5 +444,63 @@ enum Weather {
         // altta tarih
         if s.date { Templates.date(&L, s, sf, W / 2, H - 44, 24, center: true, dayColor: UIColor(white: 1, alpha: 0.85)) }
         return L
+    }
+
+    /// Gerçek havaya göre gökyüzü sahnesi (dosya küçük kalsın diye düz satırlar ve az sayıda şekil)
+    static func scene(_ c: CGContext, _ code: Int, _ day: Bool) {
+        var seed: UInt64 = 7
+        func rnd() -> CGFloat { seed = seed &* 6364136223846793005 &+ 1442695040888963407; return CGFloat((seed >> 33) % 10000) / 10000 }
+        func grad(_ a: [CGFloat], _ b: [CGFloat], _ dim: CGFloat) {
+            for y in 0..<H {
+                let k = CGFloat(y) / CGFloat(H - 1)
+                c.setFillColor(red: (a[0] + (b[0] - a[0]) * k) * dim / 255, green: (a[1] + (b[1] - a[1]) * k) * dim / 255, blue: (a[2] + (b[2] - a[2]) * k) * dim / 255, alpha: 1)
+                c.fill(CGRect(x: 0, y: CGFloat(y), width: CGFloat(W), height: 1))
+            }
+        }
+        func clouds(_ n: Int, _ alpha: CGFloat, _ y0: CGFloat, _ y1: CGFloat, _ shade: CGFloat = 1) {
+            for _ in 0..<n { cloud(c, rnd() * CGFloat(W), y0 + rnd() * (y1 - y0), 120 + rnd() * 150, UIColor(white: shade, alpha: alpha)) }
+        }
+        func stars(_ n: Int) {
+            for _ in 0..<n { circle(c, rnd() * CGFloat(W), rnd() * CGFloat(H) * 0.8, 0.8 + rnd() * 1.4, UIColor(white: 1, alpha: 0.4 + rnd() * 0.5)) }
+        }
+        let dim: CGFloat = day ? 1 : 0.45
+        switch code {
+        case 0, 1, 2:
+            if day {
+                grad([30, 110, 220], [150, 205, 250], 1)
+                for (r, a) in [(150, 0.05), (110, 0.08), (75, 0.12)] as [(CGFloat, CGFloat)] { circle(c, 340, 70, r, UIColor(red: 1, green: 0.9, blue: 0.6, alpha: a)) }
+                circle(c, 340, 70, 40, UIColor(red: 1, green: 0.85, blue: 0.4, alpha: 0.9))
+                if code > 0 { clouds(code == 1 ? 2 : 4, 0.55, 300, 470) }
+            } else {
+                grad([6, 12, 38], [36, 46, 92], 1)
+                stars(60)
+                moon(c, 340, 70, 30)
+                if code > 0 { clouds(code == 1 ? 2 : 4, 0.12, 300, 470, 0.8) }
+            }
+        case 3:
+            grad([70, 80, 96], [140, 148, 162], dim)
+            clouds(9, 0.16, 20, 480)
+        case 45, 48:
+            grad([118, 124, 136], [176, 178, 184], dim)
+            for k in 0..<7 { c.setFillColor(UIColor(white: 1, alpha: 0.07).cgColor); c.fill(CGRect(x: 0, y: CGFloat(60 + k * 62), width: CGFloat(W), height: 26)) }
+        case 51...67, 80...82:
+            grad([38, 46, 60], [88, 98, 114], dim)
+            clouds(6, 0.14, 10, 160, 0.85)
+            c.setStrokeColor(UIColor(red: 0.7, green: 0.8, blue: 1, alpha: 0.28).cgColor); c.setLineWidth(1.6); c.setLineCap(.round)
+            let n = (code == 65 || code == 82) ? 90 : 55
+            for _ in 0..<n {
+                let x = rnd() * CGFloat(W + 40), y = rnd() * CGFloat(H)
+                c.move(to: CGPoint(x: x, y: y)); c.addLine(to: CGPoint(x: x - 8, y: y + 26)); c.strokePath()
+            }
+        case 71...77, 85, 86:
+            grad([88, 104, 130], [186, 196, 214], dim)
+            clouds(5, 0.14, 10, 150)
+            for _ in 0..<80 { circle(c, rnd() * CGFloat(W), rnd() * CGFloat(H), 1.5 + rnd() * 2.2, UIColor(white: 1, alpha: 0.55 + rnd() * 0.35)) }
+        default:
+            grad([24, 20, 44], [70, 60, 96], 1)
+            clouds(6, 0.14, 10, 200, 0.7)
+            c.setStrokeColor(UIColor(red: 1, green: 0.88, blue: 0.45, alpha: 0.85).cgColor); c.setLineWidth(3); c.setLineJoin(.round)
+            c.move(to: CGPoint(x: 330, y: 40)); c.addLine(to: CGPoint(x: 312, y: 92)); c.addLine(to: CGPoint(x: 330, y: 92)); c.addLine(to: CGPoint(x: 306, y: 150)); c.strokePath()
+        }
     }
 }

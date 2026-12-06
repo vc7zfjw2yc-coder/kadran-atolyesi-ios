@@ -185,6 +185,7 @@ final class WeatherFetcher: NSObject, CLLocationManagerDelegate {
                     d.set(hr["is_day"] as? [Int] ?? [], forKey: "hDay")
                     d.set(Int(first.dropFirst(11).prefix(2)) ?? 0, forKey: "hStart")
                     d.set(Int((mn.first ?? 0).rounded()), forKey: "dLo"); d.set(Int((mx.first ?? 0).rounded()), forKey: "dHi")
+                    d.set(code, forKey: "cCode"); d.set(((cur["is_day"] as? Int) ?? 1) == 1, forKey: "cDay")
                 }
                 let sum = "\(city): \(temp)°C, \(WeatherFetcher.name(code)) (\(Int((mn.first ?? 0).rounded()))° / \(Int((mx.first ?? 0).rounded()))°)"
                 finish(Result(payload: o, summary: sum), nil)
