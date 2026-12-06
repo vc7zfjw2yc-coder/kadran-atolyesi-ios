@@ -175,4 +175,75 @@ enum Weather {
         }
         return L
     }
+
+    /// Saatin 24 hava simgesine karşılık gelen kısa durum yazıları (aynı sırayla)
+    static let names = ["Tipi", "Açık", "Bulutlu", "Çisenti", "Sisli", "Karla karışık", "Dolu", "Sıcak",
+                        "Fırtına", "Sağanak", "Bilinmiyor", "Parçalı bulutlu", "Parçalı bulutlu", "Gök gürültülü",
+                        "Yağmurlu", "Karlı", "Sağanak", "Karla karışık", "Güneşli", "Gök gürültülü",
+                        "Şiddetli fırtına", "Tozlu", "Kasırga", "Rüzgarlı"]
+
+    /// "Gökyüzü" kadranı: üstte gökyüzü kartı (canlı simge, sıcaklık, durum yazısı, tarih), altta büyük saat ve bilgiler
+    static func sky(_ s: Design, photo: UIImage?) -> Renderer.Layout {
+        let bg = Renderer.background(s, photo: photo)
+        let c = bg.ctx
+        let card = CGRect(x: 14, y: 14, width: CGFloat(W - 28), height: 210)
+        c.saveGState()
+        c.addPath(UIBezierPath(roundedRect: card, cornerRadius: 30).cgPath)
+        c.clip()
+        Renderer.linear(c, [UIColor(red: 0.10, green: 0.33, blue: 0.80, alpha: 1), UIColor(red: 0.27, green: 0.58, blue: 0.95, alpha: 1),
+                            UIColor(red: 0.55, green: 0.80, blue: 1.0, alpha: 1)], [0, 0.6, 1],
+                        CGPoint(x: 0, y: card.minY), CGPoint(x: 0, y: card.maxY))
+        // yumuşak bulut süsleri
+        let soft = UIColor(white: 1, alpha: 0.13)
+        cloud(c, card.maxX - 70, card.maxY - 22, 170, soft)
+        cloud(c, card.minX + 120, card.maxY + 6, 220, soft)
+        cloud(c, card.maxX - 40, card.minY + 30, 110, UIColor(white: 1, alpha: 0.08))
+        c.restoreGState()
+
+        var L = Renderer.Layout(bg: bg)
+        let sf = Templates.smallFont(s)
+        // canlı hava simgesi
+        L.items.append(Renderer.Item(5, (0..<24).map { icon($0, 124) }, 30, 34, type: typeIcon, sample: 11))
+        // sıcaklık + birim
+        let td = Renderer.digitSet(Renderer.font(s.font, 78), .white, .white)
+        let units = Renderer.wordSet(Renderer.font(sf, 32), ["°C", "°F"], .white)
+        let minus = Bitmap(td.w * 2 / 3, td.h)
+        minus.ctx.setFillColor(UIColor.white.cgColor)
+        minus.ctx.fill(CGRect(x: 3, y: CGFloat(td.h) * 0.46, width: CGFloat(minus.w - 6), height: CGFloat(td.h) * 0.1))
+        let right = Int(card.maxX) - 26 - units.w
+        let ty = 36
+        let temp = Renderer.Item(6, td.imgs, right, ty, type: typeTemp, align: Align.right, dw: td.w, dh: td.h, sample: 24)
+        temp.minus = minus
+        L.items.append(temp)
+        L.items.append(Renderer.Item(5, units.imgs, right + 2, ty + 6, type: typeUnit, sample: 0))
+        // canlı durum yazısı (simgeyle aynı veri)
+        let words = Renderer.wordSet(Renderer.font(sf, 27), names, .white)
+        let colCx = (170 + Int(card.maxX) - 20) / 2
+        L.items.append(Renderer.Item(5, words.imgs, colCx - words.w / 2, ty + td.h + 10, type: typeIcon, sample: 11))
+        // kartın altında tarih
+        if s.date { _ = Templates.date(&L, s, sf, W / 2, Int(card.maxY) - 44, 24, center: true, dayColor: UIColor(white: 1, alpha: 0.85)) }
+
+        // büyük saat
+        let ck = Templates.clock(s, s.font, min(140, s.size), W - 30, 4, true)
+        let cy = Int(card.maxY) + 22 + max(0, (140 - ck.dh) / 2)
+        Templates.hhmm(&L, ck, (W - (4 * ck.dw + ck.cw)) / 2, cy)
+        // alt bilgiler
+        var which: [Int] = []
+        if s.steps { which.append(0) }
+        if s.heart { which.append(1) }
+        if s.battery { which.append(2) }
+        if !which.isEmpty {
+            let n = which.count, col = (W - 40) / n, iy = H - 92
+            let nd = Renderer.digitSet(Renderer.font(sf, 28), .white, .white)
+            let pct = Renderer.textImage(Renderer.font(sf, 24), "%", .white)
+            for (i, t) in which.enumerated() {
+                let cx = 20 + col * i + col / 2
+                L.items.append(Renderer.Item(4, [Renderer.icon(t, 26, Renderer.ui(s))], cx - 13, iy))
+                let ny = iy + 32
+                if t == 2 { Templates.pctNumber(&L, nd, pct, cx + pct.w / 2 - 2, ny, DataType.battery, 85) }
+                else { L.items.append(Renderer.Item(6, nd.imgs, cx, ny, type: t == 0 ? DataType.steps : DataType.heart, align: Align.center, dw: nd.w, dh: nd.h, sample: t == 0 ? 6240 : 72)) }
+            }
+        }
+        return L
+    }
 }

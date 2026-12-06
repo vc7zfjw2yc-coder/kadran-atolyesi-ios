@@ -55,9 +55,9 @@ enum Templates {
 
     /// Gün adı + gün + ay; center true ise x merkezdir
     @discardableResult
-    static func date(_ L: inout Renderer.Layout, _ s: Design, _ fontIdx: Int, _ x: Int, _ y: Int, _ size: CGFloat, center: Bool) -> Int {
+    static func date(_ L: inout Renderer.Layout, _ s: Design, _ fontIdx: Int, _ x: Int, _ y: Int, _ size: CGFloat, center: Bool, dayColor: UIColor? = nil) -> Int {
         let wf = Renderer.font(fontIdx, size)
-        let dayW = Renderer.wordSet(wf, Renderer.days, Renderer.ui(s))
+        let dayW = Renderer.wordSet(wf, Renderer.days, dayColor ?? Renderer.ui(s))
         let monW = Renderer.wordSet(wf, Renderer.months, .white)
         let dd = Renderer.digitSet(Renderer.font(fontIdx, size * 1.13), .white, .white)
         let total = dayW.w + 10 + 2 * dd.w + 10 + monW.w

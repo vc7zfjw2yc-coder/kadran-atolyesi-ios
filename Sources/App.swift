@@ -131,7 +131,7 @@ final class Model: ObservableObject {
 
     func send(file: Data? = nil, label: String = "") {
         guard let id = deviceId else { status = "Önce saati seç."; return }
-        if file == nil && d.template == 9 {
+        if file == nil && d.template >= 9 {
             // hava durumu kadranı: önce havayı al, kadranla birlikte gönder
             busy = true
             status = "Hava durumu alınıyor…"
