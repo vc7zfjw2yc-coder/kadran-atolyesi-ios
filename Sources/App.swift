@@ -93,6 +93,8 @@ struct ContentView: View {
                 watch.frame(maxWidth: .infinity)
 
                 VStack(alignment: .leading, spacing: 10) {
+                    section("Şablon")
+                    chips(Renderer.templates, m.d.template) { m.d.template = $0 }
                     section("Arka plan")
                     chips(Renderer.styles, m.d.style) { i in
                         m.d.style = i

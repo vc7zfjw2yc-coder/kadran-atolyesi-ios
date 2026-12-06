@@ -71,7 +71,7 @@ final class Bitmap {
 }
 
 struct Design: Codable {
-    var style = 0, color = 0, font = 0, fill = 0, position = 0
+    var style = 0, color = 0, font = 0, fill = 0, position = 0, template = 0
     var size = 150
     var glow = 70
     var date = true, steps = true, heart = true, battery = true
@@ -90,6 +90,7 @@ enum Renderer {
                             "AnonymousPro-Bold", "CrimsonText-Bold"]
     static let fills = ["Gümüş", "Beyaz", "Renkli", "İki ton"]
     static let positions = ["Üstte", "Ortada", "Altta"]
+    static let templates = ["Klasik", "Modüler", "Dev rakam", "Halka", "Minimal"]
     static let days = ["PZT", "SAL", "ÇAR", "PER", "CUM", "CMT", "PAZ"]
     static let months = ["OCA", "ŞUB", "MAR", "NİS", "MAY", "HAZ", "TEM", "AĞU", "EYL", "EKİ", "KAS", "ARA"]
 
@@ -325,6 +326,12 @@ enum Renderer {
             c.addCurve(to: CGPoint(x: s * 0.5, y: s * 0.28), control1: CGPoint(x: -s * 0.15, y: s * 0.45), control2: CGPoint(x: s * 0.18, y: -s * 0.1))
             c.addCurve(to: CGPoint(x: s * 0.5, y: s * 0.92), control1: CGPoint(x: s * 0.82, y: -s * 0.1), control2: CGPoint(x: s * 1.15, y: s * 0.45))
             c.fillPath()
+        case 3:
+            c.move(to: CGPoint(x: s * 0.5, y: s * 0.04))
+            c.addCurve(to: CGPoint(x: s * 0.5, y: s * 0.96), control1: CGPoint(x: s * 0.95, y: s * 0.42), control2: CGPoint(x: s * 0.86, y: s * 0.96))
+            c.addCurve(to: CGPoint(x: s * 0.36, y: s * 0.30), control1: CGPoint(x: s * 0.14, y: s * 0.96), control2: CGPoint(x: s * 0.05, y: s * 0.55))
+            c.addCurve(to: CGPoint(x: s * 0.5, y: s * 0.04), control1: CGPoint(x: s * 0.38, y: s * 0.48), control2: CGPoint(x: s * 0.46, y: s * 0.52))
+            c.fillPath()
         default:
             c.setLineWidth(s * 0.09)
             c.addPath(UIBezierPath(roundedRect: CGRect(x: s * 0.06, y: s * 0.26, width: s * 0.80, height: s * 0.48), cornerRadius: s * 0.1).cgPath)
@@ -354,6 +361,13 @@ enum Renderer {
     }
 
     static func layout(_ s: Design, photo: UIImage?) -> Layout {
+        switch s.template {
+        case 1: return Templates.modular(s, photo: photo)
+        case 2: return Templates.giant(s, photo: photo)
+        case 3: return Templates.rings(s, photo: photo)
+        case 4: return Templates.minimal(s)
+        default: break
+        }
         var L = Layout(bg: background(s, photo: photo))
         let acc = ui(s)
         let c = colors[min(s.color, colors.count - 1)]
