@@ -9,6 +9,8 @@ struct FaceImage {
     /// ARGB (alfa çarpılmamış), satır satır
     let argb: [UInt32]
     let alpha: Bool
+    /// 0: titreşim yok, 1: satır bazlı (dosya küçük kalır)
+    var dither = 1
 }
 
 enum DataType {
@@ -59,11 +61,14 @@ final class FaceBuilder {
     static let bayer: [Int] = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]
 
     /// Pikseli RGB565 (+alfa) değerine çevirir: alt 16 bit renk, üst 8 bit alfa
-    static func pixel(_ argb: UInt32, _ alpha: Bool, _ x: Int, _ y: Int) -> UInt32 {
+    /// Satır bazlı eşik: aynı satırdaki aynı renkler aynı kalır, RLE sıkıştırması bozulmaz
+    static let rowsT: [Int] = [0, 8, 4, 12, 2, 10, 6, 14]
+
+    static func pixel(_ argb: UInt32, _ alpha: Bool, _ x: Int, _ y: Int, _ dither: Int) -> UInt32 {
         let a = Int((argb >> 24) & 0xff)
         var r = Int((argb >> 16) & 0xff), g = Int((argb >> 8) & 0xff), b = Int(argb & 0xff)
         if alpha && a == 0 { r = 0; g = 0; b = 0 }
-        let t = bayer[((y & 3) << 2) | (x & 3)]
+        let t = dither == 0 ? 8 : rowsT[y & 7]
         let r5 = min(31, (r + t / 2) >> 3), g6 = min(63, (g + t / 4) >> 2), b5 = min(31, (b + t / 2) >> 3)
         let c = (r5 << 11) | (g6 << 5) | b5
         return UInt32(c) | (alpha ? UInt32(a) << 16 : 0)
@@ -81,7 +86,7 @@ final class FaceBuilder {
         rows.reserveCapacity(img.w * img.h)
         var px = [UInt32](repeating: 0, count: img.w)
         for y in 0..<img.h {
-            for x in 0..<img.w { px[x] = pixel(img.argb[y * img.w + x], img.alpha, x, y) }
+            for x in 0..<img.w { px[x] = pixel(img.argb[y * img.w + x], img.alpha, x, y, img.dither) }
             var r: [UInt8] = []
             var x = 0
             while x < img.w {

@@ -30,6 +30,7 @@ final class Uploader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
     private var connected = false
     private var pendingServices = 0
     private var lastError: String?
+    private var lastSize = 0
 
     override init() {
         super.init()
@@ -152,6 +153,7 @@ final class Uploader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
         _ = try waitCmd(0x01, 8)
 
         let size = file.count
+        lastSize = size
         try write(p, fc, [1] + le32(size + 4))
         try expectFile(1, 10)
         try write(p, fc, [2, 4] + addr + le32(size) + idb + [0x14])
@@ -240,7 +242,7 @@ final class Uploader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
         while Date() < end {
             guard let m = nextMsg(file: true, end.timeIntervalSinceNow) else { break }
             if m.count >= 2 && m[0] == code {
-                if m[1] != 1 { throw Fail("saat adımı reddetti (\(code), yanıt \(hex(m)))") }
+                if m[1] != 1 { throw Fail("saat adımı reddetti (\(code), yanıt \(hex(m)), dosya \(lastSize / 1024) KB)") }
                 return
             }
         }

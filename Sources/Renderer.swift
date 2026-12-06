@@ -460,7 +460,9 @@ enum Renderer {
         let L = layout(s, photo: photo)
         let fb = FaceBuilder()
         fb.faceNumber = 901
-        fb.setPreview(compose(L).scaled(FaceBuilder.PW, FaceBuilder.PH).faceImage(alpha: false))
+        var pv = compose(L).scaled(FaceBuilder.PW, FaceBuilder.PH).faceImage(alpha: false)
+        pv.dither = 0
+        fb.setPreview(pv)
         let bgId = fb.addImage(L.bg.faceImage(alpha: false))
         fb.addStatic(bgId, 0, 0)
         var done: [ObjectIdentifier: [Int]] = [:]
