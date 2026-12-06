@@ -176,30 +176,24 @@ final class Uploader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
         }
         if let list = contacts {
             diag = "mtu \(p.maximumWriteValueLength(for: .withoutResponse)); "
-            // KIE OS bağlanırken saati "bağlı uygulama" olarak işaretliyor (0x1a, eşleştirme başla/bitir); rehber bunu bekliyor olabilir
-            for (c, t, pl) in [(UInt8(0x94), UInt8(0x70), [UInt8(0)]), (0x1a, 0x71, [0x25, 0x01]), (0x93, 0x71, [0x01]), (0x94, 0x71, [0x01])] as [(UInt8, UInt8, [UInt8])] {
-                try cmd(p, cw, c, t, pl)
-                let r = (try? waitCmd(t == 0x70 ? c : 0x01, 4)) ?? []
-                diag += String(format: "%02x", c) + "→" + hex(r) + " "
-            }
-            // bilgi amaçlı: saatin aktarım durumu ve rehber okuma
-            for (c, pl) in [(UInt8(0x19), [UInt8(2)]), (0x06, [0])] as [(UInt8, [UInt8])] {
-                try cmd(p, cw, c, 0x70, pl)
-                let r = (try? waitCmd(c, 4)) ?? []
-                diag += String(format: "g%02x", c) + "→" + hex(Array(r.prefix(24))) + " "
-            }
-            Thread.sleep(forTimeInterval: 1)
+            // KIE OS "eşleştir" adımı: saatin Bluetooth arama özelliğini açar (0x91 = 01 01). Kapalıyken saat rehberi reddediyor (0601).
+            try cmd(p, cw, 0x91, 0x71, [1, 1])
+            let r91 = (try? waitCmd(0x01, 4)) ?? []
+            diag += "91→" + hex(r91) + " "
+            Thread.sleep(forTimeInterval: 0.5)
             diag += "; "
             for (i, pk) in list.enumerated() {
                 log("Rehber gönderiliyor… (\(i + 1)/\(list.count))")
                 // saat meşgulse (yanıt 0601) biraz bekleyip yeniden dene
-                for attempt in 0..<3 {
+                var accepted = false
+                for attempt in 0..<3 where !accepted {
                     if attempt > 0 { Thread.sleep(forTimeInterval: 2) }
                     try cmd(p, cw, 0x06, 0x71, pk)
                     let r = try waitCmd(0x01, 8)
                     diag += "p\(i + 1) \(pk.count + 6)B → \(hex(r)); "
-                    if r.count >= 2 && r[1] == 0 { break }
+                    accepted = r.count >= 2 && r[1] == 0
                 }
+                if !accepted { throw Fail("saat rehberi kabul etmedi [\(diag)]. Ayarlar > Bluetooth'tan \"Ks Pro\"yu eşleştirip tekrar dene.") }
             }
         }
     }
