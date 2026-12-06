@@ -132,11 +132,19 @@ final class Uploader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
         log("Saate bağlanılıyor… (\(p.name ?? "saat"), durum \(p.state.rawValue))")
         p.delegate = self
         connected = false
-        central.connect(p, options: nil)
-        if op.wait(timeout: .now() + 25) == .timedOut {
-            central.cancelPeripheralConnection(p)
-            throw Fail("bağlantı kurulamadı (zaman aşımı). Saati listeden yeniden seç.")
+        // saat bir önceki bağlantıdan yeni ayrıldıysa kendini tekrar duyurması birkaç saniye sürebilir: 3 deneme
+        var linked = false
+        for attempt in 0..<3 where !linked {
+            if attempt > 0 {
+                log("Saat bekleniyor… (deneme \(attempt + 1)/3)")
+                Thread.sleep(forTimeInterval: 2)
+                while op.wait(timeout: .now()) == .success {}
+            }
+            central.connect(p, options: nil)
+            if op.wait(timeout: .now() + 15) == .timedOut { central.cancelPeripheralConnection(p); continue }
+            linked = true
         }
+        if !linked { throw Fail("bağlantı kurulamadı (zaman aşımı). Saatin ekranını açıp tekrar dene; olmazsa iPhone'un Bluetooth'unu kapatıp aç.") }
         if !connected { throw Fail("bağlantı kurulamadı (\(lastError ?? "saat bağlantıyı reddetti"))") }
         lastError = nil
         p.discoverServices([Uploader.sCmd, Uploader.sFile])
