@@ -174,12 +174,7 @@ enum Themes {
         }
         Templates.hhmm(&L, ck, (W - (4 * ck.dw + ck.cw)) / 2, cy)
         if s.date { Templates.date(&L, t, sf, W / 2, cy + ck.dh + 16, 26, center: true) }
-        if s.battery {
-            let nd = Renderer.digitSet(Renderer.font(sf, 22), .white, .white)
-            let pct = Renderer.textImage(Renderer.font(sf, 18), "%", .white)
-            L.items.append(Renderer.Item(4, [Renderer.icon(2, 22, .white)], W - 104, 16))
-            Templates.pctNumber(&L, nd, pct, W - 34, 16, DataType.battery, 85)
-        }
+        Gallery.battery(&L, s, Gallery.CX - 46, H - 44)
         return L
     }
 

@@ -101,13 +101,31 @@ enum Gallery {
         Templates.hhmm(&L, c, x ?? (W - (4 * c.dw + c.cw)) / 2, y)
     }
 
+    /// Bilgi satırı: ayarlarda açık olan adım, nabız ve pil yan yana. x, y: eski pil konumu (satır onun ortasına hizalanır)
     static func battery(_ L: inout Renderer.Layout, _ s: Design, _ x: Int, _ y: Int, _ color: UIColor = .white) {
-        guard s.battery else { return }
         let sf = Templates.smallFont(s)
         let nd = Renderer.digitSet(Renderer.font(sf, 22), color, color)
         let pct = Renderer.textImage(Renderer.font(sf, 18), "%", color)
-        L.items.append(Renderer.Item(4, [Renderer.icon(2, 22, color)], x, y))
-        Templates.pctNumber(&L, nd, pct, x + 70, y, DataType.battery, 85)
+        var parts: [(icon: Int, type: Int, digits: Int, sample: Int)] = []
+        if s.steps { parts.append((0, DataType.steps, 5, 6240)) }
+        if s.heart { parts.append((1, DataType.heart, 3, 72)) }
+        if s.battery { parts.append((2, DataType.battery, 3, 85)) }
+        guard !parts.isEmpty else { return }
+        let iconW = 22, gap = 6, sep = 18
+        let widths = parts.map { iconW + gap + $0.digits * nd.w + ($0.icon == 2 ? pct.w : 0) }
+        let total = widths.reduce(0, +) + sep * (parts.count - 1)
+        var px = min(max(8, x + 46 - total / 2), W - 8 - total)
+        for (i, p) in parts.enumerated() {
+            let ic = p.icon == 1 ? col(255, 90, 100) : color
+            L.items.append(Renderer.Item(4, [Renderer.icon(p.icon, iconW, ic)], px, y + (nd.h - iconW) / 2))
+            let nx = px + iconW + gap
+            if p.icon == 2 {
+                Templates.pctNumber(&L, nd, pct, nx + p.digits * nd.w, y, p.type, p.sample)
+            } else {
+                L.items.append(Renderer.Item(6, nd.imgs, nx, y, type: p.type, align: Align.left, dw: nd.w, dh: nd.h, sample: p.sample))
+            }
+            px += widths[i] + sep
+        }
     }
 
     static func date(_ L: inout Renderer.Layout, _ s: Design, _ y: Int, _ day: UIColor, size: CGFloat = 24, font: Int? = nil) {
@@ -280,6 +298,7 @@ enum Gallery {
         hands(&L, hour: sword(22, 100, 20, col(230, 230, 235), lume: lume), hourLen: 100,
               minute: sword(18, 150, 24, col(230, 230, 235), lume: lume), minuteLen: 150,
               second: needle(160, 34, col(255, 120, 40), 3), secondLen: 160, cap: col(255, 120, 40))
+        battery(&L, s, CX - 46, H - 40)
         return L
     }
 
@@ -311,6 +330,7 @@ enum Gallery {
         if s.date { date(&L, s, CY + 62, gold, size: 20, font: 5) }
         hands(&L, hour: sword(18, 104, 18, gold), hourLen: 104, minute: sword(14, 156, 22, gold), minuteLen: 156,
               second: needle(166, 30, col(240, 210, 150), 2), secondLen: 166, cap: gold)
+        battery(&L, s, CX - 46, H - 40)
         return L
     }
 
@@ -330,6 +350,7 @@ enum Gallery {
         if s.date { Analog.dateWindow(&L, s, CX - 60, CY + 60) }
         hands(&L, hour: sword(22, 100, 20, .white, lume: col(220, 220, 200)), hourLen: 100, minute: sword(18, 158, 24, .white, lume: col(220, 220, 200)), minuteLen: 158,
               second: needle(166, 36, col(250, 250, 250), 2), secondLen: 166, cap: .white)
+        battery(&L, s, CX - 46, H - 40)
         return L
     }
 
@@ -489,7 +510,7 @@ enum Gallery {
         let ck = clk(s.font, max(100, min(150, s.size)), W - 60, top, bottom, glow: UIColor(white: 0, alpha: 0.55))
         putClock(&L, ck, clockY)
         date(&L, s, clockY + ck.dh + 8, dayCol)
-        battery(&L, s, W - 110, 16)
+        battery(&L, s, CX - 46, H - 40)
         return L
     }
 

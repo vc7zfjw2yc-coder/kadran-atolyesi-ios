@@ -115,7 +115,7 @@ extension Gallery {
         L.items.append(Renderer.Item(6, hc.hd, x, 18, type: DataType.hour, dw: hc.dw, dh: hc.dh, sample: t.h, pad2: true))
         L.items.append(Renderer.Item(6, mc.hd, x, 18 + hc.dh - 10, type: DataType.minute, dw: mc.dw, dh: mc.dh, sample: t.m, pad2: true))
         battery(&L, s, W - 104, H - 44)
-        if s.date { Templates.date(&L, s, Templates.smallFont(s), 24, H - 44, 22, center: false) }
+        if s.date { Templates.date(&L, s, Templates.smallFont(s), 24, H - 86, 22, center: false) }
         return L
     }
 
@@ -289,6 +289,7 @@ extension Gallery {
         }
         hands(&L, hour: hour, hourLen: 104 - (a.hand == 2 ? 4 : 0), minute: minute, minuteLen: a.hand == 2 ? 166 : (a.hand == 1 ? 160 : 158),
               second: a.sec.map { needle(168, 34, uc($0), 2) }, secondLen: 168, cap: uc(a.sec ?? a.handC))
+        battery(&L, s, CX - 46, H - 40, uc(a.idx))
         return L
     }
 
@@ -308,6 +309,7 @@ extension Gallery {
         if s.date { Analog.dateWindow(&L, s, CX - 60, CY + 54) }
         hands(&L, hour: baton(14, 100, 16, col(20, 20, 24)), hourLen: 100, minute: baton(10, 160, 20, col(20, 20, 24)), minuteLen: 160,
               second: needle(168, 30, cs[0], 3), secondLen: 168, cap: cs[0])
+        battery(&L, s, CX - 46, H - 40, col(30, 30, 34))
         return L
     }
 
@@ -326,6 +328,7 @@ extension Gallery {
         let sweep = Bitmap(40, 190)
         for k in 0..<20 { sweep.ctx.setFillColor(g.withAlphaComponent(0.05 + CGFloat(k) * 0.02).cgColor); poly(sweep.ctx, [(20, 190), (CGFloat(k) * 1.0, 0), (CGFloat(k) * 1.0 + 2, 0)], g.withAlphaComponent(0.04 + CGFloat(k) * 0.025)) }
         hands(&L, hour: baton(8, 100, 10, g), hourLen: 100, minute: sweep, minuteLen: 190, second: nil, secondLen: 0, cap: g)
+        battery(&L, s, CX - 46, H - 40, col(60, 255, 120))
         return L
     }
 
@@ -363,6 +366,11 @@ extension Gallery {
             L.items.append(Renderer.Item(4, [Renderer.icon(t, 30, colr)], cx - 15, cy - 26))
             let nd = Renderer.digitSet(Renderer.font(2, 26), .white, .white)
             L.items.append(Renderer.Item(6, nd.imgs, cx, cy + 10, type: t == 2 ? DataType.battery : DataType.heart, align: Align.center, dw: nd.w, dh: nd.h, sample: t == 2 ? 85 : 72))
+        }
+        if s.steps {
+            let nd = Renderer.digitSet(Renderer.font(2, 22), .white, .white)
+            L.items.append(Renderer.Item(4, [Renderer.icon(0, 22, col(60, 200, 255))], CX - 60, H - 36))
+            L.items.append(Renderer.Item(6, nd.imgs, CX - 32, H - 36 + (22 - nd.h) / 2, type: DataType.steps, align: Align.left, dw: nd.w, dh: nd.h, sample: 6240))
         }
         return L
     }
@@ -611,7 +619,7 @@ extension Gallery {
         let ck = clk(s.font, max(90, min(120, s.size)), W - 80, .white, UIColor(white: 0.85, alpha: 1))
         putClock(&L, ck, 310)
         date(&L, s, 310 + ck.dh + 6, Renderer.ui(s))
-        battery(&L, s, W - 110, 16)
+        battery(&L, s, CX - 46, H - 40)
         return L
     }
 
