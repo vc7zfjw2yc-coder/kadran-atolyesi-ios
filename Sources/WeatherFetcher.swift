@@ -59,26 +59,30 @@ final class WeatherFetcher: NSObject, CLLocationManagerDelegate {
         DispatchQueue.main.async { cb?(r, e) }
     }
 
-    static func toWatch(_ wmo: Int) -> Int {
+    /// Open-Meteo (WMO) kodunu saatin kullandığı Yahoo hava koduna çevirir (saatte simge testiyle doğrulandı)
+    static func toWatch(_ wmo: Int, day: Bool = true) -> Int {
         switch wmo {
-        case 0, 1: return 0
-        case 2: return 1
-        case 3: return 2
-        case 45, 48: return 18
-        case 51, 53, 55, 61: return 7
-        case 63: return 8
-        case 65: return 9
-        case 56, 57, 66, 67: return 19
-        case 71, 77: return 14
-        case 73: return 15
-        case 75: return 16
-        case 80, 81: return 3
-        case 82: return 10
-        case 85: return 13
-        case 86: return 17
-        case 95: return 4
-        case 96, 99: return 5
-        default: return 1
+        case 0: return day ? 32 : 31          // açık
+        case 1: return day ? 34 : 33          // çoğunlukla açık
+        case 2: return day ? 30 : 29          // parçalı bulutlu
+        case 3: return 26                     // kapalı
+        case 45, 48: return 20                // sis
+        case 51, 53, 55: return 9             // çisenti
+        case 56, 57: return 8                 // donan çisenti
+        case 61: return 11                    // hafif yağmur
+        case 63, 65: return 12                // yağmur
+        case 66, 67: return 10                // donan yağmur
+        case 71: return 14                    // hafif kar
+        case 73: return 16                    // kar
+        case 75: return 41                    // yoğun kar
+        case 77: return 13                    // kar taneleri
+        case 80, 81: return 40                // sağanak
+        case 82: return 12                    // kuvvetli sağanak
+        case 85: return 46                    // kar sağanağı
+        case 86: return 43                    // yoğun kar sağanağı
+        case 95: return 4                     // gök gürültülü fırtına
+        case 96, 99: return 3                 // şiddetli fırtına / dolu
+        default: return 26
         }
     }
 
@@ -110,7 +114,7 @@ final class WeatherFetcher: NSObject, CLLocationManagerDelegate {
         let lat = l.coordinate.latitude, lon = l.coordinate.longitude
         Task {
             do {
-                let url = String(format: "https://api.open-meteo.com/v1/forecast?latitude=%.4f&longitude=%.4f&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,pressure_msl,wind_speed_10m,visibility,uv_index&daily=weather_code,temperature_2m_max,temperature_2m_min&forecast_days=3&timezone=auto", lat, lon)
+                let url = String(format: "https://api.open-meteo.com/v1/forecast?latitude=%.4f&longitude=%.4f&current=temperature_2m,apparent_temperature,is_day,relative_humidity_2m,weather_code,pressure_msl,wind_speed_10m,visibility,uv_index&daily=weather_code,temperature_2m_max,temperature_2m_min&forecast_days=3&timezone=auto", lat, lon)
                 let j = try await json(url)
                 guard let cur = j["current"] as? [String: Any], let daily = j["daily"] as? [String: Any],
                       let dc = daily["weather_code"] as? [Int], let mx = daily["temperature_2m_max"] as? [Double],
@@ -135,7 +139,8 @@ final class WeatherFetcher: NSObject, CLLocationManagerDelegate {
                 let feels = Int(((cur["apparent_temperature"] as? Double) ?? Double(temp)).rounded())
                 // Saatte denenerek bulunan alanlar: 03 hava kodu, 04 şimdiki sıcaklık, 05 nem, 08 en düşük, 09 en yüksek, 0a hissedilen
                 tlv(0x02, cb)
-                tlv(0x03, [UInt8(WeatherFetcher.toWatch(code))])
+                let isDay = ((cur["is_day"] as? Int) ?? 1) == 1
+                tlv(0x03, [UInt8(WeatherFetcher.toWatch(code, day: isDay))])
                 tlv(0x04, [s8(Double(temp))])
                 tlv(0x08, [s8(mn.first ?? 0)])
                 tlv(0x09, [s8(mx.first ?? 0)])
