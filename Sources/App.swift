@@ -222,7 +222,7 @@ final class Model: ObservableObject {
 
     func send(file: Data? = nil, label: String = "") {
         guard let id = deviceId else { status = "Önce saati seç."; return }
-        if file == nil && d.template >= 9 {
+        if file == nil && (9...13).contains(d.template) {
             // hava durumu kadranı: önce havayı al, kadranla birlikte gönder
             busy = true
             status = "Hava durumu alınıyor…"
@@ -263,6 +263,7 @@ struct ContentView: View {
     @State var showDevices = false
     @State var showTest = false
     @State var pick: PhotosPickerItem?
+    @State var showGallery = false
 
     var acc: Color {
         let c = Renderer.colors[min(m.d.color, Renderer.colors.count - 1)]
@@ -277,6 +278,20 @@ struct ContentView: View {
                     .font(.subheadline).foregroundColor(.gray)
 
                 watch.frame(maxWidth: .infinity)
+
+                Button { showGallery = true } label: {
+                    HStack {
+                        Image(systemName: "square.grid.2x2.fill")
+                        Text("Tema galerisi").font(.headline)
+                        Spacer()
+                        Text(Gallery.name(m.d.template) ?? "").font(.subheadline).foregroundColor(.gray)
+                        Image(systemName: "chevron.right").foregroundColor(.gray)
+                    }
+                    .padding(.horizontal, 18).frame(height: 54)
+                    .background(RoundedRectangle(cornerRadius: 16).fill(Color(white: 0.11)))
+                    .overlay(RoundedRectangle(cornerRadius: 16).stroke(acc.opacity(0.6)))
+                }
+                .foregroundColor(.white)
 
                 VStack(alignment: .leading, spacing: 10) {
                     section("Şablon")
@@ -395,6 +410,7 @@ struct ContentView: View {
         }
         .background(Color(red: 0.03, green: 0.03, blue: 0.04).ignoresSafeArea())
         .sheet(isPresented: $showDevices) { deviceSheet }
+        .sheet(isPresented: $showGallery) { GalleryView(design: m.d) { t in m.d.template = t; showGallery = false } }
         .onChange(of: phase) { p in
             if p == .active { m.autoSync() }
             if p == .background { BackgroundSync.shared.schedule() }
@@ -478,5 +494,78 @@ extension UIImage {
         return UIGraphicsImageRenderer(size: CGSize(width: size.width * k, height: size.height * k), format: fmt).image { _ in
             draw(in: CGRect(origin: .zero, size: CGSize(width: size.width * k, height: size.height * k)))
         }
+    }
+}
+
+
+/// Tema galerisi ekranı: kategoriler ve önizlemeli tema kartları
+final class ThumbCache: ObservableObject {
+    @Published var images: [Int: UIImage] = [:]
+    private let q = DispatchQueue(label: "kadran.thumbs", qos: .userInitiated)
+    private var pending = Set<Int>()
+
+    func load(_ t: Int, _ base: Design) {
+        guard images[t] == nil, !pending.contains(t) else { return }
+        pending.insert(t)
+        var d = base; d.template = t
+        q.async {
+            let img = Renderer.compose(Renderer.layout(d, photo: nil)).scaled(164, 200)
+            let ui = UIImage(cgImage: img.cgImage)
+            DispatchQueue.main.async { self.images[t] = ui; self.pending.remove(t) }
+        }
+    }
+}
+
+struct GalleryView: View {
+    let design: Design
+    let choose: (Int) -> Void
+    @State var cat = Gallery.cats[0]
+    @StateObject var cache = ThumbCache()
+    let cols = [GridItem(.flexible(), spacing: 14), GridItem(.flexible(), spacing: 14)]
+
+    var body: some View {
+        NavigationView {
+            VStack(spacing: 10) {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 8) {
+                        ForEach(Gallery.cats, id: \.self) { c in
+                            Text(c).font(.system(size: 15, weight: .medium))
+                                .padding(.horizontal, 16).frame(height: 40)
+                                .background(Capsule().fill(cat == c ? Color(red: 0.48, green: 0.36, blue: 1).opacity(0.4) : Color(white: 0.12)))
+                                .overlay(Capsule().stroke(cat == c ? Color(red: 0.48, green: 0.36, blue: 1) : Color(white: 0.2)))
+                                .onTapGesture { cat = c }
+                        }
+                    }
+                    .padding(.horizontal, 16)
+                }
+                ScrollView {
+                    LazyVGrid(columns: cols, spacing: 16) {
+                        ForEach(Gallery.all.filter { $0.cat == cat }) { t in
+                            Button { choose(t.template) } label: {
+                                VStack(spacing: 8) {
+                                    ZStack {
+                                        RoundedRectangle(cornerRadius: 26).fill(Color(white: 0.09))
+                                        if let img = cache.images[t.template] {
+                                            Image(uiImage: img).resizable().aspectRatio(410.0 / 502.0, contentMode: .fit)
+                                                .clipShape(RoundedRectangle(cornerRadius: 20)).padding(6)
+                                        } else { ProgressView() }
+                                    }
+                                    .aspectRatio(410.0 / 502.0, contentMode: .fit)
+                                    .overlay(RoundedRectangle(cornerRadius: 26).stroke(design.template == t.template ? Color(red: 0.48, green: 0.36, blue: 1) : Color(white: 0.18), lineWidth: design.template == t.template ? 3 : 1))
+                                    Text(t.name).font(.subheadline.weight(.medium)).foregroundColor(.white)
+                                }
+                            }
+                            .onAppear { cache.load(t.template, design) }
+                        }
+                    }
+                    .padding(16)
+                    Text("Bir temaya dokun, sonra ana ekranda Saate gönder'e bas. Design: Ali Kıyak")
+                        .font(.footnote).foregroundColor(.gray).padding(.bottom, 20)
+                }
+            }
+            .navigationTitle("Tema galerisi")
+            .navigationBarTitleDisplayMode(.inline)
+        }
+        .preferredColorScheme(.dark)
     }
 }
