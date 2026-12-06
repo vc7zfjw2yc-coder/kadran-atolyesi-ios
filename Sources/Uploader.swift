@@ -86,7 +86,8 @@ final class Uploader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
     func upload(id: UUID, file: Data?, faceId: Int, weather: [UInt8]? = nil, done: @escaping (Bool, String) -> Void) {
         DispatchQueue.global().async {
             var ok = true
-            var message = file == nil ? "Hava durumu saate gönderildi." : (weather != nil ? "Kadran ve hava durumu saate gönderildi." : "Kadran saate gönderildi.")
+            var message = file != nil ? (weather != nil ? "Kadran ve hava durumu saate gönderildi." : "Kadran saate gönderildi.")
+                : (weather != nil ? "Hava durumu saate gönderildi." : "Saat ayarlandı.")
             do { try self.run(id: id, file: file, faceId: faceId, weather: weather) } catch {
                 ok = false; message = "Hata: \(error.localizedDescription)"
             }
@@ -138,6 +139,9 @@ final class Uploader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
         }
         Thread.sleep(forTimeInterval: 0.4)
         lock.lock(); cmdQ.removeAll(); fileQ.removeAll(); lock.unlock()
+        // saat ve tarihi telefonla eşitle (KIE OS her bağlantıda bunu yapıyor)
+        try cmd(p, cw, 0x04, 0x71, Uploader.timePayload())
+        _ = try? waitCmd(0x01, 5)
         if let file = file { try sendFile(p, cw, fc, fd, file, faceId) }
         if let w = weather {
             log("Hava durumu gönderiliyor…")
@@ -198,6 +202,16 @@ final class Uploader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
         try write(p, fc, [4]); try expectFile(4, 15)
         try write(p, fc, [5]); try expectFile(5, 15)
         DispatchQueue.main.async { self.onProgress?(100) }
+    }
+
+    /// Yerel saat: yıl(2) ay gün saat dakika saniye 01 00 01 saat_dilimi 00 (KIE OS kaydından)
+    static func timePayload() -> [UInt8] {
+        let cal = Calendar(identifier: .gregorian), d = Date()
+        let c = cal.dateComponents([.year, .month, .day, .hour, .minute, .second], from: d)
+        let y = c.year ?? 2026
+        let tz = TimeZone.current.secondsFromGMT(for: d) / 3600
+        return [UInt8(y & 0xff), UInt8((y >> 8) & 0xff), UInt8(c.month ?? 1), UInt8(c.day ?? 1), UInt8(c.hour ?? 0),
+                UInt8(c.minute ?? 0), UInt8(c.second ?? 0), 1, 0, 1, UInt8(bitPattern: Int8(tz)), 0]
     }
 
     // MARK: - yardımcılar

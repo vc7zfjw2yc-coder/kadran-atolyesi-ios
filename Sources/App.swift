@@ -21,6 +21,7 @@ final class Model: ObservableObject {
     @Published var statusColor = Color(white: 0.6)
     @Published var progress = 0.0
     @Published var busy = false
+    @Published var auto = UserDefaults.standard.bool(forKey: "auto") { didSet { UserDefaults.standard.set(auto, forKey: "auto") } }
 
     let up = Uploader()
     let wx = WeatherFetcher()
@@ -55,6 +56,22 @@ final class Model: ObservableObject {
         deviceId = f.id; deviceName = f.name
         UserDefaults.standard.set(f.id.uuidString, forKey: "dev")
         UserDefaults.standard.set(f.name, forKey: "devName")
+    }
+
+    /// Uygulama açıldığında: saati ayarla ve hava durumunu gönder (KIE OS olmadan kullanım için)
+    func autoSync() {
+        guard auto, !busy, deviceId != nil else { return }
+        sendWeather()
+    }
+
+    func syncTime() {
+        guard let id = deviceId else { status = "Önce saati seç."; return }
+        busy = true; statusColor = Color(white: 0.6); status = "Saat ayarlanıyor…"
+        up.upload(id: id, file: nil, faceId: 0, weather: nil) { ok, m in
+            self.busy = false
+            self.status = m
+            self.statusColor = ok ? Color(red: 0.49, green: 0.88, blue: 0.65) : Color(red: 1, green: 0.54, blue: 0.5)
+        }
     }
 
     func sendWeather() {
@@ -106,6 +123,7 @@ final class Model: ObservableObject {
 
 struct ContentView: View {
     @StateObject var m = Model()
+    @Environment(\.scenePhase) var phase
     @State var showDevices = false
     @State var showTest = false
     @State var pick: PhotosPickerItem?
@@ -192,6 +210,14 @@ struct ContentView: View {
                 .disabled(m.busy)
                 ProgressView(value: m.progress).tint(acc)
                 Text(m.status).font(.callout).foregroundColor(m.statusColor)
+                Text("KIE OS olmadan").font(.system(size: 15, weight: .semibold)).padding(.top, 14)
+                Toggle("Uygulamayı açınca saati ve hava durumunu güncelle", isOn: $m.auto).tint(acc)
+                Text("iPhone, uygulamaların arka planda saate bağlanmasına izin vermiyor. Güncelleme için uygulamayı açman yeterli. Bildirimleri iPhone'un kendisi iletebilir: Ayarlar > Bluetooth'ta saat için \"Bildirimleri Paylaş\" seçeneği varsa aç.")
+                    .font(.footnote).foregroundColor(.gray)
+                Button("Saati şimdi ayarla") { m.syncTime() }
+                    .frame(maxWidth: .infinity).frame(height: 46)
+                    .background(Capsule().fill(Color(white: 0.16)))
+                    .disabled(m.busy)
                 Button("Hava durumunu gönder") { m.sendWeather() }
                     .frame(maxWidth: .infinity).frame(height: 46)
                     .background(Capsule().fill(Color(white: 0.16)))
@@ -207,6 +233,8 @@ struct ContentView: View {
         }
         .background(Color(red: 0.03, green: 0.03, blue: 0.04).ignoresSafeArea())
         .sheet(isPresented: $showDevices) { deviceSheet }
+        .onChange(of: phase) { p in if p == .active { m.autoSync() } }
+        .onAppear { DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { m.autoSync() } }
         .fileImporter(isPresented: $showTest, allowedContentTypes: [.data]) { r in
             if case .success(let url) = r {
                 let ok = url.startAccessingSecurityScopedResource()
