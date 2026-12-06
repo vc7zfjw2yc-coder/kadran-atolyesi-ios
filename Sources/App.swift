@@ -21,7 +21,11 @@ final class Model: ObservableObject {
     @Published var statusColor = Color(white: 0.6)
     @Published var progress = 0.0
     @Published var busy = false
-    @Published var testCode = UserDefaults.standard.integer(forKey: "testCode")
+    @Published var kisiler: [Kisi] = {
+        if let d = UserDefaults.standard.data(forKey: "kisiler"), let v = try? JSONDecoder().decode([Kisi].self, from: d) { return v }
+        return []
+    }() { didSet { if let d = try? JSONEncoder().encode(kisiler) { UserDefaults.standard.set(d, forKey: "kisiler") } } }
+    private var lastAuto = Date.distantPast
     @Published var auto = UserDefaults.standard.bool(forKey: "auto") { didSet { UserDefaults.standard.set(auto, forKey: "auto") } }
 
     let up = Uploader()
@@ -61,7 +65,9 @@ final class Model: ObservableObject {
 
     /// Uygulama açıldığında: saati ayarla ve hava durumunu gönder (KIE OS olmadan kullanım için)
     func autoSync() {
-        guard auto, !busy, deviceId != nil else { return }
+        // dosya/kişi seçiciden dönünce de tetiklenmesin: en fazla 10 dakikada bir
+        guard auto, !busy, deviceId != nil, Date().timeIntervalSince(lastAuto) > 600 else { return }
+        lastAuto = Date()
         sendWeather()
     }
 
@@ -103,6 +109,23 @@ final class Model: ObservableObject {
                 self.status = r.summary + "\n" + m
                 self.statusColor = ok ? Color(red: 0.49, green: 0.88, blue: 0.65) : Color(red: 1, green: 0.54, blue: 0.5)
             }
+        }
+    }
+
+    func addContacts(_ list: [Kisi]) {
+        var all = kisiler
+        for k in list where !all.contains(k) { all.append(k) }
+        if all.count > Kisi.max { status = "Saate en fazla \(Kisi.max) kişi gönderilebilir; fazlası eklenmedi." }
+        kisiler = Array(all.prefix(Kisi.max))
+    }
+
+    func sendContacts() {
+        guard let id = deviceId else { status = "Önce saati seç."; return }
+        busy = true; progress = 0; statusColor = Color(white: 0.6); status = "Rehber gönderiliyor…"
+        up.upload(id: id, file: nil, faceId: 0, weather: nil, contacts: Kisi.packets(kisiler)) { ok, m in
+            self.busy = false
+            self.status = ok ? "\(self.kisiler.count) kişi saate gönderildi." : m
+            self.statusColor = ok ? Color(red: 0.49, green: 0.88, blue: 0.65) : Color(red: 1, green: 0.54, blue: 0.5)
         }
     }
 
@@ -234,17 +257,31 @@ struct ContentView: View {
                     .frame(maxWidth: .infinity).frame(height: 46)
                     .background(Capsule().fill(Color(white: 0.16)))
                     .disabled(m.busy)
-                Button("Simge testi: kod \(m.testCode) gönder") {
-                    let n = m.testCode
-                    m.sendWeatherBytes(WeatherFetcher.codeTest(n), label: "Kod \(n) gönderildi. Saatte sıcaklık \(n)° görünmeli; simgeyi not et.")
-                    m.testCode = n + 1
-                    UserDefaults.standard.set(n + 1, forKey: "testCode")
+                Text("Rehber").font(.system(size: 15, weight: .semibold)).padding(.top, 14)
+                Text("Saatten arama yaparken görünecek kişiler (en fazla \(Kisi.max)).").font(.footnote).foregroundColor(.gray)
+                ForEach(m.kisiler) { k in
+                    HStack {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(k.name).font(.callout)
+                            Text(k.number).font(.caption).foregroundColor(.gray)
+                        }
+                        Spacer()
+                        Button { m.kisiler.removeAll { $0 == k } } label: {
+                            Image(systemName: "xmark.circle.fill").foregroundColor(Color(white: 0.4)).font(.title3)
+                        }
+                    }
+                    .padding(.vertical, 4)
                 }
-                .frame(maxWidth: .infinity).frame(height: 46)
-                .background(Capsule().fill(Color(white: 0.16)))
-                .disabled(m.busy)
-                Button("Simge testini baştan başlat") { m.testCode = 0; UserDefaults.standard.set(0, forKey: "testCode") }
-                    .font(.footnote)
+                HStack(spacing: 10) {
+                    Button("Kişi ekle") { ContactPicker.shared.present { m.addContacts($0) } }
+                        .frame(maxWidth: .infinity).frame(height: 46)
+                        .background(Capsule().fill(Color(white: 0.16)))
+                    Button("Rehberi saate gönder") { m.sendContacts() }
+                        .frame(maxWidth: .infinity).frame(height: 46)
+                        .background(Capsule().fill(Color(red: 0.48, green: 0.36, blue: 1)))
+                        .foregroundColor(.white)
+                        .disabled(m.busy || m.kisiler.isEmpty)
+                }
                 Button("Test dosyası gönder") { showTest = true }
                     .frame(maxWidth: .infinity).frame(height: 46)
                     .background(Capsule().fill(Color(white: 0.16)))
