@@ -18,6 +18,20 @@ final class WeatherFetcher: NSObject, CLLocationManagerDelegate {
         return o
     }
 
+    /// Veri testi için ayırt edilebilir sahte değerler: sıcaklık 21, en düşük -9, en yüksek 12, nem 77, hissedilen -7, UV 5, rüzgâr 6
+    static func probePayload() -> [UInt8] {
+        func tlv(_ t: UInt8, _ v: [UInt8]) -> [UInt8] { [t, UInt8(v.count)] + v }
+        func s8(_ v: Int) -> UInt8 { UInt8(bitPattern: Int8(v)) }
+        var o: [UInt8] = []
+        o += tlv(0x02, Array("Test".utf8))
+        o += tlv(0x03, [30]); o += tlv(0x04, [s8(21)])
+        o += tlv(0x08, [s8(-9)]); o += tlv(0x09, [s8(12)])
+        o += tlv(0x05, [77]); o += tlv(0x0a, [s8(-7)]); o += tlv(0x0b, [5])
+        o += tlv(0x11, [0x40, 0x1f, 0, 0]); o += tlv(0x0c, [0xfe, 0x03, 0, 0]); o += tlv(0x1f, [6])
+        for (d, mn, mx) in [(1, -8, 13), (2, -6, 14), (3, -5, 15)] { o += tlv(0x1d, [UInt8(d), 30, 0, s8(mn), s8(mx)]) }
+        return o
+    }
+
     struct Result { let payload: [UInt8]; let summary: String }
 
     private let lm = CLLocationManager()

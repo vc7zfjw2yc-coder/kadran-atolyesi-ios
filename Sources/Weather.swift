@@ -190,7 +190,7 @@ enum Weather {
         [[110, 15, 25], [200, 40, 50], [250, 110, 100]], [[120, 80, 20], [210, 150, 50], [250, 210, 120]]]
 
     /// Veri türü testi: aday türlerin değerlerini etiketleriyle gösterir (en düşük/en yüksek sıcaklık vb. bulmak için)
-    static let probeTypes = [3, 5, 6, 7, 8, 10, 11, 14, 15, 16, 18, 19, 20, 21, 214, 216]
+    static let probeTypes = [14, 15, 16, 20, 22, 23, 240, 241, 242, 243, 244, 245, 246, 247, 249, 250]
     static func probe(_ s: Design) -> Renderer.Layout {
         let bg = Bitmap(W, H)
         bg.ctx.setFillColor(UIColor.black.cgColor); bg.ctx.fill(CGRect(x: 0, y: 0, width: W, height: H))

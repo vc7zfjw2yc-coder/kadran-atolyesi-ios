@@ -144,12 +144,10 @@ final class Model: ObservableObject {
     /// Veri türü testi kadranını hava durumuyla birlikte gönderir
     func sendProbe() {
         guard let id = deviceId else { status = "Önce saati seç."; return }
-        busy = true; status = "Hava durumu alınıyor…"
         var t = d; t.template = 99
         let data = Renderer.buildFile(t, photo: nil)
-        wx.fetch { r, _ in
-            self.sendFace(id: id, file: data, label: "Veri testi gönderiliyor… " + (r?.summary ?? ""), weather: r?.payload)
-        }
+        sendFace(id: id, file: data, label: "Veri testi. Test değerleri: sıcaklık 21, en düşük -9, en yüksek 12, nem 77, hissedilen -7, UV 5, rüzgâr 6",
+                 weather: WeatherFetcher.probePayload())
     }
 
     private func sendFace(id: UUID, file: Data?, label: String, weather: [UInt8]?) {
