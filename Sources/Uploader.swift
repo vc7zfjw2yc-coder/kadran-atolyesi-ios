@@ -31,7 +31,6 @@ final class Uploader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
     private var pendingServices = 0
     private var lastError: String?
     private var lastSize = 0
-    private var diag = ""
 
     override init() {
         super.init()
@@ -100,10 +99,9 @@ final class Uploader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
             var ok = true
             var message = file != nil ? (weather != nil ? "Kadran ve hava durumu saate gönderildi." : "Kadran saate gönderildi.")
                 : (weather != nil ? "Hava durumu saate gönderildi." : "Saat ayarlandı.")
-            self.diag = ""
             do {
                 try self.run(id: id, file: file, faceId: faceId, weather: weather, contacts: contacts)
-                if contacts != nil { message = "Rehber saate gönderildi.\n[tanı: " + self.diag + "]" }
+                if contacts != nil { message = "Rehber saate gönderildi." }
             } catch {
                 ok = false; message = "Hata: \(error.localizedDescription)"
             }
@@ -175,33 +173,11 @@ final class Uploader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
             _ = try waitCmd(0x01, 8)
         }
         if let list = contacts {
-            diag = "mtu \(p.maximumWriteValueLength(for: .withoutResponse)); "
-            // KIE OS'un rehberden önceki sırası (kayıttan, birebir): arama özelliği aç, bağlama başla,
-            // ayarlar (0c, saat, dil 0b, kullanıcı bilgisi 30), bağlama bitir
-            let seq: [(UInt8, [UInt8])] = [
-                (0x1a, [0x25, 0x01]), (0x91, [0x01, 0x01]), (0x93, [0x01]), (0x0c, [0x00]),
-                (0x04, Uploader.timePayload()), (0x0b, [0x25]), (0x30, [0x00, 0x1a, 0xb4, 0x8a, 0x02]), (0x94, [0x01])
-            ]
-            for (c, pl) in seq {
-                try cmd(p, cw, c, 0x71, pl)
-                let r = (try? waitCmd(0x01, 4)) ?? []
-                diag += String(format: "%02x", c) + "→" + hex(r) + " "
-                if c == 0x91 { Thread.sleep(forTimeInterval: 1) }
-            }
-            Thread.sleep(forTimeInterval: 1)
-            diag += "; "
             for (i, pk) in list.enumerated() {
                 log("Rehber gönderiliyor… (\(i + 1)/\(list.count))")
-                // saat meşgulse (yanıt 0601) biraz bekleyip yeniden dene
-                var accepted = false
-                for attempt in 0..<3 where !accepted {
-                    if attempt > 0 { Thread.sleep(forTimeInterval: 2) }
-                    try cmd(p, cw, 0x06, 0x71, pk)
-                    let r = try waitCmd(0x01, 8)
-                    diag += "p\(i + 1) \(pk.count + 6)B → \(hex(r)); "
-                    accepted = r.count >= 2 && r[1] == 0
-                }
-                if !accepted { throw Fail("saat rehberi kabul etmedi [\(diag)]. Ayarlar > Bluetooth'tan \"Ks Pro\"yu eşleştirip tekrar dene.") }
+                try cmd(p, cw, 0x06, 0x71, pk)
+                let r = try waitCmd(0x01, 8)
+                if r.count >= 2 && r[1] != 0 { throw Fail("saat rehberi kabul etmedi (\(hex(r))). Saati yeniden başlatıp tekrar dene.") }
             }
         }
     }
