@@ -182,12 +182,32 @@ enum Weather {
                         "Yağmurlu", "Karlı", "Sağanak", "Karla karışık", "Güneşli", "Gök gürültülü",
                         "Şiddetli fırtına", "Tozlu", "Kasırga", "Rüzgarlı"]
 
-    /// Kart renkleri, "Renk" seçimine göre (Mor: alacakaranlık, Mavi: gündüz, Turuncu: gün batımı, Buz: gece …)
-    static let skyPalettes: [[[CGFloat]]] = [
-        [[58, 30, 140], [118, 80, 225], [185, 150, 255]], [[26, 84, 204], [69, 148, 242], [140, 204, 255]],
-        [[120, 40, 90], [230, 90, 60], [255, 175, 90]], [[10, 90, 80], [30, 160, 130], [120, 220, 190]],
-        [[110, 30, 90], [220, 70, 150], [255, 150, 200]], [[12, 22, 60], [30, 55, 120], [70, 100, 170]],
-        [[110, 15, 25], [200, 40, 50], [250, 110, 100]], [[120, 80, 20], [210, 150, 50], [250, 210, 120]]]
+    /// Canlı kart renkleri: havaya göre (güneşli, parçalı, gece, bulutlu, yağmur, kar, fırtına, rüzgâr)
+    static let wxPal: [[[CGFloat]]] = [
+        [[20, 110, 230], [60, 160, 250], [130, 210, 255]], [[40, 100, 200], [80, 140, 225], [150, 195, 240]],
+        [[8, 14, 45], [20, 35, 90], [45, 70, 140]], [[55, 70, 95], [90, 108, 135], [140, 155, 180]],
+        [[30, 45, 75], [50, 75, 115], [85, 115, 155]], [[70, 95, 135], [110, 140, 180], [165, 190, 220]],
+        [[30, 20, 55], [65, 45, 95], [110, 85, 140]], [[20, 90, 100], [40, 140, 145], [110, 195, 190]]]
+    /// saatin 24 simgesinin hangi renk grubuna düştüğü
+    static let wxGroup = [5, 2, 3, 4, 3, 5, 5, 0, 6, 4, 1, 1, 2, 6, 4, 5, 4, 5, 0, 6, 6, 3, 6, 7]
+
+    static func cardImage(_ g: Int, _ w: Int, _ h: Int) -> Bitmap {
+        let b = Bitmap(w, h)
+        let c = b.ctx
+        let r = CGRect(x: 0, y: 0, width: w, height: h)
+        c.addPath(UIBezierPath(roundedRect: r, cornerRadius: 30).cgPath)
+        c.clip()
+        let pal = wxPal[g].map { UIColor(red: $0[0] / 255, green: $0[1] / 255, blue: $0[2] / 255, alpha: 1) }
+        Renderer.linear(c, pal, [0, 0.6, 1], CGPoint(x: 0, y: 0), CGPoint(x: 0, y: h))
+        if g == 2 {
+            for (x, y) in [(300, 40), (340, 90), (250, 70), (200, 30), (360, 150)] as [(CGFloat, CGFloat)] { circle(c, x, y, 2, UIColor(white: 1, alpha: 0.7)) }
+        } else if g != 0 {
+            let soft = UIColor(white: 1, alpha: 0.12)
+            cloud(c, r.maxX - 70, r.maxY - 22, 170, soft)
+            cloud(c, 120, r.maxY + 6, 220, soft)
+        }
+        return b
+    }
 
     /// Veri türü testi: aday türlerin değerlerini etiketleriyle gösterir (en düşük/en yüksek sıcaklık vb. bulmak için)
     static let probeTypes = [14, 15, 16, 20, 22, 23, 240, 241, 242, 243, 244, 245, 246, 247, 249, 250]
@@ -214,23 +234,13 @@ enum Weather {
     /// "Gökyüzü" kadranı: üstte gökyüzü kartı (canlı simge, sıcaklık, durum yazısı, tarih), altta büyük saat ve bilgiler
     static func sky(_ s: Design, photo: UIImage?) -> Renderer.Layout {
         let bg = Renderer.background(s, photo: photo)
-        let c = bg.ctx
         let card = CGRect(x: 14, y: 14, width: CGFloat(W - 28), height: 210)
-        c.saveGState()
-        c.addPath(UIBezierPath(roundedRect: card, cornerRadius: 30).cgPath)
-        c.clip()
-        let pal = skyPalettes[min(max(s.color, 0), skyPalettes.count - 1)].map { UIColor(red: $0[0] / 255, green: $0[1] / 255, blue: $0[2] / 255, alpha: 1) }
-        Renderer.linear(c, pal, [0, 0.6, 1],
-                        CGPoint(x: 0, y: card.minY), CGPoint(x: 0, y: card.maxY))
-        // yumuşak bulut süsleri
-        let soft = UIColor(white: 1, alpha: 0.13)
-        cloud(c, card.maxX - 70, card.maxY - 22, 170, soft)
-        cloud(c, card.minX + 120, card.maxY + 6, 220, soft)
-        cloud(c, card.maxX - 40, card.minY + 30, 110, UIColor(white: 1, alpha: 0.08))
-        c.restoreGState()
 
         var L = Renderer.Layout(bg: bg)
         let sf = Templates.smallFont(s)
+        // canlı kart: rengi havaya göre değişir (simgeyle aynı veri; gece laciverti, yağmurda gri-mavi …)
+        let cards = (0..<8).map { cardImage($0, Int(card.width), Int(card.height)) }
+        L.items.append(Renderer.Item(5, wxGroup.map { cards[$0] }, Int(card.minX), Int(card.minY), type: typeIcon, sample: 11))
         // canlı hava simgesi
         L.items.append(Renderer.Item(5, (0..<24).map { icon($0, 124) }, 30, 34, type: typeIcon, sample: 11))
         // sıcaklık + birim

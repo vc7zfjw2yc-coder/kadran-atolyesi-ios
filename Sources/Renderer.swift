@@ -497,14 +497,18 @@ enum Renderer {
         let bgId = fb.addImage(L.bg.faceImage(alpha: false))
         fb.addStatic(bgId, 0, 0)
         var done: [ObjectIdentifier: [Int]] = [:]
+        var once: [ObjectIdentifier: Int] = [:]   // aynı resim bir listede tekrar ediyorsa (canlı kart) dosyaya bir kez yazılır
         for it in L.items {
             let key = ObjectIdentifier(it.imgs[0])
             var ids = done[key]
             if ids == nil {
                 ids = it.imgs.map { bm -> Int in
+                    if it.kind != 8, let id = once[ObjectIdentifier(bm)] { return id }
                     var im = bm.faceImage(alpha: true)
                     if it.kind == 8 { im.raw = true; im.dither = 0 }
-                    return fb.addImage(im)
+                    let id = fb.addImage(im)
+                    if it.kind != 8 { once[ObjectIdentifier(bm)] = id }
+                    return id
                 }
                 done[key] = ids
             }
