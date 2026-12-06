@@ -182,6 +182,35 @@ enum Weather {
                         "Yağmurlu", "Karlı", "Sağanak", "Karla karışık", "Güneşli", "Gök gürültülü",
                         "Şiddetli fırtına", "Tozlu", "Kasırga", "Rüzgarlı"]
 
+    /// Kart renkleri, "Renk" seçimine göre (Mor: alacakaranlık, Mavi: gündüz, Turuncu: gün batımı, Buz: gece …)
+    static let skyPalettes: [[[CGFloat]]] = [
+        [[58, 30, 140], [118, 80, 225], [185, 150, 255]], [[26, 84, 204], [69, 148, 242], [140, 204, 255]],
+        [[120, 40, 90], [230, 90, 60], [255, 175, 90]], [[10, 90, 80], [30, 160, 130], [120, 220, 190]],
+        [[110, 30, 90], [220, 70, 150], [255, 150, 200]], [[12, 22, 60], [30, 55, 120], [70, 100, 170]],
+        [[110, 15, 25], [200, 40, 50], [250, 110, 100]], [[120, 80, 20], [210, 150, 50], [250, 210, 120]]]
+
+    /// Veri türü testi: aday türlerin değerlerini etiketleriyle gösterir (en düşük/en yüksek sıcaklık vb. bulmak için)
+    static let probeTypes = [3, 5, 6, 7, 8, 10, 11, 14, 15, 16, 18, 19, 20, 21, 214, 216]
+    static func probe(_ s: Design) -> Renderer.Layout {
+        let bg = Bitmap(W, H)
+        bg.ctx.setFillColor(UIColor.black.cgColor); bg.ctx.fill(CGRect(x: 0, y: 0, width: W, height: H))
+        Templates.label(bg, "VERİ TESTİ", 2, 26, .white, 20, 12)
+        var L = Renderer.Layout(bg: bg)
+        let nd = Renderer.digitSet(Renderer.font(2, 30), .white, .white)
+        let minus = Bitmap(nd.w * 2 / 3, nd.h)
+        minus.ctx.setFillColor(UIColor.white.cgColor)
+        minus.ctx.fill(CGRect(x: 2, y: CGFloat(nd.h) * 0.46, width: CGFloat(minus.w - 4), height: CGFloat(nd.h) * 0.1))
+        for (i, t) in probeTypes.enumerated() {
+            let col = i / 8, row = i % 8
+            let x0 = 20 + col * 200, y = 56 + row * 54
+            Templates.label(bg, "\(t):", 2, 26, UIColor(red: 1, green: 0.8, blue: 0.3, alpha: 1), CGFloat(x0), CGFloat(y + 4))
+            let it = Renderer.Item(6, nd.imgs, x0 + 180, y, type: t, align: Align.right, dw: nd.w, dh: nd.h, sample: 0)
+            it.minus = minus
+            L.items.append(it)
+        }
+        return L
+    }
+
     /// "Gökyüzü" kadranı: üstte gökyüzü kartı (canlı simge, sıcaklık, durum yazısı, tarih), altta büyük saat ve bilgiler
     static func sky(_ s: Design, photo: UIImage?) -> Renderer.Layout {
         let bg = Renderer.background(s, photo: photo)
@@ -190,8 +219,8 @@ enum Weather {
         c.saveGState()
         c.addPath(UIBezierPath(roundedRect: card, cornerRadius: 30).cgPath)
         c.clip()
-        Renderer.linear(c, [UIColor(red: 0.10, green: 0.33, blue: 0.80, alpha: 1), UIColor(red: 0.27, green: 0.58, blue: 0.95, alpha: 1),
-                            UIColor(red: 0.55, green: 0.80, blue: 1.0, alpha: 1)], [0, 0.6, 1],
+        let pal = skyPalettes[min(max(s.color, 0), skyPalettes.count - 1)].map { UIColor(red: $0[0] / 255, green: $0[1] / 255, blue: $0[2] / 255, alpha: 1) }
+        Renderer.linear(c, pal, [0, 0.6, 1],
                         CGPoint(x: 0, y: card.minY), CGPoint(x: 0, y: card.maxY))
         // yumuşak bulut süsleri
         let soft = UIColor(white: 1, alpha: 0.13)

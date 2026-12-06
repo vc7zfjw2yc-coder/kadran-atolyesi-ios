@@ -374,6 +374,7 @@ enum Renderer {
         case 8: return Templates.gradient(s)
         case 9: return Weather.layout(s, photo: photo)
         case 10: return Weather.sky(s, photo: photo)
+        case 99: return Weather.probe(s)
         default: break
         }
         var L = Layout(bg: background(s, photo: photo))

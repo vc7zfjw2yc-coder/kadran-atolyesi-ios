@@ -141,6 +141,17 @@ final class Model: ObservableObject {
         sendFace(id: id, file: file, label: label, weather: nil)
     }
 
+    /// Veri türü testi kadranını hava durumuyla birlikte gönderir
+    func sendProbe() {
+        guard let id = deviceId else { status = "Önce saati seç."; return }
+        busy = true; status = "Hava durumu alınıyor…"
+        var t = d; t.template = 99
+        let data = Renderer.buildFile(t, photo: nil)
+        wx.fetch { r, _ in
+            self.sendFace(id: id, file: data, label: "Veri testi gönderiliyor… " + (r?.summary ?? ""), weather: r?.payload)
+        }
+    }
+
     private func sendFace(id: UUID, file: Data?, label: String, weather: [UInt8]?) {
         busy = true; progress = 0; statusColor = Color(white: 0.6)
         status = label.isEmpty ? "Kadran hazırlanıyor…" : label
@@ -282,6 +293,10 @@ struct ContentView: View {
                         .foregroundColor(.white)
                         .disabled(m.busy || m.kisiler.isEmpty)
                 }
+                Button("Veri testi kadranı gönder") { m.sendProbe() }
+                    .frame(maxWidth: .infinity).frame(height: 46)
+                    .background(Capsule().fill(Color(white: 0.16)))
+                    .disabled(m.busy)
                 Button("Test dosyası gönder") { showTest = true }
                     .frame(maxWidth: .infinity).frame(height: 46)
                     .background(Capsule().fill(Color(white: 0.16)))
