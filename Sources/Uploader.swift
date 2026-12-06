@@ -176,6 +176,13 @@ final class Uploader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
         }
         if let list = contacts {
             diag = "mtu \(p.maximumWriteValueLength(for: .withoutResponse)); "
+            // KIE OS bağlanırken saati "bağlı uygulama" olarak işaretliyor (0x1a, eşleştirme başla/bitir); rehber bunu bekliyor olabilir
+            for (c, t, pl) in [(UInt8(0x94), UInt8(0x70), [UInt8(0)]), (0x1a, 0x71, [0x25, 0x01]), (0x93, 0x71, [0x01]), (0x94, 0x71, [0x01])] as [(UInt8, UInt8, [UInt8])] {
+                try cmd(p, cw, c, t, pl)
+                let r = (try? waitCmd(t == 0x70 ? c : 0x01, 4)) ?? []
+                diag += String(format: "%02x", c) + "→" + hex(r) + " "
+            }
+            diag += "; "
             for (i, pk) in list.enumerated() {
                 log("Rehber gönderiliyor… (\(i + 1)/\(list.count))")
                 try cmd(p, cw, 0x06, 0x71, pk)
