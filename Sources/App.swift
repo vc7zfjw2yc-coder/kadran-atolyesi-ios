@@ -128,7 +128,7 @@ final class Model: ObservableObject {
         lastAuto = Date()
         // Hava kadranı ve Canlı bulut: arka plan/tahmin kadrana çizili; 3 saatten eskiyse kadranı da yenile
         let lastFace = UserDefaults.standard.object(forKey: "lastFace") as? Date ?? .distantPast
-        if (d.template == 12 || d.template == 13) && Date().timeIntervalSince(lastFace) > 3 * 3600 { send(); return }
+        if [10, 12, 13].contains(d.template) && Date().timeIntervalSince(lastFace) > 3 * 3600 { send(); return }
         sendWeather()
     }
 
@@ -171,7 +171,7 @@ final class Model: ObservableObject {
                 self.statusColor = ok ? Color(red: 0.49, green: 0.88, blue: 0.65) : Color(red: 1, green: 0.54, blue: 0.5)
                 // arka planı havaya göre çizilen kadranlarda hava değiştiyse (bulut → yağmur, gündüz → gece) kadranı da yenile
                 let ud = UserDefaults.standard
-                if ok && (self.d.template == 12 || self.d.template == 13),
+                if ok && [10, 12, 13].contains(self.d.template),
                    ud.string(forKey: "faceSky") != Model.skyKey() {
                     DispatchQueue.main.asyncAfter(deadline: .now() + 2) { self.send() }
                 }

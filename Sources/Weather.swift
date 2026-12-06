@@ -263,7 +263,20 @@ enum Weather {
     static func sky(_ s: Design, photo: UIImage?) -> Renderer.Layout {
         let bg = Renderer.background(s, photo: photo)
         let card = CGRect(x: 14, y: 14, width: CGFloat(W - 28), height: 210)
-        paintCard(bg.ctx, card, pal(s), night: s.color == 5)
+        // kart: o anki gerçek hava (gerçekçi bulutlar, yağmur, kar, gece …); kadran gönderildiği anki hali çizilir
+        let dd = UserDefaults.standard
+        let cb = Bitmap(Int(card.width), Int(card.height))
+        scene(cb.ctx, dd.object(forKey: "cCode") as? Int ?? 2, dd.object(forKey: "cDay") as? Bool ?? true)
+        // yazılar okunsun diye kartın üst kısmına hafif gölge
+        for y in 0..<cb.h {
+            let a = max(0, 0.28 * (1 - CGFloat(y) / CGFloat(cb.h)))
+            cb.ctx.setFillColor(UIColor(white: 0, alpha: a).cgColor); cb.ctx.fill(CGRect(x: 0, y: CGFloat(y), width: CGFloat(cb.w), height: 1))
+        }
+        bg.ctx.saveGState()
+        bg.ctx.addPath(UIBezierPath(roundedRect: card, cornerRadius: 30).cgPath)
+        bg.ctx.clip()
+        bg.draw(cb, card.minX, card.minY)
+        bg.ctx.restoreGState()
         var L = Renderer.Layout(bg: bg)
         let sf = Templates.smallFont(s)
         // canlı hava simgesi
