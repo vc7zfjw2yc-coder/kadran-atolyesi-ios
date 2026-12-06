@@ -291,4 +291,79 @@ enum Weather {
         }
         return L
     }
+
+    /// "Süper Hava" için üst gökyüzü: havaya göre renk, aşağıya doğru siyaha karışır
+    static func skyFade(_ g: Int, _ w: Int, _ h: Int) -> Bitmap {
+        let b = Bitmap(w, h)
+        let c = b.ctx
+        let p = wxPal[g]
+        for y in 0..<h {
+            let t = CGFloat(y) / CGFloat(max(1, h - 1))
+            let k = min(1, t / 0.7)
+            let a = p[0], m = p[1]
+            let alpha = t < 0.55 ? 1 : max(0, 1 - (t - 0.55) / 0.45)
+            c.setFillColor(red: (a[0] + (m[0] - a[0]) * k) / 255, green: (a[1] + (m[1] - a[1]) * k) / 255, blue: (a[2] + (m[2] - a[2]) * k) / 255, alpha: alpha)
+            c.fill(CGRect(x: 0, y: CGFloat(y), width: CGFloat(w), height: 1))
+        }
+        if g == 2 {
+            for (x, y) in [(60, 50), (110, 120), (330, 40), (370, 110), (300, 150), (40, 170)] as [(CGFloat, CGFloat)] { circle(c, x, y, 2, UIColor(white: 1, alpha: 0.7)) }
+        }
+        return b
+    }
+
+    /// "Süper Hava": tam ekran canlı gökyüzü, ortada büyük hava resmi, durum satırı, büyük saat + saniye, altta bilgiler
+    static func superWx(_ s: Design, photo: UIImage?) -> Renderer.Layout {
+        let bg = Bitmap(W, H)
+        bg.ctx.setFillColor(UIColor.black.cgColor); bg.ctx.fill(CGRect(x: 0, y: 0, width: W, height: H))
+        var L = Renderer.Layout(bg: bg)
+        let sf = Templates.smallFont(s)
+        let acc = Renderer.ui(s)
+        // canlı gökyüzü
+        let skies = (0..<8).map { skyFade($0, W, 290) }
+        L.items.append(Renderer.Item(5, wxGroup.map { skies[$0] }, 0, 0, type: typeIcon, sample: 11))
+        // üstte pil
+        let sd = Renderer.digitSet(Renderer.font(sf, 22), .white, .white)
+        let pct = Renderer.textImage(Renderer.font(sf, 18), "%", .white)
+        L.items.append(Renderer.Item(4, [Renderer.icon(2, 22, .white)], W / 2 - 46, 12))
+        Templates.pctNumber(&L, sd, pct, W / 2 + 24, 12, DataType.battery, 85)
+        // büyük hava resmi
+        L.items.append(Renderer.Item(5, (0..<24).map { icon($0, 140) }, (W - 140) / 2, 40, type: typeIcon, sample: 11))
+        // durum satırı: sıcaklık | durum | nabız
+        let rowY = 192
+        let td = Renderer.digitSet(Renderer.font(sf, 30), .white, .white)
+        let units = Renderer.wordSet(Renderer.font(sf, 22), ["°C", "°F"], .white)
+        let minus = Bitmap(td.w * 2 / 3, td.h)
+        minus.ctx.setFillColor(UIColor.white.cgColor)
+        minus.ctx.fill(CGRect(x: 2, y: CGFloat(td.h) * 0.46, width: CGFloat(minus.w - 4), height: CGFloat(td.h) * 0.1))
+        let tRight = 96
+        let temp = Renderer.Item(6, td.imgs, tRight, rowY, type: typeTemp, align: Align.right, dw: td.w, dh: td.h, sample: 24)
+        temp.minus = minus
+        L.items.append(temp)
+        L.items.append(Renderer.Item(5, units.imgs, tRight + 2, rowY + 2, type: typeUnit, sample: 0))
+        let words = Renderer.wordSet(Renderer.font(sf, 24), names, .white)
+        L.items.append(Renderer.Item(5, words.imgs, W / 2 - words.w / 2, rowY + (td.h - words.h) / 2, type: typeIcon, sample: 11))
+        L.items.append(Renderer.Item(4, [Renderer.icon(1, 22, UIColor(red: 1, green: 0.35, blue: 0.4, alpha: 1))], W - 96, rowY + (td.h - 22) / 2))
+        L.items.append(Renderer.Item(6, td.imgs, W - 30, rowY, type: DataType.heart, align: Align.right, dw: td.w, dh: td.h, sample: 72))
+        // tarih
+        Templates.date(&L, s, sf, W / 2, rowY + td.h + 14, 24, center: true)
+        // büyük saat + saniye
+        let secF = Renderer.font(s.font, 44)
+        let sec = Renderer.digitSet(secF, acc, acc)
+        let ck = Templates.clock(s, s.font, min(120, s.size), W - 40 - 2 * sec.w - 10, 4, true)
+        let total = 4 * ck.dw + ck.cw + 10 + 2 * sec.w
+        let cx0 = (W - total) / 2, cy = 288
+        Templates.hhmm(&L, ck, cx0, cy)
+        L.items.append(Renderer.Item(6, sec.imgs, cx0 + 4 * ck.dw + ck.cw + 10, cy + ck.dh - sec.h - 4, type: 14, dw: sec.w, dh: sec.h, sample: 36, pad2: true))
+        // altta adım, kalori, nabız yerine pil zaten üstte
+        let nd = Renderer.digitSet(Renderer.font(sf, 26), .white, .white)
+        let by = min(H - 50, cy + ck.dh + 30)
+        let cols: [(Int, Int, Int)] = [(0, DataType.steps, 6240), (3, DataType.kcal, 245)]
+        let colW = (W - 60) / cols.count
+        for (i, c) in cols.enumerated() {
+            let cx = 30 + colW * i + colW / 2
+            L.items.append(Renderer.Item(4, [Renderer.icon(c.0, 24, acc)], cx - 52, by + (nd.h - 24) / 2))
+            L.items.append(Renderer.Item(6, nd.imgs, cx - 22, by, type: c.1, align: Align.left, dw: nd.w, dh: nd.h, sample: c.2))
+        }
+        return L
+    }
 }
