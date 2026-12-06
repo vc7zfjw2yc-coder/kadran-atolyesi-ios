@@ -191,28 +191,50 @@ enum Weather {
     /// saatin 24 simgesinin hangi renk grubuna düştüğü
     static let wxGroup = [5, 2, 3, 4, 3, 5, 5, 0, 6, 4, 1, 1, 2, 6, 4, 5, 4, 5, 0, 6, 6, 3, 6, 7]
 
-    static func cardImage(_ g: Int, _ w: Int, _ h: Int) -> Bitmap {
-        let b = Bitmap(w, h)
-        let c = b.ctx
-        let r = CGRect(x: 0, y: 0, width: w, height: h)
+    /// Kart renkleri, "Renk" seçimine göre (Mor: alacakaranlık, Mavi: gündüz, Turuncu: gün batımı, Buz: gece …)
+    static let colorPal: [[[CGFloat]]] = [
+        [[58, 30, 140], [118, 80, 225], [185, 150, 255]], [[26, 84, 204], [69, 148, 242], [140, 204, 255]],
+        [[120, 40, 90], [230, 90, 60], [255, 175, 90]], [[10, 90, 80], [30, 160, 130], [120, 220, 190]],
+        [[110, 30, 90], [220, 70, 150], [255, 150, 200]], [[12, 22, 60], [30, 55, 120], [70, 100, 170]],
+        [[110, 15, 25], [200, 40, 50], [250, 110, 100]], [[120, 80, 20], [210, 150, 50], [250, 210, 120]]]
+
+    static func pal(_ s: Design) -> [[CGFloat]] { colorPal[min(max(s.color, 0), colorPal.count - 1)] }
+
+    /// Kartı arka plana çizer (degrade satır satır düz renk: iOS degradesinin piksel gürültüsü dosyayı şişiriyordu)
+    static func paintCard(_ c: CGContext, _ r: CGRect, _ p: [[CGFloat]], night: Bool) {
+        c.saveGState()
         c.addPath(UIBezierPath(roundedRect: r, cornerRadius: 30).cgPath)
         c.clip()
-        // degrade satır satır düz renkle çizilir: iOS'un degrade çiziminin piksel gürültüsü dosyayı şişiriyordu
-        let p = wxPal[g]
+        let h = Int(r.height)
         for y in 0..<h {
             let t = CGFloat(y) / CGFloat(max(1, h - 1))
             let (a, b, k) = t < 0.6 ? (p[0], p[1], t / 0.6) : (p[1], p[2], (t - 0.6) / 0.4)
             c.setFillColor(red: (a[0] + (b[0] - a[0]) * k) / 255, green: (a[1] + (b[1] - a[1]) * k) / 255, blue: (a[2] + (b[2] - a[2]) * k) / 255, alpha: 1)
-            c.fill(CGRect(x: 0, y: CGFloat(y), width: CGFloat(w), height: 1))
+            c.fill(CGRect(x: r.minX, y: r.minY + CGFloat(y), width: r.width, height: 1))
         }
-        if g == 2 {
-            for (x, y) in [(300, 40), (340, 90), (250, 70), (200, 30), (360, 150)] as [(CGFloat, CGFloat)] { circle(c, x, y, 2, UIColor(white: 1, alpha: 0.7)) }
-        } else if g != 0 {
+        if night {
+            for (x, y) in [(300, 40), (340, 90), (250, 70), (200, 30), (360, 150)] as [(CGFloat, CGFloat)] { circle(c, r.minX + x, r.minY + y, 2, UIColor(white: 1, alpha: 0.7)) }
+        } else {
             let soft = UIColor(white: 1, alpha: 0.12)
             cloud(c, r.maxX - 70, r.maxY - 22, 170, soft)
-            cloud(c, 120, r.maxY + 6, 220, soft)
+            cloud(c, r.minX + 120, r.maxY + 6, 220, soft)
         }
-        return b
+        c.restoreGState()
+    }
+
+    /// Üstten aşağı siyaha karışan gökyüzü (Süper Hava)
+    static func paintFade(_ c: CGContext, _ w: Int, _ h: Int, _ p: [[CGFloat]], night: Bool) {
+        for y in 0..<h {
+            let t = CGFloat(y) / CGFloat(max(1, h - 1))
+            let k = min(1, t / 0.7)
+            let a = p[0], m = p[1]
+            let alpha = t < 0.55 ? 1 : max(0, 1 - (t - 0.55) / 0.45)
+            c.setFillColor(red: (a[0] + (m[0] - a[0]) * k) / 255, green: (a[1] + (m[1] - a[1]) * k) / 255, blue: (a[2] + (m[2] - a[2]) * k) / 255, alpha: alpha)
+            c.fill(CGRect(x: 0, y: CGFloat(y), width: CGFloat(w), height: 1))
+        }
+        if night {
+            for (x, y) in [(60, 50), (110, 120), (330, 40), (370, 110), (300, 150), (40, 170)] as [(CGFloat, CGFloat)] { circle(c, x, y, 2, UIColor(white: 1, alpha: 0.7)) }
+        }
     }
 
     /// Veri türü testi: aday türlerin değerlerini etiketleriyle gösterir (en düşük/en yüksek sıcaklık vb. bulmak için)
@@ -241,12 +263,9 @@ enum Weather {
     static func sky(_ s: Design, photo: UIImage?) -> Renderer.Layout {
         let bg = Renderer.background(s, photo: photo)
         let card = CGRect(x: 14, y: 14, width: CGFloat(W - 28), height: 210)
-
+        paintCard(bg.ctx, card, pal(s), night: s.color == 5)
         var L = Renderer.Layout(bg: bg)
         let sf = Templates.smallFont(s)
-        // canlı kart: rengi havaya göre değişir (simgeyle aynı veri; gece laciverti, yağmurda gri-mavi …)
-        let cards = (0..<8).map { cardImage($0, Int(card.width), Int(card.height)) }
-        L.items.append(Renderer.Item(5, wxGroup.map { cards[$0] }, Int(card.minX), Int(card.minY), type: typeIcon, sample: 11))
         // canlı hava simgesi
         L.items.append(Renderer.Item(5, (0..<24).map { icon($0, 124) }, 30, 34, type: typeIcon, sample: 11))
         // sıcaklık + birim
@@ -292,35 +311,14 @@ enum Weather {
         return L
     }
 
-    /// "Süper Hava" için üst gökyüzü: havaya göre renk, aşağıya doğru siyaha karışır
-    static func skyFade(_ g: Int, _ w: Int, _ h: Int) -> Bitmap {
-        let b = Bitmap(w, h)
-        let c = b.ctx
-        let p = wxPal[g]
-        for y in 0..<h {
-            let t = CGFloat(y) / CGFloat(max(1, h - 1))
-            let k = min(1, t / 0.7)
-            let a = p[0], m = p[1]
-            let alpha = t < 0.55 ? 1 : max(0, 1 - (t - 0.55) / 0.45)
-            c.setFillColor(red: (a[0] + (m[0] - a[0]) * k) / 255, green: (a[1] + (m[1] - a[1]) * k) / 255, blue: (a[2] + (m[2] - a[2]) * k) / 255, alpha: alpha)
-            c.fill(CGRect(x: 0, y: CGFloat(y), width: CGFloat(w), height: 1))
-        }
-        if g == 2 {
-            for (x, y) in [(60, 50), (110, 120), (330, 40), (370, 110), (300, 150), (40, 170)] as [(CGFloat, CGFloat)] { circle(c, x, y, 2, UIColor(white: 1, alpha: 0.7)) }
-        }
-        return b
-    }
-
     /// "Süper Hava": tam ekran canlı gökyüzü, ortada büyük hava resmi, durum satırı, büyük saat + saniye, altta bilgiler
     static func superWx(_ s: Design, photo: UIImage?) -> Renderer.Layout {
         let bg = Bitmap(W, H)
         bg.ctx.setFillColor(UIColor.black.cgColor); bg.ctx.fill(CGRect(x: 0, y: 0, width: W, height: H))
+        paintFade(bg.ctx, W, 290, pal(s), night: s.color == 5)
         var L = Renderer.Layout(bg: bg)
         let sf = Templates.smallFont(s)
         let acc = Renderer.ui(s)
-        // canlı gökyüzü
-        let skies = (0..<8).map { skyFade($0, W, 290) }
-        L.items.append(Renderer.Item(5, wxGroup.map { skies[$0] }, 0, 0, type: typeIcon, sample: 11))
         // üstte pil
         let sd = Renderer.digitSet(Renderer.font(sf, 22), .white, .white)
         let pct = Renderer.textImage(Renderer.font(sf, 18), "%", .white)
