@@ -4,6 +4,20 @@ import CoreLocation
 /// Konuma göre hava durumunu Open-Meteo'dan (ücretsiz, anahtarsız) alır ve saatin hava komutu (0x78)
 /// için veri paketini hazırlar. Paket biçimi KIE OS Bluetooth kaydından çıkarıldı. Design: Ali Kıyak
 final class WeatherFetcher: NSObject, CLLocationManagerDelegate {
+    /// Simge testi: hava kodu = n, sıcaklık = n (saatte hangi kodun hangi simge olduğunu görmek için)
+    static func codeTest(_ n: Int) -> [UInt8] {
+        func tlv(_ t: UInt8, _ v: [UInt8]) -> [UInt8] { [t, UInt8(v.count)] + v }
+        var o: [UInt8] = []
+        o += tlv(0x02, Array("Kod \(n)".utf8))
+        o += tlv(0x03, [UInt8(n & 0xff)])
+        o += tlv(0x04, [UInt8(n & 0xff)])
+        o += tlv(0x08, [0]); o += tlv(0x09, [UInt8(n & 0xff)])
+        o += tlv(0x05, [50]); o += tlv(0x0a, [UInt8(n & 0xff)]); o += tlv(0x0b, [0])
+        o += tlv(0x11, [0xc0, 0x5d, 0, 0]); o += tlv(0x0c, [0xfa, 0x03, 0, 0]); o += tlv(0x1f, [2])
+        for d in 1...3 { o += tlv(0x1d, [UInt8(d), UInt8(n & 0xff), 0, 0, UInt8(n & 0xff)]) }
+        return o
+    }
+
     struct Result { let payload: [UInt8]; let summary: String }
 
     private let lm = CLLocationManager()
@@ -96,14 +110,11 @@ final class WeatherFetcher: NSObject, CLLocationManagerDelegate {
         let lat = l.coordinate.latitude, lon = l.coordinate.longitude
         Task {
             do {
-                let url = String(format: "https://api.open-meteo.com/v1/forecast?latitude=%.4f&longitude=%.4f&current=temperature_2m,relative_humidity_2m,weather_code,pressure_msl,wind_speed_10m,visibility,uv_index&daily=weather_code,temperature_2m_max,temperature_2m_min&forecast_days=3&timezone=auto", lat, lon)
+                let url = String(format: "https://api.open-meteo.com/v1/forecast?latitude=%.4f&longitude=%.4f&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,pressure_msl,wind_speed_10m,visibility,uv_index&daily=weather_code,temperature_2m_max,temperature_2m_min&forecast_days=3&timezone=auto", lat, lon)
                 let j = try await json(url)
                 guard let cur = j["current"] as? [String: Any], let daily = j["daily"] as? [String: Any],
                       let dc = daily["weather_code"] as? [Int], let mx = daily["temperature_2m_max"] as? [Double],
                       let mn = daily["temperature_2m_min"] as? [Double] else { finish(nil, "hava verisi okunamadı"); return }
-                var aqi = 30
-                if let a = try? await json(String(format: "https://air-quality-api.open-meteo.com/v1/air-quality?latitude=%.4f&longitude=%.4f&current=european_aqi", lat, lon)),
-                   let ac = a["current"] as? [String: Any], let v = ac["european_aqi"] as? Double { aqi = Int(v.rounded()) }
                 var city = "Konum"
                 if let p = try? await CLGeocoder().reverseGeocodeLocation(l, preferredLocale: Locale(identifier: "tr_TR")).first {
                     city = p.subAdministrativeArea ?? p.locality ?? p.administrativeArea ?? "Konum"
@@ -121,13 +132,15 @@ final class WeatherFetcher: NSObject, CLLocationManagerDelegate {
                 func tlv(_ t: UInt8, _ v: [UInt8]) { o.append(t); o.append(UInt8(v.count)); o += v }
                 var cb = Array(city.utf8)
                 if cb.count > 24 { cb = Array(String(city.prefix(10)).utf8) }
+                let feels = Int(((cur["apparent_temperature"] as? Double) ?? Double(temp)).rounded())
+                // Saatte denenerek bulunan alanlar: 03 hava kodu, 04 şimdiki sıcaklık, 05 nem, 08 en düşük, 09 en yüksek, 0a hissedilen
                 tlv(0x02, cb)
-                tlv(0x03, [UInt8(max(0, min(255, aqi)))])
-                tlv(0x04, [UInt8(WeatherFetcher.toWatch(code))])
+                tlv(0x03, [UInt8(WeatherFetcher.toWatch(code))])
+                tlv(0x04, [s8(Double(temp))])
                 tlv(0x08, [s8(mn.first ?? 0)])
                 tlv(0x09, [s8(mx.first ?? 0)])
                 tlv(0x05, [UInt8(max(0, min(100, hum)))])
-                tlv(0x0a, [s8(Double(temp))])
+                tlv(0x0a, [s8(Double(feels))])
                 tlv(0x0b, [UInt8(max(0, min(20, uv)))])
                 tlv(0x11, le32(max(0, min(vis, 50000))))
                 tlv(0x0c, le32(press))

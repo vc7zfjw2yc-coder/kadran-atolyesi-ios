@@ -21,6 +21,7 @@ final class Model: ObservableObject {
     @Published var statusColor = Color(white: 0.6)
     @Published var progress = 0.0
     @Published var busy = false
+    @Published var testCode = UserDefaults.standard.integer(forKey: "testCode")
     @Published var auto = UserDefaults.standard.bool(forKey: "auto") { didSet { UserDefaults.standard.set(auto, forKey: "auto") } }
 
     let up = Uploader()
@@ -233,6 +234,17 @@ struct ContentView: View {
                     .frame(maxWidth: .infinity).frame(height: 46)
                     .background(Capsule().fill(Color(white: 0.16)))
                     .disabled(m.busy)
+                Button("Simge testi: kod \(m.testCode) gönder") {
+                    let n = m.testCode
+                    m.sendWeatherBytes(WeatherFetcher.codeTest(n), label: "Kod \(n) gönderildi. Saatte sıcaklık \(n)° görünmeli; simgeyi not et.")
+                    m.testCode = n + 1
+                    UserDefaults.standard.set(n + 1, forKey: "testCode")
+                }
+                .frame(maxWidth: .infinity).frame(height: 46)
+                .background(Capsule().fill(Color(white: 0.16)))
+                .disabled(m.busy)
+                Button("Simge testini baştan başlat") { m.testCode = 0; UserDefaults.standard.set(0, forKey: "testCode") }
+                    .font(.footnote)
                 Button("Test dosyası gönder") { showTest = true }
                     .frame(maxWidth: .infinity).frame(height: 46)
                     .background(Capsule().fill(Color(white: 0.16)))
