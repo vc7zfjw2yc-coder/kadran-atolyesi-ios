@@ -46,9 +46,14 @@ final class Uploader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
             for p in self.central.retrieveConnectedPeripherals(withServices: [Uploader.sCmd, Uploader.sFile, CBUUID(string: "180A"), CBUUID(string: "1800")]) {
                 self.found[p.identifier] = Found(id: p.identifier, name: (p.name ?? "Saat") + " (bağlı)", peripheral: p, connected: true)
             }
+            // daha önce seçilen saat: reklam yapmasa da kimliğiyle bulunabilir
+            if let s = UserDefaults.standard.string(forKey: "dev"), let u = UUID(uuidString: s),
+               let p = self.central.retrievePeripherals(withIdentifiers: [u]).first, self.found[u] == nil {
+                self.found[u] = Found(id: u, name: (p.name ?? UserDefaults.standard.string(forKey: "devName") ?? "Saat") + " (kayıtlı)", peripheral: p, connected: false)
+            }
             self.publish()
-            self.central.scanForPeripherals(withServices: nil, options: nil)
-            self.q.asyncAfter(deadline: .now() + 8) { self.central.stopScan() }
+            self.central.scanForPeripherals(withServices: nil, options: [CBCentralManagerScanOptionAllowDuplicatesKey: false])
+            self.q.asyncAfter(deadline: .now() + 15) { self.central.stopScan() }
         }
     }
 
@@ -72,8 +77,14 @@ final class Uploader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
     }
 
     func centralManager(_ c: CBCentralManager, didDiscover p: CBPeripheral, advertisementData: [String: Any], rssi: NSNumber) {
-        let name = p.name ?? (advertisementData[CBAdvertisementDataLocalNameKey] as? String) ?? ""
-        guard !name.isEmpty else { return }
+        var name = p.name ?? (advertisementData[CBAdvertisementDataLocalNameKey] as? String) ?? ""
+        let svcs = (advertisementData[CBAdvertisementDataServiceUUIDsKey] as? [CBUUID]) ?? []
+        let isWatch = svcs.contains(Uploader.sCmd) || svcs.contains(Uploader.sFile) || name.lowercased().contains("ks")
+        if name.isEmpty {
+            // isimsiz reklam: yalnız saatin servislerini duyuruyorsa göster
+            guard isWatch else { return }
+            name = "Saat (isimsiz)"
+        }
         if found[p.identifier] == nil {
             found[p.identifier] = Found(id: p.identifier, name: name, peripheral: p, connected: false)
             publish()
