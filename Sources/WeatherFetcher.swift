@@ -96,7 +96,7 @@ final class WeatherFetcher: NSObject, CLLocationManagerDelegate {
         let lat = l.coordinate.latitude, lon = l.coordinate.longitude
         Task {
             do {
-                let url = String(format: "https://api.open-meteo.com/v1/forecast?latitude=%.4f&longitude=%.4f&current=temperature_2m,relative_humidity_2m,weather_code,surface_pressure,wind_speed_10m,visibility,uv_index&daily=weather_code,temperature_2m_max,temperature_2m_min&forecast_days=3&timezone=auto", lat, lon)
+                let url = String(format: "https://api.open-meteo.com/v1/forecast?latitude=%.4f&longitude=%.4f&current=temperature_2m,relative_humidity_2m,weather_code,pressure_msl,wind_speed_10m,visibility,uv_index&daily=weather_code,temperature_2m_max,temperature_2m_min&forecast_days=3&timezone=auto", lat, lon)
                 let j = try await json(url)
                 guard let cur = j["current"] as? [String: Any], let daily = j["daily"] as? [String: Any],
                       let dc = daily["weather_code"] as? [Int], let mx = daily["temperature_2m_max"] as? [Double],
@@ -111,13 +111,13 @@ final class WeatherFetcher: NSObject, CLLocationManagerDelegate {
                 let code = cur["weather_code"] as? Int ?? 1
                 let temp = Int(((cur["temperature_2m"] as? Double) ?? 0).rounded())
                 let hum = Int(((cur["relative_humidity_2m"] as? Double) ?? 50).rounded())
-                let press = Int(((cur["surface_pressure"] as? Double) ?? 1013).rounded())
+                let press = Int(((cur["pressure_msl"] as? Double) ?? 1013).rounded())
                 let wind = (cur["wind_speed_10m"] as? Double) ?? 0
                 let vis = Int(((cur["visibility"] as? Double) ?? 10000).rounded())
                 let uv = Int(((cur["uv_index"] as? Double) ?? 0).rounded())
                 func s8(_ v: Double) -> UInt8 { UInt8(bitPattern: Int8(max(-128, min(127, Int(v.rounded()))))) }
                 func le32(_ v: Int) -> [UInt8] { [UInt8(v & 0xff), UInt8((v >> 8) & 0xff), UInt8((v >> 16) & 0xff), UInt8((v >> 24) & 0xff)] }
-                var o: [UInt8] = [0]
+                var o: [UInt8] = []   // paket doğrudan TLV ile başlar
                 func tlv(_ t: UInt8, _ v: [UInt8]) { o.append(t); o.append(UInt8(v.count)); o += v }
                 var cb = Array(city.utf8)
                 if cb.count > 24 { cb = Array(String(city.prefix(10)).utf8) }
@@ -129,7 +129,7 @@ final class WeatherFetcher: NSObject, CLLocationManagerDelegate {
                 tlv(0x05, [UInt8(max(0, min(100, hum)))])
                 tlv(0x0a, [s8(Double(temp))])
                 tlv(0x0b, [UInt8(max(0, min(20, uv)))])
-                tlv(0x11, le32(vis))
+                tlv(0x11, le32(max(0, min(vis, 50000))))
                 tlv(0x0c, le32(press))
                 tlv(0x1f, [UInt8(WeatherFetcher.beaufort(wind))])
                 for d in 0..<min(3, dc.count, mn.count, mx.count) {

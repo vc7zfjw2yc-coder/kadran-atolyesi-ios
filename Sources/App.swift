@@ -74,6 +74,17 @@ final class Model: ObservableObject {
         }
     }
 
+    /// Hazır bir hava paketini olduğu gibi gönderir (deneme için)
+    func sendWeatherBytes(_ b: [UInt8], label: String) {
+        guard let id = deviceId else { status = "Önce saati seç."; return }
+        busy = true; statusColor = Color(white: 0.6); status = label
+        up.upload(id: id, file: nil, faceId: 0, weather: b) { ok, m in
+            self.busy = false
+            self.status = label + "\n" + m
+            self.statusColor = ok ? Color(red: 0.49, green: 0.88, blue: 0.65) : Color(red: 1, green: 0.54, blue: 0.5)
+        }
+    }
+
     func sendWeather() {
         guard let id = deviceId else { status = "Önce saati seç."; return }
         busy = true; progress = 0; statusColor = Color(white: 0.6)
@@ -240,7 +251,11 @@ struct ContentView: View {
                 let ok = url.startAccessingSecurityScopedResource()
                 defer { if ok { url.stopAccessingSecurityScopedResource() } }
                 if let data = try? Data(contentsOf: url) {
-                    m.send(file: data, label: "Test: \(url.lastPathComponent) (kimlik \(FaceBuilder.crc16(data)))")
+                    if url.lastPathComponent.lowercased().hasSuffix(".hava") {
+                        m.sendWeatherBytes([UInt8](data), label: "Test hava: \(url.lastPathComponent)")
+                    } else {
+                        m.send(file: data, label: "Test: \(url.lastPathComponent) (kimlik \(FaceBuilder.crc16(data)))")
+                    }
                 }
             }
         }
