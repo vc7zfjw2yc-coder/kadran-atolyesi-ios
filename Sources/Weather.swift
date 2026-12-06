@@ -143,9 +143,9 @@ enum Weather {
         L.items.append(Renderer.Item(5, (0..<24).map { icon($0, 104) }, 30, 30, type: typeIcon, sample: 11))
         let td = Renderer.digitSet(Renderer.font(s.font, 64), .white, .white)
         let units = Renderer.wordSet(Renderer.font(sf, 30), ["°C", "°F"], Renderer.ui(s))
-        let minus = Bitmap(td.w * 2 / 3, td.h)
+        let minus = Bitmap(td.w, td.h)
         minus.ctx.setFillColor(UIColor.white.cgColor)
-        minus.ctx.fill(CGRect(x: 3, y: CGFloat(td.h) * 0.46, width: CGFloat(minus.w - 6), height: CGFloat(td.h) * 0.1))
+        minus.ctx.fill(CGRect(x: CGFloat(minus.w) * 0.15, y: CGFloat(td.h) * 0.46, width: CGFloat(minus.w) * 0.7, height: CGFloat(td.h) * 0.1))
         let right = W - 34 - units.w
         let ty = 30 + (104 - td.h) / 2
         let temp = Renderer.Item(6, td.imgs, right, ty, type: typeTemp, align: Align.right, dw: td.w, dh: td.h, sample: 24)
@@ -245,9 +245,9 @@ enum Weather {
         Templates.label(bg, "VERİ TESTİ", 2, 26, .white, 20, 12)
         var L = Renderer.Layout(bg: bg)
         let nd = Renderer.digitSet(Renderer.font(2, 30), .white, .white)
-        let minus = Bitmap(nd.w * 2 / 3, nd.h)
+        let minus = Bitmap(nd.w, nd.h)
         minus.ctx.setFillColor(UIColor.white.cgColor)
-        minus.ctx.fill(CGRect(x: 2, y: CGFloat(nd.h) * 0.46, width: CGFloat(minus.w - 4), height: CGFloat(nd.h) * 0.1))
+        minus.ctx.fill(CGRect(x: CGFloat(minus.w) * 0.15, y: CGFloat(nd.h) * 0.46, width: CGFloat(minus.w) * 0.7, height: CGFloat(nd.h) * 0.1))
         for (i, t) in probeTypes.enumerated() {
             let col = i / 8, row = i % 8
             let x0 = 20 + col * 200, y = 56 + row * 54
@@ -271,9 +271,9 @@ enum Weather {
         // sıcaklık + birim
         let td = Renderer.digitSet(Renderer.font(s.font, 78), .white, .white)
         let units = Renderer.wordSet(Renderer.font(sf, 32), ["°C", "°F"], .white)
-        let minus = Bitmap(td.w * 2 / 3, td.h)
+        let minus = Bitmap(td.w, td.h)
         minus.ctx.setFillColor(UIColor.white.cgColor)
-        minus.ctx.fill(CGRect(x: 3, y: CGFloat(td.h) * 0.46, width: CGFloat(minus.w - 6), height: CGFloat(td.h) * 0.1))
+        minus.ctx.fill(CGRect(x: CGFloat(minus.w) * 0.15, y: CGFloat(td.h) * 0.46, width: CGFloat(minus.w) * 0.7, height: CGFloat(td.h) * 0.1))
         let right = Int(card.maxX) - 26 - units.w
         let ty = 36
         let temp = Renderer.Item(6, td.imgs, right, ty, type: typeTemp, align: Align.right, dw: td.w, dh: td.h, sample: 24)
@@ -332,9 +332,9 @@ enum Weather {
         let rowY = 192
         let td = Renderer.digitSet(Renderer.font(sf, 30), .white, .white)
         let units = Renderer.wordSet(Renderer.font(sf, 22), ["°C", "°F"], .white)
-        let minus = Bitmap(td.w * 2 / 3, td.h)
+        let minus = Bitmap(td.w, td.h)
         minus.ctx.setFillColor(UIColor.white.cgColor)
-        minus.ctx.fill(CGRect(x: 2, y: CGFloat(td.h) * 0.46, width: CGFloat(minus.w - 4), height: CGFloat(td.h) * 0.1))
+        minus.ctx.fill(CGRect(x: CGFloat(minus.w) * 0.15, y: CGFloat(td.h) * 0.46, width: CGFloat(minus.w) * 0.7, height: CGFloat(td.h) * 0.1))
         let tRight = 96
         let temp = Renderer.Item(6, td.imgs, tRight, rowY, type: typeTemp, align: Align.right, dw: td.w, dh: td.h, sample: 24)
         temp.minus = minus
@@ -389,11 +389,6 @@ enum Weather {
         let dd = UserDefaults.standard
         scene(c, dd.object(forKey: "cCode") as? Int ?? 2, dd.object(forKey: "cDay") as? Bool ?? true)
         let cx: CGFloat = 205, cy: CGFloat = 268
-        // halka
-        let ring = CGMutablePath()
-        ring.addEllipse(in: CGRect(x: cx - 164, y: cy - 164, width: 328, height: 328))
-        ring.addEllipse(in: CGRect(x: cx - 126, y: cy - 126, width: 252, height: 252))
-        c.addPath(ring); c.setFillColor(UIColor(white: 0, alpha: 0.22).cgColor); c.fillPath(using: .evenOdd)
         // saat rakamları ve saatlik tahmin
         let d = UserDefaults.standard
         let codes = d.array(forKey: "hCodes") as? [Int] ?? []
@@ -431,9 +426,9 @@ enum Weather {
         L.items.append(Renderer.Item(5, (0..<24).map { icon($0, 56) }, Int(cx) - 28, Int(cy) - 108, type: typeIcon, sample: 11))
         let td = Renderer.digitSet(Renderer.font(s.font, 66), .white, .white)
         let units = Renderer.wordSet(Renderer.font(sf, 26), ["°", "°F"], .white)
-        let minus = Bitmap(td.w * 2 / 3, td.h)
+        let minus = Bitmap(td.w, td.h)
         minus.ctx.setFillColor(UIColor.white.cgColor)
-        minus.ctx.fill(CGRect(x: 3, y: CGFloat(td.h) * 0.46, width: CGFloat(minus.w - 6), height: CGFloat(td.h) * 0.1))
+        minus.ctx.fill(CGRect(x: CGFloat(minus.w) * 0.15, y: CGFloat(td.h) * 0.46, width: CGFloat(minus.w) * 0.7, height: CGFloat(td.h) * 0.1))
         let tRight = Int(cx) + td.w - 6
         let temp = Renderer.Item(6, td.imgs, tRight, Int(cy) - 46, type: typeTemp, align: Align.right, dw: td.w, dh: td.h, sample: 24)
         temp.minus = minus
@@ -463,44 +458,33 @@ enum Weather {
         func stars(_ n: Int) {
             for _ in 0..<n { circle(c, rnd() * CGFloat(W), rnd() * CGFloat(H) * 0.8, 0.8 + rnd() * 1.4, UIColor(white: 1, alpha: 0.4 + rnd() * 0.5)) }
         }
-        let dim: CGFloat = day ? 1 : 0.45
+        let dim: CGFloat = day ? 1 : 0.4
+        // sade: yalnızca havayı anlatan gökyüzü rengi ve en fazla birkaç ince ayrıntı
         switch code {
         case 0, 1, 2:
             if day {
-                grad([30, 110, 220], [150, 205, 250], 1)
-                for (r, a) in [(150, 0.05), (110, 0.08), (75, 0.12)] as [(CGFloat, CGFloat)] { circle(c, 340, 70, r, UIColor(red: 1, green: 0.9, blue: 0.6, alpha: a)) }
-                circle(c, 340, 70, 40, UIColor(red: 1, green: 0.85, blue: 0.4, alpha: 0.9))
-                if code > 0 { clouds(code == 1 ? 2 : 4, 0.55, 300, 470) }
+                grad(code == 0 ? [30, 110, 220] : [44, 104, 190], code == 0 ? [150, 205, 250] : [150, 190, 230], 1)
+                if code == 0 { circle(c, 345, 62, 70, UIColor(red: 1, green: 0.9, blue: 0.6, alpha: 0.12)); circle(c, 345, 62, 34, UIColor(red: 1, green: 0.85, blue: 0.4, alpha: 0.9)) }
             } else {
-                grad([6, 12, 38], [36, 46, 92], 1)
-                stars(60)
-                moon(c, 340, 70, 30)
-                if code > 0 { clouds(code == 1 ? 2 : 4, 0.12, 300, 470, 0.8) }
+                grad([6, 12, 38], [30, 40, 82], 1)
+                stars(code == 0 ? 45 : 20)
             }
         case 3:
-            grad([70, 80, 96], [140, 148, 162], dim)
-            clouds(9, 0.16, 20, 480)
+            grad([82, 90, 104], [132, 140, 152], dim)
         case 45, 48:
-            grad([118, 124, 136], [176, 178, 184], dim)
-            for k in 0..<7 { c.setFillColor(UIColor(white: 1, alpha: 0.07).cgColor); c.fill(CGRect(x: 0, y: CGFloat(60 + k * 62), width: CGFloat(W), height: 26)) }
+            grad([128, 132, 140], [168, 170, 176], dim)
         case 51...67, 80...82:
-            grad([38, 46, 60], [88, 98, 114], dim)
-            clouds(6, 0.14, 10, 160, 0.85)
-            c.setStrokeColor(UIColor(red: 0.7, green: 0.8, blue: 1, alpha: 0.28).cgColor); c.setLineWidth(1.6); c.setLineCap(.round)
-            let n = (code == 65 || code == 82) ? 90 : 55
-            for _ in 0..<n {
+            grad([44, 52, 66], [84, 94, 110], dim)
+            c.setStrokeColor(UIColor(red: 0.75, green: 0.85, blue: 1, alpha: 0.16).cgColor); c.setLineWidth(1.4); c.setLineCap(.round)
+            for _ in 0..<((code == 65 || code == 82) ? 45 : 28) {
                 let x = rnd() * CGFloat(W + 40), y = rnd() * CGFloat(H)
-                c.move(to: CGPoint(x: x, y: y)); c.addLine(to: CGPoint(x: x - 8, y: y + 26)); c.strokePath()
+                c.move(to: CGPoint(x: x, y: y)); c.addLine(to: CGPoint(x: x - 6, y: y + 20)); c.strokePath()
             }
         case 71...77, 85, 86:
-            grad([88, 104, 130], [186, 196, 214], dim)
-            clouds(5, 0.14, 10, 150)
-            for _ in 0..<80 { circle(c, rnd() * CGFloat(W), rnd() * CGFloat(H), 1.5 + rnd() * 2.2, UIColor(white: 1, alpha: 0.55 + rnd() * 0.35)) }
+            grad([96, 110, 134], [176, 186, 204], dim)
+            for _ in 0..<35 { circle(c, rnd() * CGFloat(W), rnd() * CGFloat(H), 1.5 + rnd() * 1.5, UIColor(white: 1, alpha: 0.5)) }
         default:
-            grad([24, 20, 44], [70, 60, 96], 1)
-            clouds(6, 0.14, 10, 200, 0.7)
-            c.setStrokeColor(UIColor(red: 1, green: 0.88, blue: 0.45, alpha: 0.85).cgColor); c.setLineWidth(3); c.setLineJoin(.round)
-            c.move(to: CGPoint(x: 330, y: 40)); c.addLine(to: CGPoint(x: 312, y: 92)); c.addLine(to: CGPoint(x: 330, y: 92)); c.addLine(to: CGPoint(x: 306, y: 150)); c.strokePath()
+            grad([28, 22, 48], [66, 56, 92], day ? 1 : 0.7)
         }
     }
 }
