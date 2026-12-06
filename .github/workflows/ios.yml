@@ -1,0 +1,35 @@
+name: iOS IPA olustur
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: XcodeGen
+        run: |
+          which xcodegen || brew install xcodegen
+          xcodegen generate
+      - name: Imzasiz derle
+        run: |
+          set -o pipefail
+          xcodebuild -project KadranAtolyesi.xcodeproj -scheme KadranAtolyesi -configuration Release -sdk iphoneos \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" clean build 2>&1 | tee build.log | tail -40
+      - name: Hatalari goster
+        if: failure()
+        run: |
+          grep -E "error:" build.log | sort -u | head -40 | while IFS= read -r l; do echo "::error::$l"; done
+      - name: IPA paketle
+        run: |
+          APP=$(find build -type d -name "KadranAtolyesi.app" -path "*Release-iphoneos*" | head -1)
+          test -n "$APP" || { echo "::error::uygulama uretilmedi"; exit 1; }
+          rm -rf Payload && mkdir Payload && cp -R "$APP" Payload/
+          zip -qr Kadran-Atolyesi.ipa Payload
+          ls -la Kadran-Atolyesi.ipa
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Kadran-Atolyesi-ipa
+          path: Kadran-Atolyesi.ipa

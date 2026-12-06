@@ -1,0 +1,267 @@
+import Foundation
+import CoreBluetooth
+
+/// KS Pro'ya kadran dosyası gönderir (KIE OS Bluetooth kaydından çıkarılan akış).
+/// Komut kanalı 6006/8001 (yaz) + 8002 (bildirim), dosya kanalı 1530/1531 (kontrol) + 1532 (veri).
+/// Design: Ali Kıyak
+final class Uploader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
+
+    static let sCmd = CBUUID(string: "6006"), cCmdW = CBUUID(string: "8001"), cCmdN = CBUUID(string: "8002"), cAuxN = CBUUID(string: "8004")
+    static let sFile = CBUUID(string: "1530"), cFileCtrl = CBUUID(string: "1531"), cFileData = CBUUID(string: "1532")
+
+    struct Found: Identifiable { let id: UUID; let name: String; let peripheral: CBPeripheral }
+
+    var onLog: ((String) -> Void)?
+    var onProgress: ((Int) -> Void)?
+    var onFound: (([Found]) -> Void)?
+
+    private let q = DispatchQueue(label: "kadran.ble")
+    private var central: CBCentralManager!
+    private var peripheral: CBPeripheral?
+    private var found: [UUID: Found] = [:]
+    private var chars: [CBUUID: CBCharacteristic] = [:]
+
+    private let op = DispatchSemaphore(value: 0)
+    private let ready = DispatchSemaphore(value: 0)
+    private let lock = NSLock()
+    private var cmdQ: [Data] = []
+    private var fileQ: [Data] = []
+    private let msg = DispatchSemaphore(value: 0)
+    private var connected = false
+    private var pendingServices = 0
+
+    override init() {
+        super.init()
+        central = CBCentralManager(delegate: self, queue: q)
+    }
+
+    // MARK: - saat bulma
+
+    func scan() {
+        q.async {
+            guard self.central.state == .poweredOn else { return }
+            for p in self.central.retrieveConnectedPeripherals(withServices: [Uploader.sCmd, Uploader.sFile]) {
+                self.found[p.identifier] = Found(id: p.identifier, name: p.name ?? "Saat", peripheral: p)
+            }
+            self.publish()
+            self.central.scanForPeripherals(withServices: nil, options: nil)
+            self.q.asyncAfter(deadline: .now() + 8) { self.central.stopScan() }
+        }
+    }
+
+    func lookup(id: UUID) -> CBPeripheral? {
+        if let f = found[id] { return f.peripheral }
+        return central.retrievePeripherals(withIdentifiers: [id]).first
+    }
+
+    private func publish() {
+        let list = found.values.sorted { a, b in
+            let ak = a.name.lowercased().contains("ks"), bk = b.name.lowercased().contains("ks")
+            return ak != bk ? ak : a.name < b.name
+        }
+        DispatchQueue.main.async { self.onFound?(list) }
+    }
+
+    func centralManagerDidUpdateState(_ c: CBCentralManager) {
+        if c.state == .poweredOn { scan() }
+    }
+
+    func centralManager(_ c: CBCentralManager, didDiscover p: CBPeripheral, advertisementData: [String: Any], rssi: NSNumber) {
+        let name = p.name ?? (advertisementData[CBAdvertisementDataLocalNameKey] as? String) ?? ""
+        guard !name.isEmpty else { return }
+        if found[p.identifier] == nil {
+            found[p.identifier] = Found(id: p.identifier, name: name, peripheral: p)
+            publish()
+        }
+    }
+
+    // MARK: - gönderme
+
+    func upload(id: UUID, file: Data, faceId: Int, done: @escaping (Bool, String) -> Void) {
+        DispatchQueue.global().async {
+            var ok = true, message = "Kadran saate gönderildi."
+            do { try self.run(id: id, file: file, faceId: faceId) } catch {
+                ok = false; message = "Hata: \(error.localizedDescription)"
+            }
+            if let p = self.peripheral { self.central.cancelPeripheralConnection(p) }
+            DispatchQueue.main.async { done(ok, message) }
+        }
+    }
+
+    struct Fail: LocalizedError {
+        let m: String
+        init(_ m: String) { self.m = m }
+        var errorDescription: String? { m }
+    }
+
+    private func log(_ s: String) { DispatchQueue.main.async { self.onLog?(s) } }
+
+    private func waitOp(_ sec: Double, _ err: String) throws {
+        if op.wait(timeout: .now() + sec) == .timedOut { throw Fail(err) }
+        if !connected { throw Fail("bağlantı koptu") }
+    }
+
+    private func run(id: UUID, file: Data, faceId: Int) throws {
+        guard central.state == .poweredOn else { throw Fail("Bluetooth kapalı") }
+        guard let p = q.sync(execute: { self.lookup(id: id) }) else { throw Fail("saat bulunamadı") }
+        peripheral = p
+        lock.lock(); cmdQ.removeAll(); fileQ.removeAll(); lock.unlock()
+        chars.removeAll()
+        log("Saate bağlanılıyor…")
+        p.delegate = self
+        connected = false
+        central.connect(p, options: nil)
+        if op.wait(timeout: .now() + 20) == .timedOut || !connected { throw Fail("bağlantı kurulamadı") }
+        p.discoverServices([Uploader.sCmd, Uploader.sFile])
+        try waitOp(15, "servisler bulunamadı")
+        guard let cw = chars[Uploader.cCmdW], let cn = chars[Uploader.cCmdN],
+              let fc = chars[Uploader.cFileCtrl], let fd = chars[Uploader.cFileData] else { throw Fail("saat özellikleri eksik") }
+        for c in [cn, chars[Uploader.cAuxN], fc].compactMap({ $0 }) {
+            p.setNotifyValue(true, for: c)
+            try waitOp(5, "bildirim açılamadı")
+        }
+        Thread.sleep(forTimeInterval: 0.4)
+        lock.lock(); cmdQ.removeAll(); fileQ.removeAll(); lock.unlock()
+        let maxLen = p.maximumWriteValueLength(for: .withoutResponse)
+        let chunk = min(240, maxLen)
+        log("Saat hazırlanıyor… (paket \(chunk))")
+
+        try cmd(p, cw, 0x19, 0x70, [2])
+        _ = try waitCmd(0x19, 8)
+
+        let idb = le32(faceId)
+        try cmd(p, cw, 0x1e, 0x70, [1] + idb)
+        let r = try waitCmd(0x1e, 8)
+        guard r.count >= 4 else { throw Fail("adres alınamadı") }
+        let addr = Array(r.suffix(4))
+
+        try cmd(p, cw, 0x0e, 0x71, [0] + addr)
+        _ = try waitCmd(0x01, 8)
+
+        let size = file.count
+        try write(p, fc, [1] + le32(size + 4))
+        try expectFile(1, 10)
+        try write(p, fc, [2, 4] + addr + le32(size) + idb + [0x14])
+        try expectFile(2, 10)
+
+        log("Kadran gönderiliyor (\(size / 1024) KB)…")
+        let bytes = [UInt8](file)
+        var sent = 0
+        var fin = false
+        while sent < size {
+            let blockEnd = min(size, sent + 2048)
+            while sent < blockEnd {
+                let n = min(chunk, blockEnd - sent)
+                try write(p, fd, Array(bytes[sent..<(sent + n)]))
+                sent += n
+            }
+            guard let a = pollFile(15) else { throw Fail("saat yanıt vermedi (\(sent))") }
+            if a.count >= 3 && a[0] == 3 && a[1] != 1 { throw Fail("saat veriyi reddetti (\(hex(a)))") }
+            let pct = size > 0 ? 100 * sent / size : 100
+            DispatchQueue.main.async { self.onProgress?(pct) }
+            if a.count >= 3 && a[0] == 3 && a[2] == 4 { fin = true; break }
+        }
+        let end = Date().addingTimeInterval(20)
+        while !fin && Date() < end {
+            if let a = pollFile(2), a.count >= 3, a[0] == 3, a[2] == 4 { fin = true }
+        }
+        if !fin { throw Fail("saat dosyayı onaylamadı") }
+        log("Tamamlanıyor…")
+        try write(p, fc, [4]); try expectFile(4, 15)
+        try write(p, fc, [5]); try expectFile(5, 15)
+        DispatchQueue.main.async { self.onProgress?(100) }
+    }
+
+    // MARK: - yardımcılar
+
+    private func le32(_ v: Int) -> [UInt8] { [UInt8(v & 0xff), UInt8((v >> 8) & 0xff), UInt8((v >> 16) & 0xff), UInt8((v >> 24) & 0xff)] }
+    private func hex(_ d: [UInt8]) -> String { d.map { String(format: "%02x", $0) }.joined() }
+
+    private func cmd(_ p: CBPeripheral, _ c: CBCharacteristic, _ code: UInt8, _ type: UInt8, _ payload: [UInt8]) throws {
+        var f: [UInt8] = [0x6f, code, type, UInt8(payload.count & 0xff), UInt8((payload.count >> 8) & 0xff)]
+        f += payload
+        f.append(0x8f)
+        try write(p, c, f)
+    }
+
+    /// KIE OS tüm yazmaları yanıtsız (write command) yapıyor; akış kontrolü canSendWriteWithoutResponse ile
+    private func write(_ p: CBPeripheral, _ c: CBCharacteristic, _ v: [UInt8]) throws {
+        let end = Date().addingTimeInterval(10)
+        while !p.canSendWriteWithoutResponse {
+            if !connected { throw Fail("bağlantı koptu") }
+            if Date() > end { throw Fail("yazma zaman aşımı") }
+            _ = ready.wait(timeout: .now() + 0.05)
+        }
+        p.writeValue(Data(v), for: c, type: .withoutResponse)
+    }
+
+    private func nextMsg(file: Bool, _ sec: Double) -> [UInt8]? {
+        let end = Date().addingTimeInterval(sec)
+        while Date() < end {
+            lock.lock()
+            if file, !fileQ.isEmpty { let m = fileQ.removeFirst(); lock.unlock(); return [UInt8](m) }
+            if !file, !cmdQ.isEmpty { let m = cmdQ.removeFirst(); lock.unlock(); return [UInt8](m) }
+            lock.unlock()
+            _ = msg.wait(timeout: .now() + 0.1)
+        }
+        return nil
+    }
+
+    private func pollFile(_ sec: Double) -> [UInt8]? { nextMsg(file: true, sec) }
+
+    private func waitCmd(_ code: UInt8, _ sec: Double) throws -> [UInt8] {
+        let end = Date().addingTimeInterval(sec)
+        while Date() < end {
+            guard let m = nextMsg(file: false, end.timeIntervalSinceNow) else { break }
+            if m.count >= 6 && m[0] == 0x6f && m[1] == code {
+                let len = Int(m[3]) | (Int(m[4]) << 8)
+                let n = max(0, min(len, m.count - 6))
+                return Array(m[5..<(5 + n)])
+            }
+        }
+        throw Fail(String(format: "komut 0x%02x yanıtsız", code))
+    }
+
+    private func expectFile(_ code: UInt8, _ sec: Double) throws {
+        let end = Date().addingTimeInterval(sec)
+        while Date() < end {
+            guard let m = nextMsg(file: true, end.timeIntervalSinceNow) else { break }
+            if m.count >= 2 && m[0] == code {
+                if m[1] != 1 { throw Fail("saat adımı reddetti (\(code), yanıt \(hex(m)))") }
+                return
+            }
+        }
+        throw Fail("dosya adımı \(code) yanıtsız")
+    }
+
+    // MARK: - CoreBluetooth geri çağrıları
+
+    func centralManager(_ c: CBCentralManager, didConnect p: CBPeripheral) { connected = true; op.signal() }
+    func centralManager(_ c: CBCentralManager, didFailToConnect p: CBPeripheral, error: Error?) { connected = false; op.signal() }
+    func centralManager(_ c: CBCentralManager, didDisconnectPeripheral p: CBPeripheral, error: Error?) { connected = false; op.signal(); ready.signal() }
+
+    func peripheral(_ p: CBPeripheral, didDiscoverServices error: Error?) {
+        let svcs = p.services ?? []
+        pendingServices = svcs.count
+        if svcs.isEmpty { op.signal(); return }
+        for s in svcs { p.discoverCharacteristics(nil, for: s) }
+    }
+
+    func peripheral(_ p: CBPeripheral, didDiscoverCharacteristicsFor s: CBService, error: Error?) {
+        for c in s.characteristics ?? [] { chars[c.uuid] = c }
+        pendingServices -= 1
+        if pendingServices <= 0 { op.signal() }
+    }
+
+    func peripheral(_ p: CBPeripheral, didUpdateNotificationStateFor c: CBCharacteristic, error: Error?) { op.signal() }
+
+    func peripheralIsReady(toSendWriteWithoutResponse p: CBPeripheral) { ready.signal() }
+
+    func peripheral(_ p: CBPeripheral, didUpdateValueFor c: CBCharacteristic, error: Error?) {
+        guard let v = c.value else { return }
+        lock.lock()
+        if c.uuid == Uploader.cFileCtrl { fileQ.append(v) } else if c.uuid == Uploader.cCmdN { cmdQ.append(v) }
+        lock.unlock()
+        msg.signal()
+    }
+}

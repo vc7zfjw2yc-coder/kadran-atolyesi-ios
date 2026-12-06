@@ -1,0 +1,23 @@
+workflows:
+  kadran-ios:
+    name: Kadran Atolyesi iOS (imzasiz IPA)
+    instance_type: mac_mini_m2
+    max_build_duration: 40
+    environment:
+      xcode: latest
+    scripts:
+      - name: XcodeGen
+        script: |
+          set -e
+          which xcodegen || brew install xcodegen
+          xcodegen generate
+      - name: Imzasiz derle
+        script: |
+          set -eo pipefail
+          xcodebuild -project KadranAtolyesi.xcodeproj -scheme KadranAtolyesi -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" clean build
+          APP=$(find build -type d -name "KadranAtolyesi.app" -path "*Release-iphoneos*" | head -1)
+          test -n "$APP" || { echo "HATA: uygulama uretilmedi"; exit 1; }
+          rm -rf Payload && mkdir Payload && cp -R "$APP" Payload/
+          zip -qr "$CM_BUILD_DIR/Kadran-Atolyesi.ipa" Payload
+    artifacts:
+      - Kadran-Atolyesi.ipa

@@ -1,0 +1,492 @@
+import UIKit
+import CoreText
+
+/// Sol üst köşeden başlayan (y aşağı) bir çizim yüzeyi. Design: Ali Kıyak
+final class Bitmap {
+    let w: Int, h: Int
+    let ctx: CGContext
+
+    init(_ w: Int, _ h: Int) {
+        self.w = max(1, w); self.h = max(1, h)
+        ctx = CGContext(data: nil, width: self.w, height: self.h, bitsPerComponent: 8, bytesPerRow: self.w * 4,
+                        space: CGColorSpace(name: CGColorSpace.sRGB)!,
+                        bitmapInfo: CGImageAlphaInfo.premultipliedFirst.rawValue | CGBitmapInfo.byteOrder32Little.rawValue)!
+        ctx.translateBy(x: 0, y: CGFloat(self.h))
+        ctx.scaleBy(x: 1, y: -1)
+        ctx.setShouldAntialias(true)
+        ctx.interpolationQuality = .high
+    }
+
+    var cgImage: CGImage { ctx.makeImage()! }
+
+    func draw(_ b: Bitmap, _ x: CGFloat, _ y: CGFloat) {
+        draw(b.cgImage, CGRect(x: x, y: y, width: CGFloat(b.w), height: CGFloat(b.h)))
+    }
+
+    /// Flip edilmiş bağlamda CGImage'i ters çevirmeden çizer
+    func draw(_ img: CGImage, _ r: CGRect) {
+        ctx.saveGState()
+        ctx.translateBy(x: r.minX, y: r.maxY)
+        ctx.scaleBy(x: 1, y: -1)
+        ctx.draw(img, in: CGRect(x: 0, y: 0, width: r.width, height: r.height))
+        ctx.restoreGState()
+    }
+
+    func withUIKit(_ f: () -> Void) {
+        UIGraphicsPushContext(ctx); f(); UIGraphicsPopContext()
+    }
+
+    /// Alfa çarpılmamış ARGB pikseller
+    func pixels() -> [UInt32] {
+        let n = w * h
+        guard let data = ctx.data else { return [UInt32](repeating: 0, count: n) }
+        let p = data.bindMemory(to: UInt32.self, capacity: n)
+        var out = [UInt32](repeating: 0, count: n)
+        for i in 0..<n {
+            let v = p[i]
+            let a = (v >> 24) & 0xff
+            if a == 0 { out[i] = 0; continue }
+            if a == 255 { out[i] = v; continue }
+            let r = min(255, ((v >> 16) & 0xff) * 255 / a)
+            let g = min(255, ((v >> 8) & 0xff) * 255 / a)
+            let b = min(255, (v & 0xff) * 255 / a)
+            out[i] = (a << 24) | (r << 16) | (g << 8) | b
+        }
+        return out
+    }
+
+    func faceImage(alpha: Bool) -> FaceImage { FaceImage(w: w, h: h, argb: pixels(), alpha: alpha) }
+
+    func scaled(_ nw: Int, _ nh: Int) -> Bitmap {
+        let b = Bitmap(nw, nh)
+        b.draw(cgImage, CGRect(x: 0, y: 0, width: nw, height: nh))
+        return b
+    }
+
+    func copy() -> Bitmap {
+        let b = Bitmap(w, h)
+        b.draw(cgImage, CGRect(x: 0, y: 0, width: w, height: h))
+        return b
+    }
+}
+
+struct Design: Codable {
+    var style = 0, color = 0, font = 0, fill = 0, position = 0
+    var size = 150
+    var glow = 70
+    var date = true, steps = true, heart = true, battery = true
+}
+
+enum Renderer {
+    static let W = FaceBuilder.W, H = FaceBuilder.H
+
+    static let styles = ["Sıvı kenar", "Aurora", "Halkalar", "Gradyan", "Neon", "Yıldızlı", "Saf siyah", "Fotoğrafım"]
+    static let stylePhoto = 7
+    static let colorNames = ["Mor", "Mavi", "Turuncu", "Yeşil", "Pembe", "Buz", "Kırmızı", "Altın"]
+    static let colors: [[CGFloat]] = [[139, 107, 255], [60, 140, 255], [255, 120, 40], [40, 220, 150],
+                                      [255, 70, 160], [200, 220, 255], [235, 50, 60], [230, 185, 80]]
+    static let fonts = ["Dar kalın", "Kalın", "Yarı kalın", "İnce", "Dijital", "Klasik"]
+    static let fontNames = ["Anton-Regular", "ArchivoBlack-Regular", "FiraSans-SemiBold", "FiraSans-ExtraLight",
+                            "AnonymousPro-Bold", "CrimsonText-Bold"]
+    static let fills = ["Gümüş", "Beyaz", "Renkli", "İki ton"]
+    static let positions = ["Üstte", "Ortada", "Altta"]
+    static let days = ["PZT", "SAL", "ÇAR", "PER", "CUM", "CMT", "PAZ"]
+    static let months = ["OCA", "ŞUB", "MAR", "NİS", "MAY", "HAZ", "TEM", "AĞU", "EYL", "EKİ", "KAS", "ARA"]
+
+    static func ui(_ s: Design, _ a: CGFloat = 1) -> UIColor {
+        let c = colors[min(s.color, colors.count - 1)]
+        return UIColor(red: c[0] / 255, green: c[1] / 255, blue: c[2] / 255, alpha: a)
+    }
+
+    static func mix(_ s: Design, _ t: CGFloat, _ a: CGFloat) -> UIColor {
+        let c = colors[min(s.color, colors.count - 1)]
+        return UIColor(red: (c[0] + (255 - c[0]) * t) / 255, green: (c[1] + (170 - c[1]) * t) / 255,
+                       blue: (c[2] + (90 - c[2]) * t) / 255, alpha: a)
+    }
+
+    static func font(_ f: Int, _ size: CGFloat) -> UIFont {
+        let i = max(0, min(f, fontNames.count - 1))
+        return UIFont(name: fontNames[i], size: size) ?? UIFont.systemFont(ofSize: size, weight: .bold)
+    }
+
+    // MARK: - arka plan
+
+    static func background(_ s: Design, photo: UIImage?) -> Bitmap {
+        let b = Bitmap(W, H)
+        let c = b.ctx
+        c.setFillColor(UIColor.black.cgColor)
+        c.fill(CGRect(x: 0, y: 0, width: W, height: H))
+        let k = CGFloat(s.glow) / 100
+        switch s.style {
+        case 0: liquid(b, s, k)
+        case 1:
+            blob(c, 60, CGFloat(H) * 0.95, 300, ui(s, 0.9 * k))
+            blob(c, CGFloat(W) - 30, CGFloat(H) * 0.85, 260, mix(s, 0.5, 0.63 * k))
+            blob(c, CGFloat(W) / 2, CGFloat(H), 220, ui(s, 0.47 * k))
+        case 2: rings(c, s, k)
+        case 3:
+            let col = colors[min(s.color, colors.count - 1)]
+            let top = UIColor(red: col[0] / 255 * 0.55 * k, green: col[1] / 255 * 0.55 * k, blue: col[2] / 255 * 0.55 * k, alpha: 1)
+            let mid = UIColor(red: col[0] / 255 * 0.18, green: col[1] / 255 * 0.18, blue: col[2] / 255 * 0.18, alpha: 1)
+            linear(c, [top, mid, .black], [0, 0.55, 1], CGPoint(x: 0, y: 0), CGPoint(x: CGFloat(W) * 0.3, y: CGFloat(H)))
+        case 4: neon(c, s, k)
+        case 5: stars(c, s, k)
+        case stylePhoto:
+            if let ph = photo, let cg = ph.cgImage {
+                let pw = CGFloat(cg.width), phh = CGFloat(cg.height)
+                let sc = max(CGFloat(W) / pw, CGFloat(H) / phh)
+                let w = pw * sc, h = phh * sc
+                b.draw(cg, CGRect(x: (CGFloat(W) - w) / 2, y: (CGFloat(H) - h) / 2, width: w, height: h))
+                c.setFillColor(UIColor(white: 0, alpha: (1 - k) * 0.9).cgColor)
+                c.fill(CGRect(x: 0, y: 0, width: W, height: H))
+            }
+        default: break
+        }
+        return b
+    }
+
+    static func linear(_ c: CGContext, _ cols: [UIColor], _ locs: [CGFloat], _ p0: CGPoint, _ p1: CGPoint) {
+        let g = CGGradient(colorsSpace: CGColorSpace(name: CGColorSpace.sRGB)!, colors: cols.map { $0.cgColor } as CFArray, locations: locs)!
+        c.drawLinearGradient(g, start: p0, end: p1, options: [.drawsBeforeStartLocation, .drawsAfterEndLocation])
+    }
+
+    static func blob(_ c: CGContext, _ x: CGFloat, _ y: CGFloat, _ r: CGFloat, _ col: UIColor) {
+        let g = CGGradient(colorsSpace: CGColorSpace(name: CGColorSpace.sRGB)!,
+                           colors: [col.cgColor, col.withAlphaComponent(0).cgColor] as CFArray, locations: [0, 1])!
+        c.drawRadialGradient(g, startCenter: CGPoint(x: x, y: y), startRadius: 0, endCenter: CGPoint(x: x, y: y), endRadius: r, options: [])
+    }
+
+    static func liquid(_ b: Bitmap, _ s: Design, _ k: CGFloat) {
+        blob(b.ctx, CGFloat(W) / 2, CGFloat(H) * 0.80, 210, ui(s, 0.4 * k))
+        // parlak kenar: ayrı katmanda çizilip dikeyde üst ve alta doğru güçlenen bir maskeyle birleştirilir
+        let layer = Bitmap(W, H)
+        let lc = layer.ctx
+        let e: CGFloat = 16, R: CGFloat = 58
+        for i in 0..<3 {
+            let fi = CGFloat(i)
+            let inset = e * 0.5 + fi * 2
+            let path = UIBezierPath(roundedRect: CGRect(x: inset, y: inset, width: CGFloat(W) - 2 * inset, height: CGFloat(H) - 2 * inset),
+                                    cornerRadius: R - fi * 2)
+            lc.saveGState()
+            lc.setShadow(offset: .zero, blur: e * (1.6 - fi * 0.5), color: ui(s, k).cgColor)
+            lc.setStrokeColor(ui(s, k).cgColor)
+            lc.setLineWidth(e * (0.9 - fi * 0.25))
+            lc.addPath(path.cgPath)
+            lc.strokePath()
+            lc.restoreGState()
+        }
+        lc.setBlendMode(.destinationIn)
+        linear(lc, [UIColor(white: 1, alpha: 1), UIColor(white: 1, alpha: 0.1), UIColor(white: 1, alpha: 0),
+                    UIColor(white: 1, alpha: 0.1), UIColor(white: 1, alpha: 1)],
+               [0, 0.2, 0.5, 0.8, 1], CGPoint(x: 0, y: 0), CGPoint(x: 0, y: CGFloat(H)))
+        b.draw(layer, 0, 0)
+        let c = b.ctx
+        c.saveGState()
+        c.setLineCap(.round); c.setLineWidth(3)
+        c.setShadow(offset: .zero, blur: 3, color: UIColor(white: 1, alpha: 0.8 * k).cgColor)
+        c.setStrokeColor(UIColor(white: 1, alpha: 0.8 * k).cgColor)
+        c.move(to: CGPoint(x: CGFloat(W) * 0.32, y: e * 0.8)); c.addLine(to: CGPoint(x: CGFloat(W) * 0.72, y: e * 0.8))
+        c.move(to: CGPoint(x: CGFloat(W) * 0.24, y: CGFloat(H) - e * 0.8)); c.addLine(to: CGPoint(x: CGFloat(W) * 0.6, y: CGFloat(H) - e * 0.8))
+        c.strokePath()
+        c.restoreGState()
+    }
+
+    static func rings(_ c: CGContext, _ s: Design, _ k: CGFloat) {
+        c.saveGState()
+        c.setLineCap(.round); c.setLineWidth(3)
+        for i in 0..<9 {
+            let fi = CGFloat(i)
+            let r = 60 + fi * 24
+            let a = k * (1 - fi / 12)
+            let col = i % 2 == 0 ? ui(s, a) : mix(s, 0.5, 0.9 * a)
+            c.setStrokeColor(col.cgColor)
+            c.setShadow(offset: .zero, blur: 4, color: col.cgColor)
+            let st = fi * 40 * .pi / 180, sw = (110 + fi * 18) * .pi / 180
+            c.addArc(center: CGPoint(x: CGFloat(W) / 2, y: CGFloat(H) * 0.62), radius: r, startAngle: st, endAngle: st + sw, clockwise: false)
+            c.strokePath()
+        }
+        c.restoreGState()
+    }
+
+    static func neon(_ c: CGContext, _ s: Design, _ k: CGFloat) {
+        var rng = SeededRandom(seed: 4)
+        c.saveGState()
+        c.setLineCap(.round)
+        for i in 0..<12 {
+            let x0 = CGFloat(rng.next(W + 200)) - 200
+            let col = i % 3 == 0 ? mix(s, 0.6, k) : ui(s, k)
+            c.saveGState()
+            c.setLineWidth(CGFloat(1 + rng.next(3)))
+            c.move(to: CGPoint(x: x0, y: CGFloat(H) + 10))
+            c.addLine(to: CGPoint(x: x0 + 330, y: CGFloat(H) - 420))
+            c.replacePathWithStrokedPath()
+            c.clip()
+            linear(c, [col, col.withAlphaComponent(0)], [0, 1], CGPoint(x: x0, y: CGFloat(H)), CGPoint(x: x0 + 330, y: CGFloat(H) - 420))
+            c.restoreGState()
+        }
+        c.restoreGState()
+    }
+
+    static func stars(_ c: CGContext, _ s: Design, _ k: CGFloat) {
+        blob(c, CGFloat(W) * 0.75, CGFloat(H) * 0.2, 320, ui(s, 0.27 * k))
+        var rng = SeededRandom(seed: 7)
+        for _ in 0..<220 {
+            let b = CGFloat(90 + rng.next(166)) / 255
+            c.setFillColor(UIColor(white: 1, alpha: b * (0.4 + 0.6 * k)).cgColor)
+            let rad = 0.6 + CGFloat(rng.next(1000)) / 1000 * 1.1
+            let x = CGFloat(rng.next(1000)) / 1000 * CGFloat(W), y = CGFloat(rng.next(1000)) / 1000 * CGFloat(H)
+            c.fillEllipse(in: CGRect(x: x - rad, y: y - rad, width: 2 * rad, height: 2 * rad))
+        }
+    }
+
+    // MARK: - yazı ve rakam resimleri
+
+    static func glyphHeight(_ f: UIFont, _ t: String) -> CGFloat {
+        let line = CTLineCreateWithAttributedString(NSAttributedString(string: t, attributes: [.font: f]))
+        return CTLineGetBoundsWithOptions(line, .useGlyphPathBounds).height
+    }
+
+    static func glyphBounds(_ f: UIFont, _ t: String) -> CGRect {
+        let line = CTLineCreateWithAttributedString(NSAttributedString(string: t, attributes: [.font: f]))
+        return CTLineGetBoundsWithOptions(line, .useGlyphPathBounds)
+    }
+
+    static func advance(_ f: UIFont, _ t: String) -> CGFloat {
+        NSAttributedString(string: t, attributes: [.font: f]).size().width
+    }
+
+    /// Metni, yazı çizgisi (baseline) by olacak şekilde çizer
+    static func drawText(_ b: Bitmap, _ t: String, _ f: UIFont, _ x: CGFloat, _ baseline: CGFloat, _ col: UIColor) {
+        b.withUIKit {
+            NSAttributedString(string: t, attributes: [.font: f, .foregroundColor: col])
+                .draw(at: CGPoint(x: x, y: baseline - f.ascender))
+        }
+    }
+
+    static func tint(_ b: Bitmap, _ top: UIColor, _ bottom: UIColor) {
+        b.ctx.saveGState()
+        b.ctx.setBlendMode(.sourceIn)
+        linear(b.ctx, [top, bottom], [0, 1], CGPoint(x: 0, y: 0), CGPoint(x: 0, y: b.h))
+        b.ctx.restoreGState()
+    }
+
+    static func digitSet(_ f: UIFont, _ top: UIColor, _ bottom: UIColor) -> (imgs: [Bitmap], w: Int, h: Int) {
+        let zh = glyphHeight(f, "0")
+        var mw: CGFloat = 0
+        for i in 0..<10 { mw = max(mw, advance(f, String(i))) }
+        let dw = Int(ceil(mw)) + 4, dh = Int(ceil(zh)) + 8
+        let base = (CGFloat(dh) + zh) / 2
+        var out: [Bitmap] = []
+        for i in 0..<10 {
+            let b = Bitmap(dw, dh)
+            let t = String(i)
+            drawText(b, t, f, (CGFloat(dw) - advance(f, t)) / 2, base, .white)
+            tint(b, top, bottom)
+            out.append(b)
+        }
+        return (out, dw, dh)
+    }
+
+    static func wordSet(_ f: UIFont, _ words: [String], _ col: UIColor) -> (imgs: [Bitmap], w: Int, h: Int) {
+        let gb = glyphBounds(f, "ÇĞİŞÜAĞ")
+        var mw: CGFloat = 0
+        for w in words { mw = max(mw, advance(f, w)) }
+        let ww = Int(ceil(mw)) + 6, wh = Int(ceil(gb.height)) + 8
+        let base = 4 + gb.maxY
+        var out: [Bitmap] = []
+        for w in words {
+            let b = Bitmap(ww, wh)
+            drawText(b, w, f, (CGFloat(ww) - advance(f, w)) / 2, base, col)
+            out.append(b)
+        }
+        return (out, ww, wh)
+    }
+
+    static func textImage(_ f: UIFont, _ t: String, _ col: UIColor) -> Bitmap {
+        let gb = glyphBounds(f, t)
+        let b = Bitmap(Int(ceil(advance(f, t))) + 4, Int(ceil(gb.height)) + 6)
+        drawText(b, t, f, 2, 3 + gb.maxY, col)
+        return b
+    }
+
+    static func icon(_ which: Int, _ size: Int, _ col: UIColor) -> Bitmap {
+        let b = Bitmap(size, size)
+        let c = b.ctx
+        let s = CGFloat(size)
+        c.setFillColor(col.cgColor); c.setStrokeColor(col.cgColor)
+        switch which {
+        case 0:
+            c.fillEllipse(in: CGRect(x: s * 0.12, y: s * 0.30, width: s * 0.30, height: s * 0.48))
+            c.fillEllipse(in: CGRect(x: s * 0.16, y: s * 0.80, width: s * 0.22, height: s * 0.18))
+            c.fillEllipse(in: CGRect(x: s * 0.56, y: s * 0.04, width: s * 0.30, height: s * 0.48))
+            c.fillEllipse(in: CGRect(x: s * 0.60, y: s * 0.54, width: s * 0.22, height: s * 0.18))
+        case 1:
+            c.move(to: CGPoint(x: s * 0.5, y: s * 0.92))
+            c.addCurve(to: CGPoint(x: s * 0.5, y: s * 0.28), control1: CGPoint(x: -s * 0.15, y: s * 0.45), control2: CGPoint(x: s * 0.18, y: -s * 0.1))
+            c.addCurve(to: CGPoint(x: s * 0.5, y: s * 0.92), control1: CGPoint(x: s * 0.82, y: -s * 0.1), control2: CGPoint(x: s * 1.15, y: s * 0.45))
+            c.fillPath()
+        default:
+            c.setLineWidth(s * 0.09)
+            c.addPath(UIBezierPath(roundedRect: CGRect(x: s * 0.06, y: s * 0.26, width: s * 0.80, height: s * 0.48), cornerRadius: s * 0.1).cgPath)
+            c.strokePath()
+            c.fill(CGRect(x: s * 0.86, y: s * 0.40, width: s * 0.11, height: s * 0.20))
+            c.fill(CGRect(x: s * 0.16, y: s * 0.36, width: s * 0.46, height: s * 0.28))
+        }
+        return b
+    }
+
+    // MARK: - yerleşim
+
+    final class Item {
+        let kind: Int
+        let imgs: [Bitmap]
+        let x: Int, y: Int, type: Int, align: Int, dw: Int, dh: Int, sample: Int
+        let pad2: Bool
+        init(_ kind: Int, _ imgs: [Bitmap], _ x: Int, _ y: Int, type: Int = 0, align: Int = 0, dw: Int = 0, dh: Int = 0, sample: Int = 0, pad2: Bool = false) {
+            self.kind = kind; self.imgs = imgs; self.x = x; self.y = y; self.type = type; self.align = align
+            self.dw = dw; self.dh = dh; self.sample = sample; self.pad2 = pad2
+        }
+    }
+
+    struct Layout {
+        let bg: Bitmap
+        var items: [Item] = []
+    }
+
+    static func layout(_ s: Design, photo: UIImage?) -> Layout {
+        var L = Layout(bg: background(s, photo: photo))
+        let acc = ui(s)
+        let c = colors[min(s.color, colors.count - 1)]
+        let light = UIColor(red: min(255, 150 + c[0] / 3) / 255, green: min(255, 150 + c[1] / 3) / 255, blue: min(255, 150 + c[2] / 3) / 255, alpha: 1)
+
+        // saat rakamları
+        var f = font(s.font, 100)
+        var ts = 100 * CGFloat(s.size) * 0.92 / max(1, glyphHeight(f, "0"))
+        for _ in 0..<6 {
+            f = font(s.font, ts)
+            var mw: CGFloat = 0
+            for i in 0..<10 { mw = max(mw, advance(f, String(i))) }
+            let dw = ceil(mw) + 4, cw = ceil(advance(f, ":")) + 10
+            if 4 * dw + cw <= CGFloat(W - 16) { break }
+            ts *= CGFloat(W - 16) / (4 * dw + cw)
+        }
+        f = font(s.font, ts)
+        var top: UIColor = .white, bottom: UIColor = .white
+        if s.fill == 0 { bottom = light } else if s.fill == 2 { top = acc; bottom = acc }
+        let hd = digitSet(f, top, bottom)
+        let md = s.fill == 3 ? digitSet(f, acc, acc) : hd
+        let dw = hd.w, dh = hd.h
+        let cw = Int(ceil(advance(f, ":"))) + 10
+        let colon = Bitmap(cw, dh)
+        let zh = glyphHeight(f, "0")
+        drawText(colon, ":", f, (CGFloat(cw) - advance(f, ":")) / 2, (CGFloat(dh) + zh) / 2 - CGFloat(dh) * 0.04, .white)
+        tint(colon, top, bottom)
+
+        let info = s.steps || s.heart || s.battery
+        let dateH = 44, infoH = 76, gap = 14
+        var cy = 0, dateY = 0, infoY = 0
+        switch s.position {
+        case 0: cy = 40; dateY = cy + dh + gap; infoY = H - infoH - 34
+        case 1: cy = (H - dh) / 2; dateY = cy - dateH - gap; infoY = cy + dh + gap + 6
+        default: cy = H - dh - 44; dateY = cy - dateH - gap; infoY = 40
+        }
+        let x0 = (W - (4 * dw + cw)) / 2
+        let cal = Calendar(identifier: .gregorian)
+        let now = Date()
+        let hour = cal.component(.hour, from: now), minute = cal.component(.minute, from: now)
+        L.items.append(Item(6, hd.imgs, x0, cy, type: DataType.hour, dw: dw, dh: dh, sample: hour, pad2: true))
+        L.items.append(Item(4, [colon], x0 + 2 * dw, cy))
+        L.items.append(Item(6, md.imgs, x0 + 2 * dw + cw, cy, type: DataType.minute, dw: dw, dh: dh, sample: minute, pad2: true))
+
+        let small = s.font == 3 ? 2 : s.font   // ince yazı küçükte okunmasın diye yarı kalın
+        if s.date {
+            let wf = font(small, 30)
+            let dayW = wordSet(wf, days, acc)
+            let monW = wordSet(wf, months, .white)
+            let dd = digitSet(font(small, 34), .white, .white)
+            let cx = W / 2
+            let y = dateY + (dateH - dd.h) / 2, wy = dateY + (dateH - dayW.h) / 2
+            let dow = (cal.component(.weekday, from: now) + 5) % 7   // Pazartesi = 0
+            L.items.append(Item(5, dayW.imgs, cx - dd.w - 10 - dayW.w, wy, type: DataType.weekday, sample: dow))
+            L.items.append(Item(6, dd.imgs, cx, y, type: DataType.day, align: Align.center, dw: dd.w, dh: dd.h, sample: cal.component(.day, from: now)))
+            L.items.append(Item(5, monW.imgs, cx + dd.w + 10, wy, type: DataType.month, sample: cal.component(.month, from: now) - 1))
+        }
+        if info {
+            var which: [Int] = []
+            if s.steps { which.append(0) }
+            if s.heart { which.append(1) }
+            if s.battery { which.append(2) }
+            let n = which.count, col = (W - 40) / n
+            let nf = font(small, 30)
+            let nd = digitSet(nf, .white, .white)
+            let pct = textImage(font(small, 26), "%", .white)
+            for (i, t) in which.enumerated() {
+                let cx = 20 + col * i + col / 2
+                L.items.append(Item(4, [icon(t, 30, acc)], cx - 15, infoY))
+                let ny = infoY + 38
+                switch t {
+                case 0: L.items.append(Item(6, nd.imgs, cx, ny, type: DataType.steps, align: Align.center, dw: nd.w, dh: nd.h, sample: 6240))
+                case 1: L.items.append(Item(6, nd.imgs, cx, ny, type: DataType.heart, align: Align.center, dw: nd.w, dh: nd.h, sample: 72))
+                default:
+                    let right = cx + pct.w / 2 - 2
+                    L.items.append(Item(6, nd.imgs, right, ny, type: DataType.battery, align: Align.right, dw: nd.w, dh: nd.h, sample: 85))
+                    L.items.append(Item(4, [pct], right + 2, ny + nd.h - pct.h - 4))
+                }
+            }
+        }
+        return L
+    }
+
+    static func compose(_ L: Layout) -> Bitmap {
+        let b = L.bg.copy()
+        for it in L.items {
+            switch it.kind {
+            case 4: b.draw(it.imgs[0], CGFloat(it.x), CGFloat(it.y))
+            case 5: b.draw(it.imgs[max(0, min(it.imgs.count - 1, it.sample))], CGFloat(it.x), CGFloat(it.y))
+            default:
+                let v = it.pad2 ? String(format: "%02d", it.sample) : String(it.sample)
+                let w = v.count * it.dw
+                let x = it.align == Align.center ? it.x - w / 2 : (it.align == Align.right ? it.x - w : it.x)
+                for (i, ch) in v.enumerated() {
+                    let d = Int(String(ch)) ?? 0
+                    b.draw(it.imgs[d], CGFloat(x + i * it.dw), CGFloat(it.y))
+                }
+            }
+        }
+        return b
+    }
+
+    static func buildFile(_ s: Design, photo: UIImage?) -> Data {
+        let L = layout(s, photo: photo)
+        let fb = FaceBuilder()
+        fb.faceNumber = 901
+        fb.setPreview(compose(L).scaled(FaceBuilder.PW, FaceBuilder.PH).faceImage(alpha: false))
+        let bgId = fb.addImage(L.bg.faceImage(alpha: false))
+        fb.addStatic(bgId, 0, 0)
+        var done: [ObjectIdentifier: [Int]] = [:]
+        for it in L.items {
+            let key = ObjectIdentifier(it.imgs[0])
+            var ids = done[key]
+            if ids == nil {
+                ids = it.imgs.map { fb.addImage($0.faceImage(alpha: true)) }
+                done[key] = ids
+            }
+            switch it.kind {
+            case 4: fb.addStatic(ids![0], it.x, it.y)
+            case 5: fb.addList(ids!, it.x, it.y, it.type)
+            default: fb.addNumber(ids!, it.x, it.y, it.type, it.dw, it.dh, it.align)
+            }
+        }
+        return fb.build()
+    }
+}
+
+/// Her seferinde aynı deseni veren basit rastgele sayı üreteci
+struct SeededRandom {
+    var state: UInt64
+    init(seed: UInt64) { state = seed &+ 0x9E3779B97F4A7C15 }
+    mutating func next(_ bound: Int) -> Int {
+        state = state &* 6364136223846793005 &+ 1442695040888963407
+        return Int((state >> 33) % UInt64(max(1, bound)))
+    }
+}

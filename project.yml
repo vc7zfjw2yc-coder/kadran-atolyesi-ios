@@ -1,0 +1,44 @@
+name: KadranAtolyesi
+options:
+  bundleIdPrefix: com.alikiyak
+  deploymentTarget:
+    iOS: "16.0"
+targets:
+  KadranAtolyesi:
+    type: application
+    platform: iOS
+    sources:
+      - Sources
+      - Resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.alikiyak.kadranatolyesi
+        PRODUCT_NAME: KadranAtolyesi
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        GENERATE_INFOPLIST_FILE: NO
+        CODE_SIGNING_ALLOWED: NO
+    info:
+      path: Info.plist
+      properties:
+        CFBundleDisplayName: Kadran Atölyesi
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        NSBluetoothAlwaysUsageDescription: Kadranı Kieslect saatine göndermek için Bluetooth kullanılır.
+        NSPhotoLibraryUsageDescription: Kadran arka planı için fotoğraf seçmek amacıyla kullanılır.
+        UIAppFonts:
+          - Anton-Regular.ttf
+          - ArchivoBlack-Regular.ttf
+          - FiraSans-SemiBold.ttf
+          - FiraSans-ExtraLight.ttf
+          - AnonymousPro-Bold.ttf
+          - CrimsonText-Bold.ttf
+        UILaunchScreen: {}
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        UIUserInterfaceStyle: Dark

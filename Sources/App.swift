@@ -1,0 +1,241 @@
+import SwiftUI
+import PhotosUI
+import UniformTypeIdentifiers
+
+/// Kadran Atölyesi — Kieslect KS Pro için kendi kadranını tasarla ve gönder. Design: Ali Kıyak
+@main
+struct KadranApp: App {
+    var body: some Scene {
+        WindowGroup { ContentView().preferredColorScheme(.dark) }
+    }
+}
+
+final class Model: ObservableObject {
+    @Published var d: Design { didSet { save(); render() } }
+    @Published var preview: UIImage?
+    @Published var photo: UIImage? { didSet { render() } }
+    @Published var devices: [Uploader.Found] = []
+    @Published var deviceId: UUID?
+    @Published var deviceName = ""
+    @Published var status = "Göndermeden önce KIE OS uygulamasını kapat (uygulama değiştiricide yukarı kaydır)."
+    @Published var statusColor = Color(white: 0.6)
+    @Published var progress = 0.0
+    @Published var busy = false
+
+    let up = Uploader()
+
+    init() {
+        if let data = UserDefaults.standard.data(forKey: "design"), let v = try? JSONDecoder().decode(Design.self, from: data) {
+            d = v
+        } else { d = Design() }
+        if let s = UserDefaults.standard.string(forKey: "dev"), let u = UUID(uuidString: s) {
+            deviceId = u
+            deviceName = UserDefaults.standard.string(forKey: "devName") ?? "Saat"
+        }
+        up.onFound = { [weak self] list in self?.devices = list }
+        up.onLog = { [weak self] s in self?.status = s }
+        up.onProgress = { [weak self] p in self?.progress = Double(p) / 100 }
+        render()
+    }
+
+    func save() {
+        if let data = try? JSONEncoder().encode(d) { UserDefaults.standard.set(data, forKey: "design") }
+    }
+
+    func render() {
+        let s = d, ph = photo
+        DispatchQueue.global(qos: .userInitiated).async {
+            let img = UIImage(cgImage: Renderer.compose(Renderer.layout(s, photo: ph)).cgImage)
+            DispatchQueue.main.async { self.preview = img }
+        }
+    }
+
+    func choose(_ f: Uploader.Found) {
+        deviceId = f.id; deviceName = f.name
+        UserDefaults.standard.set(f.id.uuidString, forKey: "dev")
+        UserDefaults.standard.set(f.name, forKey: "devName")
+    }
+
+    func send(file: Data? = nil, label: String = "") {
+        guard let id = deviceId else { status = "Önce saati seç."; return }
+        busy = true; progress = 0; statusColor = Color(white: 0.6)
+        status = label.isEmpty ? "Kadran hazırlanıyor…" : label
+        let s = d, ph = photo
+        DispatchQueue.global(qos: .userInitiated).async {
+            let data = file ?? Renderer.buildFile(s, photo: ph)
+            self.up.upload(id: id, file: data, faceId: FaceBuilder.crc16(data)) { ok, m in
+                self.busy = false
+                self.status = ok ? m + " Saatin ekranına bak; görünmezse kadranlardan seç." : m + "\nKIE OS kapalı mı ve saat yakında mı kontrol et, sonra tekrar dene."
+                self.statusColor = ok ? Color(red: 0.49, green: 0.88, blue: 0.65) : Color(red: 1, green: 0.54, blue: 0.5)
+            }
+        }
+    }
+}
+
+struct ContentView: View {
+    @StateObject var m = Model()
+    @State var showDevices = false
+    @State var showTest = false
+    @State var pick: PhotosPickerItem?
+
+    var acc: Color {
+        let c = Renderer.colors[min(m.d.color, Renderer.colors.count - 1)]
+        return Color(red: c[0] / 255, green: c[1] / 255, blue: c[2] / 255)
+    }
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 14) {
+                Text("Kadran Atölyesi").font(.system(size: 30, weight: .bold))
+                Text("Kieslect KS Pro için saat yazısıyla birlikte kendi kadranını yap.")
+                    .font(.subheadline).foregroundColor(.gray)
+
+                watch.frame(maxWidth: .infinity)
+
+                VStack(alignment: .leading, spacing: 10) {
+                    section("Arka plan")
+                    chips(Renderer.styles, m.d.style) { i in
+                        m.d.style = i
+                    }
+                    if m.d.style == Renderer.stylePhoto {
+                        PhotosPicker(selection: $pick, matching: .images) {
+                            Label(m.photo == nil ? "Fotoğraf seç" : "Fotoğrafı değiştir", systemImage: "photo")
+                        }
+                        .onChange(of: pick) { item in
+                            Task {
+                                if let data = try? await item?.loadTransferable(type: Data.self), let img = UIImage(data: data) {
+                                    await MainActor.run { m.photo = img.downsized(maxSide: 1200) }
+                                }
+                            }
+                        }
+                    }
+                    section("Renk")
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 10) {
+                            ForEach(0..<Renderer.colors.count, id: \.self) { i in
+                                let c = Renderer.colors[i]
+                                Circle().fill(Color(red: c[0] / 255, green: c[1] / 255, blue: c[2] / 255))
+                                    .frame(width: 40, height: 40)
+                                    .overlay(Circle().stroke(Color.white, lineWidth: m.d.color == i ? 3 : 0))
+                                    .onTapGesture { m.d.color = i }
+                                    .accessibilityLabel(Renderer.colorNames[i])
+                            }
+                        }
+                    }
+                    section("Saat yazı tipi")
+                    chips(Renderer.fonts, m.d.font) { m.d.font = $0 }
+                    section("Saat rengi")
+                    chips(Renderer.fills, m.d.fill) { m.d.fill = $0 }
+                    section("Saat konumu")
+                    chips(Renderer.positions, m.d.position) { m.d.position = $0 }
+                    section("Saat boyutu")
+                    Slider(value: Binding(get: { Double(m.d.size) }, set: { m.d.size = Int($0) }), in: 90...190).tint(acc)
+                    section("Kadranda göster")
+                    Toggle("Tarih (gün, ay)", isOn: $m.d.date).tint(acc)
+                    Toggle("Adım", isOn: $m.d.steps).tint(acc)
+                    Toggle("Nabız", isOn: $m.d.heart).tint(acc)
+                    Toggle("Pil", isOn: $m.d.battery).tint(acc)
+                    section("Işık gücü")
+                    Slider(value: Binding(get: { Double(m.d.glow) }, set: { m.d.glow = Int($0) }), in: 10...100).tint(acc)
+                }
+                .padding(14)
+                .background(RoundedRectangle(cornerRadius: 20).fill(Color(white: 0.08)))
+                .overlay(RoundedRectangle(cornerRadius: 20).stroke(Color(white: 0.17)))
+
+                HStack {
+                    Text(m.deviceId == nil ? "Saat seçilmedi" : "Saat: \(m.deviceName)").font(.callout)
+                    Spacer()
+                    Button("Saati seç") { m.up.scan(); showDevices = true }
+                        .padding(.horizontal, 16).padding(.vertical, 10)
+                        .background(Capsule().fill(Color(white: 0.16)))
+                }
+                Button { m.send() } label: {
+                    Text(m.busy ? "Gönderiliyor…" : "Saate gönder").font(.headline)
+                        .frame(maxWidth: .infinity).frame(height: 54)
+                        .background(Capsule().fill(Color(red: 0.48, green: 0.36, blue: 1)))
+                        .foregroundColor(.white)
+                }
+                .disabled(m.busy)
+                ProgressView(value: m.progress).tint(acc)
+                Text(m.status).font(.callout).foregroundColor(m.statusColor)
+                Button("Test dosyası gönder") { showTest = true }
+                    .frame(maxWidth: .infinity).frame(height: 46)
+                    .background(Capsule().fill(Color(white: 0.16)))
+                    .disabled(m.busy)
+                Text("Design: Ali Kıyak").font(.footnote).foregroundColor(Color(white: 0.42))
+                    .frame(maxWidth: .infinity).padding(.top, 10)
+            }
+            .padding(18)
+        }
+        .background(Color(red: 0.03, green: 0.03, blue: 0.04).ignoresSafeArea())
+        .sheet(isPresented: $showDevices) { deviceSheet }
+        .fileImporter(isPresented: $showTest, allowedContentTypes: [.data]) { r in
+            if case .success(let url) = r {
+                let ok = url.startAccessingSecurityScopedResource()
+                defer { if ok { url.stopAccessingSecurityScopedResource() } }
+                if let data = try? Data(contentsOf: url) {
+                    m.send(file: data, label: "Test: \(url.lastPathComponent) (kimlik \(FaceBuilder.crc16(data)))")
+                }
+            }
+        }
+    }
+
+    var watch: some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: 46).fill(LinearGradient(colors: [Color(white: 0.23), Color(white: 0.07), Color(white: 0.17)],
+                                                                     startPoint: .topLeading, endPoint: .bottomTrailing))
+            if let p = m.preview {
+                Image(uiImage: p).resizable().aspectRatio(410.0 / 502.0, contentMode: .fit)
+                    .clipShape(RoundedRectangle(cornerRadius: 36)).padding(10)
+            }
+        }
+        .frame(width: 270, height: 270 * 502 / 410 + 0)
+    }
+
+    var deviceSheet: some View {
+        NavigationView {
+            List {
+                if m.devices.isEmpty {
+                    Text("Saat aranıyor… Saatin Bluetooth'u açık ve iPhone'a bağlı olsun.").foregroundColor(.gray)
+                }
+                ForEach(m.devices) { f in
+                    Button { m.choose(f); showDevices = false } label: {
+                        HStack { Text(f.name); Spacer(); if f.id == m.deviceId { Image(systemName: "checkmark") } }
+                    }
+                }
+            }
+            .navigationTitle("Saatini seç")
+            .toolbar { Button("Yenile") { m.up.scan() } }
+        }
+    }
+
+    func section(_ t: String) -> some View {
+        Text(t).font(.system(size: 15, weight: .semibold)).padding(.top, 6)
+    }
+
+    func chips(_ items: [String], _ sel: Int, _ set: @escaping (Int) -> Void) -> some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                ForEach(0..<items.count, id: \.self) { i in
+                    Text(items[i]).font(.system(size: 15))
+                        .padding(.horizontal, 16).frame(height: 44)
+                        .background(Capsule().fill(sel == i ? acc.opacity(0.35) : Color(white: 0.11)))
+                        .overlay(Capsule().stroke(sel == i ? acc : Color(white: 0.17)))
+                        .onTapGesture { set(i) }
+                }
+            }
+        }
+    }
+}
+
+extension UIImage {
+    func downsized(maxSide: CGFloat) -> UIImage {
+        let s = max(size.width, size.height)
+        let k = min(1, maxSide / s)   // her zaman yeniden çiz: fotoğrafın yönü düzelsin
+        let fmt = UIGraphicsImageRendererFormat.default()
+        fmt.scale = 1
+        return UIGraphicsImageRenderer(size: CGSize(width: size.width * k, height: size.height * k), format: fmt).image { _ in
+            draw(in: CGRect(origin: .zero, size: CGSize(width: size.width * k, height: size.height * k)))
+        }
+    }
+}
