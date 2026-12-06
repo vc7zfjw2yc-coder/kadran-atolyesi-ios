@@ -351,10 +351,6 @@ struct ContentView: View {
                 Text("Uygulama açılınca ve kapalıyken de arka planda güncellenir. Ne zaman çalışacağına iPhone karar verir (genelde günde birkaç kez). Uygulamayı uygulama değiştiriciden yukarı kaydırıp kapatma, yoksa arka plan güncellemesi durur. Ayarlar > Genel > Arka Planda Uygulama Yenileme açık olmalı." + lastBgText)
                     .font(.footnote).foregroundColor(.gray)
                 Toggle("Daima açık ekran", isOn: Binding(get: { m.aod }, set: { m.setAOD($0) })).tint(acc).disabled(m.busy)
-                Button("Daima açık ekran denemesi (tür \(m.aodKind))") { m.sendAODTest() }
-                    .frame(maxWidth: .infinity).frame(height: 46)
-                    .background(Capsule().fill(Color(white: 0.16)))
-                    .disabled(m.busy)
                 Button("Saati şimdi ayarla") { m.syncTime() }
                     .frame(maxWidth: .infinity).frame(height: 46)
                     .background(Capsule().fill(Color(white: 0.16)))
