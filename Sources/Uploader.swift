@@ -176,11 +176,19 @@ final class Uploader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
         }
         if let list = contacts {
             diag = "mtu \(p.maximumWriteValueLength(for: .withoutResponse)); "
-            // KIE OS "eşleştir" adımı: saatin Bluetooth arama özelliğini açar (0x91 = 01 01). Kapalıyken saat rehberi reddediyor (0601).
-            try cmd(p, cw, 0x91, 0x71, [1, 1])
-            let r91 = (try? waitCmd(0x01, 4)) ?? []
-            diag += "91→" + hex(r91) + " "
-            Thread.sleep(forTimeInterval: 0.5)
+            // KIE OS'un rehberden önceki sırası (kayıttan, birebir): arama özelliği aç, bağlama başla,
+            // ayarlar (0c, saat, dil 0b, kullanıcı bilgisi 30), bağlama bitir
+            let seq: [(UInt8, [UInt8])] = [
+                (0x1a, [0x25, 0x01]), (0x91, [0x01, 0x01]), (0x93, [0x01]), (0x0c, [0x00]),
+                (0x04, Uploader.timePayload()), (0x0b, [0x25]), (0x30, [0x00, 0x1a, 0xb4, 0x8a, 0x02]), (0x94, [0x01])
+            ]
+            for (c, pl) in seq {
+                try cmd(p, cw, c, 0x71, pl)
+                let r = (try? waitCmd(0x01, 4)) ?? []
+                diag += String(format: "%02x", c) + "→" + hex(r) + " "
+                if c == 0x91 { Thread.sleep(forTimeInterval: 1) }
+            }
+            Thread.sleep(forTimeInterval: 1)
             diag += "; "
             for (i, pk) in list.enumerated() {
                 log("Rehber gönderiliyor… (\(i + 1)/\(list.count))")
