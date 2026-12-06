@@ -9,10 +9,10 @@ struct Kisi: Codable, Identifiable, Equatable {
 
     static let max = 50
 
-    /// Paket: [00 00 01 toplam] + her kişi için [01 01 sıra][02 uz ad][03 uz numara]; büyük listeler birden çok pakete bölünür
+    /// Paket: [00 01 toplam] + her kişi için [01 01 sıra][02 uz ad][03 uz numara]; büyük listeler birden çok pakete bölünür
     static func packets(_ list: [Kisi]) -> [[UInt8]] {
         let items = Array(list.prefix(max))
-        let head: [UInt8] = [0, 0, 1, UInt8(items.count)]
+        let head: [UInt8] = [0, 1, UInt8(items.count)]
         var out: [[UInt8]] = []
         var cur = head
         for (i, k) in items.enumerated() {
