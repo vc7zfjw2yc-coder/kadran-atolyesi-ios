@@ -94,14 +94,15 @@ final class Uploader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
     // MARK: - gönderme
 
     /// file nil ise yalnız hava durumu gönderilir
-    func upload(id: UUID, file: Data?, faceId: Int, weather: [UInt8]? = nil, contacts: [[UInt8]]? = nil, done: @escaping (Bool, String) -> Void) {
+    func upload(id: UUID, file: Data?, faceId: Int, weather: [UInt8]? = nil, contacts: [[UInt8]]? = nil, aod: Bool? = nil, done: @escaping (Bool, String) -> Void) {
         DispatchQueue.global().async {
             var ok = true
             var message = file != nil ? (weather != nil ? "Kadran ve hava durumu saate gönderildi." : "Kadran saate gönderildi.")
                 : (weather != nil ? "Hava durumu saate gönderildi." : "Saat ayarlandı.")
             do {
-                try self.run(id: id, file: file, faceId: faceId, weather: weather, contacts: contacts)
+                try self.run(id: id, file: file, faceId: faceId, weather: weather, contacts: contacts, aod: aod)
                 if contacts != nil { message = "Rehber saate gönderildi." }
+                if let a = aod { message = a ? "Daima açık ekran açıldı." : "Daima açık ekran kapatıldı." }
             } catch {
                 ok = false; message = "Hata: \(error.localizedDescription)"
             }
@@ -123,7 +124,7 @@ final class Uploader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
         if !connected { throw Fail("bağlantı koptu") }
     }
 
-    private func run(id: UUID, file: Data?, faceId: Int, weather: [UInt8]?, contacts: [[UInt8]]?) throws {
+    private func run(id: UUID, file: Data?, faceId: Int, weather: [UInt8]?, contacts: [[UInt8]]?, aod: Bool?) throws {
         // arka planda yeni açılmışsa Bluetooth'un hazır olmasını kısa süre bekle
         for _ in 0..<30 where central.state == .unknown || central.state == .resetting { Thread.sleep(forTimeInterval: 0.1) }
         guard central.state == .poweredOn else { throw Fail("Bluetooth kapalı") }
@@ -173,6 +174,11 @@ final class Uploader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
             _ = try waitCmd(0x01, 8)
             try cmd(p, cw, 0x78, 0x71, w)
             _ = try waitCmd(0x01, 8)
+        }
+        if let a = aod {
+            // KIE OS kaydından: 0x90 ayar komutu, 0x1c = daima açık ekran (1 açık, 0 kapalı)
+            try cmd(p, cw, 0x90, 0x71, [1, 0x1c, a ? 1 : 0])
+            _ = try waitCmd(0x01, 5)
         }
         if let list = contacts {
             for (i, pk) in list.enumerated() {

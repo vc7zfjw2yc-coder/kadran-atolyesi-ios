@@ -74,6 +74,7 @@ final class Model: ObservableObject {
         return []
     }() { didSet { if let d = try? JSONEncoder().encode(kisiler) { UserDefaults.standard.set(d, forKey: "kisiler") } } }
     private var lastAuto = Date.distantPast
+    @Published var aod = UserDefaults.standard.bool(forKey: "aod")
     @Published var auto = UserDefaults.standard.bool(forKey: "auto") { didSet { UserDefaults.standard.set(auto, forKey: "auto") } }
 
     let up = Uploader()
@@ -183,6 +184,17 @@ final class Model: ObservableObject {
         for k in list where !all.contains(k) { all.append(k) }
         if all.count > Kisi.max { status = "Saate en fazla \(Kisi.max) kişi gönderilebilir; fazlası eklenmedi." }
         kisiler = Array(all.prefix(Kisi.max))
+    }
+
+    func setAOD(_ on: Bool) {
+        guard let id = deviceId else { status = "Önce saati seç."; return }
+        aod = on; UserDefaults.standard.set(on, forKey: "aod")
+        busy = true; statusColor = Color(white: 0.6); status = on ? "Daima açık ekran açılıyor…" : "Daima açık ekran kapatılıyor…"
+        up.upload(id: id, file: nil, faceId: 0, weather: nil, aod: on) { ok, m in
+            self.busy = false
+            self.status = m
+            self.statusColor = ok ? Color(red: 0.49, green: 0.88, blue: 0.65) : Color(red: 1, green: 0.54, blue: 0.5)
+        }
     }
 
     func sendContacts() {
@@ -325,6 +337,7 @@ struct ContentView: View {
                 Toggle("Saati ve hava durumunu otomatik güncelle", isOn: $m.auto).tint(acc)
                 Text("Uygulama açılınca ve kapalıyken de arka planda güncellenir. Ne zaman çalışacağına iPhone karar verir (genelde günde birkaç kez). Uygulamayı uygulama değiştiriciden yukarı kaydırıp kapatma, yoksa arka plan güncellemesi durur. Ayarlar > Genel > Arka Planda Uygulama Yenileme açık olmalı." + lastBgText)
                     .font(.footnote).foregroundColor(.gray)
+                Toggle("Daima açık ekran", isOn: Binding(get: { m.aod }, set: { m.setAOD($0) })).tint(acc).disabled(m.busy)
                 Button("Saati şimdi ayarla") { m.syncTime() }
                     .frame(maxWidth: .infinity).frame(height: 46)
                     .background(Capsule().fill(Color(white: 0.16)))
