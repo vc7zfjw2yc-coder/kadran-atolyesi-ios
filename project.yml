@@ -38,6 +38,11 @@ targets:
           - AnonymousPro-Bold.ttf
           - CrimsonText-Bold.ttf
         UILaunchScreen: {}
+        UIBackgroundModes:
+          - fetch
+          - bluetooth-central
+        BGTaskSchedulerPermittedIdentifiers:
+          - com.alikiyak.kadranatolyesi.yenile
         UIApplicationSceneManifest:
           UIApplicationSupportsMultipleScenes: false
         UISupportedInterfaceOrientations:

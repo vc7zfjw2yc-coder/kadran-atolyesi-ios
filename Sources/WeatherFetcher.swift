@@ -124,8 +124,18 @@ final class WeatherFetcher: NSObject, CLLocationManagerDelegate {
         return (try JSONSerialization.jsonObject(with: data)) as? [String: Any] ?? [:]
     }
 
+    /// Arka planda konum istenemez: son bilinen konumla hava durumunu alır (yoksa normal yoldan)
+    func fetchSaved(_ cb: @escaping (Result?, String?) -> Void) {
+        let d = UserDefaults.standard
+        if d.object(forKey: "lat") != nil {
+            done = cb
+            load(CLLocation(latitude: d.double(forKey: "lat"), longitude: d.double(forKey: "lon")))
+        } else { fetch(cb) }
+    }
+
     private func load(_ l: CLLocation) {
         let lat = l.coordinate.latitude, lon = l.coordinate.longitude
+        UserDefaults.standard.set(lat, forKey: "lat"); UserDefaults.standard.set(lon, forKey: "lon")
         Task {
             do {
                 let url = String(format: "https://api.open-meteo.com/v1/forecast?latitude=%.4f&longitude=%.4f&current=temperature_2m,apparent_temperature,is_day,relative_humidity_2m,weather_code,pressure_msl,wind_speed_10m,visibility,uv_index&daily=weather_code,temperature_2m_max,temperature_2m_min&forecast_days=3&timezone=auto", lat, lon)

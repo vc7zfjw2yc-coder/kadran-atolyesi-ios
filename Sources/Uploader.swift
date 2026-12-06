@@ -124,6 +124,8 @@ final class Uploader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
     }
 
     private func run(id: UUID, file: Data?, faceId: Int, weather: [UInt8]?, contacts: [[UInt8]]?) throws {
+        // arka planda yeni açılmışsa Bluetooth'un hazır olmasını kısa süre bekle
+        for _ in 0..<30 where central.state == .unknown || central.state == .resetting { Thread.sleep(forTimeInterval: 0.1) }
         guard central.state == .poweredOn else { throw Fail("Bluetooth kapalı") }
         guard let p = q.sync(execute: { self.lookup(id: id) }) else { throw Fail("saat bulunamadı") }
         peripheral = p

@@ -1,12 +1,60 @@
 import SwiftUI
 import PhotosUI
 import UniformTypeIdentifiers
+import BackgroundTasks
 
 /// Kadran Atölyesi — Kieslect KS Pro için kendi kadranını tasarla ve gönder. Design: Ali Kıyak
 @main
 struct KadranApp: App {
+    init() { BackgroundSync.shared.register() }
     var body: some Scene {
         WindowGroup { ContentView().preferredColorScheme(.dark) }
+    }
+}
+
+/// Uygulama kapalıyken iPhone'un izin verdiği zamanlarda saati ve hava durumunu günceller.
+/// Ne zaman çalışacağına iOS karar verir (genelde günde birkaç kez); uygulama uygulama değiştiriciden kapatılırsa çalışmaz.
+final class BackgroundSync {
+    static let shared = BackgroundSync()
+    static let id = "com.alikiyak.kadranatolyesi.yenile"
+    private let up = Uploader()
+    private let wx = WeatherFetcher()
+
+    func register() {
+        BGTaskScheduler.shared.register(forTaskWithIdentifier: BackgroundSync.id, using: nil) { task in
+            self.schedule()
+            self.run(task as! BGAppRefreshTask)
+        }
+        schedule()
+    }
+
+    func schedule() {
+        let r = BGAppRefreshTaskRequest(identifier: BackgroundSync.id)
+        r.earliestBeginDate = Date(timeIntervalSinceNow: 30 * 60)
+        try? BGTaskScheduler.shared.submit(r)
+    }
+
+    private func run(_ task: BGAppRefreshTask) {
+        let d = UserDefaults.standard
+        guard d.bool(forKey: "auto"), let s = d.string(forKey: "dev"), let id = UUID(uuidString: s) else {
+            task.setTaskCompleted(success: true); return
+        }
+        var finished = false
+        let end: (Bool) -> Void = { ok in
+            DispatchQueue.main.async {
+                if finished { return }
+                finished = true
+                if ok { d.set(Date(), forKey: "lastBg") }
+                task.setTaskCompleted(success: ok)
+            }
+        }
+        task.expirationHandler = { end(false) }
+        DispatchQueue.main.async {
+            self.wx.fetchSaved { r, _ in
+                guard let r = r else { end(false); return }
+                self.up.upload(id: id, file: nil, faceId: 0, weather: r.payload) { ok, _ in end(ok) }
+            }
+        }
     }
 }
 
@@ -255,8 +303,8 @@ struct ContentView: View {
                 ProgressView(value: m.progress).tint(acc)
                 Text(m.status).font(.callout).foregroundColor(m.statusColor)
                 Text("KIE OS olmadan").font(.system(size: 15, weight: .semibold)).padding(.top, 14)
-                Toggle("Uygulamayı açınca saati ve hava durumunu güncelle", isOn: $m.auto).tint(acc)
-                Text("iPhone, uygulamaların arka planda saate bağlanmasına izin vermiyor. Güncelleme için uygulamayı açman yeterli. Bildirimleri iPhone'un kendisi iletebilir: Ayarlar > Bluetooth'ta saat için \"Bildirimleri Paylaş\" seçeneği varsa aç.")
+                Toggle("Saati ve hava durumunu otomatik güncelle", isOn: $m.auto).tint(acc)
+                Text("Uygulama açılınca ve kapalıyken de arka planda güncellenir. Ne zaman çalışacağına iPhone karar verir (genelde günde birkaç kez). Uygulamayı uygulama değiştiriciden yukarı kaydırıp kapatma, yoksa arka plan güncellemesi durur. Ayarlar > Genel > Arka Planda Uygulama Yenileme açık olmalı." + lastBgText)
                     .font(.footnote).foregroundColor(.gray)
                 Button("Saati şimdi ayarla") { m.syncTime() }
                     .frame(maxWidth: .infinity).frame(height: 46)
@@ -302,7 +350,10 @@ struct ContentView: View {
         }
         .background(Color(red: 0.03, green: 0.03, blue: 0.04).ignoresSafeArea())
         .sheet(isPresented: $showDevices) { deviceSheet }
-        .onChange(of: phase) { p in if p == .active { m.autoSync() } }
+        .onChange(of: phase) { p in
+            if p == .active { m.autoSync() }
+            if p == .background { BackgroundSync.shared.schedule() }
+        }
         .onAppear { DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { m.autoSync() } }
         .fileImporter(isPresented: $showTest, allowedContentTypes: [.data]) { r in
             if case .success(let url) = r {
@@ -317,6 +368,12 @@ struct ContentView: View {
                 }
             }
         }
+    }
+
+    var lastBgText: String {
+        guard let t = UserDefaults.standard.object(forKey: "lastBg") as? Date else { return "" }
+        let f = DateFormatter(); f.locale = Locale(identifier: "tr_TR"); f.dateFormat = "d MMM HH:mm"
+        return "\nSon arka plan güncellemesi: " + f.string(from: t)
     }
 
     var watch: some View {
