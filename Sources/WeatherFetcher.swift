@@ -138,7 +138,7 @@ final class WeatherFetcher: NSObject, CLLocationManagerDelegate {
         UserDefaults.standard.set(lat, forKey: "lat"); UserDefaults.standard.set(lon, forKey: "lon")
         Task {
             do {
-                let url = String(format: "https://api.open-meteo.com/v1/forecast?latitude=%.4f&longitude=%.4f&current=temperature_2m,apparent_temperature,is_day,relative_humidity_2m,weather_code,pressure_msl,wind_speed_10m,visibility,uv_index&daily=weather_code,temperature_2m_max,temperature_2m_min&forecast_days=3&timezone=auto", lat, lon)
+                let url = String(format: "https://api.open-meteo.com/v1/forecast?latitude=%.4f&longitude=%.4f&current=temperature_2m,apparent_temperature,is_day,relative_humidity_2m,weather_code,pressure_msl,wind_speed_10m,visibility,uv_index&daily=weather_code,temperature_2m_max,temperature_2m_min&hourly=weather_code,is_day&forecast_hours=12&forecast_days=3&timezone=auto", lat, lon)
                 let j = try await json(url)
                 guard let cur = j["current"] as? [String: Any], let daily = j["daily"] as? [String: Any],
                       let dc = daily["weather_code"] as? [Int], let mx = daily["temperature_2m_max"] as? [Double],
@@ -177,6 +177,14 @@ final class WeatherFetcher: NSObject, CLLocationManagerDelegate {
                 for d in 0..<min(3, dc.count, mn.count, mx.count) {
                     let wc = WeatherFetcher.toWatch(dc[d])
                     tlv(0x1d, [UInt8(d + 1), UInt8(wc & 0xff), UInt8((wc >> 8) & 0xff), s8(mn[d]), s8(mx[d])])
+                }
+                // "Hava kadranı" için: önümüzdeki 12 saatin tahmini ve bugünün en düşük/en yüksek değeri
+                if let hr = j["hourly"] as? [String: Any], let hc = hr["weather_code"] as? [Int], let ht = hr["time"] as? [String], let first = ht.first {
+                    let d = UserDefaults.standard
+                    d.set(hc, forKey: "hCodes")
+                    d.set(hr["is_day"] as? [Int] ?? [], forKey: "hDay")
+                    d.set(Int(first.dropFirst(11).prefix(2)) ?? 0, forKey: "hStart")
+                    d.set(Int((mn.first ?? 0).rounded()), forKey: "dLo"); d.set(Int((mx.first ?? 0).rounded()), forKey: "dHi")
                 }
                 let sum = "\(city): \(temp)°C, \(WeatherFetcher.name(code)) (\(Int((mn.first ?? 0).rounded()))° / \(Int((mx.first ?? 0).rounded()))°)"
                 finish(Result(payload: o, summary: sum), nil)

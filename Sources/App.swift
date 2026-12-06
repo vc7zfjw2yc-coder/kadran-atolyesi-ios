@@ -116,6 +116,9 @@ final class Model: ObservableObject {
         // dosya/kişi seçiciden dönünce de tetiklenmesin: en fazla 10 dakikada bir
         guard auto, !busy, deviceId != nil, Date().timeIntervalSince(lastAuto) > 600 else { return }
         lastAuto = Date()
+        // Hava kadranındaki saatlik tahmin kadrana çizili: 3 saatten eskiyse kadranı da yenile
+        let lastFace = UserDefaults.standard.object(forKey: "lastFace") as? Date ?? .distantPast
+        if d.template == 12 && Date().timeIntervalSince(lastFace) > 3 * 3600 { send(); return }
         sendWeather()
     }
 
@@ -206,6 +209,7 @@ final class Model: ObservableObject {
             let data = file ?? Renderer.buildFile(s, photo: ph)
             self.up.upload(id: id, file: data, faceId: FaceBuilder.crc16(data), weather: weather) { ok, m in
                 self.busy = false
+                if ok { UserDefaults.standard.set(Date(), forKey: "lastFace") }
                 self.status = ok ? m + " Saatin ekranına bak; görünmezse kadranlardan seç." : m + "\nKIE OS kapalı mı ve saat yakında mı kontrol et, sonra tekrar dene."
                 self.statusColor = ok ? Color(red: 0.49, green: 0.88, blue: 0.65) : Color(red: 1, green: 0.54, blue: 0.5)
             }

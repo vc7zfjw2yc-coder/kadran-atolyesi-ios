@@ -364,4 +364,91 @@ enum Weather {
         }
         return L
     }
+
+    /// Open-Meteo (WMO) kodunu bizim 24 simgemizden birine çevirir (kadrana sabit çizilen saatlik tahmin için)
+    static func iconFor(_ w: Int, _ day: Bool) -> Int {
+        switch w {
+        case 0: return day ? 18 : 1
+        case 1, 2: return day ? 11 : 12
+        case 3: return 2
+        case 45, 48: return 4
+        case 51...57: return 3
+        case 65, 82: return 9
+        case 61...67: return 14
+        case 80, 81: return 16
+        case 71...77, 85, 86: return 15
+        default: return 19
+        }
+    }
+
+    /// "Hava kadranı": kadran çevresinde önümüzdeki 12 saatin tahmini, ortada canlı sıcaklık ve durum, üstte saat
+    static func dial(_ s: Design, photo: UIImage?) -> Renderer.Layout {
+        let bg = Bitmap(W, H)
+        let c = bg.ctx
+        // alacakaranlık gökyüzü
+        let top: [CGFloat] = [40, 52, 96], bot: [CGFloat] = [122, 98, 140]
+        for y in 0..<H {
+            let k = CGFloat(y) / CGFloat(H - 1)
+            c.setFillColor(red: (top[0] + (bot[0] - top[0]) * k) / 255, green: (top[1] + (bot[1] - top[1]) * k) / 255, blue: (top[2] + (bot[2] - top[2]) * k) / 255, alpha: 1)
+            c.fill(CGRect(x: 0, y: CGFloat(y), width: CGFloat(W), height: 1))
+        }
+        cloud(c, 90, 120, 200, UIColor(white: 1, alpha: 0.06))
+        cloud(c, 330, 420, 240, UIColor(white: 1, alpha: 0.06))
+        let cx: CGFloat = 205, cy: CGFloat = 268
+        // halka
+        let ring = CGMutablePath()
+        ring.addEllipse(in: CGRect(x: cx - 164, y: cy - 164, width: 328, height: 328))
+        ring.addEllipse(in: CGRect(x: cx - 126, y: cy - 126, width: 252, height: 252))
+        c.addPath(ring); c.setFillColor(UIColor(white: 0, alpha: 0.22).cgColor); c.fillPath(using: .evenOdd)
+        // saat rakamları ve saatlik tahmin
+        let d = UserDefaults.standard
+        let codes = d.array(forKey: "hCodes") as? [Int] ?? []
+        let days = d.array(forKey: "hDay") as? [Int] ?? []
+        let start = d.integer(forKey: "hStart")
+        let sf = Templates.smallFont(s)
+        let nf = Renderer.font(sf, 19)
+        for h in 0..<12 {
+            let a = CGFloat(h) * .pi / 6 - .pi / 2
+            let n = h == 0 ? "12" : "\(h)"
+            let tx = cx + cos(a) * 182, ty = cy + sin(a) * 182
+            let gb = Renderer.glyphBounds(nf, n)
+            Renderer.drawText(bg, n, nf, tx - Renderer.advance(nf, n) / 2, ty + gb.height / 2, UIColor(white: 1, alpha: 0.85))
+        }
+        for k in 0..<min(12, codes.count) {
+            let hour = (start + k) % 12
+            let a = CGFloat(hour) * .pi / 6 - .pi / 2
+            let ix = cx + cos(a) * 145, iy = cy + sin(a) * 145
+            if k == 0 { circle(c, ix, iy, 21, UIColor(white: 1, alpha: 0.22)) }
+            let dayFlag = k < days.count ? days[k] == 1 : true
+            bg.draw(icon(iconFor(codes[k], dayFlag), 34), ix - 17, iy - 17)
+        }
+        // bugünün en düşük / en yüksek değeri (kadran gönderildiği andaki tahmin)
+        if d.object(forKey: "dLo") != nil {
+            let t = "D:\(d.integer(forKey: "dLo"))°  Y:\(d.integer(forKey: "dHi"))°"
+            let f = Renderer.font(sf, 22)
+            Renderer.drawText(bg, t, f, cx - Renderer.advance(f, t) / 2, cy + 52, UIColor(white: 1, alpha: 0.9))
+        }
+
+        var L = Renderer.Layout(bg: bg)
+        // üstte saat
+        let ck = Templates.clock(s, s.font, 46, W - 80, 4, true)
+        Templates.hhmm(&L, ck, (W - (4 * ck.dw + ck.cw)) / 2, 18)
+        // ortada canlı simge, sıcaklık, durum
+        L.items.append(Renderer.Item(5, (0..<24).map { icon($0, 56) }, Int(cx) - 28, Int(cy) - 108, type: typeIcon, sample: 11))
+        let td = Renderer.digitSet(Renderer.font(s.font, 66), .white, .white)
+        let units = Renderer.wordSet(Renderer.font(sf, 26), ["°", "°F"], .white)
+        let minus = Bitmap(td.w * 2 / 3, td.h)
+        minus.ctx.setFillColor(UIColor.white.cgColor)
+        minus.ctx.fill(CGRect(x: 3, y: CGFloat(td.h) * 0.46, width: CGFloat(minus.w - 6), height: CGFloat(td.h) * 0.1))
+        let tRight = Int(cx) + td.w - 6
+        let temp = Renderer.Item(6, td.imgs, tRight, Int(cy) - 46, type: typeTemp, align: Align.right, dw: td.w, dh: td.h, sample: 24)
+        temp.minus = minus
+        L.items.append(temp)
+        L.items.append(Renderer.Item(5, units.imgs, tRight + 2, Int(cy) - 44, type: typeUnit, sample: 0))
+        let words = Renderer.wordSet(Renderer.font(sf, 24), names, .white)
+        L.items.append(Renderer.Item(5, words.imgs, Int(cx) - words.w / 2, Int(cy) + 82, type: typeIcon, sample: 11))
+        // altta tarih
+        if s.date { Templates.date(&L, s, sf, W / 2, H - 44, 24, center: true, dayColor: UIColor(white: 1, alpha: 0.85)) }
+        return L
+    }
 }
