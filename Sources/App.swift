@@ -93,6 +93,15 @@ final class Model: ObservableObject {
         render()
     }
 
+    /// Kadrana çizilen gökyüzünün kimliği: hava grubu + gece/gündüz
+    static func skyKey() -> String {
+        let d = UserDefaults.standard
+        let c = d.integer(forKey: "cCode")
+        let g: Int
+        switch c { case 0: g = 0; case 1, 2: g = 1; case 3: g = 3; case 45, 48: g = 45; case 51...67, 80...82: g = 61; case 71...77, 85, 86: g = 71; default: g = 95 }
+        return "\(g)-\(d.bool(forKey: "cDay"))"
+    }
+
     func save() {
         if let data = try? JSONEncoder().encode(d) { UserDefaults.standard.set(data, forKey: "design") }
     }
@@ -116,9 +125,9 @@ final class Model: ObservableObject {
         // dosya/kişi seçiciden dönünce de tetiklenmesin: en fazla 10 dakikada bir
         guard auto, !busy, deviceId != nil, Date().timeIntervalSince(lastAuto) > 600 else { return }
         lastAuto = Date()
-        // Hava kadranındaki saatlik tahmin kadrana çizili: 3 saatten eskiyse kadranı da yenile
+        // Hava kadranı ve Canlı bulut: arka plan/tahmin kadrana çizili; 3 saatten eskiyse kadranı da yenile
         let lastFace = UserDefaults.standard.object(forKey: "lastFace") as? Date ?? .distantPast
-        if d.template == 12 && Date().timeIntervalSince(lastFace) > 3 * 3600 { send(); return }
+        if (d.template == 12 || d.template == 13) && Date().timeIntervalSince(lastFace) > 3 * 3600 { send(); return }
         sendWeather()
     }
 
@@ -159,6 +168,12 @@ final class Model: ObservableObject {
                 self.busy = false
                 self.status = r.summary + "\n" + m
                 self.statusColor = ok ? Color(red: 0.49, green: 0.88, blue: 0.65) : Color(red: 1, green: 0.54, blue: 0.5)
+                // arka planı havaya göre çizilen kadranlarda hava değiştiyse (bulut → yağmur, gündüz → gece) kadranı da yenile
+                let ud = UserDefaults.standard
+                if ok && (self.d.template == 12 || self.d.template == 13),
+                   ud.string(forKey: "faceSky") != Model.skyKey() {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 2) { self.send() }
+                }
             }
         }
     }
@@ -209,7 +224,7 @@ final class Model: ObservableObject {
             let data = file ?? Renderer.buildFile(s, photo: ph)
             self.up.upload(id: id, file: data, faceId: FaceBuilder.crc16(data), weather: weather) { ok, m in
                 self.busy = false
-                if ok { UserDefaults.standard.set(Date(), forKey: "lastFace") }
+                if ok { UserDefaults.standard.set(Date(), forKey: "lastFace"); UserDefaults.standard.set(Model.skyKey(), forKey: "faceSky") }
                 self.status = ok ? m + " Saatin ekranına bak; görünmezse kadranlardan seç." : m + "\nKIE OS kapalı mı ve saat yakında mı kontrol et, sonra tekrar dene."
                 self.statusColor = ok ? Color(red: 0.49, green: 0.88, blue: 0.65) : Color(red: 1, green: 0.54, blue: 0.5)
             }

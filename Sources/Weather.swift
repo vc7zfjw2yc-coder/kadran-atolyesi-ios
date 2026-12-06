@@ -535,4 +535,44 @@ enum Weather {
             }
         }
     }
+
+    /// "Canlı bulut": arka plan gerçek hava (bulutlar, yağmur, kar, gece …), ortada büyük saat, üstte canlı sıcaklık
+    static func cloudsFace(_ s: Design, photo: UIImage?) -> Renderer.Layout {
+        let bg = Bitmap(W, H)
+        let c = bg.ctx
+        let dd = UserDefaults.standard
+        scene(c, dd.object(forKey: "cCode") as? Int ?? 3, dd.object(forKey: "cDay") as? Bool ?? true)
+        var L = Renderer.Layout(bg: bg)
+        let sf = Templates.smallFont(s)
+        let ck = Templates.clock(s, s.font, max(110, min(190, s.size + 30)), W - 30, 4, true)
+        let cy = (H - ck.dh) / 2 - 10
+        // saatin arkasında yumuşak gölge: açık renkli bulutlarda da okunsun
+        for y in 0..<H {
+            let dist = abs(CGFloat(y) - CGFloat(cy + ck.dh / 2)) / CGFloat(ck.dh + 60)
+            let a = max(0, 0.32 * (1 - dist * dist))
+            if a > 0.005 { c.setFillColor(UIColor(white: 0, alpha: a).cgColor); c.fill(CGRect(x: 0, y: CGFloat(y), width: CGFloat(W), height: 1)) }
+        }
+        Templates.hhmm(&L, ck, (W - (4 * ck.dw + ck.cw)) / 2, cy)
+        if s.date { Templates.date(&L, s, sf, W / 2, cy + ck.dh + 16, 26, center: true, dayColor: UIColor(white: 1, alpha: 0.9)) }
+        // üstte canlı hava: simge + sıcaklık
+        let td = Renderer.digitSet(Renderer.font(sf, 34), .white, .white)
+        let units = Renderer.wordSet(Renderer.font(sf, 24), ["°C", "°F"], .white)
+        let minus = Bitmap(td.w, td.h)
+        minus.ctx.setFillColor(UIColor.white.cgColor)
+        minus.ctx.fill(CGRect(x: CGFloat(minus.w) * 0.15, y: CGFloat(td.h) * 0.46, width: CGFloat(minus.w) * 0.7, height: CGFloat(td.h) * 0.1))
+        L.items.append(Renderer.Item(5, (0..<24).map { icon($0, 52) }, W / 2 - 92, 22, type: typeIcon, sample: 11))
+        let tRight = W / 2 + 2 * td.w - 10
+        let temp = Renderer.Item(6, td.imgs, tRight, 22 + (52 - td.h) / 2, type: typeTemp, align: Align.right, dw: td.w, dh: td.h, sample: 24)
+        temp.minus = minus
+        L.items.append(temp)
+        L.items.append(Renderer.Item(5, units.imgs, tRight + 2, 22 + (52 - td.h) / 2 + 2, type: typeUnit, sample: 0))
+        // altta pil
+        if s.battery {
+            let nd = Renderer.digitSet(Renderer.font(sf, 24), .white, .white)
+            let pct = Renderer.textImage(Renderer.font(sf, 20), "%", .white)
+            L.items.append(Renderer.Item(4, [Renderer.icon(2, 24, .white)], W / 2 - 50, H - 52))
+            Templates.pctNumber(&L, nd, pct, W / 2 + 24, H - 52, DataType.battery, 85)
+        }
+        return L
+    }
 }
