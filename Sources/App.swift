@@ -124,7 +124,7 @@ final class Model: ObservableObject {
         busy = true; progress = 0; statusColor = Color(white: 0.6); status = "Rehber gönderiliyor…"
         up.upload(id: id, file: nil, faceId: 0, weather: nil, contacts: Kisi.packets(kisiler)) { ok, m in
             self.busy = false
-            self.status = ok ? "\(self.kisiler.count) kişi saate gönderildi." : m
+            self.status = ok ? "\(self.kisiler.count) kişi saate gönderildi.\n" + m : m
             self.statusColor = ok ? Color(red: 0.49, green: 0.88, blue: 0.65) : Color(red: 1, green: 0.54, blue: 0.5)
         }
     }

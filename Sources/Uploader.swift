@@ -31,6 +31,7 @@ final class Uploader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
     private var pendingServices = 0
     private var lastError: String?
     private var lastSize = 0
+    private var diag = ""
 
     override init() {
         super.init()
@@ -99,8 +100,11 @@ final class Uploader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
             var ok = true
             var message = file != nil ? (weather != nil ? "Kadran ve hava durumu saate gönderildi." : "Kadran saate gönderildi.")
                 : (weather != nil ? "Hava durumu saate gönderildi." : "Saat ayarlandı.")
-            if contacts != nil { message = "Rehber saate gönderildi." }
-            do { try self.run(id: id, file: file, faceId: faceId, weather: weather, contacts: contacts) } catch {
+            self.diag = ""
+            do {
+                try self.run(id: id, file: file, faceId: faceId, weather: weather, contacts: contacts)
+                if contacts != nil { message = "Rehber saate gönderildi.\n[tanı: " + self.diag + "]" }
+            } catch {
                 ok = false; message = "Hata: \(error.localizedDescription)"
             }
             if let p = self.peripheral { self.central.cancelPeripheralConnection(p) }
@@ -171,10 +175,12 @@ final class Uploader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
             _ = try waitCmd(0x01, 8)
         }
         if let list = contacts {
+            diag = "mtu \(p.maximumWriteValueLength(for: .withoutResponse)); "
             for (i, pk) in list.enumerated() {
                 log("Rehber gönderiliyor… (\(i + 1)/\(list.count))")
                 try cmd(p, cw, 0x06, 0x71, pk)
-                _ = try waitCmd(0x01, 8)
+                let r = try waitCmd(0x01, 8)
+                diag += "p\(i + 1) \(pk.count + 6)B → \(hex(r)); "
             }
         }
     }
