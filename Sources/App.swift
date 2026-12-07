@@ -255,7 +255,12 @@ final class Model: ObservableObject {
             // hava durumu kadranı: önce havayı al, kadranla birlikte gönder
             busy = true
             status = "Hava durumu alınıyor…"
-            wx.fetch { r, _ in self.sendFace(id: id, file: nil, label: label, weather: r?.payload) }
+            wx.fetch { r, _ in
+                if Gallery.name(self.d.template) == "Harita" {
+                    self.status = "Harita hazırlanıyor…"
+                    MapSnap.fetch { _ in self.sendFace(id: id, file: nil, label: label, weather: r?.payload) }
+                } else { self.sendFace(id: id, file: nil, label: label, weather: r?.payload) }
+            }
             return
         }
         sendFace(id: id, file: file, label: label, weather: nil)

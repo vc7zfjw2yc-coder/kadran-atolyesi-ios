@@ -8,6 +8,7 @@ extension Gallery {
         ("Kaliforniya", "Apple tarzı", { apCalifornia($0) }),
         ("Yardımcı", "Apple tarzı", { apUtility($0) }),
         ("Dev sayılar", "Apple tarzı", { apNumerals($0) }),
+        ("Harita", "Canlı hava", { mapFace($0) }),
     ]
 
     /// Tam tur seviye halkası (11 kademe), saat yönünde tepeden başlar
@@ -186,6 +187,48 @@ extension Gallery {
             L.items.append(Renderer.Item(4, [Renderer.icon(2, 20, acc)], rx, H - 60))
             _ = numberItem(&L, 20, .white, rx + 24, H - 62, DataType.battery, 85, Align.left)
         }
+        return L
+    }
+    // MARK: Harita (son bilinen konumun haritası; kadran her gönderildiğinde yenilenir)
+
+    static func mapFace(_ s: Design) -> Renderer.Layout {
+        let bg = Bitmap(W, H)
+        let c = bg.ctx
+        if let img = MapSnap.image() {
+            bg.draw(img, CGRect(x: 0, y: 0, width: W, height: H))
+            // renkleri azalt: dosya küçük kalsın
+            if let data = c.data {
+                let row = c.bytesPerRow
+                let p = data.bindMemory(to: UInt8.self, capacity: row * H)
+                for y in 0..<H { for x in 0..<W {
+                    let o = y * row + x * 4
+                    for k in 0..<3 { p[o + k] = UInt8(min(255, (Int(p[o + k]) + 8) / 16 * 16)) }
+                } }
+            }
+        } else {
+            c.setFillColor(col(30, 34, 40).cgColor); c.fill(CGRect(x: 0, y: 0, width: W, height: H))
+            c.setStrokeColor(col(60, 66, 76).cgColor); c.setLineWidth(6)
+            for k in 0..<6 { c.move(to: CGPoint(x: -40, y: 60 + k * 90)); c.addLine(to: CGPoint(x: W + 40, y: 20 + k * 80)); c.strokePath() }
+            text(bg, "Harita için kadranı gönder", 2, 17, .white, cx: CGFloat(CX), cy: CGFloat(CY) + 60)
+        }
+        // üst ve alt okunabilirlik gölgesi
+        for y in 0..<170 { c.setFillColor(UIColor(white: 0, alpha: 0.6 * (1 - CGFloat(y) / 170)).cgColor); c.fill(CGRect(x: 0, y: y, width: W, height: 1)) }
+        for y in (H - 120)..<H { c.setFillColor(UIColor(white: 0, alpha: 0.6 * CGFloat(y - (H - 120)) / 120).cgColor); c.fill(CGRect(x: 0, y: y, width: W, height: 1)) }
+        // konum noktası
+        let blue = col(10, 132, 255)
+        c.setFillColor(blue.withAlphaComponent(0.22).cgColor); c.fillEllipse(in: CGRect(x: CX - 34, y: CY - 34, width: 68, height: 68))
+        c.setFillColor(UIColor.white.cgColor); c.fillEllipse(in: CGRect(x: CX - 13, y: CY - 13, width: 26, height: 26))
+        c.setFillColor(blue.cgColor); c.fillEllipse(in: CGRect(x: CX - 9, y: CY - 9, width: 18, height: 18))
+        let city = UserDefaults.standard.string(forKey: "xCity") ?? ""
+        if !city.isEmpty { text(bg, city, 2, 16, UIColor(white: 1, alpha: 0.9), cx: CGFloat(CX), cy: CGFloat(CY) + 50) }
+        var L = Renderer.Layout(bg: bg)
+        let ck = clk(s.font, 84, W - 80, .white, col(230, 235, 245), glow: UIColor(white: 0, alpha: 0.6))
+        putClock(&L, ck, 22)
+        date(&L, s, 22 + ck.dh + 4, Renderer.ui(s), size: 22)
+        liveIcon(&L, 40, 30, H - 66)
+        liveTemp(&L, Renderer.digitSet(Renderer.font(2, 28), .white, .white), right: 112, y: H - 60, unitFont: Renderer.font(2, 14), color: .white, unitDY: 2)
+        var t = s; t.date = false
+        battery(&L, t, 250, H - 56)
         return L
     }
 }
