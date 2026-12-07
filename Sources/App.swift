@@ -44,7 +44,7 @@ final class BackgroundSync {
             DispatchQueue.main.async {
                 if finished { return }
                 finished = true
-                if ok { d.set(Date(), forKey: "lastBg") }
+                if ok { d.set(Date(), forKey: "lastBg"); d.set(Date(), forKey: "lastSync") }
                 task.setTaskCompleted(success: ok)
             }
         }
@@ -75,6 +75,7 @@ final class Model: ObservableObject {
     }() { didSet { if let d = try? JSONEncoder().encode(kisiler) { UserDefaults.standard.set(d, forKey: "kisiler") } } }
     private var lastAuto = Date.distantPast
     @Published var aod = UserDefaults.standard.bool(forKey: "aod")
+    @Published var lastSync = UserDefaults.standard.object(forKey: "lastSync") as? Date
     @Published var auto = UserDefaults.standard.bool(forKey: "auto") { didSet { UserDefaults.standard.set(auto, forKey: "auto") } }
 
     let up = Uploader()
@@ -91,6 +92,9 @@ final class Model: ObservableObject {
         up.onFound = { [weak self] list in self?.devices = list }
         up.onLog = { [weak self] s in self?.status = s }
         up.onProgress = { [weak self] p in self?.progress = Double(p) / 100 }
+        // kalıcı bağlantı: saatte bağlantı simgesi dolu kalır; bağlantı her kurulduğunda (arka planda da) eskiyse güncelle
+        up.onLinked = { [weak self] in self?.linked() }
+        if let id = deviceId { up.keep(id: id) }
         render()
     }
 
@@ -115,7 +119,20 @@ final class Model: ObservableObject {
         }
     }
 
+    func linked() {
+        let age = Date().timeIntervalSince(lastSync ?? .distantPast)
+        guard auto, !busy, age > 30 * 60 else { return }
+        sendWeather()
+    }
+
+    func noteSync() {
+        let now = Date()
+        UserDefaults.standard.set(now, forKey: "lastSync")
+        lastSync = now
+    }
+
     func choose(_ f: Uploader.Found) {
+        up.keep(id: f.id)
         deviceId = f.id; deviceName = f.name
         UserDefaults.standard.set(f.id.uuidString, forKey: "dev")
         UserDefaults.standard.set(f.name, forKey: "devName")
@@ -167,6 +184,7 @@ final class Model: ObservableObject {
             self.status = r.summary
             self.up.upload(id: id, file: nil, faceId: 0, weather: r.payload) { ok, m in
                 self.busy = false
+                if ok { self.noteSync() }
                 self.status = r.summary + "\n" + m
                 self.statusColor = ok ? Color(red: 0.49, green: 0.88, blue: 0.65) : Color(red: 1, green: 0.54, blue: 0.5)
                 // arka planı havaya göre çizilen kadranlarda hava değiştiyse (bulut → yağmur, gündüz → gece) kadranı da yenile
@@ -363,7 +381,7 @@ struct ContentView: View {
                 Text(m.status).font(.callout).foregroundColor(m.statusColor)
                 Text("KIE OS olmadan").font(.system(size: 15, weight: .semibold)).padding(.top, 14)
                 Toggle("Saati ve hava durumunu otomatik güncelle", isOn: $m.auto).tint(acc)
-                Text("Uygulama açılınca ve kapalıyken de arka planda güncellenir. Ne zaman çalışacağına iPhone karar verir (genelde günde birkaç kez). Uygulamayı uygulama değiştiriciden yukarı kaydırıp kapatma, yoksa arka plan güncellemesi durur. Ayarlar > Genel > Arka Planda Uygulama Yenileme açık olmalı." + lastBgText)
+                Text("Uygulama saate sürekli bağlı kalır (saatteki bağlantı simgesi dolu yeşil). Uygulama açılınca, saat yeniden bağlanınca ve arka planda iPhone'un izin verdiği zamanlarda güncellenir. Uygulamayı uygulama değiştiriciden yukarı kaydırıp kapatma; kapatırsan bağlantı ve arka plan güncellemesi durur." + lastBgText)
                     .font(.footnote).foregroundColor(.gray)
                 Toggle("Daima açık ekran", isOn: Binding(get: { m.aod }, set: { m.setAOD($0) })).tint(acc).disabled(m.busy)
                 Button("Saati şimdi ayarla") { m.syncTime() }
@@ -412,7 +430,7 @@ struct ContentView: View {
         .sheet(isPresented: $showDevices) { deviceSheet }
         .sheet(isPresented: $showGallery) { GalleryView(design: m.d) { t in m.d.template = t; showGallery = false } }
         .onChange(of: phase) { p in
-            if p == .active { m.autoSync() }
+            if p == .active { m.lastSync = UserDefaults.standard.object(forKey: "lastSync") as? Date; m.autoSync() }
             if p == .background { BackgroundSync.shared.schedule() }
         }
         .onAppear { DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { m.autoSync() } }
@@ -432,9 +450,9 @@ struct ContentView: View {
     }
 
     var lastBgText: String {
-        guard let t = UserDefaults.standard.object(forKey: "lastBg") as? Date else { return "" }
+        guard let t = m.lastSync else { return "\nHenüz otomatik güncelleme yapılmadı." }
         let f = DateFormatter(); f.locale = Locale(identifier: "tr_TR"); f.dateFormat = "d MMM HH:mm"
-        return "\nSon arka plan güncellemesi: " + f.string(from: t)
+        return "\nSon güncelleme: " + f.string(from: t)
     }
 
     var watch: some View {

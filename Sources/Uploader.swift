@@ -31,6 +31,14 @@ final class Uploader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
     private var pendingServices = 0
     private var lastError: String?
     private var lastSize = 0
+    /// Bağlantıyı açık tut (saatte bağlantı simgesi dolu yeşil olur; koparsa kendiliğinden yeniden bağlanır)
+    var keepAlive = false
+    /// Kalıcı bağlantı (yeniden) kurulunca çağrılır; uygulama arka plandayken de
+    var onLinked: (() -> Void)?
+    private var busy = false
+    private var linkReady = false
+    private var attaching = false
+    private var keepId: UUID?
 
     override init() {
         super.init()
@@ -57,6 +65,27 @@ final class Uploader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
         }
     }
 
+    /// Saate kalıcı bağlan (bağlantı yoksa iOS saat yakına gelince kendisi bağlar)
+    func keep(id: UUID) {
+        q.async {
+            self.keepAlive = true
+            self.keepId = id
+            guard self.central.state == .poweredOn, !self.busy, let p = self.lookup(id: id) else { return }
+            p.delegate = self
+            self.peripheral = p
+            if p.state == .disconnected { self.central.connect(p, options: nil) }
+            else if p.state == .connected && !self.linkReady { self.attach(p) }
+        }
+    }
+
+    private func attach(_ p: CBPeripheral) {
+        p.delegate = self
+        peripheral = p
+        chars.removeAll()
+        attaching = true
+        p.discoverServices([Uploader.sCmd, Uploader.sFile])
+    }
+
     func lookup(id: UUID) -> CBPeripheral? {
         if let f = found[id] { return f.peripheral }
         return central.retrievePeripherals(withIdentifiers: [id]).first
@@ -73,7 +102,10 @@ final class Uploader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
     }
 
     func centralManagerDidUpdateState(_ c: CBCentralManager) {
-        if c.state == .poweredOn { scan() }
+        if c.state == .poweredOn {
+            scan()
+            if keepAlive, let id = keepId { keep(id: id) }
+        }
     }
 
     func centralManager(_ c: CBCentralManager, didDiscover p: CBPeripheral, advertisementData: [String: Any], rssi: NSNumber) {
@@ -99,6 +131,7 @@ final class Uploader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
             var ok = true
             var message = file != nil ? (weather != nil ? "Kadran ve hava durumu saate gönderildi." : "Kadran saate gönderildi.")
                 : (weather != nil ? "Hava durumu saate gönderildi." : "Saat ayarlandı.")
+            self.busy = true
             do {
                 try self.run(id: id, file: file, faceId: faceId, weather: weather, contacts: contacts, aod: aod)
                 if contacts != nil { message = "Rehber saate gönderildi." }
@@ -106,7 +139,11 @@ final class Uploader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
             } catch {
                 ok = false; message = "Hata: \(error.localizedDescription)"
             }
-            if let p = self.peripheral { self.central.cancelPeripheralConnection(p) }
+            self.busy = false
+            if let p = self.peripheral {
+                if !self.keepAlive { self.central.cancelPeripheralConnection(p); self.linkReady = false }
+                else if p.state != .connected { self.linkReady = false; self.central.connect(p, options: nil) }
+            }
             DispatchQueue.main.async { done(ok, message) }
         }
     }
@@ -129,17 +166,23 @@ final class Uploader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
         for _ in 0..<30 where central.state == .unknown || central.state == .resetting { Thread.sleep(forTimeInterval: 0.1) }
         guard central.state == .poweredOn else { throw Fail("Bluetooth kapalı") }
         guard let p = q.sync(execute: { self.lookup(id: id) }) else { throw Fail("saat bulunamadı") }
+        // kalıcı bağlantı hazırsa yeniden bağlanmadan kullan
+        let reuse = peripheral?.identifier == p.identifier && p.state == .connected && linkReady && !attaching
+            && chars[Uploader.cCmdW] != nil && chars[Uploader.cCmdN] != nil && chars[Uploader.cFileCtrl] != nil && chars[Uploader.cFileData] != nil
         peripheral = p
         // önceki denemeden kalan sinyalleri temizle
         while op.wait(timeout: .now()) == .success {}
         while msg.wait(timeout: .now()) == .success {}
         lock.lock(); cmdQ.removeAll(); fileQ.removeAll(); lock.unlock()
+        if reuse { connected = true; log("Saat bağlı.") } else {
         chars.removeAll()
         log("Saate bağlanılıyor… (\(p.name ?? "saat"), durum \(p.state.rawValue))")
         p.delegate = self
         connected = false
         // saat bir önceki bağlantıdan yeni ayrıldıysa kendini tekrar duyurması birkaç saniye sürebilir: 3 deneme
+        attaching = false
         var linked = false
+        if p.state == .connected { linked = true; connected = true }
         for attempt in 0..<3 where !linked {
             if attempt > 0 {
                 log("Saat bekleniyor… (deneme \(attempt + 1)/3)")
@@ -156,14 +199,16 @@ final class Uploader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
         p.discoverServices([Uploader.sCmd, Uploader.sFile])
         try waitOp(15, "servisler bulunamadı")
         if chars.isEmpty { throw Fail("saat servisleri bulunamadı (bu cihaz saat olmayabilir)") }
-        guard let cw = chars[Uploader.cCmdW], let cn = chars[Uploader.cCmdN],
-              let fc = chars[Uploader.cFileCtrl], let fd = chars[Uploader.cFileData] else { throw Fail("saat özellikleri eksik") }
+        guard let cn = chars[Uploader.cCmdN], let fc = chars[Uploader.cFileCtrl] else { throw Fail("saat özellikleri eksik") }
         for c in [cn, chars[Uploader.cAuxN], fc].compactMap({ $0 }) {
             p.setNotifyValue(true, for: c)
             try waitOp(5, "bildirim açılamadı")
         }
         Thread.sleep(forTimeInterval: 0.4)
         lock.lock(); cmdQ.removeAll(); fileQ.removeAll(); lock.unlock()
+        linkReady = true
+        }
+        guard let cw = chars[Uploader.cCmdW], let fc = chars[Uploader.cFileCtrl], let fd = chars[Uploader.cFileData] else { throw Fail("saat özellikleri eksik") }
         // saat ve tarihi telefonla eşitle (KIE OS her bağlantıda bunu yapıyor)
         try cmd(p, cw, 0x04, 0x71, Uploader.timePayload())
         _ = try? waitCmd(0x01, 5)
@@ -322,11 +367,18 @@ final class Uploader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
 
     // MARK: - CoreBluetooth geri çağrıları
 
-    func centralManager(_ c: CBCentralManager, didConnect p: CBPeripheral) { connected = true; op.signal() }
+    func centralManager(_ c: CBCentralManager, didConnect p: CBPeripheral) {
+        connected = true; op.signal()
+        if !busy && keepAlive { attach(p) }
+    }
     func centralManager(_ c: CBCentralManager, didFailToConnect p: CBPeripheral, error: Error?) {
         lastError = error?.localizedDescription; connected = false; op.signal()
     }
-    func centralManager(_ c: CBCentralManager, didDisconnectPeripheral p: CBPeripheral, error: Error?) { connected = false; op.signal(); ready.signal() }
+    func centralManager(_ c: CBCentralManager, didDisconnectPeripheral p: CBPeripheral, error: Error?) {
+        connected = false; linkReady = false; attaching = false; op.signal(); ready.signal()
+        // kalıcı bağlantı: saat uzaklaşınca/kapanınca bekleyen bağlantı isteği bırak, yakına gelince iOS bağlar
+        if keepAlive && !busy { q.asyncAfter(deadline: .now() + 2) { if !self.busy && p.state == .disconnected { self.central.connect(p, options: nil) } } }
+    }
 
     func peripheral(_ p: CBPeripheral, didDiscoverServices error: Error?) {
         let svcs = p.services ?? []
@@ -338,7 +390,15 @@ final class Uploader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
     func peripheral(_ p: CBPeripheral, didDiscoverCharacteristicsFor s: CBService, error: Error?) {
         for c in s.characteristics ?? [] { chars[c.uuid] = c }
         pendingServices -= 1
-        if pendingServices <= 0 { op.signal() }
+        if pendingServices <= 0 {
+            op.signal()
+            if attaching && !busy {
+                attaching = false
+                for c in [chars[Uploader.cCmdN], chars[Uploader.cAuxN], chars[Uploader.cFileCtrl]].compactMap({ $0 }) { p.setNotifyValue(true, for: c) }
+                linkReady = true
+                DispatchQueue.main.async { self.onLinked?() }
+            }
+        }
     }
 
     func peripheral(_ p: CBPeripheral, didUpdateNotificationStateFor c: CBCharacteristic, error: Error?) { op.signal() }
