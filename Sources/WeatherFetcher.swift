@@ -138,7 +138,7 @@ final class WeatherFetcher: NSObject, CLLocationManagerDelegate {
         UserDefaults.standard.set(lat, forKey: "lat"); UserDefaults.standard.set(lon, forKey: "lon")
         Task {
             do {
-                let url = String(format: "https://api.open-meteo.com/v1/forecast?latitude=%.4f&longitude=%.4f&current=temperature_2m,apparent_temperature,is_day,relative_humidity_2m,weather_code,pressure_msl,wind_speed_10m,visibility,uv_index&daily=weather_code,temperature_2m_max,temperature_2m_min&hourly=weather_code,is_day&forecast_hours=12&forecast_days=3&timezone=auto", lat, lon)
+                let url = String(format: "https://api.open-meteo.com/v1/forecast?latitude=%.4f&longitude=%.4f&current=temperature_2m,apparent_temperature,is_day,relative_humidity_2m,weather_code,pressure_msl,wind_speed_10m,wind_direction_10m,visibility,uv_index&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,precipitation_probability_max,uv_index_max&hourly=weather_code,is_day&forecast_hours=12&forecast_days=5&timezone=auto", lat, lon)
                 let j = try await json(url)
                 guard let cur = j["current"] as? [String: Any], let daily = j["daily"] as? [String: Any],
                       let dc = daily["weather_code"] as? [Int], let mx = daily["temperature_2m_max"] as? [Double],
@@ -186,6 +186,30 @@ final class WeatherFetcher: NSObject, CLLocationManagerDelegate {
                     d.set(Int(first.dropFirst(11).prefix(2)) ?? 0, forKey: "hStart")
                     d.set(Int((mn.first ?? 0).rounded()), forKey: "dLo"); d.set(Int((mx.first ?? 0).rounded()), forKey: "dHi")
                     d.set(code, forKey: "cCode"); d.set(((cur["is_day"] as? Int) ?? 1) == 1, forKey: "cDay")
+                }
+                // Sabit çizilen ayrıntılar (Hava paneli, Çayır kadranları)
+                do {
+                    let d = UserDefaults.standard
+                    d.set(city, forKey: "xCity")
+                    d.set(hum, forKey: "xHum")
+                    d.set(Int(wind.rounded()), forKey: "xWind")
+                    let dirs = ["K", "KD", "D", "GD", "G", "GB", "B", "KB"]
+                    let wd = (cur["wind_direction_10m"] as? Double) ?? 0
+                    d.set(dirs[Int(((wd + 22.5).truncatingRemainder(dividingBy: 360)) / 45) % 8], forKey: "xWdir")
+                    func hm(_ k: String) -> [String] { ((daily[k] as? [String]) ?? []).map { String($0.suffix(5)) } }
+                    d.set(hm("sunrise"), forKey: "xRise"); d.set(hm("sunset"), forKey: "xSet")
+                    func nums(_ k: String) -> [Int] { ((daily[k] as? [Any]) ?? []).map { (($0 as? NSNumber)?.doubleValue ?? 0).rounded() }.map { Int($0) } }
+                    d.set(nums("precipitation_probability_max").first ?? 0, forKey: "xPop")
+                    d.set(nums("uv_index_max").first ?? uv, forKey: "xUV")
+                    let times = (daily["time"] as? [String]) ?? []
+                    let f = DateFormatter(); f.dateFormat = "yyyy-MM-dd"; f.locale = Locale(identifier: "en_US_POSIX")
+                    var fc: [[Int]] = []
+                    for i in 0..<min(dc.count, mx.count, mn.count, times.count) {
+                        let wdIdx = f.date(from: times[i]).map { (Calendar(identifier: .gregorian).component(.weekday, from: $0) + 5) % 7 } ?? 0
+                        fc.append([dc[i], Int(mx[i].rounded()), Int(mn[i].rounded()), wdIdx])
+                    }
+                    d.set(fc, forKey: "xFc")
+                    d.set(Date(), forKey: "xAt")
                 }
                 let sum = "\(city): \(temp)°C, \(WeatherFetcher.name(code)) (\(Int((mn.first ?? 0).rounded()))° / \(Int((mx.first ?? 0).rounded()))°)"
                 finish(Result(payload: o, summary: sum), nil)
