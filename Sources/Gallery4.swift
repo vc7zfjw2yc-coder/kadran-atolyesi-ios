@@ -7,6 +7,7 @@ extension Gallery {
     static let extra3: [(String, String, Build)] = [
         ("Hava paneli", "Canlı hava", { wxPanel($0) }),
         ("Çayır", "Canlı hava", { wxMeadow($0) }),
+        ("Dişli hava", "Canlı hava", { wxGear($0) }),
     ]
 
     // MARK: veri
@@ -368,6 +369,120 @@ extension Gallery {
             let st = Renderer.textImage(Renderer.font(sf, 15), "Adım", UIColor(white: 1, alpha: 0.85))
             L.items.append(Renderer.Item(4, [st], Int(circ[2].0) - st.w / 2, Int(circ[2].1) + 8))
         }
+        return L
+    }
+
+    // MARK: Dişli hava (endüstriyel çerçeve, gün halkası, kapsüller)
+
+    static func metal(_ c: CGContext, _ r: CGRect, _ radius: CGFloat, _ top: [Double], _ bot: [Double]) {
+        c.saveGState(); c.addPath(UIBezierPath(roundedRect: r, cornerRadius: radius).cgPath); c.clip()
+        for y in Int(r.minY)..<Int(ceil(r.maxY)) {
+            let k = Double(CGFloat(y) - r.minY) / Double(max(1, r.height))
+            let m = 1 - abs(k - 0.35) * 1.2
+            c.setFillColor(uc(Themes.lerp(bot, top, max(0, min(1, m)))).cgColor); c.fill(CGRect(x: r.minX, y: CGFloat(y), width: r.width, height: 1))
+        }
+        c.restoreGState()
+    }
+
+    static func wxGear(_ s: Design) -> Renderer.Layout {
+        let bg = rows([34, 34, 38], [22, 22, 26])
+        let c = bg.ctx
+        let orange = col(255, 140, 30), sf = Templates.smallFont(s)
+        // dış çerçeve ve dişler
+        let frame = CGRect(x: 4, y: 4, width: W - 8, height: H - 8)
+        c.setStrokeColor(col(120, 122, 128).cgColor); c.setLineWidth(10)
+        c.addPath(UIBezierPath(roundedRect: frame.insetBy(dx: 5, dy: 5), cornerRadius: 70).cgPath); c.strokePath()
+        c.setStrokeColor(col(70, 72, 78).cgColor); c.setLineWidth(3)
+        c.addPath(UIBezierPath(roundedRect: frame.insetBy(dx: 14, dy: 14), cornerRadius: 62).cgPath); c.strokePath()
+        for i in 0..<12 {
+            let x = 60 + CGFloat(i) * 26
+            metal(c, CGRect(x: x, y: 6, width: 12, height: 22), 2, [200, 202, 208], [110, 112, 118])
+            metal(c, CGRect(x: x, y: CGFloat(H) - 28, width: 12, height: 22), 2, [200, 202, 208], [110, 112, 118])
+        }
+        for i in 0..<14 {
+            let y = 74 + CGFloat(i) * 26
+            metal(c, CGRect(x: 6, y: y, width: 22, height: 12), 2, [200, 202, 208], [110, 112, 118])
+            metal(c, CGRect(x: CGFloat(W) - 28, y: y, width: 22, height: 12), 2, [200, 202, 208], [110, 112, 118])
+        }
+        // kadranın arkasındaki büyük dişli
+        let dc = CGPoint(x: 140, y: CGFloat(CY))
+        let gp = CGMutablePath()
+        let n = 30 * 4
+        for k in 0..<n {
+            let a = CGFloat(k) / CGFloat(n) * 2 * .pi
+            let rr: CGFloat = (k % 4 == 0 || k % 4 == 1) ? 150 : 138
+            let p = CGPoint(x: dc.x + cos(a) * rr, y: dc.y + sin(a) * rr)
+            if k == 0 { gp.move(to: p) } else { gp.addLine(to: p) }
+        }
+        gp.closeSubpath()
+        c.addPath(gp); c.setFillColor(col(56, 57, 62).cgColor); c.fillPath()
+        c.setFillColor(col(44, 45, 50).cgColor); c.fillEllipse(in: CGRect(x: dc.x - 128, y: dc.y - 128, width: 256, height: 256))
+
+        // sağdaki kapsüller
+        let rx: CGFloat = 196, rw: CGFloat = CGFloat(W) - 36 - rx
+        let stepR = CGRect(x: rx, y: 150, width: rw, height: 52), clockR = CGRect(x: rx - 14, y: 206, width: rw + 14, height: 90)
+        let kcalR = CGRect(x: rx, y: 300, width: rw, height: 52)
+        for r in [stepR, kcalR] {
+            metal(c, r, 26, [210, 212, 218], [120, 122, 130])
+            c.setFillColor(col(30, 30, 34).cgColor)
+            c.addPath(UIBezierPath(roundedRect: r.insetBy(dx: 4, dy: 4), cornerRadius: 22).cgPath); c.fillPath()
+        }
+        metal(c, clockR, 45, [245, 246, 248], [165, 168, 176])
+        c.setStrokeColor(orange.cgColor); c.setLineWidth(3)
+        c.addPath(UIBezierPath(roundedRect: clockR.insetBy(dx: 2, dy: 2), cornerRadius: 43).cgPath); c.strokePath()
+        text(bg, "ADIM", sf, 13, col(200, 200, 205), cx: stepR.maxX - 34, cy: stepR.midY + 6)
+        text(bg, "KCAL", sf, 13, col(200, 200, 205), cx: kcalR.maxX - 34, cy: kcalR.midY + 6)
+
+        // turuncu sekmeler (tarih ve pil)
+        let topTab = CGRect(x: dc.x - 46, y: dc.y - 132, width: 92, height: 40), botTab = CGRect(x: dc.x - 52, y: dc.y + 92, width: 104, height: 40)
+        for t in [topTab, botTab] {
+            c.setFillColor(orange.cgColor); c.addPath(UIBezierPath(roundedRect: t, cornerRadius: 18).cgPath); c.fillPath()
+        }
+        // gün halkası
+        let ringR: CGFloat = 106
+        c.setFillColor(col(16, 16, 18).cgColor); c.fillEllipse(in: CGRect(x: dc.x - ringR, y: dc.y - ringR, width: ringR * 2, height: ringR * 2))
+        c.setStrokeColor(col(90, 92, 98).cgColor); c.setLineWidth(3)
+        c.addEllipse(in: CGRect(x: dc.x - ringR, y: dc.y - ringR, width: ringR * 2, height: ringR * 2)); c.strokePath()
+        c.setFillColor(col(36, 37, 42).cgColor); c.fillEllipse(in: CGRect(x: dc.x - 60, y: dc.y - 60, width: 120, height: 120))
+        c.setStrokeColor(col(110, 112, 120).cgColor); c.setLineWidth(2)
+        c.addEllipse(in: CGRect(x: dc.x - 60, y: dc.y - 60, width: 120, height: 120)); c.strokePath()
+        func dayPos(_ i: Int) -> CGPoint {
+            let a = -CGFloat.pi / 2 + CGFloat(i) * 2 * .pi / 7 - 0.45
+            return CGPoint(x: dc.x + cos(a) * 83, y: dc.y + sin(a) * 83)
+        }
+        for i in 0..<7 { let p = dayPos(i); text(bg, Renderer.days[i], 1, 17, col(225, 225, 230), cx: p.x, cy: p.y) }
+
+        var L = Renderer.Layout(bg: bg)
+        // bugünün adı turuncu (canlı)
+        let box = 224, ox = Int(dc.x) - box / 2, oy = Int(dc.y) - box / 2
+        let dayImgs = (0..<7).map { i -> Bitmap in
+            let b = Bitmap(box, box)
+            let p = dayPos(i)
+            text(b, Renderer.days[i], 1, 19, orange, cx: p.x - CGFloat(ox), cy: p.y - CGFloat(oy))
+            return b
+        }
+        L.items.append(Renderer.Item(5, dayImgs, ox, oy, type: DataType.weekday, sample: Templates.now().dow))
+        // ortada canlı hava
+        liveIcon(&L, 50, Int(dc.x) - 25, Int(dc.y) - 50)
+        liveTemp(&L, Renderer.digitSet(Renderer.font(sf, 28), .white, .white), right: Int(dc.x) + 14, y: Int(dc.y) + 4, unitFont: Renderer.font(sf, 15), color: .white, unitDY: 2)
+        // tarih (gün) ve pil sekmeleri
+        let dark = col(30, 24, 18)
+        let dd = Renderer.digitSet(Renderer.font(1, 24), dark, dark)
+        L.items.append(Renderer.Item(6, dd.imgs, Int(topTab.midX), Int(topTab.midY) - dd.h / 2, type: DataType.day, align: Align.center, dw: dd.w, dh: dd.h, sample: Templates.now().day))
+        let bd = Renderer.digitSet(Renderer.font(1, 22), dark, dark)
+        let pct = Renderer.textImage(Renderer.font(1, 16), "%", dark)
+        Templates.pctNumber(&L, bd, pct, Int(botTab.midX) + bd.w / 2 + 6, Int(botTab.midY) - bd.h / 2, DataType.battery, 85)
+        // adım ve kalori (canlı)
+        let nd = Renderer.digitSet(Renderer.font(1, 26), .white, .white)
+        L.items.append(Renderer.Item(4, [Renderer.icon(0, 22, orange)], Int(stepR.minX) + 16, Int(stepR.midY) - 11))
+        L.items.append(Renderer.Item(6, nd.imgs, Int(stepR.minX) + 44, Int(stepR.midY) - nd.h / 2, type: DataType.steps, align: Align.left, dw: nd.w, dh: nd.h, sample: 6240))
+        L.items.append(Renderer.Item(4, [Renderer.icon(3, 22, orange)], Int(kcalR.minX) + 16, Int(kcalR.midY) - 11))
+        L.items.append(Renderer.Item(6, nd.imgs, Int(kcalR.minX) + 44, Int(kcalR.midY) - nd.h / 2, type: DataType.kcal, align: Align.left, dw: nd.w, dh: nd.h, sample: 245))
+        // saat (koyu rakamlar)
+        let ck = clk(s.font, 66, Int(clockR.width) - 36, col(28, 28, 32), col(60, 60, 66))
+        putClock(&L, ck, Int(clockR.midY) - ck.dh / 2, x: Int(clockR.midX) - (4 * ck.dw + ck.cw) / 2 + 4)
+        // bağlantı simgesi üst çerçevenin içinde
+        if s.showLink { L.items.append(Renderer.Item(5, Renderer.linkIcons(16), Int(stepR.midX) - 20, 100, type: Renderer.typeLink, sample: 1)) }
         return L
     }
 }
