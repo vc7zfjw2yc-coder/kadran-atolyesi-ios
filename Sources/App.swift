@@ -62,7 +62,14 @@ final class BackgroundSync {
 final class Model: ObservableObject {
     @Published var d: Design { didSet { save(); render() } }
     @Published var preview: UIImage?
-    @Published var photo: UIImage? { didSet { render() } }
+    @Published var photo: UIImage? = Model.loadPhoto() {
+        didSet {
+            if let p = photo, let data = p.jpegData(compressionQuality: 0.9) { try? data.write(to: Model.photoURL) }
+            render()
+        }
+    }
+    static var photoURL: URL { FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("arka-plan.jpg") }
+    static func loadPhoto() -> UIImage? { UIImage(contentsOfFile: photoURL.path) }
     @Published var devices: [Uploader.Found] = []
     @Published var deviceId: UUID?
     @Published var deviceName = ""
@@ -349,7 +356,7 @@ struct ContentView: View {
                     chips(Renderer.styles, m.d.style) { i in
                         m.d.style = i
                     }
-                    if m.d.style == Renderer.stylePhoto {
+                    if m.d.style == Renderer.stylePhoto || Gallery.name(m.d.template) == "Fotoğraflı hava" {
                         PhotosPicker(selection: $pick, matching: .images) {
                             Label(m.photo == nil ? "Fotoğraf seç" : "Fotoğrafı değiştir", systemImage: "photo")
                         }

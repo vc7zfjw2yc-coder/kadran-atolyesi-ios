@@ -387,6 +387,7 @@ enum Renderer {
     }
 
     static func layout(_ s: Design, photo: UIImage?) -> Layout {
+        Gallery.photo = photo
         var L = baseLayout(s, photo: photo)
         if s.showLink && ![97, 98, 99].contains(s.template) && !L.items.contains(where: { $0.type == typeLink }) {
             let ic = linkIcons()
