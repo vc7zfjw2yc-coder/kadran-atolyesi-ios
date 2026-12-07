@@ -261,19 +261,21 @@ enum Weather {
 
     /// Bağlantı simgesi için veri türü arama: her hücre bir türün değerini gösterir; telefon bağlıyken ve değilken karşılaştırılır
     static let linkTypes: [Int] = [3, 5, 6, 7, 8, 10, 11, 18, 19, 21] + Array(24...50) + [53] + Array(55...72) + [74, 75, 76, 77]
+    /// İkinci tur: resim listesi (gösterge) türleri; liste değeri kaçsa o rakam görünür
+    static let listTypes: [Int] = Array(220...238) + Array(240...247) + Array(249...261)
     static func linkProbe(_ s: Design) -> Renderer.Layout {
-        let batch = UserDefaults.standard.integer(forKey: "linkBatch")
-        let types = Array(linkTypes.dropFirst(batch * 10).prefix(10))
+        let batch = UserDefaults.standard.integer(forKey: "linkBatch2")
+        let types = Array(listTypes.dropFirst(batch * 20).prefix(20))
         let bg = Bitmap(W, H)
         bg.ctx.setFillColor(UIColor.black.cgColor); bg.ctx.fill(CGRect(x: 0, y: 0, width: W, height: H))
-        Templates.label(bg, "TEST \(batch + 1)/6", 2, 30, .white, 20, 12)
+        Templates.label(bg, "LİSTE \(batch + 1)/2", 2, 30, .white, 20, 12)
         var L = Renderer.Layout(bg: bg)
-        let nd = Renderer.digitSet(Renderer.font(2, 34), .white, .white)
+        let nd = Renderer.digitSet(Renderer.font(2, 30), .white, .white)
         for (i, t) in types.enumerated() {
             let col = i / 5, row = i % 5
-            let x0 = 20 + col * 200, y = 70 + row * 84
-            Templates.label(bg, "\(t):", 2, 34, UIColor(red: 1, green: 0.8, blue: 0.3, alpha: 1), CGFloat(x0), CGFloat(y + 4))
-            L.items.append(Renderer.Item(6, nd.imgs, x0 + 175, y, type: t, align: Align.right, dw: nd.w, dh: nd.h, sample: 0))
+            let x0 = 14 + col * 100, y = 70 + row * 84
+            Templates.label(bg, "\(t)", 2, 24, UIColor(red: 1, green: 0.8, blue: 0.3, alpha: 1), CGFloat(x0), CGFloat(y + 4))
+            L.items.append(Renderer.Item(5, nd.imgs, x0 + 8, y + 34, type: t, sample: 0))
         }
         return L
     }
