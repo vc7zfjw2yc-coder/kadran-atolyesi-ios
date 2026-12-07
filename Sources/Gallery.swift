@@ -104,36 +104,49 @@ enum Gallery {
     /// Bilgi satırı: ayarlarda açık olan adım, nabız ve pil yan yana. x, y: eski pil konumu (satır onun ortasına hizalanır)
     static func battery(_ L: inout Renderer.Layout, _ s: Design, _ x: Int, _ y: Int, _ color: UIColor = .white) {
         let sf = Templates.smallFont(s)
-        let nd = Renderer.digitSet(Renderer.font(sf, 22), color, color)
-        let pct = Renderer.textImage(Renderer.font(sf, 18), "%", color)
         var parts: [(icon: Int, type: Int, digits: Int, sample: Int)] = []
         if s.steps { parts.append((0, DataType.steps, 5, 6240)) }
         if s.heart { parts.append((1, DataType.heart, 3, 72)) }
         if s.battery { parts.append((2, DataType.battery, 3, 85)) }
+        // köşeler yuvarlak: üst ve alt kenara yakın satırları içeri çek
+        let edge = (y < 90 || y > H - 110) ? 40 : 8
+        // sığan en büyük boyutu seç
+        var size: CGFloat = 30
+        var nd = Renderer.digitSet(Renderer.font(sf, size), color, color)
+        var pct = Renderer.textImage(Renderer.font(sf, size * 0.75), "%", color)
+        var iconW = 28, gap = 5, sep = 14, linkH = 20
+        func total() -> Int {
+            let w = parts.map { iconW + gap + $0.digits * nd.w + ($0.icon == 2 ? pct.w : 0) }.reduce(0, +)
+            return w + sep * max(0, parts.count - 1) + (s.showLink ? linkH * 5 / 2 + sep : 0)
+        }
+        while size > 20 && total() > W - 2 * edge {
+            size -= 2
+            nd = Renderer.digitSet(Renderer.font(sf, size), color, color)
+            pct = Renderer.textImage(Renderer.font(sf, size * 0.75), "%", color)
+            iconW = Int(size * 0.92); linkH = Int(size * 0.66); sep = size > 24 ? 14 : 12
+        }
+        let linkIc = Renderer.linkIcons(linkH)
         guard !parts.isEmpty else {
-            if s.showLink { let ic = Renderer.linkIcons(16); L.items.append(Renderer.Item(5, ic, x + 46 - ic[0].w / 2, y + 4, type: Renderer.typeLink, sample: 1)) }
+            if s.showLink { L.items.append(Renderer.Item(5, linkIc, x + 46 - linkIc[0].w / 2, y + 4, type: Renderer.typeLink, sample: 1)) }
             return
         }
-        let iconW = 22, gap = 6, sep = 18
         let widths = parts.map { iconW + gap + $0.digits * nd.w + ($0.icon == 2 ? pct.w : 0) }
-        let linkIc = Renderer.linkIcons(16)
-        let lw = s.showLink ? linkIc[0].w + sep : 0
-        let total = widths.reduce(0, +) + sep * (parts.count - 1) + lw
-        // köşeler yuvarlak: üst ve alt kenara yakın satırları içeri çek
-        let edge = (y < 90 || y > H - 110) ? 44 : 8
-        var px = min(max(edge, x + 46 - total / 2), W - edge - total)
+        let tot = total()
+        // satırın dikey ortası eskisiyle aynı kalsın
+        let yy = y + 11 - nd.h / 2
+        var px = min(max(edge, x + 46 - tot / 2), W - edge - tot)
         if s.showLink {
-            L.items.append(Renderer.Item(5, linkIc, px, y + (nd.h - linkIc[0].h) / 2, type: Renderer.typeLink, sample: 1))
-            px += lw
+            L.items.append(Renderer.Item(5, linkIc, px, yy + (nd.h - linkIc[0].h) / 2, type: Renderer.typeLink, sample: 1))
+            px += linkIc[0].w + sep
         }
         for (i, p) in parts.enumerated() {
             let ic = p.icon == 1 ? col(255, 90, 100) : color
-            L.items.append(Renderer.Item(4, [Renderer.icon(p.icon, iconW, ic)], px, y + (nd.h - iconW) / 2))
+            L.items.append(Renderer.Item(4, [Renderer.icon(p.icon, iconW, ic)], px, yy + (nd.h - iconW) / 2))
             let nx = px + iconW + gap
             if p.icon == 2 {
-                Templates.pctNumber(&L, nd, pct, nx + p.digits * nd.w, y, p.type, p.sample)
+                Templates.pctNumber(&L, nd, pct, nx + p.digits * nd.w, yy, p.type, p.sample)
             } else {
-                L.items.append(Renderer.Item(6, nd.imgs, nx, y, type: p.type, align: Align.left, dw: nd.w, dh: nd.h, sample: p.sample))
+                L.items.append(Renderer.Item(6, nd.imgs, nx, yy, type: p.type, align: Align.left, dw: nd.w, dh: nd.h, sample: p.sample))
             }
             px += widths[i] + sep
         }
