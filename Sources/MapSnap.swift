@@ -20,7 +20,7 @@ enum MapSnap {
         MKMapSnapshotter(options: o).start(with: .main) { snap, _ in
             guard let img = snap?.image, let data = img.pngData() else { done(false); return }
             try? data.write(to: url)
-            d.set(Date(), forKey: "mapAt")
+            d.set(Date(), forKey: "mapAt"); d.set(c.latitude, forKey: "mapLat"); d.set(c.longitude, forKey: "mapLon")
             done(true)
         }
     }

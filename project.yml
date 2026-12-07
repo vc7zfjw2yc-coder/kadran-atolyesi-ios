@@ -32,6 +32,7 @@ targets:
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         NSBluetoothAlwaysUsageDescription: Kadranı Kieslect saatine göndermek için Bluetooth kullanılır.
         NSLocationWhenInUseUsageDescription: Saatine bulunduğun yerin hava durumunu göndermek için konum kullanılır.
+        NSLocationAlwaysAndWhenInUseUsageDescription: Harita kadranının seni takip etmesi için, uygulama kapalıyken de konum değişince harita yenilenir.
         NSPhotoLibraryUsageDescription: Kadran arka planı için fotoğraf seçmek amacıyla kullanılır.
         UIAppFonts:
           - Anton-Regular.ttf

@@ -1,4 +1,5 @@
 import SwiftUI
+import CoreLocation
 import PhotosUI
 import UniformTypeIdentifiers
 import BackgroundTasks
@@ -76,6 +77,10 @@ final class Model: ObservableObject {
     private var lastAuto = Date.distantPast
     @Published var aod = UserDefaults.standard.bool(forKey: "aod")
     @Published var lastSync = UserDefaults.standard.object(forKey: "lastSync") as? Date
+    let follow = MapFollow()
+    @Published var followMap = UserDefaults.standard.bool(forKey: "followMap") {
+        didSet { UserDefaults.standard.set(followMap, forKey: "followMap"); followMap ? follow.start() : follow.stop() }
+    }
     @Published var auto = UserDefaults.standard.bool(forKey: "auto") { didSet { UserDefaults.standard.set(auto, forKey: "auto") } }
 
     let up = Uploader()
@@ -95,6 +100,16 @@ final class Model: ObservableObject {
         // kalıcı bağlantı: saatte bağlantı simgesi dolu kalır; bağlantı her kurulduğunda (arka planda da) eskiyse güncelle
         up.onLinked = { [weak self] in self?.linked() }
         if let id = deviceId { up.keep(id: id) }
+        // harita takibi: 300 m'den fazla gidildiyse ve kadran Harita ise yeniden gönder
+        follow.onMove = { [weak self] l in
+            guard let self = self, (Gallery.name(self.d.template) ?? "").hasPrefix("Harita") else { return }
+            let ud = UserDefaults.standard
+            let last = CLLocation(latitude: ud.double(forKey: "mapLat"), longitude: ud.double(forKey: "mapLon"))
+            guard ud.object(forKey: "mapLat") == nil || l.distance(from: last) > 300, !self.busy else { return }
+            ud.set(l.coordinate.latitude, forKey: "lat"); ud.set(l.coordinate.longitude, forKey: "lon")
+            self.send()
+        }
+        if followMap { follow.start() }
         render()
     }
 
@@ -399,6 +414,9 @@ struct ContentView: View {
                 Text("KIE OS olmadan").font(.system(size: 15, weight: .semibold)).padding(.top, 14)
                 Toggle("Saati ve hava durumunu otomatik güncelle", isOn: $m.auto).tint(acc)
                 Text("Uygulama saate sürekli bağlı kalır (saatteki bağlantı simgesi dolu yeşil). Uygulama açılınca, saat yeniden bağlanınca ve arka planda iPhone'un izin verdiği zamanlarda güncellenir. Uygulamayı uygulama değiştiriciden yukarı kaydırıp kapatma; kapatırsan bağlantı ve arka plan güncellemesi durur." + lastBgText)
+                    .font(.footnote).foregroundColor(.gray)
+                Toggle("Harita beni takip etsin", isOn: $m.followMap).tint(acc)
+                Text("Harita kadranı seçiliyken yaklaşık her 300–500 m'de bir haritayı yeni konumla saate yeniden gönderir; uygulama kapalıyken de çalışır. Konum izninde \"Her Zaman\" seçilmeli. Pil kullanımı biraz artar.")
                     .font(.footnote).foregroundColor(.gray)
                 Toggle("Daima açık ekran", isOn: Binding(get: { m.aod }, set: { m.setAOD($0) })).tint(acc).disabled(m.busy)
                 Button("Saati şimdi ayarla") { m.syncTime() }
