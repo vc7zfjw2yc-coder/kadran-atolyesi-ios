@@ -319,6 +319,7 @@ struct ContentView: View {
     @State var showDevices = false
     @State var showTest = false
     @State var pick: PhotosPickerItem?
+    @State var drag: CGSize = .zero
     @State var showGallery = false
 
     var acc: Color {
@@ -334,6 +335,13 @@ struct ContentView: View {
                     .font(.subheadline).foregroundColor(.gray)
 
                 watch.frame(maxWidth: .infinity)
+                HStack {
+                    Text("Saati taşımak için önizlemede parmağınla sürükle").font(.footnote).foregroundColor(.gray)
+                    Spacer()
+                    if (m.d.clockDX ?? 0) != 0 || (m.d.clockDY ?? 0) != 0 {
+                        Button("Sıfırla") { m.d.clockDX = nil; m.d.clockDY = nil }.font(.footnote)
+                    }
+                }
 
                 Button { showGallery = true } label: {
                     HStack {
@@ -504,6 +512,18 @@ struct ContentView: View {
             if let p = m.preview {
                 Image(uiImage: p).resizable().aspectRatio(410.0 / 502.0, contentMode: .fit)
                     .clipShape(RoundedRectangle(cornerRadius: 36)).padding(10)
+                    .gesture(DragGesture(minimumDistance: 4)
+                        .onChanged { g in drag = g.translation }
+                        .onEnded { g in
+                            let k = 410.0 / 250.0
+                            m.d.clockDX = (m.d.clockDX ?? 0) + Int(g.translation.width * k)
+                            m.d.clockDY = (m.d.clockDY ?? 0) + Int(g.translation.height * k)
+                            drag = .zero
+                        })
+                if drag != .zero {
+                    Text("Saati bırak: \(Int(drag.width * 1.64)), \(Int(drag.height * 1.64))")
+                        .font(.caption).padding(6).background(Capsule().fill(Color.black.opacity(0.7))).foregroundColor(.white)
+                }
             }
         }
         .frame(width: 270, height: 270 * 502 / 410 + 0)

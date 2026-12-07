@@ -76,6 +76,7 @@ struct Design: Codable {
     var glow = 70
     var date = true, steps = true, heart = true, battery = true
     var link: Bool? = nil
+    var clockDX: Int? = nil, clockDY: Int? = nil   // saatin elle kaydırılması (önizlemede sürükle)
     var showLink: Bool { get { link ?? true } set { link = newValue } }
 }
 
@@ -349,7 +350,8 @@ enum Renderer {
     final class Item {
         let kind: Int
         let imgs: [Bitmap]
-        let x: Int, y: Int, type: Int, align: Int, dw: Int, dh: Int, sample: Int
+        var x: Int, y: Int
+        let type: Int, align: Int, dw: Int, dh: Int, sample: Int
         let pad2: Bool
         var minus: Bitmap? = nil   // sayı: eksi işareti (sıcaklık)
         var px = 0, py = 0   // ibre: resim içindeki dönme noktası (x, y = ekran merkezi)
@@ -389,11 +391,27 @@ enum Renderer {
     static func layout(_ s: Design, photo: UIImage?) -> Layout {
         Gallery.photo = photo
         var L = baseLayout(s, photo: photo)
+        moveClock(&L, s.clockDX ?? 0, s.clockDY ?? 0)
         if s.showLink && ![97, 98, 99].contains(s.template) && !L.items.contains(where: { $0.type == typeLink }) {
             let ic = linkIcons()
             L.items.append(Item(5, ic, 56, 30, type: typeLink, sample: 1))
         }
         return L
+    }
+
+    /// Saat rakamlarını (saat, dakika ve aradaki iki nokta) birlikte kaydırır; ekranın dışına taşırmaz
+    static func moveClock(_ L: inout Layout, _ dx: Int, _ dy: Int) {
+        guard dx != 0 || dy != 0,
+              let h = L.items.first(where: { $0.kind == 6 && $0.type == DataType.hour }),
+              let m = L.items.first(where: { $0.kind == 6 && $0.type == DataType.minute }) else { return }
+        let x0 = min(h.x, m.x), y0 = min(h.y, m.y)
+        let x1 = max(h.x + 2 * h.dw, m.x + 2 * m.dw), y1 = max(h.y + h.dh, m.y + m.dh)
+        let mdx = max(-x0, min(W - x1, dx)), mdy = max(-y0, min(H - y1, dy))
+        for it in L.items {
+            let inClock = it === h || it === m ||
+                (it.kind == 4 && it.x >= x0 && it.x + it.imgs[0].w <= x1 && it.y >= y0 - 4 && it.y + it.imgs[0].h <= y1 + 4 && it.imgs[0].w < h.dw)
+            if inClock { it.x += mdx; it.y += mdy }
+        }
     }
 
     private static func baseLayout(_ s: Design, photo: UIImage?) -> Layout {
