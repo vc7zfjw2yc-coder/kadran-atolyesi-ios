@@ -77,6 +77,7 @@ struct Design: Codable {
     var date = true, steps = true, heart = true, battery = true
     var link: Bool? = nil
     var wx: Bool? = nil
+    var linkStyle: Int? = nil, linkColor: Int? = nil
     var showWeather: Bool { get { wx ?? false } set { wx = newValue } }
     var clockDX: Int? = nil, clockDY: Int? = nil   // eski (tüm kadranlar için ortak), artık kullanılmıyor
     var clockOffsets: [String: [Int]]? = nil       // kadran başına saatin elle kaydırılması
@@ -396,26 +397,71 @@ enum Renderer {
     static let typeLink = 181
 
     /// Bağlantı simgesi: gri (kopuk) ve beyaz (bağlı) iki resim
-    static func linkIcons(_ h: Int = 16, on: UIColor = UIColor(red: 0.3, green: 0.85, blue: 0.4, alpha: 1)) -> [Bitmap] {
-        let w = h * 5 / 2
-        return [UIColor(white: 0.55, alpha: 1), on].map { c in
-            let b = Bitmap(w, h)
-            let r = CGRect(x: 1.5, y: 1.5, width: CGFloat(w) - 3, height: CGFloat(h) - 3)
-            b.ctx.setStrokeColor(c.cgColor); b.ctx.setLineWidth(2.4)
-            b.ctx.addPath(UIBezierPath(roundedRect: r, cornerRadius: r.height / 2).cgPath); b.ctx.strokePath()
-            if c != UIColor(white: 0.55, alpha: 1) {
-                // bağlıyken içi de dolu yeşil
-                b.ctx.setFillColor(c.withAlphaComponent(0.35).cgColor)
-                b.ctx.addPath(UIBezierPath(roundedRect: r.insetBy(dx: 1.2, dy: 1.2), cornerRadius: r.height / 2).cgPath); b.ctx.fillPath()
+    static let linkStyles = ["Kapsül", "Bluetooth", "Telefon", "Zincir", "Nokta"]
+    static let linkColors: [[CGFloat]] = [[77, 217, 102], [255, 255, 255], [60, 150, 255], [40, 220, 230], [255, 210, 40], [255, 140, 30], [255, 70, 80], [180, 110, 255]]
+    static let linkColorNames = ["Yeşil", "Beyaz", "Mavi", "Turkuaz", "Sarı", "Turuncu", "Kırmızı", "Mor"]
+    /// layout() sırasında kullanıcının seçtiği biçim ve renk
+    static var linkStyle = 0, linkColor = 0
+
+    /// Bağlantı simgesi: [kopuk (gri), bağlı (seçilen renk)]
+    static func linkIcons(_ h: Int = 16) -> [Bitmap] {
+        let cc = linkColors[min(linkColor, linkColors.count - 1)]
+        let on = UIColor(red: cc[0] / 255, green: cc[1] / 255, blue: cc[2] / 255, alpha: 1)
+        let off = UIColor(white: 0.5, alpha: 1)
+        let fh = CGFloat(h)
+        return [off, on].map { c in
+            let connected = c !== off
+            switch linkStyle {
+            case 1: // Bluetooth işareti
+                let w = Int(fh * 0.75) + 2
+                let b = Bitmap(w, h + 2), x = b.ctx
+                let cx = CGFloat(w) / 2, t: CGFloat = 1, bt = fh + 1, mx = cx + fh * 0.28, ml = cx - fh * 0.3
+                x.setStrokeColor(c.cgColor); x.setLineWidth(max(1.6, fh * 0.12)); x.setLineCap(.round); x.setLineJoin(.round)
+                x.move(to: CGPoint(x: ml, y: fh * 0.28)); x.addLine(to: CGPoint(x: mx, y: fh * 0.72)); x.addLine(to: CGPoint(x: cx, y: bt))
+                x.addLine(to: CGPoint(x: cx, y: t)); x.addLine(to: CGPoint(x: mx, y: fh * 0.28)); x.addLine(to: CGPoint(x: ml, y: fh * 0.72)); x.strokePath()
+                return b
+            case 2: // telefon
+                let w = Int(fh * 0.62) + 2
+                let b = Bitmap(w, h), x = b.ctx
+                let r = CGRect(x: 1.2, y: 1.2, width: CGFloat(w) - 2.4, height: fh - 2.4)
+                x.setStrokeColor(c.cgColor); x.setLineWidth(2.2)
+                x.addPath(UIBezierPath(roundedRect: r, cornerRadius: fh * 0.14).cgPath); x.strokePath()
+                if connected { x.setFillColor(c.withAlphaComponent(0.35).cgColor); x.addPath(UIBezierPath(roundedRect: r.insetBy(dx: 1.5, dy: 1.5), cornerRadius: fh * 0.1).cgPath); x.fillPath() }
+                x.setFillColor(c.cgColor); x.fill(CGRect(x: CGFloat(w) * 0.35, y: fh - 5, width: CGFloat(w) * 0.3, height: 1.8))
+                return b
+            case 3: // zincir
+                let w = h * 2
+                let b = Bitmap(w, h), x = b.ctx
+                x.setStrokeColor(c.cgColor); x.setLineWidth(max(2, fh * 0.14))
+                let lw = CGFloat(w) * 0.56
+                x.addPath(UIBezierPath(roundedRect: CGRect(x: 1.5, y: fh * 0.22, width: lw, height: fh * 0.56), cornerRadius: fh * 0.28).cgPath); x.strokePath()
+                if connected {
+                    x.addPath(UIBezierPath(roundedRect: CGRect(x: CGFloat(w) - lw - 1.5, y: fh * 0.22, width: lw, height: fh * 0.56), cornerRadius: fh * 0.28).cgPath); x.strokePath()
+                } else {
+                    x.addPath(UIBezierPath(roundedRect: CGRect(x: CGFloat(w) - lw * 0.7 - 1.5, y: fh * 0.22, width: lw * 0.7, height: fh * 0.56), cornerRadius: fh * 0.28).cgPath); x.strokePath()
+                }
+                return b
+            case 4: // nokta
+                let b = Bitmap(h, h), x = b.ctx
+                if connected { x.setFillColor(c.cgColor); x.fillEllipse(in: CGRect(x: 2, y: 2, width: fh - 4, height: fh - 4)) }
+                else { x.setStrokeColor(c.cgColor); x.setLineWidth(2); x.strokeEllipse(in: CGRect(x: 2, y: 2, width: fh - 4, height: fh - 4)) }
+                return b
+            default: // kapsül
+                let w = h * 5 / 2
+                let b = Bitmap(w, h), x = b.ctx
+                let r = CGRect(x: 1.5, y: 1.5, width: CGFloat(w) - 3, height: fh - 3)
+                x.setStrokeColor(c.cgColor); x.setLineWidth(2.4)
+                x.addPath(UIBezierPath(roundedRect: r, cornerRadius: r.height / 2).cgPath); x.strokePath()
+                if connected { x.setFillColor(c.withAlphaComponent(0.35).cgColor); x.addPath(UIBezierPath(roundedRect: r.insetBy(dx: 1.2, dy: 1.2), cornerRadius: r.height / 2).cgPath); x.fillPath() }
+                x.setFillColor(c.cgColor); x.fill(CGRect(x: CGFloat(w) * 0.28, y: fh / 2 - 1.2, width: CGFloat(w) * 0.44, height: 2.4))
+                return b
             }
-            b.ctx.setFillColor(c.cgColor)
-            b.ctx.fill(CGRect(x: CGFloat(w) * 0.28, y: CGFloat(h) / 2 - 1.2, width: CGFloat(w) * 0.44, height: 2.4))
-            return b
         }
     }
 
     static func layout(_ s: Design, photo: UIImage?) -> Layout {
         Gallery.photo = photo
+        linkStyle = s.linkStyle ?? 0; linkColor = s.linkColor ?? 0
         var L = baseLayout(s, photo: photo)
         if s.showWeather && ![97, 98, 99].contains(s.template) && !Gallery.hasWeather(L) && L.items.count + 3 <= 16 {
             Gallery.weatherChip(&L, right: W - 40, y: 18, size: 26)

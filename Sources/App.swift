@@ -409,6 +409,22 @@ struct ContentView: View {
                     Toggle("Nabız", isOn: $m.d.heart).tint(acc)
                     Toggle("Pil", isOn: $m.d.battery).tint(acc)
                     Toggle("Bağlantı simgesi", isOn: $m.d.showLink).tint(acc)
+                    if m.d.showLink {
+                        chips(Renderer.linkStyles, m.d.linkStyle ?? 0) { m.d.linkStyle = $0 }
+                        ScrollView(.horizontal, showsIndicators: false) {
+                            HStack(spacing: 10) {
+                                ForEach(0..<Renderer.linkColors.count, id: \.self) { i in
+                                    let c = Renderer.linkColors[i]
+                                    Circle().fill(Color(red: c[0] / 255, green: c[1] / 255, blue: c[2] / 255))
+                                        .frame(width: 32, height: 32)
+                                        .overlay(Circle().stroke(Color.white, lineWidth: (m.d.linkColor ?? 0) == i ? 3 : 0))
+                                        .onTapGesture { m.d.linkColor = i }
+                                        .accessibilityLabel(Renderer.linkColorNames[i])
+                                }
+                            }.padding(.vertical, 2)
+                        }
+                        Text("Bağlıyken seçtiğin renkte, kopunca gri görünür.").font(.footnote).foregroundColor(.gray)
+                    }
                     Toggle("Hava durumu", isOn: $m.d.showWeather).tint(acc)
                     section("Işık gücü")
                     Slider(value: Binding(get: { Double(m.d.glow) }, set: { m.d.glow = Int($0) }), in: 10...100).tint(acc)
