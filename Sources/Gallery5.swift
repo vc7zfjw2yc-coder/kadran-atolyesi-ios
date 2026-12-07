@@ -9,6 +9,8 @@ extension Gallery {
         ("Yardımcı", "Apple tarzı", { apUtility($0) }),
         ("Dev sayılar", "Apple tarzı", { apNumerals($0) }),
         ("Harita", "Canlı hava", { mapFace($0) }),
+        ("Harita test 1", "Canlı hava", { mapFace($0, useMap: false) }),
+        ("Harita test 2", "Canlı hava", { mapFace($0, extras: false) }),
     ]
 
     /// Tam tur seviye halkası (11 kademe), saat yönünde tepeden başlar
@@ -191,10 +193,10 @@ extension Gallery {
     }
     // MARK: Harita (son bilinen konumun haritası; kadran her gönderildiğinde yenilenir)
 
-    static func mapFace(_ s: Design) -> Renderer.Layout {
+    static func mapFace(_ s: Design, useMap: Bool = true, extras: Bool = true) -> Renderer.Layout {
         let bg = Bitmap(W, H)
         let c = bg.ctx
-        if let img = MapSnap.image() {
+        if useMap, let img = MapSnap.image() {
             // yarım çözünürlükte çiz, renkleri azalt, iki kat büyüt: saatin çözebileceği kadar sade kalsın
             let hw = W / 2, hh = H / 2
             let small = Bitmap(hw, hh)
@@ -259,6 +261,7 @@ extension Gallery {
         let ck = clk(s.font, 76, W - 80, .white, col(230, 235, 245))
         putClock(&L, ck, 16)
         date(&L, s, 16 + ck.dh + 4, Renderer.ui(s), size: 22)
+        guard extras else { return L }
         liveIcon(&L, 48, 30, 404)
         liveTemp(&L, Renderer.digitSet(Renderer.font(2, 32), .white, .white), right: 124, y: 410, unitFont: Renderer.font(2, 14), color: .white, unitDY: 2)
         var t = s; t.date = false

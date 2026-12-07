@@ -256,7 +256,7 @@ final class Model: ObservableObject {
             busy = true
             status = "Hava durumu alınıyor…"
             wx.fetch { r, _ in
-                if Gallery.name(self.d.template) == "Harita" {
+                if (Gallery.name(self.d.template) ?? "").hasPrefix("Harita") {
                     self.status = "Harita hazırlanıyor…"
                     MapSnap.fetch { _ in self.sendFace(id: id, file: nil, label: label, weather: r?.payload) }
                 } else { self.sendFace(id: id, file: nil, label: label, weather: r?.payload) }
