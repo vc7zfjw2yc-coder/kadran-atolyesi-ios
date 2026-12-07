@@ -404,7 +404,8 @@ enum Renderer {
     static var linkStyle = 0, linkColor = 0
 
     /// Bağlantı simgesi: [kopuk (gri), bağlı (seçilen renk)]
-    static func linkIcons(_ h: Int = 16) -> [Bitmap] {
+    static func linkIcons(_ h0: Int = 16) -> [Bitmap] {
+        let h = Int(Double(h0) * 1.5)   // daha görünür
         let cc = linkColors[min(linkColor, linkColors.count - 1)]
         let on = UIColor(red: cc[0] / 255, green: cc[1] / 255, blue: cc[2] / 255, alpha: 1)
         let off = UIColor(white: 0.5, alpha: 1)

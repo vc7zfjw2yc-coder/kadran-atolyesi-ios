@@ -119,7 +119,7 @@ enum Gallery {
         func total() -> Int {
             let w = parts.map { iconW + gap + $0.digits * nd.w + ($0.icon == 2 ? pct.w : 0) }.reduce(0, +)
             let wxW = addWx ? Int(size * 1.35) + 4 + 2 * nd.w + Int(size * 0.9) + sep : 0
-            return w + sep * max(0, parts.count - 1) + (s.showLink ? linkH * 5 / 2 + sep : 0) + wxW
+            return w + sep * max(0, parts.count - 1) + (s.showLink ? Renderer.linkIcons(linkH)[0].w + sep : 0) + wxW
         }
         while size > 20 && total() > W - 2 * edge {
             size -= 2
