@@ -119,7 +119,9 @@ enum Gallery {
         let linkIc = Renderer.linkIcons(16)
         let lw = s.showLink ? linkIc[0].w + sep : 0
         let total = widths.reduce(0, +) + sep * (parts.count - 1) + lw
-        var px = min(max(8, x + 46 - total / 2), W - 8 - total)
+        // köşeler yuvarlak: üst ve alt kenara yakın satırları içeri çek
+        let edge = (y < 90 || y > H - 110) ? 44 : 8
+        var px = min(max(edge, x + 46 - total / 2), W - edge - total)
         if s.showLink {
             L.items.append(Renderer.Item(5, linkIc, px, y + (nd.h - linkIc[0].h) / 2, type: Renderer.typeLink, sample: 1))
             px += lw

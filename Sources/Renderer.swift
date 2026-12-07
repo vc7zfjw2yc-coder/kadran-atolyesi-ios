@@ -390,7 +390,7 @@ enum Renderer {
         var L = baseLayout(s, photo: photo)
         if s.showLink && ![97, 98, 99].contains(s.template) && !L.items.contains(where: { $0.type == typeLink }) {
             let ic = linkIcons()
-            L.items.append(Item(5, ic, 40, 16, type: typeLink, sample: 1))
+            L.items.append(Item(5, ic, 56, 30, type: typeLink, sample: 1))
         }
         return L
     }
