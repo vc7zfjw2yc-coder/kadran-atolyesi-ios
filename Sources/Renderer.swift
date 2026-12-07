@@ -78,6 +78,8 @@ struct Design: Codable {
     var link: Bool? = nil
     var wx: Bool? = nil
     var linkStyle: Int? = nil, linkColor: Int? = nil
+    var linkSize: Double? = nil
+    var linkSizeValue: Double { get { linkSize ?? 1.5 } set { linkSize = newValue } }
     var showWeather: Bool { get { wx ?? false } set { wx = newValue } }
     var clockDX: Int? = nil, clockDY: Int? = nil   // eski (tüm kadranlar için ortak), artık kullanılmıyor
     var clockOffsets: [String: [Int]]? = nil       // kadran başına saatin elle kaydırılması
@@ -402,10 +404,11 @@ enum Renderer {
     static let linkColorNames = ["Yeşil", "Beyaz", "Mavi", "Turkuaz", "Sarı", "Turuncu", "Kırmızı", "Mor"]
     /// layout() sırasında kullanıcının seçtiği biçim ve renk
     static var linkStyle = 0, linkColor = 0
+    static var linkScale = 1.5
 
     /// Bağlantı simgesi: [kopuk (gri), bağlı (seçilen renk)]
     static func linkIcons(_ h0: Int = 16) -> [Bitmap] {
-        let h = Int(Double(h0) * 1.5)   // daha görünür
+        let h = Int(Double(h0) * linkScale)   // kullanıcının seçtiği boyut
         let cc = linkColors[min(linkColor, linkColors.count - 1)]
         let on = UIColor(red: cc[0] / 255, green: cc[1] / 255, blue: cc[2] / 255, alpha: 1)
         let off = UIColor(white: 0.5, alpha: 1)
@@ -462,7 +465,7 @@ enum Renderer {
 
     static func layout(_ s: Design, photo: UIImage?) -> Layout {
         Gallery.photo = photo
-        linkStyle = s.linkStyle ?? 0; linkColor = s.linkColor ?? 0
+        linkStyle = s.linkStyle ?? 0; linkColor = s.linkColor ?? 0; linkScale = s.linkSize ?? 1.5
         var L = baseLayout(s, photo: photo)
         if s.showWeather && ![97, 98, 99].contains(s.template) && !Gallery.hasWeather(L) && L.items.count + 3 <= 16 {
             Gallery.weatherChip(&L, right: W - 40, y: 18, size: 26)

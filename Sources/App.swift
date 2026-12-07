@@ -423,6 +423,11 @@ struct ContentView: View {
                                 }
                             }.padding(.vertical, 2)
                         }
+                        HStack {
+                            Text("Boyut").font(.subheadline)
+                            Slider(value: $m.d.linkSizeValue, in: 1...3, step: 0.1).tint(acc)
+                            Text("\(Int(m.d.linkSizeValue * 100 / 1.5))%").font(.footnote).foregroundColor(.gray).frame(width: 46, alignment: .trailing)
+                        }
                         Text("Bağlıyken seçtiğin renkte, kopunca gri görünür.").font(.footnote).foregroundColor(.gray)
                     }
                     Toggle("Hava durumu", isOn: $m.d.showWeather).tint(acc)
