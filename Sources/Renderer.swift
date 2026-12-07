@@ -80,6 +80,21 @@ struct Design: Codable {
     var showWeather: Bool { get { wx ?? false } set { wx = newValue } }
     var clockDX: Int? = nil, clockDY: Int? = nil   // eski (tüm kadranlar için ortak), artık kullanılmıyor
     var clockOffsets: [String: [Int]]? = nil       // kadran başına saatin elle kaydırılması
+    /// Kadran başına öğe kaydırması; anahtar: saat için "şablon", diğerleri için "şablon:öğe"
+    func offset(_ g: String) -> (Int, Int) {
+        let o = clockOffsets?[g == "saat" ? String(template) : "\(template):\(g)"] ?? [0, 0]
+        return (o.first ?? 0, o.count > 1 ? o[1] : 0)
+    }
+    mutating func setOffset(_ g: String, _ v: (Int, Int)) {
+        var d = clockOffsets ?? [:]
+        let k = g == "saat" ? String(template) : "\(template):\(g)"
+        if v.0 == 0 && v.1 == 0 { d[k] = nil } else { d[k] = [v.0, v.1] }
+        clockOffsets = d
+    }
+    var hasOffsets: Bool { (clockOffsets ?? [:]).keys.contains { $0 == String(template) || $0.hasPrefix("\(template):") } }
+    mutating func resetOffsets() {
+        clockOffsets = (clockOffsets ?? [:]).filter { !($0.key == String(template) || $0.key.hasPrefix("\(template):")) }
+    }
     var clockOffset: (Int, Int) {
         get { let o = clockOffsets?[String(template)] ?? [0, 0]; return (o.first ?? 0, o.count > 1 ? o[1] : 0) }
         set {
@@ -402,7 +417,6 @@ enum Renderer {
     static func layout(_ s: Design, photo: UIImage?) -> Layout {
         Gallery.photo = photo
         var L = baseLayout(s, photo: photo)
-        moveClock(&L, s.clockOffset.0, s.clockOffset.1)
         if s.showWeather && ![97, 98, 99].contains(s.template) && !Gallery.hasWeather(L) && L.items.count + 3 <= 16 {
             Gallery.weatherChip(&L, right: W - 40, y: 18, size: 26)
         }
@@ -410,22 +424,64 @@ enum Renderer {
             let ic = linkIcons()
             L.items.append(Item(5, ic, 56, 30, type: typeLink, sample: 1))
         }
+        for g in groups(L) {
+            let o = s.offset(g.key)
+            guard o.0 != 0 || o.1 != 0 else { continue }
+            let r = g.rect
+            let dx = max(-Int(r.minX), min(W - Int(r.maxX), o.0)), dy = max(-Int(r.minY), min(H - Int(r.maxY), o.1))
+            for it in g.items { it.x += dx; it.y += dy }
+        }
         return L
     }
 
-    /// Saat rakamlarını (saat, dakika ve aradaki iki nokta) birlikte kaydırır; ekranın dışına taşırmaz
-    static func moveClock(_ L: inout Layout, _ dx: Int, _ dy: Int) {
-        guard dx != 0 || dy != 0,
-              let h = L.items.first(where: { $0.kind == 6 && $0.type == DataType.hour }),
-              let m = L.items.first(where: { $0.kind == 6 && $0.type == DataType.minute }) else { return }
-        let x0 = min(h.x, m.x), y0 = min(h.y, m.y)
-        let x1 = max(h.x + 2 * h.dw, m.x + 2 * m.dw), y1 = max(h.y + h.dh, m.y + m.dh)
-        let mdx = max(-x0, min(W - x1, dx)), mdy = max(-y0, min(H - y1, dy))
-        for it in L.items {
-            let inClock = it === h || it === m ||
-                (it.kind == 4 && it.x >= x0 && it.x + it.imgs[0].w <= x1 && it.y >= y0 - 4 && it.y + it.imgs[0].h <= y1 + 4 && it.imgs[0].w < h.dw)
-            if inClock { it.x += mdx; it.y += mdy }
+    struct Group { let key: String; let name: String; var rect: CGRect; var items: [Item] }
+
+    /// Öğenin ekrandaki kutusu (ibreler hariç)
+    static func box(_ it: Item) -> CGRect {
+        switch it.kind {
+        case 6:
+            let n: Int = [DataType.steps: 5, DataType.kcal: 4, DataType.heart: 3, DataType.battery: 3, Weather.typeTemp: 2][it.type] ?? 2
+            let w = n * it.dw
+            let x = it.align == Align.right ? it.x - w : (it.align == Align.center ? it.x - w / 2 : it.x)
+            return CGRect(x: x, y: it.y, width: w, height: it.dh)
+        default:
+            return CGRect(x: it.x, y: it.y, width: it.imgs[0].w, height: it.imgs[0].h)
         }
+    }
+
+    /// Sürüklenebilir öğe grupları: saat, tarih, adım, nabız, pil, kalori, hava, bağlantı
+    static func groups(_ L: Layout) -> [Group] {
+        let map: [Int: (String, String)] = [
+            DataType.hour: ("saat", "Saat"), DataType.minute: ("saat", "Saat"),
+            DataType.weekday: ("tarih", "Tarih"), DataType.day: ("tarih", "Tarih"), DataType.month: ("tarih", "Tarih"),
+            DataType.steps: ("adim", "Adım"), Templates.gaugeSteps: ("adim", "Adım"),
+            DataType.heart: ("nabiz", "Nabız"), Templates.gaugeHeart: ("nabiz", "Nabız"),
+            DataType.battery: ("pil", "Pil"), Templates.gaugeBattery: ("pil", "Pil"),
+            DataType.kcal: ("kalori", "Kalori"),
+            Weather.typeTemp: ("hava", "Hava"), Weather.typeIcon: ("hava", "Hava"), Weather.typeUnit: ("hava", "Hava"),
+            typeLink: ("baglanti", "Bağlantı")]
+        var gs: [String: Group] = [:]
+        var order: [String] = []
+        for it in L.items where it.kind == 5 || it.kind == 6 {
+            guard let m = map[it.type] else { continue }
+            let b = box(it)
+            if gs[m.0] == nil { gs[m.0] = Group(key: m.0, name: m.1, rect: b, items: [it]); order.append(m.0) }
+            else { gs[m.0]!.items.append(it); gs[m.0]!.rect = gs[m.0]!.rect.union(b) }
+        }
+        // sabit parçalar (simge, %, iki nokta) en yakın gruba, aynı satırdaysa
+        for it in L.items where it.kind == 4 {
+            let b = box(it)
+            if b.width > 140 || b.height > 140 { continue }
+            var best: String?, bd = CGFloat.greatestFiniteMagnitude
+            for k in order {
+                let r = gs[k]!.rect
+                guard b.midY >= r.minY - 8 && b.midY <= r.maxY + 8 else { continue }
+                let d = b.maxX < r.minX ? r.minX - b.maxX : (b.minX > r.maxX ? b.minX - r.maxX : 0)
+                if d < 40 && d < bd { bd = d; best = k }
+            }
+            if let k = best { gs[k]!.items.append(it); gs[k]!.rect = gs[k]!.rect.union(b) }
+        }
+        return order.map { gs[$0]! }
     }
 
     private static func baseLayout(_ s: Design, photo: UIImage?) -> Layout {

@@ -62,6 +62,7 @@ final class BackgroundSync {
 final class Model: ObservableObject {
     @Published var d: Design { didSet { save(); render() } }
     @Published var preview: UIImage?
+    var groupRects: [(String, String, CGRect)] = []
     @Published var photo: UIImage? = Model.loadPhoto() {
         didSet {
             if let p = photo, let data = p.jpegData(compressionQuality: 0.9) { try? data.write(to: Model.photoURL) }
@@ -136,8 +137,10 @@ final class Model: ObservableObject {
     func render() {
         let s = d, ph = photo
         DispatchQueue.global(qos: .userInitiated).async {
-            let img = UIImage(cgImage: Renderer.compose(Renderer.layout(s, photo: ph)).cgImage)
-            DispatchQueue.main.async { self.preview = img }
+            let L = Renderer.layout(s, photo: ph)
+            let img = UIImage(cgImage: Renderer.compose(L).cgImage)
+            let gr = Renderer.groups(L).map { ($0.key, $0.name, $0.rect) }
+            DispatchQueue.main.async { self.preview = img; self.groupRects = gr }
         }
     }
 
@@ -320,6 +323,9 @@ struct ContentView: View {
     @State var showTest = false
     @State var pick: PhotosPickerItem?
     @State var drag: CGSize = .zero
+    @State var dragKey: String?
+    @State var dragName = ""
+    func dist(_ r: CGRect, _ p: CGPoint) -> CGFloat { hypot(max(r.minX - p.x, 0, p.x - r.maxX), max(r.minY - p.y, 0, p.y - r.maxY)) }
     @State var showGallery = false
 
     var acc: Color {
@@ -336,10 +342,10 @@ struct ContentView: View {
 
                 watch.frame(maxWidth: .infinity)
                 HStack {
-                    Text("Saati taşımak için önizlemede parmağınla sürükle").font(.footnote).foregroundColor(.gray)
+                    Text("Saat, tarih, adım, nabız, pil, hava ve bağlantıyı önizlemede sürükleyerek taşıyabilirsin").font(.footnote).foregroundColor(.gray)
                     Spacer()
-                    if m.d.clockOffset != (0, 0) {
-                        Button("Sıfırla") { m.d.clockOffset = (0, 0) }.font(.footnote)
+                    if m.d.hasOffsets {
+                        Button("Sıfırla") { m.d.resetOffsets() }.font(.footnote)
                     }
                 }
 
@@ -514,15 +520,27 @@ struct ContentView: View {
                 Image(uiImage: p).resizable().aspectRatio(410.0 / 502.0, contentMode: .fit)
                     .clipShape(RoundedRectangle(cornerRadius: 36)).padding(10)
                     .gesture(DragGesture(minimumDistance: 4)
-                        .onChanged { g in drag = g.translation }
+                        .onChanged { g in
+                            if dragKey == nil {
+                                let k = 410.0 / 250.0
+                                let p = CGPoint(x: (g.startLocation.x - 10) * k, y: (g.startLocation.y - 10) * k)
+                                // dokunulan öğe; yoksa en yakını (60 px içinde)
+                                let hit = m.groupRects.first { $0.2.insetBy(dx: -12, dy: -12).contains(p) }
+                                    ?? m.groupRects.min { dist($0.2, p) < dist($1.2, p) }.flatMap { dist($0.2, p) < 60 ? $0 : nil }
+                                dragKey = hit?.0 ?? ""; dragName = hit?.1 ?? ""
+                            }
+                            drag = g.translation
+                        }
                         .onEnded { g in
                             let k = 410.0 / 250.0
-                            let o = m.d.clockOffset
-                            m.d.clockOffset = (o.0 + Int(g.translation.width * k), o.1 + Int(g.translation.height * k))
-                            drag = .zero
+                            if let key = dragKey, !key.isEmpty {
+                                let o = m.d.offset(key)
+                                m.d.setOffset(key, (o.0 + Int(g.translation.width * k), o.1 + Int(g.translation.height * k)))
+                            }
+                            drag = .zero; dragKey = nil
                         })
                 if drag != .zero {
-                    Text("Saati bırak: \(Int(drag.width * 1.64)), \(Int(drag.height * 1.64))")
+                    Text(dragName.isEmpty ? "Burada taşınacak öğe yok" : "\(dragName) taşınıyor")
                         .font(.caption).padding(6).background(Capsule().fill(Color.black.opacity(0.7))).foregroundColor(.white)
                 }
             }
