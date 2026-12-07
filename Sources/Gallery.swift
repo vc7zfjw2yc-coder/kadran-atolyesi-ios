@@ -110,11 +110,20 @@ enum Gallery {
         if s.steps { parts.append((0, DataType.steps, 5, 6240)) }
         if s.heart { parts.append((1, DataType.heart, 3, 72)) }
         if s.battery { parts.append((2, DataType.battery, 3, 85)) }
-        guard !parts.isEmpty else { return }
+        guard !parts.isEmpty else {
+            if s.showLink { let ic = Renderer.linkIcons(16, on: color); L.items.append(Renderer.Item(5, ic, x + 46 - ic[0].w / 2, y + 4, type: Renderer.typeLink, sample: 1)) }
+            return
+        }
         let iconW = 22, gap = 6, sep = 18
         let widths = parts.map { iconW + gap + $0.digits * nd.w + ($0.icon == 2 ? pct.w : 0) }
-        let total = widths.reduce(0, +) + sep * (parts.count - 1)
+        let linkIc = Renderer.linkIcons(16, on: color)
+        let lw = s.showLink ? linkIc[0].w + sep : 0
+        let total = widths.reduce(0, +) + sep * (parts.count - 1) + lw
         var px = min(max(8, x + 46 - total / 2), W - 8 - total)
+        if s.showLink {
+            L.items.append(Renderer.Item(5, linkIc, px, y + (nd.h - linkIc[0].h) / 2, type: Renderer.typeLink, sample: 1))
+            px += lw
+        }
         for (i, p) in parts.enumerated() {
             let ic = p.icon == 1 ? col(255, 90, 100) : color
             L.items.append(Renderer.Item(4, [Renderer.icon(p.icon, iconW, ic)], px, y + (nd.h - iconW) / 2))

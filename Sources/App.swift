@@ -367,6 +367,7 @@ struct ContentView: View {
                     Toggle("Adım", isOn: $m.d.steps).tint(acc)
                     Toggle("Nabız", isOn: $m.d.heart).tint(acc)
                     Toggle("Pil", isOn: $m.d.battery).tint(acc)
+                    Toggle("Bağlantı simgesi", isOn: $m.d.showLink).tint(acc)
                     section("Işık gücü")
                     Slider(value: Binding(get: { Double(m.d.glow) }, set: { m.d.glow = Int($0) }), in: 10...100).tint(acc)
                 }

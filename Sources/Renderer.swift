@@ -75,6 +75,8 @@ struct Design: Codable {
     var size = 150
     var glow = 70
     var date = true, steps = true, heart = true, battery = true
+    var link: Bool? = nil
+    var showLink: Bool { get { link ?? true } set { link = newValue } }
 }
 
 enum Renderer {
@@ -362,7 +364,33 @@ enum Renderer {
         var items: [Item] = []
     }
 
+    /// Saatin bağlantı durumu (KIE OS kadranından çıkarıldı): 0 = bağlı değil, 1 = bağlı
+    static let typeLink = 181
+
+    /// Bağlantı simgesi: gri (kopuk) ve beyaz (bağlı) iki resim
+    static func linkIcons(_ h: Int = 16, on: UIColor = .white) -> [Bitmap] {
+        let w = h * 5 / 2
+        return [UIColor(white: 0.55, alpha: 1), on].map { c in
+            let b = Bitmap(w, h)
+            let r = CGRect(x: 1.5, y: 1.5, width: CGFloat(w) - 3, height: CGFloat(h) - 3)
+            b.ctx.setStrokeColor(c.cgColor); b.ctx.setLineWidth(2.4)
+            b.ctx.addPath(UIBezierPath(roundedRect: r, cornerRadius: r.height / 2).cgPath); b.ctx.strokePath()
+            b.ctx.setFillColor(c.cgColor)
+            b.ctx.fill(CGRect(x: CGFloat(w) * 0.28, y: CGFloat(h) / 2 - 1.2, width: CGFloat(w) * 0.44, height: 2.4))
+            return b
+        }
+    }
+
     static func layout(_ s: Design, photo: UIImage?) -> Layout {
+        var L = baseLayout(s, photo: photo)
+        if s.showLink && ![97, 98, 99].contains(s.template) && !L.items.contains(where: { $0.type == typeLink }) {
+            let ic = linkIcons()
+            L.items.append(Item(5, ic, 40, 16, type: typeLink, sample: 1))
+        }
+        return L
+    }
+
+    private static func baseLayout(_ s: Design, photo: UIImage?) -> Layout {
         switch s.template {
         case 1: return Templates.modular(s, photo: photo)
         case 2: return Templates.giant(s, photo: photo)
