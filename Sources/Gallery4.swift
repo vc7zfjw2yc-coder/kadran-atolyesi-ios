@@ -495,68 +495,42 @@ extension Gallery {
         let c = bg.ctx
         let sf = Templates.smallFont(s)
         // tahmin paneli
-        let panel = CGRect(x: 18, y: 196, width: W - 36, height: 166)
-        c.setFillColor(col(28, 28, 34).cgColor); c.addPath(UIBezierPath(roundedRect: panel, cornerRadius: 26).cgPath); c.fillPath()
+        let panel = CGRect(x: 16, y: 192, width: W - 32, height: 250)
+        c.setFillColor(col(28, 28, 34).cgColor); c.addPath(UIBezierPath(roundedRect: panel, cornerRadius: 28).cgPath); c.fillPath()
         c.setStrokeColor(UIColor(white: 1, alpha: 0.08).cgColor); c.setLineWidth(1.5)
-        c.addPath(UIBezierPath(roundedRect: panel, cornerRadius: 26).cgPath); c.strokePath()
+        c.addPath(UIBezierPath(roundedRect: panel, cornerRadius: 28).cgPath); c.strokePath()
         c.setStrokeColor(UIColor(white: 1, alpha: 0.12).cgColor); c.setLineWidth(1)
-        c.move(to: CGPoint(x: panel.minX + 20, y: panel.minY + 62)); c.addLine(to: CGPoint(x: panel.maxX - 20, y: panel.minY + 62)); c.strokePath()
+        c.move(to: CGPoint(x: panel.minX + 20, y: panel.minY + 100)); c.addLine(to: CGPoint(x: panel.maxX - 20, y: panel.minY + 100)); c.strokePath()
         let colW = panel.width / 4
         for (i, f) in e.fc.enumerated() where f.count == 4 {
             let x = panel.minX + colW * (CGFloat(i) + 0.5)
-            text(bg, Renderer.days[max(0, min(6, f[3]))], sf, 17, col(200, 200, 210), cx: x, cy: panel.minY + 80)
-            bg.draw(Weather.icon(Weather.iconFor(f[0], true), 38), Int(x) - 19, Int(panel.minY) + 94)
-            text(bg, "\(f[1])°", sf, 18, .white, cx: x, cy: panel.minY + 146)
+            text(bg, Renderer.days[max(0, min(6, f[3]))], sf, 21, col(205, 205, 215), cx: x, cy: panel.minY + 122)
+            bg.draw(Weather.icon(Weather.iconFor(f[0], true), 58), Int(x) - 29, Int(panel.minY) + 140)
+            text(bg, "\(f[1])°", sf, 24, .white, cx: x, cy: panel.minY + 222)
             if i < 3 {
                 c.setStrokeColor(UIColor(white: 1, alpha: 0.08).cgColor)
-                c.move(to: CGPoint(x: panel.minX + colW * CGFloat(i + 1), y: panel.minY + 74)); c.addLine(to: CGPoint(x: panel.minX + colW * CGFloat(i + 1), y: panel.maxY - 12)); c.strokePath()
+                c.move(to: CGPoint(x: panel.minX + colW * CGFloat(i + 1), y: panel.minY + 112)); c.addLine(to: CGPoint(x: panel.minX + colW * CGFloat(i + 1), y: panel.maxY - 14)); c.strokePath()
             }
         }
-        if e.fc.isEmpty { text(bg, "Tahmin için kadranı gönder", sf, 15, col(200, 200, 210), cx: panel.midX, cy: panel.minY + 112) }
-        // ses dalgası ve renkli küre
-        let wy: CGFloat = 448
-        let orb = CGRect(x: 40, y: wy - 30, width: 60, height: 60)
-        c.saveGState(); c.addEllipse(in: orb); c.clip()
-        Renderer.linear(c, [col(255, 70, 140), col(140, 80, 255), col(40, 200, 255)], [0, 0.5, 1], CGPoint(x: orb.minX, y: orb.minY), CGPoint(x: orb.maxX, y: orb.maxY))
-        c.restoreGState()
-        c.setFillColor(UIColor(white: 1, alpha: 0.85).cgColor); c.fillEllipse(in: orb.insetBy(dx: 22, dy: 22))
-        c.setStrokeColor(UIColor(white: 1, alpha: 0.1).cgColor); c.setLineWidth(1)
-        c.addPath(UIBezierPath(roundedRect: CGRect(x: 26, y: wy - 44, width: CGFloat(W) - 52, height: 88), cornerRadius: 44).cgPath); c.strokePath()
-        var seed: UInt64 = 5
-        func r() -> CGFloat { seed = seed &* 6364136223846793005 &+ 1442695040888963407; return CGFloat((seed >> 33) % 10000) / 10000 }
-        var x: CGFloat = 120
-        c.setLineCap(.round); c.setLineWidth(4)
-        while x < CGFloat(W) - 48 {
-            let k = (x - 120) / (CGFloat(W) - 168)
-            let env = sin(k * .pi) * 0.8 + 0.2
-            let h = (8 + r() * 40) * env
-            let colr = Themes.lerp([255, 90, 160], [90, 160, 255], Double(k))
-            c.setStrokeColor(uc(colr).cgColor)
-            c.move(to: CGPoint(x: x, y: wy - h / 2)); c.addLine(to: CGPoint(x: x, y: wy + h / 2)); c.strokePath()
-            x += 8
-        }
+        if e.fc.isEmpty { text(bg, "Tahmin için kadranı gönder", sf, 16, col(200, 200, 210), cx: panel.midX, cy: panel.minY + 170) }
 
         var L = Renderer.Layout(bg: bg)
-        // tarih
         date(&L, s, 26, .white, size: 28)
-        // renkli saat: saat turuncu-sarı, dakika pembe-mavi
-        let a = clk(s.font, 104, W - 110, col(255, 200, 60), col(255, 110, 40))
-        let b = clk(s.font, 104, W - 110, col(255, 110, 190), col(110, 140, 255))
-        let ck = Templates.Clock(hd: a.hd, md: b.md, colon: a.colon, dw: a.dw, dh: a.dh, cw: a.cw)
+        // saat: renk ve dolgu "Saat rengi" ayarından
+        let ck = Templates.clock(s, s.font, 104, W - 110, 4, true)
         let cw = 4 * ck.dw + ck.cw
-        let cx0 = (W - cw) / 2 - 22
+        let cx0 = (W - cw) / 2 - (s.heart ? 22 : 0)
         putClock(&L, ck, 70, x: cx0)
-        // nabız
         if s.heart {
             L.items.append(Renderer.Item(4, [Renderer.icon(1, 24, col(255, 80, 130))], cx0 + cw + 6, 82))
             let nd = Renderer.digitSet(Renderer.font(sf, 20), .white, .white)
             L.items.append(Renderer.Item(6, nd.imgs, cx0 + cw + 6, 70 + ck.dh - nd.h - 6, type: DataType.heart, align: Align.left, dw: nd.w, dh: nd.h, sample: 72))
         }
-        // panelin üstünde canlı hava
-        liveIcon(&L, 44, Int(panel.midX) - 70, Int(panel.minY) + 9)
-        liveTemp(&L, Renderer.digitSet(Renderer.font(sf, 32), .white, .white), right: Int(panel.midX) + 34, y: Int(panel.minY) + 12, unitFont: Renderer.font(sf, 18), color: .white, unitDY: 2)
+        // panelin üstünde büyük canlı hava
+        liveIcon(&L, 76, Int(panel.midX) - 112, Int(panel.minY) + 12)
+        liveTemp(&L, Renderer.digitSet(Renderer.font(sf, 50), .white, .white), right: Int(panel.midX) + 60, y: Int(panel.minY) + 20, unitFont: Renderer.font(sf, 24), color: .white, unitDY: 4)
         var t = s; t.heart = false
-        battery(&L, t, CX - 46, 370)
+        battery(&L, t, CX - 46, 456)
         return L
     }
 }
