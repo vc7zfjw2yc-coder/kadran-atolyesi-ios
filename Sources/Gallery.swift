@@ -6,13 +6,13 @@ enum Gallery {
 
     struct T: Identifiable { let name: String; let cat: String; let template: Int; var id: Int { template } }
 
-    static let cats = ["Dijital", "Analog", "Canlı hava", "Apple tarzı", "Araba", "Doğa", "Uzay"]
+    static let cats = ["Dijital", "Analog", "Canlı hava", "Apple tarzı", "Spor", "Araba", "Doğa", "Uzay"]
     /// Yeni temalar: şablon numarası 100 + sıra
     static let newNames = ["Neon tabela", "Terminal", "Retro LCD", "Dalgıç", "Lüks altın", "Pilot",
                            "Hız göstergesi", "Devir saati", "Yarış", "Gece sürüşü", "Yakıt",
                            "Okyanus", "Orman", "Çöl", "Karlı dağ", "Ay", "Galaksi"]
 
-    static let all: [T] = base + (extra + extra2 + extra3 + extra4 + extra5).enumerated().map { T(name: $0.element.0, cat: $0.element.1, template: 117 + $0.offset) }
+    static let all: [T] = base + (extra + extra2 + extra3 + extra4 + extra5 + extra6).enumerated().map { T(name: $0.element.0, cat: $0.element.1, template: 117 + $0.offset) }
     static let base: [T] = [
         T(name: "Neon tabela", cat: "Dijital", template: 100), T(name: "Terminal", cat: "Dijital", template: 101),
         T(name: "Retro LCD", cat: "Dijital", template: 102), T(name: "Mermer", cat: "Dijital", template: 16),
@@ -215,7 +215,7 @@ enum Gallery {
         case 14: return snowPeak(s)
         case 15: return moon(s)
         case 16: return galaxy(s)
-        default: let e = extra + extra2 + extra3 + extra4 + extra5; return e[min(k - 17, e.count - 1)].2(s)
+        default: let e = extra + extra2 + extra3 + extra4 + extra5 + extra6; return e[min(k - 17, e.count - 1)].2(s)
         }
     }
 
