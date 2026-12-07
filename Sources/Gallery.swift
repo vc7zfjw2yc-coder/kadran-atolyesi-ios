@@ -115,9 +115,11 @@ enum Gallery {
         var nd = Renderer.digitSet(Renderer.font(sf, size), color, color)
         var pct = Renderer.textImage(Renderer.font(sf, size * 0.75), "%", color)
         var iconW = 28, gap = 5, sep = 14, linkH = 20
+        let addWx = s.showWeather && !hasWeather(L)
         func total() -> Int {
             let w = parts.map { iconW + gap + $0.digits * nd.w + ($0.icon == 2 ? pct.w : 0) }.reduce(0, +)
-            return w + sep * max(0, parts.count - 1) + (s.showLink ? linkH * 5 / 2 + sep : 0)
+            let wxW = addWx ? Int(size * 1.35) + 4 + 2 * nd.w + Int(size * 0.9) + sep : 0
+            return w + sep * max(0, parts.count - 1) + (s.showLink ? linkH * 5 / 2 + sep : 0) + wxW
         }
         while size > 20 && total() > W - 2 * edge {
             size -= 2
@@ -138,6 +140,11 @@ enum Gallery {
         if s.showLink {
             L.items.append(Renderer.Item(5, linkIc, px, yy + (nd.h - linkIc[0].h) / 2, type: Renderer.typeLink, sample: 1))
             px += linkIc[0].w + sep
+        }
+        if addWx {
+            let iz = Int(size * 1.35)
+            let w = weatherChip(&L, right: px + iz + 4 + 2 * nd.w, y: yy, size: size, color: color)
+            px += w + sep
         }
         for (i, p) in parts.enumerated() {
             let ic = p.icon == 1 ? col(255, 90, 100) : color

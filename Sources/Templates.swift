@@ -205,8 +205,8 @@ enum Templates {
         if s.date { date(&L, s, smallFont(s), W / 2, y + c.dh + 14, 24, center: true) }
         if s.battery {
             let soft = UIColor(white: 1, alpha: 0.8)
-            let nd = Renderer.digitSet(Renderer.font(smallFont(s), 22), soft, soft)
-            let pct = Renderer.textImage(Renderer.font(smallFont(s), 18), "%", soft)
+            let nd = Renderer.digitSet(Renderer.font(smallFont(s), 27), soft, soft)
+            let pct = Renderer.textImage(Renderer.font(smallFont(s), 22), "%", soft)
             pctNumber(&L, nd, pct, W - 34 - pct.w, 30, DataType.battery, 85)
         }
         return L

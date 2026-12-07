@@ -49,4 +49,25 @@ extension Gallery {
         if s.date { Templates.date(&L, s, 2, CX, 74 + ck.dh + 8, 24, center: true, dayColor: .white) }
         return L
     }
+
+    static func hasWeather(_ L: Renderer.Layout) -> Bool {
+        L.items.contains { $0.type == Weather.typeIcon || ($0.kind == 6 && $0.type == Weather.typeTemp) }
+    }
+
+    /// Canlı hava: simge + sıcaklık (°C arka plana çizili; 2 parça). right: sıcaklık rakamlarının sağ kenarı
+    @discardableResult
+    static func weatherChip(_ L: inout Renderer.Layout, right: Int, y: Int, size: CGFloat, color: UIColor = .white) -> Int {
+        let nd = Renderer.digitSet(Renderer.font(2, size), color, color)
+        let iz = Int(size * 1.35)
+        let minus = Bitmap(nd.w, nd.h)
+        minus.ctx.setFillColor(color.cgColor)
+        minus.ctx.fill(CGRect(x: CGFloat(nd.w) * 0.18, y: CGFloat(nd.h) * 0.46, width: CGFloat(nd.w) * 0.64, height: CGFloat(nd.h) * 0.09))
+        let t = Renderer.Item(6, nd.imgs, right, y, type: Weather.typeTemp, align: Align.right, dw: nd.w, dh: nd.h, sample: 24)
+        t.minus = minus
+        L.items.append(t)
+        let deg = Renderer.textImage(Renderer.font(2, size * 0.7), "°C", color)
+        L.bg.draw(deg, right + 2, y)
+        liveIcon(&L, iz, right - 2 * nd.w - iz - 4, y + nd.h / 2 - iz / 2)
+        return iz + 4 + 2 * nd.w + deg.w + 2
+    }
 }

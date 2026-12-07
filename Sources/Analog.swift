@@ -110,8 +110,8 @@ enum Analog {
         var L = Renderer.Layout(bg: Renderer.background(s, photo: photo))
         dial(L.bg, s, numbers: false, faint: false)
         let acc = Renderer.ui(s), sf = Templates.smallFont(s)
-        let nd = Renderer.digitSet(Renderer.font(sf, 19), .white, .white)
-        let pct = Renderer.textImage(Renderer.font(sf, 15), "%", .white)
+        let nd = Renderer.digitSet(Renderer.font(sf, 24), .white, .white)
+        let pct = Renderer.textImage(Renderer.font(sf, 19), "%", .white)
         let size = 96
         let spots = [(CX - 104, CY), (CX, CY + 112), (CX + 104, CY)]
         let kinds = [0, 2, 1]
@@ -121,7 +121,7 @@ enum Analog {
             let col = t == 1 ? UIColor(red: 1, green: 0.31, blue: 0.39, alpha: 1) : acc
             let gauge = t == 0 ? Templates.gaugeSteps : (t == 2 ? Templates.gaugeBattery : Templates.gaugeHeart)
             L.items.append(Renderer.Item(5, Templates.ring(size, col, UIColor(white: 1, alpha: 0.24)), cx - size / 2, cy - size / 2, type: gauge, sample: t == 0 ? 6 : (t == 2 ? 8 : 7)))
-            L.items.append(Renderer.Item(4, [Renderer.icon(t, 18, col)], cx - 9, cy - 24))
+            L.items.append(Renderer.Item(4, [Renderer.icon(t, 22, col)], cx - 11, cy - 28))
             if t == 2 { Templates.pctNumber(&L, nd, pct, cx + pct.w / 2 - 1, cy, DataType.battery, 85) }
             else { L.items.append(Renderer.Item(6, nd.imgs, cx, cy, type: t == 0 ? DataType.steps : DataType.heart, align: Align.center, dw: nd.w, dh: nd.h, sample: t == 0 ? 6240 : 72)) }
         }

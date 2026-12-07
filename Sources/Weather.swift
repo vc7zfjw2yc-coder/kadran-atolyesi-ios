@@ -354,10 +354,10 @@ enum Weather {
         let sf = Templates.smallFont(s)
         let acc = Renderer.ui(s)
         // üstte pil
-        let sd = Renderer.digitSet(Renderer.font(sf, 22), .white, .white)
-        let pct = Renderer.textImage(Renderer.font(sf, 18), "%", .white)
+        let sd = Renderer.digitSet(Renderer.font(sf, 27), .white, .white)
+        let pct = Renderer.textImage(Renderer.font(sf, 22), "%", .white)
         if s.battery {
-            L.items.append(Renderer.Item(4, [Renderer.icon(2, 22, .white)], W / 2 - 46, 12))
+            L.items.append(Renderer.Item(4, [Renderer.icon(2, 26, .white)], W / 2 - 56, 12))
             Templates.pctNumber(&L, sd, pct, W / 2 + 24, 12, DataType.battery, 85)
         }
         // büyük hava resmi
@@ -474,9 +474,9 @@ enum Weather {
         if s.date { Templates.date(&L, s, sf, W / 2, H - 44, 24, center: true, dayColor: UIColor(white: 1, alpha: 0.85)) }
         // sağ altta pil (halkanın dışında, köşede)
         if s.battery {
-            let nd = Renderer.digitSet(Renderer.font(sf, 22), .white, .white)
-            let pct = Renderer.textImage(Renderer.font(sf, 18), "%", .white)
-            L.items.append(Renderer.Item(4, [Renderer.icon(2, 22, .white)], W - 100, H - 76))
+            let nd = Renderer.digitSet(Renderer.font(sf, 27), .white, .white)
+            let pct = Renderer.textImage(Renderer.font(sf, 22), "%", .white)
+            L.items.append(Renderer.Item(4, [Renderer.icon(2, 26, .white)], W - 116, H - 78))
             Templates.pctNumber(&L, nd, pct, W - 30, H - 76, DataType.battery, 85)
         }
         return L
@@ -609,9 +609,9 @@ enum Weather {
         L.items.append(Renderer.Item(5, units.imgs, tRight + 2, 22 + (52 - td.h) / 2 + 2, type: typeUnit, sample: 0))
         // altta pil
         if s.battery {
-            let nd = Renderer.digitSet(Renderer.font(sf, 24), .white, .white)
-            let pct = Renderer.textImage(Renderer.font(sf, 20), "%", .white)
-            L.items.append(Renderer.Item(4, [Renderer.icon(2, 24, .white)], W / 2 - 50, H - 52))
+            let nd = Renderer.digitSet(Renderer.font(sf, 29), .white, .white)
+            let pct = Renderer.textImage(Renderer.font(sf, 24), "%", .white)
+            L.items.append(Renderer.Item(4, [Renderer.icon(2, 28, .white)], W / 2 - 60, H - 52))
             Templates.pctNumber(&L, nd, pct, W / 2 + 24, H - 52, DataType.battery, 85)
         }
         return L

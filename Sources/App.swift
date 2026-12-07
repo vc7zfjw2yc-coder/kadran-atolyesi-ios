@@ -273,7 +273,7 @@ final class Model: ObservableObject {
 
     func send(file: Data? = nil, label: String = "") {
         guard let id = deviceId else { status = "Önce saati seç."; return }
-        if file == nil && Gallery.needsWeather(d.template) {
+        if file == nil && (Gallery.needsWeather(d.template) || d.showWeather) {
             // hava durumu kadranı: önce havayı al, kadranla birlikte gönder
             busy = true
             status = "Hava durumu alınıyor…"
@@ -403,6 +403,7 @@ struct ContentView: View {
                     Toggle("Nabız", isOn: $m.d.heart).tint(acc)
                     Toggle("Pil", isOn: $m.d.battery).tint(acc)
                     Toggle("Bağlantı simgesi", isOn: $m.d.showLink).tint(acc)
+                    Toggle("Hava durumu", isOn: $m.d.showWeather).tint(acc)
                     section("Işık gücü")
                     Slider(value: Binding(get: { Double(m.d.glow) }, set: { m.d.glow = Int($0) }), in: 10...100).tint(acc)
                 }

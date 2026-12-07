@@ -76,6 +76,8 @@ struct Design: Codable {
     var glow = 70
     var date = true, steps = true, heart = true, battery = true
     var link: Bool? = nil
+    var wx: Bool? = nil
+    var showWeather: Bool { get { wx ?? false } set { wx = newValue } }
     var clockDX: Int? = nil, clockDY: Int? = nil   // eski (tüm kadranlar için ortak), artık kullanılmıyor
     var clockOffsets: [String: [Int]]? = nil       // kadran başına saatin elle kaydırılması
     var clockOffset: (Int, Int) {
@@ -401,6 +403,9 @@ enum Renderer {
         Gallery.photo = photo
         var L = baseLayout(s, photo: photo)
         moveClock(&L, s.clockOffset.0, s.clockOffset.1)
+        if s.showWeather && ![97, 98, 99].contains(s.template) && !Gallery.hasWeather(L) && L.items.count + 3 <= 16 {
+            Gallery.weatherChip(&L, right: W - 40, y: 18, size: 26)
+        }
         if s.showLink && ![97, 98, 99].contains(s.template) && !L.items.contains(where: { $0.type == typeLink }) {
             let ic = linkIcons()
             L.items.append(Item(5, ic, 56, 30, type: typeLink, sample: 1))
