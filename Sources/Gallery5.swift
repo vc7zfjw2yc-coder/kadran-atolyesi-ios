@@ -196,7 +196,7 @@ extension Gallery {
         let c = bg.ctx
         if useMap, let img = MapSnap.image() {
             // yarım çözünürlükte çiz, renkleri azalt, iki kat büyüt: saatin çözebileceği kadar sade kalsın
-            let hw = W / 2, hh = H / 2
+            let hw = W, hh = H
             let small = Bitmap(hw, hh)
             small.draw(img, CGRect(x: 0, y: 0, width: hw, height: hh))
             var px = [UInt8](repeating: 0, count: hw * hh * 3)
@@ -210,7 +210,7 @@ extension Gallery {
                     let key = (Int(p[o]) >> 5) << 6 | (Int(p[o + 1]) >> 5) << 3 | (Int(p[o + 2]) >> 5)
                     hist[key, default: 0] += 1
                 } }
-                let pal = hist.sorted { $0.value > $1.value }.prefix(8).map { k -> (Int, Int, Int) in
+                let pal = hist.sorted { $0.value > $1.value }  .prefix(14).map { k -> (Int, Int, Int) in
                     (((k.key >> 6) & 7) * 32 + 16, ((k.key >> 3) & 7) * 32 + 16, (k.key & 7) * 32 + 16)
                 }
                 for y in 0..<hh { for x in 0..<hw {
@@ -229,7 +229,7 @@ extension Gallery {
                 let row = c.bytesPerRow
                 let p = data.bindMemory(to: UInt8.self, capacity: row * H)
                 for y in 0..<H { for x in 0..<W {
-                    let sx = min(hw - 1, x / 2), sy = min(hh - 1, y / 2)
+                    let sx = min(hw - 1, x), sy = min(hh - 1, y)
                     let o = y * row + x * 4, q = (sy * hw + sx) * 3
                     p[o] = px[q]; p[o + 1] = px[q + 1]; p[o + 2] = px[q + 2]; p[o + 3] = 255
                 } }

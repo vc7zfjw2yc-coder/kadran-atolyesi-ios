@@ -15,8 +15,7 @@ enum MapSnap {
         o.size = CGSize(width: FaceBuilder.W, height: FaceBuilder.H)
         o.scale = 1
         o.traitCollection = UITraitCollection(userInterfaceStyle: .dark)
-        o.pointOfInterestFilter = .excludingAll
-        o.mapType = .mutedStandard
+        o.pointOfInterestFilter = .includingAll
         o.showsBuildings = false
         MKMapSnapshotter(options: o).start(with: .main) { snap, _ in
             guard let img = snap?.image, let data = img.pngData() else { done(false); return }
