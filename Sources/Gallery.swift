@@ -111,12 +111,12 @@ enum Gallery {
         if s.heart { parts.append((1, DataType.heart, 3, 72)) }
         if s.battery { parts.append((2, DataType.battery, 3, 85)) }
         guard !parts.isEmpty else {
-            if s.showLink { let ic = Renderer.linkIcons(16, on: color); L.items.append(Renderer.Item(5, ic, x + 46 - ic[0].w / 2, y + 4, type: Renderer.typeLink, sample: 1)) }
+            if s.showLink { let ic = Renderer.linkIcons(16); L.items.append(Renderer.Item(5, ic, x + 46 - ic[0].w / 2, y + 4, type: Renderer.typeLink, sample: 1)) }
             return
         }
         let iconW = 22, gap = 6, sep = 18
         let widths = parts.map { iconW + gap + $0.digits * nd.w + ($0.icon == 2 ? pct.w : 0) }
-        let linkIc = Renderer.linkIcons(16, on: color)
+        let linkIc = Renderer.linkIcons(16)
         let lw = s.showLink ? linkIc[0].w + sep : 0
         let total = widths.reduce(0, +) + sep * (parts.count - 1) + lw
         var px = min(max(8, x + 46 - total / 2), W - 8 - total)

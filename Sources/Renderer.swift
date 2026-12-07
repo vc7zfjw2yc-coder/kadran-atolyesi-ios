@@ -368,13 +368,18 @@ enum Renderer {
     static let typeLink = 181
 
     /// Bağlantı simgesi: gri (kopuk) ve beyaz (bağlı) iki resim
-    static func linkIcons(_ h: Int = 16, on: UIColor = .white) -> [Bitmap] {
+    static func linkIcons(_ h: Int = 16, on: UIColor = UIColor(red: 0.3, green: 0.85, blue: 0.4, alpha: 1)) -> [Bitmap] {
         let w = h * 5 / 2
         return [UIColor(white: 0.55, alpha: 1), on].map { c in
             let b = Bitmap(w, h)
             let r = CGRect(x: 1.5, y: 1.5, width: CGFloat(w) - 3, height: CGFloat(h) - 3)
             b.ctx.setStrokeColor(c.cgColor); b.ctx.setLineWidth(2.4)
             b.ctx.addPath(UIBezierPath(roundedRect: r, cornerRadius: r.height / 2).cgPath); b.ctx.strokePath()
+            if c != UIColor(white: 0.55, alpha: 1) {
+                // bağlıyken içi de dolu yeşil
+                b.ctx.setFillColor(c.withAlphaComponent(0.35).cgColor)
+                b.ctx.addPath(UIBezierPath(roundedRect: r.insetBy(dx: 1.2, dy: 1.2), cornerRadius: r.height / 2).cgPath); b.ctx.fillPath()
+            }
             b.ctx.setFillColor(c.cgColor)
             b.ctx.fill(CGRect(x: CGFloat(w) * 0.28, y: CGFloat(h) / 2 - 1.2, width: CGFloat(w) * 0.44, height: 2.4))
             return b
