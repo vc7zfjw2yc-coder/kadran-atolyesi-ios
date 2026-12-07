@@ -42,7 +42,19 @@ final class Uploader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
 
     override init() {
         super.init()
-        central = CBCentralManager(delegate: self, queue: q)
+        central = CBCentralManager(delegate: self, queue: q,
+            options: [CBCentralManagerOptionRestoreIdentifierKey: "com.alikiyak.kadranatolyesi.ble"])
+    }
+
+    /// iOS uygulamayı arka planda kapattıysa, saat bağlanınca uygulamayı yeniden uyandırır
+    func centralManager(_ c: CBCentralManager, willRestoreState dict: [String: Any]) {
+        let ps = (dict[CBCentralManagerRestoredStatePeripheralsKey] as? [CBPeripheral]) ?? []
+        let saved = UserDefaults.standard.string(forKey: "dev").flatMap { UUID(uuidString: $0) }
+        guard let p = ps.first(where: { $0.identifier == saved }) ?? ps.first else { return }
+        keepAlive = true
+        keepId = p.identifier
+        p.delegate = self
+        peripheral = p
     }
 
     // MARK: - saat bulma
