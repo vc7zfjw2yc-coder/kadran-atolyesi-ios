@@ -16,9 +16,9 @@ extension Gallery {
     ]
 
     /// Kadran gönderilirken hava durumu da gönderilmesi gerekenler
-    static func needsWeather(_ t: Int) -> Bool { (9...13).contains(t) || all.first { $0.template == t }?.cat == "Canlı hava" || ["Modüler", "Yardımcı"].contains(name(t)) }
+    static func needsWeather(_ t: Int) -> Bool { (9...13).contains(t) || all.first { $0.template == t }?.cat == "Canlı hava" || ["Modüler", "Yardımcı", "İnfograf", "Modüler ikili", "Meridyen"].contains(name(t)) }
     /// Arka planı o anki havaya göre çizilenler (hava değişince kadran yeniden gönderilir)
-    static func baked(_ t: Int) -> Bool { [10, 12, 13].contains(t) || ["Cam pencere", "Hava paneli", "Çayır", "Renkli tahmin"].contains(name(t)) || (name(t) ?? "").hasPrefix("Harita") }
+    static func baked(_ t: Int) -> Bool { [10, 12, 13].contains(t) || ["Cam pencere", "Hava paneli", "Çayır", "Renkli tahmin", "Ay evresi", "Güneş grafiği"].contains(name(t)) || (name(t) ?? "").hasPrefix("Harita") }
 
     // MARK: yardımcılar
 
