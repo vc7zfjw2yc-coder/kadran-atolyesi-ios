@@ -203,9 +203,27 @@ extension Gallery {
             if let data = small.ctx.data {
                 let row = small.ctx.bytesPerRow
                 let p = data.bindMemory(to: UInt8.self, capacity: row * hh)
-                for y in 0..<hh { for x in 0..<hw { for k in 0..<3 {
-                    px[(y * hw + x) * 3 + k] = UInt8(min(255, (Int(p[y * row + x * 4 + k]) + 16) / 32 * 32))
-                } } }
+                // en sık görülen 8 rengi bul, her pikseli bunlardan en yakınına çevir (uzun düz alanlar = küçük dosya)
+                var hist: [Int: Int] = [:]
+                for y in 0..<hh { for x in 0..<hw {
+                    let o = y * row + x * 4
+                    let key = (Int(p[o]) >> 5) << 6 | (Int(p[o + 1]) >> 5) << 3 | (Int(p[o + 2]) >> 5)
+                    hist[key, default: 0] += 1
+                } }
+                let pal = hist.sorted { $0.value > $1.value }.prefix(8).map { k -> (Int, Int, Int) in
+                    (((k.key >> 6) & 7) * 32 + 16, ((k.key >> 3) & 7) * 32 + 16, (k.key & 7) * 32 + 16)
+                }
+                for y in 0..<hh { for x in 0..<hw {
+                    let o = y * row + x * 4
+                    let b0 = Int(p[o]), g0 = Int(p[o + 1]), r0 = Int(p[o + 2])
+                    var best = pal[0], bd = Int.max
+                    for c in pal {
+                        let d = (c.0 - b0) * (c.0 - b0) + (c.1 - g0) * (c.1 - g0) + (c.2 - r0) * (c.2 - r0)
+                        if d < bd { bd = d; best = c }
+                    }
+                    let q = (y * hw + x) * 3
+                    px[q] = UInt8(best.0); px[q + 1] = UInt8(best.1); px[q + 2] = UInt8(best.2)
+                } }
             }
             if let data = c.data {
                 let row = c.bytesPerRow
