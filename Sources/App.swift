@@ -268,7 +268,7 @@ final class Model: ObservableObject {
             self.up.upload(id: id, file: data, faceId: FaceBuilder.crc16(data), weather: weather) { ok, m in
                 self.busy = false
                 if ok { UserDefaults.standard.set(Date(), forKey: "lastFace"); UserDefaults.standard.set(Model.skyKey(), forKey: "faceSky") }
-                self.status = ok ? m + " Saatin ekranına bak; görünmezse kadranlardan seç." : m + "\nKIE OS kapalı mı ve saat yakında mı kontrol et, sonra tekrar dene."
+                self.status = ok ? m + " Saatin ekranına bak; görünmezse kadranlardan seç." : (m.contains("Bluetooth") ? m : m + "\nKIE OS kapalı mı ve saat yakında mı kontrol et, sonra tekrar dene.")
                 self.statusColor = ok ? Color(red: 0.49, green: 0.88, blue: 0.65) : Color(red: 1, green: 0.54, blue: 0.5)
             }
         }

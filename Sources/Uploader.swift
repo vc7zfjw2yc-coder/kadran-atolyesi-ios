@@ -175,8 +175,20 @@ final class Uploader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
 
     private func run(id: UUID, file: Data?, faceId: Int, weather: [UInt8]?, contacts: [[UInt8]]?, aod: Bool?) throws {
         // arka planda yeni açılmışsa Bluetooth'un hazır olmasını kısa süre bekle
-        for _ in 0..<30 where central.state == .unknown || central.state == .resetting { Thread.sleep(forTimeInterval: 0.1) }
-        guard central.state == .poweredOn else { throw Fail("Bluetooth kapalı") }
+        func waitReady(_ n: Int) { for _ in 0..<n where central.state == .unknown || central.state == .resetting { Thread.sleep(forTimeInterval: 0.1) } }
+        waitReady(80)
+        if central.state == .unknown || central.state == .resetting {
+            // Bluetooth yöneticisi takılı kaldıysa yeniden oluştur
+            q.sync { self.central = CBCentralManager(delegate: self, queue: self.q,
+                options: [CBCentralManagerOptionRestoreIdentifierKey: "com.alikiyak.kadranatolyesi.ble"]) }
+            waitReady(60)
+        }
+        switch central.state {
+        case .poweredOn: break
+        case .unauthorized: throw Fail("Bluetooth izni yok. Ayarlar › Kadran Atölyesi › Bluetooth'u aç.")
+        case .poweredOff: throw Fail("iPhone'da Bluetooth kapalı. Ayarlar › Bluetooth'tan aç.")
+        default: throw Fail("Bluetooth hazır değil (durum \(central.state.rawValue)). Uygulamayı kapatıp yeniden aç.")
+        }
         guard let p = q.sync(execute: { self.lookup(id: id) }) else { throw Fail("saat bulunamadı") }
         // kalıcı bağlantı hazırsa yeniden bağlanmadan kullan
         let reuse = peripheral?.identifier == p.identifier && p.state == .connected && linkReady && !attaching
