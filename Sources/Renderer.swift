@@ -380,6 +380,7 @@ enum Renderer {
         case 14, 15, 16, 17: return Themes.layout(s, s.template - 14)
         case 100...199: return Gallery.layout(s, s.template - 100)
         case 99: return Weather.probe(s)
+        case 97: return Weather.linkProbe(s)
         case 98: return Themes.aodTest(s)
         default: break
         }

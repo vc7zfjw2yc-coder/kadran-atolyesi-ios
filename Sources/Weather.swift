@@ -259,6 +259,23 @@ enum Weather {
         return L
     }
 
+    /// Bağlantı simgesi için veri türü arama: her hücre bir türün değerini gösterir; telefon bağlıyken ve değilken karşılaştırılır
+    static let linkTypes: [Int] = [3, 5, 6, 7, 8, 10, 11, 18, 19, 21] + Array(24...50) + [53] + Array(55...72) + [74, 75, 76, 77]
+    static func linkProbe(_ s: Design) -> Renderer.Layout {
+        let bg = Bitmap(W, H)
+        bg.ctx.setFillColor(UIColor.black.cgColor); bg.ctx.fill(CGRect(x: 0, y: 0, width: W, height: H))
+        Templates.label(bg, "BAĞLANTI TESTİ", 2, 20, .white, 14, 6)
+        var L = Renderer.Layout(bg: bg)
+        let nd = Renderer.digitSet(Renderer.font(2, 19), .white, .white)
+        for (i, t) in linkTypes.enumerated() {
+            let col = i / 15, row = i % 15
+            let x0 = 8 + col * 101, y = 34 + row * 31
+            Templates.label(bg, "\(t)", 2, 17, UIColor(red: 1, green: 0.8, blue: 0.3, alpha: 1), CGFloat(x0), CGFloat(y + 3))
+            L.items.append(Renderer.Item(6, nd.imgs, x0 + 92, y, type: t, align: Align.right, dw: nd.w, dh: nd.h, sample: 0))
+        }
+        return L
+    }
+
     /// "Gökyüzü" kadranı: üstte gökyüzü kartı (canlı simge, sıcaklık, durum yazısı, tarih), altta büyük saat ve bilgiler
     static func sky(_ s: Design, photo: UIImage?) -> Renderer.Layout {
         let bg = Renderer.background(s, photo: photo)

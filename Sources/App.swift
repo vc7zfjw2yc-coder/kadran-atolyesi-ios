@@ -204,6 +204,12 @@ final class Model: ObservableObject {
         kisiler = Array(all.prefix(Kisi.max))
     }
 
+    func sendLinkProbe() {
+        guard let id = deviceId else { status = "Önce saati seç."; return }
+        var t = d; t.template = 97
+        sendFace(id: id, file: Renderer.buildFile(t, photo: nil), label: "Bağlantı testi kadranı", weather: nil)
+    }
+
     @Published var aodKind = max(2, UserDefaults.standard.integer(forKey: "aodKind"))
 
     /// Deneme: kadran dosyasındaki tür işaretini değiştirerek daima açık ekran kadranı olarak tanınıyor mu bak
@@ -384,6 +390,10 @@ struct ContentView: View {
                 Text("Uygulama saate sürekli bağlı kalır (saatteki bağlantı simgesi dolu yeşil). Uygulama açılınca, saat yeniden bağlanınca ve arka planda iPhone'un izin verdiği zamanlarda güncellenir. Uygulamayı uygulama değiştiriciden yukarı kaydırıp kapatma; kapatırsan bağlantı ve arka plan güncellemesi durur." + lastBgText)
                     .font(.footnote).foregroundColor(.gray)
                 Toggle("Daima açık ekran", isOn: Binding(get: { m.aod }, set: { m.setAOD($0) })).tint(acc).disabled(m.busy)
+                Button("Bağlantı simgesi testi") { m.sendLinkProbe() }
+                    .frame(maxWidth: .infinity).frame(height: 46)
+                    .background(Capsule().fill(Color(white: 0.16)))
+                    .disabled(m.busy)
                 Button("Saati şimdi ayarla") { m.syncTime() }
                     .frame(maxWidth: .infinity).frame(height: 46)
                     .background(Capsule().fill(Color(white: 0.16)))
