@@ -79,7 +79,9 @@ struct Design: Codable {
     var wx: Bool? = nil
     var linkStyle: Int? = nil, linkColor: Int? = nil
     var linkSize: Double? = nil
-    var linkSizeValue: Double { get { linkSize ?? 1.5 } set { linkSize = newValue } }
+    var sizes: [String: Double]? = nil   // öğe boyutları (tarih, adim, nabiz, pil, kalori, hava, baglanti); 1 = varsayılan
+    func size(_ g: String) -> Double { sizes?[g] ?? (g == "baglanti" ? (linkSize ?? 1.5) / 1.5 : 1) }
+    mutating func setSize(_ g: String, _ v: Double) { var d = sizes ?? [:]; d[g] = v; sizes = d }
     var showWeather: Bool { get { wx ?? false } set { wx = newValue } }
     var clockDX: Int? = nil, clockDY: Int? = nil   // eski (tüm kadranlar için ortak), artık kullanılmıyor
     var clockOffsets: [String: [Int]]? = nil       // kadran başına saatin elle kaydırılması
@@ -378,9 +380,10 @@ enum Renderer {
 
     final class Item {
         let kind: Int
-        let imgs: [Bitmap]
+        var imgs: [Bitmap]
         var x: Int, y: Int
-        let type: Int, align: Int, dw: Int, dh: Int, sample: Int
+        let type: Int, align: Int, sample: Int
+        var dw: Int, dh: Int
         let pad2: Bool
         var minus: Bitmap? = nil   // sayı: eksi işareti (sıcaklık)
         var px = 0, py = 0   // ibre: resim içindeki dönme noktası (x, y = ekran merkezi)
@@ -465,7 +468,7 @@ enum Renderer {
 
     static func layout(_ s: Design, photo: UIImage?) -> Layout {
         Gallery.photo = photo
-        linkStyle = s.linkStyle ?? 0; linkColor = s.linkColor ?? 0; linkScale = s.linkSize ?? 1.5
+        linkStyle = s.linkStyle ?? 0; linkColor = s.linkColor ?? 0; linkScale = 1.5
         var L = baseLayout(s, photo: photo)
         if s.showWeather && ![97, 98, 99].contains(s.template) && !Gallery.hasWeather(L) && L.items.count + 3 <= 16 {
             Gallery.weatherChip(&L, right: W - 40, y: 18, size: 26)
@@ -473,6 +476,19 @@ enum Renderer {
         if s.showLink && ![97, 98, 99].contains(s.template) && !L.items.contains(where: { $0.type == typeLink }) {
             let ic = linkIcons()
             L.items.append(Item(5, ic, 56, 30, type: typeLink, sample: 1))
+        }
+        // boyut: grubun ortasına göre büyüt/küçült
+        for g in groups(L) where g.key != "saat" {
+            let k = s.size(g.key)
+            guard abs(k - 1) > 0.01 else { continue }
+            let cx = g.rect.midX, cy = g.rect.midY
+            for it in g.items {
+                it.imgs = it.imgs.map { $0.scaled(max(1, Int(Double($0.w) * k)), max(1, Int(Double($0.h) * k))) }
+                if let mn = it.minus { it.minus = mn.scaled(max(1, Int(Double(mn.w) * k)), max(1, Int(Double(mn.h) * k))) }
+                if it.kind == 6 { it.dw = max(1, Int(Double(it.dw) * k)); it.dh = max(1, Int(Double(it.dh) * k)) }
+                it.x = Int(cx + (CGFloat(it.x) - cx) * CGFloat(k))
+                it.y = Int(cy + (CGFloat(it.y) - cy) * CGFloat(k))
+            }
         }
         for g in groups(L) {
             let o = s.offset(g.key)

@@ -423,14 +423,17 @@ struct ContentView: View {
                                 }
                             }.padding(.vertical, 2)
                         }
-                        HStack {
-                            Text("Boyut").font(.subheadline)
-                            Slider(value: $m.d.linkSizeValue, in: 1...3, step: 0.1).tint(acc)
-                            Text("\(Int(m.d.linkSizeValue * 100 / 1.5))%").font(.footnote).foregroundColor(.gray).frame(width: 46, alignment: .trailing)
-                        }
                         Text("Bağlıyken seçtiğin renkte, kopunca gri görünür.").font(.footnote).foregroundColor(.gray)
                     }
                     Toggle("Hava durumu", isOn: $m.d.showWeather).tint(acc)
+                    section("Boyutlar")
+                    ForEach([("tarih", "Tarih"), ("adim", "Adım"), ("nabiz", "Nabız"), ("pil", "Pil"), ("kalori", "Kalori"), ("hava", "Hava durumu"), ("baglanti", "Bağlantı simgesi")], id: \.0) { g in
+                        HStack {
+                            Text(g.1).font(.subheadline).frame(width: 120, alignment: .leading)
+                            Slider(value: Binding(get: { m.d.size(g.0) }, set: { m.d.setSize(g.0, $0) }), in: 0.6...2.0, step: 0.05).tint(acc)
+                            Text("%\(Int(m.d.size(g.0) * 100))").font(.footnote).foregroundColor(.gray).frame(width: 46, alignment: .trailing)
+                        }
+                    }
                     section("Işık gücü")
                     Slider(value: Binding(get: { Double(m.d.glow) }, set: { m.d.glow = Int($0) }), in: 10...100).tint(acc)
                 }
