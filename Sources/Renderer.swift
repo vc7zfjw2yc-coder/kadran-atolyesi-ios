@@ -535,7 +535,9 @@ enum Renderer {
         var pv = compose(L).scaled(FaceBuilder.PW, FaceBuilder.PH).faceImage(alpha: false)
         pv.dither = 0
         fb.setPreview(pv)
-        let bgId = fb.addImage(L.bg.faceImage(alpha: false))
+        var bgImg = L.bg.faceImage(alpha: false)
+        if Gallery.name(s.template) == "Harita" { bgImg.dither = 0 }
+        let bgId = fb.addImage(bgImg)
         fb.addStatic(bgId, 0, 0)
         var done: [ObjectIdentifier: [Int]] = [:]
         for it in L.items {

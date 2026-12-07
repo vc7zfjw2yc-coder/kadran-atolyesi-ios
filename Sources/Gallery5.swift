@@ -195,14 +195,25 @@ extension Gallery {
         let bg = Bitmap(W, H)
         let c = bg.ctx
         if let img = MapSnap.image() {
-            bg.draw(img, CGRect(x: 0, y: 0, width: W, height: H))
-            // renkleri azalt: dosya küçük kalsın
+            // yarım çözünürlükte çiz, renkleri azalt, iki kat büyüt: saatin çözebileceği kadar sade kalsın
+            let hw = W / 2, hh = H / 2
+            let small = Bitmap(hw, hh)
+            small.draw(img, CGRect(x: 0, y: 0, width: hw, height: hh))
+            var px = [UInt8](repeating: 0, count: hw * hh * 3)
+            if let data = small.ctx.data {
+                let row = small.ctx.bytesPerRow
+                let p = data.bindMemory(to: UInt8.self, capacity: row * hh)
+                for y in 0..<hh { for x in 0..<hw { for k in 0..<3 {
+                    px[(y * hw + x) * 3 + k] = UInt8(min(255, (Int(p[y * row + x * 4 + k]) + 16) / 32 * 32))
+                } } }
+            }
             if let data = c.data {
                 let row = c.bytesPerRow
                 let p = data.bindMemory(to: UInt8.self, capacity: row * H)
                 for y in 0..<H { for x in 0..<W {
-                    let o = y * row + x * 4
-                    for k in 0..<3 { p[o + k] = UInt8(min(255, (Int(p[o + k]) + 8) / 16 * 16)) }
+                    let sx = min(hw - 1, x / 2), sy = min(hh - 1, y / 2)
+                    let o = y * row + x * 4, q = (sy * hw + sx) * 3
+                    p[o] = px[q]; p[o + 1] = px[q + 1]; p[o + 2] = px[q + 2]; p[o + 3] = 255
                 } }
             }
         } else {
