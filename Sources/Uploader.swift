@@ -42,8 +42,7 @@ final class Uploader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
 
     override init() {
         super.init()
-        central = CBCentralManager(delegate: self, queue: q,
-            options: [CBCentralManagerOptionRestoreIdentifierKey: "com.alikiyak.kadranatolyesi.ble"])
+        central = CBCentralManager(delegate: self, queue: q)
     }
 
     /// iOS uygulamayı arka planda kapattıysa, saat bağlanınca uygulamayı yeniden uyandırır
@@ -177,10 +176,9 @@ final class Uploader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
         // arka planda yeni açılmışsa Bluetooth'un hazır olmasını kısa süre bekle
         func waitReady(_ n: Int) { for _ in 0..<n where central.state == .unknown || central.state == .resetting { Thread.sleep(forTimeInterval: 0.1) } }
         waitReady(80)
-        if central.state == .unknown || central.state == .resetting {
+        if central.state == .unknown || central.state == .resetting || central.state == .unsupported {
             // Bluetooth yöneticisi takılı kaldıysa yeniden oluştur
-            q.sync { self.central = CBCentralManager(delegate: self, queue: self.q,
-                options: [CBCentralManagerOptionRestoreIdentifierKey: "com.alikiyak.kadranatolyesi.ble"]) }
+            q.sync { self.central = CBCentralManager(delegate: self, queue: self.q) }
             waitReady(60)
         }
         switch central.state {
