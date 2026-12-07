@@ -9,8 +9,6 @@ extension Gallery {
         ("Yardımcı", "Apple tarzı", { apUtility($0) }),
         ("Dev sayılar", "Apple tarzı", { apNumerals($0) }),
         ("Harita", "Canlı hava", { mapFace($0) }),
-        ("Harita test 1", "Canlı hava", { mapFace($0, useMap: false) }),
-        ("Harita test 2", "Canlı hava", { mapFace($0, extras: false) }),
     ]
 
     /// Tam tur seviye halkası (11 kademe), saat yönünde tepeden başlar
@@ -264,8 +262,9 @@ extension Gallery {
         guard extras else { return L }
         liveIcon(&L, 48, 30, 404)
         liveTemp(&L, Renderer.digitSet(Renderer.font(2, 32), .white, .white), right: 124, y: 410, unitFont: Renderer.font(2, 14), color: .white, unitDY: 2)
-        var t = s; t.date = false
-        battery(&L, t, CX - 46, H - 44)
+        // öğe sayısını düşük tut: altta yalnız pil ve bağlantı
+        var t = s; t.date = false; t.steps = false; t.heart = false
+        battery(&L, t, 250, 416)
         return L
     }
 }
