@@ -76,7 +76,16 @@ struct Design: Codable {
     var glow = 70
     var date = true, steps = true, heart = true, battery = true
     var link: Bool? = nil
-    var clockDX: Int? = nil, clockDY: Int? = nil   // saatin elle kaydırılması (önizlemede sürükle)
+    var clockDX: Int? = nil, clockDY: Int? = nil   // eski (tüm kadranlar için ortak), artık kullanılmıyor
+    var clockOffsets: [String: [Int]]? = nil       // kadran başına saatin elle kaydırılması
+    var clockOffset: (Int, Int) {
+        get { let o = clockOffsets?[String(template)] ?? [0, 0]; return (o.first ?? 0, o.count > 1 ? o[1] : 0) }
+        set {
+            var d = clockOffsets ?? [:]
+            if newValue.0 == 0 && newValue.1 == 0 { d[String(template)] = nil } else { d[String(template)] = [newValue.0, newValue.1] }
+            clockOffsets = d
+        }
+    }
     var showLink: Bool { get { link ?? true } set { link = newValue } }
 }
 
@@ -391,7 +400,7 @@ enum Renderer {
     static func layout(_ s: Design, photo: UIImage?) -> Layout {
         Gallery.photo = photo
         var L = baseLayout(s, photo: photo)
-        moveClock(&L, s.clockDX ?? 0, s.clockDY ?? 0)
+        moveClock(&L, s.clockOffset.0, s.clockOffset.1)
         if s.showLink && ![97, 98, 99].contains(s.template) && !L.items.contains(where: { $0.type == typeLink }) {
             let ic = linkIcons()
             L.items.append(Item(5, ic, 56, 30, type: typeLink, sample: 1))

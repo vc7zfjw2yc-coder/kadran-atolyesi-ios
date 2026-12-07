@@ -338,8 +338,8 @@ struct ContentView: View {
                 HStack {
                     Text("Saati taşımak için önizlemede parmağınla sürükle").font(.footnote).foregroundColor(.gray)
                     Spacer()
-                    if (m.d.clockDX ?? 0) != 0 || (m.d.clockDY ?? 0) != 0 {
-                        Button("Sıfırla") { m.d.clockDX = nil; m.d.clockDY = nil }.font(.footnote)
+                    if m.d.clockOffset != (0, 0) {
+                        Button("Sıfırla") { m.d.clockOffset = (0, 0) }.font(.footnote)
                     }
                 }
 
@@ -516,8 +516,8 @@ struct ContentView: View {
                         .onChanged { g in drag = g.translation }
                         .onEnded { g in
                             let k = 410.0 / 250.0
-                            m.d.clockDX = (m.d.clockDX ?? 0) + Int(g.translation.width * k)
-                            m.d.clockDY = (m.d.clockDY ?? 0) + Int(g.translation.height * k)
+                            let o = m.d.clockOffset
+                            m.d.clockOffset = (o.0 + Int(g.translation.width * k), o.1 + Int(g.translation.height * k))
                             drag = .zero
                         })
                 if drag != .zero {
