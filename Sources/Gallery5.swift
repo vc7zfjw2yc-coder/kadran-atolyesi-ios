@@ -240,9 +240,14 @@ extension Gallery {
             for k in 0..<6 { c.move(to: CGPoint(x: -40, y: 60 + k * 90)); c.addLine(to: CGPoint(x: W + 40, y: 20 + k * 80)); c.strokePath() }
             text(bg, "Harita için kadranı gönder", 2, 17, .white, cx: CGFloat(CX), cy: CGFloat(CY) + 60)
         }
-        // üst ve alt okunabilirlik gölgesi
-        for y in 0..<170 { c.setFillColor(UIColor(white: 0, alpha: 0.6 * (1 - CGFloat(y) / 170)).cgColor); c.fill(CGRect(x: 0, y: y, width: W, height: 1)) }
-        for y in (H - 120)..<H { c.setFillColor(UIColor(white: 0, alpha: 0.6 * CGFloat(y - (H - 120)) / 120).cgColor); c.fill(CGRect(x: 0, y: y, width: W, height: 1)) }
+        // harita yalnız ortadaki kartta: dışı düz siyah (dosya küçük kalsın)
+        let card = CGRect(x: 14, y: 132, width: W - 28, height: 260)
+        let outer = CGMutablePath()
+        outer.addRect(CGRect(x: 0, y: 0, width: W, height: H))
+        outer.addPath(UIBezierPath(roundedRect: card, cornerRadius: 30).cgPath)
+        c.addPath(outer); c.setFillColor(UIColor.black.cgColor); c.fillPath(using: .evenOdd)
+        c.setStrokeColor(UIColor(white: 1, alpha: 0.25).cgColor); c.setLineWidth(2)
+        c.addPath(UIBezierPath(roundedRect: card, cornerRadius: 30).cgPath); c.strokePath()
         // konum noktası
         let blue = col(10, 132, 255)
         c.setFillColor(blue.withAlphaComponent(0.22).cgColor); c.fillEllipse(in: CGRect(x: CX - 34, y: CY - 34, width: 68, height: 68))
@@ -251,13 +256,13 @@ extension Gallery {
         let city = UserDefaults.standard.string(forKey: "xCity") ?? ""
         if !city.isEmpty { text(bg, city, 2, 16, UIColor(white: 1, alpha: 0.9), cx: CGFloat(CX), cy: CGFloat(CY) + 50) }
         var L = Renderer.Layout(bg: bg)
-        let ck = clk(s.font, 84, W - 80, .white, col(230, 235, 245), glow: UIColor(white: 0, alpha: 0.6))
-        putClock(&L, ck, 22)
-        date(&L, s, 22 + ck.dh + 4, Renderer.ui(s), size: 22)
-        liveIcon(&L, 40, 30, H - 66)
-        liveTemp(&L, Renderer.digitSet(Renderer.font(2, 28), .white, .white), right: 112, y: H - 60, unitFont: Renderer.font(2, 14), color: .white, unitDY: 2)
+        let ck = clk(s.font, 76, W - 80, .white, col(230, 235, 245))
+        putClock(&L, ck, 16)
+        date(&L, s, 16 + ck.dh + 4, Renderer.ui(s), size: 22)
+        liveIcon(&L, 48, 30, 404)
+        liveTemp(&L, Renderer.digitSet(Renderer.font(2, 32), .white, .white), right: 124, y: 410, unitFont: Renderer.font(2, 14), color: .white, unitDY: 2)
         var t = s; t.date = false
-        battery(&L, t, 250, H - 56)
+        battery(&L, t, CX - 46, H - 44)
         return L
     }
 }

@@ -10,12 +10,14 @@ enum MapSnap {
         guard d.object(forKey: "lat") != nil else { DispatchQueue.main.async { done(false) }; return }
         let c = CLLocationCoordinate2D(latitude: d.double(forKey: "lat"), longitude: d.double(forKey: "lon"))
         let o = MKMapSnapshotter.Options()
-        let span = Double(max(300, d.integer(forKey: "mapSpan") == 0 ? 1600 : d.integer(forKey: "mapSpan")))
+        let span = Double(max(300, d.integer(forKey: "mapSpan") == 0 ? 600 : d.integer(forKey: "mapSpan")))
         o.region = MKCoordinateRegion(center: c, latitudinalMeters: span * 502 / 410, longitudinalMeters: span)
         o.size = CGSize(width: FaceBuilder.W, height: FaceBuilder.H)
         o.scale = 1
         o.traitCollection = UITraitCollection(userInterfaceStyle: .dark)
         o.pointOfInterestFilter = .excludingAll
+        o.mapType = .mutedStandard
+        o.showsBuildings = false
         MKMapSnapshotter(options: o).start(with: .main) { snap, _ in
             guard let img = snap?.image, let data = img.pngData() else { done(false); return }
             try? data.write(to: url)
