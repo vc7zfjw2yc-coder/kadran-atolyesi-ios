@@ -206,8 +206,13 @@ final class Model: ObservableObject {
 
     func sendLinkProbe() {
         guard let id = deviceId else { status = "Önce saati seç."; return }
+        let ud = UserDefaults.standard
+        let b = ud.integer(forKey: "linkBatch") % 6
+        ud.set(b, forKey: "linkBatch")
         var t = d; t.template = 97
-        sendFace(id: id, file: Renderer.buildFile(t, photo: nil), label: "Bağlantı testi kadranı", weather: nil)
+        let data = Renderer.buildFile(t, photo: nil)
+        ud.set((b + 1) % 6, forKey: "linkBatch")
+        sendFace(id: id, file: data, label: "Bağlantı testi \(b + 1)/6 gönderildi.", weather: nil)
     }
 
     @Published var aodKind = max(2, UserDefaults.standard.integer(forKey: "aodKind"))
