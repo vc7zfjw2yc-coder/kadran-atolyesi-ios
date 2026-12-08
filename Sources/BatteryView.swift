@@ -118,7 +118,7 @@ struct BatteryView: View {
                         row("chart.line.downtrend.xyaxis", "Tüketim", drain.map { String(format: "saatte %%%.1f · günde %%%.0f", $0, $0 * 24) } ?? "Biraz daha veri gerekiyor")
                         row("bolt.fill", "Son şarj", lastFull.map { "%\($0.v) · \(stamp($0.t))" } ?? "Kayıt yok")
                         row("calendar", "Son şarjdan beri", lastFull.map { fmtDuration(Date().timeIntervalSince($0.t) / 3600) } ?? "—")
-                        row("exclamationmark.triangle", "Durum", level <= 15 ? "Pil düşük, şarj et" : (level <= 35 ? "Yakında şarj gerekebilir" : "İyi"))
+                        row("exclamationmark.triangle", "Durum", level < 20 ? "Pil düşük, şarj et" : (level <= 35 ? "Yakında şarj gerekebilir" : "İyi"))
                     }
                     .background(RoundedRectangle(cornerRadius: 18).fill(Color(white: 0.11)))
 

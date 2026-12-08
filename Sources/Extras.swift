@@ -117,7 +117,7 @@ extension Model {
     func watchBatteryCheck(_ v: Int) {
         let ud = UserDefaults.standard
         if v >= 30 { ud.set(false, forKey: "sWatchLowSent") }
-        guard Smart.watchLowOn, v <= 15, !ud.bool(forKey: "sWatchLowSent") else { return }
+        guard Smart.watchLowOn, v < 20, !ud.bool(forKey: "sWatchLowSent") else { return }
         ud.set(true, forKey: "sWatchLowSent")
         Smart.notify("saat-pil", "Saatin pili azaldı", "Kieslect saatin pili %\(v). Şarja takmayı unutma.", at: nil)
     }
