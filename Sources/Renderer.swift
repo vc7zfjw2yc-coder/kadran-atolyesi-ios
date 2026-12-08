@@ -79,6 +79,8 @@ struct Design: Codable {
     var wx: Bool? = nil
     var linkStyle: Int? = nil, linkColor: Int? = nil
     var cv: CanvasSpec? = nil   // kendi kadranın: zemin, katmanlar, öğe renkleri
+    var wxTimeOn: Bool? = nil   // kadranda "Hava 13:05" (havanın en son güncellendiği saat)
+    var showWxTime: Bool { get { wxTimeOn ?? false } set { wxTimeOn = newValue } }
     // kendi notun ve döviz/altın
     var noteOn: Bool? = nil, noteText: String? = nil, fxOn: Bool? = nil
     var showNote: Bool { get { noteOn ?? false } set { noteOn = newValue } }
@@ -543,6 +545,14 @@ enum Renderer {
             it.tag = "vardiya"
             L.items.append(it)
         }
+        if s.showWxTime, ![97, 98, 99].contains(s.template) {
+            let at = UserDefaults.standard.object(forKey: "xAt") as? Date
+            let f = DateFormatter(); f.dateFormat = "HH:mm"
+            let img = textImage(font(2, 18), at.map { "Hava güncellendi " + f.string(from: $0) } ?? "Hava güncellenmedi", UIColor(white: 1, alpha: 0.75))
+            let it = Item(4, [img], W / 2 - img.w / 2, H - 150)
+            it.tag = "havasaat"
+            L.items.append(it)
+        }
         // kendi katmanların (yazı, şekil): ortada başlar, sürüklenir
         if let cv = s.cv, ![97, 98, 99].contains(s.template) {
             for l in cv.layers {
@@ -620,7 +630,7 @@ enum Renderer {
             if gs[m.0] == nil { gs[m.0] = Group(key: m.0, name: m.1, rect: b, items: [it]); order.append(m.0) }
             else { gs[m.0]!.items.append(it); gs[m.0]!.rect = gs[m.0]!.rect.union(b) }
         }
-        let tagNames = ["sayac": "Sayaç", "not": "Not", "doviz": "Döviz ve altın", "namaz": "Namaz vakti", "vardiya": "Vardiya"]
+        let tagNames = ["sayac": "Sayaç", "not": "Not", "doviz": "Döviz ve altın", "namaz": "Namaz vakti", "vardiya": "Vardiya", "havasaat": "Hava saati"]
         for it in L.items {
             guard let tg = it.tag else { continue }
             gs[tg] = Group(key: tg, name: tagNames[tg] ?? (tg.hasPrefix("L") ? "Katman" : tg), rect: box(it), items: [it]); order.append(tg)

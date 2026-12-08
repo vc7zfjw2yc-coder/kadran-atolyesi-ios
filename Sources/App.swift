@@ -168,6 +168,7 @@ final class Model: ObservableObject {
         DispatchQueue.main.asyncAfter(deadline: .now() + 50) { self.dailyTick() }
         let age = Date().timeIntervalSince(lastSync ?? .distantPast)
         guard auto, !busy, age > 30 * 60 else { return }
+        if d.showWxTime { send(); return }
         sendWeather()
     }
 
@@ -191,6 +192,7 @@ final class Model: ObservableObject {
         lastAuto = Date()
         // Hava kadranı ve Canlı bulut: arka plan/tahmin kadrana çizili; 3 saatten eskiyse kadranı da yenile
         let lastFace = UserDefaults.standard.object(forKey: "lastFace") as? Date ?? .distantPast
+        if d.showWxTime { send(); return }
         if (Gallery.baked(d.template) || d.showCounter || d.showFx || d.showPrayer || d.showShift) && Date().timeIntervalSince(lastFace) > (d.showPrayer ? 3600 : 3 * 3600) { send(); return }
         sendWeather()
     }
@@ -376,7 +378,7 @@ final class Model: ObservableObject {
             FX.fetch { self.busy = false; self.render(); self.send(label: label) }
             return
         }
-        if file == nil && (Gallery.needsWeather(d.template) || d.showWeather) {
+        if file == nil && (Gallery.needsWeather(d.template) || d.showWeather || d.showWxTime) {
             // hava durumu kadranı: önce havayı al, kadranla birlikte gönder
             busy = true
             status = "Hava durumu alınıyor…"
@@ -408,7 +410,7 @@ final class Model: ObservableObject {
             let data = file ?? Renderer.buildFile(s, photo: ph)
             self.up.upload(id: id, file: data, faceId: FaceBuilder.crc16(data), weather: weather) { ok, m in
                 self.busy = false
-                if ok { UserDefaults.standard.set(Date(), forKey: "lastFace"); UserDefaults.standard.set(Model.skyKey(), forKey: "faceSky") }
+                if ok { UserDefaults.standard.set(Date(), forKey: "lastFace"); if weather != nil { self.noteSync() }; UserDefaults.standard.set(Model.skyKey(), forKey: "faceSky") }
                 self.status = ok ? m + " (\(data.count / 1024) KB) Saatin ekranına bak; görünmezse kadranlardan seç." : (m.contains("Bluetooth") ? m : m + "\nKIE OS kapalı mı ve saat yakında mı kontrol et, sonra tekrar dene.")
                 self.statusColor = ok ? Color(red: 0.49, green: 0.88, blue: 0.65) : Color(red: 1, green: 0.54, blue: 0.5)
             }
@@ -627,6 +629,7 @@ struct ContentView: View {
             Toggle("Nabız", isOn: $m.d.heart).tint(acc)
             Toggle("Pil", isOn: $m.d.battery).tint(acc)
             Toggle("Hava durumu", isOn: $m.d.showWeather).tint(acc)
+            Toggle("Havanın güncellendiği saat", isOn: $m.d.showWxTime).tint(acc)
             Toggle("Döviz ve altın", isOn: Binding(get: { m.d.showFx }, set: { v in m.d.showFx = v; if v { FX.fetch { m.render() } } })).tint(acc)
             if m.d.showFx { Text(UserDefaults.standard.string(forKey: "fxText") ?? "Kurlar alınıyor…").font(.footnote).foregroundColor(.gray) }
             Toggle("Kendi notum", isOn: $m.d.showNote).tint(acc)
