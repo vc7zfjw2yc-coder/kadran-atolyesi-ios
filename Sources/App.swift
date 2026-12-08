@@ -1,4 +1,5 @@
 import SwiftUI
+import UserNotifications
 import CoreLocation
 import PhotosUI
 import UniformTypeIdentifiers
@@ -175,8 +176,40 @@ final class Model: ObservableObject {
         lastAuto = Date()
         // Hava kadranı ve Canlı bulut: arka plan/tahmin kadrana çizili; 3 saatten eskiyse kadranı da yenile
         let lastFace = UserDefaults.standard.object(forKey: "lastFace") as? Date ?? .distantPast
-        if Gallery.baked(d.template) && Date().timeIntervalSince(lastFace) > 3 * 3600 { send(); return }
+        if (Gallery.baked(d.template) || d.showCounter) && Date().timeIntervalSince(lastFace) > 3 * 3600 { send(); return }
         sendWeather()
+    }
+
+    /// Zamanlayıcı: süre dolunca iPhone bildirimi (saat bildirimleri alıyorsa saate de düşer)
+    @Published var timerEnd: Date? = {
+        let t = UserDefaults.standard.double(forKey: "timerEnd")
+        return t > Date().timeIntervalSince1970 ? Date(timeIntervalSince1970: t) : nil
+    }()
+
+    func startTimer(minutes: Int) {
+        let c = UNUserNotificationCenter.current()
+        c.requestAuthorization(options: [.alert, .sound]) { ok, _ in
+            DispatchQueue.main.async {
+                guard ok else { self.status = "Zamanlayıcı için bildirim izni gerekli: Ayarlar › Kadran Atölyesi › Bildirimler."; return }
+                let content = UNMutableNotificationContent()
+                content.title = "Zamanlayıcı"
+                content.body = "\(minutes) dakika doldu."
+                content.sound = .default
+                c.removePendingNotificationRequests(withIdentifiers: ["zamanlayici"])
+                c.add(UNNotificationRequest(identifier: "zamanlayici", content: content,
+                                            trigger: UNTimeIntervalNotificationTrigger(timeInterval: TimeInterval(minutes * 60), repeats: false)))
+                let end = Date().addingTimeInterval(TimeInterval(minutes * 60))
+                self.timerEnd = end
+                UserDefaults.standard.set(end.timeIntervalSince1970, forKey: "timerEnd")
+                DispatchQueue.main.asyncAfter(deadline: .now() + TimeInterval(minutes * 60) + 1) { if let e = self.timerEnd, e <= Date() { self.timerEnd = nil } }
+            }
+        }
+    }
+
+    func cancelTimer() {
+        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: ["zamanlayici"])
+        timerEnd = nil
+        UserDefaults.standard.removeObject(forKey: "timerEnd")
     }
 
     /// Saatin pil yüzdesini oku (saat de eşitlenir)
@@ -349,7 +382,7 @@ struct ContentView: View {
     }
 
     enum Panel: String, Identifiable {
-        case sablon, arka, goster, baglanti, hava, ayar, rehber
+        case sablon, arka, goster, baglanti, sayac, hava, ayar, rehber
         var id: String { rawValue }
         var title: String {
             switch self {
@@ -360,10 +393,12 @@ struct ContentView: View {
             case .hava: return "Hava ve otomatik güncelleme"
             case .ayar: return "Saat ayarları"
             case .rehber: return "Rehber"
+            case .sayac: return "Sayaç ve zamanlayıcı"
             }
         }
     }
     @State var panel: Panel?
+    @State var customMin = 25
 
     func tile(_ icon: String, _ title: String, _ sub: String, _ action: @escaping () -> Void) -> some View {
         Button(action: action) {
@@ -426,6 +461,7 @@ struct ContentView: View {
                     tile("cloud.sun.fill", "Hava ve otomatik", m.auto ? "Otomatik açık" : "Otomatik kapalı") { panel = .hava }
                     tile("gearshape.fill", "Saat ayarları", m.aod ? "Daima açık ekran açık" : "Ekran, saat") { panel = .ayar }
                     tile("person.2.fill", "Rehber", "\(m.kisiler.count) kişi") { panel = .rehber }
+                    tile("timer", "Sayaç ve zamanlayıcı", m.timerEnd != nil ? "Zamanlayıcı çalışıyor" : (m.d.showCounter ? m.d.counterText : "Kapalı")) { panel = .sayac }
                 }
 
                 Text("Design: Ali Kıyak").font(.footnote).foregroundColor(Color(white: 0.42))
@@ -470,7 +506,7 @@ struct ContentView: View {
         NavigationView {
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
-                    if [.sablon, .arka, .goster, .baglanti].contains(p), let img = m.preview {
+                    if [.sablon, .arka, .goster, .baglanti, .sayac].contains(p), let img = m.preview {
                         Image(uiImage: img).resizable().aspectRatio(410.0 / 502.0, contentMode: .fit)
                             .frame(height: 190).clipShape(RoundedRectangle(cornerRadius: 26))
                             .frame(maxWidth: .infinity)
@@ -552,6 +588,43 @@ struct ContentView: View {
             Button("Saati şimdi ayarla") { m.syncTime() }.buttonStyle(Pill()).disabled(m.busy)
             Button("Test dosyası gönder") { panel = nil; DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { showTest = true } }.buttonStyle(Pill()).disabled(m.busy)
             if !m.status.isEmpty { Text(m.status).font(.footnote).foregroundColor(m.statusColor) }
+        case .sayac:
+            section("Kadranda sayaç")
+            Toggle("Sayacı kadranda göster", isOn: $m.d.showCounter).tint(acc)
+            if m.d.showCounter {
+                Picker("", selection: Binding(get: { m.d.counterUp ?? false ? 1 : 0 }, set: { m.d.counterUp = $0 == 1 })) {
+                    Text("Geri sayım").tag(0); Text("İleri sayım").tag(1)
+                }.pickerStyle(.segmented)
+                TextField(m.d.counterUp ?? false ? "Örn. Sigarayı bırakalı" : "Örn. Yılbaşına", text: Binding(get: { m.d.counterTitle ?? "" }, set: { m.d.counterTitle = String($0.prefix(24)) }))
+                    .textFieldStyle(.roundedBorder)
+                DatePicker(m.d.counterUp ?? false ? "Başlangıç tarihi" : "Hedef tarih",
+                           selection: Binding(get: { Date(timeIntervalSince1970: m.d.counterDate ?? Date().timeIntervalSince1970) }, set: { m.d.counterDate = $0.timeIntervalSince1970 }),
+                           displayedComponents: .date)
+                    .environment(\.locale, Locale(identifier: "tr_TR"))
+                Text("Kadranda: \"\(m.d.counterText)\". Sayı her gün kendiliğinden güncellenir (kadran arka planda yeniden gönderilir). Yerini önizlemede sürükleyerek değiştirebilirsin.")
+                    .font(.footnote).foregroundColor(.gray)
+            }
+            section("Zamanlayıcı")
+            if let end = m.timerEnd {
+                TimelineView(.periodic(from: .now, by: 1)) { ctx in
+                    let left = max(0, Int(end.timeIntervalSince(ctx.date)))
+                    Text(String(format: "%02d:%02d", left / 60, left % 60)).font(.system(size: 48, weight: .bold, design: .rounded))
+                        .frame(maxWidth: .infinity)
+                }
+                Button("Zamanlayıcıyı iptal et") { m.cancelTimer() }.buttonStyle(Pill(fill: Color(red: 0.6, green: 0.2, blue: 0.2)))
+            } else {
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 3), spacing: 8) {
+                    ForEach([1, 3, 5, 10, 15, 20, 30, 45, 60], id: \.self) { mn in
+                        Button("\(mn) dk") { m.startTimer(minutes: mn) }.buttonStyle(Pill())
+                    }
+                }
+                HStack {
+                    Stepper("Özel: \(customMin) dk", value: $customMin, in: 1...600)
+                    Button("Başlat") { m.startTimer(minutes: customMin) }.buttonStyle(Pill(fill: Color(red: 0.48, green: 0.36, blue: 1))).frame(width: 100)
+                }
+            }
+            Text("Süre dolunca telefona bildirim gelir; saat iPhone bildirimlerini alıyorsa saat de titrer ve gösterir.")
+                .font(.footnote).foregroundColor(.gray)
         case .rehber:
             Text("Saatten arama yaparken görünecek kişiler (en fazla \(Kisi.max)).").font(.footnote).foregroundColor(.gray)
             ForEach(m.kisiler) { k in

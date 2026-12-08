@@ -78,6 +78,21 @@ struct Design: Codable {
     var link: Bool? = nil
     var wx: Bool? = nil
     var linkStyle: Int? = nil, linkColor: Int? = nil
+    // sayaç: kadranda geri/ileri gün sayımı
+    var counterOn: Bool? = nil, counterUp: Bool? = nil
+    var counterTitle: String? = nil
+    var counterDate: Double? = nil
+    var showCounter: Bool { get { counterOn ?? false } set { counterOn = newValue } }
+    var counterText: String {
+        let cal = Calendar.current
+        let target = cal.startOfDay(for: Date(timeIntervalSince1970: counterDate ?? Date().timeIntervalSince1970))
+        let today = cal.startOfDay(for: Date())
+        let n = cal.dateComponents([.day], from: today, to: target).day ?? 0
+        let t = (counterTitle ?? "").trimmingCharacters(in: .whitespaces)
+        if counterUp ?? false { return "\(t.isEmpty ? "Başlayalı" : t) \(max(0, -n)) gün" }
+        if n == 0 { return "\(t.isEmpty ? "Gün" : t) bugün!" }
+        return "\(t.isEmpty ? "Kalan" : t) \(max(0, n)) gün"
+    }
     var linkSize: Double? = nil
     var sizes: [String: Double]? = nil   // öğe boyutları (tarih, adim, nabiz, pil, kalori, hava, baglanti); 1 = varsayılan
     func size(_ g: String) -> Double { sizes?[g] ?? (g == "baglanti" ? (linkSize ?? 1.5) / 1.5 : 1) }
@@ -386,6 +401,7 @@ enum Renderer {
         var dw: Int, dh: Int
         let pad2: Bool
         var minus: Bitmap? = nil   // sayı: eksi işareti (sıcaklık)
+        var tag: String? = nil     // özel sabit öğeler (ör. "sayac") sürüklenebilsin
         var px = 0, py = 0   // ibre: resim içindeki dönme noktası (x, y = ekran merkezi)
         init(_ kind: Int, _ imgs: [Bitmap], _ x: Int, _ y: Int, type: Int = 0, align: Int = 0, dw: Int = 0, dh: Int = 0, sample: Int = 0, pad2: Bool = false) {
             self.kind = kind; self.imgs = imgs; self.x = x; self.y = y; self.type = type; self.align = align
@@ -477,6 +493,13 @@ enum Renderer {
             let ic = linkIcons()
             L.items.append(Item(5, ic, 56, 30, type: typeLink, sample: 1))
         }
+        if s.showCounter && ![97, 98, 99].contains(s.template) {
+            let f = font(2, 24)
+            let img = textImage(f, s.counterText, ui(s))
+            let it = Item(4, [img], CX - img.w / 2, 14)
+            it.tag = "sayac"
+            L.items.append(it)
+        }
         // boyut: grubun ortasına göre büyüt/küçült
         for g in groups(L) where g.key != "saat" {
             let k = s.size(g.key)
@@ -534,8 +557,11 @@ enum Renderer {
             if gs[m.0] == nil { gs[m.0] = Group(key: m.0, name: m.1, rect: b, items: [it]); order.append(m.0) }
             else { gs[m.0]!.items.append(it); gs[m.0]!.rect = gs[m.0]!.rect.union(b) }
         }
+        for it in L.items where it.tag == "sayac" {
+            gs["sayac"] = Group(key: "sayac", name: "Sayaç", rect: box(it), items: [it]); order.append("sayac")
+        }
         // sabit parçalar (simge, %, iki nokta) en yakın gruba, aynı satırdaysa
-        for it in L.items where it.kind == 4 {
+        for it in L.items where it.kind == 4 && it.tag == nil {
             let b = box(it)
             if b.width > 140 || b.height > 140 { continue }
             var best: String?, bd = CGFloat.greatestFiniteMagnitude
