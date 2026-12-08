@@ -210,6 +210,7 @@ final class WeatherFetcher: NSObject, CLLocationManagerDelegate {
                     }
                     d.set(fc, forKey: "xFc")
                     d.set(Date(), forKey: "xAt")
+                    DispatchQueue.main.async { NotificationCenter.default.post(name: Notification.Name("wxSaved"), object: nil) }
                 }
                 let sum = "\(city): \(temp)°C, \(WeatherFetcher.name(code)) (\(Int((mn.first ?? 0).rounded()))° / \(Int((mx.first ?? 0).rounded()))°)"
                 finish(Result(payload: o, summary: sum), nil)

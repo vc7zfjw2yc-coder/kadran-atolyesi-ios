@@ -111,8 +111,18 @@ final class Model: ObservableObject {
         // kalıcı bağlantı: saatte bağlantı simgesi dolu kalır; bağlantı her kurulduğunda (arka planda da) eskiyse güncelle
         up.onLinked = { [weak self] in self?.linked() }
         up.onBattery = { [weak self] v in BatteryLog.add(v); self?.battery = v }
+        up.onHealth = { [weak self] a, b in HealthLog.merge(a, b); self?.objectWillChange.send() }
+        // bağlantı koptu uyarısı: 1 dakika içinde geri bağlanmazsa telefona bildirim
+        up.onDisconnect = {
+            guard Smart.lostOn else { return }
+            let n = UNMutableNotificationContent(); n.title = "Saatle bağlantı koptu"; n.body = "Saat ya da telefon geride kalmış olabilir."; n.sound = .default
+            UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: "kopma", content: n, trigger: UNTimeIntervalNotificationTrigger(timeInterval: 60, repeats: false)))
+        }
+        NotificationCenter.default.addObserver(forName: Notification.Name("wxSaved"), object: nil, queue: .main) { _ in Smart.reschedule() }
+        NotificationCenter.default.addObserver(forName: UIDevice.batteryLevelDidChangeNotification, object: nil, queue: .main) { [weak self] _ in self?.smartTick() }
+        if Smart.phoneBatOn { UIDevice.current.isBatteryMonitoringEnabled = true }
         // pil geçmişi için 15 dakikada bir sessizce oku
-        batteryTimer = Timer.scheduledTimer(withTimeInterval: 900, repeats: true) { [weak self] _ in self?.readBattery(quiet: true) }
+        batteryTimer = Timer.scheduledTimer(withTimeInterval: 900, repeats: true) { [weak self] _ in self?.readBattery(quiet: true); DispatchQueue.main.asyncAfter(deadline: .now() + 20) { self?.smartTick() } }
         if let id = deviceId { up.keep(id: id) }
         // harita takibi: 300 m'den fazla gidildiyse ve kadran Harita ise yeniden gönder
         follow.onMove = { [weak self] l in
@@ -151,6 +161,8 @@ final class Model: ObservableObject {
     }
 
     func linked() {
+        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: ["kopma"])
+        DispatchQueue.main.asyncAfter(deadline: .now() + 25) { self.smartTick() }
         let age = Date().timeIntervalSince(lastSync ?? .distantPast)
         guard auto, !busy, age > 30 * 60 else { return }
         sendWeather()
@@ -391,7 +403,7 @@ final class Model: ObservableObject {
 }
 
 struct ContentView: View {
-    @StateObject var m = Model()
+    @StateObject var m = Model.shared
     @Environment(\.scenePhase) var phase
     @State var showDevices = false
     @State var showTest = false
@@ -402,6 +414,8 @@ struct ContentView: View {
     func dist(_ r: CGRect, _ p: CGPoint) -> CGFloat { hypot(max(r.minX - p.x, 0, p.x - r.maxX), max(r.minY - p.y, 0, p.y - r.maxY)) }
     @State var showGallery = false
     @State var showBattery = false
+    @State var showHealth = false
+    @State var showSmart = false
 
     var acc: Color {
         let c = Renderer.colors[min(m.d.color, Renderer.colors.count - 1)]
@@ -483,6 +497,8 @@ struct ContentView: View {
                 LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
                     tile("square.grid.2x2.fill", "Tema galerisi", Gallery.name(m.d.template) ?? Renderer.templates[min(m.d.template, Renderer.templates.count - 1)]) { showGallery = true }
                     tile("battery.75", "Saat pili", m.battery.map { "%\($0)" } ?? "—") { showBattery = true }
+                    tile("heart.text.square.fill", "Sağlık", "Adım ve uyku") { showHealth = true }
+                    tile("sparkles", "Akıllı özellikler", "Uyarılar, otomatik kadran") { showSmart = true }
                     tile("textformat", "Şablon ve yazı tipi", Renderer.fonts[min(m.d.font, Renderer.fonts.count - 1)]) { panel = .sablon }
                     tile("paintpalette.fill", "Arka plan ve renk", Renderer.styles[min(m.d.style, Renderer.styles.count - 1)]) { panel = .arka }
                     tile("list.bullet.rectangle", "Kadranda göster", "Tarih, adım, pil…") { panel = .goster }
@@ -502,6 +518,8 @@ struct ContentView: View {
         .preferredColorScheme(.dark)
         .sheet(isPresented: $showDevices) { deviceSheet }
         .sheet(isPresented: $showBattery) { BatteryView(m: m) }
+        .sheet(isPresented: $showHealth) { HealthView(m: m) }
+        .sheet(isPresented: $showSmart) { SmartView(m: m) }
         .sheet(isPresented: $showGallery) { GalleryView(design: m.d) { t in m.d.template = t; showGallery = false } }
         .sheet(item: $panel) { p in panelSheet(p) }
         .onChange(of: phase) { p in
@@ -615,6 +633,8 @@ struct ContentView: View {
         case .ayar:
             Toggle("Daima açık ekran", isOn: Binding(get: { m.aod }, set: { m.setAOD($0) })).tint(acc).disabled(m.busy)
             Button("Saati şimdi ayarla") { m.syncTime() }.buttonStyle(Pill()).disabled(m.busy)
+            section("Profil")
+            ProfileView(m: m)
             section("Bildirimler")
             Button("Saatte bütün bildirimleri aç") { m.enableNotifications() }.buttonStyle(Pill()).disabled(m.busy)
             Text("KIE OS'un saate gönderdiği bildirim izinlerinin aynısını gönderir (bütün uygulamalar açık). iPhone'da Ayarlar › Bluetooth › Ks Pro › \"Sistem Bildirimlerini Paylaş\" de açık olmalı.")

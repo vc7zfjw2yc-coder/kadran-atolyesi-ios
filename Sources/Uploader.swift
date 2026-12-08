@@ -137,14 +137,16 @@ final class Uploader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
     // MARK: - gönderme
 
     /// file nil ise yalnız hava durumu gönderilir
-    func upload(id: UUID, file: Data?, faceId: Int, weather: [UInt8]? = nil, contacts: [[UInt8]]? = nil, aod: Bool? = nil, notice: (String, String)? = nil, notifyAll: Bool = false, done: @escaping (Bool, String) -> Void) {
+    func upload(id: UUID, file: Data?, faceId: Int, weather: [UInt8]? = nil, contacts: [[UInt8]]? = nil, aod: Bool? = nil, notice: (String, String)? = nil, notifyAll: Bool = false, health: Bool = false, profile: [UInt8]? = nil, done: @escaping (Bool, String) -> Void) {
         DispatchQueue.global().async {
             var ok = true
             var message = file != nil ? (weather != nil ? "Kadran ve hava durumu saate gönderildi." : "Kadran saate gönderildi.")
                 : (weather != nil ? "Hava durumu saate gönderildi." : "Saat ayarlandı.")
             self.busy = true
             do {
-                try self.run(id: id, file: file, faceId: faceId, weather: weather, contacts: contacts, aod: aod, notice: notice, notifyAll: notifyAll)
+                try self.run(id: id, file: file, faceId: faceId, weather: weather, contacts: contacts, aod: aod, notice: notice, notifyAll: notifyAll, health: health, profile: profile)
+                if health { message = "Sağlık verileri saatten alındı." }
+                if profile != nil { message = "Profil saate gönderildi." }
                 if notice != nil { message = "Mesaj saate gönderildi." }
                 if notifyAll { message = "Saatin bildirim izinleri açıldı." }
                 if contacts != nil { message = "Rehber saate gönderildi." }
@@ -168,6 +170,8 @@ final class Uploader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
     }
 
     var onBattery: ((Int) -> Void)?
+    var onHealth: (([[UInt8]], [[UInt8]]) -> Void)?
+    var onDisconnect: (() -> Void)?
 
     private func log(_ s: String) { DispatchQueue.main.async { self.onLog?(s) } }
 
@@ -176,7 +180,7 @@ final class Uploader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
         if !connected { throw Fail("bağlantı koptu") }
     }
 
-    private func run(id: UUID, file: Data?, faceId: Int, weather: [UInt8]?, contacts: [[UInt8]]?, aod: Bool?, notice: (String, String)? = nil, notifyAll: Bool = false) throws {
+    private func run(id: UUID, file: Data?, faceId: Int, weather: [UInt8]?, contacts: [[UInt8]]?, aod: Bool?, notice: (String, String)? = nil, notifyAll: Bool = false, health: Bool = false, profile: [UInt8]? = nil) throws {
         // arka planda yeni açılmışsa Bluetooth'un hazır olmasını kısa süre bekle
         func waitReady(_ n: Int) { for _ in 0..<n where central.state == .unknown || central.state == .resetting { Thread.sleep(forTimeInterval: 0.1) } }
         waitReady(80)
@@ -264,6 +268,30 @@ final class Uploader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
             rest += item(0x04, [UInt8](f.string(from: Date()).utf8))
             try cmd(p, cw, 0x79, 0x71, [UInt8(rest.count & 0xff), UInt8(rest.count >> 8)] + rest)
             _ = try waitCmd(0x01, 5)
+        }
+        if let pr = profile {
+            // KIE OS kaydından: 0x30 = profil [cinsiyet][yaş][boy cm][kilo x10, 2 bayt]
+            try cmd(p, cw, 0x30, 0x71, pr)
+            _ = try waitCmd(0x01, 5)
+        }
+        if health {
+            // KIE OS kaydından: 0x52 kayıt sayıları; 0x54 adım kayıtları (yarım saatlik); 0x56 uyku evreleri. Saatteki kayıtlar silinmez.
+            try cmd(p, cw, 0x52, 0x70, [0])
+            let cnt = try waitCmd(0x52, 5)
+            let nSteps = cnt.count >= 2 ? Int(cnt[0]) | Int(cnt[1]) << 8 : 0
+            let nSleep = cnt.count >= 4 ? Int(cnt[2]) | Int(cnt[3]) << 8 : 0
+            var steps: [[UInt8]] = [], sleep: [[UInt8]] = []
+            if nSteps > 0 {
+                log("Adım kayıtları alınıyor… (\(nSteps))")
+                try cmd(p, cw, 0x54, 0x70, [0, 0])
+                for _ in 0..<nSteps { guard let r = try? waitCmd(0x54, 4) else { break }; steps.append(r) }
+            }
+            if nSleep > 0 {
+                log("Uyku kayıtları alınıyor… (\(nSleep))")
+                try cmd(p, cw, 0x56, 0x70, [0, 0])
+                for _ in 0..<nSleep { guard let r = try? waitCmd(0x56, 4) else { break }; sleep.append(r) }
+            }
+            DispatchQueue.main.async { self.onHealth?(steps, sleep) }
         }
         if let file = file { try sendFile(p, cw, fc, fd, file, faceId) }
         if let w = weather {
@@ -429,6 +457,7 @@ final class Uploader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
     }
     func centralManager(_ c: CBCentralManager, didDisconnectPeripheral p: CBPeripheral, error: Error?) {
         connected = false; linkReady = false; attaching = false; op.signal(); ready.signal()
+        if keepAlive { DispatchQueue.main.async { self.onDisconnect?() } }
         // kalıcı bağlantı: saat uzaklaşınca/kapanınca bekleyen bağlantı isteği bırak, yakına gelince iOS bağlar
         if keepAlive && !busy { q.asyncAfter(deadline: .now() + 2) { if !self.busy && p.state == .disconnected { self.central.connect(p, options: nil) } } }
     }

@@ -26,5 +26,8 @@ struct KadranShortcuts: AppShortcutsProvider {
             "\(.applicationName) ile saatin pilini öğren",
             "Saatimin şarjı \(.applicationName)",
         ])
+        AppShortcut(intent: SendWatchMessageIntent(), phrases: [
+            "\(.applicationName) saate mesaj gönder",
+        ])
     }
 }
