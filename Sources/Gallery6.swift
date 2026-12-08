@@ -16,6 +16,7 @@ extension Gallery {
         ("Ay evresi", "Apple tarzı", { apLunar($0) }),
         ("Güneş grafiği", "Apple tarzı", { apSolar($0) }),
         ("Çok büyük", "Apple tarzı", { apXL($0) }),
+        ("Köşeli klasik", "Apple tarzı", { apCorners($0) }),
     ]
 
     static func accRGB(_ s: Design) -> [Double] {
@@ -315,6 +316,53 @@ extension Gallery {
         let x0 = CX - hc.dw
         L.items.append(Renderer.Item(6, hc.hd, x0, 20, type: DataType.hour, dw: hc.dw, dh: hc.dh, sample: t.h, pad2: true))
         L.items.append(Renderer.Item(6, hc.md, x0, H - 20 - hc.dh, type: DataType.minute, dw: hc.dw, dh: hc.dh, sample: t.m, pad2: true))
+        return L
+    }
+    // MARK: Köşeli klasik: ince dakika halkası, köşelerde sıcaklık, ay, aktivite halkaları ve dijital saat
+
+    static func apCorners(_ s: Design) -> Renderer.Layout {
+        let bg = black(), c = bg.ctx
+        let cen = CGPoint(x: CGFloat(CX), y: CGFloat(CY))
+        // ince dakika çizgileri (saniye halkası)
+        for i in 0..<240 {
+            let (dx, dy) = ang(CGFloat(i) * 1.5)
+            let r1: CGFloat = 168, r2: CGFloat = i % 4 == 0 ? 156 : 161
+            c.setStrokeColor(UIColor(white: 1, alpha: i % 4 == 0 ? 0.55 : 0.28).cgColor); c.setLineWidth(1)
+            c.move(to: CGPoint(x: cen.x + dx * r1, y: cen.y + dy * r1)); c.addLine(to: CGPoint(x: cen.x + dx * r2, y: cen.y + dy * r2)); c.strokePath()
+        }
+        // dakika sayıları
+        for i in 0..<12 {
+            let (dx, dy) = ang(CGFloat(i) * 30)
+            text(bg, i == 0 ? "60" : String(format: "%02d", i * 5), 2, 14, UIColor(white: 1, alpha: 0.75), cx: cen.x + dx * 184, cy: cen.y + dy * 184)
+        }
+        // saat çubukları
+        c.setStrokeColor(UIColor.white.cgColor); c.setLineWidth(6); c.setLineCap(.round)
+        for i in 0..<12 {
+            let (dx, dy) = ang(CGFloat(i) * 30)
+            c.move(to: CGPoint(x: cen.x + dx * 112, y: cen.y + dy * 112)); c.addLine(to: CGPoint(x: cen.x + dx * 140, y: cen.y + dy * 140)); c.strokePath()
+        }
+        // sağ üst: ayın bugünkü hali
+        bg.draw(moonDisk(54, moonPhase()), W - 78, 20)
+        var L = Renderer.Layout(bg: bg)
+        // sol üst: canlı sıcaklık
+        let nd = Renderer.digitSet(Renderer.font(2, 30), UIColor(white: 1, alpha: 0.9), UIColor(white: 1, alpha: 0.9))
+        let minus = Bitmap(nd.w, nd.h)
+        minus.ctx.setFillColor(UIColor.white.cgColor); minus.ctx.fill(CGRect(x: CGFloat(nd.w) * 0.15, y: CGFloat(nd.h) * 0.46, width: CGFloat(nd.w) * 0.7, height: CGFloat(nd.h) * 0.1))
+        let t = Renderer.Item(6, nd.imgs, 24, 24, type: Weather.typeTemp, align: Align.left, dw: nd.w, dh: nd.h, sample: 22)
+        t.minus = minus
+        L.items.append(t)
+        L.items.append(Renderer.Item(4, [Renderer.textImage(Renderer.font(2, 22), "°", .white)], 24 + 2 * nd.w + 2, 22))
+        // sol alt: aktivite halkaları (adım, pil, nabız)
+        let rc: [(Int, Int, UIColor, Int)] = [(76, Templates.gaugeSteps, col(250, 40, 80), 7), (56, Templates.gaugeBattery, col(160, 255, 40), 8), (36, Templates.gaugeHeart, col(40, 220, 255), 6)]
+        for r in rc {
+            L.items.append(Renderer.Item(5, fullRing(r.0, 8, r.2, r.2.withAlphaComponent(0.25)), 62 - r.0 / 2, H - 62 - r.0 / 2, type: r.1, sample: r.3))
+        }
+        // sağ alt: dijital saat
+        let ck = clk(s.font, 40, 140, UIColor(white: 1, alpha: 0.9), UIColor(white: 1, alpha: 0.9))
+        putClock(&L, ck, H - 30 - ck.dh, x: W - 24 - (4 * ck.dw + ck.cw))
+        // ibreler: beyaz, ince turuncu saniye
+        hands(&L, hour: baton(12, 96, 16, .white), hourLen: 96, minute: baton(10, 152, 20, .white), minuteLen: 152,
+              second: needle(168, 34, col(255, 160, 90), 1.6), secondLen: 168, cap: .white)
         return L
     }
 }
