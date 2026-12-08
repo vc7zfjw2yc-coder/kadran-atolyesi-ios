@@ -619,7 +619,7 @@ enum Renderer {
         if !hid.isEmpty {
             var drop = Set<ObjectIdentifier>()
             for g in groups(L) where hid.contains(g.key) { for it in g.items { drop.insert(ObjectIdentifier(it)) } }
-            if hid.contains("ibre") { for it in L.items where it.kind == 8 || (it.kind == 4 && it.x == CX - 10 && it.y == CY - 10 && it.imgs[0].w == 20) { drop.insert(ObjectIdentifier(it)) } }
+            if hid.contains("ibre") { for it in L.items where it.kind == 8 || (it.kind == 4 && it.x == W / 2 - 10 && it.y == H / 2 - 10 && it.imgs[0].w == 20) { drop.insert(ObjectIdentifier(it)) } }
             L.items.removeAll { drop.contains(ObjectIdentifier($0)) }
         }
         // öğe renkleri
