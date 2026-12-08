@@ -17,6 +17,12 @@ extension Gallery {
         ("Güneş grafiği", "Apple tarzı", { apSolar($0) }),
         ("Çok büyük", "Apple tarzı", { apXL($0) }),
         ("Köşeli klasik", "Apple tarzı", { apCorners($0) }),
+        ("Modüler Ultra", "Apple tarzı", { apUltra($0) }),
+        ("Yol bulucu", "Apple tarzı", { apWayfinder($0) }),
+        ("Kaşif", "Apple tarzı", { apExplorer($0) }),
+        ("Aktivite dijital", "Apple tarzı", { apActivityDigital($0) }),
+        ("Kaleydoskop", "Apple tarzı", { apKaleido($0) }),
+        ("Gradyan dijital", "Apple tarzı", { apGradDigital($0) }),
     ]
 
     static func accRGB(_ s: Design) -> [Double] {
@@ -348,9 +354,9 @@ extension Gallery {
             text(bg, "\(i)", 2, big ? 44 : 32, .white, cx: p.x, cy: p.y)
             c.restoreGState()
         }
-        // sağ üst: ayın bugünkü hali
-        bg.draw(moonDisk(54, moonPhase()), W - 78, 20)
         var L = Renderer.Layout(bg: bg)
+        // sağ üst: bağlantı simgesi
+        if s.showLink { let ic = Renderer.linkIcons(18); L.items.append(Renderer.Item(5, ic, W - 30 - ic[0].w, 30, type: Renderer.typeLink, sample: 1)) }
         // sol üst: canlı sıcaklık
         let nd = Renderer.digitSet(Renderer.font(2, 30), UIColor(white: 1, alpha: 0.9), UIColor(white: 1, alpha: 0.9))
         let minus = Bitmap(nd.w, nd.h)
@@ -370,6 +376,176 @@ extension Gallery {
         // ibreler: beyaz, ince turuncu saniye
         hands(&L, hour: baton(12, 90, 16, .white), hourLen: 90, minute: baton(9, 148, 20, .white), minuteLen: 148,
               second: needle(166, 34, Renderer.ui(s), 2), secondLen: 166, cap: Renderer.ui(s))
+        return L
+    }
+    // MARK: Modüler Ultra: kenarda saniye çizgileri, büyük saat, bilgiler
+
+    static func edgeTicks(_ c: CGContext, _ col: UIColor, _ dim: UIColor) {
+        for i in 0..<60 {
+            let p1 = rectPoint(CGFloat(i) * 6, CGRect(x: 6, y: 6, width: W - 12, height: H - 12))
+            let p2 = rectPoint(CGFloat(i) * 6, CGRect(x: i % 5 == 0 ? 24 : 16, y: i % 5 == 0 ? 24 : 16, width: W - (i % 5 == 0 ? 48 : 32), height: H - (i % 5 == 0 ? 48 : 32)))
+            c.setStrokeColor((i % 5 == 0 ? col : dim).cgColor); c.setLineWidth(i % 5 == 0 ? 3 : 1.5)
+            c.move(to: p1); c.addLine(to: p2); c.strokePath()
+        }
+    }
+
+    static func apUltra(_ s: Design) -> Renderer.Layout {
+        let bg = black(), c = bg.ctx
+        let acc = Renderer.ui(s)
+        edgeTicks(c, acc, UIColor(white: 1, alpha: 0.3))
+        let cards: [CGRect] = [CGRect(x: 40, y: 300, width: 160, height: 70), CGRect(x: 210, y: 300, width: 160, height: 70)]
+        for k in cards { c.setFillColor(col(24, 24, 28).cgColor); c.addPath(UIBezierPath(roundedRect: k, cornerRadius: 16).cgPath); c.fillPath() }
+        bg.draw(Renderer.icon(0, 22, acc), Int(cards[0].minX) + 12, Int(cards[0].midY) - 11)
+        bg.draw(Renderer.icon(2, 22, col(80, 230, 110)), Int(cards[1].minX) + 12, Int(cards[1].midY) - 11)
+        var L = Renderer.Layout(bg: bg)
+        dayDate(&L, 46, 52, 22, acc)
+        liveIcon(&L, 40, W - 136, 44)
+        liveTemp(&L, Renderer.digitSet(Renderer.font(2, 28), .white, .white), right: W - 62, y: 50, unitFont: Renderer.font(2, 14), color: .white, unitDY: 2)
+        let ck = clk(s.font, 150, W - 80, .white, col(230, 232, 240))
+        putClock(&L, ck, 104)
+        _ = numberItem(&L, 30, .white, Int(cards[0].minX) + 44, Int(cards[0].midY) - 17, DataType.steps, 6240, Align.left)
+        let nd = Renderer.digitSet(Renderer.font(2, 30), .white, .white)
+        Templates.pctNumber(&L, nd, Renderer.textImage(Renderer.font(2, 20), "%", .white), Int(cards[1].minX) + 44 + 3 * nd.w, Int(cards[1].midY) - nd.h / 2, DataType.battery, 85)
+        if s.showLink { let ic = Renderer.linkIcons(16); L.items.append(Renderer.Item(5, ic, CX - ic[0].w / 2, H - 80, type: Renderer.typeLink, sample: 1)) }
+        return L
+    }
+
+    // MARK: Yol bulucu: pusula çerçevesi, köşelerde bilgi
+
+    static func apWayfinder(_ s: Design) -> Renderer.Layout {
+        let bg = black(), c = bg.ctx
+        let acc = Renderer.ui(s), cen = CGPoint(x: CGFloat(CX), y: CGFloat(CY))
+        c.setStrokeColor(UIColor(white: 1, alpha: 0.12).cgColor); c.setLineWidth(34)
+        c.addEllipse(in: CGRect(x: cen.x - 178, y: cen.y - 178, width: 356, height: 356)); c.strokePath()
+        for i in 0..<72 {
+            let (dx, dy) = ang(CGFloat(i) * 5)
+            let big = i % 6 == 0
+            c.setStrokeColor(UIColor(white: 1, alpha: big ? 0.9 : 0.4).cgColor); c.setLineWidth(big ? 2.5 : 1)
+            c.move(to: CGPoint(x: cen.x + dx * 194, y: cen.y + dy * 194)); c.addLine(to: CGPoint(x: cen.x + dx * (big ? 182 : 188), y: cen.y + dy * (big ? 182 : 188))); c.strokePath()
+        }
+        for (i, t) in ["K", "D", "G", "B"].enumerated() {
+            let (dx, dy) = ang(CGFloat(i) * 90)
+            text(bg, t, 2, 22, i == 0 ? acc : .white, cx: cen.x + dx * 172, cy: cen.y + dy * 172)
+        }
+        for i in [30, 60, 120, 150, 210, 240, 300, 330] {
+            let (dx, dy) = ang(CGFloat(i))
+            text(bg, "\(i)", 2, 13, UIColor(white: 1, alpha: 0.7), cx: cen.x + dx * 172, cy: cen.y + dy * 172)
+        }
+        for i in 1...12 where i % 3 != 0 {
+            let (dx, dy) = ang(CGFloat(i) * 30)
+            c.setFillColor(UIColor.white.cgColor); c.fillEllipse(in: CGRect(x: cen.x + dx * 130 - 5, y: cen.y + dy * 130 - 5, width: 10, height: 10))
+        }
+        for i in [12, 3, 6, 9] {
+            let (dx, dy) = ang(CGFloat(i % 12) * 30)
+            text(bg, "\(i)", 2, 34, .white, cx: cen.x + dx * 128, cy: cen.y + dy * 128)
+        }
+        bg.draw(Renderer.icon(0, 20, acc), 20, H - 70)
+        var L = Renderer.Layout(bg: bg)
+        dayDate(&L, 20, 16, 20, acc)
+        let nd = Renderer.digitSet(Renderer.font(2, 22), .white, .white)
+        Templates.pctNumber(&L, nd, Renderer.textImage(Renderer.font(2, 15), "%", .white), W - 40, 16, DataType.battery, 85)
+        _ = numberItem(&L, 22, .white, 20, H - 44, DataType.steps, 6240, Align.left)
+        liveIcon(&L, 34, W - 112, H - 74)
+        liveTemp(&L, nd, right: W - 40, y: H - 46, unitFont: Renderer.font(2, 12), color: .white, unitDY: 1)
+        if s.showLink { let ic = Renderer.linkIcons(14); L.items.append(Renderer.Item(5, ic, CX - ic[0].w / 2, CY + 52, type: Renderer.typeLink, sample: 1)) }
+        hands(&L, hour: baton(12, 92, 16, .white), hourLen: 92, minute: baton(9, 150, 20, .white), minuteLen: 150,
+              second: needle(160, 30, acc, 2), secondLen: 160, cap: acc)
+        return L
+    }
+
+    // MARK: Kaşif: büyük 12-3-6-9, yeşil sinyal noktaları
+
+    static func apExplorer(_ s: Design) -> Renderer.Layout {
+        let bg = black(), c = bg.ctx
+        let green = col(60, 230, 90), cen = CGPoint(x: CGFloat(CX), y: CGFloat(CY))
+        ticks(c, 192, 14, 6, .white, UIColor(white: 1, alpha: 0.35), 4, 1.5)
+        for i in [12, 3, 6, 9] {
+            let (dx, dy) = ang(CGFloat(i % 12) * 30)
+            text(bg, "\(i)", 2, 64, .white, cx: cen.x + dx * 140, cy: cen.y + dy * 140)
+        }
+        // sinyal noktaları (süs)
+        for k in 0..<4 {
+            c.setFillColor(green.withAlphaComponent(k < 3 ? 1 : 0.3).cgColor)
+            c.fillEllipse(in: CGRect(x: cen.x - 36 + CGFloat(k) * 20, y: cen.y - 92, width: 12, height: 12))
+        }
+        var L = Renderer.Layout(bg: bg)
+        if s.date { Templates.date(&L, s, 2, CX, CY + 62, 20, center: true, dayColor: green) }
+        hands(&L, hour: baton(14, 100, 16, .white), hourLen: 100, minute: baton(10, 162, 20, .white), minuteLen: 162,
+              second: needle(180, 30, green, 2.4), secondLen: 180, cap: green)
+        return L
+    }
+
+    // MARK: Aktivite dijital: büyük halkalar, sağda değerler
+
+    static func apActivityDigital(_ s: Design) -> Renderer.Layout {
+        let bg = black()
+        let red = col(255, 30, 90), green = col(150, 255, 0), cyan = col(0, 235, 255)
+        text(bg, "ADIM", 2, 14, red, cx: 330, cy: 250)
+        text(bg, "PİL", 2, 14, green, cx: 330, cy: 330)
+        text(bg, "NABIZ", 2, 14, cyan, cx: 330, cy: 410)
+        var L = Renderer.Layout(bg: bg)
+        dayDate(&L, 26, 34, 22, Renderer.ui(s))
+        let ck = clk(s.font, 70, 220, .white, .white)
+        putClock(&L, ck, 24, x: W - 24 - (4 * ck.dw + ck.cw))
+        let cy = 330
+        for r in [(220, Templates.gaugeSteps, red, 7), (164, Templates.gaugeBattery, green, 8), (108, Templates.gaugeHeart, cyan, 6)] as [(Int, Int, UIColor, Int)] {
+            L.items.append(Renderer.Item(5, fullRing(r.0, 24, r.2, r.2.withAlphaComponent(0.22)), 130 - r.0 / 2, cy - r.0 / 2, type: r.1, sample: r.3))
+        }
+        _ = numberItem(&L, 30, red, 330, 262, DataType.steps, 6240, Align.center)
+        _ = numberItem(&L, 30, green, 330, 342, DataType.battery, 85, Align.center)
+        _ = numberItem(&L, 30, cyan, 330, 422, DataType.heart, 72, Align.center)
+        return L
+    }
+
+    // MARK: Kaleydoskop: simetrik renk deseni, ortada saat
+
+    static func apKaleido(_ s: Design) -> Renderer.Layout {
+        let a = accRGB(s)
+        let bg = black(), c = bg.ctx
+        let cen = CGPoint(x: CGFloat(CX), y: CGFloat(CY))
+        let pal: [[Double]] = [a, [255 - a[0] * 0.5, a[1] * 0.6, 255 - a[2] * 0.3], [a[2], a[0], a[1]], [255, 210, 80], [40, 220, 200]]
+        var seed: UInt64 = 21
+        func r() -> CGFloat { seed = seed &* 6364136223846793005 &+ 1442695040888963407; return CGFloat((seed >> 33) % 10000) / 10000 }
+        let n = 12
+        for layer in 0..<6 {
+            let rad = 300 - CGFloat(layer) * 44
+            let col0 = uc(pal[layer % pal.count])
+            let tw = 0.2 + r() * 0.5, sp = r() * 0.6
+            for k in 0..<n {
+                let a0 = CGFloat(k) / CGFloat(n) * 2 * .pi + (layer % 2 == 0 ? 0 : .pi / CGFloat(n))
+                let p = CGMutablePath()
+                p.move(to: cen)
+                p.addLine(to: CGPoint(x: cen.x + cos(a0 - tw * 0.26) * rad, y: cen.y + sin(a0 - tw * 0.26) * rad))
+                p.addLine(to: CGPoint(x: cen.x + cos(a0 + sp * 0.1) * rad * 0.8, y: cen.y + sin(a0 + sp * 0.1) * rad * 0.8))
+                p.addLine(to: CGPoint(x: cen.x + cos(a0 + tw * 0.26) * rad, y: cen.y + sin(a0 + tw * 0.26) * rad))
+                p.closeSubpath()
+                c.addPath(p); c.setFillColor(col0.withAlphaComponent(0.85).cgColor); c.fillPath()
+            }
+        }
+        c.setFillColor(UIColor(white: 0, alpha: 0.82).cgColor); c.fillEllipse(in: CGRect(x: cen.x - 140, y: cen.y - 80, width: 280, height: 160))
+        var L = Renderer.Layout(bg: bg)
+        let ck = clk(s.font, 84, 240, .white, .white)
+        putClock(&L, ck, CY - ck.dh / 2 - 8)
+        date(&L, s, CY + ck.dh / 2 - 4, .white, size: 18)
+        return L
+    }
+
+    // MARK: Gradyan dijital: renk geçişli dev saat
+
+    static func apGradDigital(_ s: Design) -> Renderer.Layout {
+        let a = accRGB(s)
+        let bg = Bitmap(W, H)
+        Themes.paint(bg) { x, y in
+            let d = sqrt(pow(x - Double(CX), 2) + pow(y - Double(H) * 1.1, 2)) / 600
+            return Themes.lerp([min(255, a[0] + 40), min(255, a[1] + 40), min(255, a[2] + 40)], [0, 0, 0], min(1, d))
+        }
+        var L = Renderer.Layout(bg: bg)
+        dayDate(&L, 30, 40, 24, .white)
+        let top = col(255, 255, 255), bot = uc([a[0] * 0.5 + 127, a[1] * 0.5 + 127, a[2] * 0.5 + 127])
+        let hc = clk(s.font, 190, 2000, top, bot)
+        let t = Templates.now()
+        L.items.append(Renderer.Item(6, hc.hd, 30, 90, type: DataType.hour, dw: hc.dw, dh: hc.dh, sample: t.h, pad2: true))
+        L.items.append(Renderer.Item(6, hc.md, 30, 90 + hc.dh + 4, type: DataType.minute, dw: hc.dw, dh: hc.dh, sample: t.m, pad2: true))
         return L
     }
 }
