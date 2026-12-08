@@ -430,6 +430,7 @@ struct SendWatchMessageIntent: AppIntent {
                 m.up.upload(id: id, file: nil, faceId: 0, notice: (title, body)) { ok, _ in cont.resume(returning: ok) }
             }
         }
-        return .result(dialog: ok ? "Mesaj saate gönderildi." : "Mesaj gönderilemedi; saat yakında ve Bluetooth açık mı?")
+        let msg = ok ? "Mesaj saate gönderildi." : "Mesaj gönderilemedi; saat yakında ve Bluetooth açık mı?"
+        return .result(dialog: IntentDialog(stringLiteral: msg))
     }
 }
