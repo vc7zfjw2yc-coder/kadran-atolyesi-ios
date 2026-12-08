@@ -172,6 +172,7 @@ final class Uploader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
     var onBattery: ((Int) -> Void)?
     var onHealth: (([[UInt8]], [[UInt8]]) -> Void)?
     var onDisconnect: (() -> Void)?
+    var onEvent: (([UInt8]) -> Void)?
 
     private func log(_ s: String) { DispatchQueue.main.async { self.onLog?(s) } }
 
@@ -489,6 +490,12 @@ final class Uploader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
 
     func peripheral(_ p: CBPeripheral, didUpdateValueFor c: CBCharacteristic, error: Error?) {
         guard let v = c.value else { return }
+        // boştayken saatten kendiliğinden gelenler (kamera deklanşörü, müzik vb. olaylar)
+        if !busy && c.uuid != Uploader.cFileCtrl {
+            let b = [UInt8](v)
+            DispatchQueue.main.async { self.onEvent?(b) }
+            return
+        }
         lock.lock()
         if c.uuid == Uploader.cFileCtrl { fileQ.append(v) } else if c.uuid == Uploader.cCmdN { cmdQ.append(v) }
         lock.unlock()

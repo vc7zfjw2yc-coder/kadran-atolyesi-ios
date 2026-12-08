@@ -82,6 +82,19 @@ struct Design: Codable {
     var noteOn: Bool? = nil, noteText: String? = nil, fxOn: Bool? = nil
     var showNote: Bool { get { noteOn ?? false } set { noteOn = newValue } }
     var showFx: Bool { get { fxOn ?? false } set { fxOn = newValue } }
+    // namaz vakti ve vardiya
+    var prayerOn: Bool? = nil, shiftOn: Bool? = nil, shiftCycle: String? = nil, shiftStart: Double? = nil
+    var showPrayer: Bool { get { prayerOn ?? false } set { prayerOn = newValue } }
+    var showShift: Bool { get { shiftOn ?? false } set { shiftOn = newValue } }
+    var shiftText: String {
+        let parts = (shiftCycle ?? "").split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+        guard !parts.isEmpty else { return "Vardiya ayarlanmadı" }
+        let cal = Calendar.current
+        let start = cal.startOfDay(for: Date(timeIntervalSince1970: shiftStart ?? Date().timeIntervalSince1970))
+        let n = cal.dateComponents([.day], from: start, to: cal.startOfDay(for: Date())).day ?? 0
+        func at(_ k: Int) -> String { parts[((k % parts.count) + parts.count) % parts.count] }
+        return "Bugün \(at(n)) · Yarın \(at(n + 1))"
+    }
     // sayaç: kadranda geri/ileri gün sayımı
     var counterOn: Bool? = nil, counterUp: Bool? = nil
     var counterTitle: String? = nil
@@ -517,6 +530,18 @@ enum Renderer {
             it.tag = "doviz"
             L.items.append(it)
         }
+        if s.showPrayer, ![97, 98, 99].contains(s.template) {
+            let img = textImage(font(2, 22), Prayer.nextText(), UIColor(red: 0.55, green: 0.9, blue: 0.75, alpha: 1))
+            let it = Item(4, [img], W / 2 - img.w / 2, 76)
+            it.tag = "namaz"
+            L.items.append(it)
+        }
+        if s.showShift, ![97, 98, 99].contains(s.template) {
+            let img = textImage(font(2, 20), s.shiftText, UIColor(red: 0.75, green: 0.8, blue: 1, alpha: 1))
+            let it = Item(4, [img], W / 2 - img.w / 2, H - 124)
+            it.tag = "vardiya"
+            L.items.append(it)
+        }
         // boyut: grubun ortasına göre büyüt/küçült
         for g in groups(L) where g.key != "saat" {
             let k = s.size(g.key)
@@ -574,7 +599,7 @@ enum Renderer {
             if gs[m.0] == nil { gs[m.0] = Group(key: m.0, name: m.1, rect: b, items: [it]); order.append(m.0) }
             else { gs[m.0]!.items.append(it); gs[m.0]!.rect = gs[m.0]!.rect.union(b) }
         }
-        let tagNames = ["sayac": "Sayaç", "not": "Not", "doviz": "Döviz ve altın"]
+        let tagNames = ["sayac": "Sayaç", "not": "Not", "doviz": "Döviz ve altın", "namaz": "Namaz vakti", "vardiya": "Vardiya"]
         for it in L.items {
             guard let tg = it.tag else { continue }
             gs[tg] = Group(key: tg, name: tagNames[tg] ?? tg, rect: box(it), items: [it]); order.append(tg)

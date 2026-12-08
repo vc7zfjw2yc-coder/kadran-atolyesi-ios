@@ -7,7 +7,34 @@ extension Gallery {
 
     static let extra7: [(String, String, Build)] = [
         ("Fotoğraflı hava", "Canlı hava", { photoWx($0) }),
+        ("Gece kırmızı", "Dijital", { nightRed($0) }),
+        ("Boş tuval", "Dijital", { blankCanvas($0) }),
     ]
+
+    /// Gece: göz yormayan koyu kırmızı, saf siyah zemin (pil dostu)
+    static func nightRed(_ s: Design) -> Renderer.Layout {
+        let bg = Bitmap(W, H)
+        bg.ctx.setFillColor(UIColor.black.cgColor); bg.ctx.fill(CGRect(x: 0, y: 0, width: W, height: H))
+        var L = Renderer.Layout(bg: bg)
+        let red = col(150, 22, 22), dim = col(95, 16, 16)
+        let ck = clk(s.font, 150, W - 50, red, dim)
+        putClock(&L, ck, CY - ck.dh / 2 - 20)
+        if s.date { date(&L, s, CY + ck.dh / 2, dim, size: 22) }
+        return L
+    }
+
+    /// Boş tuval: düz zemin; öğeleri aç-kapa, sürükle, boyutlandır
+    static func blankCanvas(_ s: Design) -> Renderer.Layout {
+        let c = Renderer.colors[min(s.color, Renderer.colors.count - 1)]
+        let a = [Double(c[0]), Double(c[1]), Double(c[2])]
+        let bg = rows([a[0] * 0.22, a[1] * 0.22, a[2] * 0.26], [6, 6, 8])
+        var L = Renderer.Layout(bg: bg)
+        let ck = clk(s.font, 120, W - 60, .white, col(225, 228, 238))
+        putClock(&L, ck, CY - ck.dh / 2 - 30)
+        if s.date { date(&L, s, CY + ck.dh / 2 - 10, Renderer.ui(s), size: 22) }
+        battery(&L, s, CX - 46, H - 50)
+        return L
+    }
 
     static func photoBg() -> Bitmap {
         let b = Bitmap(W, H), c = b.ctx

@@ -122,7 +122,7 @@ final class Model: ObservableObject {
         NotificationCenter.default.addObserver(forName: UIDevice.batteryLevelDidChangeNotification, object: nil, queue: .main) { [weak self] _ in self?.smartTick() }
         if Smart.phoneBatOn { UIDevice.current.isBatteryMonitoringEnabled = true }
         // pil geçmişi için 15 dakikada bir sessizce oku
-        batteryTimer = Timer.scheduledTimer(withTimeInterval: 900, repeats: true) { [weak self] _ in self?.readBattery(quiet: true); DispatchQueue.main.asyncAfter(deadline: .now() + 20) { self?.smartTick() }; DispatchQueue.main.asyncAfter(deadline: .now() + 45) { self?.healthTick() } }
+        batteryTimer = Timer.scheduledTimer(withTimeInterval: 900, repeats: true) { [weak self] _ in self?.readBattery(quiet: true); DispatchQueue.main.asyncAfter(deadline: .now() + 20) { self?.smartTick() }; DispatchQueue.main.asyncAfter(deadline: .now() + 45) { self?.healthTick() }; DispatchQueue.main.asyncAfter(deadline: .now() + 70) { self?.dailyTick() } }
         if let id = deviceId { up.keep(id: id) }
         // harita takibi: 300 m'den fazla gidildiyse ve kadran Harita ise yeniden gönder
         follow.onMove = { [weak self] l in
@@ -163,6 +163,7 @@ final class Model: ObservableObject {
     func linked() {
         UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: ["kopma"])
         DispatchQueue.main.asyncAfter(deadline: .now() + 25) { self.smartTick() }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 50) { self.dailyTick() }
         let age = Date().timeIntervalSince(lastSync ?? .distantPast)
         guard auto, !busy, age > 30 * 60 else { return }
         sendWeather()
@@ -188,7 +189,7 @@ final class Model: ObservableObject {
         lastAuto = Date()
         // Hava kadranı ve Canlı bulut: arka plan/tahmin kadrana çizili; 3 saatten eskiyse kadranı da yenile
         let lastFace = UserDefaults.standard.object(forKey: "lastFace") as? Date ?? .distantPast
-        if (Gallery.baked(d.template) || d.showCounter || d.showFx) && Date().timeIntervalSince(lastFace) > 3 * 3600 { send(); return }
+        if (Gallery.baked(d.template) || d.showCounter || d.showFx || d.showPrayer || d.showShift) && Date().timeIntervalSince(lastFace) > (d.showPrayer ? 3600 : 3 * 3600) { send(); return }
         sendWeather()
     }
 
@@ -362,6 +363,12 @@ final class Model: ObservableObject {
 
     func send(file: Data? = nil, label: String = "") {
         guard let id = deviceId else { status = "Önce saati seç."; return }
+        if file == nil && d.showPrayer && Prayer.times(Date()) == nil && UserDefaults.standard.object(forKey: "prTry") as? Date ?? .distantPast < Date().addingTimeInterval(-600) {
+            UserDefaults.standard.set(Date(), forKey: "prTry")
+            busy = true; status = "Namaz vakitleri alınıyor…"
+            Prayer.fetch { self.busy = false; self.render(); self.send(label: label) }
+            return
+        }
         if file == nil && d.showFx && FX.stale {
             busy = true; status = "Kurlar alınıyor…"
             FX.fetch { self.busy = false; self.render(); self.send(label: label) }
@@ -421,6 +428,7 @@ struct ContentView: View {
     @State var showBattery = false
     @State var showHealth = false
     @State var showSmart = false
+    @State var showDaily = false
 
     var acc: Color {
         let c = Renderer.colors[min(m.d.color, Renderer.colors.count - 1)]
@@ -504,6 +512,7 @@ struct ContentView: View {
                     tile("battery.75", "Saat pili", m.battery.map { "%\($0)" } ?? "—") { showBattery = true }
                     tile("heart.text.square.fill", "Sağlık", "Adım ve uyku") { showHealth = true }
                     tile("sparkles", "Akıllı özellikler", "Uyarılar, otomatik kadran") { showSmart = true }
+                    tile("sun.max.fill", "Günlük hayat", "Kamera, liste, namaz, vardiya…") { showDaily = true }
                     tile("textformat", "Şablon ve yazı tipi", Renderer.fonts[min(m.d.font, Renderer.fonts.count - 1)]) { panel = .sablon }
                     tile("paintpalette.fill", "Arka plan ve renk", Renderer.styles[min(m.d.style, Renderer.styles.count - 1)]) { panel = .arka }
                     tile("list.bullet.rectangle", "Kadranda göster", "Tarih, adım, pil…") { panel = .goster }
@@ -525,6 +534,7 @@ struct ContentView: View {
         .sheet(isPresented: $showBattery) { BatteryView(m: m) }
         .sheet(isPresented: $showHealth) { HealthView(m: m) }
         .sheet(isPresented: $showSmart) { SmartView(m: m) }
+        .sheet(isPresented: $showDaily) { DailyView(m: m) }
         .sheet(isPresented: $showGallery) { GalleryView(design: m.d) { t in m.d.template = t; showGallery = false } }
         .sheet(item: $panel) { p in panelSheet(p) }
         .onChange(of: phase) { p in
