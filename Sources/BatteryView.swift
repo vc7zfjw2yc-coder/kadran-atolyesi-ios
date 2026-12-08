@@ -64,7 +64,7 @@ struct BatteryView: View {
     var samples: [BatterySample] { BatteryLog.all() }
 
     func color(_ v: Int) -> Color {
-        v <= 15 ? Color(red: 1, green: 0.35, blue: 0.35) : (v <= 35 ? Color(red: 1, green: 0.75, blue: 0.2) : Color(red: 0.3, green: 0.85, blue: 0.45))
+        v < 20 ? Color(red: 1, green: 0.35, blue: 0.35) : (v <= 35 ? Color(red: 1, green: 0.75, blue: 0.2) : Color(red: 0.3, green: 0.85, blue: 0.45))
     }
 
     func fmtDuration(_ h: Double) -> String {
