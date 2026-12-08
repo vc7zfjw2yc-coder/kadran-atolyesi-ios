@@ -482,6 +482,7 @@ enum Renderer {
         var x: Int, y: Int
         let type: Int, align: Int, sample: Int
         var dw: Int, dh: Int
+        var batIcon = false   // pil simgesinden çevrilmiş canlı gösterge (pil grubunda kalır)
         let pad2: Bool
         var minus: Bitmap? = nil   // sayı: eksi işareti (sıcaklık)
         var tag: String? = nil     // özel sabit öğeler (ör. "sayac") sürüklenebilsin
@@ -647,7 +648,7 @@ enum Renderer {
         for (i, it) in L.items.enumerated() where it.kind == 4 {
             guard let meta = batteryIcons[ObjectIdentifier(it.imgs[0])] else { continue }
             let g = Item(5, batteryFrames(meta.0, meta.1), it.x, it.y, type: Templates.gaugeBattery, sample: 8)
-            g.tag = it.tag
+            g.tag = it.tag; g.batIcon = true
             L.items[i] = g
         }
         batteryIcons = [:]
@@ -692,10 +693,19 @@ enum Renderer {
             for it in g.items { it.x += dx; it.y += dy }
         }
         // güvenlik: ekran dışına taşan öğe saatte siyah ekrana yol açar, içeri it
-        for it in L.items where it.kind != 8 {
-            let b = box(it)
-            if b.minX < 0 { it.x -= Int(floor(b.minX)) } else if b.maxX > CGFloat(W) { it.x -= Int(ceil(b.maxX)) - W }
-            if b.minY < 0 { it.y -= Int(floor(b.minY)) } else if b.maxY > CGFloat(H) { it.y -= Int(ceil(b.maxY)) - H }
+        // önce gruplar bütün olarak (parçaları birbirinden ayrılmasın), sonra tek kalan öğeler
+        func push(_ r: CGRect) -> (Int, Int) {
+            let dx = r.minX < 0 ? -Int(floor(r.minX)) : (r.maxX > CGFloat(W) ? W - Int(ceil(r.maxX)) : 0)
+            let dy = r.minY < 0 ? -Int(floor(r.minY)) : (r.maxY > CGFloat(H) ? H - Int(ceil(r.maxY)) : 0)
+            return (dx, dy)
+        }
+        var done = Set<ObjectIdentifier>()
+        for g in groups(L) {
+            let d = push(g.rect)
+            for it in g.items { done.insert(ObjectIdentifier(it)); it.x += d.0; it.y += d.1 }
+        }
+        for it in L.items where it.kind != 8 && !done.contains(ObjectIdentifier(it)) {
+            let d = push(box(it)); it.x += d.0; it.y += d.1
         }
         return L
     }
@@ -730,7 +740,7 @@ enum Renderer {
         var order: [String] = []
         for it in L.items where (it.kind == 5 || it.kind == 6) && it.tag == nil {
             guard var m = map[it.type] else { continue }
-            if it.type == Templates.gaugeBattery && it.imgs[0].w < 60 { m = ("pil", "Pil") }   // küçük pil simgesi: pil grubunda
+            if it.batIcon { m = ("pil", "Pil") }   // küçük pil simgesi: pil grubunda
             let b = box(it)
             if gs[m.0] == nil { gs[m.0] = Group(key: m.0, name: m.1, rect: b, items: [it]); order.append(m.0) }
             else { gs[m.0]!.items.append(it); gs[m.0]!.rect = gs[m.0]!.rect.union(b) }
@@ -750,6 +760,7 @@ enum Renderer {
                 let r = gs[k]!.rect
                 guard b.midY >= r.minY - 8 && b.midY <= r.maxY + 8 else { continue }
                 let d = b.maxX < r.minX ? r.minX - b.maxX : (b.minX > r.maxX ? b.minX - r.maxX : 0)
+                if k == "saat" && d == 0 { best = k; break }   // iki nokta: hep saatle birlikte
                 if d < 40 && d < bd { bd = d; best = k }
             }
             if let k = best { gs[k]!.items.append(it); gs[k]!.rect = gs[k]!.rect.union(b) }
