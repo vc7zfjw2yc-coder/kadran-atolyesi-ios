@@ -388,8 +388,17 @@ enum Renderer {
         return b
     }
 
-    static func icon(_ which: Int, _ size: Int, _ col: UIColor) -> Bitmap {
+    /// Kadranda canlı pil göstergesine çevrilecek pil simgeleri (simge → boyut, renk); her çizimde sıfırlanır
+    static var batteryIcons: [ObjectIdentifier: (Int, UIColor)] = [:]
+
+    /// Pil simgesinin 11 hali (%0 … %100): saatte pil seviyesine göre dolar
+    static func batteryFrames(_ size: Int, _ col: UIColor) -> [Bitmap] {
+        (0...10).map { icon(2, size, col, level: CGFloat($0) / 10) }
+    }
+
+    static func icon(_ which: Int, _ size: Int, _ col: UIColor, level: CGFloat? = nil) -> Bitmap {
         let b = Bitmap(size, size)
+        if which == 2 && level == nil { batteryIcons[ObjectIdentifier(b)] = (size, col) }
         let c = b.ctx
         let s = CGFloat(size)
         c.setFillColor(col.cgColor); c.setStrokeColor(col.cgColor)
@@ -422,25 +431,44 @@ enum Renderer {
                 c.addLine(to: CGPoint(x: cx - h * 0.02, y: cy + h * 0.06)); c.addLine(to: CGPoint(x: cx - h * 0.12, y: cy + h / 2))
                 c.addLine(to: CGPoint(x: cx + h * 0.22, y: cy - h * 0.06)); c.addLine(to: CGPoint(x: cx + h * 0.02, y: cy - h * 0.06)); c.closePath(); c.fillPath()
             }
+            let lv = level ?? 1, live = level != nil
             switch batStyle {
             case 1:   // dolu
-                c.addPath(UIBezierPath(roundedRect: CGRect(x: s * 0.04, y: s * 0.24, width: s * 0.82, height: s * 0.52), cornerRadius: s * 0.13).cgPath); c.fillPath()
-                c.fill(CGRect(x: s * 0.87, y: s * 0.39, width: s * 0.10, height: s * 0.22))
+                if live {
+                    shell(CGRect(x: s * 0.06, y: s * 0.24, width: s * 0.80, height: s * 0.52), CGRect(x: s * 0.87, y: s * 0.39, width: s * 0.10, height: s * 0.22))
+                    if lv > 0 { c.addPath(UIBezierPath(roundedRect: CGRect(x: s * 0.06, y: s * 0.24, width: s * 0.80 * lv, height: s * 0.52), cornerRadius: s * 0.1).cgPath); c.fillPath() }
+                } else {
+                    c.addPath(UIBezierPath(roundedRect: CGRect(x: s * 0.04, y: s * 0.24, width: s * 0.82, height: s * 0.52), cornerRadius: s * 0.13).cgPath); c.fillPath()
+                    c.fill(CGRect(x: s * 0.87, y: s * 0.39, width: s * 0.10, height: s * 0.22))
+                }
             case 2:   // dikey
                 shell(CGRect(x: s * 0.28, y: s * 0.14, width: s * 0.44, height: s * 0.80), CGRect(x: s * 0.40, y: s * 0.03, width: s * 0.20, height: s * 0.10))
-                c.fill(CGRect(x: s * 0.37, y: s * 0.48, width: s * 0.26, height: s * 0.38))
+                let fh = s * 0.64 * (live ? lv : 0.6)
+                if fh > 0 { c.fill(CGRect(x: s * 0.37, y: s * 0.86 - fh, width: s * 0.26, height: fh)) }
             case 3:   // şimşekli
                 shell(CGRect(x: s * 0.06, y: s * 0.24, width: s * 0.80, height: s * 0.52), CGRect(x: s * 0.86, y: s * 0.40, width: s * 0.11, height: s * 0.20))
+                if live && lv > 0 {
+                    c.saveGState(); c.setAlpha(0.45); c.fill(CGRect(x: s * 0.14, y: s * 0.32, width: s * 0.64 * lv, height: s * 0.36)); c.restoreGState()
+                }
                 bolt(s * 0.46, s * 0.5, s * 0.42)
             case 4:   // bölmeli
                 shell(CGRect(x: s * 0.06, y: s * 0.26, width: s * 0.80, height: s * 0.48), CGRect(x: s * 0.86, y: s * 0.40, width: s * 0.11, height: s * 0.20))
-                for k in 0..<3 { c.fill(CGRect(x: s * (0.15 + CGFloat(k) * 0.22), y: s * 0.36, width: s * 0.16, height: s * 0.28)) }
+                let n = live ? Int((lv * 3).rounded(.up)) : 3
+                for k in 0..<n { c.fill(CGRect(x: s * (0.15 + CGFloat(k) * 0.22), y: s * 0.36, width: s * 0.16, height: s * 0.28)) }
             case 5:   // yuvarlak
-                c.setLineWidth(s * 0.09); c.strokeEllipse(in: CGRect(x: s * 0.08, y: s * 0.08, width: s * 0.84, height: s * 0.84))
+                c.setLineWidth(s * 0.09)
+                if live {
+                    c.saveGState(); c.setAlpha(0.25); c.strokeEllipse(in: CGRect(x: s * 0.08, y: s * 0.08, width: s * 0.84, height: s * 0.84)); c.restoreGState()
+                    if lv > 0 {
+                        c.setLineCap(.round)
+                        c.addArc(center: CGPoint(x: s / 2, y: s / 2), radius: s * 0.42, startAngle: -.pi / 2, endAngle: -.pi / 2 + 2 * .pi * lv, clockwise: false); c.strokePath()
+                    }
+                } else { c.strokeEllipse(in: CGRect(x: s * 0.08, y: s * 0.08, width: s * 0.84, height: s * 0.84)) }
                 bolt(s * 0.5, s * 0.5, s * 0.5)
             default:
                 shell(CGRect(x: s * 0.06, y: s * 0.26, width: s * 0.80, height: s * 0.48), CGRect(x: s * 0.86, y: s * 0.40, width: s * 0.11, height: s * 0.20))
-                c.fill(CGRect(x: s * 0.16, y: s * 0.36, width: s * 0.46, height: s * 0.28))
+                let fw = s * 0.66 * (live ? lv : 0.7)
+                if fw > 0 { c.fill(CGRect(x: s * 0.16, y: s * 0.36, width: fw, height: s * 0.28)) }
             }
         }
         return b
@@ -547,6 +575,7 @@ enum Renderer {
         Gallery.photo = photo
         linkStyle = s.linkStyle ?? 0; linkColor = s.linkColor ?? 0; linkScale = 1.5
         batStyle = s.batStyle ?? 0; batColor = s.batColor
+        batteryIcons = [:]
         var L = baseLayout(s, photo: photo)
         // pil açık ama kadranda pil yüzdesi yoksa: simge + sayı ekle (diğer eklerden önce, öncelikli)
         if s.battery && ![97, 98, 99].contains(s.template) && !L.items.contains(where: { $0.kind == 6 && $0.type == DataType.battery }) {
@@ -614,6 +643,14 @@ enum Renderer {
                 L.items.append(it)
             }
         }
+        // pil simgeleri canlı göstergeye: saatte pil seviyesine göre dolar (öğe sayısı değişmez)
+        for (i, it) in L.items.enumerated() where it.kind == 4 {
+            guard let meta = batteryIcons[ObjectIdentifier(it.imgs[0])] else { continue }
+            let g = Item(5, batteryFrames(meta.0, meta.1), it.x, it.y, type: Templates.gaugeBattery, sample: 8)
+            g.tag = it.tag
+            L.items[i] = g
+        }
+        batteryIcons = [:]
         // silinen öğeler (kadran başına, geri yüklenebilir)
         lastGroups = groups(L).map { ($0.key, $0.name) } + (L.items.contains { $0.kind == 8 } ? [("ibre", "İbreler")] : [])
         let hid = s.hidden
@@ -692,7 +729,8 @@ enum Renderer {
         var gs: [String: Group] = [:]
         var order: [String] = []
         for it in L.items where (it.kind == 5 || it.kind == 6) && it.tag == nil {
-            guard let m = map[it.type] else { continue }
+            guard var m = map[it.type] else { continue }
+            if it.type == Templates.gaugeBattery && it.imgs[0].w < 60 { m = ("pil", "Pil") }   // küçük pil simgesi: pil grubunda
             let b = box(it)
             if gs[m.0] == nil { gs[m.0] = Group(key: m.0, name: m.1, rect: b, items: [it]); order.append(m.0) }
             else { gs[m.0]!.items.append(it); gs[m.0]!.rect = gs[m.0]!.rect.union(b) }
