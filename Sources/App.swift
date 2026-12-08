@@ -62,6 +62,8 @@ final class BackgroundSync {
 final class Model: ObservableObject {
     @Published var d: Design { didSet { save(); render() } }
     @Published var preview: UIImage?
+    @Published var battery: Int? = BatteryLog.all().last?.v
+    var batteryTimer: Timer?
     var groupRects: [(String, String, CGRect)] = []
     @Published var photo: UIImage? = Model.loadPhoto() {
         didSet {
@@ -107,6 +109,9 @@ final class Model: ObservableObject {
         up.onProgress = { [weak self] p in self?.progress = Double(p) / 100 }
         // kalıcı bağlantı: saatte bağlantı simgesi dolu kalır; bağlantı her kurulduğunda (arka planda da) eskiyse güncelle
         up.onLinked = { [weak self] in self?.linked() }
+        up.onBattery = { [weak self] v in BatteryLog.add(v); self?.battery = v }
+        // pil geçmişi için 15 dakikada bir sessizce oku
+        batteryTimer = Timer.scheduledTimer(withTimeInterval: 900, repeats: true) { [weak self] _ in self?.readBattery(quiet: true) }
         if let id = deviceId { up.keep(id: id) }
         // harita takibi: 300 m'den fazla gidildiyse ve kadran Harita ise yeniden gönder
         follow.onMove = { [weak self] l in
@@ -172,6 +177,15 @@ final class Model: ObservableObject {
         let lastFace = UserDefaults.standard.object(forKey: "lastFace") as? Date ?? .distantPast
         if Gallery.baked(d.template) && Date().timeIntervalSince(lastFace) > 3 * 3600 { send(); return }
         sendWeather()
+    }
+
+    /// Saatin pil yüzdesini oku (saat de eşitlenir)
+    func readBattery(quiet: Bool = false) {
+        guard let id = deviceId, !busy, !up.busy else { return }
+        if !quiet { busy = true }
+        up.upload(id: id, file: nil, faceId: 0, weather: nil) { _, _ in
+            if !quiet { self.busy = false }
+        }
     }
 
     func syncTime() {
@@ -327,6 +341,7 @@ struct ContentView: View {
     @State var dragName = ""
     func dist(_ r: CGRect, _ p: CGPoint) -> CGFloat { hypot(max(r.minX - p.x, 0, p.x - r.maxX), max(r.minY - p.y, 0, p.y - r.maxY)) }
     @State var showGallery = false
+    @State var showBattery = false
 
     var acc: Color {
         let c = Renderer.colors[min(m.d.color, Renderer.colors.count - 1)]
@@ -348,6 +363,19 @@ struct ContentView: View {
                         Button("Sıfırla") { m.d.resetOffsets() }.font(.footnote)
                     }
                 }
+
+                Button { showBattery = true } label: {
+                    HStack {
+                        Image(systemName: (m.battery ?? 0) > 50 ? "battery.75" : ((m.battery ?? 0) > 20 ? "battery.25" : "battery.0"))
+                        Text("Saat pili").font(.headline)
+                        Spacer()
+                        Text(m.battery.map { "%\($0)" } ?? "—").font(.subheadline).foregroundColor(.gray)
+                        Image(systemName: "chevron.right").foregroundColor(.gray)
+                    }
+                    .padding(.horizontal, 18).frame(height: 54)
+                    .background(RoundedRectangle(cornerRadius: 16).fill(Color(white: 0.12)))
+                }
+                .buttonStyle(.plain)
 
                 Button { showGallery = true } label: {
                     HStack {
@@ -509,6 +537,7 @@ struct ContentView: View {
         }
         .background(Color(red: 0.03, green: 0.03, blue: 0.04).ignoresSafeArea())
         .sheet(isPresented: $showDevices) { deviceSheet }
+        .sheet(isPresented: $showBattery) { BatteryView(m: m) }
         .sheet(isPresented: $showGallery) { GalleryView(design: m.d) { t in m.d.template = t; showGallery = false } }
         .onChange(of: phase) { p in
             if p == .active { m.lastSync = UserDefaults.standard.object(forKey: "lastSync") as? Date; m.autoSync() }

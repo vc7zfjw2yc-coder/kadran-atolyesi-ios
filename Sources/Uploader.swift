@@ -35,7 +35,7 @@ final class Uploader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
     var keepAlive = false
     /// Kalıcı bağlantı (yeniden) kurulunca çağrılır; uygulama arka plandayken de
     var onLinked: (() -> Void)?
-    private var busy = false
+    private(set) var busy = false
     private var linkReady = false
     private var attaching = false
     private var keepId: UUID?
@@ -165,6 +165,8 @@ final class Uploader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
         var errorDescription: String? { m }
     }
 
+    var onBattery: ((Int) -> Void)?
+
     private func log(_ s: String) { DispatchQueue.main.async { self.onLog?(s) } }
 
     private func waitOp(_ sec: Double, _ err: String) throws {
@@ -234,6 +236,11 @@ final class Uploader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
         // saat ve tarihi telefonla eşitle (KIE OS her bağlantıda bunu yapıyor)
         try cmd(p, cw, 0x04, 0x71, Uploader.timePayload())
         _ = try? waitCmd(0x01, 5)
+        // saatin pil yüzdesi (KIE OS kaydından: 0x08 sorgu, yanıtın ilk baytı yüzde)
+        if (try? cmd(p, cw, 0x08, 0x70, [0])) != nil, let r = try? waitCmd(0x08, 4), let v = r.first, v <= 100 {
+            let lv = Int(v)
+            DispatchQueue.main.async { self.onBattery?(lv) }
+        }
         if let file = file { try sendFile(p, cw, fc, fd, file, faceId) }
         if let w = weather {
             log("Hava durumu gönderiliyor…")
