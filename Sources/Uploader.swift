@@ -137,14 +137,16 @@ final class Uploader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
     // MARK: - gönderme
 
     /// file nil ise yalnız hava durumu gönderilir
-    func upload(id: UUID, file: Data?, faceId: Int, weather: [UInt8]? = nil, contacts: [[UInt8]]? = nil, aod: Bool? = nil, done: @escaping (Bool, String) -> Void) {
+    func upload(id: UUID, file: Data?, faceId: Int, weather: [UInt8]? = nil, contacts: [[UInt8]]? = nil, aod: Bool? = nil, notice: (String, String)? = nil, notifyAll: Bool = false, done: @escaping (Bool, String) -> Void) {
         DispatchQueue.global().async {
             var ok = true
             var message = file != nil ? (weather != nil ? "Kadran ve hava durumu saate gönderildi." : "Kadran saate gönderildi.")
                 : (weather != nil ? "Hava durumu saate gönderildi." : "Saat ayarlandı.")
             self.busy = true
             do {
-                try self.run(id: id, file: file, faceId: faceId, weather: weather, contacts: contacts, aod: aod)
+                try self.run(id: id, file: file, faceId: faceId, weather: weather, contacts: contacts, aod: aod, notice: notice, notifyAll: notifyAll)
+                if notice != nil { message = "Mesaj saate gönderildi." }
+                if notifyAll { message = "Saatin bildirim izinleri açıldı." }
                 if contacts != nil { message = "Rehber saate gönderildi." }
                 if let a = aod { message = a ? "Daima açık ekran açıldı." : "Daima açık ekran kapatıldı." }
             } catch {
@@ -174,7 +176,7 @@ final class Uploader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
         if !connected { throw Fail("bağlantı koptu") }
     }
 
-    private func run(id: UUID, file: Data?, faceId: Int, weather: [UInt8]?, contacts: [[UInt8]]?, aod: Bool?) throws {
+    private func run(id: UUID, file: Data?, faceId: Int, weather: [UInt8]?, contacts: [[UInt8]]?, aod: Bool?, notice: (String, String)? = nil, notifyAll: Bool = false) throws {
         // arka planda yeni açılmışsa Bluetooth'un hazır olmasını kısa süre bekle
         func waitReady(_ n: Int) { for _ in 0..<n where central.state == .unknown || central.state == .resetting { Thread.sleep(forTimeInterval: 0.1) } }
         waitReady(80)
@@ -240,6 +242,28 @@ final class Uploader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
         if (try? cmd(p, cw, 0x08, 0x70, [0])) != nil, let r = try? waitCmd(0x08, 4), let v = r.first, v <= 100 {
             let lv = Int(v)
             DispatchQueue.main.async { self.onBattery?(lv) }
+        }
+        if notifyAll {
+            // KIE OS kaydından: 0x05 = uygulama bildirim izinleri (KIE OS'un gönderdiğinin aynısı: hepsi açık)
+            try cmd(p, cw, 0x05, 0x71, [0xff, 0xff, 0xff, 0xff, 0xff, 0x00, 0xff, 0xff])
+            _ = try waitCmd(0x01, 5)
+        }
+        if let n = notice {
+            // KIE OS kaydından: 0x79 = saate bildirim; [uzunluk16][5 x 00] + öğeler [uzunluk16][tür][veri]: 01 uygulama, 02 başlık, 03 metin, 04 zaman
+            func item(_ type: UInt8, _ d: [UInt8]) -> [UInt8] { let l = d.count + 1; return [UInt8(l & 0xff), UInt8(l >> 8), type] + d }
+            func utf(_ t: String, _ max: Int) -> [UInt8] {
+                var b = [UInt8](t.utf8)
+                if b.count > max { b = Array(b.prefix(max)); while let last = b.last, last & 0xc0 == 0x80 { b.removeLast() }; if let last = b.last, last >= 0xc0 { b.removeLast() } }
+                return b
+            }
+            let f = DateFormatter(); f.locale = Locale(identifier: "en_US_POSIX"); f.dateFormat = "yyyyMMdd'T'HHmmss"
+            var rest: [UInt8] = [0, 0, 0, 0, 0]
+            rest += item(0x01, [0x0e])
+            rest += item(0x02, utf(n.0, 40))
+            rest += item(0x03, utf(n.1, 160))
+            rest += item(0x04, [UInt8](f.string(from: Date()).utf8))
+            try cmd(p, cw, 0x79, 0x71, [UInt8(rest.count & 0xff), UInt8(rest.count >> 8)] + rest)
+            _ = try waitCmd(0x01, 5)
         }
         if let file = file { try sendFile(p, cw, fc, fd, file, faceId) }
         if let w = weather {

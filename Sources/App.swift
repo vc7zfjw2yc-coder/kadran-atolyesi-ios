@@ -201,8 +201,35 @@ final class Model: ObservableObject {
                 let end = Date().addingTimeInterval(TimeInterval(minutes * 60))
                 self.timerEnd = end
                 UserDefaults.standard.set(end.timeIntervalSince1970, forKey: "timerEnd")
-                DispatchQueue.main.asyncAfter(deadline: .now() + TimeInterval(minutes * 60) + 1) { if let e = self.timerEnd, e <= Date() { self.timerEnd = nil } }
+                DispatchQueue.main.asyncAfter(deadline: .now() + TimeInterval(minutes * 60)) {
+                    if let e = self.timerEnd, e <= Date().addingTimeInterval(1) {
+                        self.timerEnd = nil
+                        self.sendNotice("Zamanlayıcı", "\(minutes) dakika doldu.", quiet: true)
+                    }
+                }
             }
+        }
+    }
+
+    /// Saate doğrudan mesaj gönder (KIE OS'un bildirim komutu 0x79)
+    func sendNotice(_ title: String, _ body: String, quiet: Bool = false) {
+        guard let id = deviceId else { status = "Önce saati seç."; return }
+        if !quiet { busy = true; statusColor = Color(white: 0.6); status = "Mesaj gönderiliyor…" }
+        up.upload(id: id, file: nil, faceId: 0, notice: (title, body)) { ok, m in
+            if !quiet { self.busy = false }
+            self.status = m
+            self.statusColor = ok ? Color(red: 0.49, green: 0.88, blue: 0.65) : Color(red: 1, green: 0.54, blue: 0.5)
+        }
+    }
+
+    /// Saatin uygulama bildirim izinlerini aç (0x05)
+    func enableNotifications() {
+        guard let id = deviceId else { status = "Önce saati seç."; return }
+        busy = true; statusColor = Color(white: 0.6); status = "Bildirim izinleri gönderiliyor…"
+        up.upload(id: id, file: nil, faceId: 0, notifyAll: true) { ok, m in
+            self.busy = false
+            self.status = m
+            self.statusColor = ok ? Color(red: 0.49, green: 0.88, blue: 0.65) : Color(red: 1, green: 0.54, blue: 0.5)
         }
     }
 
@@ -399,6 +426,8 @@ struct ContentView: View {
     }
     @State var panel: Panel?
     @State var customMin = 25
+    @State var noticeTitle = ""
+    @State var noticeBody = ""
 
     func tile(_ icon: String, _ title: String, _ sub: String, _ action: @escaping () -> Void) -> some View {
         Button(action: action) {
@@ -586,6 +615,15 @@ struct ContentView: View {
         case .ayar:
             Toggle("Daima açık ekran", isOn: Binding(get: { m.aod }, set: { m.setAOD($0) })).tint(acc).disabled(m.busy)
             Button("Saati şimdi ayarla") { m.syncTime() }.buttonStyle(Pill()).disabled(m.busy)
+            section("Bildirimler")
+            Button("Saatte bütün bildirimleri aç") { m.enableNotifications() }.buttonStyle(Pill()).disabled(m.busy)
+            Text("KIE OS'un saate gönderdiği bildirim izinlerinin aynısını gönderir (bütün uygulamalar açık). iPhone'da Ayarlar › Bluetooth › Ks Pro › \"Sistem Bildirimlerini Paylaş\" de açık olmalı.")
+                .font(.footnote).foregroundColor(.gray)
+            section("Saate mesaj gönder")
+            TextField("Başlık", text: $noticeTitle).textFieldStyle(.roundedBorder)
+            TextField("Mesaj", text: $noticeBody).textFieldStyle(.roundedBorder)
+            Button("Saate gönder") { m.sendNotice(noticeTitle.isEmpty ? "Kadran Atölyesi" : noticeTitle, noticeBody) }
+                .buttonStyle(Pill(fill: Color(red: 0.48, green: 0.36, blue: 1))).disabled(m.busy || noticeBody.isEmpty)
             Button("Test dosyası gönder") { panel = nil; DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { showTest = true } }.buttonStyle(Pill()).disabled(m.busy)
             if !m.status.isEmpty { Text(m.status).font(.footnote).foregroundColor(m.statusColor) }
         case .sayac:
@@ -623,7 +661,7 @@ struct ContentView: View {
                     Button("Başlat") { m.startTimer(minutes: customMin) }.buttonStyle(Pill(fill: Color(red: 0.48, green: 0.36, blue: 1))).frame(width: 100)
                 }
             }
-            Text("Süre dolunca telefona bildirim gelir; saat iPhone bildirimlerini alıyorsa saat de titrer ve gösterir.")
+            Text("Süre dolunca uygulama saate doğrudan \"Süre doldu\" mesajı gönderir (uygulama arka planda bağlıyken). Ayrıca telefona da bildirim gelir.")
                 .font(.footnote).foregroundColor(.gray)
         case .rehber:
             Text("Saatten arama yaparken görünecek kişiler (en fazla \(Kisi.max)).").font(.footnote).foregroundColor(.gray)
