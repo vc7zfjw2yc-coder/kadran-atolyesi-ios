@@ -394,15 +394,15 @@ enum Renderer {
     /// Kadranda canlı pil göstergesine çevrilecek pil simgeleri (simge → boyut, renk); her çizimde sıfırlanır
     static var batteryIcons: [ObjectIdentifier: (Int, UIColor)] = [:]
 
-    /// Pil simgesinin 21 hali (%0 … %100, %5 adım): saatte pil seviyesine göre dolar
+    /// Pil simgesinin 101 hali (%0 … %100, %1 adım): saatte pil seviyesine göre dolar
     static func batteryFrames(_ size: Int, _ col: UIColor) -> [Bitmap] {
-        // 21 kare (%5 adım); %20 civarı ve altı kırmızı. Saat kareyi yüzdeye göre seçer, yuvarlama farkına pay bırakıldı
-        (0...20).map { i in
-            if i <= 4 {
+        // 101 kare (%1 adım): saat yüzdeyi doğrudan kareye çevirir, yuvarlama farkı kalmaz. %20'nin altı (%0–19) kırmızı
+        (0...100).map { i in
+            if i < 20 {
                 let keep = batColor; batColor = nil; defer { batColor = keep }
-                return icon(2, size, UIColor(red: 1, green: 0.23, blue: 0.2, alpha: 1), level: CGFloat(i) / 20)
+                return icon(2, size, UIColor(red: 1, green: 0.23, blue: 0.2, alpha: 1), level: CGFloat(i) / 100)
             }
-            return icon(2, size, col, level: CGFloat(i) / 20)
+            return icon(2, size, col, level: CGFloat(i) / 100)
         }
     }
 
@@ -736,7 +736,7 @@ enum Renderer {
         // pil simgeleri canlı göstergeye: saatte pil seviyesine göre dolar (öğe sayısı değişmez)
         for (i, it) in L.items.enumerated() where it.kind == 4 {
             guard let meta = batteryIcons[ObjectIdentifier(it.imgs[0])] else { continue }
-            let g = Item(5, batteryFrames(meta.0, meta.1), it.x, it.y, type: Templates.gaugeBattery, sample: 16)
+            let g = Item(5, batteryFrames(meta.0, meta.1), it.x, it.y, type: Templates.gaugeBattery, sample: 80)
             g.tag = it.tag; g.batIcon = true
             L.items[i] = g
         }
