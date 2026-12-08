@@ -441,7 +441,7 @@ struct ContentView: View {
     }
 
     enum Panel: String, Identifiable {
-        case sablon, arka, goster, baglanti, sayac, hava, ayar, rehber
+        case sablon, arka, goster, baglanti, pil, sayac, hava, ayar, rehber
         var id: String { rawValue }
         var title: String {
             switch self {
@@ -449,6 +449,7 @@ struct ContentView: View {
             case .arka: return "Arka plan ve renk"
             case .goster: return "Kadranda göster"
             case .baglanti: return "Bağlantı simgesi"
+            case .pil: return "Pil simgesi"
             case .hava: return "Hava ve otomatik güncelleme"
             case .ayar: return "Saat ayarları"
             case .rehber: return "Rehber"
@@ -523,6 +524,7 @@ struct ContentView: View {
                     tile("paintpalette.fill", "Arka plan ve renk", Renderer.styles[min(m.d.style, Renderer.styles.count - 1)]) { panel = .arka }
                     tile("list.bullet.rectangle", "Kadranda göster", "Tarih, adım, pil…") { panel = .goster }
                     tile("link", "Bağlantı simgesi", m.d.showLink ? Renderer.linkStyles[min(m.d.linkStyle ?? 0, Renderer.linkStyles.count - 1)] : "Kapalı") { panel = .baglanti }
+                    tile("battery.75percent", "Pil simgesi", Renderer.batStyles[min(m.d.batStyle ?? 0, Renderer.batStyles.count - 1)]) { panel = .pil }
                     tile("cloud.sun.fill", "Hava ve otomatik", m.auto ? "Otomatik açık" : "Otomatik kapalı") { panel = .hava }
                     tile("gearshape.fill", "Saat ayarları", m.aod ? "Daima açık ekran açık" : "Ekran, saat") { panel = .ayar }
                     tile("person.2.fill", "Rehber", "\(m.kisiler.count) kişi") { panel = .rehber }
@@ -652,6 +654,16 @@ struct ContentView: View {
                 sizeRow("baglanti", "Boyut")
                 Text("Bağlıyken seçtiğin renkte, kopunca gri görünür. Yerini önizlemede sürükleyerek değiştirebilirsin.").font(.footnote).foregroundColor(.gray)
             }
+        case .pil:
+            Toggle("Pil yüzdesini göster", isOn: $m.d.battery).tint(acc)
+            section("Biçim")
+            chips(Renderer.batStyles, m.d.batStyle ?? 0) { m.d.batStyle = $0 }
+            section("Renk")
+            Toggle("Rengini ben seçeyim", isOn: Binding(get: { m.d.batColor != nil }, set: { m.d.batColor = $0 ? 0 : nil })).tint(acc)
+            if m.d.batColor != nil { colorRow(Renderer.linkColors, m.d.batColor ?? 0, 36) { m.d.batColor = $0 } }
+            section("Boyut")
+            sizeRow("pil", "Boyut")
+            Text("Kapalıyken simge kadranın kendi rengini kullanır. Yerini önizlemede sürükleyerek değiştirebilirsin.").font(.footnote).foregroundColor(.gray)
         case .hava:
             Toggle("Saati ve hava durumunu otomatik güncelle", isOn: $m.auto).tint(acc)
             Text("Uygulama saate sürekli bağlı kalır. Açılınca, saat yeniden bağlanınca ve arka planda iPhone'un izin verdiği zamanlarda güncellenir. Uygulamayı uygulama değiştiriciden yukarı kaydırıp kapatma." + lastBgText)

@@ -78,6 +78,7 @@ struct Design: Codable {
     var link: Bool? = nil
     var wx: Bool? = nil
     var linkStyle: Int? = nil, linkColor: Int? = nil
+    var batStyle: Int? = nil, batColor: Int? = nil   // pil simgesi: biçim ve renk (nil: kadranın kendi rengi)
     var cv: CanvasSpec? = nil   // kendi kadranın: zemin, katmanlar, öğe renkleri
     var wxTimeOn: Bool? = nil   // kadranda "Hava 13:05" (havanın en son güncellendiği saat)
     var showWxTime: Bool { get { wxTimeOn ?? false } set { wxTimeOn = newValue } }
@@ -402,11 +403,37 @@ enum Renderer {
             c.addCurve(to: CGPoint(x: s * 0.5, y: s * 0.04), control1: CGPoint(x: s * 0.38, y: s * 0.48), control2: CGPoint(x: s * 0.46, y: s * 0.52))
             c.fillPath()
         default:
-            c.setLineWidth(s * 0.09)
-            c.addPath(UIBezierPath(roundedRect: CGRect(x: s * 0.06, y: s * 0.26, width: s * 0.80, height: s * 0.48), cornerRadius: s * 0.1).cgPath)
-            c.strokePath()
-            c.fill(CGRect(x: s * 0.86, y: s * 0.40, width: s * 0.11, height: s * 0.20))
-            c.fill(CGRect(x: s * 0.16, y: s * 0.36, width: s * 0.46, height: s * 0.28))
+            if let bc = batColor { let k = linkColors[min(bc, linkColors.count - 1)]; let u = UIColor(red: k[0] / 255, green: k[1] / 255, blue: k[2] / 255, alpha: 1); c.setFillColor(u.cgColor); c.setStrokeColor(u.cgColor) }
+            func shell(_ r: CGRect, _ tip: CGRect) {
+                c.setLineWidth(s * 0.09)
+                c.addPath(UIBezierPath(roundedRect: r, cornerRadius: s * 0.1).cgPath); c.strokePath()
+                c.fill(tip)
+            }
+            func bolt(_ cx: CGFloat, _ cy: CGFloat, _ h: CGFloat) {
+                c.move(to: CGPoint(x: cx + h * 0.12, y: cy - h / 2)); c.addLine(to: CGPoint(x: cx - h * 0.22, y: cy + h * 0.06))
+                c.addLine(to: CGPoint(x: cx - h * 0.02, y: cy + h * 0.06)); c.addLine(to: CGPoint(x: cx - h * 0.12, y: cy + h / 2))
+                c.addLine(to: CGPoint(x: cx + h * 0.22, y: cy - h * 0.06)); c.addLine(to: CGPoint(x: cx + h * 0.02, y: cy - h * 0.06)); c.closePath(); c.fillPath()
+            }
+            switch batStyle {
+            case 1:   // dolu
+                c.addPath(UIBezierPath(roundedRect: CGRect(x: s * 0.04, y: s * 0.24, width: s * 0.82, height: s * 0.52), cornerRadius: s * 0.13).cgPath); c.fillPath()
+                c.fill(CGRect(x: s * 0.87, y: s * 0.39, width: s * 0.10, height: s * 0.22))
+            case 2:   // dikey
+                shell(CGRect(x: s * 0.28, y: s * 0.14, width: s * 0.44, height: s * 0.80), CGRect(x: s * 0.40, y: s * 0.03, width: s * 0.20, height: s * 0.10))
+                c.fill(CGRect(x: s * 0.37, y: s * 0.48, width: s * 0.26, height: s * 0.38))
+            case 3:   // şimşekli
+                shell(CGRect(x: s * 0.06, y: s * 0.24, width: s * 0.80, height: s * 0.52), CGRect(x: s * 0.86, y: s * 0.40, width: s * 0.11, height: s * 0.20))
+                bolt(s * 0.46, s * 0.5, s * 0.42)
+            case 4:   // bölmeli
+                shell(CGRect(x: s * 0.06, y: s * 0.26, width: s * 0.80, height: s * 0.48), CGRect(x: s * 0.86, y: s * 0.40, width: s * 0.11, height: s * 0.20))
+                for k in 0..<3 { c.fill(CGRect(x: s * (0.15 + CGFloat(k) * 0.22), y: s * 0.36, width: s * 0.16, height: s * 0.28)) }
+            case 5:   // yuvarlak
+                c.setLineWidth(s * 0.09); c.strokeEllipse(in: CGRect(x: s * 0.08, y: s * 0.08, width: s * 0.84, height: s * 0.84))
+                bolt(s * 0.5, s * 0.5, s * 0.5)
+            default:
+                shell(CGRect(x: s * 0.06, y: s * 0.26, width: s * 0.80, height: s * 0.48), CGRect(x: s * 0.86, y: s * 0.40, width: s * 0.11, height: s * 0.20))
+                c.fill(CGRect(x: s * 0.16, y: s * 0.36, width: s * 0.46, height: s * 0.28))
+            }
         }
         return b
     }
@@ -444,6 +471,8 @@ enum Renderer {
     static let linkColorNames = ["Yeşil", "Beyaz", "Mavi", "Turkuaz", "Sarı", "Turuncu", "Kırmızı", "Mor"]
     /// layout() sırasında kullanıcının seçtiği biçim ve renk
     static var linkStyle = 0, linkColor = 0
+    static let batStyles = ["Klasik", "Dolu", "Dikey", "Şimşekli", "Bölmeli", "Yuvarlak"]
+    static var batStyle = 0, batColor: Int? = nil
     static var linkScale = 1.5
 
     /// Bağlantı simgesi: [kopuk (gri), bağlı (seçilen renk)]
@@ -506,6 +535,7 @@ enum Renderer {
     static func layout(_ s: Design, photo: UIImage?) -> Layout {
         Gallery.photo = photo
         linkStyle = s.linkStyle ?? 0; linkColor = s.linkColor ?? 0; linkScale = 1.5
+        batStyle = s.batStyle ?? 0; batColor = s.batColor
         var L = baseLayout(s, photo: photo)
         if s.showWeather && ![97, 98, 99].contains(s.template) && !Gallery.hasWeather(L) && L.items.count + 3 <= 16 {
             Gallery.weatherChip(&L, right: W - 40, y: 18, size: 26)
