@@ -43,6 +43,22 @@ enum Weather {
         c.restoreGState()
     }
 
+    /// Dört köşeli parıltı yıldızı (kenarları içe kavisli)
+    static func sparkle(_ c: CGContext, _ x: CGFloat, _ y: CGFloat, _ r: CGFloat, _ col: UIColor) {
+        let p = CGMutablePath(), ctr = CGPoint(x: x, y: y)
+        let tips = [CGPoint(x: x, y: y - r), CGPoint(x: x + r, y: y), CGPoint(x: x, y: y + r), CGPoint(x: x - r, y: y)]
+        p.move(to: tips[0])
+        for i in 1...4 {
+            let t = tips[i % 4]
+            // kontrol noktası merkeze yakın: ince, sivri kollar
+            let a = tips[i - 1]
+            let m = CGPoint(x: ctr.x + ((a.x + t.x) / 2 - ctr.x) * 0.25, y: ctr.y + ((a.y + t.y) / 2 - ctr.y) * 0.25)
+            p.addQuadCurve(to: t, control: m)
+        }
+        p.closeSubpath()
+        c.addPath(p); c.setFillColor(col.cgColor); c.fillPath()
+    }
+
     static func cloud(_ c: CGContext, _ cx: CGFloat, _ cy: CGFloat, _ s: CGFloat, _ col: UIColor) {
         circle(c, cx - s * 0.32, cy + s * 0.05, s * 0.26, col)
         circle(c, cx + s * 0.02, cy - s * 0.12, s * 0.36, col)
@@ -95,7 +111,11 @@ enum Weather {
         let s = CGFloat(size), cx = s / 2, cy = s / 2
         switch i {
         case 0: flake(c, cx - s * 0.12, cy - s * 0.1, s * 0.24, snowC); wind(c, cx + s * 0.05, cy + s * 0.22, s * 0.6, windC)
-        case 1: moon(c, cx, cy, s * 0.38)
+        case 1:
+            // açık gece: hilal ve yanında iki küçük yıldız (iPhone hava simgesi gibi)
+            moon(c, cx - s * 0.08, cy + s * 0.06, s * 0.34)
+            sparkle(c, cx + s * 0.2, cy - s * 0.24, s * 0.11, moonC)
+            sparkle(c, cx + s * 0.34, cy - s * 0.04, s * 0.07, moonC)
         case 2: cloud(c, cx + s * 0.12, cy - s * 0.14, s * 0.55, darkC); cloud(c, cx - s * 0.04, cy + s * 0.04, s * 0.7, cloudC)
         case 3: cloud(c, cx, cy - s * 0.1, s * 0.75, cloudC); drops(c, cx, cy + s * 0.22, s, 2, false)
         case 4:
