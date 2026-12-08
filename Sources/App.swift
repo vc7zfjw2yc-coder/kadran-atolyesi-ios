@@ -348,197 +348,97 @@ struct ContentView: View {
         return Color(red: c[0] / 255, green: c[1] / 255, blue: c[2] / 255)
     }
 
+    enum Panel: String, Identifiable {
+        case sablon, arka, goster, baglanti, hava, ayar, rehber
+        var id: String { rawValue }
+        var title: String {
+            switch self {
+            case .sablon: return "Şablon ve yazı tipi"
+            case .arka: return "Arka plan ve renk"
+            case .goster: return "Kadranda göster"
+            case .baglanti: return "Bağlantı simgesi"
+            case .hava: return "Hava ve otomatik güncelleme"
+            case .ayar: return "Saat ayarları"
+            case .rehber: return "Rehber"
+            }
+        }
+    }
+    @State var panel: Panel?
+
+    func tile(_ icon: String, _ title: String, _ sub: String, _ action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            VStack(alignment: .leading, spacing: 8) {
+                Image(systemName: icon).font(.title2).foregroundColor(acc)
+                Text(title).font(.subheadline.weight(.semibold)).foregroundColor(.white).lineLimit(2).multilineTextAlignment(.leading)
+                Text(sub).font(.caption).foregroundColor(.gray).lineLimit(1)
+            }
+            .frame(maxWidth: .infinity, minHeight: 96, alignment: .topLeading)
+            .padding(14)
+            .background(RoundedRectangle(cornerRadius: 18).fill(Color(white: 0.1)))
+            .overlay(RoundedRectangle(cornerRadius: 18).stroke(Color(white: 0.16)))
+        }
+        .buttonStyle(.plain)
+    }
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
                 Text("Kadran Atölyesi").font(.system(size: 30, weight: .bold))
-                Text("Kieslect KS Pro için saat yazısıyla birlikte kendi kadranını yap.")
-                    .font(.subheadline).foregroundColor(.gray)
 
                 watch.frame(maxWidth: .infinity)
                 HStack {
-                    Text("Saat, tarih, adım, nabız, pil, hava ve bağlantıyı önizlemede sürükleyerek taşıyabilirsin").font(.footnote).foregroundColor(.gray)
+                    Text("Öğeleri önizlemede sürükleyerek taşıyabilirsin").font(.footnote).foregroundColor(.gray)
                     Spacer()
-                    if m.d.hasOffsets {
-                        Button("Sıfırla") { m.d.resetOffsets() }.font(.footnote)
-                    }
+                    if m.d.hasOffsets { Button("Sıfırla") { m.d.resetOffsets() }.font(.footnote) }
                 }
 
-                Button { showBattery = true } label: {
+                // saat ve gönderim
+                VStack(spacing: 12) {
                     HStack {
-                        Image(systemName: (m.battery ?? 0) > 50 ? "battery.75" : ((m.battery ?? 0) > 20 ? "battery.25" : "battery.0"))
-                        Text("Saat pili").font(.headline)
+                        Image(systemName: "applewatch").foregroundColor(acc)
+                        Text(m.deviceId == nil ? "Saat seçilmedi" : m.deviceName).font(.callout)
                         Spacer()
-                        Text(m.battery.map { "%\($0)" } ?? "—").font(.subheadline).foregroundColor(.gray)
-                        Image(systemName: "chevron.right").foregroundColor(.gray)
+                        Button("Saati seç") { m.up.scan(); showDevices = true }
+                            .font(.callout).padding(.horizontal, 14).padding(.vertical, 8)
+                            .background(Capsule().fill(Color(white: 0.18)))
                     }
-                    .padding(.horizontal, 18).frame(height: 54)
-                    .background(RoundedRectangle(cornerRadius: 16).fill(Color(white: 0.12)))
-                }
-                .buttonStyle(.plain)
-
-                Button { showGallery = true } label: {
-                    HStack {
-                        Image(systemName: "square.grid.2x2.fill")
-                        Text("Tema galerisi").font(.headline)
-                        Spacer()
-                        Text(Gallery.name(m.d.template) ?? "").font(.subheadline).foregroundColor(.gray)
-                        Image(systemName: "chevron.right").foregroundColor(.gray)
+                    Button { m.send() } label: {
+                        Text(m.busy ? "Gönderiliyor…" : "Saate gönder").font(.headline)
+                            .frame(maxWidth: .infinity).frame(height: 54)
+                            .background(Capsule().fill(Color(red: 0.48, green: 0.36, blue: 1)))
+                            .foregroundColor(.white)
                     }
-                    .padding(.horizontal, 18).frame(height: 54)
-                    .background(RoundedRectangle(cornerRadius: 16).fill(Color(white: 0.11)))
-                    .overlay(RoundedRectangle(cornerRadius: 16).stroke(acc.opacity(0.6)))
-                }
-                .foregroundColor(.white)
-
-                VStack(alignment: .leading, spacing: 10) {
-                    section("Şablon")
-                    chips(Renderer.templates, m.d.template) { m.d.template = $0 }
-                    section("Arka plan")
-                    chips(Renderer.styles, m.d.style) { i in
-                        m.d.style = i
-                    }
-                    if m.d.style == Renderer.stylePhoto || Gallery.name(m.d.template) == "Fotoğraflı hava" {
-                        PhotosPicker(selection: $pick, matching: .images) {
-                            Label(m.photo == nil ? "Fotoğraf seç" : "Fotoğrafı değiştir", systemImage: "photo")
-                        }
-                        .onChange(of: pick) { item in
-                            Task {
-                                if let data = try? await item?.loadTransferable(type: Data.self), let img = UIImage(data: data) {
-                                    await MainActor.run { m.photo = img.downsized(maxSide: 1200) }
-                                }
-                            }
-                        }
-                    }
-                    section("Renk")
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: 10) {
-                            ForEach(0..<Renderer.colors.count, id: \.self) { i in
-                                let c = Renderer.colors[i]
-                                Circle().fill(Color(red: c[0] / 255, green: c[1] / 255, blue: c[2] / 255))
-                                    .frame(width: 40, height: 40)
-                                    .overlay(Circle().stroke(Color.white, lineWidth: m.d.color == i ? 3 : 0))
-                                    .onTapGesture { m.d.color = i }
-                                    .accessibilityLabel(Renderer.colorNames[i])
-                            }
-                        }
-                    }
-                    section("Saat yazı tipi")
-                    chips(Renderer.fonts, m.d.font) { m.d.font = $0 }
-                    section("Saat rengi")
-                    chips(Renderer.fills, m.d.fill) { m.d.fill = $0 }
-                    section("Saat konumu")
-                    chips(Renderer.positions, m.d.position) { m.d.position = $0 }
-                    section("Saat boyutu")
-                    Slider(value: Binding(get: { Double(m.d.size) }, set: { m.d.size = Int($0) }), in: 90...190).tint(acc)
-                    section("Kadranda göster")
-                    Toggle("Tarih (gün, ay)", isOn: $m.d.date).tint(acc)
-                    Toggle("Adım", isOn: $m.d.steps).tint(acc)
-                    Toggle("Nabız", isOn: $m.d.heart).tint(acc)
-                    Toggle("Pil", isOn: $m.d.battery).tint(acc)
-                    Toggle("Bağlantı simgesi", isOn: $m.d.showLink).tint(acc)
-                    if m.d.showLink {
-                        chips(Renderer.linkStyles, m.d.linkStyle ?? 0) { m.d.linkStyle = $0 }
-                        ScrollView(.horizontal, showsIndicators: false) {
-                            HStack(spacing: 10) {
-                                ForEach(0..<Renderer.linkColors.count, id: \.self) { i in
-                                    let c = Renderer.linkColors[i]
-                                    Circle().fill(Color(red: c[0] / 255, green: c[1] / 255, blue: c[2] / 255))
-                                        .frame(width: 32, height: 32)
-                                        .overlay(Circle().stroke(Color.white, lineWidth: (m.d.linkColor ?? 0) == i ? 3 : 0))
-                                        .onTapGesture { m.d.linkColor = i }
-                                        .accessibilityLabel(Renderer.linkColorNames[i])
-                                }
-                            }.padding(.vertical, 2)
-                        }
-                        Text("Bağlıyken seçtiğin renkte, kopunca gri görünür.").font(.footnote).foregroundColor(.gray)
-                    }
-                    Toggle("Hava durumu", isOn: $m.d.showWeather).tint(acc)
-                    section("Boyutlar")
-                    ForEach([("tarih", "Tarih"), ("adim", "Adım"), ("nabiz", "Nabız"), ("pil", "Pil"), ("kalori", "Kalori"), ("hava", "Hava durumu"), ("baglanti", "Bağlantı simgesi")], id: \.0) { g in
-                        HStack {
-                            Text(g.1).font(.subheadline).frame(width: 120, alignment: .leading)
-                            Slider(value: Binding(get: { m.d.size(g.0) }, set: { m.d.setSize(g.0, $0) }), in: 0.6...2.0, step: 0.05).tint(acc)
-                            Text("%\(Int(m.d.size(g.0) * 100))").font(.footnote).foregroundColor(.gray).frame(width: 46, alignment: .trailing)
-                        }
-                    }
-                    section("Işık gücü")
-                    Slider(value: Binding(get: { Double(m.d.glow) }, set: { m.d.glow = Int($0) }), in: 10...100).tint(acc)
+                    .disabled(m.busy)
+                    if m.busy || m.progress > 0 { ProgressView(value: m.progress).tint(acc) }
+                    if !m.status.isEmpty { Text(m.status).font(.footnote).foregroundColor(m.statusColor).frame(maxWidth: .infinity, alignment: .leading) }
                 }
                 .padding(14)
                 .background(RoundedRectangle(cornerRadius: 20).fill(Color(white: 0.08)))
-                .overlay(RoundedRectangle(cornerRadius: 20).stroke(Color(white: 0.17)))
 
-                HStack {
-                    Text(m.deviceId == nil ? "Saat seçilmedi" : "Saat: \(m.deviceName)").font(.callout)
-                    Spacer()
-                    Button("Saati seç") { m.up.scan(); showDevices = true }
-                        .padding(.horizontal, 16).padding(.vertical, 10)
-                        .background(Capsule().fill(Color(white: 0.16)))
+                // menü
+                LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
+                    tile("square.grid.2x2.fill", "Tema galerisi", Gallery.name(m.d.template) ?? Renderer.templates[min(m.d.template, Renderer.templates.count - 1)]) { showGallery = true }
+                    tile("battery.75", "Saat pili", m.battery.map { "%\($0)" } ?? "—") { showBattery = true }
+                    tile("textformat", "Şablon ve yazı tipi", Renderer.fonts[min(m.d.font, Renderer.fonts.count - 1)]) { panel = .sablon }
+                    tile("paintpalette.fill", "Arka plan ve renk", Renderer.styles[min(m.d.style, Renderer.styles.count - 1)]) { panel = .arka }
+                    tile("list.bullet.rectangle", "Kadranda göster", "Tarih, adım, pil…") { panel = .goster }
+                    tile("link", "Bağlantı simgesi", m.d.showLink ? Renderer.linkStyles[min(m.d.linkStyle ?? 0, Renderer.linkStyles.count - 1)] : "Kapalı") { panel = .baglanti }
+                    tile("cloud.sun.fill", "Hava ve otomatik", m.auto ? "Otomatik açık" : "Otomatik kapalı") { panel = .hava }
+                    tile("gearshape.fill", "Saat ayarları", m.aod ? "Daima açık ekran açık" : "Ekran, saat") { panel = .ayar }
+                    tile("person.2.fill", "Rehber", "\(m.kisiler.count) kişi") { panel = .rehber }
                 }
-                Button { m.send() } label: {
-                    Text(m.busy ? "Gönderiliyor…" : "Saate gönder").font(.headline)
-                        .frame(maxWidth: .infinity).frame(height: 54)
-                        .background(Capsule().fill(Color(red: 0.48, green: 0.36, blue: 1)))
-                        .foregroundColor(.white)
-                }
-                .disabled(m.busy)
-                ProgressView(value: m.progress).tint(acc)
-                Text(m.status).font(.callout).foregroundColor(m.statusColor)
-                Text("KIE OS olmadan").font(.system(size: 15, weight: .semibold)).padding(.top, 14)
-                Toggle("Saati ve hava durumunu otomatik güncelle", isOn: $m.auto).tint(acc)
-                Text("Uygulama saate sürekli bağlı kalır (saatteki bağlantı simgesi dolu yeşil). Uygulama açılınca, saat yeniden bağlanınca ve arka planda iPhone'un izin verdiği zamanlarda güncellenir. Uygulamayı uygulama değiştiriciden yukarı kaydırıp kapatma; kapatırsan bağlantı ve arka plan güncellemesi durur." + lastBgText)
-                    .font(.footnote).foregroundColor(.gray)
-                Toggle("Harita beni takip etsin", isOn: $m.followMap).tint(acc)
-                Text("Harita kadranı seçiliyken yaklaşık her 300–500 m'de bir haritayı yeni konumla saate yeniden gönderir; uygulama kapalıyken de çalışır. Konum izninde \"Her Zaman\" seçilmeli. Pil kullanımı biraz artar.")
-                    .font(.footnote).foregroundColor(.gray)
-                Toggle("Daima açık ekran", isOn: Binding(get: { m.aod }, set: { m.setAOD($0) })).tint(acc).disabled(m.busy)
-                Button("Saati şimdi ayarla") { m.syncTime() }
-                    .frame(maxWidth: .infinity).frame(height: 46)
-                    .background(Capsule().fill(Color(white: 0.16)))
-                    .disabled(m.busy)
-                Button("Hava durumunu gönder") { m.sendWeather() }
-                    .frame(maxWidth: .infinity).frame(height: 46)
-                    .background(Capsule().fill(Color(white: 0.16)))
-                    .disabled(m.busy)
-                Text("Rehber").font(.system(size: 15, weight: .semibold)).padding(.top, 14)
-                Text("Saatten arama yaparken görünecek kişiler (en fazla \(Kisi.max)).").font(.footnote).foregroundColor(.gray)
-                ForEach(m.kisiler) { k in
-                    HStack {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(k.name).font(.callout)
-                            Text(k.number).font(.caption).foregroundColor(.gray)
-                        }
-                        Spacer()
-                        Button { m.kisiler.removeAll { $0 == k } } label: {
-                            Image(systemName: "xmark.circle.fill").foregroundColor(Color(white: 0.4)).font(.title3)
-                        }
-                    }
-                    .padding(.vertical, 4)
-                }
-                HStack(spacing: 10) {
-                    Button("Kişi ekle") { ContactPicker.shared.present { m.addContacts($0) } }
-                        .frame(maxWidth: .infinity).frame(height: 46)
-                        .background(Capsule().fill(Color(white: 0.16)))
-                    Button("Rehberi saate gönder") { m.sendContacts() }
-                        .frame(maxWidth: .infinity).frame(height: 46)
-                        .background(Capsule().fill(Color(red: 0.48, green: 0.36, blue: 1)))
-                        .foregroundColor(.white)
-                        .disabled(m.busy || m.kisiler.isEmpty)
-                }
-                Button("Test dosyası gönder") { showTest = true }
-                    .frame(maxWidth: .infinity).frame(height: 46)
-                    .background(Capsule().fill(Color(white: 0.16)))
-                    .disabled(m.busy)
+
                 Text("Design: Ali Kıyak").font(.footnote).foregroundColor(Color(white: 0.42))
                     .frame(maxWidth: .infinity).padding(.top, 10)
             }
             .padding(18)
         }
         .background(Color(red: 0.03, green: 0.03, blue: 0.04).ignoresSafeArea())
+        .preferredColorScheme(.dark)
         .sheet(isPresented: $showDevices) { deviceSheet }
         .sheet(isPresented: $showBattery) { BatteryView(m: m) }
         .sheet(isPresented: $showGallery) { GalleryView(design: m.d) { t in m.d.template = t; showGallery = false } }
+        .sheet(item: $panel) { p in panelSheet(p) }
         .onChange(of: phase) { p in
             if p == .active { m.lastSync = UserDefaults.standard.object(forKey: "lastSync") as? Date; m.autoSync() }
             if p == .background { BackgroundSync.shared.schedule() }
@@ -563,6 +463,139 @@ struct ContentView: View {
         guard let t = m.lastSync else { return "\nHenüz otomatik güncelleme yapılmadı." }
         let f = DateFormatter(); f.locale = Locale(identifier: "tr_TR"); f.dateFormat = "d MMM HH:mm"
         return "\nSon güncelleme: " + f.string(from: t)
+    }
+
+
+    func panelSheet(_ p: Panel) -> some View {
+        NavigationView {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 12) {
+                    if [.sablon, .arka, .goster, .baglanti].contains(p), let img = m.preview {
+                        Image(uiImage: img).resizable().aspectRatio(410.0 / 502.0, contentMode: .fit)
+                            .frame(height: 190).clipShape(RoundedRectangle(cornerRadius: 26))
+                            .frame(maxWidth: .infinity)
+                    }
+                    panelContent(p)
+                }
+                .padding(18)
+            }
+            .background(Color(red: 0.03, green: 0.03, blue: 0.04).ignoresSafeArea())
+            .navigationTitle(p.title).navigationBarTitleDisplayMode(.inline)
+            .toolbar { Button("Bitti") { panel = nil } }
+        }
+        .preferredColorScheme(.dark)
+    }
+
+    @ViewBuilder func panelContent(_ p: Panel) -> some View {
+        switch p {
+        case .sablon:
+            section("Şablon")
+            chips(Renderer.templates, m.d.template) { m.d.template = $0 }
+            section("Saat yazı tipi")
+            chips(Renderer.fonts, m.d.font) { m.d.font = $0 }
+            section("Saat rengi")
+            chips(Renderer.fills, m.d.fill) { m.d.fill = $0 }
+            section("Saat konumu")
+            chips(Renderer.positions, m.d.position) { m.d.position = $0 }
+            section("Saat boyutu")
+            Slider(value: Binding(get: { Double(m.d.size) }, set: { m.d.size = Int($0) }), in: 90...190).tint(acc)
+            section("Işık gücü")
+            Slider(value: Binding(get: { Double(m.d.glow) }, set: { m.d.glow = Int($0) }), in: 10...100).tint(acc)
+        case .arka:
+            section("Arka plan")
+            chips(Renderer.styles, m.d.style) { m.d.style = $0 }
+            if m.d.style == Renderer.stylePhoto || Gallery.name(m.d.template) == "Fotoğraflı hava" {
+                PhotosPicker(selection: $pick, matching: .images) {
+                    Label(m.photo == nil ? "Fotoğraf seç" : "Fotoğrafı değiştir", systemImage: "photo")
+                }
+                .onChange(of: pick) { item in
+                    Task {
+                        if let data = try? await item?.loadTransferable(type: Data.self), let img = UIImage(data: data) {
+                            await MainActor.run { m.photo = img.downsized(maxSide: 1200) }
+                        }
+                    }
+                }
+            }
+            section("Renk")
+            colorRow(Renderer.colors, m.d.color, 40) { m.d.color = $0 }
+        case .goster:
+            Toggle("Tarih (gün, ay)", isOn: $m.d.date).tint(acc)
+            Toggle("Adım", isOn: $m.d.steps).tint(acc)
+            Toggle("Nabız", isOn: $m.d.heart).tint(acc)
+            Toggle("Pil", isOn: $m.d.battery).tint(acc)
+            Toggle("Hava durumu", isOn: $m.d.showWeather).tint(acc)
+            Text("Bağlantı simgesinin ayarları ayrı bölümde.").font(.footnote).foregroundColor(.gray)
+            section("Boyutlar")
+            ForEach([("tarih", "Tarih"), ("adim", "Adım"), ("nabiz", "Nabız"), ("pil", "Pil"), ("kalori", "Kalori"), ("hava", "Hava durumu")], id: \.0) { g in sizeRow(g.0, g.1) }
+            Text("Kalabalık kadranlarda hepsi birden açıkken saat siyah ekranda kalabilir; öyle olursa birini kapat.").font(.footnote).foregroundColor(.gray)
+        case .baglanti:
+            Toggle("Bağlantı simgesini göster", isOn: $m.d.showLink).tint(acc)
+            if m.d.showLink {
+                section("Biçim")
+                chips(Renderer.linkStyles, m.d.linkStyle ?? 0) { m.d.linkStyle = $0 }
+                section("Renk")
+                colorRow(Renderer.linkColors, m.d.linkColor ?? 0, 36) { m.d.linkColor = $0 }
+                section("Boyut")
+                sizeRow("baglanti", "Boyut")
+                Text("Bağlıyken seçtiğin renkte, kopunca gri görünür. Yerini önizlemede sürükleyerek değiştirebilirsin.").font(.footnote).foregroundColor(.gray)
+            }
+        case .hava:
+            Toggle("Saati ve hava durumunu otomatik güncelle", isOn: $m.auto).tint(acc)
+            Text("Uygulama saate sürekli bağlı kalır. Açılınca, saat yeniden bağlanınca ve arka planda iPhone'un izin verdiği zamanlarda güncellenir. Uygulamayı uygulama değiştiriciden yukarı kaydırıp kapatma." + lastBgText)
+                .font(.footnote).foregroundColor(.gray)
+            Button("Hava durumunu şimdi gönder") { m.sendWeather() }.buttonStyle(Pill()).disabled(m.busy)
+            Toggle("Harita beni takip etsin", isOn: $m.followMap).tint(acc).padding(.top, 8)
+            Text("Harita kadranı seçiliyken yaklaşık her 300–500 m'de bir haritayı yeni konumla saate gönderir. Konum izninde \"Her Zaman\" seçilmeli.")
+                .font(.footnote).foregroundColor(.gray)
+        case .ayar:
+            Toggle("Daima açık ekran", isOn: Binding(get: { m.aod }, set: { m.setAOD($0) })).tint(acc).disabled(m.busy)
+            Button("Saati şimdi ayarla") { m.syncTime() }.buttonStyle(Pill()).disabled(m.busy)
+            Button("Test dosyası gönder") { panel = nil; DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { showTest = true } }.buttonStyle(Pill()).disabled(m.busy)
+            if !m.status.isEmpty { Text(m.status).font(.footnote).foregroundColor(m.statusColor) }
+        case .rehber:
+            Text("Saatten arama yaparken görünecek kişiler (en fazla \(Kisi.max)).").font(.footnote).foregroundColor(.gray)
+            ForEach(m.kisiler) { k in
+                HStack {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(k.name).font(.callout)
+                        Text(k.number).font(.caption).foregroundColor(.gray)
+                    }
+                    Spacer()
+                    Button { m.kisiler.removeAll { $0 == k } } label: {
+                        Image(systemName: "xmark.circle.fill").foregroundColor(Color(white: 0.4)).font(.title3)
+                    }
+                }
+                .padding(.vertical, 4)
+            }
+            HStack(spacing: 10) {
+                Button("Kişi ekle") { ContactPicker.shared.present { m.addContacts($0) } }.buttonStyle(Pill())
+                Button("Rehberi saate gönder") { m.sendContacts() }.buttonStyle(Pill(fill: Color(red: 0.48, green: 0.36, blue: 1)))
+                    .disabled(m.busy || m.kisiler.isEmpty)
+            }
+            if !m.status.isEmpty { Text(m.status).font(.footnote).foregroundColor(m.statusColor) }
+        }
+    }
+
+    func sizeRow(_ key: String, _ name: String) -> some View {
+        HStack {
+            Text(name).font(.subheadline).frame(width: 110, alignment: .leading)
+            Slider(value: Binding(get: { m.d.size(key) }, set: { m.d.setSize(key, $0) }), in: 0.6...2.0, step: 0.05).tint(acc)
+            Text("%\(Int(m.d.size(key) * 100))").font(.footnote).foregroundColor(.gray).frame(width: 46, alignment: .trailing)
+        }
+    }
+
+    func colorRow(_ list: [[CGFloat]], _ sel: Int, _ d: CGFloat, _ set: @escaping (Int) -> Void) -> some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 10) {
+                ForEach(0..<list.count, id: \.self) { i in
+                    let c = list[i]
+                    Circle().fill(Color(red: c[0] / 255, green: c[1] / 255, blue: c[2] / 255))
+                        .frame(width: d, height: d)
+                        .overlay(Circle().stroke(Color.white, lineWidth: sel == i ? 3 : 0))
+                        .onTapGesture { set(i) }
+                }
+            }.padding(.vertical, 2)
+        }
     }
 
     var watch: some View {
@@ -719,5 +752,15 @@ struct GalleryView: View {
             .navigationBarTitleDisplayMode(.inline)
         }
         .preferredColorScheme(.dark)
+    }
+}
+
+/// Gri hap düğme
+struct Pill: ButtonStyle {
+    var fill = Color(white: 0.16)
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label.font(.callout).frame(maxWidth: .infinity).frame(height: 46)
+            .background(Capsule().fill(fill)).foregroundColor(.white)
+            .opacity(configuration.isPressed ? 0.7 : 1)
     }
 }
