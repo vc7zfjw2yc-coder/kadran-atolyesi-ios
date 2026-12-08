@@ -584,7 +584,7 @@ struct ContentView: View {
         NavigationView {
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
-                    if [.sablon, .arka, .goster, .baglanti, .sayac].contains(p), let img = m.preview {
+                    if [.sablon, .arka, .goster, .baglanti, .pil, .ogeler, .sayac].contains(p), let img = m.preview {
                         Image(uiImage: img).resizable().aspectRatio(410.0 / 502.0, contentMode: .fit)
                             .frame(height: 190).clipShape(RoundedRectangle(cornerRadius: 26))
                             .frame(maxWidth: .infinity)
