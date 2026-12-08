@@ -30,8 +30,10 @@ extension Bitmap {
     /// Resmi tek renge boya (şeffaflık korunur)
     func tinted(_ c: UIColor) -> Bitmap {
         let b = Bitmap(w, h)
+        // önce resmi aynı yönde çiz, sonra sadece dolu piksellerini boya (maske ile kırpma resmi ters çeviriyordu)
+        b.draw(self, 0, 0)
         b.ctx.saveGState()
-        b.ctx.clip(to: CGRect(x: 0, y: 0, width: w, height: h), mask: cgImage)
+        b.ctx.setBlendMode(.sourceIn)
         b.ctx.setFillColor(c.cgColor); b.ctx.fill(CGRect(x: 0, y: 0, width: w, height: h))
         b.ctx.restoreGState()
         return b
