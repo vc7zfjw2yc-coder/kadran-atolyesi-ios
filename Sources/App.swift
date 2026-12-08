@@ -648,7 +648,16 @@ struct ContentView: View {
             if !m.status.isEmpty { Text(m.status).font(.footnote).foregroundColor(m.statusColor) }
         case .sayac:
             section("Kadranda sayaç")
-            Toggle("Sayacı kadranda göster", isOn: $m.d.showCounter).tint(acc)
+            Toggle("Sayacı kadranda göster", isOn: Binding(get: { m.d.showCounter }, set: { on in
+                m.d.showCounter = on
+                // ilk açılışta boş kalmasın: varsayılan yılbaşı geri sayımı
+                if on && m.d.counterDate == nil {
+                    let cal = Calendar.current
+                    let ny = cal.date(from: DateComponents(year: cal.component(.year, from: Date()) + 1, month: 1, day: 1))!
+                    m.d.counterDate = ny.timeIntervalSince1970
+                    if (m.d.counterTitle ?? "").isEmpty { m.d.counterTitle = "Yılbaşına" }
+                }
+            })).tint(acc)
             if m.d.showCounter {
                 Picker("", selection: Binding(get: { m.d.counterUp ?? false ? 1 : 0 }, set: { m.d.counterUp = $0 == 1 })) {
                     Text("Geri sayım").tag(0); Text("İleri sayım").tag(1)
