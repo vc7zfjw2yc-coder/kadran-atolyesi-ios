@@ -6,7 +6,32 @@ extension Gallery {
         ("Ay takvimi", "Apple tarzı", { apMoonWeek($0) }),
         ("Rüzgâr pusulası", "Apple tarzı", { apWindCompass($0) }),
         ("Ultra mavi", "Apple tarzı", { apUltraBlue($0) }),
+        ("Modüler mavi", "Apple tarzı", { apModBlue($0) }),
     ]
+
+    /// Modüler mavi: sol üstte aktivite halkaları, mavi saat, ortada büyük bilgi, altta güneş, ay ve pil
+    static func apModBlue(_ s: Design) -> Renderer.Layout {
+        let bg = black(), c = bg.ctx
+        let blue = col(30, 170, 255)
+        let e = wxExtra()
+        text(bg, "Adım", 2, 30, blue, cx: 70, cy: 196)
+        // alt sıra: sıradaki gün doğumu/batımı, ay evresi, pil
+        sunHalf(c, 80, 398, 12, rising: !e.nextIsSet)
+        text(bg, e.nextTime, 2, 26, .white, cx: 80, cy: 440)
+        bg.draw(moonDisk(62, moonPhase()), CX - 31, 382)
+        bg.draw(Renderer.icon(2, 26, blue), W - 93, 382)
+        var L = Renderer.Layout(bg: bg)
+        for r in [(84, Templates.gaugeSteps, col(255, 40, 90), 7), (62, Templates.gaugeBattery, col(150, 255, 0), 8), (40, Templates.gaugeHeart, col(0, 220, 255), 6)] as [(Int, Int, UIColor, Int)] {
+            L.items.append(Renderer.Item(5, fullRing(r.0, 9, r.2, r.2.withAlphaComponent(0.25)), 70 - r.0 / 2, 84 - r.0 / 2, type: r.1, sample: r.3))
+        }
+        let ck = clk(s.font, 96, W - 150, blue, col(20, 140, 230))
+        putClock(&L, ck, 36, x: W - 22 - (4 * ck.dw + ck.cw))
+        _ = numberItem(&L, 110, .white, 28, 222, DataType.steps, 6240, Align.left)
+        let nd = Renderer.digitSet(Renderer.font(2, 26), .white, .white)
+        Templates.pctNumber(&L, nd, Renderer.textImage(Renderer.font(2, 18), "%", .white), W - 80 + nd.w / 2 + 4, 428, DataType.battery, 85)
+        if s.showLink { let ic = Renderer.linkIcons(14); L.items.append(Renderer.Item(5, ic, CX - ic[0].w / 2, 160, type: Renderer.typeLink, sample: 1)) }
+        return L
+    }
 
     // MARK: Ay takvimi: büyük saat, haftanın ay evreleri, kısa not
 
