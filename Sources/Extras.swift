@@ -1,0 +1,223 @@
+import SwiftUI
+import UserNotifications
+import UniformTypeIdentifiers
+
+// MARK: - Döviz ve altın (kadranda). Design: Ali Kıyak
+
+enum FX {
+    static var stale: Bool {
+        let at = UserDefaults.standard.object(forKey: "fxAt") as? Date ?? .distantPast
+        return Date().timeIntervalSince(at) > 30 * 60
+    }
+
+    static func num(_ v: Any?) -> Double? {
+        if let d = v as? Double { return d }
+        if let s = v as? String {
+            // "43,1234" ya da "5.890,12" biçimleri
+            let t = s.replacingOccurrences(of: ".", with: "").replacingOccurrences(of: ",", with: ".")
+            return Double(t) ?? Double(s)
+        }
+        return nil
+    }
+
+    static func fmt(_ v: Double, _ dec: Int) -> String {
+        let f = NumberFormatter(); f.locale = Locale(identifier: "tr_TR"); f.numberStyle = .decimal
+        f.minimumFractionDigits = dec; f.maximumFractionDigits = dec
+        return f.string(from: NSNumber(value: v)) ?? "\(v)"
+    }
+
+    /// Önce Truncgil (döviz + gram altın), olmazsa open.er-api (yalnız döviz)
+    static func fetch(_ done: @escaping () -> Void) {
+        UserDefaults.standard.set(Date(), forKey: "fxAt")
+        let u = URL(string: "https://finans.truncgil.com/today.json")!
+        URLSession.shared.dataTask(with: u) { data, _, _ in
+            var usd: Double?, eur: Double?, gold: Double?
+            if let data = data, let j = try? JSONSerialization.jsonObject(with: data) as? [String: Any] {
+                func sell(_ k: String) -> Double? { (j[k] as? [String: Any]).flatMap { num($0["Satış"] ?? $0["satis"] ?? $0["Selling"]) } }
+                usd = sell("USD"); eur = sell("EUR"); gold = sell("gram-altin")
+            }
+            func finish() {
+                var parts: [String] = []
+                if let u = usd { parts.append("$ " + fmt(u, 2)) }
+                if let e = eur { parts.append("€ " + fmt(e, 2)) }
+                if let g = gold { parts.append("Altın " + fmt(g, 0)) }
+                if !parts.isEmpty { UserDefaults.standard.set(parts.joined(separator: "  "), forKey: "fxText") }
+                DispatchQueue.main.async { done() }
+            }
+            if usd == nil {
+                URLSession.shared.dataTask(with: URL(string: "https://open.er-api.com/v6/latest/TRY")!) { d2, _, _ in
+                    if let d2 = d2, let j = try? JSONSerialization.jsonObject(with: d2) as? [String: Any], let r = j["rates"] as? [String: Double] {
+                        if let x = r["USD"], x > 0 { usd = 1 / x }
+                        if let x = r["EUR"], x > 0 { eur = 1 / x }
+                    }
+                    finish()
+                }.resume()
+            } else { finish() }
+        }.resume()
+    }
+}
+
+// MARK: - Ek akıllı özellikler
+
+extension Smart {
+    static var watchLowOn: Bool { get { ud.object(forKey: "sWatchLow") as? Bool ?? true } set { ud.set(newValue, forKey: "sWatchLow") } }
+    static var inactOn: Bool { get { ud.bool(forKey: "sInact") } set { ud.set(newValue, forKey: "sInact") } }
+    static var waterOn: Bool { get { ud.bool(forKey: "sWater") } set { ud.set(newValue, forKey: "sWater") } }
+    static var waterEvery: Int { get { ud.object(forKey: "sWaterEvery") as? Int ?? 90 } set { ud.set(newValue, forKey: "sWaterEvery") } }
+    static var sleepSumOn: Bool { get { ud.bool(forKey: "sSleepSum") } set { ud.set(newValue, forKey: "sSleepSum") } }
+    static var weeklyOn: Bool { get { ud.bool(forKey: "sWeekly") } set { ud.set(newValue, forKey: "sWeekly") } }
+
+    /// Su hatırlatmaları: 09:00–21:00 arası, seçilen aralıkla, her gün tekrarlayan bildirimler (saate de düşer)
+    static func scheduleWater() {
+        let c = UNUserNotificationCenter.current()
+        c.getPendingNotificationRequests { reqs in
+            c.removePendingNotificationRequests(withIdentifiers: reqs.map { $0.identifier }.filter { $0.hasPrefix("su-") })
+            guard waterOn else { return }
+            var m = 9 * 60
+            var i = 0
+            while m <= 21 * 60 && i < 40 {
+                let n = UNMutableNotificationContent(); n.title = "Su içme vakti"; n.body = "Bir bardak su iç."; n.sound = .default
+                var dc = DateComponents(); dc.hour = m / 60; dc.minute = m % 60
+                c.add(UNNotificationRequest(identifier: "su-\(i)", content: n, trigger: UNCalendarNotificationTrigger(dateMatching: dc, repeats: true)))
+                m += max(30, waterEvery); i += 1
+            }
+        }
+    }
+
+    /// Belirli bir gecenin uyku süresi (o günün sabahı biten gece)
+    static func sleepFor(day: Date) -> TimeInterval {
+        let cal = Calendar.current
+        let d0 = cal.startOfDay(for: day)
+        let from = d0.addingTimeInterval(-6 * 3600), to = d0.addingTimeInterval(14 * 3600)
+        let r = HealthLog.sleep.filter { $0.t >= from && $0.t <= to }
+        var tot: TimeInterval = 0
+        for (i, s) in r.enumerated() where s.stage != 0 {
+            let e = i + 1 < r.count ? r[i + 1].t : s.t.addingTimeInterval(600)
+            tot += e.timeIntervalSince(s.t)
+        }
+        return tot
+    }
+
+    static func hm(_ s: TimeInterval) -> String { let m = Int(s / 60); return "\(m / 60) sa \(m % 60) dk" }
+
+    static func weeklyText() -> String {
+        let cal = Calendar.current
+        let days = (0..<7).map { cal.date(byAdding: .day, value: -$0, to: cal.startOfDay(for: Date()))! }
+        let steps = days.map { d in HealthLog.steps.filter { cal.isDate($0.t, inSameDayAs: d) }.reduce(0) { $0 + $1.steps } }
+        let sleeps = days.map { sleepFor(day: $0) }.filter { $0 > 0 }
+        let tot = steps.reduce(0, +)
+        var t = "Bu hafta \(tot) adım (günde ort. \(tot / 7))."
+        if !sleeps.isEmpty { t += " Ortalama uyku \(hm(sleeps.reduce(0, +) / Double(sleeps.count)))." }
+        return t
+    }
+}
+
+extension Model {
+    /// Saatin pili düşükse telefona bildirim (bir kez; pil %30'u geçince sıfırlanır)
+    func watchBatteryCheck(_ v: Int) {
+        let ud = UserDefaults.standard
+        if v >= 30 { ud.set(false, forKey: "sWatchLowSent") }
+        guard Smart.watchLowOn, v <= 15, !ud.bool(forKey: "sWatchLowSent") else { return }
+        ud.set(true, forKey: "sWatchLowSent")
+        Smart.notify("saat-pil", "Saatin pili azaldı", "Kieslect saatin pili %\(v). Şarja takmayı unutma.", at: nil)
+    }
+
+    /// Saatimi bul: saate arka arkaya mesaj gönderir; her biri saati titretir
+    func findWatch() {
+        guard let id = deviceId else { status = "Önce saati seç."; return }
+        busy = true; statusColor = Color(white: 0.6); status = "Saat titretiliyor…"
+        func go(_ k: Int) {
+            up.upload(id: id, file: nil, faceId: 0, notice: ("Buradayım!", "Saatini buldun mu? (\(k)/3)")) { ok, _ in
+                if ok && k < 3 { DispatchQueue.main.asyncAfter(deadline: .now() + 3) { go(k + 1) } }
+                else {
+                    self.busy = false
+                    self.status = ok ? "Saat 3 kez titretildi." : "Saate ulaşılamadı; saat menzil dışında ya da kapalı olabilir."
+                    self.statusColor = ok ? Color(red: 0.49, green: 0.88, blue: 0.65) : Color(red: 1, green: 0.54, blue: 0.5)
+                }
+            }
+        }
+        go(1)
+    }
+
+    /// Saatlik: hareketsizlik; sabah: uyku özeti; pazar akşamı: haftalık rapor (hepsi sağlık verisini sessizce okur)
+    func healthTick() {
+        guard let id = deviceId, !busy, !up.busy else { return }
+        let ud = UserDefaults.standard, cal = Calendar.current, now = Date()
+        let h = cal.component(.hour, from: now)
+        let day = cal.ordinality(of: .day, in: .era, for: now) ?? 0
+        let wantInact = Smart.inactOn && h >= 9 && h < 21 && now.timeIntervalSince(ud.object(forKey: "sInactAt") as? Date ?? .distantPast) > 3600
+        let wantSleep = Smart.sleepSumOn && h >= 7 && h < 13 && ud.integer(forKey: "sSleepDay") != day
+        let wantWeek = Smart.weeklyOn && cal.component(.weekday, from: now) == 1 && h >= 20 && ud.integer(forKey: "sWeekDay") != day
+        guard wantInact || wantSleep || wantWeek else { return }
+        up.upload(id: id, file: nil, faceId: 0, health: true) { ok, _ in
+            guard ok else { return }
+            var msg: (String, String)?
+            if wantWeek {
+                ud.set(day, forKey: "sWeekDay")
+                let t = Smart.weeklyText()
+                ud.set(t, forKey: "sWeekText")
+                msg = ("Haftalık rapor", t)
+            } else if wantSleep {
+                let sl = Smart.sleepFor(day: now)
+                if sl > 3600 {
+                    ud.set(day, forKey: "sSleepDay")
+                    let night = HealthLog.lastNight()
+                    let deep = night.filter { $0.stage == 2 }.reduce(0.0) { $0 + $1.end.timeIntervalSince($1.start) }
+                    msg = ("Günaydın", "Dün gece \(Smart.hm(sl)) uyudun" + (deep > 0 ? ", derin uyku \(Smart.hm(deep))." : "."))
+                }
+            } else if wantInact {
+                ud.set(now, forKey: "sInactAt")
+                let last = HealthLog.steps.filter { now.timeIntervalSince($0.t) <= 3600 }.reduce(0) { $0 + $1.steps }
+                if last < 100 { msg = ("Hareket et", "Son bir saatte \(last) adım attın. Biraz kalk, yürü.") }
+            }
+            if let m = msg { DispatchQueue.main.asyncAfter(deadline: .now() + 2) { self.sendNotice(m.0, m.1, quiet: true) } }
+        }
+    }
+}
+
+// MARK: - Yedekleme ve paylaşma
+
+struct KadranDoc: FileDocument {
+    static var readableContentTypes: [UTType] { [.json] }
+    var data: Data
+    init(data: Data) { self.data = data }
+    init(configuration: ReadConfiguration) throws { data = configuration.file.regularFileContents ?? Data() }
+    func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper { FileWrapper(regularFileWithContents: data) }
+}
+
+struct BackupView: View {
+    @ObservedObject var m: Model
+    @State var exporting = false
+    @State var importing = false
+    @State var msg = ""
+
+    var fileURL: URL {
+        let u = FileManager.default.temporaryDirectory.appendingPathComponent("Kadran-\(Gallery.name(m.d.template) ?? "tasarim").json")
+        if let d = try? JSONEncoder().encode(m.d) { try? d.write(to: u) }
+        return u
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            ShareLink(item: fileURL) { Label("Kadranı paylaş", systemImage: "square.and.arrow.up") }
+                .buttonStyle(.borderedProminent)
+            Text("WhatsApp, Mail ya da AirDrop ile gönderebilirsin. Karşı taraf Kadran Atölyesi'nde \"Dosyadan yükle\" ile açar. Fotoğraf dosyaya dahil değil.")
+                .font(.footnote).foregroundColor(.gray)
+            Button { exporting = true } label: { Label("Dosyalar'a yedekle", systemImage: "externaldrive") }.buttonStyle(.bordered)
+            Button { importing = true } label: { Label("Dosyadan yükle", systemImage: "square.and.arrow.down") }.buttonStyle(.bordered)
+            if !msg.isEmpty { Text(msg).font(.footnote).foregroundColor(.gray) }
+        }
+        .fileExporter(isPresented: $exporting, document: KadranDoc(data: (try? JSONEncoder().encode(m.d)) ?? Data()), contentType: .json,
+                      defaultFilename: "Kadran-\(Gallery.name(m.d.template) ?? "tasarim")") { r in
+            if case .success = r { msg = "Yedeklendi." }
+        }
+        .fileImporter(isPresented: $importing, allowedContentTypes: [.json]) { r in
+            guard case .success(let u) = r else { return }
+            let ok = u.startAccessingSecurityScopedResource()
+            defer { if ok { u.stopAccessingSecurityScopedResource() } }
+            if let d = try? Data(contentsOf: u), let des = try? JSONDecoder().decode(Design.self, from: d) {
+                m.d = des; msg = "Kadran yüklendi. \"Saate gönder\" ile saate gönderebilirsin."
+            } else { msg = "Bu dosya okunamadı." }
+        }
+    }
+}

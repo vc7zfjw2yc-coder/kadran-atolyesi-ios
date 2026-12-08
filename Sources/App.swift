@@ -110,7 +110,7 @@ final class Model: ObservableObject {
         up.onProgress = { [weak self] p in self?.progress = Double(p) / 100 }
         // kalıcı bağlantı: saatte bağlantı simgesi dolu kalır; bağlantı her kurulduğunda (arka planda da) eskiyse güncelle
         up.onLinked = { [weak self] in self?.linked() }
-        up.onBattery = { [weak self] v in BatteryLog.add(v); self?.battery = v }
+        up.onBattery = { [weak self] v in BatteryLog.add(v); self?.battery = v; self?.watchBatteryCheck(v) }
         up.onHealth = { [weak self] a, b in HealthLog.merge(a, b); self?.objectWillChange.send() }
         // bağlantı koptu uyarısı: 1 dakika içinde geri bağlanmazsa telefona bildirim
         up.onDisconnect = {
@@ -122,7 +122,7 @@ final class Model: ObservableObject {
         NotificationCenter.default.addObserver(forName: UIDevice.batteryLevelDidChangeNotification, object: nil, queue: .main) { [weak self] _ in self?.smartTick() }
         if Smart.phoneBatOn { UIDevice.current.isBatteryMonitoringEnabled = true }
         // pil geçmişi için 15 dakikada bir sessizce oku
-        batteryTimer = Timer.scheduledTimer(withTimeInterval: 900, repeats: true) { [weak self] _ in self?.readBattery(quiet: true); DispatchQueue.main.asyncAfter(deadline: .now() + 20) { self?.smartTick() } }
+        batteryTimer = Timer.scheduledTimer(withTimeInterval: 900, repeats: true) { [weak self] _ in self?.readBattery(quiet: true); DispatchQueue.main.asyncAfter(deadline: .now() + 20) { self?.smartTick() }; DispatchQueue.main.asyncAfter(deadline: .now() + 45) { self?.healthTick() } }
         if let id = deviceId { up.keep(id: id) }
         // harita takibi: 300 m'den fazla gidildiyse ve kadran Harita ise yeniden gönder
         follow.onMove = { [weak self] l in
@@ -188,7 +188,7 @@ final class Model: ObservableObject {
         lastAuto = Date()
         // Hava kadranı ve Canlı bulut: arka plan/tahmin kadrana çizili; 3 saatten eskiyse kadranı da yenile
         let lastFace = UserDefaults.standard.object(forKey: "lastFace") as? Date ?? .distantPast
-        if (Gallery.baked(d.template) || d.showCounter) && Date().timeIntervalSince(lastFace) > 3 * 3600 { send(); return }
+        if (Gallery.baked(d.template) || d.showCounter || d.showFx) && Date().timeIntervalSince(lastFace) > 3 * 3600 { send(); return }
         sendWeather()
     }
 
@@ -362,6 +362,11 @@ final class Model: ObservableObject {
 
     func send(file: Data? = nil, label: String = "") {
         guard let id = deviceId else { status = "Önce saati seç."; return }
+        if file == nil && d.showFx && FX.stale {
+            busy = true; status = "Kurlar alınıyor…"
+            FX.fetch { self.busy = false; self.render(); self.send(label: label) }
+            return
+        }
         if file == nil && (Gallery.needsWeather(d.template) || d.showWeather) {
             // hava durumu kadranı: önce havayı al, kadranla birlikte gönder
             busy = true
@@ -607,7 +612,14 @@ struct ContentView: View {
             Toggle("Nabız", isOn: $m.d.heart).tint(acc)
             Toggle("Pil", isOn: $m.d.battery).tint(acc)
             Toggle("Hava durumu", isOn: $m.d.showWeather).tint(acc)
-            Text("Bağlantı simgesinin ayarları ayrı bölümde.").font(.footnote).foregroundColor(.gray)
+            Toggle("Döviz ve altın", isOn: Binding(get: { m.d.showFx }, set: { v in m.d.showFx = v; if v { FX.fetch { m.render() } } })).tint(acc)
+            if m.d.showFx { Text(UserDefaults.standard.string(forKey: "fxText") ?? "Kurlar alınıyor…").font(.footnote).foregroundColor(.gray) }
+            Toggle("Kendi notum", isOn: $m.d.showNote).tint(acc)
+            if m.d.showNote {
+                TextField("Örn. Bugün dişçi 15:00", text: Binding(get: { m.d.noteText ?? "" }, set: { m.d.noteText = String($0.prefix(30)) }))
+                    .textFieldStyle(.roundedBorder)
+            }
+            Text("Bağlantı simgesinin ayarları ayrı bölümde. Not, döviz ve sayaç da önizlemede sürüklenebilir.").font(.footnote).foregroundColor(.gray)
             section("Boyutlar")
             ForEach([("tarih", "Tarih"), ("adim", "Adım"), ("nabiz", "Nabız"), ("pil", "Pil"), ("kalori", "Kalori"), ("hava", "Hava durumu")], id: \.0) { g in sizeRow(g.0, g.1) }
             Text("Kalabalık kadranlarda hepsi birden açıkken saat siyah ekranda kalabilir; öyle olursa birini kapat.").font(.footnote).foregroundColor(.gray)
@@ -633,8 +645,13 @@ struct ContentView: View {
         case .ayar:
             Toggle("Daima açık ekran", isOn: Binding(get: { m.aod }, set: { m.setAOD($0) })).tint(acc).disabled(m.busy)
             Button("Saati şimdi ayarla") { m.syncTime() }.buttonStyle(Pill()).disabled(m.busy)
+            section("Saatimi bul")
+            Button("Saati titret") { m.findWatch() }.buttonStyle(Pill(fill: Color(red: 0.48, green: 0.36, blue: 1))).disabled(m.busy)
+            Text("Saat 3 kez titrer ve ekranında \"Buradayım!\" yazar. Saat menzil içinde olmalı.").font(.footnote).foregroundColor(.gray)
             section("Profil")
             ProfileView(m: m)
+            section("Yedekle ve paylaş")
+            BackupView(m: m)
             section("Bildirimler")
             Button("Saatte bütün bildirimleri aç") { m.enableNotifications() }.buttonStyle(Pill()).disabled(m.busy)
             Text("KIE OS'un saate gönderdiği bildirim izinlerinin aynısını gönderir (bütün uygulamalar açık). iPhone'da Ayarlar › Bluetooth › Ks Pro › \"Sistem Bildirimlerini Paylaş\" de açık olmalı.")

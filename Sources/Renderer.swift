@@ -78,6 +78,10 @@ struct Design: Codable {
     var link: Bool? = nil
     var wx: Bool? = nil
     var linkStyle: Int? = nil, linkColor: Int? = nil
+    // kendi notun ve döviz/altın
+    var noteOn: Bool? = nil, noteText: String? = nil, fxOn: Bool? = nil
+    var showNote: Bool { get { noteOn ?? false } set { noteOn = newValue } }
+    var showFx: Bool { get { fxOn ?? false } set { fxOn = newValue } }
     // sayaç: kadranda geri/ileri gün sayımı
     var counterOn: Bool? = nil, counterUp: Bool? = nil
     var counterTitle: String? = nil
@@ -500,6 +504,19 @@ enum Renderer {
             it.tag = "sayac"
             L.items.append(it)
         }
+        if s.showNote, let t = s.noteText?.trimmingCharacters(in: .whitespaces), !t.isEmpty, ![97, 98, 99].contains(s.template) {
+            let img = textImage(font(2, 22), t, .white)
+            let it = Item(4, [img], W / 2 - img.w / 2, 46)
+            it.tag = "not"
+            L.items.append(it)
+        }
+        if s.showFx, ![97, 98, 99].contains(s.template) {
+            let t = UserDefaults.standard.string(forKey: "fxText") ?? "Kurlar alınamadı"
+            let img = textImage(font(2, 20), t, UIColor(red: 1, green: 0.85, blue: 0.4, alpha: 1))
+            let it = Item(4, [img], W / 2 - img.w / 2, H - 96)
+            it.tag = "doviz"
+            L.items.append(it)
+        }
         // boyut: grubun ortasına göre büyüt/küçült
         for g in groups(L) where g.key != "saat" {
             let k = s.size(g.key)
@@ -557,8 +574,10 @@ enum Renderer {
             if gs[m.0] == nil { gs[m.0] = Group(key: m.0, name: m.1, rect: b, items: [it]); order.append(m.0) }
             else { gs[m.0]!.items.append(it); gs[m.0]!.rect = gs[m.0]!.rect.union(b) }
         }
-        for it in L.items where it.tag == "sayac" {
-            gs["sayac"] = Group(key: "sayac", name: "Sayaç", rect: box(it), items: [it]); order.append("sayac")
+        let tagNames = ["sayac": "Sayaç", "not": "Not", "doviz": "Döviz ve altın"]
+        for it in L.items {
+            guard let tg = it.tag else { continue }
+            gs[tg] = Group(key: tg, name: tagNames[tg] ?? tg, rect: box(it), items: [it]); order.append(tg)
         }
         // sabit parçalar (simge, %, iki nokta) en yakın gruba, aynı satırdaysa
         for it in L.items where it.kind == 4 && it.tag == nil {

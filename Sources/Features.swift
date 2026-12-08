@@ -133,6 +133,12 @@ struct HealthView: View {
                     }
                     .padding(14).background(RoundedRectangle(cornerRadius: 18).fill(Color(white: 0.11)))
 
+                    VStack(alignment: .leading, spacing: 6) {
+                        Label("Bu hafta", systemImage: "calendar").font(.headline).foregroundColor(acc)
+                        Text(Smart.weeklyText()).font(.subheadline)
+                    }
+                    .padding(14).frame(maxWidth: .infinity, alignment: .leading).background(RoundedRectangle(cornerRadius: 18).fill(Color(white: 0.11)))
+
                     Button { m.readHealth() } label: {
                         Text(m.busy ? "Alınıyor…" : "Saatten verileri al").font(.headline).frame(maxWidth: .infinity).frame(height: 50)
                             .background(Capsule().fill(acc)).foregroundColor(.white)
@@ -304,6 +310,12 @@ struct SmartView: View {
     @State var dayStart = Smart.dayStart
     @State var nightStart = Smart.nightStart
     @State var rotate = Smart.rotateOn
+    @State var watchLow = Smart.watchLowOn
+    @State var inact = Smart.inactOn
+    @State var water = Smart.waterOn
+    @State var waterEvery = Smart.waterEvery
+    @State var sleepSum = Smart.sleepSumOn
+    @State var weekly = Smart.weeklyOn
     @State var picks: [PhotosPickerItem] = []
     @State var rotCount = Model.rotationCount()
     let acc = Color(red: 0.49, green: 0.4, blue: 1)
@@ -330,6 +342,18 @@ struct SmartView: View {
                         HStack { Text("Sınır %\(Int(batLv))"); Slider(value: $batLv, in: 5...50, step: 5).tint(acc) }
                     }
                     note("Telefonun pili bu sınırın altına düşünce saate mesaj gönderir.")
+                    Toggle("Saatin pili azaldı uyarısı", isOn: $watchLow).tint(acc)
+                    note("Saatin pili %15'in altına düşünce telefona bildirim gelir.")
+                    Toggle("Su içme hatırlatıcısı", isOn: $water).tint(acc)
+                    if water { Stepper("Her \(waterEvery) dakikada bir (09:00–21:00)", value: $waterEvery, in: 30...240, step: 15) }
+                    note("Uygulama kapalıyken de çalışır; bildirim saate düşer.")
+                    head("Sağlık uyarıları (saate mesaj)")
+                    Toggle("Hareketsizlik uyarısı", isOn: $inact).tint(acc)
+                    note("09:00–21:00 arası son bir saatte 100 adımdan az attıysan \"Biraz kalk, yürü\" der.")
+                    Toggle("Sabah uyku özeti", isOn: $sleepSum).tint(acc)
+                    note("Sabah ilk fırsatta \"Dün gece 7 sa 12 dk uyudun\" gibi bir mesaj.")
+                    Toggle("Haftalık rapor (pazar akşamı)", isOn: $weekly).tint(acc)
+                    note("Haftanın adım toplamı ve ortalama uykusu. Bu üçü uygulama arka planda saate bağlıyken çalışır.")
                     note("Takvim hatırlatmaları için ayrıca bir şey gerekmiyor: iPhone Takvim bildirimleri artık saate düşüyor.")
 
                     head("Otomatik kadran")
@@ -376,6 +400,12 @@ struct SmartView: View {
         .onChange(of: rotate) { _ in saveAll() }
         .onChange(of: batOn) { _ in saveAll() }
         .onChange(of: lostOn) { _ in saveAll() }
+        .onChange(of: water) { _ in saveAll() }
+        .onChange(of: waterEvery) { _ in saveAll() }
+        .onChange(of: inact) { _ in saveAll() }
+        .onChange(of: sleepSum) { _ in saveAll() }
+        .onChange(of: weekly) { _ in saveAll() }
+        .onChange(of: watchLow) { _ in saveAll() }
     }
 
     func saveAll() {
@@ -385,7 +415,10 @@ struct SmartView: View {
         Smart.rainOn = rainOn; Smart.phoneBatOn = batOn; Smart.phoneBatLevel = Int(batLv); Smart.lostOn = lostOn
         Smart.autoFaceOn = autoFace; Smart.dayFace = dayFace; Smart.nightFace = nightFace; Smart.dayStart = dayStart; Smart.nightStart = nightStart
         Smart.rotateOn = rotate
-        if morningOn || rainOn || lostOn { Smart.ask() }
+        Smart.watchLowOn = watchLow; Smart.inactOn = inact; Smart.waterOn = water; Smart.waterEvery = waterEvery
+        Smart.sleepSumOn = sleepSum; Smart.weeklyOn = weekly
+        if morningOn || rainOn || lostOn || water || watchLow { Smart.ask() }
+        Smart.scheduleWater()
         UserDefaults.standard.removeObject(forKey: "sRainFor")
         Smart.reschedule()
         m.smartTick()
