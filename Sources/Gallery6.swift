@@ -321,25 +321,32 @@ extension Gallery {
     // MARK: Köşeli klasik: ince dakika halkası, köşelerde sıcaklık, ay, aktivite halkaları ve dijital saat
 
     static func apCorners(_ s: Design) -> Renderer.Layout {
+        // AMOLED: saf siyah zemin, canlı renkler, parlayan rakamlar
         let bg = black(), c = bg.ctx
         let cen = CGPoint(x: CGFloat(CX), y: CGFloat(CY))
-        // ince dakika çizgileri (saniye halkası)
+        let acc = Renderer.ui(s)
+        // ince saniye halkası: vurgu renginde, her 5 dakikada parlak çizgi
         for i in 0..<240 {
             let (dx, dy) = ang(CGFloat(i) * 1.5)
-            let r1: CGFloat = 168, r2: CGFloat = i % 4 == 0 ? 156 : 161
-            c.setStrokeColor(UIColor(white: 1, alpha: i % 4 == 0 ? 0.55 : 0.28).cgColor); c.setLineWidth(1)
+            let big = i % 20 == 0, mid = i % 4 == 0
+            let r1: CGFloat = 170, r2: CGFloat = big ? 154 : (mid ? 160 : 165)
+            c.setStrokeColor((big ? acc : (mid ? acc.withAlphaComponent(0.7) : UIColor(white: 1, alpha: 0.22))).cgColor)
+            c.setLineWidth(big ? 3 : 1)
             c.move(to: CGPoint(x: cen.x + dx * r1, y: cen.y + dy * r1)); c.addLine(to: CGPoint(x: cen.x + dx * r2, y: cen.y + dy * r2)); c.strokePath()
         }
         // dakika sayıları
         for i in 0..<12 {
             let (dx, dy) = ang(CGFloat(i) * 30)
-            text(bg, i == 0 ? "60" : String(format: "%02d", i * 5), 2, 14, UIColor(white: 1, alpha: 0.75), cx: cen.x + dx * 184, cy: cen.y + dy * 184)
+            text(bg, i == 0 ? "60" : String(format: "%02d", i * 5), 2, 13, acc.withAlphaComponent(0.85), cx: cen.x + dx * 186, cy: cen.y + dy * 186)
         }
-        // saat çubukları
-        c.setStrokeColor(UIColor.white.cgColor); c.setLineWidth(6); c.setLineCap(.round)
-        for i in 0..<12 {
+        // saat rakamları (1–12), hafif parlamayla
+        for i in 1...12 {
             let (dx, dy) = ang(CGFloat(i) * 30)
-            c.move(to: CGPoint(x: cen.x + dx * 112, y: cen.y + dy * 112)); c.addLine(to: CGPoint(x: cen.x + dx * 140, y: cen.y + dy * 140)); c.strokePath()
+            let p = CGPoint(x: cen.x + dx * 126, y: cen.y + dy * 126)
+            let big = i % 3 == 0
+            c.saveGState(); c.setShadow(offset: .zero, blur: 10, color: acc.withAlphaComponent(0.8).cgColor)
+            text(bg, "\(i)", 2, big ? 44 : 32, .white, cx: p.x, cy: p.y)
+            c.restoreGState()
         }
         // sağ üst: ayın bugünkü hali
         bg.draw(moonDisk(54, moonPhase()), W - 78, 20)
@@ -353,7 +360,7 @@ extension Gallery {
         L.items.append(t)
         L.items.append(Renderer.Item(4, [Renderer.textImage(Renderer.font(2, 22), "°", .white)], 24 + 2 * nd.w + 2, 22))
         // sol alt: aktivite halkaları (adım, pil, nabız)
-        let rc: [(Int, Int, UIColor, Int)] = [(76, Templates.gaugeSteps, col(250, 40, 80), 7), (56, Templates.gaugeBattery, col(160, 255, 40), 8), (36, Templates.gaugeHeart, col(40, 220, 255), 6)]
+        let rc: [(Int, Int, UIColor, Int)] = [(76, Templates.gaugeSteps, col(255, 30, 90), 7), (56, Templates.gaugeBattery, col(150, 255, 0), 8), (36, Templates.gaugeHeart, col(0, 235, 255), 6)]
         for r in rc {
             L.items.append(Renderer.Item(5, fullRing(r.0, 8, r.2, r.2.withAlphaComponent(0.25)), 62 - r.0 / 2, H - 62 - r.0 / 2, type: r.1, sample: r.3))
         }
@@ -361,8 +368,8 @@ extension Gallery {
         let ck = clk(s.font, 40, 140, UIColor(white: 1, alpha: 0.9), UIColor(white: 1, alpha: 0.9))
         putClock(&L, ck, H - 30 - ck.dh, x: W - 24 - (4 * ck.dw + ck.cw))
         // ibreler: beyaz, ince turuncu saniye
-        hands(&L, hour: baton(12, 96, 16, .white), hourLen: 96, minute: baton(10, 152, 20, .white), minuteLen: 152,
-              second: needle(168, 34, col(255, 160, 90), 1.6), secondLen: 168, cap: .white)
+        hands(&L, hour: baton(12, 90, 16, .white), hourLen: 90, minute: baton(9, 148, 20, .white), minuteLen: 148,
+              second: needle(166, 34, Renderer.ui(s), 2), secondLen: 166, cap: Renderer.ui(s))
         return L
     }
 }
