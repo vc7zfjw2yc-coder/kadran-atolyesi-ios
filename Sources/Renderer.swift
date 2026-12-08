@@ -432,6 +432,7 @@ enum Renderer {
     struct Layout {
         let bg: Bitmap
         var items: [Item] = []
+        var wxTimeY: Int? = nil   // "Hava güncellendi" yazısının kadrana özel yeri
     }
 
     /// Saatin bağlantı durumu (KIE OS kadranından çıkarıldı): 0 = bağlı değil, 1 = bağlı
@@ -549,7 +550,7 @@ enum Renderer {
             let at = UserDefaults.standard.object(forKey: "xAt") as? Date
             let f = DateFormatter(); f.dateFormat = "HH:mm"
             let img = textImage(font(2, 18), at.map { "Hava güncellendi " + f.string(from: $0) } ?? "Hava güncellenmedi", UIColor(white: 1, alpha: 0.75))
-            let it = Item(4, [img], W / 2 - img.w / 2, H - 122)
+            let it = Item(4, [img], W / 2 - img.w / 2, L.wxTimeY ?? (H - 122))
             it.tag = "havasaat"
             L.items.append(it)
         }
@@ -593,6 +594,12 @@ enum Renderer {
             let dx = max(-Int(r.minX), min(W - Int(r.maxX), o.0)), dy = max(-Int(r.minY), min(H - Int(r.maxY), o.1))
             for it in g.items { it.x += dx; it.y += dy }
         }
+        // güvenlik: ekran dışına taşan öğe saatte siyah ekrana yol açar, içeri it
+        for it in L.items where it.kind != 8 {
+            let b = box(it)
+            if b.minX < 0 { it.x -= Int(floor(b.minX)) } else if b.maxX > CGFloat(W) { it.x -= Int(ceil(b.maxX)) - W }
+            if b.minY < 0 { it.y -= Int(floor(b.minY)) } else if b.maxY > CGFloat(H) { it.y -= Int(ceil(b.maxY)) - H }
+        }
         return L
     }
 
@@ -624,15 +631,16 @@ enum Renderer {
             typeLink: ("baglanti", "Bağlantı")]
         var gs: [String: Group] = [:]
         var order: [String] = []
-        for it in L.items where it.kind == 5 || it.kind == 6 {
+        for it in L.items where (it.kind == 5 || it.kind == 6) && it.tag == nil {
             guard let m = map[it.type] else { continue }
             let b = box(it)
             if gs[m.0] == nil { gs[m.0] = Group(key: m.0, name: m.1, rect: b, items: [it]); order.append(m.0) }
             else { gs[m.0]!.items.append(it); gs[m.0]!.rect = gs[m.0]!.rect.union(b) }
         }
-        let tagNames = ["sayac": "Sayaç", "not": "Not", "doviz": "Döviz ve altın", "namaz": "Namaz vakti", "vardiya": "Vardiya", "havasaat": "Hava saati"]
+        let tagNames = ["sayac": "Sayaç", "not": "Not", "doviz": "Döviz ve altın", "namaz": "Namaz vakti", "vardiya": "Vardiya", "havasaat": "Hava saati", "halka": "Halkalar"]
         for it in L.items {
             guard let tg = it.tag else { continue }
+            if gs[tg] != nil { gs[tg]!.items.append(it); gs[tg]!.rect = gs[tg]!.rect.union(box(it)); continue }
             gs[tg] = Group(key: tg, name: tagNames[tg] ?? (tg.hasPrefix("L") ? "Katman" : tg), rect: box(it), items: [it]); order.append(tg)
         }
         // sabit parçalar (simge, %, iki nokta) en yakın gruba, aynı satırdaysa
