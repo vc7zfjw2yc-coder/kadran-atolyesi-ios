@@ -30,10 +30,13 @@ enum Weather {
 
     static func moon(_ c: CGContext, _ cx: CGFloat, _ cy: CGFloat, _ r: CGFloat) {
         c.saveGState()
+        // hilal: ana dairenin içine kırpılır, yoksa kesen daire dışarı taşıp garip bir leke bırakıyordu
+        let disk = CGRect(x: cx - r, y: cy - r, width: 2 * r, height: 2 * r)
+        c.addEllipse(in: disk); c.clip()
         let p = CGMutablePath()
-        p.addEllipse(in: CGRect(x: cx - r, y: cy - r, width: 2 * r, height: 2 * r))
-        let k = r * 0.85
-        p.addEllipse(in: CGRect(x: cx + r * 0.55 - k, y: cy - r * 0.4 - k, width: 2 * k, height: 2 * k))
+        p.addEllipse(in: disk)
+        let k = r * 0.82
+        p.addEllipse(in: CGRect(x: cx + r * 0.5 - k, y: cy - r * 0.35 - k, width: 2 * k, height: 2 * k))
         c.addPath(p)
         c.setFillColor(moonC.cgColor)
         c.fillPath(using: .evenOdd)
@@ -92,7 +95,7 @@ enum Weather {
         let s = CGFloat(size), cx = s / 2, cy = s / 2
         switch i {
         case 0: flake(c, cx - s * 0.12, cy - s * 0.1, s * 0.24, snowC); wind(c, cx + s * 0.05, cy + s * 0.22, s * 0.6, windC)
-        case 1: moon(c, cx, cy, s * 0.3)
+        case 1: moon(c, cx, cy, s * 0.38)
         case 2: cloud(c, cx + s * 0.12, cy - s * 0.14, s * 0.55, darkC); cloud(c, cx - s * 0.04, cy + s * 0.04, s * 0.7, cloudC)
         case 3: cloud(c, cx, cy - s * 0.1, s * 0.75, cloudC); drops(c, cx, cy + s * 0.22, s, 2, false)
         case 4:
@@ -116,7 +119,7 @@ enum Weather {
         case 15: flake(c, cx, cy, s * 0.34, snowC)
         case 16: cloud(c, cx, cy - s * 0.1, s * 0.75, cloudC); drops(c, cx, cy + s * 0.22, s, 3, true)
         case 17: cloud(c, cx, cy - s * 0.1, s * 0.75, cloudC); drops(c, cx - s * 0.12, cy + s * 0.22, s, 2, true); flake(c, cx + s * 0.2, cy + s * 0.3, s * 0.07, snowC)
-        case 18: sun(c, cx, cy, s * 0.24)
+        case 18: sun(c, cx, cy, s * 0.27)
         case 19: cloud(c, cx, cy - s * 0.12, s * 0.75, darkC); bolt(c, cx, cy + s * 0.1, s); drops(c, cx - s * 0.24, cy + s * 0.2, s, 1, true); drops(c, cx + s * 0.26, cy + s * 0.2, s, 1, true)
         case 20: cloud(c, cx, cy - s * 0.12, s * 0.75, darkC); bolt(c, cx - s * 0.14, cy + s * 0.1, s * 0.9); bolt(c, cx + s * 0.16, cy + s * 0.12, s * 0.9)
         case 21:

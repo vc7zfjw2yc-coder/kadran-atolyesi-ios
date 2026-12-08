@@ -365,7 +365,9 @@ extension Gallery {
         t.minus = minus
         L.items.append(t)
         // canlı hava simgesi (derece işareti yok: zemine çizilince sürüklemede geride kalıyordu)
-        liveIcon(&L, 34, 24 + 2 * nd.w + 10, 22)
+        // büyük simge: rakamların ortasına hizalı, ay ve güneş net seçilsin
+        let wi = 48
+        liveIcon(&L, wi, 24 + 2 * nd.w + 8, 24 + nd.h / 2 - wi / 2)
         // sol alt: aktivite halkaları (adım, pil, nabız)
         let rc: [(Int, Int, UIColor, Int)] = [(76, Templates.gaugeSteps, col(255, 30, 90), 7), (56, Templates.gaugeBattery, col(150, 255, 0), 8), (36, Templates.gaugeHeart, col(0, 235, 255), 6)]
         for r in rc {
@@ -378,6 +380,9 @@ extension Gallery {
         // ibreler: beyaz, ince turuncu saniye
         hands(&L, hour: baton(12, 90, 16, .white), hourLen: 90, minute: baton(9, 148, 20, .white), minuteLen: 148,
               second: needle(166, 34, Renderer.ui(s), 2), secondLen: 166, cap: Renderer.ui(s))
+        // "Hava güncellendi": ibrelerin altında kalmasın, en altta küçük bir satır
+        L.wxTimeY = H - 25
+        L.wxTimeSmall = true
         return L
     }
     // MARK: Modüler Ultra: kenarda saniye çizgileri, büyük saat, bilgiler

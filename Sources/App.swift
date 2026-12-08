@@ -100,9 +100,15 @@ final class Model: ObservableObject {
     let wx = WeatherFetcher()
 
     init() {
-        if let data = UserDefaults.standard.data(forKey: "design"), let v = try? JSONDecoder().decode(Design.self, from: data) {
-            d = v
-        } else { d = Design() }
+        var v0 = Design()
+        if let data = UserDefaults.standard.data(forKey: "design"), let v = try? JSONDecoder().decode(Design.self, from: data) { v0 = v }
+        // bir kerelik: "Hava güncellendi" yazısının eski elle kaydırmasını sıfırla (artık kadrana özel küçük satırda)
+        if !UserDefaults.standard.bool(forKey: "wxTimeReset1") {
+            v0.clockOffsets = v0.clockOffsets?.filter { !$0.key.hasSuffix(":havasaat") }
+            UserDefaults.standard.set(true, forKey: "wxTimeReset1")
+            if let data = try? JSONEncoder().encode(v0) { UserDefaults.standard.set(data, forKey: "design") }
+        }
+        d = v0
         if let s = UserDefaults.standard.string(forKey: "dev"), let u = UUID(uuidString: s) {
             deviceId = u
             deviceName = UserDefaults.standard.string(forKey: "devName") ?? "Saat"

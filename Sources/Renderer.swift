@@ -559,6 +559,7 @@ enum Renderer {
         let bg: Bitmap
         var items: [Item] = []
         var wxTimeY: Int? = nil   // "Hava güncellendi" yazısının kadrana özel yeri
+        var wxTimeSmall = false    // "Hava güncellendi" küçük, soluk bir satır olarak yazılsın
         var batSpot: (right: Int, y: Int)? = nil   // kadranda pil yoksa eklenecek pilin yeri
     }
 
@@ -721,7 +722,7 @@ enum Renderer {
         if s.showWxTime, ![97, 98, 99].contains(s.template) {
             let at = UserDefaults.standard.object(forKey: "xAt") as? Date
             let f = DateFormatter(); f.dateFormat = "HH:mm"
-            let img = textImage(font(2, 18), at.map { "Hava güncellendi " + f.string(from: $0) } ?? "Hava güncellenmedi", UIColor(white: 1, alpha: 0.75))
+            let img = textImage(font(2, L.wxTimeSmall ? 14 : 18), at.map { "Hava güncellendi " + f.string(from: $0) } ?? "Hava güncellenmedi", UIColor(white: 1, alpha: L.wxTimeSmall ? 0.55 : 0.75))
             let it = Item(4, [img], W / 2 - img.w / 2, L.wxTimeY ?? (H - 122))
             it.tag = "havasaat"
             L.items.append(it)
