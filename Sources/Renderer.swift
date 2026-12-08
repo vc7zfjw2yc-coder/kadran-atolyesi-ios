@@ -813,7 +813,7 @@ enum Renderer {
             case 5: fb.addList(ids!, it.x, it.y, it.type)
             default:
                 let minusId = it.minus.map { fb.addImage($0.faceImage(alpha: true)) } ?? 0
-                fb.addNumber(ids!, it.x, it.y, it.type, it.dw, it.dh, it.align, minusId: minusId)
+                fb.addNumber(ids!, it.x, it.align == Align.center ? it.y + it.dh / 2 : it.y, it.type, it.dw, it.dh, it.align, minusId: minusId)
             }
         }
         return fb.build()
