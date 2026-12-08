@@ -158,8 +158,9 @@ extension Gallery {
         if s.date { Templates.date(&L, s, 2, CX, CY - 112, 28, center: true, dayColor: acc) }
         liveIcon(&L, 52, CX - 60, CY + 74)
         liveTemp(&L, Renderer.digitSet(Renderer.font(2, 36), .white, .white), right: CX + 36, y: CY + 82, unitFont: Renderer.font(2, 18), color: .white, unitDY: 3)
-        hands(&L, hour: baton(18, 128, 18, .white), hourLen: 128, minute: baton(13, 206, 22, .white), minuteLen: 206,
-              second: needle(222, 36, acc, 2.6), secondLen: 222, cap: acc)
+        // ibre ucu ekran genişliğini (merkezden 205) aşmasın: aşarsa saat kadranı çizemiyor
+        hands(&L, hour: baton(18, 120, 16, .white), hourLen: 120, minute: baton(13, 184, 18, .white), minuteLen: 184,
+              second: needle(194, 30, acc, 2.6), secondLen: 194, cap: acc)
         return L
     }
 
