@@ -496,7 +496,7 @@ enum Renderer {
         if s.showCounter && ![97, 98, 99].contains(s.template) {
             let f = font(2, 24)
             let img = textImage(f, s.counterText, ui(s))
-            let it = Item(4, [img], CX - img.w / 2, 14)
+            let it = Item(4, [img], W / 2 - img.w / 2, 14)
             it.tag = "sayac"
             L.items.append(it)
         }
