@@ -139,26 +139,27 @@ extension Gallery {
     // MARK: Yardımcı
 
     static func apUtility(_ s: Design) -> Renderer.Layout {
-        let bg = Bitmap(W, H)
-        let c = bg.ctx
-        c.setFillColor(UIColor.black.cgColor); c.fill(CGRect(x: 0, y: 0, width: W, height: H))
+        // ekranın tamamını kullanır: çizgiler ekran kenarında, rakamlar büyük
+        let bg = black(), c = bg.ctx
         let acc = Renderer.ui(s)
-        ticks(c, 196, 16, 8, .white, UIColor(white: 1, alpha: 0.4), 4, 1.5)
-        for i in 1...12 {
-            let (dx, dy) = ang(CGFloat(i) * 30)
-            text(bg, "\(i)", 2, 30, .white, cx: CGFloat(CX) + dx * 158, cy: CGFloat(CY) + dy * 158)
+        for i in 0..<60 {
+            let big = i % 5 == 0
+            let p1 = rectPoint(CGFloat(i) * 6, CGRect(x: 8, y: 8, width: W - 16, height: H - 16))
+            let inset: CGFloat = big ? 30 : 20
+            let p2 = rectPoint(CGFloat(i) * 6, CGRect(x: inset, y: inset, width: CGFloat(W) - inset * 2, height: CGFloat(H) - inset * 2))
+            c.setStrokeColor(UIColor(white: 1, alpha: big ? 1 : 0.45).cgColor); c.setLineWidth(big ? 5 : 2); c.setLineCap(.round)
+            c.move(to: p1); c.addLine(to: p2); c.strokePath()
         }
-        for i in 0..<12 {
-            let (dx, dy) = ang(CGFloat(i) * 30)
-            text(bg, String(format: "%02d", i * 5), 2, 12, UIColor(white: 1, alpha: 0.55), cx: CGFloat(CX) + dx * 214, cy: CGFloat(CY) + dy * 214)
+        for i in 1...12 {
+            let p = rectPoint(CGFloat(i) * 30, CGRect(x: 66, y: 66, width: W - 132, height: H - 132))
+            text(bg, "\(i)", 2, i % 3 == 0 ? 52 : 42, .white, cx: p.x, cy: p.y)
         }
         var L = Renderer.Layout(bg: bg)
-        if s.date { Templates.date(&L, s, 2, CX, CY - 92, 20, center: true, dayColor: acc) }
-        // altta canlı hava
-        liveIcon(&L, 40, CX - 48, CY + 58)
-        liveTemp(&L, Renderer.digitSet(Renderer.font(2, 26), .white, .white), right: CX + 28, y: CY + 66, unitFont: Renderer.font(2, 14), color: .white, unitDY: 2)
-        hands(&L, hour: baton(14, 100, 16, .white), hourLen: 100, minute: baton(10, 164, 20, .white), minuteLen: 164,
-              second: needle(184, 34, acc, 2), secondLen: 184, cap: acc)
+        if s.date { Templates.date(&L, s, 2, CX, CY - 112, 28, center: true, dayColor: acc) }
+        liveIcon(&L, 52, CX - 60, CY + 74)
+        liveTemp(&L, Renderer.digitSet(Renderer.font(2, 36), .white, .white), right: CX + 36, y: CY + 82, unitFont: Renderer.font(2, 18), color: .white, unitDY: 3)
+        hands(&L, hour: baton(18, 128, 18, .white), hourLen: 128, minute: baton(13, 206, 22, .white), minuteLen: 206,
+              second: needle(222, 36, acc, 2.6), secondLen: 222, cap: acc)
         return L
     }
 
