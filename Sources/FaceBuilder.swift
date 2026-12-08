@@ -37,6 +37,7 @@ final class FaceBuilder {
     }
 
     private var images: [[UInt8]] = []
+    private var seen: [[UInt8]: Int] = [:]   // aynı resim bir kez yazılır (ör. pil simgesinin aynı görünen halleri)
     private var elements: [Element] = []
     private var preview: [UInt8]?
     /// Kadran türü işareti (orijinallerde hep 1). Daima açık ekran denemesi için değiştirilebilir
@@ -47,7 +48,10 @@ final class FaceBuilder {
 
     @discardableResult
     func addImage(_ img: FaceImage) -> Int {
-        images.append(FaceBuilder.encode(img))
+        let e = FaceBuilder.encode(img)
+        if let id = seen[e] { return id }
+        images.append(e)
+        seen[e] = images.count
         return images.count
     }
 
