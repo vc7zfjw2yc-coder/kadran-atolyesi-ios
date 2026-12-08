@@ -396,7 +396,14 @@ enum Renderer {
 
     /// Pil simgesinin 11 hali (%0 … %100): saatte pil seviyesine göre dolar
     static func batteryFrames(_ size: Int, _ col: UIColor) -> [Bitmap] {
-        (0...10).map { icon(2, size, col, level: CGFloat($0) / 10) }
+        // %20'nin altı (0 ve %10 kareleri) kırmızı
+        (0...10).map { i in
+            if i < 2 {
+                let keep = batColor; batColor = nil; defer { batColor = keep }
+                return icon(2, size, UIColor(red: 1, green: 0.23, blue: 0.2, alpha: 1), level: CGFloat(i) / 10)
+            }
+            return icon(2, size, col, level: CGFloat(i) / 10)
+        }
     }
 
     static func icon(_ which: Int, _ size: Int, _ col: UIColor, level: CGFloat? = nil) -> Bitmap {
