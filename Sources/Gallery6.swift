@@ -364,9 +364,8 @@ extension Gallery {
         let t = Renderer.Item(6, nd.imgs, 24, 24, type: Weather.typeTemp, align: Align.left, dw: nd.w, dh: nd.h, sample: 22)
         t.minus = minus
         L.items.append(t)
-        // derece işareti zemine (öğe sayısı artmasın), yanına canlı hava simgesi
-        bg.draw(Renderer.textImage(Renderer.font(2, 22), "°", .white), 24 + 2 * nd.w + 2, 22)
-        liveIcon(&L, 34, 24 + 2 * nd.w + 22, 22)
+        // canlı hava simgesi (derece işareti yok: zemine çizilince sürüklemede geride kalıyordu)
+        liveIcon(&L, 34, 24 + 2 * nd.w + 10, 22)
         // sol alt: aktivite halkaları (adım, pil, nabız)
         let rc: [(Int, Int, UIColor, Int)] = [(76, Templates.gaugeSteps, col(255, 30, 90), 7), (56, Templates.gaugeBattery, col(150, 255, 0), 8), (36, Templates.gaugeHeart, col(0, 235, 255), 6)]
         for r in rc {
