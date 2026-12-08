@@ -134,7 +134,7 @@ enum Weather {
             circle(c, cx, cy, s * 0.08, red)
         default: wind(c, cx, cy, s * 0.95, windC)
         }
-        return b
+        return Renderer.styleWeatherIcon(b)
     }
 
     static func layout(_ s: Design, photo: UIImage?) -> Renderer.Layout {

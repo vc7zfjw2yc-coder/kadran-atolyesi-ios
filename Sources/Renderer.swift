@@ -78,7 +78,10 @@ struct Design: Codable {
     var link: Bool? = nil
     var wx: Bool? = nil
     var linkStyle: Int? = nil, linkColor: Int? = nil
-    var batStyle: Int? = nil, batColor: Int? = nil   // pil simgesi: biçim ve renk (nil: kadranın kendi rengi)
+    var batStyle: Int? = nil, batColor: Int? = nil
+    var wxIconStyle: Int? = nil, wxIconColor: Int? = nil       // hava simgesi
+    var stepStyle: Int? = nil, stepColor: Int? = nil           // adım simgesi
+    var heartStyle: Int? = nil, heartColor: Int? = nil         // nabız simgesi   // pil simgesi: biçim ve renk (nil: kadranın kendi rengi)
     var cv: CanvasSpec? = nil   // kendi kadranın: zemin, katmanlar, öğe renkleri
     var wxTimeOn: Bool? = nil   // kadranda "Hava 13:05" (havanın en son güncellendiği saat)
     var showWxTime: Bool { get { wxTimeOn ?? false } set { wxTimeOn = newValue } }
@@ -402,6 +405,56 @@ enum Renderer {
         let c = b.ctx
         let s = CGFloat(size)
         c.setFillColor(col.cgColor); c.setStrokeColor(col.cgColor)
+        if which == 0, let sc = stepColor { c.setFillColor(pal(sc).cgColor); c.setStrokeColor(pal(sc).cgColor) }
+        if which == 1, let hc = heartColor { c.setFillColor(pal(hc).cgColor); c.setStrokeColor(pal(hc).cgColor) }
+        func feet(_ k: CGFloat, _ ox: CGFloat, _ oy: CGFloat) {
+            c.fillEllipse(in: CGRect(x: ox + s * 0.12 * k, y: oy + s * 0.30 * k, width: s * 0.30 * k, height: s * 0.48 * k))
+            c.fillEllipse(in: CGRect(x: ox + s * 0.16 * k, y: oy + s * 0.80 * k, width: s * 0.22 * k, height: s * 0.18 * k))
+            c.fillEllipse(in: CGRect(x: ox + s * 0.56 * k, y: oy + s * 0.04 * k, width: s * 0.30 * k, height: s * 0.48 * k))
+            c.fillEllipse(in: CGRect(x: ox + s * 0.60 * k, y: oy + s * 0.54 * k, width: s * 0.22 * k, height: s * 0.18 * k))
+        }
+        func heartPath(_ k: CGFloat, _ ox: CGFloat, _ oy: CGFloat) {
+            c.move(to: CGPoint(x: ox + s * 0.5 * k, y: oy + s * 0.92 * k))
+            c.addCurve(to: CGPoint(x: ox + s * 0.5 * k, y: oy + s * 0.28 * k), control1: CGPoint(x: ox - s * 0.15 * k, y: oy + s * 0.45 * k), control2: CGPoint(x: ox + s * 0.18 * k, y: oy - s * 0.1 * k))
+            c.addCurve(to: CGPoint(x: ox + s * 0.5 * k, y: oy + s * 0.92 * k), control1: CGPoint(x: ox + s * 0.82 * k, y: oy - s * 0.1 * k), control2: CGPoint(x: ox + s * 1.15 * k, y: oy + s * 0.45 * k))
+        }
+        func ecg(_ y: CGFloat, _ x0: CGFloat, _ x1: CGFloat, _ amp: CGFloat) {
+            let w = x1 - x0
+            c.setLineWidth(s * 0.08); c.setLineCap(.round); c.setLineJoin(.round)
+            c.move(to: CGPoint(x: x0, y: y)); c.addLine(to: CGPoint(x: x0 + w * 0.3, y: y)); c.addLine(to: CGPoint(x: x0 + w * 0.4, y: y - amp))
+            c.addLine(to: CGPoint(x: x0 + w * 0.52, y: y + amp)); c.addLine(to: CGPoint(x: x0 + w * 0.62, y: y - amp * 0.4)); c.addLine(to: CGPoint(x: x0 + w * 0.7, y: y))
+            c.addLine(to: CGPoint(x: x1, y: y)); c.strokePath()
+        }
+        if which == 0 && stepStyle > 0 {
+            switch stepStyle {
+            case 1:   // oklar
+                c.setLineWidth(s * 0.13); c.setLineCap(.round); c.setLineJoin(.round)
+                for ox in [s * 0.12, s * 0.46] {
+                    c.move(to: CGPoint(x: ox, y: s * 0.2)); c.addLine(to: CGPoint(x: ox + s * 0.3, y: s * 0.5)); c.addLine(to: CGPoint(x: ox, y: s * 0.8)); c.strokePath()
+                }
+            case 2:   // daireli
+                c.setLineWidth(s * 0.07); c.strokeEllipse(in: CGRect(x: s * 0.04, y: s * 0.04, width: s * 0.92, height: s * 0.92))
+                feet(0.6, s * 0.2, s * 0.2)
+            default:  // yürüyüş: çöp adam
+                c.setLineWidth(s * 0.1); c.setLineCap(.round); c.setLineJoin(.round)
+                c.fillEllipse(in: CGRect(x: s * 0.44, y: s * 0.02, width: s * 0.2, height: s * 0.2))
+                c.move(to: CGPoint(x: s * 0.52, y: s * 0.28)); c.addLine(to: CGPoint(x: s * 0.46, y: s * 0.6)); c.strokePath()
+                c.move(to: CGPoint(x: s * 0.46, y: s * 0.6)); c.addLine(to: CGPoint(x: s * 0.28, y: s * 0.95)); c.strokePath()
+                c.move(to: CGPoint(x: s * 0.46, y: s * 0.6)); c.addLine(to: CGPoint(x: s * 0.62, y: s * 0.76)); c.addLine(to: CGPoint(x: s * 0.66, y: s * 0.96)); c.strokePath()
+                c.move(to: CGPoint(x: s * 0.24, y: s * 0.5)); c.addLine(to: CGPoint(x: s * 0.36, y: s * 0.32)); c.addLine(to: CGPoint(x: s * 0.52, y: s * 0.3)); c.addLine(to: CGPoint(x: s * 0.72, y: s * 0.46)); c.strokePath()
+            }
+            return b
+        }
+        if which == 1 && heartStyle > 0 {
+            switch heartStyle {
+            case 1: heartPath(1, 0, 0); c.setLineWidth(s * 0.09); c.strokePath()
+            case 2: ecg(s * 0.5, s * 0.02, s * 0.98, s * 0.34)
+            default:
+                heartPath(1, 0, 0); c.fillPath()
+                c.setBlendMode(.clear); ecg(s * 0.52, s * 0.14, s * 0.86, s * 0.2); c.setBlendMode(.normal)
+            }
+            return b
+        }
         switch which {
         case 0:
             c.fillEllipse(in: CGRect(x: s * 0.12, y: s * 0.30, width: s * 0.30, height: s * 0.48))
@@ -511,6 +564,33 @@ enum Renderer {
     static var linkStyle = 0, linkColor = 0
     static let batStyles = ["Klasik", "Dolu", "Dikey", "Şimşekli", "Bölmeli", "Yuvarlak"]
     static var batStyle = 0, batColor: Int? = nil
+    static let wxIconStyles = ["Renkli", "Tek renk", "Neon", "Daireli"]
+    static let stepStyles = ["Ayak izi", "Oklar", "Daireli", "Yürüyüş"]
+    static let heartStyles = ["Kalp", "Çizgi kalp", "Nabız çizgisi", "Kalp ve çizgi"]
+    static var wxIconStyle = 0, wxIconColor: Int? = nil, stepStyle = 0, stepColor: Int? = nil, heartStyle = 0, heartColor: Int? = nil
+
+    static func pal(_ i: Int) -> UIColor { let k = linkColors[min(max(0, i), linkColors.count - 1)]; return UIColor(red: k[0] / 255, green: k[1] / 255, blue: k[2] / 255, alpha: 1) }
+
+    /// Hava simgesine seçilen biçimi uygular
+    static func styleWeatherIcon(_ b: Bitmap) -> Bitmap {
+        let col = wxIconColor.map { pal($0) } ?? .white
+        switch wxIconStyle {
+        case 1: return b.tinted(col)
+        case 2:
+            let t = b.tinted(col), o = Bitmap(b.w, b.h)
+            o.ctx.saveGState(); o.ctx.setShadow(offset: .zero, blur: CGFloat(b.w) * 0.18, color: col.cgColor)
+            o.draw(t, 0, 0); o.draw(t, 0, 0); o.ctx.restoreGState()
+            return o
+        case 3:
+            let o = Bitmap(b.w, b.h)
+            o.ctx.setFillColor((wxIconColor.map { pal($0) } ?? UIColor(white: 1, alpha: 1)).withAlphaComponent(0.22).cgColor)
+            o.ctx.fillEllipse(in: CGRect(x: 0, y: 0, width: b.w, height: b.h))
+            let k = 0.78, sm = b.scaled(Int(Double(b.w) * k), Int(Double(b.h) * k))
+            o.draw(sm, (b.w - sm.w) / 2, (b.h - sm.h) / 2)
+            return o
+        default: return b
+        }
+    }
     /// Son çizilen kadranın bütün öğe grupları (silinenler dahil): sil / geri yükle listesi için
     static var lastGroups: [(String, String)] = []
     static var linkScale = 1.5
@@ -576,6 +656,8 @@ enum Renderer {
         Gallery.photo = photo
         linkStyle = s.linkStyle ?? 0; linkColor = s.linkColor ?? 0; linkScale = 1.5
         batStyle = s.batStyle ?? 0; batColor = s.batColor
+        wxIconStyle = s.wxIconStyle ?? 0; wxIconColor = s.wxIconColor
+        stepStyle = s.stepStyle ?? 0; stepColor = s.stepColor; heartStyle = s.heartStyle ?? 0; heartColor = s.heartColor
         batteryIcons = [:]
         var L = baseLayout(s, photo: photo)
         // pil açık ama kadranda pil yüzdesi yoksa: simge + sayı ekle (diğer eklerden önce, öncelikli)
