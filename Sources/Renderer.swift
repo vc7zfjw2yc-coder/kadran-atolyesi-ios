@@ -549,7 +549,7 @@ enum Renderer {
             let at = UserDefaults.standard.object(forKey: "xAt") as? Date
             let f = DateFormatter(); f.dateFormat = "HH:mm"
             let img = textImage(font(2, 18), at.map { "Hava güncellendi " + f.string(from: $0) } ?? "Hava güncellenmedi", UIColor(white: 1, alpha: 0.75))
-            let it = Item(4, [img], W / 2 - img.w / 2, H - 150)
+            let it = Item(4, [img], W / 2 - img.w / 2, H - 122)
             it.tag = "havasaat"
             L.items.append(it)
         }
