@@ -8,7 +8,7 @@ extension Gallery {
     static let extra7: [(String, String, Build)] = [
         ("Fotoğraflı hava", "Canlı hava", { photoWx($0) }),
         ("Gece kırmızı", "Dijital", { nightRed($0) }),
-        ("Boş tuval", "Dijital", { blankCanvas($0) }),
+        ("Boş tuval", "Dijital", { canvasFace($0) }),
     ]
 
     /// Gece: göz yormayan koyu kırmızı, saf siyah zemin (pil dostu)

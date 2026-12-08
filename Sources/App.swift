@@ -66,6 +66,7 @@ final class Model: ObservableObject {
     @Published var battery: Int? = BatteryLog.all().last?.v
     var batteryTimer: Timer?
     var groupRects: [(String, String, CGRect)] = []
+    @Published var itemCount = 0
     @Published var photo: UIImage? = Model.loadPhoto() {
         didSet {
             if let p = photo, let data = p.jpegData(compressionQuality: 0.9) { try? data.write(to: Model.photoURL) }
@@ -156,7 +157,8 @@ final class Model: ObservableObject {
             let L = Renderer.layout(s, photo: ph)
             let img = UIImage(cgImage: Renderer.compose(L).cgImage)
             let gr = Renderer.groups(L).map { ($0.key, $0.name, $0.rect) }
-            DispatchQueue.main.async { self.preview = img; self.groupRects = gr }
+            let n = L.items.count + 1
+            DispatchQueue.main.async { self.preview = img; self.groupRects = gr; self.itemCount = n }
         }
     }
 
@@ -429,6 +431,7 @@ struct ContentView: View {
     @State var showHealth = false
     @State var showSmart = false
     @State var showDaily = false
+    @State var showEditor = false
 
     var acc: Color {
         let c = Renderer.colors[min(m.d.color, Renderer.colors.count - 1)]
@@ -513,6 +516,7 @@ struct ContentView: View {
                     tile("heart.text.square.fill", "Sağlık", "Adım ve uyku") { showHealth = true }
                     tile("sparkles", "Akıllı özellikler", "Uyarılar, otomatik kadran") { showSmart = true }
                     tile("sun.max.fill", "Günlük hayat", "Kamera, liste, namaz, vardiya…") { showDaily = true }
+                    tile("paintbrush.pointed.fill", "Kendi kadranın", "Yazı, şekil, renk, kaydet") { showEditor = true }
                     tile("textformat", "Şablon ve yazı tipi", Renderer.fonts[min(m.d.font, Renderer.fonts.count - 1)]) { panel = .sablon }
                     tile("paintpalette.fill", "Arka plan ve renk", Renderer.styles[min(m.d.style, Renderer.styles.count - 1)]) { panel = .arka }
                     tile("list.bullet.rectangle", "Kadranda göster", "Tarih, adım, pil…") { panel = .goster }
@@ -535,6 +539,7 @@ struct ContentView: View {
         .sheet(isPresented: $showHealth) { HealthView(m: m) }
         .sheet(isPresented: $showSmart) { SmartView(m: m) }
         .sheet(isPresented: $showDaily) { DailyView(m: m) }
+        .sheet(isPresented: $showEditor) { EditorView(m: m) }
         .sheet(isPresented: $showGallery) { GalleryView(design: m.d) { t in m.d.template = t; showGallery = false } }
         .sheet(item: $panel) { p in panelSheet(p) }
         .onChange(of: phase) { p in

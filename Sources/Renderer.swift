@@ -78,6 +78,7 @@ struct Design: Codable {
     var link: Bool? = nil
     var wx: Bool? = nil
     var linkStyle: Int? = nil, linkColor: Int? = nil
+    var cv: CanvasSpec? = nil   // kendi kadranın: zemin, katmanlar, öğe renkleri
     // kendi notun ve döviz/altın
     var noteOn: Bool? = nil, noteText: String? = nil, fxOn: Bool? = nil
     var showNote: Bool { get { noteOn ?? false } set { noteOn = newValue } }
@@ -542,6 +543,26 @@ enum Renderer {
             it.tag = "vardiya"
             L.items.append(it)
         }
+        // kendi katmanların (yazı, şekil): ortada başlar, sürüklenir
+        if let cv = s.cv, ![97, 98, 99].contains(s.template) {
+            for l in cv.layers {
+                let img = Gallery.layerImage(l)
+                let it = Item(4, [img], W / 2 - img.w / 2, H / 2 - img.h / 2)
+                it.tag = "L\(l.id)"
+                L.items.append(it)
+            }
+        }
+        // öğe renkleri
+        if let tints = s.cv?.tints, !tints.isEmpty {
+            for g in groups(L) {
+                guard let t = tints[g.key] else { continue }
+                let c = UIColor(rgb: t)
+                for it in g.items where it.kind != 8 {
+                    it.imgs = it.imgs.map { $0.tinted(c) }
+                    if let mn = it.minus { it.minus = mn.tinted(c) }
+                }
+            }
+        }
         // boyut: grubun ortasına göre büyüt/küçült
         for g in groups(L) where g.key != "saat" {
             let k = s.size(g.key)
@@ -602,7 +623,7 @@ enum Renderer {
         let tagNames = ["sayac": "Sayaç", "not": "Not", "doviz": "Döviz ve altın", "namaz": "Namaz vakti", "vardiya": "Vardiya"]
         for it in L.items {
             guard let tg = it.tag else { continue }
-            gs[tg] = Group(key: tg, name: tagNames[tg] ?? tg, rect: box(it), items: [it]); order.append(tg)
+            gs[tg] = Group(key: tg, name: tagNames[tg] ?? (tg.hasPrefix("L") ? "Katman" : tg), rect: box(it), items: [it]); order.append(tg)
         }
         // sabit parçalar (simge, %, iki nokta) en yakın gruba, aynı satırdaysa
         for it in L.items where it.kind == 4 && it.tag == nil {
