@@ -370,6 +370,7 @@ extension Gallery {
         for r in rc {
             L.items.append(Renderer.Item(5, fullRing(r.0, 8, r.2, r.2.withAlphaComponent(0.25)), 62 - r.0 / 2, H - 62 - r.0 / 2, type: r.1, sample: r.3))
         }
+        L.batSpot = (right: W - 96, y: 28)
         // sağ alt: dijital saat
         let ck = clk(s.font, 40, 140, UIColor(white: 1, alpha: 0.9), UIColor(white: 1, alpha: 0.9))
         putClock(&L, ck, H - 30 - ck.dh, x: W - 24 - (4 * ck.dw + ck.cw))

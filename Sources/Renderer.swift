@@ -115,6 +115,14 @@ struct Design: Codable {
         return "\(t.isEmpty ? "Kalan" : t) \(max(0, n)) gün"
     }
     var linkSize: Double? = nil
+    var hiddenMap: [String: [String]]? = nil   // kadran başına silinen öğe grupları (geri yüklenebilir)
+    var hidden: [String] { hiddenMap?[String(template)] ?? [] }
+    mutating func setHidden(_ g: String, _ on: Bool) {
+        var m = hiddenMap ?? [:]; var a = m[String(template)] ?? []
+        a.removeAll { $0 == g }; if on { a.append(g) }
+        m[String(template)] = a.isEmpty ? nil : a; hiddenMap = m
+    }
+    mutating func restoreHidden() { hiddenMap?[String(template)] = nil }
     var sizes: [String: Double]? = nil   // öğe boyutları (tarih, adim, nabiz, pil, kalori, hava, baglanti); 1 = varsayılan
     func size(_ g: String) -> Double { sizes?[g] ?? (g == "baglanti" ? (linkSize ?? 1.5) / 1.5 : 1) }
     mutating func setSize(_ g: String, _ v: Double) { var d = sizes ?? [:]; d[g] = v; sizes = d }
@@ -460,6 +468,7 @@ enum Renderer {
         let bg: Bitmap
         var items: [Item] = []
         var wxTimeY: Int? = nil   // "Hava güncellendi" yazısının kadrana özel yeri
+        var batSpot: (right: Int, y: Int)? = nil   // kadranda pil yoksa eklenecek pilin yeri
     }
 
     /// Saatin bağlantı durumu (KIE OS kadranından çıkarıldı): 0 = bağlı değil, 1 = bağlı
@@ -473,6 +482,8 @@ enum Renderer {
     static var linkStyle = 0, linkColor = 0
     static let batStyles = ["Klasik", "Dolu", "Dikey", "Şimşekli", "Bölmeli", "Yuvarlak"]
     static var batStyle = 0, batColor: Int? = nil
+    /// Son çizilen kadranın bütün öğe grupları (silinenler dahil): sil / geri yükle listesi için
+    static var lastGroups: [(String, String)] = []
     static var linkScale = 1.5
 
     /// Bağlantı simgesi: [kopuk (gri), bağlı (seçilen renk)]
@@ -593,6 +604,24 @@ enum Renderer {
                 L.items.append(it)
             }
         }
+        // pil açık ama kadranda pil yüzdesi yoksa: simge + yüzde ekle
+        if s.battery && ![97, 98, 99].contains(s.template) && !L.items.contains(where: { $0.kind == 6 && $0.type == DataType.battery }) && L.items.count + 3 <= 16 {
+            let sp = L.batSpot ?? (right: W / 2 + 40, y: H - 48)
+            let nd = digitSet(font(2, 26), .white, .white)
+            let pct = textImage(font(2, 17), "%", .white)
+            Templates.pctNumber(&L, nd, pct, sp.right, sp.y, DataType.battery, 85)
+            let iz = 30
+            L.items.append(Item(4, [icon(2, iz, ui(s))], sp.right - 3 * nd.w - iz - 6, sp.y + nd.h / 2 - iz / 2))
+        }
+        // silinen öğeler (kadran başına, geri yüklenebilir)
+        lastGroups = groups(L).map { ($0.key, $0.name) } + (L.items.contains { $0.kind == 8 } ? [("ibre", "İbreler")] : [])
+        let hid = s.hidden
+        if !hid.isEmpty {
+            var drop = Set<ObjectIdentifier>()
+            for g in groups(L) where hid.contains(g.key) { for it in g.items { drop.insert(ObjectIdentifier(it)) } }
+            if hid.contains("ibre") { for it in L.items where it.kind == 8 || (it.kind == 4 && it.x == CX - 10 && it.y == CY - 10 && it.imgs[0].w == 20) { drop.insert(ObjectIdentifier(it)) } }
+            L.items.removeAll { drop.contains(ObjectIdentifier($0)) }
+        }
         // öğe renkleri
         if let tints = s.cv?.tints, !tints.isEmpty {
             for g in groups(L) {
@@ -653,9 +682,9 @@ enum Renderer {
         let map: [Int: (String, String)] = [
             DataType.hour: ("saat", "Saat"), DataType.minute: ("saat", "Saat"),
             DataType.weekday: ("tarih", "Tarih"), DataType.day: ("tarih", "Tarih"), DataType.month: ("tarih", "Tarih"),
-            DataType.steps: ("adim", "Adım"), Templates.gaugeSteps: ("adim", "Adım"),
-            DataType.heart: ("nabiz", "Nabız"), Templates.gaugeHeart: ("nabiz", "Nabız"),
-            DataType.battery: ("pil", "Pil"), Templates.gaugeBattery: ("pil", "Pil"),
+            DataType.steps: ("adim", "Adım"), Templates.gaugeSteps: ("halka", "Halkalar"),
+            DataType.heart: ("nabiz", "Nabız"), Templates.gaugeHeart: ("halka", "Halkalar"),
+            DataType.battery: ("pil", "Pil"), Templates.gaugeBattery: ("halka", "Halkalar"),
             DataType.kcal: ("kalori", "Kalori"),
             Weather.typeTemp: ("hava", "Hava"), Weather.typeIcon: ("hava", "Hava"), Weather.typeUnit: ("hava", "Hava"),
             typeLink: ("baglanti", "Bağlantı")]

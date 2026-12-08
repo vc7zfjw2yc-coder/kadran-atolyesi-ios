@@ -66,6 +66,7 @@ final class Model: ObservableObject {
     @Published var battery: Int? = BatteryLog.all().last?.v
     var batteryTimer: Timer?
     var groupRects: [(String, String, CGRect)] = []
+    @Published var allGroups: [(String, String)] = []
     @Published var itemCount = 0
     @Published var photo: UIImage? = Model.loadPhoto() {
         didSet {
@@ -158,7 +159,8 @@ final class Model: ObservableObject {
             let img = UIImage(cgImage: Renderer.compose(L).cgImage)
             let gr = Renderer.groups(L).map { ($0.key, $0.name, $0.rect) }
             let n = L.items.count + 1
-            DispatchQueue.main.async { self.preview = img; self.groupRects = gr; self.itemCount = n }
+            let ag = Renderer.lastGroups
+            DispatchQueue.main.async { self.preview = img; self.groupRects = gr; self.itemCount = n; self.allGroups = ag }
         }
     }
 
@@ -441,7 +443,7 @@ struct ContentView: View {
     }
 
     enum Panel: String, Identifiable {
-        case sablon, arka, goster, baglanti, pil, sayac, hava, ayar, rehber
+        case sablon, arka, goster, baglanti, pil, ogeler, sayac, hava, ayar, rehber
         var id: String { rawValue }
         var title: String {
             switch self {
@@ -450,6 +452,7 @@ struct ContentView: View {
             case .goster: return "Kadranda göster"
             case .baglanti: return "Bağlantı simgesi"
             case .pil: return "Pil simgesi"
+            case .ogeler: return "Öğeleri sil ve geri yükle"
             case .hava: return "Hava ve otomatik güncelleme"
             case .ayar: return "Saat ayarları"
             case .rehber: return "Rehber"
@@ -487,6 +490,10 @@ struct ContentView: View {
                     Text("Öğeleri önizlemede sürükleyerek taşıyabilirsin").font(.footnote).foregroundColor(.gray)
                     Spacer()
                     if m.d.hasOffsets { Button("Sıfırla") { m.d.resetOffsets() }.font(.footnote) }
+                }
+                Button { panel = .ogeler } label: {
+                    Label(m.d.hidden.isEmpty ? "Öğeleri sil / geri yükle" : "Silinen öğe: \(m.d.hidden.count) — geri yükle", systemImage: "trash.slash")
+                        .font(.footnote)
                 }
 
                 // saat ve gönderim
@@ -641,7 +648,7 @@ struct ContentView: View {
             }
             Text("Bağlantı simgesinin ayarları ayrı bölümde. Not, döviz ve sayaç da önizlemede sürüklenebilir.").font(.footnote).foregroundColor(.gray)
             section("Boyutlar")
-            ForEach([("tarih", "Tarih"), ("adim", "Adım"), ("nabiz", "Nabız"), ("pil", "Pil"), ("kalori", "Kalori"), ("hava", "Hava durumu")], id: \.0) { g in sizeRow(g.0, g.1) }
+            ForEach([("tarih", "Tarih"), ("adim", "Adım"), ("nabiz", "Nabız"), ("pil", "Pil"), ("halka", "Halkalar"), ("kalori", "Kalori"), ("hava", "Hava durumu")], id: \.0) { g in sizeRow(g.0, g.1) }
             Text("Kalabalık kadranlarda hepsi birden açıkken saat siyah ekranda kalabilir; öyle olursa birini kapat.").font(.footnote).foregroundColor(.gray)
         case .baglanti:
             Toggle("Bağlantı simgesini göster", isOn: $m.d.showLink).tint(acc)
@@ -654,6 +661,15 @@ struct ContentView: View {
                 sizeRow("baglanti", "Boyut")
                 Text("Bağlıyken seçtiğin renkte, kopunca gri görünür. Yerini önizlemede sürükleyerek değiştirebilirsin.").font(.footnote).foregroundColor(.gray)
             }
+        case .ogeler:
+            Text("Bu kadrandaki öğeler. Kapattığın öğe kadrandan silinir; açınca geri gelir. Her kadran için ayrı saklanır.")
+                .font(.footnote).foregroundColor(.gray)
+            ForEach(m.allGroups, id: \.0) { g in
+                Toggle(g.1, isOn: Binding(get: { !m.d.hidden.contains(g.0) }, set: { m.d.setHidden(g.0, !$0) })).tint(acc)
+            }
+            Button("Hepsini geri yükle") { m.d.restoreHidden() }.buttonStyle(Pill()).disabled(m.d.hidden.isEmpty)
+            Text("Zemine çizili süsler (çizgiler, yazılar, sabit simgeler) silinemez; sadece canlı öğeler silinir. Sildikten sonra \"Saate gönder\"e bas.")
+                .font(.footnote).foregroundColor(.gray)
         case .pil:
             Toggle("Pil yüzdesini göster", isOn: $m.d.battery).tint(acc)
             section("Biçim")
