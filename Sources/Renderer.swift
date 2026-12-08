@@ -548,6 +548,22 @@ enum Renderer {
         linkStyle = s.linkStyle ?? 0; linkColor = s.linkColor ?? 0; linkScale = 1.5
         batStyle = s.batStyle ?? 0; batColor = s.batColor
         var L = baseLayout(s, photo: photo)
+        // pil açık ama kadranda pil yüzdesi yoksa: simge + yüzde ekle (diğer eklerden önce, öncelikli)
+        if s.battery && ![97, 98, 99].contains(s.template) && !L.items.contains(where: { $0.kind == 6 && $0.type == DataType.battery }) {
+            let sp = L.batSpot ?? (right: W / 2 + 40, y: H - 48)
+            let nd = digitSet(font(2, 26), .white, .white)
+            let pct = textImage(font(2, 17), "%", .white)
+            let iz = 30
+            let ic = icon(2, iz, ui(s)), ix = sp.right - 3 * nd.w - iz - 6, iy = sp.y + nd.h / 2 - iz / 2
+            if L.items.count + 3 <= 16 {
+                Templates.pctNumber(&L, nd, pct, sp.right, sp.y, DataType.battery, 85)
+                L.items.append(Item(4, [ic], ix, iy))
+            } else {
+                // öğe sayısı dolu: sadece sayı canlı, simge ve % zemine çizilir
+                L.items.append(Item(6, nd.imgs, sp.right, sp.y, type: DataType.battery, align: Align.right, dw: nd.w, dh: nd.h, sample: 85))
+                L.bg.draw(ic, ix, iy); L.bg.draw(pct, sp.right + 2, sp.y + nd.h - pct.h - 4)
+            }
+        }
         if s.showWeather && ![97, 98, 99].contains(s.template) && !Gallery.hasWeather(L) && L.items.count + 3 <= 16 {
             Gallery.weatherChip(&L, right: W - 40, y: 18, size: 26)
         }
@@ -603,15 +619,6 @@ enum Renderer {
                 it.tag = "L\(l.id)"
                 L.items.append(it)
             }
-        }
-        // pil açık ama kadranda pil yüzdesi yoksa: simge + yüzde ekle
-        if s.battery && ![97, 98, 99].contains(s.template) && !L.items.contains(where: { $0.kind == 6 && $0.type == DataType.battery }) && L.items.count + 3 <= 16 {
-            let sp = L.batSpot ?? (right: W / 2 + 40, y: H - 48)
-            let nd = digitSet(font(2, 26), .white, .white)
-            let pct = textImage(font(2, 17), "%", .white)
-            Templates.pctNumber(&L, nd, pct, sp.right, sp.y, DataType.battery, 85)
-            let iz = 30
-            L.items.append(Item(4, [icon(2, iz, ui(s))], sp.right - 3 * nd.w - iz - 6, sp.y + nd.h / 2 - iz / 2))
         }
         // silinen öğeler (kadran başına, geri yüklenebilir)
         lastGroups = groups(L).map { ($0.key, $0.name) } + (L.items.contains { $0.kind == 8 } ? [("ibre", "İbreler")] : [])
