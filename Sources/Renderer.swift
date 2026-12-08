@@ -397,12 +397,14 @@ enum Renderer {
     /// Pil simgesinin 101 hali (%0 … %100, %1 adım): saatte pil seviyesine göre dolar
     static func batteryFrames(_ size: Int, _ col: UIColor) -> [Bitmap] {
         // 101 kare (%1 adım): saat yüzdeyi doğrudan kareye çevirir, yuvarlama farkı kalmaz. %20'nin altı (%0–19) kırmızı
+        // görünüm %5 adımla çizilir (aynı görünen haller dosyada tek resim olur), renk tam yüzdeye göre seçilir
         (0...100).map { i in
+            let dl = CGFloat((i + 2) / 5) / 20
             if i < 20 {
                 let keep = batColor; batColor = nil; defer { batColor = keep }
-                return icon(2, size, UIColor(red: 1, green: 0.23, blue: 0.2, alpha: 1), level: CGFloat(i) / 100)
+                return icon(2, size, UIColor(red: 1, green: 0.23, blue: 0.2, alpha: 1), level: dl)
             }
-            return icon(2, size, col, level: CGFloat(i) / 100)
+            return icon(2, size, col, level: dl)
         }
     }
 
