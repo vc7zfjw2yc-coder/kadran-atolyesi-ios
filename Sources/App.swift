@@ -971,8 +971,18 @@ final class ThumbCache: ObservableObject {
 struct GalleryView: View {
     let design: Design
     let choose: (Int) -> Void
-    @State var cat = Gallery.cats[0]
+    static let favCat = "♥ Favorilerim"
+    @State var cat = (UserDefaults.standard.array(forKey: "favs") as? [Int] ?? []).isEmpty ? Gallery.cats[0] : GalleryView.favCat
+    @State var favs: [Int] = UserDefaults.standard.array(forKey: "favs") as? [Int] ?? []
     @StateObject var cache = ThumbCache()
+    func toggleFav(_ t: Int) {
+        if let i = favs.firstIndex(of: t) { favs.remove(at: i) } else { favs.append(t) }
+        UserDefaults.standard.set(favs, forKey: "favs")
+    }
+    var shown: [Gallery.T] {
+        if cat == GalleryView.favCat { return favs.compactMap { f in Gallery.all.first { $0.template == f } } }
+        return Gallery.all.filter { $0.cat == cat }.sorted { $0.template > $1.template }
+    }
     let cols = [GridItem(.flexible(), spacing: 14), GridItem(.flexible(), spacing: 14)]
 
     var body: some View {
@@ -980,7 +990,7 @@ struct GalleryView: View {
             VStack(spacing: 10) {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 8) {
-                        ForEach(Gallery.cats, id: \.self) { c in
+                        ForEach([GalleryView.favCat] + Gallery.cats, id: \.self) { c in
                             Text(c).font(.system(size: 15, weight: .medium))
                                 .padding(.horizontal, 16).frame(height: 40)
                                 .background(Capsule().fill(cat == c ? Color(red: 0.48, green: 0.36, blue: 1).opacity(0.4) : Color(white: 0.12)))
@@ -992,7 +1002,7 @@ struct GalleryView: View {
                 }
                 ScrollView {
                     LazyVGrid(columns: cols, spacing: 16) {
-                        ForEach(Gallery.all.filter { $0.cat == cat }.sorted { $0.template > $1.template }) { t in
+                        ForEach(shown) { t in
                             Button { choose(t.template) } label: {
                                 VStack(spacing: 8) {
                                     ZStack {
@@ -1004,14 +1014,29 @@ struct GalleryView: View {
                                     }
                                     .aspectRatio(410.0 / 502.0, contentMode: .fit)
                                     .overlay(RoundedRectangle(cornerRadius: 26).stroke(design.template == t.template ? Color(red: 0.48, green: 0.36, blue: 1) : Color(white: 0.18), lineWidth: design.template == t.template ? 3 : 1))
+
                                     Text(t.name).font(.subheadline.weight(.medium)).foregroundColor(.white)
                                 }
+                            }
+                            .overlay(alignment: .topTrailing) {
+                                Button { withAnimation { toggleFav(t.template) } } label: {
+                                    Image(systemName: favs.contains(t.template) ? "heart.fill" : "heart")
+                                        .font(.system(size: 18, weight: .semibold))
+                                        .foregroundColor(favs.contains(t.template) ? Color(red: 1, green: 0.3, blue: 0.4) : .white)
+                                        .frame(width: 38, height: 38).background(Circle().fill(Color.black.opacity(0.55)))
+                                }
+                                .buttonStyle(.plain)
+                                .padding(10)
                             }
                             .onAppear { cache.load(t.template, design) }
                         }
                     }
                     .padding(16)
-                    Text("Bir temaya dokun, sonra ana ekranda Saate gönder'e bas. Design: Ali Kıyak")
+                    if cat == GalleryView.favCat && favs.isEmpty {
+                        Text("Henüz favorin yok. Beğendiğin kadranın sağ üstündeki kalbe dokun, burada durur.")
+                            .font(.callout).foregroundColor(.gray).multilineTextAlignment(.center).padding(30)
+                    }
+                    Text("Bir temaya dokun, sonra ana ekranda Saate gönder'e bas. Kalbe dokununca Favorilerim'e eklenir. Design: Ali Kıyak")
                         .font(.footnote).foregroundColor(.gray).padding(.bottom, 20)
                 }
             }
