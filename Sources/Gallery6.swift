@@ -361,13 +361,14 @@ extension Gallery {
         let nd = Renderer.digitSet(Renderer.font(2, 30), UIColor(white: 1, alpha: 0.9), UIColor(white: 1, alpha: 0.9))
         let minus = Bitmap(nd.w, nd.h)
         minus.ctx.setFillColor(UIColor.white.cgColor); minus.ctx.fill(CGRect(x: CGFloat(nd.w) * 0.15, y: CGFloat(nd.h) * 0.46, width: CGFloat(nd.w) * 0.7, height: CGFloat(nd.h) * 0.1))
-        let t = Renderer.Item(6, nd.imgs, 24, 24, type: Weather.typeTemp, align: Align.left, dw: nd.w, dh: nd.h, sample: 22)
+        let wi = 48
+        // önce simge, sonra sola dayalı sayı: "☁ 0", "☁ -4" — tek hanede de arada boşluk kalmaz
+        let t = Renderer.Item(6, nd.imgs, 24 + wi + 8, 24, type: Weather.typeTemp, align: Align.left, dw: nd.w, dh: nd.h, sample: 22)
         t.minus = minus
         L.items.append(t)
         // canlı hava simgesi (derece işareti yok: zemine çizilince sürüklemede geride kalıyordu)
         // büyük simge: rakamların ortasına hizalı, ay ve güneş net seçilsin
-        let wi = 48
-        liveIcon(&L, wi, 24 + 2 * nd.w + 8, 24 + nd.h / 2 - wi / 2)
+        liveIcon(&L, wi, 24, 24 + nd.h / 2 - wi / 2)
         // sol alt: aktivite halkaları (adım, pil, nabız)
         let rc: [(Int, Int, UIColor, Int)] = [(76, Templates.gaugeSteps, col(255, 30, 90), 7), (56, Templates.gaugeBattery, col(150, 255, 0), 8), (36, Templates.gaugeHeart, col(0, 235, 255), 6)]
         for r in rc {
