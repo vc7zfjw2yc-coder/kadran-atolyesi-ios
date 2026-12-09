@@ -311,6 +311,7 @@ struct SmartView: View {
     @State var nightStart = Smart.nightStart
     @State var rotate = Smart.rotateOn
     @State var watchLow = Smart.watchLowOn
+    @State var chargeMsg = Smart.chargeMsgOn
     @State var inact = Smart.inactOn
     @State var water = Smart.waterOn
     @State var waterEvery = Smart.waterEvery
@@ -343,7 +344,9 @@ struct SmartView: View {
                     }
                     note("Telefonun pili bu sınırın altına düşünce saate mesaj gönderir.")
                     Toggle("Saatin pili azaldı uyarısı", isOn: $watchLow).tint(acc)
-                    note("Saatin pili %15'in altına düşünce telefona bildirim gelir.")
+                    note("Saatin pili %20'nin altına düşünce telefona bildirim gelir.")
+                    Toggle("Şarj durumunu saate yaz", isOn: $chargeMsg).tint(acc)
+                    note("Saat şarjdayken saate mesaj gelir: başlayınca, %50 ve %80'de kaçta dolacağı, dolunca \"Saat doldu\". Uygulama arka planda açık olmalı.")
                     Toggle("Su içme hatırlatıcısı", isOn: $water).tint(acc)
                     if water { Stepper("Her \(waterEvery) dakikada bir (09:00–21:00)", value: $waterEvery, in: 30...240, step: 15) }
                     note("Uygulama kapalıyken de çalışır; bildirim saate düşer.")
@@ -406,6 +409,7 @@ struct SmartView: View {
         .onChange(of: sleepSum) { _ in saveAll() }
         .onChange(of: weekly) { _ in saveAll() }
         .onChange(of: watchLow) { _ in saveAll() }
+        .onChange(of: chargeMsg) { _ in Smart.chargeMsgOn = chargeMsg }
     }
 
     func saveAll() {

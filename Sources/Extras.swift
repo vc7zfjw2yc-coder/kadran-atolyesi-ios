@@ -60,6 +60,7 @@ enum FX {
 // MARK: - Ek akıllı özellikler
 
 extension Smart {
+    static var chargeMsgOn: Bool { get { ud.object(forKey: "sChargeMsg") as? Bool ?? true } set { ud.set(newValue, forKey: "sChargeMsg") } }
     static var watchLowOn: Bool { get { ud.object(forKey: "sWatchLow") as? Bool ?? true } set { ud.set(newValue, forKey: "sWatchLow") } }
     static var inactOn: Bool { get { ud.bool(forKey: "sInact") } set { ud.set(newValue, forKey: "sInact") } }
     static var waterOn: Bool { get { ud.bool(forKey: "sWater") } set { ud.set(newValue, forKey: "sWater") } }
@@ -120,6 +121,37 @@ extension Model {
         guard Smart.watchLowOn, v < 20, !ud.bool(forKey: "sWatchLowSent") else { return }
         ud.set(true, forKey: "sWatchLowSent")
         Smart.notify("saat-pil", "Saatin pili azaldı", "Kieslect saatin pili %\(v). Şarja takmayı unutma.", at: nil)
+    }
+
+    /// Şarj olurken saate mesaj: şarj başlayınca/ilerleyince dolacağı saat, dolunca "doldu".
+    /// Her şarjda en fazla: bir başlangıç, %50 ve %80 eşiklerinde birer güncelleme ve bir "doldu" mesajı.
+    func watchChargeCheck(_ v: Int) {
+        guard Smart.chargeMsgOn else { return }
+        let ud = UserDefaults.standard, a = BatteryLog.all()
+        guard BatteryLog.charging(a) || (v >= 100 && ud.integer(forKey: "chgStage") > 0) else {
+            if !BatteryLog.charging(a) && v < 95 { ud.set(0, forKey: "chgStage") }   // şarjdan çıktı: sıfırla
+            return
+        }
+        let stage = ud.integer(forKey: "chgStage")   // 0 yok, 1 başladı, 2 %50, 3 %80, 4 doldu
+        var next = stage, title = "", body = ""
+        let f = DateFormatter(); f.locale = Locale(identifier: "tr_TR"); f.dateFormat = "HH:mm"
+        func eta() -> String {
+            guard let r = BatteryLog.chargePerHour(a), r > 0 else { return "" }
+            let h = Double(max(0, 90 - v)) / r + Double(min(100 - v, 10)) / (r / 2)
+            return " · \(f.string(from: Date().addingTimeInterval(h * 3600)))'de dolar"
+        }
+        if v >= 100 && stage < 4 { next = 4; title = "Saat doldu"; body = "Pil %100. Şarjdan çıkarabilirsin." }
+        else if v >= 80 && stage < 3 { next = 3; title = "Şarj %\(v)"; body = "Pil %\(v)" + eta() }
+        else if v >= 50 && stage < 2 { next = 2; title = "Şarj %\(v)"; body = "Pil %\(v)" + eta() }
+        else if stage < 1 { next = 1; title = "Şarj oluyor"; body = "Pil %\(v)" + eta() }
+        guard next != stage else { return }
+        ud.set(next, forKey: "chgStage")
+        // okuma işi bitsin, sonra mesajı gönder
+        DispatchQueue.main.asyncAfter(deadline: .now() + 6) { [weak self] in
+            guard let self = self else { return }
+            if self.up.busy { DispatchQueue.main.asyncAfter(deadline: .now() + 10) { self.sendNotice(title, body, quiet: true) } }
+            else { self.sendNotice(title, body, quiet: true) }
+        }
     }
 
     /// Saatimi bul: saate arka arkaya mesaj gönderir; her biri saati titretir

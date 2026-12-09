@@ -118,7 +118,7 @@ final class Model: ObservableObject {
         up.onProgress = { [weak self] p in self?.progress = Double(p) / 100 }
         // kalıcı bağlantı: saatte bağlantı simgesi dolu kalır; bağlantı her kurulduğunda (arka planda da) eskiyse güncelle
         up.onLinked = { [weak self] in self?.linked() }
-        up.onBattery = { [weak self] v in BatteryLog.add(v); self?.battery = v; self?.watchBatteryCheck(v) }
+        up.onBattery = { [weak self] v in BatteryLog.add(v); self?.battery = v; self?.watchBatteryCheck(v); self?.watchChargeCheck(v) }
         up.onHealth = { [weak self] a, b in HealthLog.merge(a, b); self?.objectWillChange.send() }
         // bağlantı koptu uyarısı: 1 dakika içinde geri bağlanmazsa telefona bildirim
         up.onDisconnect = {
