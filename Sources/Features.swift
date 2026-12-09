@@ -64,98 +64,233 @@ enum HealthLog {
 struct HealthView: View {
     @ObservedObject var m: Model
     @State var range = 0
+    @State var goal: Int = UserDefaults.standard.object(forKey: "stepGoal") as? Int ?? 8000
+    @State var editGoal = false
     let acc = Color(red: 0.49, green: 0.4, blue: 1)
+    let coral = Color(red: 1, green: 0.42, blue: 0.38), amber = Color(red: 1, green: 0.66, blue: 0.25)
+    let teal = Color(red: 0.25, green: 0.85, blue: 0.8), violet = Color(red: 0.58, green: 0.48, blue: 1)
 
     func dayTotal(_ d: Date) -> Int {
         let cal = Calendar.current
         return HealthLog.steps.filter { cal.isDate($0.t, inSameDayAs: d) }.reduce(0) { $0 + $1.steps }
     }
-
     func dur(_ s: TimeInterval) -> String { let m = Int(s / 60); return "\(m / 60) sa \(m % 60) dk" }
+    func hm(_ d: Date) -> String { let f = DateFormatter(); f.locale = Locale(identifier: "tr_TR"); f.dateFormat = "HH:mm"; return f.string(from: d) }
+    func fmt(_ n: Int) -> String { let f = NumberFormatter(); f.numberStyle = .decimal; f.locale = Locale(identifier: "tr_TR"); return f.string(from: NSNumber(value: n)) ?? "\(n)" }
+    func card<V: View>(@ViewBuilder _ v: () -> V) -> some View {
+        VStack(alignment: .leading, spacing: 12, content: v).padding(18).frame(maxWidth: .infinity, alignment: .leading)
+            .background(RoundedRectangle(cornerRadius: 24).fill(Color(white: 0.1)))
+            .overlay(RoundedRectangle(cornerRadius: 24).stroke(Color.white.opacity(0.06)))
+    }
+    func stat(_ icon: String, _ color: Color, _ value: String, _ label: String) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Image(systemName: icon).font(.system(size: 15, weight: .semibold)).foregroundColor(color)
+                .frame(width: 30, height: 30).background(Circle().fill(color.opacity(0.18)))
+            Text(value).font(.system(size: 20, weight: .bold, design: .rounded)).lineLimit(1).minimumScaleFactor(0.7)
+            Text(label).font(.caption).foregroundColor(.gray)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
 
     var body: some View {
         let cal = Calendar.current
         let today = dayTotal(Date())
+        let pct = min(1.0, Double(today) / Double(max(1, goal)))
+        let km = Double(today) * 0.72 / 1000, kcal = Int(Double(today) * 0.04)
+        let activeMin = HealthLog.steps.filter { cal.isDateInToday($0.t) && $0.steps > 60 }.count * 30
         let night = HealthLog.lastNight()
         let asleep = night.filter { $0.stage != 0 }.reduce(0.0) { $0 + $1.end.timeIntervalSince($1.start) }
+        let week: [(Date, Int)] = (0..<7).reversed().map { i in
+            let d = cal.date(byAdding: .day, value: -i, to: cal.startOfDay(for: Date()))!
+            return (d, dayTotal(d))
+        }
         NavigationView {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
-                    // adım
-                    VStack(alignment: .leading, spacing: 8) {
-                        Label("Adım", systemImage: "figure.walk").font(.headline).foregroundColor(Color(red: 1, green: 0.45, blue: 0.4))
-                        Text("\(today)").font(.system(size: 44, weight: .bold, design: .rounded))
-                        Text("Bugün (saatin kaydettiği yarım saatlik dilimlerden)").font(.footnote).foregroundColor(.gray)
+                    // ÜST: halka + özet
+                    card {
+                        HStack(spacing: 18) {
+                            ZStack {
+                                Circle().stroke(coral.opacity(0.18), lineWidth: 16)
+                                Circle().trim(from: 0, to: pct)
+                                    .stroke(AngularGradient(colors: [coral, amber, coral], center: .center), style: StrokeStyle(lineWidth: 16, lineCap: .round))
+                                    .rotationEffect(.degrees(-90))
+                                VStack(spacing: 0) {
+                                    Image(systemName: "figure.walk").font(.system(size: 18, weight: .bold)).foregroundColor(coral)
+                                    Text(fmt(today)).font(.system(size: 28, weight: .heavy, design: .rounded)).minimumScaleFactor(0.6).lineLimit(1)
+                                    Text("adım").font(.caption).foregroundColor(.gray)
+                                }
+                                .padding(16)
+                            }
+                            .frame(width: 140, height: 140)
+                            VStack(alignment: .leading, spacing: 10) {
+                                Text("Bugün").font(.title3.weight(.bold))
+                                Text("Hedef \(fmt(goal)) · %\(Int(pct * 100))").font(.subheadline).foregroundColor(.gray)
+                                Button { editGoal = true } label: {
+                                    Label("Hedefi değiştir", systemImage: "target").font(.footnote.weight(.semibold))
+                                        .padding(.horizontal, 12).padding(.vertical, 7)
+                                        .background(Capsule().fill(coral.opacity(0.18))).foregroundColor(coral)
+                                }
+                                if pct >= 1 { Label("Hedef tamam!", systemImage: "checkmark.seal.fill").font(.footnote.weight(.bold)).foregroundColor(.green) }
+                            }
+                        }
+                        HStack(spacing: 10) {
+                            stat("location.fill", teal, String(format: "%.1f km", km), "Mesafe")
+                            stat("flame.fill", amber, "\(kcal) kcal", "Kalori")
+                            stat("timer", violet, "\(activeMin) dk", "Hareketli")
+                        }
+                        Text("Mesafe ve kalori adım sayısından tahmindir.").font(.caption2).foregroundColor(.gray)
+                    }
+
+                    // GRAFİK
+                    card {
+                        HStack {
+                            Label("Adım geçmişi", systemImage: "chart.bar.fill").font(.headline).foregroundColor(coral)
+                            Spacer()
+                        }
                         Picker("", selection: $range) { Text("Bugün").tag(0); Text("7 gün").tag(1); Text("30 gün").tag(2) }.pickerStyle(.segmented)
                         if range == 0 {
                             let start = cal.startOfDay(for: Date())
+                            let nowH = cal.component(.hour, from: Date())
                             let hours: [(Int, Int)] = (0..<24).map { h in
                                 let a = start.addingTimeInterval(Double(h) * 3600), b = a.addingTimeInterval(3600)
                                 return (h, HealthLog.steps.filter { $0.t >= a && $0.t < b }.reduce(0) { $0 + $1.steps })
                             }
-                            Chart(hours, id: \.0) { BarMark(x: .value("Saat", $0.0), y: .value("Adım", $0.1)).foregroundStyle(Color(red: 1, green: 0.45, blue: 0.4)) }
-                                .frame(height: 170)
+                            Chart(hours, id: \.0) { e in
+                                BarMark(x: .value("Saat", e.0), y: .value("Adım", e.1), width: 8)
+                                    .foregroundStyle(LinearGradient(colors: [amber, coral], startPoint: .top, endPoint: .bottom))
+                                    .cornerRadius(4)
+                                    .opacity(e.0 == nowH ? 1 : 0.85)
+                            }
+                            .chartXScale(domain: 0...23)
+                            .chartXAxis { AxisMarks(values: [0, 6, 12, 18, 23]) { v in AxisValueLabel { if let h = v.as(Int.self) { Text(h == 23 ? "24" : "\(h):00") } } } }
+                            .chartYAxis { AxisMarks(position: .trailing) { _ in AxisGridLine().foregroundStyle(Color.white.opacity(0.08)); AxisValueLabel() } }
+                            .frame(height: 180)
+                            if let best = hours.max(by: { $0.1 < $1.1 }), best.1 > 0 {
+                                Text("En hareketli saat: \(best.0):00–\(best.0 + 1):00 · \(fmt(best.1)) adım").font(.footnote).foregroundColor(.gray)
+                            }
                         } else {
                             let n = range == 1 ? 7 : 30
                             let days: [(Date, Int)] = (0..<n).reversed().map { i in
                                 let d = cal.date(byAdding: .day, value: -i, to: cal.startOfDay(for: Date()))!
                                 return (d, dayTotal(d))
                             }
-                            Chart(days, id: \.0) { BarMark(x: .value("Gün", $0.0, unit: .day), y: .value("Adım", $0.1)).foregroundStyle(Color(red: 1, green: 0.45, blue: 0.4)) }
-                                .frame(height: 170)
-                            let avg = days.map { $0.1 }.reduce(0, +) / max(1, days.count)
-                            Text("Günlük ortalama: \(avg) adım").font(.footnote).foregroundColor(.gray)
-                        }
-                    }
-                    .padding(14).background(RoundedRectangle(cornerRadius: 18).fill(Color(white: 0.11)))
-
-                    // uyku
-                    VStack(alignment: .leading, spacing: 8) {
-                        Label("Uyku (son gece)", systemImage: "bed.double.fill").font(.headline).foregroundColor(Color(red: 0.55, green: 0.5, blue: 1))
-                        if night.isEmpty {
-                            Text("Kayıt yok. Saati gece takıp uyursan sabah burada görünür.").font(.footnote).foregroundColor(.gray)
-                        } else {
-                            Text(dur(asleep)).font(.system(size: 40, weight: .bold, design: .rounded))
-                            Text("\(night.first!.start.formatted(date: .omitted, time: .shortened)) – \(night.last!.end.formatted(date: .omitted, time: .shortened))").font(.footnote).foregroundColor(.gray)
-                            Chart(Array(night.enumerated()), id: \.offset) { e in
-                                RectangleMark(xStart: .value("Başla", e.element.start), xEnd: .value("Bitiş", e.element.end), y: .value("Evre", HealthLog.stageName(e.element.stage)))
-                                    .foregroundStyle(HealthLog.stageColor(e.element.stage))
+                            Chart {
+                                ForEach(days, id: \.0) { e in
+                                    BarMark(x: .value("Gün", e.0, unit: .day), y: .value("Adım", e.1))
+                                        .foregroundStyle(e.1 >= goal ? AnyShapeStyle(LinearGradient(colors: [.green, teal], startPoint: .top, endPoint: .bottom))
+                                                                     : AnyShapeStyle(LinearGradient(colors: [amber, coral], startPoint: .top, endPoint: .bottom)))
+                                        .cornerRadius(5)
+                                }
+                                RuleMark(y: .value("Hedef", goal)).foregroundStyle(Color.white.opacity(0.5)).lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 4]))
+                                    .annotation(position: .top, alignment: .leading) { Text("Hedef").font(.caption2).foregroundColor(.gray) }
                             }
-                            .frame(height: 150)
-                            ForEach([2, 1, 5, 0], id: \.self) { st in
-                                let t = night.filter { $0.stage == st }.reduce(0.0) { $0 + $1.end.timeIntervalSince($1.start) }
-                                if t > 0 {
-                                    HStack { Circle().fill(HealthLog.stageColor(st)).frame(width: 10); Text(HealthLog.stageName(st)); Spacer(); Text(dur(t)).foregroundColor(.gray) }.font(.subheadline)
+                            .chartXAxis {
+                                AxisMarks(values: .stride(by: .day, count: n == 7 ? 1 : 7)) { _ in
+                                    AxisValueLabel(format: n == 7 ? .dateTime.weekday(.abbreviated) : .dateTime.day().month(.abbreviated))
                                 }
                             }
-                            Text("Evre adları tahminidir (saatin kodları: 0, 1, 2, 5).").font(.caption).foregroundColor(.gray)
+                            .chartYAxis { AxisMarks(position: .trailing) { _ in AxisGridLine().foregroundStyle(Color.white.opacity(0.08)); AxisValueLabel() } }
+                            .environment(\.locale, Locale(identifier: "tr_TR"))
+                            .frame(height: 190)
+                            let avg = days.map { $0.1 }.reduce(0, +) / max(1, days.count)
+                            let hit = days.filter { $0.1 >= goal }.count
+                            HStack(spacing: 10) {
+                                stat("sum", coral, fmt(days.map { $0.1 }.reduce(0, +)), "Toplam")
+                                stat("divide", amber, fmt(avg), "Ortalama")
+                                stat("checkmark.circle.fill", .green, "\(hit)/\(n)", "Hedef günü")
+                            }
                         }
                     }
-                    .padding(14).background(RoundedRectangle(cornerRadius: 18).fill(Color(white: 0.11)))
 
-                    VStack(alignment: .leading, spacing: 6) {
-                        Label("Bu hafta", systemImage: "calendar").font(.headline).foregroundColor(acc)
-                        Text(Smart.weeklyText()).font(.subheadline)
+                    // UYKU
+                    card {
+                        Label("Uyku", systemImage: "moon.stars.fill").font(.headline).foregroundColor(violet)
+                        if night.isEmpty {
+                            HStack(spacing: 14) {
+                                Image(systemName: "bed.double.fill").font(.system(size: 30)).foregroundColor(violet.opacity(0.7))
+                                Text("Son gece kayıt yok. Saati takıp uyursan sabah burada görünür.").font(.subheadline).foregroundColor(.gray)
+                            }
+                        } else {
+                            HStack(alignment: .firstTextBaseline) {
+                                Text(dur(asleep)).font(.system(size: 34, weight: .heavy, design: .rounded))
+                                Spacer()
+                                Text("\(hm(night.first!.start)) – \(hm(night.last!.end))").font(.subheadline).foregroundColor(.gray)
+                            }
+                            // evre çubuğu
+                            GeometryReader { g in
+                                let total = max(1, night.last!.end.timeIntervalSince(night.first!.start))
+                                HStack(spacing: 1) {
+                                    ForEach(Array(night.enumerated()), id: \.offset) { e in
+                                        Rectangle().fill(HealthLog.stageColor(e.element.stage))
+                                            .frame(width: max(1, g.size.width * e.element.end.timeIntervalSince(e.element.start) / total))
+                                    }
+                                }
+                                .clipShape(RoundedRectangle(cornerRadius: 8))
+                            }
+                            .frame(height: 26)
+                            LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 10) {
+                                ForEach([2, 1, 5, 0], id: \.self) { st in
+                                    let t = night.filter { $0.stage == st }.reduce(0.0) { $0 + $1.end.timeIntervalSince($1.start) }
+                                    HStack(spacing: 8) {
+                                        RoundedRectangle(cornerRadius: 3).fill(HealthLog.stageColor(st)).frame(width: 6, height: 30)
+                                        VStack(alignment: .leading, spacing: 1) {
+                                            Text(HealthLog.stageName(st)).font(.caption).foregroundColor(.gray)
+                                            Text(dur(t)).font(.subheadline.weight(.semibold))
+                                        }
+                                        Spacer()
+                                    }
+                                }
+                            }
+                            Text("Evre adları tahminidir.").font(.caption2).foregroundColor(.gray)
+                        }
                     }
-                    .padding(14).frame(maxWidth: .infinity, alignment: .leading).background(RoundedRectangle(cornerRadius: 18).fill(Color(white: 0.11)))
+
+                    // HAFTA ÖZETİ: 7 küçük çubuk
+                    card {
+                        Label("Bu hafta", systemImage: "calendar").font(.headline).foregroundColor(acc)
+                        HStack(alignment: .bottom, spacing: 8) {
+                            let mx = max(goal, week.map { $0.1 }.max() ?? 1)
+                            ForEach(week, id: \.0) { e in
+                                VStack(spacing: 6) {
+                                    RoundedRectangle(cornerRadius: 6)
+                                        .fill(e.1 >= goal ? AnyShapeStyle(Color.green) : AnyShapeStyle(LinearGradient(colors: [violet, acc], startPoint: .top, endPoint: .bottom)))
+                                        .frame(height: max(4, 80 * CGFloat(e.1) / CGFloat(mx)))
+                                    Text({ let f = DateFormatter(); f.locale = Locale(identifier: "tr_TR"); f.dateFormat = "EEEEE"; return f.string(from: e.0) }())
+                                        .font(.caption2.weight(cal.isDateInToday(e.0) ? .bold : .regular))
+                                        .foregroundColor(cal.isDateInToday(e.0) ? .white : .gray)
+                                }
+                                .frame(maxWidth: .infinity)
+                            }
+                        }
+                        .frame(height: 104)
+                        Text(Smart.weeklyText()).font(.footnote).foregroundColor(.gray)
+                    }
 
                     Button { m.readHealth() } label: {
-                        Text(m.busy ? "Alınıyor…" : "Saatten verileri al").font(.headline).frame(maxWidth: .infinity).frame(height: 50)
-                            .background(Capsule().fill(acc)).foregroundColor(.white)
+                        Label(m.busy ? "Alınıyor…" : "Saatten verileri al", systemImage: "arrow.triangle.2.circlepath")
+                            .font(.headline).frame(maxWidth: .infinity).frame(height: 52)
+                            .background(Capsule().fill(LinearGradient(colors: [acc, violet], startPoint: .leading, endPoint: .trailing))).foregroundColor(.white)
                     }.disabled(m.busy)
                     if let at = UserDefaults.standard.object(forKey: "hAt") as? Date {
-                        Text("Son alım: " + { let f = DateFormatter(); f.locale = Locale(identifier: "tr_TR"); f.dateFormat = "d MMMM HH:mm"; return f.string(from: at) }()).font(.footnote).foregroundColor(.gray)
+                        Text("Son alım: " + { let f = DateFormatter(); f.locale = Locale(identifier: "tr_TR"); f.dateFormat = "d MMMM HH:mm"; return f.string(from: at) }())
+                            .font(.footnote).foregroundColor(.gray).frame(maxWidth: .infinity)
                     }
-                    Text("Veriler saatte de kalır; KIE OS'u açarsan o da görebilir.").font(.footnote).foregroundColor(.gray)
                 }
-                .padding(18)
+                .padding(16)
             }
             .background(Color.black.ignoresSafeArea())
             .navigationTitle("Sağlık").navigationBarTitleDisplayMode(.inline)
+            .alert("Günlük adım hedefi", isPresented: $editGoal) {
+                Button("6.000") { setGoal(6000) }; Button("8.000") { setGoal(8000) }
+                Button("10.000") { setGoal(10000) }; Button("12.000") { setGoal(12000) }
+                Button("Vazgeç", role: .cancel) {}
+            }
         }
         .preferredColorScheme(.dark)
         .onAppear { m.readHealth() }
     }
+    func setGoal(_ g: Int) { goal = g; UserDefaults.standard.set(g, forKey: "stepGoal") }
 }
 
 // MARK: - Akıllı uyarılar, otomatik kadran, günün fotoğrafı
