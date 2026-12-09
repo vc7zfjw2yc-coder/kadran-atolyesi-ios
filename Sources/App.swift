@@ -195,8 +195,9 @@ final class Model: ObservableObject {
 
     /// Uygulama açıldığında: saati ayarla ve hava durumunu gönder (KIE OS olmadan kullanım için)
     func autoSync() {
-        // dosya/kişi seçiciden dönünce de tetiklenmesin: en fazla 10 dakikada bir
-        guard auto, !busy, deviceId != nil, Date().timeIntervalSince(lastAuto) > 600 else { return }
+        // son 30 dakika içinde güncelleme yapıldıysa (açılışta ya da arka planda) tekrar yapma
+        let since = Date().timeIntervalSince(lastSync ?? .distantPast)
+        guard auto, !busy, deviceId != nil, since > 30 * 60, Date().timeIntervalSince(lastAuto) > 600 else { return }
         lastAuto = Date()
         // Hava kadranı ve Canlı bulut: arka plan/tahmin kadrana çizili; 3 saatten eskiyse kadranı da yenile
         let lastFace = UserDefaults.standard.object(forKey: "lastFace") as? Date ?? .distantPast
