@@ -624,6 +624,8 @@ struct ContentView: View {
                 Toggle("Pil yüzdesini göster", isOn: $m.d.battery).tint(acc)
                 section("Biçim")
                 chips(Renderer.batStyles, m.d.batStyle ?? 0) { m.d.batStyle = $0 }
+                section("Yazılış")
+                chips(["Simge önde: %85", "Sonda: 85% simge"], m.d.batOrder ?? 0) { m.d.batOrder = $0 }
                 section("Renk")
                 Toggle("Rengini ben seçeyim", isOn: Binding(get: { m.d.batColor != nil }, set: { m.d.batColor = $0 ? 0 : nil })).tint(acc)
                 if m.d.batColor != nil { colorRow(Renderer.linkColors, m.d.batColor ?? 0, 36) { m.d.batColor = $0 } }
@@ -698,6 +700,7 @@ struct ContentView: View {
             Toggle("Pil", isOn: $m.d.battery).tint(acc)
             Toggle("Hava durumu", isOn: $m.d.showWeather).tint(acc)
             Toggle("Havanın güncellendiği saat", isOn: $m.d.showWxTime).tint(acc)
+            if m.d.showWxTime { sizeRow("havasaat", "Yazı boyutu") }
             Toggle("Döviz ve altın", isOn: Binding(get: { m.d.showFx }, set: { v in m.d.showFx = v; if v { FX.fetch { m.render() } } })).tint(acc)
             if m.d.showFx { Text(UserDefaults.standard.string(forKey: "fxText") ?? "Kurlar alınıyor…").font(.footnote).foregroundColor(.gray) }
             Toggle("Kendi notum", isOn: $m.d.showNote).tint(acc)

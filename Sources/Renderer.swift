@@ -676,14 +676,21 @@ enum Renderer {
             let nd = digitSet(font(2, 26), .white, .white)
             let iz = 30
             let ic = icon(2, iz, ui(s)), ix = sp.right - 3 * nd.w - iz - 6, iy = sp.y + nd.h / 2 - iz / 2
-            // Türkçedeki gibi: [simge] %85. Simge önde, % ardından, sayı sola dayalı: hane sayısı değişse de boşluk kalmaz
             let pc = textImage(font(2, 20), "%", .white)
-            let px = ix + iz + 6, py = sp.y + nd.h - pc.h - 3
-            L.items.append(Item(6, nd.imgs, px + pc.w + 3, sp.y, type: DataType.battery, align: Align.left, dw: nd.w, dh: nd.h, sample: 85))
-            if L.items.count + 2 <= 16 {
-                L.items.append(Item(4, [ic], ix, iy))
-                L.items.append(Item(4, [pc], px, py))
-            } else { L.bg.draw(ic, ix, iy); L.bg.draw(pc, px, py) }
+            if (s.batOrder ?? 0) == 1 {
+                // 85% [simge]: sayı sağa dayalı, ardından % ve simge (hane sayısı değişse de boşluk sola düşer, görünmez)
+                let nr = ix + 3 * nd.w
+                L.items.append(Item(6, nd.imgs, nr, sp.y, type: DataType.battery, align: Align.right, dw: nd.w, dh: nd.h, sample: 85))
+                let px = nr + 2, py = sp.y + nd.h - pc.h - 3, icx = px + pc.w + 6
+                if L.items.count + 2 <= 16 { L.items.append(Item(4, [pc], px, py)); L.items.append(Item(4, [ic], icx, iy)) }
+                else { L.bg.draw(pc, px, py); L.bg.draw(ic, icx, iy) }
+            } else {
+                // [simge] %85: simge önde, % ardından, sayı sola dayalı
+                let px = ix + iz + 6, py = sp.y + nd.h - pc.h - 3
+                L.items.append(Item(6, nd.imgs, px + pc.w + 3, sp.y, type: DataType.battery, align: Align.left, dw: nd.w, dh: nd.h, sample: 85))
+                if L.items.count + 2 <= 16 { L.items.append(Item(4, [ic], ix, iy)); L.items.append(Item(4, [pc], px, py)) }
+                else { L.bg.draw(ic, ix, iy); L.bg.draw(pc, px, py) }
+            }
         }
         if s.showWeather && ![97, 98, 99].contains(s.template) && !Gallery.hasWeather(L) && L.items.count + 3 <= 16 {
             Gallery.weatherChip(&L, right: W - 40, y: 18, size: 26)
@@ -727,7 +734,8 @@ enum Renderer {
         if s.showWxTime, ![97, 98, 99].contains(s.template) {
             let at = UserDefaults.standard.object(forKey: "xAt") as? Date
             let f = DateFormatter(); f.dateFormat = "HH:mm"
-            let img = textImage(font(2, L.wxTimeSmall ? 14 : 18), at.map { "Hava güncellendi " + f.string(from: $0) } ?? "Hava güncellenmedi", UIColor(white: 1, alpha: L.wxTimeSmall ? 0.55 : 0.75))
+            let wk = CGFloat(s.size("havasaat"))   // kullanıcının seçtiği boyut: yazı bu büyüklükte çizilir (net kalsın)
+            let img = textImage(font(2, (L.wxTimeSmall ? 16 : 20) * wk), at.map { "Hava güncellendi " + f.string(from: $0) } ?? "Hava güncellenmedi", UIColor(white: 1, alpha: L.wxTimeSmall ? 0.55 : 0.75))
             let it = Item(4, [img], W / 2 - img.w / 2, L.wxTimeY ?? (H - 122))
             it.tag = "havasaat"
             L.items.append(it)
@@ -770,7 +778,7 @@ enum Renderer {
             }
         }
         // boyut: grubun ortasına göre büyüt/küçült
-        for g in groups(L) where g.key != "saat" {
+        for g in groups(L) where g.key != "saat" && g.key != "havasaat" {
             let k = s.size(g.key)
             guard abs(k - 1) > 0.01 else { continue }
             let cx = g.rect.midX, cy = g.rect.midY
