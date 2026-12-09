@@ -641,6 +641,7 @@ struct ContentView: View {
             }
             section("Boyut")
             sizeRow("hava", "Boyut")
+            if m.d.showWxTime { sizeRow("havasaat", "Hava güncellendi") }
             Text("Renkli: güneş sarı, bulut gri gibi. Tek renk ve Neon seçtiğin renkte çizilir. Hava simgesi olan bütün kadranlara uygulanır.").font(.footnote).foregroundColor(.gray)
         case 3:
             section("Biçim")
@@ -710,7 +711,7 @@ struct ContentView: View {
             }
             Text("Bağlantı simgesinin ayarları ayrı bölümde. Not, döviz ve sayaç da önizlemede sürüklenebilir.").font(.footnote).foregroundColor(.gray)
             section("Boyutlar")
-            ForEach([("tarih", "Tarih"), ("adim", "Adım"), ("nabiz", "Nabız"), ("pil", "Pil"), ("halka", "Halkalar"), ("kalori", "Kalori"), ("hava", "Hava durumu")], id: \.0) { g in sizeRow(g.0, g.1) }
+            ForEach([("tarih", "Tarih"), ("adim", "Adım"), ("nabiz", "Nabız"), ("pil", "Pil"), ("halka", "Halkalar"), ("kalori", "Kalori"), ("hava", "Hava durumu"), ("havasaat", "Hava güncellendi")], id: \.0) { g in sizeRow(g.0, g.1) }
             Text("Kalabalık kadranlarda hepsi birden açıkken saat siyah ekranda kalabilir; öyle olursa birini kapat.").font(.footnote).foregroundColor(.gray)
         case .baglanti:
             iconSettings(0)
@@ -731,6 +732,8 @@ struct ContentView: View {
             iconSettings(iconTab)
         case .hava:
             Toggle("Saati ve hava durumunu otomatik güncelle", isOn: $m.auto).tint(acc)
+            Toggle("Kadranda \"Hava güncellendi\" yazısı", isOn: $m.d.showWxTime).tint(acc)
+            if m.d.showWxTime { sizeRow("havasaat", "Yazı boyutu") }
             Text("Uygulama saate sürekli bağlı kalır. Açılınca, saat yeniden bağlanınca ve arka planda iPhone'un izin verdiği zamanlarda güncellenir. Uygulamayı uygulama değiştiriciden yukarı kaydırıp kapatma." + lastBgText)
                 .font(.footnote).foregroundColor(.gray)
             Button("Hava durumunu şimdi gönder") { m.sendWeather() }.buttonStyle(Pill()).disabled(m.busy)
