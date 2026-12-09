@@ -79,6 +79,7 @@ struct Design: Codable {
     var wx: Bool? = nil
     var linkStyle: Int? = nil, linkColor: Int? = nil
     var batStyle: Int? = nil, batColor: Int? = nil
+    var digiOn: Bool? = nil, digiColor: Int? = nil, digiFont: Int? = nil   // her kadrana eklenebilen dijital saat
     var batOrder: Int? = nil   // 0: [simge] %85, 1: 85% [simge]
     var wxIconStyle: Int? = nil, wxIconColor: Int? = nil       // hava simgesi
     var stepStyle: Int? = nil, stepColor: Int? = nil           // adım simgesi
@@ -693,6 +694,17 @@ enum Renderer {
                 else { L.bg.draw(ic, ix, iy); L.bg.draw(pc, px, py) }
             }
         }
+        // isteğe bağlı dijital saat: her kadrana (özellikle analoglara), sürüklenebilir, kendi boyutunda çizilir
+        if s.digiOn == true && ![97, 98, 99].contains(s.template) && L.items.count + 3 <= 16 {
+            let col = s.digiColor.map { pal($0) } ?? .white
+            let k = s.size("dijital")
+            let ck = Gallery.clk(s.digiFont ?? 2, Int(44 * k), W - 40, col, col)
+            let w = 4 * ck.dw + ck.cw
+            let x0 = W / 2 - w / 2, y0 = H - 70 - ck.dh / 2
+            let before = L.items.count
+            Templates.hhmm(&L, ck, x0, y0)
+            for it in L.items[before...] { it.tag = "dijital" }
+        }
         if s.showWeather && ![97, 98, 99].contains(s.template) && !Gallery.hasWeather(L) && L.items.count + 3 <= 16 {
             Gallery.weatherChip(&L, right: W - 40, y: 18, size: 26)
         }
@@ -779,7 +791,7 @@ enum Renderer {
             }
         }
         // boyut: grubun ortasına göre büyüt/küçült
-        for g in groups(L) where g.key != "saat" && g.key != "havasaat" {
+        for g in groups(L) where g.key != "saat" && g.key != "havasaat" && g.key != "dijital" {
             let k = s.size(g.key)
             guard abs(k - 1) > 0.01 else { continue }
             let cx = g.rect.midX, cy = g.rect.midY
@@ -851,7 +863,7 @@ enum Renderer {
             if gs[m.0] == nil { gs[m.0] = Group(key: m.0, name: m.1, rect: b, items: [it]); order.append(m.0) }
             else { gs[m.0]!.items.append(it); gs[m.0]!.rect = gs[m.0]!.rect.union(b) }
         }
-        let tagNames = ["sayac": "Sayaç", "not": "Not", "doviz": "Döviz ve altın", "namaz": "Namaz vakti", "vardiya": "Vardiya", "havasaat": "Hava saati", "halka": "Halkalar"]
+        let tagNames = ["sayac": "Sayaç", "not": "Not", "doviz": "Döviz ve altın", "namaz": "Namaz vakti", "vardiya": "Vardiya", "havasaat": "Hava saati", "halka": "Halkalar", "dijital": "Dijital saat"]
         for it in L.items {
             guard let tg = it.tag else { continue }
             if gs[tg] != nil { gs[tg]!.items.append(it); gs[tg]!.rect = gs[tg]!.rect.union(box(it)); continue }

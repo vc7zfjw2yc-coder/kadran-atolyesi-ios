@@ -538,7 +538,7 @@ struct ContentView: View {
                     tile("textformat", "Şablon ve yazı tipi", Renderer.fonts[min(m.d.font, Renderer.fonts.count - 1)]) { panel = .sablon }
                     tile("paintpalette.fill", "Arka plan ve renk", Renderer.styles[min(m.d.style, Renderer.styles.count - 1)]) { panel = .arka }
                     tile("list.bullet.rectangle", "Kadranda göster", "Tarih, adım, pil…") { panel = .goster }
-                    tile("square.grid.3x3.fill", "Simgeler", "Bağlantı, pil, hava, adım, nabız") { panel = .simgeler }
+                    tile("square.grid.3x3.fill", "Simgeler", "Bağlantı, pil, hava, adım, nabız, saat") { panel = .simgeler }
                     tile("cloud.sun.fill", "Hava ve otomatik", m.auto ? "Otomatik açık" : "Otomatik kapalı") { panel = .hava }
                     tile("gearshape.fill", "Saat ayarları", m.aod ? "Daima açık ekran açık" : "Ekran, saat") { panel = .ayar }
                     tile("person.2.fill", "Rehber", "\(m.kisiler.count) kişi") { panel = .rehber }
@@ -651,6 +651,18 @@ struct ContentView: View {
             if m.d.stepColor != nil { colorRow(Renderer.linkColors, m.d.stepColor ?? 0, 36) { m.d.stepColor = $0 } }
             section("Boyut")
             sizeRow("adim", "Boyut")
+        case 5:
+            Toggle("Dijital saat ekle", isOn: Binding(get: { m.d.digiOn ?? false }, set: { m.d.digiOn = $0 })).tint(acc)
+            if m.d.digiOn == true {
+                section("Yazı tipi")
+                chips(["Yarı kalın", "Kalın", "İnce", "Dar"], [2, 1, 3, 0].firstIndex(of: m.d.digiFont ?? 2) ?? 0) { m.d.digiFont = [2, 1, 3, 0][$0] }
+                section("Renk")
+                colorRow(Renderer.linkColors, m.d.digiColor ?? 1, 36) { m.d.digiColor = $0 }
+                section("Boyut")
+                sizeRow("dijital", "Boyut")
+                if m.itemCount > 16 { Text("Bu kadranda yer kalmadı; dijital saat eklenemiyor. Birkaç öğeyi \"Öğeleri sil\" ile kaldır.").font(.footnote).foregroundColor(.orange) }
+                Text("Önizlemede sürükleyerek istediğin yere koy. Her kadranda yeri ayrı saklanır.").font(.footnote).foregroundColor(.gray)
+            }
         default:
             section("Biçim")
             chips(Renderer.heartStyles, m.d.heartStyle ?? 0) { m.d.heartStyle = $0 }
@@ -727,7 +739,7 @@ struct ContentView: View {
         case .pil:
             iconSettings(1)
         case .simgeler:
-            Picker("", selection: $iconTab) { ForEach(0..<5, id: \.self) { Text(["Bağlantı", "Pil", "Hava", "Adım", "Nabız"][$0]).tag($0) } }
+            Picker("", selection: $iconTab) { ForEach(0..<6, id: \.self) { Text(["Bağlantı", "Pil", "Hava", "Adım", "Nabız", "Saat"][$0]).tag($0) } }
                 .pickerStyle(.segmented)
             iconSettings(iconTab)
         case .hava:
