@@ -676,9 +676,16 @@ enum Renderer {
             let nd = digitSet(font(2, 26), .white, .white)
             let iz = 30
             let ic = icon(2, iz, ui(s)), ix = sp.right - 3 * nd.w - iz - 6, iy = sp.y + nd.h / 2 - iz / 2
-            // simge solda, sayı hemen yanında sola dayalı (yüzde kaç haneli olursa olsun arada boşluk kalmaz)
-            L.items.append(Item(6, nd.imgs, ix + iz + 4, sp.y, type: DataType.battery, align: Align.left, dw: nd.w, dh: nd.h, sample: 85))
-            if L.items.count + 1 <= 16 { L.items.append(Item(4, [ic], ix, iy)) } else { L.bg.draw(ic, ix, iy) }
+            // iPhone'daki gibi: "85% [simge]". Sayı sağa dayalı, hemen ardından % ve simge: hane sayısı değişse de arada boşluk kalmaz
+            let pc = textImage(font(2, 18), "%", .white)
+            let nr = ix + 3 * nd.w                    // sayının sağ kenarı
+            L.items.append(Item(6, nd.imgs, nr, sp.y, type: DataType.battery, align: Align.right, dw: nd.w, dh: nd.h, sample: 85))
+            let px = nr + 2, py = sp.y + nd.h - pc.h - 3
+            let icx = px + pc.w + 6
+            if L.items.count + 2 <= 16 {
+                L.items.append(Item(4, [pc], px, py))
+                L.items.append(Item(4, [ic], icx, iy))
+            } else { L.bg.draw(pc, px, py); L.bg.draw(ic, icx, iy) }
         }
         if s.showWeather && ![97, 98, 99].contains(s.template) && !Gallery.hasWeather(L) && L.items.count + 3 <= 16 {
             Gallery.weatherChip(&L, right: W - 40, y: 18, size: 26)
