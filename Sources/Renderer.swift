@@ -675,6 +675,7 @@ enum Renderer {
         // pil açık ama kadranda pil yüzdesi yoksa: simge + sayı ekle (diğer eklerden önce, öncelikli)
         if s.battery && ![97, 98, 99].contains(s.template) && !L.items.contains(where: { $0.kind == 6 && $0.type == DataType.battery }) {
             let sp = L.batSpot ?? (right: W / 2 + 40, y: H - 48)
+            let firstBat = L.items.count
             let nd = digitSet(font(2, 26), .white, .white)
             let iz = 30
             let ic = icon(2, iz, ui(s)), ix = sp.right - 3 * nd.w - iz - 6, iy = sp.y + nd.h / 2 - iz / 2
@@ -693,6 +694,8 @@ enum Renderer {
                 if L.items.count + 2 <= 16 { L.items.append(Item(4, [ic], ix, iy)); L.items.append(Item(4, [pc], px, py)) }
                 else { L.bg.draw(ic, ix, iy); L.bg.draw(pc, px, py) }
             }
+            // simge, % ve sayı tek parça: birlikte sürüklenir, ayrı gruplara dağılmaz
+            for it in L.items[firstBat...] { it.tag = "pil" }
         }
         // isteğe bağlı dijital saat: her kadrana (özellikle analoglara), sürüklenebilir, kendi boyutunda çizilir
         if s.digiOn == true && ![97, 98, 99].contains(s.template) && L.items.count + 3 <= 16 {
@@ -863,7 +866,7 @@ enum Renderer {
             if gs[m.0] == nil { gs[m.0] = Group(key: m.0, name: m.1, rect: b, items: [it]); order.append(m.0) }
             else { gs[m.0]!.items.append(it); gs[m.0]!.rect = gs[m.0]!.rect.union(b) }
         }
-        let tagNames = ["sayac": "Sayaç", "not": "Not", "doviz": "Döviz ve altın", "namaz": "Namaz vakti", "vardiya": "Vardiya", "havasaat": "Hava saati", "halka": "Halkalar", "dijital": "Dijital saat"]
+        let tagNames = ["sayac": "Sayaç", "not": "Not", "doviz": "Döviz ve altın", "namaz": "Namaz vakti", "vardiya": "Vardiya", "havasaat": "Hava saati", "halka": "Halkalar", "dijital": "Dijital saat", "pil": "Pil"]
         for it in L.items {
             guard let tg = it.tag else { continue }
             if gs[tg] != nil { gs[tg]!.items.append(it); gs[tg]!.rect = gs[tg]!.rect.union(box(it)); continue }
