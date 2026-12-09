@@ -45,6 +45,22 @@ enum BatteryLog {
         return nil
     }
 
+    /// Şu anki şarjda saatte yüzde kaç doluyor: artan son dizinin başından sona (en az 4 dk ve %2 artış).
+    /// Hesaplanınca saklanır; yeni şarjın başında ilk ölçüm gelene kadar önceki şarjın hızı kullanılır.
+    static func chargePerHour(_ a: [BatterySample]) -> Double? {
+        guard a.count >= 2 else { return UserDefaults.standard.object(forKey: "chargeRate") as? Double }
+        var i = a.count - 1
+        while i > 0 && a[i - 1].v <= a[i].v && a[i].t.timeIntervalSince(a[i - 1].t) < 3 * 3600 { i -= 1 }
+        let f = a[i], l = a[a.count - 1]
+        let hrs = l.t.timeIntervalSince(f.t) / 3600
+        if hrs >= 4.0 / 60, l.v - f.v >= 2 {
+            let r = Double(l.v - f.v) / hrs
+            UserDefaults.standard.set(r, forKey: "chargeRate")
+            return r
+        }
+        return UserDefaults.standard.object(forKey: "chargeRate") as? Double
+    }
+
     /// Son şarjdan bu yana saatte yüzde kaç azalıyor (en az 2 saatlik veri gerekir)
     static func drainPerHour(_ a: [BatterySample]) -> Double? {
         let start = lastCharge(a)?.t ?? a.first?.t ?? Date()
@@ -111,7 +127,16 @@ struct BatteryView: View {
                     VStack(spacing: 0) {
                         row("clock", "Son okuma", last.map { "\(stamp($0.t)) (\(ago($0.t)))" } ?? "Henüz okunmadı")
                         row("hourglass", chg ? "Dolmasına kalan" : "Tahmini kalan süre", {
-                            if chg { return level >= 100 ? "Dolu" : "Hesaplanıyor…" }
+                            if chg {
+                                if level >= 100 { return "Dolu" }
+                                guard let r = BatteryLog.chargePerHour(a), r > 0 else { return "Hesaplanıyor… (birkaç dakika)" }
+                                // son %10 genelde yavaşlar: o kısmı yarı hızla say
+                                let fast = Double(max(0, 90 - level)) / r, slow = Double(min(100 - level, 10)) / (r / 2)
+                                let h = fast + slow
+                                let end = Date().addingTimeInterval(h * 3600)
+                                let f = DateFormatter(); f.locale = Locale(identifier: "tr_TR"); f.dateFormat = "HH:mm"
+                                return "yaklaşık " + fmtDuration(h) + " (" + f.string(from: end) + "'de dolu)"
+                            }
                             guard let d = drain, d > 0 else { return "Biraz daha veri gerekiyor" }
                             return "yaklaşık " + fmtDuration(Double(level) / d)
                         }())
@@ -159,6 +184,10 @@ struct BatteryView: View {
         }
         .preferredColorScheme(.dark)
         .onAppear { m.readBattery() }
+        // şarj olurken ekran açıkken dakikada bir oku: dolum hızı ve kalan süre güncel kalsın
+        .onReceive(Timer.publish(every: 60, on: .main, in: .common).autoconnect()) { _ in
+            if BatteryLog.charging(BatteryLog.all()) { m.readBattery() }
+        }
     }
 
     func row(_ icon: String, _ t: String, _ v: String) -> some View {
