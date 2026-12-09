@@ -431,6 +431,9 @@ struct ContentView: View {
     @StateObject var m = Model.shared
     @Environment(\.scenePhase) var phase
     @State var showDevices = false
+    @AppStorage("appBg") var appBg = 0
+    @State var appBgRev = 0
+    @State var bgPick: PhotosPickerItem?
     @State var showTest = false
     @State var pick: PhotosPickerItem?
     @State var drag: CGSize = .zero
@@ -551,7 +554,7 @@ struct ContentView: View {
             }
             .padding(18)
         }
-        .background(Color(red: 0.03, green: 0.03, blue: 0.04).ignoresSafeArea())
+        .background(AppBackground(index: appBg, rev: appBgRev).ignoresSafeArea())
         .preferredColorScheme(.dark)
         .sheet(isPresented: $showDevices) { deviceSheet }
         .sheet(isPresented: $showBattery) { BatteryView(m: m) }
@@ -601,7 +604,7 @@ struct ContentView: View {
                 }
                 .padding(18)
             }
-            .background(Color(red: 0.03, green: 0.03, blue: 0.04).ignoresSafeArea())
+            .background(AppBackground(index: appBg, rev: appBgRev).ignoresSafeArea())
             .navigationTitle(p.title).navigationBarTitleDisplayMode(.inline)
             .toolbar { Button("Bitti") { panel = nil } }
         }
@@ -754,6 +757,31 @@ struct ContentView: View {
             Text("Harita kadranı seçiliyken yaklaşık her 300–500 m'de bir haritayı yeni konumla saate gönderir. Konum izninde \"Her Zaman\" seçilmeli.")
                 .font(.footnote).foregroundColor(.gray)
         case .ayar:
+            section("Uygulama arka planı")
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 10) {
+                    ForEach(0..<AppBackground.names.count, id: \.self) { i in
+                        VStack(spacing: 6) {
+                            AppBackground(index: i, rev: appBgRev).frame(width: 64, height: 96).clipShape(RoundedRectangle(cornerRadius: 14))
+                                .overlay(RoundedRectangle(cornerRadius: 14).stroke(appBg == i ? acc : Color(white: 0.25), lineWidth: appBg == i ? 3 : 1))
+                            Text(AppBackground.names[i]).font(.caption2).foregroundColor(appBg == i ? .white : .gray)
+                        }
+                        .onTapGesture { appBg = i }
+                    }
+                }
+            }
+            PhotosPicker(selection: $bgPick, matching: .images) { Label("Kendi fotoğrafını arka plan yap", systemImage: "photo") }
+                .buttonStyle(Pill())
+                .onChange(of: bgPick) { it in
+                    Task {
+                        if let d = try? await it?.loadTransferable(type: Data.self), let ui = UIImage(data: d) {
+                            let small = ui.preparingThumbnail(of: CGSize(width: 900, height: 900 * ui.size.height / max(1, ui.size.width))) ?? ui
+                            try? small.jpegData(compressionQuality: 0.8)?.write(to: AppBackground.photoURL)
+                            await MainActor.run { appBg = AppBackground.names.count - 1; appBgRev += 1 }
+                        }
+                    }
+                }
+            section("Saat")
             Toggle("Daima açık ekran", isOn: Binding(get: { m.aod }, set: { m.setAOD($0) })).tint(acc).disabled(m.busy)
             Button("Saati şimdi ayarla") { m.syncTime() }.buttonStyle(Pill()).disabled(m.busy)
             section("Saatimi bul")
@@ -1055,5 +1083,35 @@ struct Pill: ButtonStyle {
         configuration.label.font(.callout).frame(maxWidth: .infinity).frame(height: 46)
             .background(Capsule().fill(fill)).foregroundColor(.white)
             .opacity(configuration.isPressed ? 0.7 : 1)
+    }
+}
+
+
+/// Uygulamanın arka planı: hazır renkler ya da kendi fotoğrafın (karartılmış, bulanık)
+struct AppBackground: View {
+    let index: Int
+    var rev = 0
+    static let names = ["Siyah", "Gece mavisi", "Mor gece", "Okyanus", "Orman", "Gün batımı", "Grafit", "Fotoğrafım"]
+    static var photoURL: URL { FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("appbg.jpg") }
+    func lg(_ a: Color, _ b: Color) -> some View { LinearGradient(colors: [a, b], startPoint: .top, endPoint: .bottom) }
+    func c(_ r: Double, _ g: Double, _ b: Double) -> Color { Color(red: r / 255, green: g / 255, blue: b / 255) }
+    var body: some View {
+        switch index {
+        case 1: lg(c(14, 22, 52), c(4, 6, 14))
+        case 2: lg(c(40, 18, 70), c(8, 4, 16))
+        case 3: lg(c(6, 50, 70), c(2, 10, 18))
+        case 4: lg(c(12, 46, 30), c(3, 10, 6))
+        case 5: lg(c(80, 30, 40), c(14, 6, 12))
+        case 6: lg(c(40, 42, 48), c(12, 12, 14))
+        case 7:
+            if let ui = UIImage(contentsOfFile: AppBackground.photoURL.path) {
+                GeometryReader { g in
+                    Image(uiImage: ui).resizable().scaledToFill().frame(width: g.size.width, height: g.size.height).clipped()
+                        .blur(radius: 12).overlay(Color.black.opacity(0.55))
+                }
+                .id(rev)
+            } else { lg(c(30, 30, 34), c(8, 8, 10)) }
+        default: Color(red: 0.03, green: 0.03, blue: 0.04)
+        }
     }
 }
