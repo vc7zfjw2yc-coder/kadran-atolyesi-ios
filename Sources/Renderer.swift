@@ -79,6 +79,7 @@ struct Design: Codable {
     var wx: Bool? = nil
     var linkStyle: Int? = nil, linkColor: Int? = nil
     var batStyle: Int? = nil, batColor: Int? = nil
+    var batOrder: Int? = nil   // 0: [simge] %85, 1: 85% [simge]
     var wxIconStyle: Int? = nil, wxIconColor: Int? = nil       // hava simgesi
     var stepStyle: Int? = nil, stepColor: Int? = nil           // adım simgesi
     var heartStyle: Int? = nil, heartColor: Int? = nil         // nabız simgesi   // pil simgesi: biçim ve renk (nil: kadranın kendi rengi)
