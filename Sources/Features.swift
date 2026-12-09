@@ -144,7 +144,7 @@ struct HealthView: View {
                             .background(Capsule().fill(acc)).foregroundColor(.white)
                     }.disabled(m.busy)
                     if let at = UserDefaults.standard.object(forKey: "hAt") as? Date {
-                        Text("Son alım: \(at.formatted(date: .abbreviated, time: .shortened))").font(.footnote).foregroundColor(.gray)
+                        Text("Son alım: " + { let f = DateFormatter(); f.locale = Locale(identifier: "tr_TR"); f.dateFormat = "d MMMM HH:mm"; return f.string(from: at) }()).font(.footnote).foregroundColor(.gray)
                     }
                     Text("Veriler saatte de kalır; KIE OS'u açarsan o da görebilir.").font(.footnote).foregroundColor(.gray)
                 }
@@ -232,8 +232,13 @@ enum Smart {
 extension Model {
     static let shared = Model()
 
-    func readHealth() {
-        guard let id = deviceId, !busy else { return }
+    func readHealth(tries: Int = 4) {
+        guard let id = deviceId else { return }
+        // başka bir iş (pil okuma, hava gönderme) sürüyorsa bekleyip yeniden dene
+        if busy {
+            if tries > 0 { DispatchQueue.main.asyncAfter(deadline: .now() + 4) { self.readHealth(tries: tries - 1) } }
+            return
+        }
         busy = true; statusColor = Color(white: 0.6); status = "Sağlık verileri alınıyor…"
         up.upload(id: id, file: nil, faceId: 0, health: true) { ok, m in
             self.busy = false
