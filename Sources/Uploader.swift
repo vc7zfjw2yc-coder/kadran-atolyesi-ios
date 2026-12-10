@@ -246,6 +246,9 @@ final class Uploader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
         // saat ve tarihi telefonla eşitle (KIE OS her bağlantıda bunu yapıyor)
         try cmd(p, cw, 0x04, 0x71, Uploader.timePayload())
         _ = try? waitCmd(0x01, 5)
+        // saatin dili: KIE OS kaydında her bağlantıda 0x0b 0x71 [0x25] (Türkçe) gönderiyor.
+        // Sıfırlamadan sonra saat İngilizce açılırsa bununla Türkçeye döner
+        if (try? cmd(p, cw, 0x0b, 0x71, [0x25])) != nil { _ = try? waitCmd(0x01, 3) }
         // saatin pil yüzdesi (KIE OS kaydından: 0x08 sorgu, yanıtın ilk baytı yüzde)
         if (try? cmd(p, cw, 0x08, 0x70, [0])) != nil, let r = try? waitCmd(0x08, 4), let v = r.first, v <= 100 {
             let lv = Int(v)
