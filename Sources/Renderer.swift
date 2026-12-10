@@ -1046,7 +1046,7 @@ enum Renderer {
             let f = 0.85
             var shrunk = false
             var cache: [ObjectIdentifier: [Bitmap]] = [:]
-            for it in L.items where it.kind == 5 && it.imgs[0].w * it.imgs[0].h >= 3600 && it.imgs[0].w >= 40 {
+            for it in L.items where it.kind == 5 && it.imgs[0].w * it.imgs[0].h >= 3600 && it.imgs[0].w >= 40 && !(it.tag ?? "").hasPrefix("sabit") {
                 let w0 = it.imgs[0].w, h0 = it.imgs[0].h
                 let nw = max(8, Int(Double(w0) * f)), nh = max(8, Int(Double(h0) * f))
                 let key = ObjectIdentifier(it.imgs[0])
