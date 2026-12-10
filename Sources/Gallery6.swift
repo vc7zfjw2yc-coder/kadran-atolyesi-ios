@@ -499,9 +499,10 @@ extension Gallery {
         for r in [(220, Templates.gaugeSteps, red, 7), (164, Templates.gaugeBattery, green, 8), (108, Templates.gaugeHeart, cyan, 6)] as [(Int, Int, UIColor, Int)] {
             L.items.append(Renderer.Item(5, fullRing(r.0, 24, r.2, r.2.withAlphaComponent(0.22)), 130 - r.0 / 2, cy - r.0 / 2, type: r.1, sample: r.3))
         }
-        _ = numberItem(&L, 30, red, 330, 262, DataType.steps, 6240, Align.center)
-        _ = numberItem(&L, 30, green, 330, 342, DataType.battery, 85, Align.center)
-        _ = numberItem(&L, 30, cyan, 330, 422, DataType.heart, 72, Align.center)
+        // değerler aynı renk ve boyutta: rakam resimleri bir kez yazılır (saatin resim sınırı için)
+        _ = numberItem(&L, 30, .white, 330, 262, DataType.steps, 6240, Align.center)
+        _ = numberItem(&L, 30, .white, 330, 342, DataType.battery, 85, Align.center)
+        _ = numberItem(&L, 30, .white, 330, 422, DataType.heart, 72, Align.center)
         return L
     }
 

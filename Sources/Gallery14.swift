@@ -142,8 +142,6 @@ extension Gallery {
         // tahminin ilk sütunu: şimdi (canlı simge ve sıcaklık)
         let s0 = L.items.count
         liveIcon(&L, 38, 20 + Int(colW / 2) - 19, Int(top) + 34)
-        let sd = Renderer.digitSet(Renderer.font(2, 20), .white, .white)
-        L.items.append(Renderer.Item(6, sd.imgs, 20 + Int(colW / 2) + sd.w, Int(top) + 4, type: Weather.typeTemp, align: Align.right, dw: sd.w, dh: sd.h, sample: 24))
         for it in L.items[s0...] { it.tag = "sabit_simdi" }
         // altta: aktivite halkaları (sol), pil halkası (orta)
         let n0 = L.items.count
@@ -153,7 +151,7 @@ extension Gallery {
         for it in L.items[n0...] { it.tag = "sabit_halka" }
         let n1 = L.items.count
         L.items.append(Renderer.Item(5, fullRing(104, 8, col(60, 220, 110), UIColor(white: 1, alpha: 0.15)), CX - 52, 436 - 52, type: Templates.gaugeBattery, sample: 8))
-        _ = numberItem(&L, 30, .white, CX, 436, DataType.battery, 85, Align.center)
+        _ = numberItem(&L, 32, .white, CX, 436, DataType.battery, 85, Align.center)   // gün rakamlarıyla aynı resimler
         for it in L.items[n1...] { it.tag = "sabit_pil" }
         L.wxTimeY = 198
         return L

@@ -1033,6 +1033,7 @@ enum Renderer {
     /// Saat yaklaşık 350 KB'ı geçen kadranlarda siyah ekranda kalıyor. Dosya bu sınırı aşarsa büyük
     /// listeleri (halkalar, büyük göstergeler) merkezlerinden hafifçe küçültüp yeniden dener.
     static let sizeLimit = 330_000
+    static let imageLimit = 120
     static var lastShrink = 1.0
 
     static func buildFile(_ s: Design, photo: UIImage?, kind: Int = 1) -> Data {
@@ -1060,6 +1061,21 @@ enum Renderer {
             data = build(L, s, kind: kind)
         }
         lastShrink = total
+        // saat ~120'den fazla resimli kadranda siyah ekranda kalıyor: fazlaysa önemsiz öğeleri çıkar
+        var removed: [String] = []
+        let order: [(String, (Item) -> Bool)] = [
+            ("Hava güncellendi", { $0.tag == "havasaat" }),
+            ("Bağlantı simgesi", { $0.kind == 5 && $0.type == typeLink }),
+            ("Dijital saat", { $0.tag == "dijital" }),
+        ]
+        var L2 = L
+        for (name, match) in order where FaceBuilder.lastImageCount > imageLimit {
+            guard L2.items.contains(where: match) else { continue }
+            L2.items.removeAll(where: match)
+            removed.append(name)
+            data = build(L2, s, kind: kind)
+        }
+        lastDropped += removed
         return data
     }
 
