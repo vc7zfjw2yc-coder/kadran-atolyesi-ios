@@ -178,7 +178,7 @@ extension Gallery {
         let arc = arcFrames(130, 16, mint, UIColor(white: 1, alpha: 0.18))
         let n0 = L.items.count
         L.items.append(Renderer.Item(5, arc, 44, Int(cardR.minY) + 34, type: Templates.gaugeSteps, sample: 7))
-        _ = numberItem(&L, 28, mint, 109, Int(cardR.minY) + 120, DataType.steps, 6240, Align.center)
+        _ = numberItem(&L, 24, mint, 109, Int(cardR.minY) + 88, DataType.steps, 6240, Align.center)
         for it in L.items[n0...] { it.tag = "kart" }   // gösterge ve sayı tek parça: kart içinde birlikte kalsın
         // hava: altta ortada, pil solda, bağlantı sağda; "Hava güncellendi" kartın üstünde
         if s.showWeather { _ = weatherChip(&L, right: W / 2 + 76, y: H - 66, size: 26) }
