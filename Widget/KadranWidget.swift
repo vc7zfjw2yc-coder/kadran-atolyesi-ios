@@ -157,7 +157,7 @@ struct WidgetView: View {
                 VStack(alignment: .leading, spacing: 1) {
                     Text("\(e.temp)° \(e.city)").font(.headline).lineLimit(1)
                     Text(Wx.name(e.code)).font(.caption).lineLimit(1)
-                    Text("En düşük \(e.lo)° · En yüksek \(e.hi)°").font(.caption2).lineLimit(1)
+                    Text("D \(e.lo)° Y \(e.hi)° · \(hm(e.date))").font(.caption2).lineLimit(1)
                 }
             }
         case .systemMedium:
@@ -184,13 +184,19 @@ struct WidgetView: View {
     var current: some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(e.city).font(.subheadline.weight(.semibold)).lineLimit(1)
-            Text("\(e.temp)°").font(.system(size: 44, weight: .medium))
+            Text("\(e.temp)°").font(.system(size: 40, weight: .medium))
             Spacer(minLength: 0)
             Image(systemName: Wx.symbol(e.code, e.day)).symbolRenderingMode(.multicolor).font(.title3)
             Text(Wx.name(e.code)).font(.caption.weight(.semibold)).lineLimit(1)
             Text("D:\(e.lo)° Y:\(e.hi)°").font(.caption2.weight(.medium)).opacity(0.85)
+            if e.ok {
+                Label(hm(e.date), systemImage: "arrow.clockwise").font(.system(size: 10, weight: .medium)).opacity(0.7)
+                    .labelStyle(.titleAndIcon)
+            }
         }
     }
+
+    func hm(_ d: Date) -> String { let f = DateFormatter(); f.locale = Locale(identifier: "tr_TR"); f.dateFormat = "HH:mm"; return f.string(from: d) }
 }
 
 struct KadranWidget: Widget {
