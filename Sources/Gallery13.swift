@@ -5,6 +5,8 @@ extension Gallery {
     static let extra12: [(String, String, Build)] = [
         ("Gökkuşağı çentik", "Analog", { rainbowTicks($0) }),
         ("Kontrol paneli", "Dijital", { widgetBoard($0) }),
+        ("Akıllı yığın", "Apple tarzı", { smartStack($0) }),
+        ("Kalp ritmi", "Apple tarzı", { heartFace($0) }),
     ]
 
     /// Siyah zemin, kenarda gökkuşağı renkli çentikler, üstte küçük sarı dijital saat, sağda sarı tarih kapsülü
@@ -111,6 +113,112 @@ extension Gallery {
         _ = numberItem(&L, 28, .white, Int(steps.minX) + 60, Int(steps.minY) + 14, DataType.steps, 6240, Align.left)
         _ = numberItem(&L, 26, .white, Int(kcal.minX) + 58, Int(kcal.minY) + 16, DataType.kcal, 320, Align.left)
         _ = numberItem(&L, 30, .white, Int(heart.maxX) - 14, Int(heart.minY) + 8, DataType.heart, 72, Align.right)
+        return L
+    }
+
+    /// Yarım daire gösterge (soldan üstten sağa), ucunda nokta: 11 kare
+    static func arcFrames(_ w: Int, _ lw: CGFloat, _ color: UIColor, _ track: UIColor) -> [Bitmap] {
+        let h = w / 2 + Int(lw) + 4
+        let cen = CGPoint(x: CGFloat(w) / 2, y: CGFloat(w) / 2 + 2)
+        let r = CGFloat(w) / 2 - lw / 2 - 2
+        return (0...10).map { i in
+            let b = Bitmap(w, h), c = b.ctx
+            c.setLineWidth(lw); c.setLineCap(.round)
+            c.setStrokeColor(track.cgColor); c.addArc(center: cen, radius: r, startAngle: .pi, endAngle: 2 * .pi, clockwise: false); c.strokePath()
+            let a = CGFloat.pi + CGFloat(i) / 10 * .pi
+            if i > 0 { c.setStrokeColor(color.cgColor); c.addArc(center: cen, radius: r, startAngle: .pi, endAngle: a, clockwise: false); c.strokePath() }
+            let kp = CGPoint(x: cen.x + cos(a) * r, y: cen.y + sin(a) * r)
+            c.setFillColor(color.cgColor); c.fillEllipse(in: CGRect(x: kp.x - lw * 0.75, y: kp.y - lw * 0.75, width: lw * 1.5, height: lw * 1.5))
+            return b
+        }
+    }
+
+    /// Apple tarzı akıllı yığın: solda alt alta gün/ay/gün adı, sağda çentikli daire içinde saat, altta yeşil gösterge kartı
+    static func smartStack(_ s: Design) -> Renderer.Layout {
+        let bg = black(), c = bg.ctx
+        let mint = col(80, 230, 200)
+        // sağ üst daire: çentikler
+        let dc = CGPoint(x: 290, y: 128), dr: CGFloat = 104
+        c.setFillColor(col(18, 18, 20).cgColor); c.fillEllipse(in: CGRect(x: dc.x - dr, y: dc.y - dr, width: dr * 2, height: dr * 2))
+        c.setLineCap(.round)
+        for i in 0..<60 {
+            let (dx, dy) = ang(CGFloat(i) * 6)
+            let major = i % 5 == 0
+            c.setStrokeColor(UIColor(white: 1, alpha: major ? 0.9 : 0.45).cgColor); c.setLineWidth(major ? 3 : 1.6)
+            c.move(to: CGPoint(x: dc.x + dx * (dr - 6), y: dc.y + dy * (dr - 6))); c.addLine(to: CGPoint(x: dc.x + dx * (dr - (major ? 20 : 14)), y: dc.y + dy * (dr - (major ? 20 : 14)))); c.strokePath()
+        }
+        // alt kart yığını
+        let cardR = CGRect(x: 22, y: 262, width: W - 44, height: 150)
+        card(c, CGRect(x: 52, y: 430, width: W - 104, height: 26), col(26, 30, 34), 12)
+        card(c, CGRect(x: 36, y: 404, width: W - 72, height: 34), col(32, 38, 42), 14)
+        c.saveGState()
+        c.addPath(UIBezierPath(roundedRect: cardR, cornerRadius: 26).cgPath); c.clip()
+        let grad = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: [col(30, 70, 66).cgColor, col(14, 26, 28).cgColor] as CFArray, locations: [0, 1])!
+        c.drawLinearGradient(grad, start: CGPoint(x: 0, y: cardR.minY), end: CGPoint(x: 0, y: cardR.maxY), options: [])
+        c.restoreGState()
+        c.setStrokeColor(UIColor(white: 1, alpha: 0.15).cgColor); c.setLineWidth(1.5)
+        c.addPath(UIBezierPath(roundedRect: cardR, cornerRadius: 26).cgPath); c.strokePath()
+        leftText(bg, "Adım", 2, 26, .white, x: 196, cy: cardR.minY + 52)
+        leftText(bg, "Hedefe doğru", 2, 22, mint, x: 196, cy: cardR.minY + 90)
+        // kartın altındaki simgeler
+        for (k, n) in ["heart.fill", "figure.walk", "thermometer.medium", "bed.double.fill"].enumerated() {
+            sym(bg, n, 14, UIColor(white: 1, alpha: 0.55), cx: CGFloat(110 + k * 64), cy: 421)
+        }
+        var L = Renderer.Layout(bg: bg)
+        // sol üst: 1 / NİS / ÇAR alt alta
+        _ = numberItem(&L, 44, .white, 28, 40, DataType.day, Templates.now().day, Align.left)
+        let mw = Renderer.wordSet(Renderer.font(2, 44), Renderer.months, .white)
+        L.items.append(Renderer.Item(5, mw.imgs, 28, 100, type: DataType.month, sample: Templates.now().month))
+        let dw = Renderer.wordSet(Renderer.font(2, 44), Renderer.days, .white)
+        L.items.append(Renderer.Item(5, dw.imgs, 28, 160, type: DataType.weekday, sample: Templates.now().dow))
+        // dairedeki saat
+        let ck = clk(2, 52, Int(dr * 1.45), .white, .white)
+        putClock(&L, ck, Int(dc.y) - ck.dh / 2, x: Int(dc.x) - (4 * ck.dw + ck.cw) / 2)
+        // gösterge ve adım
+        let arc = arcFrames(130, 16, mint, UIColor(white: 1, alpha: 0.18))
+        L.items.append(Renderer.Item(5, arc, 44, Int(cardR.minY) + 34, type: Templates.gaugeSteps, sample: 7))
+        _ = numberItem(&L, 30, mint, 109, Int(cardR.minY) + 82, DataType.steps, 6240, Align.center)
+        return L
+    }
+
+    /// Apple tarzı kalp ritmi: kırmızı ışıltılı zemin, büyük kalp içinde nabız, altta noktalı geçmiş çizgisi
+    static func heartFace(_ s: Design) -> Renderer.Layout {
+        let bg = Bitmap(W, H)
+        let cx = Double(W) / 2, cy = 230.0
+        Themes.paint(bg) { x, y in
+            let d = hypot(x - cx, y - cy) / 360
+            let k = max(0, 1 - d)
+            return [20 + 150 * k * k, 4 + 20 * k * k, 6 + 22 * k * k]
+        }
+        let c = bg.ctx
+        // kalp katmanları (dıştan içe)
+        func heart(_ sc: CGFloat, _ color: UIColor) {
+            let w = 300 * sc, h = 270 * sc, ox = CGFloat(cx) - w / 2, oy = CGFloat(cy) - h * 0.48
+            let p = UIBezierPath()
+            p.move(to: CGPoint(x: ox + w / 2, y: oy + h))
+            p.addCurve(to: CGPoint(x: ox + w / 2, y: oy + h * 0.22), controlPoint1: CGPoint(x: ox - w * 0.25, y: oy + h * 0.5), controlPoint2: CGPoint(x: ox + w * 0.15, y: oy - h * 0.2))
+            p.addCurve(to: CGPoint(x: ox + w / 2, y: oy + h), controlPoint1: CGPoint(x: ox + w * 0.85, y: oy - h * 0.2), controlPoint2: CGPoint(x: ox + w * 1.25, y: oy + h * 0.5))
+            c.setFillColor(color.cgColor); c.addPath(p.cgPath); c.fillPath()
+        }
+        heart(1.25, col(150, 20, 28, 0.35)); heart(1.1, col(185, 28, 36, 0.55)); heart(0.95, col(215, 40, 46)); heart(0.8, col(235, 60, 60))
+        text(bg, "v/dk.", 2, 22, .white, cx: CGFloat(cx), cy: CGFloat(cy) + 52)
+        // noktalı geçmiş
+        let base: CGFloat = 430
+        c.setStrokeColor(UIColor(white: 1, alpha: 0.35).cgColor); c.setLineWidth(1); c.setLineDash(phase: 0, lengths: [3, 5])
+        for y in [base - 40, base + 10] { c.move(to: CGPoint(x: 20, y: y)); c.addLine(to: CGPoint(x: W - 60, y: y)); c.strokePath() }
+        c.setLineDash(phase: 0, lengths: [])
+        text(bg, "70", 2, 16, UIColor(white: 1, alpha: 0.7), cx: CGFloat(W) - 36, cy: base - 40)
+        text(bg, "60", 2, 16, UIColor(white: 1, alpha: 0.7), cx: CGFloat(W) - 36, cy: base + 10)
+        let pts: [CGFloat] = [-30, -22, -12, -4, 2, 6, -2, -10, -6, 4, 12, 8, 2, -6, -12, -8, 0, 6, 10, 4, -4, -10, -14, -8, -2, 4, 8]
+        for (i, v) in pts.enumerated() {
+            let x = 24 + CGFloat(i) * 12.5
+            c.setFillColor(col(255, 80, 70).cgColor); c.fillEllipse(in: CGRect(x: x - 3.5, y: base - 15 + v - 3.5, width: 7, height: 7))
+        }
+        leftText(bg, "Dakikalık geçmiş", 2, 18, UIColor(white: 1, alpha: 0.8), x: 20, cy: base + 40)
+        var L = Renderer.Layout(bg: bg)
+        let ck = clk(2, 34, 130, .white, .white)
+        putClock(&L, ck, 22, x: W - 26 - (4 * ck.dw + ck.cw))
+        _ = numberItem(&L, 84, .white, Int(cx), Int(cy) - 22, DataType.heart, 62, Align.center)
         return L
     }
 }
