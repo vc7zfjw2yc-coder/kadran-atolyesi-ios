@@ -605,6 +605,8 @@ enum Renderer {
     }
     /// Son çizilen kadranın bütün öğe grupları (silinenler dahil): sil / geri yükle listesi için
     static var lastGroups: [(String, String)] = []
+    /// Siyah ekran olmasın diye son çizimde kadrandan çıkarılan öğeler
+    static var lastDropped: [String] = []
     static var linkScale = 1.5
 
     /// Bağlantı simgesi: [kopuk (gri), bağlı (seçilen renk)]
@@ -671,6 +673,7 @@ enum Renderer {
         wxIconStyle = s.wxIconStyle ?? 0; wxIconColor = s.wxIconColor
         stepStyle = s.stepStyle ?? 0; stepColor = s.stepColor; heartStyle = s.heartStyle ?? 0; heartColor = s.heartColor
         batteryIcons = [:]
+        var dropped: [String] = []
         var L = baseLayout(s, photo: photo)
         // pil açık ama kadranda pil yüzdesi yoksa: simge + sayı ekle (diğer eklerden önce, öncelikli)
         if s.battery && ![97, 98, 99].contains(s.template) && !L.items.contains(where: { $0.kind == 6 && $0.type == DataType.battery }) {
@@ -813,6 +816,12 @@ enum Renderer {
             let dx = max(-Int(r.minX), min(W - Int(r.maxX), o.0)), dy = max(-Int(r.minY), min(H - Int(r.maxY), o.1))
             for it in g.items { it.x += dx; it.y += dy }
         }
+        // güvenlik: saat 15'ten fazla öğede (ibreler hariç) siyah ekranda kalıyor. Fazlaysa önce
+        // "Hava güncellendi" yazısını, sonra bağlantı simgesini çıkar
+        func cnt() -> Int { L.items.filter { $0.kind != 8 }.count }
+        if cnt() > 15 { L.items.removeAll { $0.tag == "havasaat" }; dropped.append("Hava güncellendi") }
+        if cnt() > 15 { L.items.removeAll { $0.kind == 5 && $0.type == typeLink }; dropped.append("Bağlantı simgesi") }
+        lastDropped = dropped
         // güvenlik: ekran dışına taşan öğe saatte siyah ekrana yol açar, içeri it
         // önce gruplar bütün olarak (parçaları birbirinden ayrılmasın), sonra tek kalan öğeler
         func push(_ r: CGRect) -> (Int, Int) {

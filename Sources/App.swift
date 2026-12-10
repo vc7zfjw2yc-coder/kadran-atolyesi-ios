@@ -69,6 +69,7 @@ final class Model: ObservableObject {
     var groupRects: [(String, String, CGRect)] = []
     @Published var allGroups: [(String, String)] = []
     @Published var itemCount = 0
+    @Published var dropped: [String] = []
     @Published var photo: UIImage? = Model.loadPhoto() {
         didSet {
             if let p = photo, let data = p.jpegData(compressionQuality: 0.9) { try? data.write(to: Model.photoURL) }
@@ -167,7 +168,8 @@ final class Model: ObservableObject {
             let gr = Renderer.groups(L).map { ($0.key, $0.name, $0.rect) }
             let n = L.items.count + 1
             let ag = Renderer.lastGroups
-            DispatchQueue.main.async { self.preview = img; self.groupRects = gr; self.itemCount = n; self.allGroups = ag }
+            let dr = Renderer.lastDropped
+            DispatchQueue.main.async { self.preview = img; self.groupRects = gr; self.itemCount = n; self.allGroups = ag; self.dropped = dr }
         }
     }
 
@@ -505,6 +507,10 @@ struct ContentView: View {
                     Text("Öğeleri önizlemede sürükleyerek taşıyabilirsin").font(.footnote).foregroundColor(.gray)
                     Spacer()
                     if m.d.hasOffsets { Button("Sıfırla") { m.d.resetOffsets() }.font(.footnote) }
+                }
+                if !m.dropped.isEmpty {
+                    Text("Kadranda yer kalmadığı için çıkarıldı: " + m.dropped.joined(separator: ", ") + ". Başka bir öğeyi silersen geri gelir.")
+                        .font(.footnote).foregroundColor(.orange)
                 }
                 Button { panel = .ogeler } label: {
                     Label(m.d.hidden.isEmpty ? "Öğeleri sil / geri yükle" : "Silinen öğe: \(m.d.hidden.count) — geri yükle", systemImage: "trash.slash")
