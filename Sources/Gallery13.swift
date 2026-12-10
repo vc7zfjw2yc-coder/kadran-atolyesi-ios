@@ -250,6 +250,16 @@ extension Gallery {
         let lead = (cal.component(.weekday, from: first) + 5) % 7   // pazartesi = 0
         let fmt = DateFormatter(); fmt.locale = Locale(identifier: "tr_TR"); fmt.dateFormat = "LLLL yyyy"
         leftText(bg, fmt.string(from: now).capitalized(with: Locale(identifier: "tr_TR")), 2, 20, acc, x: r.minX + 16, cy: r.minY + 20)
+        var used: [Int] = []
+        for d in 1...days { if let t = CalMarks.get(cal.date(byAdding: .day, value: d - 1, to: first)!), !used.contains(t) { used.append(t) } }
+        var lx = r.maxX - 14
+        for t in used.prefix(2).reversed() {
+            let nm = CalMarks.types[min(t, CalMarks.types.count - 1)].name
+            let im = Renderer.textImage(Renderer.font(2, 13), nm, UIColor(white: 1, alpha: 0.85))
+            lx -= CGFloat(im.w); bg.draw(im, Int(lx), Int(r.minY + 20) - im.h / 2)
+            lx -= 14; c.setFillColor(CalMarks.uiColor(t).cgColor); c.fillEllipse(in: CGRect(x: lx, y: r.minY + 15, width: 10, height: 10))
+            lx -= 12
+        }
         let top = r.minY + 38
         let cw = (r.width - 16) / 7
         let rows = Int(ceil(Double(lead + days) / 7))
@@ -260,13 +270,20 @@ extension Gallery {
         for d in 1...days {
             let k = lead + d - 1
             let x = r.minX + 8 + cw * (CGFloat(k % 7) + 0.5), y = top + 20 + rh * (CGFloat(k / 7) + 0.5)
-            if d == today {
-                c.setFillColor(acc.cgColor)
-                let rr = min(cw, rh) / 2
+            let rr = min(cw, rh) / 2
+            let dayDate = cal.date(byAdding: .day, value: d - 1, to: first)!
+            let mark = CalMarks.get(dayDate)
+            if let mk = mark, d != today {
+                c.setFillColor(CalMarks.uiColor(mk).cgColor)
                 c.fillEllipse(in: CGRect(x: x - rr, y: y - rr, width: rr * 2, height: rr * 2))
             }
+            if d == today {
+                c.setFillColor(acc.cgColor)
+                c.fillEllipse(in: CGRect(x: x - rr, y: y - rr, width: rr * 2, height: rr * 2))
+                if let mk = mark { c.setStrokeColor(CalMarks.uiColor(mk).cgColor); c.setLineWidth(3); c.strokeEllipse(in: CGRect(x: x - rr - 2, y: y - rr - 2, width: rr * 2 + 4, height: rr * 2 + 4)) }
+            }
             let wk = k % 7 >= 5
-            text(bg, "\(d)", 2, 15, d == today ? col(10, 30, 28) : (wk ? col(255, 140, 130) : .white), cx: x, cy: y)
+            text(bg, "\(d)", 2, 15, d == today ? col(10, 30, 28) : (mark != nil ? .white : (wk ? col(255, 140, 130) : .white)), cx: x, cy: y)
         }
     }
 }

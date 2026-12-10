@@ -455,7 +455,7 @@ struct ContentView: View {
     }
 
     enum Panel: String, Identifiable {
-        case sablon, arka, goster, baglanti, pil, simgeler, ogeler, sayac, hava, ayar, rehber
+        case sablon, arka, goster, baglanti, pil, simgeler, ogeler, takvim, sayac, hava, ayar, rehber
         var id: String { rawValue }
         var title: String {
             switch self {
@@ -465,7 +465,10 @@ struct ContentView: View {
             case .baglanti: return "Bağlantı simgesi"
             case .pil: return "Pil simgesi"
             case .simgeler: return "Simgeler"
-            case .ogeler: return "Öğeleri sil ve geri yükle"
+            case .takvim:
+            CalMarksView(m: m)
+        case .ogeler: return "Öğeleri sil ve geri yükle"
+            case .takvim: return "Takvim notları"
             case .hava: return "Hava ve otomatik güncelleme"
             case .ayar: return "Saat ayarları"
             case .rehber: return "Rehber"
@@ -548,6 +551,7 @@ struct ContentView: View {
                     tile("cloud.sun.fill", "Hava ve otomatik", m.auto ? "Otomatik açık" : "Otomatik kapalı") { panel = .hava }
                     tile("gearshape.fill", "Saat ayarları", m.aod ? "Daima açık ekran açık" : "Ekran, saat") { panel = .ayar }
                     tile("person.2.fill", "Rehber", "\(m.kisiler.count) kişi") { panel = .rehber }
+                    tile("calendar.badge.plus", "Takvim notları", "\(CalMarks.upcoming().count) yaklaşan") { panel = .takvim }
                     tile("timer", "Sayaç ve zamanlayıcı", m.timerEnd != nil ? "Zamanlayıcı çalışıyor" : (m.d.showCounter ? m.d.counterText : "Kapalı")) { panel = .sayac }
                 }
 
