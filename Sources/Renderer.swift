@@ -818,9 +818,10 @@ enum Renderer {
         }
         // güvenlik: saat 15'ten fazla öğede (ibreler hariç) siyah ekranda kalıyor. Fazlaysa önce
         // "Hava güncellendi" yazısını, sonra bağlantı simgesini çıkar
-        func cnt() -> Int { L.items.filter { $0.kind != 8 }.count }
-        if cnt() > 15, L.items.contains(where: { $0.tag == "havasaat" }) { L.items.removeAll { $0.tag == "havasaat" }; dropped.append("Hava güncellendi") }
+        // arka plana gömülen sabit resimler sayılmaz
+        func cnt() -> Int { let b = Renderer.bakeSet(L); return L.items.filter { $0.kind != 8 && !b.contains(ObjectIdentifier($0)) }.count }
         if cnt() > 15, L.items.contains(where: { $0.kind == 5 && $0.type == typeLink }) { L.items.removeAll { $0.kind == 5 && $0.type == typeLink }; dropped.append("Bağlantı simgesi") }
+        if cnt() > 15, L.items.contains(where: { $0.tag == "havasaat" }) { L.items.removeAll { $0.tag == "havasaat" }; dropped.append("Hava güncellendi") }
         lastDropped = dropped
         // güvenlik: ekran dışına taşan öğe saatte siyah ekrana yol açar, içeri it
         // önce gruplar bütün olarak (parçaları birbirinden ayrılmasın), sonra tek kalan öğeler
@@ -1032,16 +1033,59 @@ enum Renderer {
 
     /// Saat yaklaşık 350 KB'ı geçen kadranlarda siyah ekranda kalıyor. Dosya bu sınırı aşarsa büyük
     /// listeleri (halkalar, büyük göstergeler) merkezlerinden hafifçe küçültüp yeniden dener.
+    /// Öğenin ekrandaki yaklaşık alanı (sabit resimlerin arka plana gömülüp gömülemeyeceğine bakmak için)
+    static func itemRect(_ it: Item) -> CGRect {
+        switch it.kind {
+        case 8:
+            let r = CGFloat(max(it.imgs[0].w, it.imgs[0].h))
+            return CGRect(x: CGFloat(it.x) - r, y: CGFloat(it.y) - r, width: r * 2, height: r * 2)
+        case 6:
+            let w = CGFloat(max(1, it.dw) * 6), h = CGFloat(max(1, it.dh))
+            let x0: CGFloat = it.align == Align.right ? CGFloat(it.x) - w : (it.align == Align.center ? CGFloat(it.x) - w / 2 : CGFloat(it.x))
+            return CGRect(x: x0, y: CGFloat(it.y) - h, width: w, height: h * 3)
+        default:
+            return CGRect(x: it.x, y: it.y, width: it.imgs[0].w, height: it.imgs[0].h)
+        }
+    }
+
+    /// Sabit resimler (yazılar, "Hava güncellendi", ° gibi) saatte hiç değişmez: altlarında canlı bir öğe
+    /// yoksa arka plana gömülür. Böylece ne öğe sayısına (15) ne resim sayısına (120) eklenir.
+    static func bakeSet(_ L: Layout) -> Set<ObjectIdentifier> {
+        var out = Set<ObjectIdentifier>()
+        var above: [CGRect] = []
+        for it in L.items {
+            let r = itemRect(it)
+            if it.kind == 4 && !above.contains(where: { $0.intersects(r) }) { out.insert(ObjectIdentifier(it)); continue }
+            above.append(r)
+        }
+        return out
+    }
+
+    /// Arka planın renklerini biraz azaltır: dosya küçülür, gözle fark edilmez
+    static func posterize(_ f: FaceImage) -> FaceImage {
+        let a = f.argb.map { p -> UInt32 in
+            let hi = p & 0xF0F0F0F0
+            return (p & 0xFF000000) | (hi & 0x00F0F0F0) | ((hi >> 4) & 0x000F0F0F)
+        }
+        var o = FaceImage(w: f.w, h: f.h, argb: a, alpha: f.alpha)
+        o.dither = 0
+        return o
+    }
+
     static let sizeLimit = 330_000
+    static let hardLimit = 370_000
     static let imageLimit = 120
     static var lastShrink = 1.0
 
     static func buildFile(_ s: Design, photo: UIImage?, kind: Int = 1) -> Data {
         let L = layout(s, photo: photo)
         var data = build(L, s, kind: kind)
+        // büyükse önce arka planın renklerini azalt (halkalar küçülmesin); ancak hâlâ çok büyükse küçült
+        var poster = false
+        if data.count > sizeLimit { poster = true; data = build(L, s, kind: kind, poster: true) }
         var total = 1.0
         var tries = 0
-        while data.count > sizeLimit && tries < 6 {
+        while data.count > hardLimit && tries < 6 {
             tries += 1
             let f = 0.85
             var shrunk = false
@@ -1058,40 +1102,44 @@ enum Renderer {
             }
             if !shrunk { break }
             total *= f
-            data = build(L, s, kind: kind)
+            data = build(L, s, kind: kind, poster: poster)
         }
         lastShrink = total
         // saat ~120'den fazla resimli kadranda siyah ekranda kalıyor: fazlaysa önemsiz öğeleri çıkar
         var removed: [String] = []
         let order: [(String, (Item) -> Bool)] = [
-            ("Hava güncellendi", { $0.tag == "havasaat" }),
             ("Bağlantı simgesi", { $0.kind == 5 && $0.type == typeLink }),
             ("Dijital saat", { $0.tag == "dijital" }),
+            ("Hava güncellendi", { $0.tag == "havasaat" }),
         ]
         var L2 = L
         for (name, match) in order where FaceBuilder.lastImageCount > imageLimit {
             guard L2.items.contains(where: match) else { continue }
             L2.items.removeAll(where: match)
             removed.append(name)
-            data = build(L2, s, kind: kind)
+            data = build(L2, s, kind: kind, poster: poster)
         }
         lastDropped += removed
         return data
     }
 
-    static func build(_ L: Layout, _ s: Design, kind: Int) -> Data {
+    static func build(_ L: Layout, _ s: Design, kind: Int, poster: Bool = false) -> Data {
         let fb = FaceBuilder()
         fb.faceNumber = 901
         fb.kind = kind
         var pv = compose(L).scaled(FaceBuilder.PW, FaceBuilder.PH).faceImage(alpha: false)
         pv.dither = 0
         fb.setPreview(pv)
-        var bgImg = L.bg.faceImage(alpha: false)
+        let baked = bakeSet(L)
+        let bgB = L.bg.copy()
+        for it in L.items where baked.contains(ObjectIdentifier(it)) { bgB.draw(it.imgs[0], CGFloat(it.x), CGFloat(it.y)) }
+        var bgImg = bgB.faceImage(alpha: false)
         if Gallery.name(s.template) == "Harita" { bgImg.dither = 0 }
+        if poster { bgImg = posterize(bgImg) }
         let bgId = fb.addImage(bgImg)
         fb.addStatic(bgId, 0, 0)
         var done: [ObjectIdentifier: [Int]] = [:]
-        for it in L.items {
+        for it in L.items where !baked.contains(ObjectIdentifier(it)) {
             let key = ObjectIdentifier(it.imgs[0])
             var ids = done[key]
             if ids == nil {
