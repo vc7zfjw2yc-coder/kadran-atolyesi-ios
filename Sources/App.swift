@@ -568,7 +568,7 @@ struct ContentView: View {
             if p == .active { m.lastSync = UserDefaults.standard.object(forKey: "lastSync") as? Date; m.autoSync() }
             if p == .background { BackgroundSync.shared.schedule() }
         }
-        .onAppear { DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { m.autoSync() } }
+        .onAppear { DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { m.autoSync() }; AppExpiry.schedule() }
         .fileImporter(isPresented: $showTest, allowedContentTypes: [.data]) { r in
             if case .success(let url) = r {
                 let ok = url.startAccessingSecurityScopedResource()
@@ -781,6 +781,11 @@ struct ContentView: View {
                         }
                     }
                 }
+            section("Uygulama süresi")
+            Label(AppExpiry.text(), systemImage: "hourglass")
+                .font(.subheadline)
+                .foregroundColor((AppExpiry.date?.timeIntervalSinceNow ?? 1e9) < 86400 ? .orange : .white)
+            Text("Ücretsiz Apple kimliğiyle yüklenen uygulama 7 gün çalışır. Bitmeden 1 gün ve 2 saat önce telefona hatırlatma gelir.").font(.footnote).foregroundColor(.gray)
             section("Saat")
             Toggle("Daima açık ekran", isOn: Binding(get: { m.aod }, set: { m.setAOD($0) })).tint(acc).disabled(m.busy)
             Button("Saati şimdi ayarla") { m.syncTime() }.buttonStyle(Pill()).disabled(m.busy)
