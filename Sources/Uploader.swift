@@ -137,6 +137,9 @@ final class Uploader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
     // MARK: - gönderme
 
     /// file nil ise yalnız hava durumu gönderilir
+    /// Bildirim izni maskesi (0x05). nil: KIE OS'un "hepsi açık" maskesi
+    var notifyMask: [UInt8]? = nil
+
     func upload(id: UUID, file: Data?, faceId: Int, weather: [UInt8]? = nil, contacts: [[UInt8]]? = nil, aod: Bool? = nil, notice: (String, String)? = nil, notifyAll: Bool = false, health: Bool = false, profile: [UInt8]? = nil, done: @escaping (Bool, String) -> Void) {
         DispatchQueue.global().async {
             var ok = true
@@ -148,7 +151,7 @@ final class Uploader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
                 if health { message = "Sağlık verileri saatten alındı." }
                 if profile != nil { message = "Profil saate gönderildi." }
                 if notice != nil { message = "Mesaj saate gönderildi." }
-                if notifyAll { message = "Saatin bildirim izinleri açıldı." }
+                if notifyAll { message = self.notifyMask == nil ? "Saatin bildirim izinleri açıldı." : "Saate sadece aramalar gelecek şekilde ayarlandı." }
                 if contacts != nil { message = "Rehber saate gönderildi." }
                 if let a = aod { message = a ? "Daima açık ekran açıldı." : "Daima açık ekran kapatıldı." }
             } catch {
@@ -250,7 +253,7 @@ final class Uploader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
         }
         if notifyAll {
             // KIE OS kaydından: 0x05 = uygulama bildirim izinleri (KIE OS'un gönderdiğinin aynısı: hepsi açık)
-            try cmd(p, cw, 0x05, 0x71, [0xff, 0xff, 0xff, 0xff, 0xff, 0x00, 0xff, 0xff])
+            try cmd(p, cw, 0x05, 0x71, notifyMask ?? [0xff, 0xff, 0xff, 0xff, 0xff, 0x00, 0xff, 0xff])
             _ = try waitCmd(0x01, 5)
         }
         if let n = notice {

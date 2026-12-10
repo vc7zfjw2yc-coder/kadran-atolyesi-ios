@@ -252,8 +252,11 @@ final class Model: ObservableObject {
     }
 
     /// Saatin uygulama bildirim izinlerini aç (0x05)
-    func enableNotifications() {
+    func enableNotifications(callsOnly: Bool = false) {
         guard let id = deviceId else { status = "Önce saati seç."; return }
+        // deneysel: ilk bit aramalar kabul edildi, diğer bütün uygulamalar kapalı
+        up.notifyMask = callsOnly ? [0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00] : nil
+        UserDefaults.standard.set(callsOnly, forKey: "callsOnly")
         busy = true; statusColor = Color(white: 0.6); status = "Bildirim izinleri gönderiliyor…"
         up.upload(id: id, file: nil, faceId: 0, notifyAll: true) { ok, m in
             self.busy = false
@@ -815,6 +818,9 @@ struct ContentView: View {
             BackupView(m: m)
             section("Bildirimler")
             Button("Saatte bütün bildirimleri aç") { m.enableNotifications() }.buttonStyle(Pill()).disabled(m.busy)
+            Button("Sadece aramalar (diğer bildirimler kapalı)") { m.enableNotifications(callsOnly: true) }.buttonStyle(Pill()).disabled(m.busy)
+            Text("Sadece aramalar: saate WhatsApp, mesaj ve diğer bildirimler gelmez; aramalar zil çalar. Deneme özelliği: aramalar da gelmezse \"Saatte bütün bildirimleri aç\" ile geri al.")
+                .font(.footnote).foregroundColor(.orange)
             Text("KIE OS'un saate gönderdiği bildirim izinlerinin aynısını gönderir (bütün uygulamalar açık). iPhone'da Ayarlar › Bluetooth › Ks Pro › \"Sistem Bildirimlerini Paylaş\" de açık olmalı.")
                 .font(.footnote).foregroundColor(.gray)
             section("Saate mesaj gönder")
