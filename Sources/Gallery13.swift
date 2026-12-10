@@ -166,7 +166,7 @@ extension Gallery {
         }
         var L = Renderer.Layout(bg: bg)
         // sol üst: 1 / NİS / ÇAR alt alta
-        _ = numberItem(&L, 44, .white, 28, 40, DataType.day, Templates.now().day, Align.left)
+        _ = numberItem(&L, 44, .white, 28, 46, DataType.day, Templates.now().day, Align.left)
         let mw = Renderer.wordSet(Renderer.font(2, 44), Renderer.months, .white)
         L.items.append(Renderer.Item(5, mw.imgs, 28, 100, type: DataType.month, sample: Templates.now().month))
         let dw = Renderer.wordSet(Renderer.font(2, 44), Renderer.days, .white)
@@ -177,7 +177,11 @@ extension Gallery {
         // gösterge ve adım
         let arc = arcFrames(130, 16, mint, UIColor(white: 1, alpha: 0.18))
         L.items.append(Renderer.Item(5, arc, 44, Int(cardR.minY) + 34, type: Templates.gaugeSteps, sample: 7))
-        _ = numberItem(&L, 30, mint, 109, Int(cardR.minY) + 82, DataType.steps, 6240, Align.center)
+        _ = numberItem(&L, 28, mint, 109, Int(cardR.minY) + 120, DataType.steps, 6240, Align.center)
+        // hava: altta ortada, pil solda, bağlantı sağda; "Hava güncellendi" kartın üstünde
+        if s.showWeather { _ = weatherChip(&L, right: W / 2 + 60, y: H - 62, size: 26) }
+        L.batSpot = (right: 120, y: H - 52)
+        L.wxTimeY = 226
         return L
     }
 
