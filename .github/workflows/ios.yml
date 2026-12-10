@@ -28,8 +28,11 @@ jobs:
           test -n "$APP" || { echo "::error::uygulama uretilmedi"; exit 1; }
           rm -rf Payload && mkdir Payload && cp -R "$APP" Payload/
           zip -qr Kadran-Atolyesi.ipa Payload
-          ls -la Kadran-Atolyesi.ipa
+          bash signing/pil-ipa.sh "$APP" "$PWD/Kadran-Atolyesi-pil-widget.ipa" || echo "pil-widget IPA yapilamadi"
+          ls -la *.ipa
       - uses: actions/upload-artifact@v4
         with:
           name: Kadran-Atolyesi-ipa
-          path: Kadran-Atolyesi.ipa
+          path: |
+            Kadran-Atolyesi.ipa
+            Kadran-Atolyesi-pil-widget.ipa

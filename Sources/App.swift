@@ -120,7 +120,7 @@ final class Model: ObservableObject {
         up.onProgress = { [weak self] p in self?.progress = Double(p) / 100 }
         // kalıcı bağlantı: saatte bağlantı simgesi dolu kalır; bağlantı her kurulduğunda (arka planda da) eskiyse güncelle
         up.onLinked = { [weak self] in self?.linked() }
-        up.onBattery = { [weak self] v in BatteryLog.add(v); self?.battery = v; self?.watchBatteryCheck(v); self?.watchChargeCheck(v) }
+        up.onBattery = { [weak self] v in BatteryLog.add(v); self?.battery = v; self?.shareBattery(v); self?.watchBatteryCheck(v); self?.watchChargeCheck(v) }
         up.onHealth = { [weak self] a, b in HealthLog.merge(a, b); self?.objectWillChange.send() }
         // bağlantı koptu uyarısı: 1 dakika içinde geri bağlanmazsa telefona bildirim
         up.onDisconnect = {
@@ -249,6 +249,13 @@ final class Model: ObservableObject {
             self.status = m
             self.statusColor = ok ? Color(red: 0.49, green: 0.88, blue: 0.65) : Color(red: 1, green: 0.54, blue: 0.5)
         }
+    }
+
+    /// Saat pili widget'ı için ortak klasöre yaz (izin yoksa widget "Uygulamayı aç" der)
+    func shareBattery(_ v: Int) {
+        guard let d = UserDefaults(suiteName: "group.com.alikiyak.kadranatolyesi") else { return }
+        d.set(v, forKey: "watchBat"); d.set(Date(), forKey: "watchBatAt"); d.set(deviceName, forKey: "watchName")
+        WidgetCenter.shared.reloadTimelines(ofKind: "SaatPili")
     }
 
     /// Saatin uygulama bildirim izinlerini gönder (0x05). mask nil: hepsi açık

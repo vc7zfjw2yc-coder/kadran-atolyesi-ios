@@ -219,5 +219,8 @@ struct KadranWidget: Widget {
 
 @main
 struct KadranWidgets: WidgetBundle {
-    var body: some Widget { KadranWidget() }
+    var body: some Widget {
+        KadranWidget()
+        BatteryWidget()
+    }
 }
