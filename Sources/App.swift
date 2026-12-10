@@ -499,11 +499,59 @@ struct ContentView: View {
         .buttonStyle(.plain)
     }
 
-    var body: some View {
+    @State var tab = 0
+
+    func header(_ t: String, _ sub: String? = nil) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(t).font(.system(size: 30, weight: .bold))
+            if let sub = sub { Text(sub).font(.footnote).foregroundColor(.gray) }
+        }
+    }
+    func group(_ t: String) -> some View {
+        Text(t.uppercased()).font(.caption.weight(.semibold)).foregroundColor(Color(white: 0.55)).padding(.top, 8)
+    }
+    func grid<V: View>(@ViewBuilder _ v: () -> V) -> some View {
+        LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12, content: v)
+    }
+    var credit: some View {
+        Text("Design: Ali Kıyak").font(.footnote).foregroundColor(Color(white: 0.42)).frame(maxWidth: .infinity).padding(.top, 10)
+    }
+    /// saat seçimi ve gönder düğmesi (Kadran sekmesinde)
+    var sendCard: some View {
+        VStack(spacing: 12) {
+            watchRow
+            Button { m.send() } label: {
+                Text(m.busy ? "Gönderiliyor…" : "Saate gönder").font(.headline)
+                    .frame(maxWidth: .infinity).frame(height: 54)
+                    .background(Capsule().fill(Color(red: 0.48, green: 0.36, blue: 1)))
+                    .foregroundColor(.white)
+            }
+            .disabled(m.busy)
+            statusLine
+        }
+        .padding(14)
+        .background(RoundedRectangle(cornerRadius: 20).fill(Color(white: 0.08)))
+    }
+    var watchRow: some View {
+        HStack {
+            Image(systemName: "applewatch").foregroundColor(acc)
+            Text(m.deviceId == nil ? "Saat seçilmedi" : m.deviceName).font(.callout)
+            Spacer()
+            Button("Saati seç") { m.up.scan(); showDevices = true }
+                .font(.callout).padding(.horizontal, 14).padding(.vertical, 8)
+                .background(Capsule().fill(Color(white: 0.18)))
+        }
+    }
+    @ViewBuilder var statusLine: some View {
+        if m.busy || m.progress > 0 { ProgressView(value: m.progress).tint(acc) }
+        if !m.status.isEmpty { Text(m.status).font(.footnote).foregroundColor(m.statusColor).frame(maxWidth: .infinity, alignment: .leading) }
+    }
+
+    // 1. sekme: kadranı seç, düzenle, gönder
+    var faceTab: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
-                Text("Kadran Atölyesi").font(.system(size: 30, weight: .bold))
-
+                header("Kadran")
                 watch.frame(maxWidth: .infinity)
                 HStack {
                     Text("Öğeleri önizlemede sürükleyerek taşıyabilirsin").font(.footnote).foregroundColor(.gray)
@@ -514,59 +562,84 @@ struct ContentView: View {
                     Text("Kadranda yer kalmadığı için çıkarıldı: " + m.dropped.joined(separator: ", ") + ". Başka bir öğeyi silersen geri gelir.")
                         .font(.footnote).foregroundColor(.orange)
                 }
-                Button { panel = .ogeler } label: {
-                    Label(m.d.hidden.isEmpty ? "Öğeleri sil / geri yükle" : "Silinen öğe: \(m.d.hidden.count) — geri yükle", systemImage: "trash.slash")
-                        .font(.footnote)
-                }
-
-                // saat ve gönderim
-                VStack(spacing: 12) {
-                    HStack {
-                        Image(systemName: "applewatch").foregroundColor(acc)
-                        Text(m.deviceId == nil ? "Saat seçilmedi" : m.deviceName).font(.callout)
-                        Spacer()
-                        Button("Saati seç") { m.up.scan(); showDevices = true }
-                            .font(.callout).padding(.horizontal, 14).padding(.vertical, 8)
-                            .background(Capsule().fill(Color(white: 0.18)))
-                    }
-                    Button { m.send() } label: {
-                        Text(m.busy ? "Gönderiliyor…" : "Saate gönder").font(.headline)
-                            .frame(maxWidth: .infinity).frame(height: 54)
-                            .background(Capsule().fill(Color(red: 0.48, green: 0.36, blue: 1)))
-                            .foregroundColor(.white)
-                    }
-                    .disabled(m.busy)
-                    if m.busy || m.progress > 0 { ProgressView(value: m.progress).tint(acc) }
-                    if !m.status.isEmpty { Text(m.status).font(.footnote).foregroundColor(m.statusColor).frame(maxWidth: .infinity, alignment: .leading) }
-                }
-                .padding(14)
-                .background(RoundedRectangle(cornerRadius: 20).fill(Color(white: 0.08)))
-
-                // menü
-                LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
+                sendCard
+                group("Kadran seç")
+                grid {
                     tile("square.grid.2x2.fill", "Tema galerisi", Gallery.name(m.d.template) ?? Renderer.templates[min(m.d.template, Renderer.templates.count - 1)]) { showGallery = true }
-                    tile("battery.75", "Saat pili", m.battery.map { "%\($0)" } ?? "—") { showBattery = true }
-                    tile("heart.text.square.fill", "Sağlık", "Adım ve uyku") { showHealth = true }
-                    tile("sparkles", "Akıllı özellikler", "Uyarılar, otomatik kadran") { showSmart = true }
-                    tile("sun.max.fill", "Günlük hayat", "Kamera, liste, namaz, vardiya…") { showDaily = true }
                     tile("paintbrush.pointed.fill", "Kendi kadranın", "Yazı, şekil, renk, kaydet") { showEditor = true }
+                }
+                group("Görünüm")
+                grid {
                     tile("textformat", "Şablon ve yazı tipi", Renderer.fonts[min(m.d.font, Renderer.fonts.count - 1)]) { panel = .sablon }
                     tile("paintpalette.fill", "Arka plan ve renk", Renderer.styles[min(m.d.style, Renderer.styles.count - 1)]) { panel = .arka }
-                    tile("list.bullet.rectangle", "Kadranda göster", "Tarih, adım, pil…") { panel = .goster }
-                    tile("square.grid.3x3.fill", "Simgeler", "Bağlantı, pil, hava, adım, nabız, saat") { panel = .simgeler }
-                    tile("cloud.sun.fill", "Hava ve otomatik", m.auto ? "Otomatik açık" : "Otomatik kapalı") { panel = .hava }
-                    tile("gearshape.fill", "Saat ayarları", m.aod ? "Daima açık ekran açık" : "Ekran, saat") { panel = .ayar }
-                    tile("person.2.fill", "Rehber", "\(m.kisiler.count) kişi") { panel = .rehber }
-                    tile("calendar.badge.plus", "Takvim notları", "\(CalMarks.upcoming().count) yaklaşan") { panel = .takvim }
-                    tile("timer", "Sayaç ve zamanlayıcı", m.timerEnd != nil ? "Zamanlayıcı çalışıyor" : (m.d.showCounter ? m.d.counterText : "Kapalı")) { panel = .sayac }
                 }
-
-                Text("Design: Ali Kıyak").font(.footnote).foregroundColor(Color(white: 0.42))
-                    .frame(maxWidth: .infinity).padding(.top, 10)
+                group("Kadrandakiler")
+                grid {
+                    tile("list.bullet.rectangle", "Kadranda göster", "Tarih, adım, pil…") { panel = .goster }
+                    tile("square.grid.3x3.fill", "Simgeler", "Bağlantı, pil, hava, adım…") { panel = .simgeler }
+                    tile("trash.slash", "Sil ve geri yükle", m.d.hidden.isEmpty ? "Silinen yok" : "Silinen: \(m.d.hidden.count)") { panel = .ogeler }
+                    tile("timer", "Sayaç", m.d.showCounter ? m.d.counterText : "Kapalı") { panel = .sayac }
+                }
+                credit
             }
             .padding(18)
         }
-        .background(AppBackground(index: appBg, rev: appBgRev).ignoresSafeArea())
+    }
+
+    // 2. sekme: saatin kendisi
+    var watchTab: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 14) {
+                header("Saatim", m.deviceId == nil ? nil : m.deviceName)
+                VStack(spacing: 12) { watchRow; statusLine }
+                    .padding(14).background(RoundedRectangle(cornerRadius: 20).fill(Color(white: 0.08)))
+                group("Durum")
+                grid {
+                    tile("battery.75", "Saat pili", m.battery.map { "%\($0)" } ?? "—") { showBattery = true }
+                    tile("heart.text.square.fill", "Sağlık", "Adım ve uyku") { showHealth = true }
+                }
+                group("Saate gidenler")
+                grid {
+                    tile("cloud.sun.fill", "Hava durumu", m.auto ? "Otomatik açık" : "Otomatik kapalı") { panel = .hava }
+                    tile("person.2.fill", "Rehber", "\(m.kisiler.count) kişi") { panel = .rehber }
+                }
+                group("Ayarlar")
+                grid {
+                    tile("gearshape.fill", "Saat ayarları", m.aod ? "Daima açık ekran açık" : "Ekran, bildirim, dil") { panel = .ayar }
+                }
+                credit
+            }
+            .padding(18)
+        }
+    }
+
+    // 3. sekme: günlük işler
+    var toolsTab: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 14) {
+                header("Araçlar")
+                grid {
+                    tile("calendar.badge.plus", "Takvim notları", "\(CalMarks.upcoming().count) yaklaşan") { panel = .takvim }
+                    tile("timer", "Zamanlayıcı", m.timerEnd != nil ? "Çalışıyor" : "Kapalı") { panel = .sayac }
+                    tile("sparkles", "Akıllı özellikler", "Uyarılar, otomatik kadran") { showSmart = true }
+                    tile("sun.max.fill", "Günlük hayat", "Kamera, liste, namaz, vardiya…") { showDaily = true }
+                }
+                credit
+            }
+            .padding(18)
+        }
+    }
+
+    var body: some View {
+        TabView(selection: $tab) {
+            faceTab.background(AppBackground(index: appBg, rev: appBgRev).ignoresSafeArea())
+                .tabItem { Label("Kadran", systemImage: "applewatch.watchface") }.tag(0)
+            watchTab.background(AppBackground(index: appBg, rev: appBgRev).ignoresSafeArea())
+                .tabItem { Label("Saatim", systemImage: "applewatch") }.tag(1)
+            toolsTab.background(AppBackground(index: appBg, rev: appBgRev).ignoresSafeArea())
+                .tabItem { Label("Araçlar", systemImage: "square.grid.2x2") }.tag(2)
+        }
+        .tint(acc)
         .preferredColorScheme(.dark)
         .sheet(isPresented: $showDevices) { deviceSheet }
         .sheet(isPresented: $showBattery) { BatteryView(m: m) }
