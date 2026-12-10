@@ -271,8 +271,8 @@ extension Gallery {
             let k = lead + d - 1
             let x = r.minX + 8 + cw * (CGFloat(k % 7) + 0.5), y = top + 20 + rh * (CGFloat(k / 7) + 0.5)
             let rr = min(cw, rh) / 2
-            let dayDate = cal.date(byAdding: .day, value: d - 1, to: first)!
-            let mark = CalMarks.get(dayDate)
+            let dd = cal.date(byAdding: .day, value: d - 1, to: first)!
+            let mark = CalMarks.get(dd)
             if let mk = mark, d != today {
                 c.setFillColor(CalMarks.uiColor(mk).cgColor)
                 c.fillEllipse(in: CGRect(x: x - rr, y: y - rr, width: rr * 2, height: rr * 2))
@@ -283,7 +283,9 @@ extension Gallery {
                 if let mk = mark { c.setStrokeColor(CalMarks.uiColor(mk).cgColor); c.setLineWidth(3); c.strokeEllipse(in: CGRect(x: x - rr - 2, y: y - rr - 2, width: rr * 2 + 4, height: rr * 2 + 4)) }
             }
             let wk = k % 7 >= 5
-            text(bg, "\(d)", 2, 15, d == today ? col(10, 30, 28) : (mark != nil ? .white : (wk ? col(255, 140, 130) : .white)), cx: x, cy: y)
+            var tc: UIColor = UIColor.white
+            if d == today { tc = col(10, 30, 28) } else if mark == nil && wk { tc = col(255, 140, 130) }
+            text(bg, "\(d)", 2, 15, tc, cx: x, cy: y)
         }
     }
 }

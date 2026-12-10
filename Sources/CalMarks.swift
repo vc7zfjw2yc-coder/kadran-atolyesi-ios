@@ -19,7 +19,9 @@ enum CalMarks {
     /// Bugünden sonraki işaretler, tarih sırasıyla
     static func upcoming() -> [(Date, Int)] {
         let f = df(), today = Calendar.current.startOfDay(for: Date())
-        return all.compactMap { k, v in f.date(from: k).map { ($0, v) } }.filter { $0.0 >= today }.sorted { $0.0 < $1.0 }
+        var out: [(Date, Int)] = []
+        for (k, v) in all { if let d = f.date(from: k), d >= today { out.append((d, v)) } }
+        return out.sorted { $0.0 < $1.0 }
     }
 }
 
