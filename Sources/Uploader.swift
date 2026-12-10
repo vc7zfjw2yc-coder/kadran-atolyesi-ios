@@ -151,7 +151,7 @@ final class Uploader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
                 if health { message = "Sağlık verileri saatten alındı." }
                 if profile != nil { message = "Profil saate gönderildi." }
                 if notice != nil { message = "Mesaj saate gönderildi." }
-                if notifyAll { message = self.notifyMask == nil ? "Saatin bildirim izinleri açıldı." : "Saate sadece aramalar gelecek şekilde ayarlandı." }
+                if notifyAll { message = self.notifyMask == nil ? "Saatin bütün bildirimleri açıldı." : "Bildirim ayarları saate gönderildi." }
                 if contacts != nil { message = "Rehber saate gönderildi." }
                 if let a = aod { message = a ? "Daima açık ekran açıldı." : "Daima açık ekran kapatıldı." }
             } catch {

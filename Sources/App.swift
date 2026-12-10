@@ -251,12 +251,10 @@ final class Model: ObservableObject {
         }
     }
 
-    /// Saatin uygulama bildirim izinlerini aç (0x05)
-    func enableNotifications(callsOnly: Bool = false) {
+    /// Saatin uygulama bildirim izinlerini gönder (0x05). mask nil: hepsi açık
+    func enableNotifications(mask: [UInt8]? = nil) {
         guard let id = deviceId else { status = "Önce saati seç."; return }
-        // deneysel: ilk bit aramalar kabul edildi, diğer bütün uygulamalar kapalı
-        up.notifyMask = callsOnly ? [0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00] : nil
-        UserDefaults.standard.set(callsOnly, forKey: "callsOnly")
+        up.notifyMask = mask
         busy = true; statusColor = Color(white: 0.6); status = "Bildirim izinleri gönderiliyor…"
         up.upload(id: id, file: nil, faceId: 0, notifyAll: true) { ok, m in
             self.busy = false
@@ -450,6 +448,7 @@ struct ContentView: View {
     @State var showGallery = false
     @State var showBattery = false
     @State var showHealth = false
+    @State var showNotify = false
     @State var showSmart = false
     @State var showDaily = false
     @State var showEditor = false
@@ -624,6 +623,7 @@ struct ContentView: View {
             .navigationTitle(p.title).navigationBarTitleDisplayMode(.inline)
             .toolbar { Button("Bitti") { panel = nil } }
         }
+        .sheet(isPresented: $showNotify) { NotifyView(m: m) }
         .preferredColorScheme(.dark)
     }
 
@@ -817,11 +817,9 @@ struct ContentView: View {
             section("Yedekle ve paylaş")
             BackupView(m: m)
             section("Bildirimler")
-            Button("Saatte bütün bildirimleri aç") { m.enableNotifications() }.buttonStyle(Pill()).disabled(m.busy)
-            Button("Sadece aramalar (diğer bildirimler kapalı)") { m.enableNotifications(callsOnly: true) }.buttonStyle(Pill()).disabled(m.busy)
-            Text("Sadece aramalar: saate WhatsApp, mesaj ve diğer bildirimler gelmez; aramalar zil çalar. Deneme özelliği: aramalar da gelmezse \"Saatte bütün bildirimleri aç\" ile geri al.")
-                .font(.footnote).foregroundColor(.orange)
-            Text("KIE OS'un saate gönderdiği bildirim izinlerinin aynısını gönderir (bütün uygulamalar açık). iPhone'da Ayarlar › Bluetooth › Ks Pro › \"Sistem Bildirimlerini Paylaş\" de açık olmalı.")
+            Button("Uygulama bildirimleri…") { showNotify = true }.buttonStyle(Pill()).disabled(m.busy)
+            Button("Saatte bütün bildirimleri aç") { NotifyApps.off = []; m.enableNotifications() }.buttonStyle(Pill(fill: Color(white: 0.25))).disabled(m.busy)
+            Text("KIE OS'taki Bildirim sayfası gibi her uygulamayı ayrı açıp kapatabilirsin. iPhone'da Ayarlar › Bluetooth › Ks Pro › \"Sistem Bildirimlerini Paylaş\" de açık olmalı.")
                 .font(.footnote).foregroundColor(.gray)
             section("Saate mesaj gönder")
             TextField("Başlık", text: $noticeTitle).textFieldStyle(.roundedBorder)
