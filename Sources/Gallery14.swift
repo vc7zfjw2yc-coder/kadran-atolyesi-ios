@@ -54,27 +54,42 @@ extension Gallery {
     // MARK: İnfograf modüler: dünya, büyük saat, hava satırı, 5 günlük tahmin, altta halkalar, pil ve nem göstergesi
 
     static func globe(_ b: Bitmap, _ cx: CGFloat, _ cy: CGFloat, _ r: CGFloat) {
+        // küre: her piksel için enlem/boylam hesaplanır, kıtalar ve bulutlar gürültüden, ışık sol üstten
+        let n = Int(r * 2) + 8
+        let gb = Bitmap(n, n)
+        let land = Themes.Fbm(34, 5, 71), cloud = Themes.Fbm(16, 4, 72)
+        let R = Double(r), c0 = Double(n) / 2
+        let L = (x: -0.55, y: -0.45, z: 0.70)
+        Themes.paint(gb) { px, py in
+            let dx = (px - c0) / R, dy = (py - c0) / R
+            let d2 = dx * dx + dy * dy
+            if d2 > 1 {
+                let glow = max(0, 1 - (sqrt(d2) - 1) * 14)   // atmosfer halkası
+                return [20 * glow, 60 * glow, 120 * glow]
+            }
+            let z = sqrt(1 - d2)
+            let lon = atan2(dx, z) + 0.9, lat = asin(dy)
+            let u = lon * 40, v = lat * 40
+            let h = land.at(u, v)
+            let cl = cloud.at(u * 1.7 + 50, v * 2.4)
+            let light = max(0.12, dx * L.x + dy * L.y + z * L.z)
+            var col: [Double]
+            if h > 0.56 {
+                let t = min(1, (h - 0.56) * 4)
+                col = Themes.lerp([60, 120, 50], [150, 130, 80], t)          // yeşilden kahverengiye
+                if abs(lat) > 1.15 { col = [235, 240, 245] }                     // kutuplar
+            } else {
+                col = Themes.lerp([8, 40, 110], [30, 90, 180], z)               // okyanus
+            }
+            if cl > 0.6 { col = Themes.lerp(col, [245, 248, 255], min(1, (cl - 0.6) * 3.5)) }
+            col = col.map { $0 * light }
+            let rim = pow(1 - z, 3) * 0.6                                         // kenarda mavi ışıltı
+            return Themes.lerp(col, [90, 160, 255], rim)
+        }
+        b.draw(gb, Int(cx) - n / 2, Int(cy) - n / 2)
         let c = b.ctx
-        c.saveGState()
-        c.addEllipse(in: CGRect(x: cx - r, y: cy - r, width: r * 2, height: r * 2)); c.clip()
-        let g = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: [col(40, 110, 220).cgColor, col(6, 24, 70).cgColor] as CFArray, locations: [0, 1])!
-        c.drawRadialGradient(g, startCenter: CGPoint(x: cx - r * 0.35, y: cy - r * 0.35), startRadius: 0, endCenter: CGPoint(x: cx, y: cy), endRadius: r * 1.1, options: [])
-        let land = [(0.15, -0.25, 0.42, 0.3), (0.3, 0.2, 0.3, 0.45), (-0.4, 0.1, 0.25, 0.2), (0.05, 0.5, 0.2, 0.15)]
-        for l in land {
-            c.setFillColor(col(70, 140, 70, 0.9).cgColor)
-            c.fillEllipse(in: CGRect(x: cx + CGFloat(l.0) * r - CGFloat(l.2) * r, y: cy + CGFloat(l.1) * r - CGFloat(l.3) * r, width: CGFloat(l.2) * r * 2, height: CGFloat(l.3) * r * 2))
-        }
-        c.setStrokeColor(UIColor(white: 1, alpha: 0.6).cgColor); c.setLineWidth(r * 0.07); c.setLineCap(.round)
-        for k in 0..<4 {
-            let yy = cy - r * 0.6 + CGFloat(k) * r * 0.38
-            c.move(to: CGPoint(x: cx - r * 0.7, y: yy)); c.addQuadCurve(to: CGPoint(x: cx + r * 0.5, y: yy + r * 0.12), control: CGPoint(x: cx, y: yy - r * 0.2)); c.strokePath()
-        }
-        // kenar gölgesi
-        let sh = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: [UIColor.clear.cgColor, UIColor(white: 0, alpha: 0.6).cgColor] as CFArray, locations: [0.6, 1])!
-        c.drawRadialGradient(sh, startCenter: CGPoint(x: cx, y: cy), startRadius: 0, endCenter: CGPoint(x: cx, y: cy), endRadius: r, options: [])
-        c.restoreGState()
-        c.setFillColor(col(60, 220, 110).cgColor); c.fillEllipse(in: CGRect(x: cx + r * 0.1 - 9, y: cy - 9, width: 18, height: 18))
-        c.setStrokeColor(UIColor.white.cgColor); c.setLineWidth(2); c.strokeEllipse(in: CGRect(x: cx + r * 0.1 - 9, y: cy - 9, width: 18, height: 18))
+        c.setFillColor(col(60, 220, 110).cgColor); c.fillEllipse(in: CGRect(x: cx + r * 0.1 - 8, y: cy - 8, width: 16, height: 16))
+        c.setStrokeColor(UIColor.white.cgColor); c.setLineWidth(2); c.strokeEllipse(in: CGRect(x: cx + r * 0.1 - 8, y: cy - 8, width: 16, height: 16))
     }
 
     static func infoModular(_ s: Design) -> Renderer.Layout {
