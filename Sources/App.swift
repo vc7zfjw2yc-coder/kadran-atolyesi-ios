@@ -2,6 +2,7 @@ import SwiftUI
 import UserNotifications
 import CoreLocation
 import PhotosUI
+import WidgetKit
 import UniformTypeIdentifiers
 import BackgroundTasks
 
@@ -432,6 +433,7 @@ struct ContentView: View {
     @Environment(\.scenePhase) var phase
     @State var showDevices = false
     @AppStorage("appBg") var appBg = 0
+    @AppStorage("widgetOnOpen") var widgetOnOpen = false
     @State var appBgRev = 0
     @State var bgPick: PhotosPickerItem?
     @State var showTest = false
@@ -565,7 +567,10 @@ struct ContentView: View {
         .sheet(isPresented: $showGallery) { GalleryView(design: m.d) { t in m.d.template = t; showGallery = false } }
         .sheet(item: $panel) { p in panelSheet(p) }
         .onChange(of: phase) { p in
-            if p == .active { m.lastSync = UserDefaults.standard.object(forKey: "lastSync") as? Date; m.autoSync() }
+            if p == .active {
+                m.lastSync = UserDefaults.standard.object(forKey: "lastSync") as? Date; m.autoSync()
+                if widgetOnOpen { WidgetCenter.shared.reloadAllTimelines() }
+            }
             if p == .background { BackgroundSync.shared.schedule() }
         }
         .onAppear { DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { m.autoSync() }; AppExpiry.schedule() }
@@ -748,6 +753,8 @@ struct ContentView: View {
             iconSettings(iconTab)
         case .hava:
             Toggle("Saati ve hava durumunu otomatik güncelle", isOn: $m.auto).tint(acc)
+            Toggle("Uygulama açılınca widget'ı da yenile", isOn: $widgetOnOpen).tint(acc)
+            Text("Kapalıyken ana ekrandaki hava widget'ı sadece kendi zamanında (yaklaşık 30 dakikada bir) yenilenir; üzerindeki ⟳ saati onun kendi çektiği saattir.").font(.footnote).foregroundColor(.gray)
             Toggle("Kadranda \"Hava güncellendi\" yazısı", isOn: $m.d.showWxTime).tint(acc)
             if m.d.showWxTime { sizeRow("havasaat", "Yazı boyutu") }
             Text("Uygulama saate sürekli bağlı kalır. Açılınca, saat yeniden bağlanınca ve arka planda iPhone'un izin verdiği zamanlarda güncellenir. Uygulamayı uygulama değiştiriciden yukarı kaydırıp kapatma." + lastBgText)
