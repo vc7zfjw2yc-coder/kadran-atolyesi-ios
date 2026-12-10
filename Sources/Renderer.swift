@@ -819,8 +819,8 @@ enum Renderer {
         // güvenlik: saat 15'ten fazla öğede (ibreler hariç) siyah ekranda kalıyor. Fazlaysa önce
         // "Hava güncellendi" yazısını, sonra bağlantı simgesini çıkar
         func cnt() -> Int { L.items.filter { $0.kind != 8 }.count }
-        if cnt() > 15 { L.items.removeAll { $0.tag == "havasaat" }; dropped.append("Hava güncellendi") }
-        if cnt() > 15 { L.items.removeAll { $0.kind == 5 && $0.type == typeLink }; dropped.append("Bağlantı simgesi") }
+        if cnt() > 15, L.items.contains(where: { $0.tag == "havasaat" }) { L.items.removeAll { $0.tag == "havasaat" }; dropped.append("Hava güncellendi") }
+        if cnt() > 15, L.items.contains(where: { $0.kind == 5 && $0.type == typeLink }) { L.items.removeAll { $0.kind == 5 && $0.type == typeLink }; dropped.append("Bağlantı simgesi") }
         lastDropped = dropped
         // güvenlik: ekran dışına taşan öğe saatte siyah ekrana yol açar, içeri it
         // önce gruplar bütün olarak (parçaları birbirinden ayrılmasın), sonra tek kalan öğeler
