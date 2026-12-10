@@ -37,6 +37,8 @@ final class FaceBuilder {
     }
 
     private var images: [[UInt8]] = []
+    var imageCount: Int { images.count }
+    static var lastImageCount = 0
     private var seen: [[UInt8]: Int] = [:]   // aynı resim bir kez yazılır (ör. pil simgesinin aynı görünen halleri)
     private var elements: [Element] = []
     private var preview: [UInt8]?
@@ -52,6 +54,7 @@ final class FaceBuilder {
         if let id = seen[e] { return id }
         images.append(e)
         seen[e] = images.count
+        FaceBuilder.lastImageCount = images.count
         return images.count
     }
 
