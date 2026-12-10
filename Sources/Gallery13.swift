@@ -140,9 +140,7 @@ extension Gallery {
         let mint = col(80, 230, 200)
         // sağ üst daire: çentikler (takvimli sürümde yerine aylık takvim)
         let dc = CGPoint(x: 290, y: 128), dr: CGFloat = 104
-        let calR = CGRect(x: 172, y: 20, width: W - 186, height: 222)
-        if calendar { drawMonth(bg, calR, mint) }
-        if !calendar {
+        do {
         c.setFillColor(col(18, 18, 20).cgColor); c.fillEllipse(in: CGRect(x: dc.x - dr, y: dc.y - dr, width: dr * 2, height: dr * 2))
         c.setLineCap(.round)
         for i in 0..<60 {
@@ -152,8 +150,12 @@ extension Gallery {
             c.move(to: CGPoint(x: dc.x + dx * (dr - 6), y: dc.y + dy * (dr - 6))); c.addLine(to: CGPoint(x: dc.x + dx * (dr - (major ? 20 : 14)), y: dc.y + dy * (dr - (major ? 20 : 14)))); c.strokePath()
         }
         }
+        // takvimli sürüm: adım kartı yerine aylık takvim kartı
+        let calR = CGRect(x: 22, y: 246, width: W - 44, height: 194)
+        if calendar { drawMonth(bg, calR, mint) }
         // alt kart yığını
         let cardR = CGRect(x: 22, y: 262, width: W - 44, height: 150)
+        if !calendar {
         c.saveGState()
         c.addPath(UIBezierPath(roundedRect: cardR, cornerRadius: 26).cgPath); c.clip()
         let grad = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: [col(30, 70, 66).cgColor, col(14, 26, 28).cgColor] as CFArray, locations: [0, 1])!
@@ -163,6 +165,7 @@ extension Gallery {
         c.addPath(UIBezierPath(roundedRect: cardR, cornerRadius: 26).cgPath); c.strokePath()
         leftText(bg, "Adım", 2, 26, .white, x: 196, cy: cardR.minY + 52)
         leftText(bg, "Hedefe doğru", 2, 22, mint, x: 196, cy: cardR.minY + 90)
+        }
         // kartın altındaki simgeler
         var L = Renderer.Layout(bg: bg)
         // sol üst: 1 / NİS / ÇAR alt alta
@@ -171,14 +174,14 @@ extension Gallery {
         L.items.append(Renderer.Item(5, mw.imgs, 28, 100, type: DataType.month, sample: Templates.now().month))
         let dw = Renderer.wordSet(Renderer.font(2, 44), Renderer.days, .white)
         L.items.append(Renderer.Item(5, dw.imgs, 28, 160, type: DataType.weekday, sample: Templates.now().dow))
+        // dairedeki saat
+        let ck = clk(2, 52, Int(dr * 1.45), .white, .white)
+        putClock(&L, ck, Int(dc.y) - ck.dh / 2, x: Int(dc.x) - (4 * ck.dw + ck.cw) / 2)
         if calendar {
-            // takvimin başlığında canlı saat
-            let ck = clk(2, 34, Int(calR.width) - 40, .white, .white)
-            putClock(&L, ck, Int(calR.minY) + 12, x: Int(calR.midX) - (4 * ck.dw + ck.cw) / 2)
-        } else {
-            // dairedeki saat
-            let ck = clk(2, 52, Int(dr * 1.45), .white, .white)
-            putClock(&L, ck, Int(dc.y) - ck.dh / 2, x: Int(dc.x) - (4 * ck.dw + ck.cw) / 2)
+            if s.showWeather { _ = weatherChip(&L, right: W / 2 + 70, y: H - 56, size: 24) }
+            L.batSpot = (right: 130, y: H - 56)
+            L.wxTimeY = 224
+            return L
         }
         // gösterge ve adım
         let arc = arcFrames(130, 16, mint, UIColor(white: 1, alpha: 0.18))
@@ -245,16 +248,18 @@ extension Gallery {
         let days = cal.range(of: .day, in: .month, for: now)!.count
         let today = cal.component(.day, from: now)
         let lead = (cal.component(.weekday, from: first) + 5) % 7   // pazartesi = 0
-        let top = r.minY + 64
+        let fmt = DateFormatter(); fmt.locale = Locale(identifier: "tr_TR"); fmt.dateFormat = "LLLL yyyy"
+        leftText(bg, fmt.string(from: now).capitalized(with: Locale(identifier: "tr_TR")), 2, 20, acc, x: r.minX + 16, cy: r.minY + 20)
+        let top = r.minY + 38
         let cw = (r.width - 16) / 7
         let rows = Int(ceil(Double(lead + days) / 7))
-        let rh = (r.maxY - 10 - (top + 22)) / CGFloat(rows)
+        let rh = (r.maxY - 8 - (top + 20)) / CGFloat(rows)
         for (i, d) in ["P", "S", "Ç", "P", "C", "C", "P"].enumerated() {
             text(bg, d, 2, 15, i >= 5 ? col(255, 120, 110) : UIColor(white: 1, alpha: 0.55), cx: r.minX + 8 + cw * (CGFloat(i) + 0.5), cy: top + 8)
         }
         for d in 1...days {
             let k = lead + d - 1
-            let x = r.minX + 8 + cw * (CGFloat(k % 7) + 0.5), y = top + 22 + rh * (CGFloat(k / 7) + 0.5)
+            let x = r.minX + 8 + cw * (CGFloat(k % 7) + 0.5), y = top + 20 + rh * (CGFloat(k / 7) + 0.5)
             if d == today {
                 c.setFillColor(acc.cgColor)
                 let rr = min(cw, rh) / 2
