@@ -1030,8 +1030,40 @@ enum Renderer {
         return b
     }
 
+    /// Saat yaklaşık 350 KB'ı geçen kadranlarda siyah ekranda kalıyor. Dosya bu sınırı aşarsa büyük
+    /// listeleri (halkalar, büyük göstergeler) merkezlerinden hafifçe küçültüp yeniden dener.
+    static let sizeLimit = 330_000
+    static var lastShrink = 1.0
+
     static func buildFile(_ s: Design, photo: UIImage?, kind: Int = 1) -> Data {
         let L = layout(s, photo: photo)
+        var data = build(L, s, kind: kind)
+        var total = 1.0
+        var tries = 0
+        while data.count > sizeLimit && tries < 6 {
+            tries += 1
+            let f = 0.85
+            var shrunk = false
+            var cache: [ObjectIdentifier: [Bitmap]] = [:]
+            for it in L.items where it.kind == 5 && it.imgs[0].w * it.imgs[0].h >= 3600 && it.imgs[0].w >= 40 {
+                let w0 = it.imgs[0].w, h0 = it.imgs[0].h
+                let nw = max(8, Int(Double(w0) * f)), nh = max(8, Int(Double(h0) * f))
+                let key = ObjectIdentifier(it.imgs[0])
+                let imgs = cache[key] ?? it.imgs.map { $0.scaled(nw, nh) }
+                cache[key] = imgs
+                it.x += (w0 - nw) / 2; it.y += (h0 - nh) / 2
+                it.imgs = imgs
+                shrunk = true
+            }
+            if !shrunk { break }
+            total *= f
+            data = build(L, s, kind: kind)
+        }
+        lastShrink = total
+        return data
+    }
+
+    static func build(_ L: Layout, _ s: Design, kind: Int) -> Data {
         let fb = FaceBuilder()
         fb.faceNumber = 901
         fb.kind = kind
