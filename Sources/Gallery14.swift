@@ -13,11 +13,13 @@ extension Gallery {
     static func tempAndWords(_ L: inout Renderer.Layout, _ s: Design, x: Int, y: Int, size: CGFloat, color: UIColor = .white) {
         let nd = Renderer.digitSet(Renderer.font(2, size), color, color)
         let right = x + 2 * nd.w
+        let n0 = L.items.count
         L.items.append(Renderer.Item(6, nd.imgs, right, y, type: Weather.typeTemp, align: Align.right, dw: nd.w, dh: nd.h, sample: 24))
         let deg = Renderer.textImage(Renderer.font(2, size), "°", color)
-        L.bg.draw(deg, right + 1, y)
+        L.items.append(Renderer.Item(4, [deg], right + 1, y))
         let words = Renderer.wordSet(Renderer.font(2, size), Weather.names, color)
         L.items.append(Renderer.Item(5, words.imgs, right + deg.w + 10, y + (nd.h - words.h) / 2, type: Weather.typeIcon, sample: 11))
+        for it in L.items[n0...] { it.tag = "sabit_hava" }   // sıcaklık, ° ve yazı tek parça
     }
 
     // MARK: Modüler sade: gün ve tarih solda, ince büyük saat, konum ve hava, altta üç simge
@@ -118,20 +120,27 @@ extension Gallery {
         putClock(&L, ck, 68, x: W - 22 - (4 * ck.dw + ck.cw))
         // hava satırı: canlı sıcaklık
         let nd = Renderer.digitSet(Renderer.font(2, 32), blueSky, blueSky)
+        let t0 = L.items.count
         L.items.append(Renderer.Item(6, nd.imgs, 56 + 2 * nd.w, 228 - nd.h / 2, type: Weather.typeTemp, align: Align.right, dw: nd.w, dh: nd.h, sample: 24))
-        bg.draw(Renderer.textImage(Renderer.font(2, 32), "°", blueSky), 57 + 2 * nd.w, 228 - nd.h / 2)
+        L.items.append(Renderer.Item(4, [Renderer.textImage(Renderer.font(2, 32), "°", blueSky)], 57 + 2 * nd.w, 228 - nd.h / 2))
+        for it in L.items[t0...] { it.tag = "sabit_hava" }
         // tahminin ilk sütunu: şimdi (canlı simge ve sıcaklık)
+        let s0 = L.items.count
         liveIcon(&L, 38, 20 + Int(colW / 2) - 19, Int(top) + 34)
         let sd = Renderer.digitSet(Renderer.font(2, 20), .white, .white)
         L.items.append(Renderer.Item(6, sd.imgs, 20 + Int(colW / 2) + sd.w, Int(top) + 4, type: Weather.typeTemp, align: Align.right, dw: sd.w, dh: sd.h, sample: 24))
+        for it in L.items[s0...] { it.tag = "sabit_simdi" }
         // altta: aktivite halkaları (sol), pil halkası (orta)
         let n0 = L.items.count
         for r in [(110, Templates.gaugeSteps, col(255, 40, 90), 7), (82, Templates.gaugeBattery, col(150, 255, 0), 8), (54, Templates.gaugeHeart, col(0, 220, 255), 6)] as [(Int, Int, UIColor, Int)] {
             L.items.append(Renderer.Item(5, fullRing(r.0, 11, r.2, r.2.withAlphaComponent(0.25)), 74 - r.0 / 2, 436 - r.0 / 2, type: r.1, sample: r.3))
         }
-        for it in L.items[n0...] { it.tag = "halka" }
+        for it in L.items[n0...] { it.tag = "sabit_halka" }
+        let n1 = L.items.count
         L.items.append(Renderer.Item(5, fullRing(104, 8, col(60, 220, 110), UIColor(white: 1, alpha: 0.15)), CX - 52, 436 - 52, type: Templates.gaugeBattery, sample: 8))
         _ = numberItem(&L, 30, .white, CX, 436, DataType.battery, 85, Align.center)
+        for it in L.items[n1...] { it.tag = "sabit_pil" }
+        L.wxTimeY = 198
         return L
     }
 }

@@ -794,7 +794,7 @@ enum Renderer {
             }
         }
         // boyut: grubun ortasına göre büyüt/küçült
-        for g in groups(L) where g.key != "saat" && g.key != "havasaat" && g.key != "dijital" && g.key != "kart" {
+        for g in groups(L) where g.key != "saat" && g.key != "havasaat" && g.key != "dijital" && g.key != "kart" && !g.key.hasPrefix("sabit") {
             let k = s.size(g.key)
             guard abs(k - 1) > 0.01 else { continue }
             let cx = g.rect.midX, cy = g.rect.midY
@@ -866,7 +866,7 @@ enum Renderer {
             if gs[m.0] == nil { gs[m.0] = Group(key: m.0, name: m.1, rect: b, items: [it]); order.append(m.0) }
             else { gs[m.0]!.items.append(it); gs[m.0]!.rect = gs[m.0]!.rect.union(b) }
         }
-        let tagNames = ["sayac": "Sayaç", "not": "Not", "doviz": "Döviz ve altın", "namaz": "Namaz vakti", "vardiya": "Vardiya", "havasaat": "Hava saati", "halka": "Halkalar", "dijital": "Dijital saat", "pil": "Pil", "kart": "Adım kartı"]
+        let tagNames = ["sayac": "Sayaç", "not": "Not", "doviz": "Döviz ve altın", "namaz": "Namaz vakti", "vardiya": "Vardiya", "havasaat": "Hava saati", "halka": "Halkalar", "dijital": "Dijital saat", "pil": "Pil", "kart": "Adım kartı", "sabit_hava": "Hava", "sabit_halka": "Halkalar", "sabit_pil": "Pil halkası"]
         for it in L.items {
             guard let tg = it.tag else { continue }
             if gs[tg] != nil { gs[tg]!.items.append(it); gs[tg]!.rect = gs[tg]!.rect.union(box(it)); continue }
