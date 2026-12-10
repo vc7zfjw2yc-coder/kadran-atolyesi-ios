@@ -46,15 +46,24 @@ enum NotifyApps {
         set { UserDefaults.standard.set(Array(newValue).sorted(), forKey: key) }
     }
 
-    /// Kapalı uygulamaların bitleri 0, geri kalan her şey (bilinmeyen bitler dahil) KIE OS'taki gibi açık
-    static func mask(off: Set<Int>) -> [UInt8] {
-        var m: [UInt8] = [0xff, 0xff, 0xff, 0xff, 0xff, 0x00, 0xff, 0xff]
-        for i in off {
-            let bit = i + 1
-            m[bit / 8] &= ~UInt8(1 << (bit % 8))
+    /// "Bit bul" ile bulunan gerçek bitler (uygulama sırası -> bit). Bulunmayanlar tahmin: sıra + 1
+    static let bitsKey = "notifyBits"
+    static var found: [Int: Int] {
+        get {
+            let d = UserDefaults.standard.dictionary(forKey: bitsKey) as? [String: Int] ?? [:]
+            var r: [Int: Int] = [:]; for (k, v) in d { if let i = Int(k) { r[i] = v } }; return r
         }
+        set { UserDefaults.standard.set(Dictionary(uniqueKeysWithValues: newValue.map { ("\($0.key)", $0.value) }), forKey: bitsKey) }
+    }
+    static func bit(_ i: Int) -> Int { found[i] ?? (i + 1) }
+
+    static func clear(_ bits: [Int]) -> [UInt8] {
+        var m: [UInt8] = [0xff, 0xff, 0xff, 0xff, 0xff, 0x00, 0xff, 0xff]
+        for b in bits where b >= 0 && b < 64 { m[b / 8] &= ~UInt8(1 << (b % 8)) }
         return m
     }
+    /// Kapalı uygulamaların bitleri 0, geri kalan her şey (bilinmeyen bitler dahil) KIE OS'taki gibi açık
+    static func mask(off: Set<Int>) -> [UInt8] { clear(off.map { bit($0) }) }
 }
 
 struct NotifyView: View {
@@ -68,6 +77,7 @@ struct NotifyView: View {
             Image(systemName: a.icon).font(.system(size: 16, weight: .semibold)).foregroundColor(.white)
                 .frame(width: 34, height: 34).background(Circle().fill(a.color.opacity(0.9)))
             Text(a.name).font(.system(size: 17))
+            if NotifyApps.found[a.id] != nil || a.id == 0 { Image(systemName: "checkmark.seal.fill").font(.caption).foregroundColor(.green) }
             Spacer()
             Toggle("", isOn: Binding(get: { !off.contains(a.id) }, set: { on in
                 if on { off.remove(a.id) } else { off.insert(a.id) }
@@ -86,6 +96,11 @@ struct NotifyView: View {
                 Section("Sistem") { ForEach(NotifyApps.list.prefix(3)) { row($0) } }
                 Section("Uygulama bildirimi") { ForEach(NotifyApps.list.dropFirst(3).dropLast()) { row($0) } }
                 Section { row(NotifyApps.list.last!) }
+                Section {
+                    NavigationLink("Çalışmayan uygulamayı bul (bit bulucu)") { BitFinderView(m: m) }
+                } footer: {
+                    Text("Bir uygulamayı kapattığın hâlde bildirimi geliyorsa buradan bul. Birkaç deneme mesajıyla saatin o uygulama için kullandığı yer bulunur; yeşil rozet bulunmuş demek.")
+                }
                 Section {
                     HStack {
                         Button("Hepsini aç") { off = []; NotifyApps.off = off }
@@ -109,5 +124,73 @@ struct NotifyView: View {
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Bitti") { dismiss() } } }
         }
         .preferredColorScheme(.dark)
+    }
+}
+
+
+/// Bir uygulamanın saatteki bitini ikiye bölerek bulur: her adımda adayların yarısı kapatılır,
+/// kullanıcı mesajın gelip gelmediğini söyler. 64 adaydan en çok 6 adımda bulunur.
+struct BitFinderView: View {
+    @ObservedObject var m: Model
+    @State var app = 3
+    @State var cand: [Int] = []
+    @State var sent = false
+    @State var done: Int? = nil
+    let acc = Color(red: 1, green: 0.45, blue: 0.2)
+
+    func start() {
+        // SMS (bit 1) denendi ve çalıştı; bulunan diğer uygulamaların bitleri de aday değil
+        var known = Set(NotifyApps.found.filter { $0.key != app }.map { $0.value }); known.insert(1)
+        cand = (0..<64).filter { !known.contains($0) }
+        sent = false; done = nil
+    }
+    var half: [Int] { Array(cand.prefix(cand.count / 2)) }
+    func send() { m.enableNotifications(mask: NotifyApps.clear(half)); sent = true }
+    func answer(came: Bool) {
+        cand = came ? Array(cand.dropFirst(cand.count / 2)) : half
+        sent = false
+        if cand.count == 1 {
+            done = cand[0]
+            var f = NotifyApps.found; f[app] = cand[0]; NotifyApps.found = f
+            m.enableNotifications(mask: NotifyApps.mask(off: NotifyApps.off))
+        }
+    }
+    var name: String { NotifyApps.list[app].name }
+    var stepTitle: String { "Kalan aday: \(cand.count)" }
+
+    var body: some View {
+        List {
+            Section {
+                Picker("Uygulama", selection: $app) {
+                    ForEach(NotifyApps.list.dropFirst().dropLast()) { Text($0.name).tag($0.id) }
+                }.onChange(of: app) { _ in start() }
+            } footer: { Text("KIE OS kapalı olmalı. Her adımda \(name) mesajı attırman gerekecek.") }
+            if let b = done {
+                Section {
+                    Label("\(name) bulundu (yer \(b)). Artık Bildirimler sayfasında kapatınca gelmemeli.", systemImage: "checkmark.seal.fill").foregroundColor(.green)
+                    Button("Başka uygulama bul") { start() }
+                }
+            } else if cand.isEmpty {
+                Section { Text("Bulunamadı. Baştan dene; her cevaptan önce mesajın gerçekten gelmesi için yarım dakika bekle.").foregroundColor(.orange); Button("Baştan başla") { start() } }
+            } else {
+                Section(stepTitle) {
+                    if !sent {
+                        Button { send() } label: { Text(m.busy ? "Gönderiliyor…" : "Deneme ayarını saate gönder").bold().frame(maxWidth: .infinity) }.disabled(m.busy)
+                        Text("Bu adımda başka bazı uygulamalar da geçici olarak kapanabilir; sonunda ayarların geri yüklenir.").font(.footnote).foregroundColor(.gray)
+                    } else {
+                        Text("Şimdi kendine bir \(name) mesajı attır. Saate geldi mi?").font(.subheadline)
+                        HStack {
+                            Button("Geldi") { answer(came: true) }.buttonStyle(.borderedProminent).tint(.green)
+                            Spacer()
+                            Button("Gelmedi") { answer(came: false) }.buttonStyle(.borderedProminent).tint(.red)
+                        }.disabled(m.busy)
+                    }
+                    if !m.status.isEmpty { Text(m.status).font(.footnote).foregroundColor(m.statusColor) }
+                }
+                Section { Button("Baştan başla", role: .destructive) { start() } }
+            }
+        }
+        .navigationTitle("Bit bulucu")
+        .onAppear { if cand.isEmpty && done == nil { start() } }
     }
 }
