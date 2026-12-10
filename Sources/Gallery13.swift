@@ -205,7 +205,7 @@ extension Gallery {
         // noktalı geçmiş
         let base: CGFloat = 430
         c.setStrokeColor(UIColor(white: 1, alpha: 0.35).cgColor); c.setLineWidth(1); c.setLineDash(phase: 0, lengths: [3, 5])
-        for y in [base - 40, base + 10] { c.move(to: CGPoint(x: 20, y: y)); c.addLine(to: CGPoint(x: W - 60, y: y)); c.strokePath() }
+        for y in [base - 40, base + 10] { c.move(to: CGPoint(x: 20, y: y)); c.addLine(to: CGPoint(x: CGFloat(W - 60), y: y)); c.strokePath() }
         c.setLineDash(phase: 0, lengths: [])
         text(bg, "70", 2, 16, UIColor(white: 1, alpha: 0.7), cx: CGFloat(W) - 36, cy: base - 40)
         text(bg, "60", 2, 16, UIColor(white: 1, alpha: 0.7), cx: CGFloat(W) - 36, cy: base + 10)
