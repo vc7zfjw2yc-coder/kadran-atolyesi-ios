@@ -465,9 +465,7 @@ struct ContentView: View {
             case .baglanti: return "Bağlantı simgesi"
             case .pil: return "Pil simgesi"
             case .simgeler: return "Simgeler"
-            case .takvim:
-            CalMarksView(m: m)
-        case .ogeler: return "Öğeleri sil ve geri yükle"
+            case .ogeler: return "Öğeleri sil ve geri yükle"
             case .takvim: return "Takvim notları"
             case .hava: return "Hava ve otomatik güncelleme"
             case .ayar: return "Saat ayarları"
@@ -740,6 +738,8 @@ struct ContentView: View {
             Text("Kalabalık kadranlarda hepsi birden açıkken saat siyah ekranda kalabilir; öyle olursa birini kapat.").font(.footnote).foregroundColor(.gray)
         case .baglanti:
             iconSettings(0)
+        case .takvim:
+            CalMarksView(m: m)
         case .ogeler:
             Text("Bu kadrandaki öğeler. Kapattığın öğe kadrandan silinir; açınca geri gelir. Her kadran için ayrı saklanır.")
                 .font(.footnote).foregroundColor(.gray)
