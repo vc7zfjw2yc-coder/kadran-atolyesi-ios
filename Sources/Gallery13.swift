@@ -149,8 +149,8 @@ extension Gallery {
         }
         // alt kart yığını
         let cardR = CGRect(x: 22, y: 262, width: W - 44, height: 150)
-        card(c, CGRect(x: 52, y: 430, width: W - 104, height: 26), col(26, 30, 34), 12)
-        card(c, CGRect(x: 36, y: 404, width: W - 72, height: 34), col(32, 38, 42), 14)
+        card(c, CGRect(x: 52, y: 430, width: W - 104, height: 26), col(16, 44, 40), 12)
+        card(c, CGRect(x: 36, y: 404, width: W - 72, height: 34), col(22, 58, 52), 14)
         c.saveGState()
         c.addPath(UIBezierPath(roundedRect: cardR, cornerRadius: 26).cgPath); c.clip()
         let grad = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: [col(30, 70, 66).cgColor, col(14, 26, 28).cgColor] as CFArray, locations: [0, 1])!
@@ -161,9 +161,7 @@ extension Gallery {
         leftText(bg, "Adım", 2, 26, .white, x: 196, cy: cardR.minY + 52)
         leftText(bg, "Hedefe doğru", 2, 22, mint, x: 196, cy: cardR.minY + 90)
         // kartın altındaki simgeler
-        for (k, n) in ["heart.fill", "figure.walk", "thermometer.medium", "bed.double.fill"].enumerated() {
-            sym(bg, n, 14, UIColor(white: 1, alpha: 0.55), cx: CGFloat(110 + k * 64), cy: 421)
-        }
+        sym(bg, "heart.fill", 14, UIColor(white: 1, alpha: 0.6), cx: CGFloat(W) / 2, cy: 421)
         var L = Renderer.Layout(bg: bg)
         // sol üst: 1 / NİS / ÇAR alt alta
         _ = numberItem(&L, 44, .white, 28, 46, DataType.day, Templates.now().day, Align.left)
