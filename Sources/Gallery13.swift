@@ -6,6 +6,7 @@ extension Gallery {
         ("Gökkuşağı çentik", "Analog", { rainbowTicks($0) }),
         ("Kontrol paneli", "Dijital", { widgetBoard($0) }),
         ("Akıllı yığın", "Apple tarzı", { smartStack($0) }),
+        ("Takvimli yığın", "Apple tarzı", { smartStack($0, calendar: true) }),
         ("Kalp ritmi", "Apple tarzı", { heartFace($0) }),
     ]
 
@@ -134,11 +135,14 @@ extension Gallery {
     }
 
     /// Apple tarzı akıllı yığın: solda alt alta gün/ay/gün adı, sağda çentikli daire içinde saat, altta yeşil gösterge kartı
-    static func smartStack(_ s: Design) -> Renderer.Layout {
+    static func smartStack(_ s: Design, calendar: Bool = false) -> Renderer.Layout {
         let bg = black(), c = bg.ctx
         let mint = col(80, 230, 200)
-        // sağ üst daire: çentikler
+        // sağ üst daire: çentikler (takvimli sürümde yerine aylık takvim)
         let dc = CGPoint(x: 290, y: 128), dr: CGFloat = 104
+        let calR = CGRect(x: 172, y: 20, width: W - 186, height: 222)
+        if calendar { drawMonth(bg, calR, mint) }
+        if !calendar {
         c.setFillColor(col(18, 18, 20).cgColor); c.fillEllipse(in: CGRect(x: dc.x - dr, y: dc.y - dr, width: dr * 2, height: dr * 2))
         c.setLineCap(.round)
         for i in 0..<60 {
@@ -146,6 +150,7 @@ extension Gallery {
             let major = i % 5 == 0
             c.setStrokeColor(UIColor(white: 1, alpha: major ? 0.9 : 0.45).cgColor); c.setLineWidth(major ? 3 : 1.6)
             c.move(to: CGPoint(x: dc.x + dx * (dr - 6), y: dc.y + dy * (dr - 6))); c.addLine(to: CGPoint(x: dc.x + dx * (dr - (major ? 20 : 14)), y: dc.y + dy * (dr - (major ? 20 : 14)))); c.strokePath()
+        }
         }
         // alt kart yığını
         let cardR = CGRect(x: 22, y: 262, width: W - 44, height: 150)
@@ -166,9 +171,15 @@ extension Gallery {
         L.items.append(Renderer.Item(5, mw.imgs, 28, 100, type: DataType.month, sample: Templates.now().month))
         let dw = Renderer.wordSet(Renderer.font(2, 44), Renderer.days, .white)
         L.items.append(Renderer.Item(5, dw.imgs, 28, 160, type: DataType.weekday, sample: Templates.now().dow))
-        // dairedeki saat
-        let ck = clk(2, 52, Int(dr * 1.45), .white, .white)
-        putClock(&L, ck, Int(dc.y) - ck.dh / 2, x: Int(dc.x) - (4 * ck.dw + ck.cw) / 2)
+        if calendar {
+            // takvimin başlığında canlı saat
+            let ck = clk(2, 34, Int(calR.width) - 40, .white, .white)
+            putClock(&L, ck, Int(calR.minY) + 12, x: Int(calR.midX) - (4 * ck.dw + ck.cw) / 2)
+        } else {
+            // dairedeki saat
+            let ck = clk(2, 52, Int(dr * 1.45), .white, .white)
+            putClock(&L, ck, Int(dc.y) - ck.dh / 2, x: Int(dc.x) - (4 * ck.dw + ck.cw) / 2)
+        }
         // gösterge ve adım
         let arc = arcFrames(130, 16, mint, UIColor(white: 1, alpha: 0.18))
         let n0 = L.items.count
@@ -221,5 +232,36 @@ extension Gallery {
         putClock(&L, ck, 22, x: W - 26 - (4 * ck.dw + ck.cw))
         _ = numberItem(&L, 84, .white, Int(cx), Int(cy) - 22, DataType.heart, 62, Align.center)
         return L
+    }
+
+    /// Aylık takvim: başlıkta saat yeri, gün baş harfleri, bugünün günü renkli dairede. Gün değişince kadran yeniden gönderilir.
+    static func drawMonth(_ bg: Bitmap, _ r: CGRect, _ acc: UIColor) {
+        let c = bg.ctx
+        card(c, r, col(18, 18, 22), 24)
+        let cal = Calendar(identifier: .gregorian)
+        let now = Date()
+        let comps = cal.dateComponents([.year, .month], from: now)
+        let first = cal.date(from: comps)!
+        let days = cal.range(of: .day, in: .month, for: now)!.count
+        let today = cal.component(.day, from: now)
+        let lead = (cal.component(.weekday, from: first) + 5) % 7   // pazartesi = 0
+        let top = r.minY + 64
+        let cw = (r.width - 16) / 7
+        let rows = Int(ceil(Double(lead + days) / 7))
+        let rh = (r.maxY - 10 - (top + 22)) / CGFloat(rows)
+        for (i, d) in ["P", "S", "Ç", "P", "C", "C", "P"].enumerated() {
+            text(bg, d, 2, 15, i >= 5 ? col(255, 120, 110) : UIColor(white: 1, alpha: 0.55), cx: r.minX + 8 + cw * (CGFloat(i) + 0.5), cy: top + 8)
+        }
+        for d in 1...days {
+            let k = lead + d - 1
+            let x = r.minX + 8 + cw * (CGFloat(k % 7) + 0.5), y = top + 22 + rh * (CGFloat(k / 7) + 0.5)
+            if d == today {
+                c.setFillColor(acc.cgColor)
+                let rr = min(cw, rh) / 2
+                c.fillEllipse(in: CGRect(x: x - rr, y: y - rr, width: rr * 2, height: rr * 2))
+            }
+            let wk = k % 7 >= 5
+            text(bg, "\(d)", 2, 15, d == today ? col(10, 30, 28) : (wk ? col(255, 140, 130) : .white), cx: x, cy: y)
+        }
     }
 }
