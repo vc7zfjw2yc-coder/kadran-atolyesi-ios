@@ -2,7 +2,6 @@ import SwiftUI
 import UserNotifications
 import CoreLocation
 import PhotosUI
-import WidgetKit
 import UniformTypeIdentifiers
 import BackgroundTasks
 
@@ -566,7 +565,7 @@ struct ContentView: View {
         .sheet(isPresented: $showGallery) { GalleryView(design: m.d) { t in m.d.template = t; showGallery = false } }
         .sheet(item: $panel) { p in panelSheet(p) }
         .onChange(of: phase) { p in
-            if p == .active { m.lastSync = UserDefaults.standard.object(forKey: "lastSync") as? Date; m.autoSync(); WidgetCenter.shared.reloadAllTimelines() }
+            if p == .active { m.lastSync = UserDefaults.standard.object(forKey: "lastSync") as? Date; m.autoSync() }
             if p == .background { BackgroundSync.shared.schedule() }
         }
         .onAppear { DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { m.autoSync() }; AppExpiry.schedule() }
