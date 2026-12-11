@@ -8,6 +8,7 @@ extension Gallery {
         ("Mavi halka hava", "Canlı hava", { blueRingWeather($0) }),
         ("Nabız ve halkalar", "Dijital", { pulseRings($0) }),
         ("Analog takvim", "Apple tarzı", { analogCalendar($0) }),
+        ("Haftalık ajanda", "Canlı hava", { weekAgenda($0) }),
     ]
 
     static let fullDaysTitle = ["Pzt,", "Sal,", "Çar,", "Per,", "Cum,", "Cmt,", "Paz,"]
@@ -408,6 +409,79 @@ extension Gallery {
         capB.ctx.setFillColor(gold.cgColor); capB.ctx.fillEllipse(in: CGRect(x: 0, y: 0, width: 16, height: 16))
         capB.ctx.setFillColor(UIColor.black.cgColor); capB.ctx.fillEllipse(in: CGRect(x: 5, y: 5, width: 6, height: 6))
         L.items.append(Renderer.Item(4, [capB], Int(hc.x) - 8, Int(hc.y) - 8))
+        return L
+    }
+
+    // MARK: Haftalık ajanda: üstte hava ve en yüksek/düşük, kişi, telefon ve müzik düğmeleri, kartta tarih ve bugünden başlayan hafta, altta bugünün işareti
+
+    static func weekAgenda(_ s: Design) -> Renderer.Layout {
+        let bg = Bitmap(W, H), c = bg.ctx
+        // arka plan: puslu gri-yeşil
+        let g0: CGColor = col(62, 84, 86).cgColor, g1: CGColor = col(92, 110, 102).cgColor
+        let grad = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: [g0, g1] as CFArray, locations: [0, 1])!
+        c.drawLinearGradient(grad, start: CGPoint(x: 0, y: 0), end: CGPoint(x: 0, y: CGFloat(H)), options: [])
+        let e = wxExtra()
+        let soft = UIColor(white: 1, alpha: 0.78)
+        // en yüksek / en düşük (gönderirken)
+        if e.hasLoHi { leftText(bg, "\(e.hi)°/\(e.lo)°", 2, 30, soft, x: 252, cy: 52) }
+        // kişi düğmesi
+        c.setFillColor(col(60, 120, 230).cgColor); c.fillEllipse(in: CGRect(x: 58, y: 89, width: 72, height: 72))
+        c.setStrokeColor(col(150, 190, 255).cgColor); c.setLineWidth(4); c.strokeEllipse(in: CGRect(x: 60, y: 91, width: 68, height: 68))
+        sym(bg, "person.fill", 30, .white, cx: 94, cy: 125)
+        // telefon düğmesi
+        c.setFillColor(col(70, 200, 80).cgColor); c.fillEllipse(in: CGRect(x: 148, y: 89, width: 72, height: 72))
+        sym(bg, "phone.fill", 30, .white, cx: 184, cy: 125)
+        // müzik kartı
+        let pill = CGRect(x: 236, y: 98, width: 160, height: 54)
+        c.setFillColor(UIColor(white: 1, alpha: 0.16).cgColor)
+        c.addPath(UIBezierPath(roundedRect: pill, cornerRadius: 27).cgPath); c.fillPath()
+        leftText(bg, "Müzik", 2, 16, .white, x: 250, cy: 116)
+        leftText(bg, "Çalmıyor", 2, 15, soft, x: 250, cy: 136)
+        c.setFillColor(col(232, 80, 95).cgColor); c.fillEllipse(in: CGRect(x: 342, y: 99, width: 52, height: 52))
+        c.setFillColor(UIColor.white.cgColor)
+        c.move(to: CGPoint(x: 362, y: 113)); c.addLine(to: CGPoint(x: 380, y: 125)); c.addLine(to: CGPoint(x: 362, y: 137)); c.closePath(); c.fillPath()
+        // tarih ve hafta kartı
+        let card = CGRect(x: 14, y: 172, width: CGFloat(W) - 28, height: 196)
+        c.setFillColor(UIColor(white: 1, alpha: 0.13).cgColor)
+        c.addPath(UIBezierPath(roundedRect: card, cornerRadius: 30).cgPath); c.fillPath()
+        let cal = Calendar(identifier: .gregorian), now = Date()
+        let t = Templates.now()
+        text(bg, "\(t.day) \(fullMonthsTitle[t.month]) \(cal.component(.year, from: now))", 1, 28, .white, cx: CGFloat(CX), cy: 204)
+        let short = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"]
+        let cw = (card.width - 16) / 7
+        for i in 0..<7 {
+            let d = cal.date(byAdding: .day, value: i, to: now)!
+            let x = card.minX + 8 + cw * (CGFloat(i) + 0.5)
+            text(bg, short[(t.dow + i) % 7], 2, 16, soft, cx: x, cy: 244)
+            if i == 0 {
+                c.setStrokeColor(col(70, 150, 255).cgColor); c.setLineWidth(3)
+                c.strokeEllipse(in: CGRect(x: x - 23, y: 255, width: 46, height: 46))
+            }
+            text(bg, "\(cal.component(.day, from: d))", 1, 27, .white, cx: x, cy: 278)
+            let dot: UIColor = CalMarks.get(d).map { CalMarks.uiColor($0) } ?? col(70, 150, 255)
+            c.setFillColor(dot.cgColor); c.fillEllipse(in: CGRect(x: x - 4, y: 318, width: 8, height: 8))
+        }
+        // alt: bugünün işareti (Takvim işaretlerinden), yoksa boş gün
+        let mark = CalMarks.get(now).map { CalMarks.types[min($0, CalMarks.types.count - 1)].name }
+        text(bg, "Tüm gün", 1, 30, .white, cx: CGFloat(CX), cy: 408)
+        text(bg, mark ?? "Etkinlik yok", 2, 28, soft, cx: CGFloat(CX), cy: 448)
+
+        var L = Renderer.Layout(bg: bg)
+        // hava: canlı simge ve sıcaklık
+        let n0 = L.items.count
+        liveIcon(&L, 40, 112, 32)
+        let td = Renderer.digitSet(Renderer.font(1, 34), .white, .white)
+        let minus = Bitmap(td.w, td.h)
+        minus.ctx.setFillColor(UIColor.white.cgColor)
+        minus.ctx.fill(CGRect(x: CGFloat(td.w) * 0.18, y: CGFloat(td.h) * 0.46, width: CGFloat(td.w) * 0.64, height: CGFloat(td.h) * 0.09))
+        let right = 156 + 2 * td.w
+        let tt = Renderer.Item(6, td.imgs, right, 52 - td.h / 2, type: Weather.typeTemp, align: Align.right, dw: td.w, dh: td.h, sample: 3)
+        tt.minus = minus
+        L.items.append(tt)
+        L.items.append(Renderer.Item(4, [Renderer.textImage(Renderer.font(1, 34), "°", .white)], right + 1, 52 - td.h / 2))
+        for it in L.items[n0...] { it.tag = "sabit_hava" }
+        L.wxTimeY = 476
+        L.wxTimeSmall = true
         return L
     }
 }
