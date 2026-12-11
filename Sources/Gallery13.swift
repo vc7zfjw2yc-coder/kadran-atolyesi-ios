@@ -152,7 +152,7 @@ extension Gallery {
         }
         // takvimli sürüm: adım kartı yerine aylık takvim kartı
         let calR = CGRect(x: 22, y: 246, width: W - 44, height: 194)
-        if calendar { drawMonth(bg, calR, mint) }
+        if calendar { drawMonth(bg, calR, mint, scale: CGFloat(min(max(s.size("takvim"), 0.7), 1.6))) }
         // alt kart yığını
         let cardR = CGRect(x: 22, y: 262, width: W - 44, height: 150)
         if !calendar {
@@ -238,7 +238,9 @@ extension Gallery {
     }
 
     /// Aylık takvim: başlıkta saat yeri, gün baş harfleri, bugünün günü renkli dairede. Gün değişince kadran yeniden gönderilir.
-    static func drawMonth(_ bg: Bitmap, _ r: CGRect, _ acc: UIColor) {
+    /// scale: kullanıcının seçtiği takvim yazı boyutu (1 = varsayılan, varsayılan da eskisinden %20 büyük)
+    static func drawMonth(_ bg: Bitmap, _ r: CGRect, _ acc: UIColor, scale: CGFloat = 1) {
+        let k = scale * 1.2
         let c = bg.ctx
         card(c, r, col(18, 18, 22), 24)
         let cal = Calendar(identifier: .gregorian)
@@ -249,28 +251,31 @@ extension Gallery {
         let today = cal.component(.day, from: now)
         let lead = (cal.component(.weekday, from: first) + 5) % 7   // pazartesi = 0
         let fmt = DateFormatter(); fmt.locale = Locale(identifier: "tr_TR"); fmt.dateFormat = "LLLL yyyy"
-        leftText(bg, fmt.string(from: now).capitalized(with: Locale(identifier: "tr_TR")), 2, 20, acc, x: r.minX + 16, cy: r.minY + 20)
+        leftText(bg, fmt.string(from: now).capitalized(with: Locale(identifier: "tr_TR")), 2, min(26, 18 * k), acc, x: r.minX + 16, cy: r.minY + 18)
         var used: [Int] = []
         for d in 1...days { if let t = CalMarks.get(cal.date(byAdding: .day, value: d - 1, to: first)!), !used.contains(t) { used.append(t) } }
         var lx = r.maxX - 14
         for t in used.prefix(2).reversed() {
             let nm = CalMarks.types[min(t, CalMarks.types.count - 1)].name
-            let im = Renderer.textImage(Renderer.font(2, 13), nm, UIColor(white: 1, alpha: 0.85))
+            let im = Renderer.textImage(Renderer.font(2, min(17, 13 * k)), nm, UIColor(white: 1, alpha: 0.85))
             lx -= CGFloat(im.w); bg.draw(im, Int(lx), Int(r.minY + 20) - im.h / 2)
             lx -= 14; c.setFillColor(CalMarks.uiColor(t).cgColor); c.fillEllipse(in: CGRect(x: lx, y: r.minY + 15, width: 10, height: 10))
             lx -= 12
         }
-        let top = r.minY + 38
+        let fs = 15 * k                       // gün rakamları
+        let hs = min(18, 13 * k)              // gün başlıkları (P S Ç…)
+        let top = r.minY + 32
         let cw = (r.width - 16) / 7
         let rows = Int(ceil(Double(lead + days) / 7))
-        let rh = (r.maxY - 8 - (top + 20)) / CGFloat(rows)
+        let hh = hs + 6
+        let rh = (r.maxY - 6 - (top + hh)) / CGFloat(rows)
         for (i, d) in ["P", "S", "Ç", "P", "C", "C", "P"].enumerated() {
-            text(bg, d, 2, 15, i >= 5 ? col(255, 120, 110) : UIColor(white: 1, alpha: 0.55), cx: r.minX + 8 + cw * (CGFloat(i) + 0.5), cy: top + 8)
+            text(bg, d, 2, hs, i >= 5 ? col(255, 120, 110) : UIColor(white: 1, alpha: 0.55), cx: r.minX + 8 + cw * (CGFloat(i) + 0.5), cy: top + hh / 2)
         }
         for d in 1...days {
             let k = lead + d - 1
-            let x = r.minX + 8 + cw * (CGFloat(k % 7) + 0.5), y = top + 20 + rh * (CGFloat(k / 7) + 0.5)
-            let rr = min(cw, rh) / 2
+            let x = r.minX + 8 + cw * (CGFloat(k % 7) + 0.5), y = top + hh + rh * (CGFloat(k / 7) + 0.5)
+            let rr = min(cw / 2, max(rh / 2, fs * 0.72))
             let dd = cal.date(byAdding: .day, value: d - 1, to: first)!
             let mark = CalMarks.get(dd)
             if let mk = mark, d != today {
@@ -285,7 +290,7 @@ extension Gallery {
             let wk = k % 7 >= 5
             var tc: UIColor = UIColor.white
             if d == today { tc = col(10, 30, 28) } else if mark == nil && wk { tc = col(255, 140, 130) }
-            text(bg, "\(d)", 2, 15, tc, cx: x, cy: y)
+            text(bg, "\(d)", 2, fs, tc, cx: x, cy: y)
         }
     }
 }

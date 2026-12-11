@@ -845,6 +845,7 @@ struct ContentView: View {
             Text("Bağlantı simgesinin ayarları ayrı bölümde. Not, döviz ve sayaç da önizlemede sürüklenebilir.").font(.footnote).foregroundColor(.gray)
             section("Boyutlar")
             ForEach([("tarih", "Tarih"), ("adim", "Adım"), ("nabiz", "Nabız"), ("pil", "Pil"), ("halka", "Halkalar"), ("kalori", "Kalori"), ("hava", "Hava durumu"), ("havasaat", "Hava güncellendi")], id: \.0) { g in sizeRow(g.0, g.1) }
+            if Gallery.name(m.d.template) == "Takvimli yığın" { sizeRow("takvim", "Takvim yazıları") }
             Text("Kalabalık kadranlarda hepsi birden açıkken saat siyah ekranda kalabilir; öyle olursa birini kapat.").font(.footnote).foregroundColor(.gray)
         case .baglanti:
             iconSettings(0)
