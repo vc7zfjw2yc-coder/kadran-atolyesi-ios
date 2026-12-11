@@ -248,69 +248,85 @@ extension Gallery {
         }
     }
 
-    // MARK: Nabız ve halkalar: üstte büyük saat ve tarih, ortada büyük kalp ve canlı nabız, altta adım halkası, kalori dairesi, pil halkası
+    // MARK: Nabız ve halkalar: üstte saat ve tarih, ortada günlük nabız grafiği (süs), canlı nabız, altta adım halkası, kalori dairesi, pil halkası
 
     static func pulseRings(_ s: Design) -> Renderer.Layout {
         let bg = black(), c = bg.ctx
         let red = col(240, 70, 50)
-        // ortadaki büyük kalp
-        sym(bg, "heart.fill", 70, red, cx: 112, cy: 262)
-        leftText(bg, "nabız", 2, 20, col(150, 150, 150), x: 178, cy: 312)
-        // altında hafif nabız çizgisi ve eksen (örnekteki grafiğin havası)
-        let base: CGFloat = 352
-        c.setStrokeColor(UIColor(white: 1, alpha: 0.35).cgColor); c.setLineWidth(1.5)
-        c.move(to: CGPoint(x: 24, y: base)); c.addLine(to: CGPoint(x: 386, y: base)); c.strokePath()
+        let gx0: CGFloat = 4, gx1: CGFloat = 378, base: CGFloat = 315
+        // bpm -> y (60 = 272, 160 = 186)
+        func yOf(_ bpm: CGFloat) -> CGFloat { 272 - (bpm - 60) * 0.86 }
+        // kesik yatay çizgiler ve değerleri
+        c.setStrokeColor(UIColor(white: 1, alpha: 0.35).cgColor); c.setLineWidth(1.2)
+        c.setLineDash(phase: 0, lengths: [5, 5])
+        for v in [160, 130, 60] {
+            let y = yOf(CGFloat(v))
+            c.move(to: CGPoint(x: gx0, y: y)); c.addLine(to: CGPoint(x: gx1, y: y)); c.strokePath()
+            leftText(bg, "\(v)", 2, 16, UIColor(white: 0.6, alpha: 1), x: gx1 + 4, cy: y)
+        }
+        c.setLineDash(phase: 0, lengths: [])
+        // zaman ekseni
+        c.setStrokeColor(UIColor(white: 1, alpha: 0.6).cgColor); c.setLineWidth(1.5)
+        c.move(to: CGPoint(x: gx0, y: base)); c.addLine(to: CGPoint(x: gx1 + 20, y: base)); c.strokePath()
         for k in 0...12 {
-            let x = 24 + CGFloat(k) * 362 / 12
-            c.move(to: CGPoint(x: x, y: base)); c.addLine(to: CGPoint(x: x, y: base + (k % 6 == 0 ? 6 : 3))); c.strokePath()
+            let x = gx0 + 18 + CGFloat(k) * (gx1 - gx0 - 4) / 12
+            c.move(to: CGPoint(x: x, y: base)); c.addLine(to: CGPoint(x: x, y: base + (k % 6 == 0 ? 7 : 4))); c.strokePath()
         }
+        leftText(bg, "9:00", 2, 17, UIColor(white: 0.7, alpha: 1), x: 6, cy: 340)
+        text(bg, "15:00", 2, 17, UIColor(white: 0.7, alpha: 1), cx: 208, cy: 340)
+        rightText(bg, "21:00", 2, 17, UIColor(white: 0.7, alpha: 1), right: CGFloat(W) - 4, cy: 340)
+        // nabız eğrisi: gürültülü, akşama doğru yükselen, sağda bir tepe
         var pts: [CGPoint] = []
-        var seed: UInt32 = 7
-        for i in 0...120 {
+        var seed: UInt32 = 11
+        let n = 150
+        for i in 0...n {
             seed = seed &* 1103515245 &+ 12345
-            let n = CGFloat((seed >> 16) & 0xFF) / 255
-            let x = 24 + CGFloat(i) * 362 / 120
-            var y: CGFloat = base - 14 - n * 10
-            if (i / 3) % 13 == 0 { y = base - 22 - n * 14 }
-            pts.append(CGPoint(x: x, y: y))
+            let r = CGFloat((seed >> 16) & 0xFF) / 255
+            let x = gx0 + CGFloat(i) * (gx1 - gx0) / CGFloat(n)
+            var bpm: CGFloat = 72 + r * 18
+            if i % 7 == 3 { bpm += 8 }
+            if x > 230 && x < 300 { bpm += (x - 230) / 70 * 14 }
+            if x >= 300 && x <= 322 { bpm = 146 + r * 12 }
+            if x > 322 && x < 330 { bpm = 100 + r * 10 }
+            pts.append(CGPoint(x: x, y: yOf(bpm)))
         }
-        let area = CGMutablePath(); area.move(to: CGPoint(x: 24, y: base)); area.addLines(between: pts); area.addLine(to: CGPoint(x: 386, y: base)); area.closeSubpath()
+        let area = CGMutablePath()
+        area.move(to: CGPoint(x: gx0, y: base)); area.addLines(between: pts); area.addLine(to: CGPoint(x: gx1, y: base)); area.closeSubpath()
         c.saveGState(); c.addPath(area); c.clip()
-        let gc0: CGColor = col(200, 40, 20).withAlphaComponent(0.55).cgColor
-        let gc1: CGColor = col(80, 10, 5).withAlphaComponent(0.2).cgColor
+        let gc0: CGColor = col(210, 50, 25).withAlphaComponent(0.75).cgColor
+        let gc1: CGColor = col(90, 15, 8).withAlphaComponent(0.35).cgColor
         let grad = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: [gc0, gc1] as CFArray, locations: [0, 1])!
-        c.drawLinearGradient(grad, start: CGPoint(x: 0, y: base - 40), end: CGPoint(x: 0, y: base), options: [])
+        c.drawLinearGradient(grad, start: CGPoint(x: 0, y: 190), end: CGPoint(x: 0, y: base), options: [])
         c.restoreGState()
-        c.setStrokeColor(col(255, 90, 60).cgColor); c.setLineWidth(1.6); c.setLineJoin(.round)
+        c.setStrokeColor(col(255, 85, 55).cgColor); c.setLineWidth(1.6); c.setLineJoin(.round)
         c.addLines(between: pts); c.strokePath()
-        // alt simgeler ve yazılar
-        let xs = [84, CX, 326], ry = 432, d = 96
+        // canlı nabız için küçük kalp
+        sym(bg, "heart.fill", 22, red, cx: 20, cy: 207)
+        // alttaki orta daire ve yazılar
+        let xs = [84, 208, 332], ry = 420, d = 100
         c.setFillColor(col(70, 18, 14).cgColor)
-        c.fillEllipse(in: CGRect(x: xs[1] - d / 2 + 4, y: ry - d / 2 + 4, width: d - 8, height: d - 8))
-        sym(bg, "figure.walk", 18, col(255, 110, 120), cx: CGFloat(xs[0]), cy: CGFloat(ry - 18))
-        sym(bg, "flame.fill", 18, col(255, 120, 60), cx: CGFloat(xs[1]), cy: CGFloat(ry - 18))
-        sym(bg, "battery.75", 20, col(90, 190, 255), cx: CGFloat(xs[2]), cy: CGFloat(ry - 18))
-        text(bg, "adım", 2, 14, col(170, 170, 170), cx: CGFloat(xs[0]), cy: CGFloat(ry + 30))
+        c.fillEllipse(in: CGRect(x: xs[1] - 48, y: ry - 48, width: 96, height: 96))
+        text(bg, "adım", 2, 14, col(170, 170, 170), cx: CGFloat(xs[0]), cy: CGFloat(ry + 38))
         text(bg, "kcal", 2, 14, col(170, 170, 170), cx: CGFloat(xs[1]), cy: CGFloat(ry + 30))
-        text(bg, "pil", 2, 14, col(170, 170, 170), cx: CGFloat(xs[2]), cy: CGFloat(ry + 30))
+        text(bg, "pil", 2, 14, col(170, 170, 170), cx: CGFloat(xs[2]), cy: CGFloat(ry + 38))
 
         var L = Renderer.Layout(bg: bg)
-        // büyük saat ve tarih
-        let ck = clk(2, 100, W - 80, .white, .white)
-        putClock(&L, ck, 40)
-        dateLine(&L, days: fullDaysTitle, months: fullMonthsTitle, font: 2, size: 24, color: col(190, 190, 190), cy: 168)
-        // canlı nabız (büyük)
-        let hd = Renderer.digitSet(Renderer.font(0, 84), .white, .white)
-        L.items.append(Renderer.Item(6, hd.imgs, 172, 262 - hd.h / 2, type: DataType.heart, align: Align.left, dw: hd.w, dh: hd.h, sample: 72))
+        // saat ve tarih (üstteki boş alan)
+        let ck = clk(2, 92, W - 90, .white, .white)
+        putClock(&L, ck, 18)
+        dateLine(&L, days: fullDaysTitle, months: fullMonthsTitle, font: 2, size: 22, color: col(190, 190, 190), cy: 140)
+        // canlı nabız
+        let hd = Renderer.digitSet(Renderer.font(2, 30), .white, .white)
+        L.items.append(Renderer.Item(6, hd.imgs, 36, 207 - hd.h / 2, type: DataType.heart, align: Align.left, dw: hd.w, dh: hd.h, sample: 72))
         // halkalar: adım (kırmızı), pil (mavi)
-        let st = Renderer.Item(5, openRingFrames(d, 10, col(255, 80, 110), col(200, 40, 50), col(70, 18, 22)), xs[0] - d / 2, ry - d / 2, type: Templates.gaugeSteps, sample: 7)
-        let bt = Renderer.Item(5, openRingFrames(d, 10, col(30, 110, 255), col(60, 200, 240), col(14, 36, 70)), xs[2] - d / 2, ry - d / 2, type: Templates.gaugeBattery, sample: 8)
+        let st = Renderer.Item(5, openRingFrames(d, 11, col(255, 80, 110), col(200, 40, 50), col(70, 18, 22)), xs[0] - d / 2, ry - d / 2, type: Templates.gaugeSteps, sample: 7)
+        let bt = Renderer.Item(5, openRingFrames(d, 11, col(30, 110, 255), col(60, 200, 240), col(14, 36, 70)), xs[2] - d / 2, ry - d / 2, type: Templates.gaugeBattery, sample: 8)
         st.tag = "sabit_halka"; bt.tag = "sabit_halka"
         L.items.append(st); L.items.append(bt)
         // halkaların içindeki canlı sayılar (tek rakam seti)
         let sd = Renderer.digitSet(Renderer.font(2, 20), .white, .white)
         for (x, ty, smp) in [(xs[0], DataType.steps, 6240), (xs[1], DataType.kcal, 210), (xs[2], DataType.battery, 85)] {
-            L.items.append(Renderer.Item(6, sd.imgs, x, ry + 6 - sd.h / 2, type: ty, align: Align.center, dw: sd.w, dh: sd.h, sample: smp))
+            L.items.append(Renderer.Item(6, sd.imgs, x, ry - sd.h / 2, type: ty, align: Align.center, dw: sd.w, dh: sd.h, sample: smp))
         }
         return L
     }
