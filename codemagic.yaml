@@ -19,7 +19,5 @@ workflows:
           test -n "$APP" || { echo "HATA: uygulama uretilmedi"; exit 1; }
           rm -rf Payload && mkdir Payload && cp -R "$APP" Payload/
           zip -qr "$CM_BUILD_DIR/Kadran-Atolyesi.ipa" Payload
-          bash signing/pil-ipa.sh "$APP" "$CM_BUILD_DIR/Kadran-Atolyesi-pil-widget.ipa" || echo "pil-widget IPA yapilamadi"
     artifacts:
       - Kadran-Atolyesi.ipa
-      - Kadran-Atolyesi-pil-widget.ipa

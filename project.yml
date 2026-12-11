@@ -2,7 +2,7 @@ name: KadranAtolyesi
 options:
   bundleIdPrefix: com.alikiyak
   deploymentTarget:
-    iOS: "16.0"
+    iOS: "16.2"
 targets:
   KadranAtolyesi:
     type: application
@@ -10,6 +10,7 @@ targets:
     sources:
       - Sources
       - Resources
+      - Shared
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.alikiyak.kadranatolyesi
@@ -44,6 +45,7 @@ targets:
           - AnonymousPro-Bold.ttf
           - CrimsonText-Bold.ttf
         UILaunchScreen: {}
+        NSSupportsLiveActivities: true
         UIBackgroundModes:
           - fetch
           - bluetooth-central
@@ -59,6 +61,7 @@ targets:
     platform: iOS
     sources:
       - Widget
+      - Shared
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.alikiyak.kadranatolyesi.widget

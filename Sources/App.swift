@@ -3,6 +3,7 @@ import UserNotifications
 import CoreLocation
 import PhotosUI
 import WidgetKit
+import ActivityKit
 import UniformTypeIdentifiers
 import BackgroundTasks
 
@@ -251,11 +252,25 @@ final class Model: ObservableObject {
         }
     }
 
-    /// Saat pili widget'ı için ortak klasöre yaz (izin yoksa widget "Uygulamayı aç" der)
+    /// Kilit ekranındaki canlı saat pili
+    @Published var liveOn = UserDefaults.standard.bool(forKey: "batLive")
+    func setLive(_ on: Bool) {
+        liveOn = on; UserDefaults.standard.set(on, forKey: "batLive")
+        if on {
+            if let v = battery { shareBattery(v) } else { readBattery(quiet: true) }
+        } else {
+            Task { for a in Activity<WatchBatteryAttributes>.activities { await a.end(nil, dismissalPolicy: .immediate) } }
+        }
+    }
     func shareBattery(_ v: Int) {
-        guard let d = UserDefaults(suiteName: "group.com.alikiyak.kadranatolyesi") else { return }
-        d.set(v, forKey: "watchBat"); d.set(Date(), forKey: "watchBatAt"); d.set(deviceName, forKey: "watchName")
-        WidgetCenter.shared.reloadTimelines(ofKind: "SaatPili")
+        guard liveOn, ActivityAuthorizationInfo().areActivitiesEnabled else { return }
+        let st = WatchBatteryAttributes.ContentState(level: v, at: Date(), charging: false)
+        let content = ActivityContent(state: st, staleDate: Date().addingTimeInterval(8 * 3600))
+        if let a = Activity<WatchBatteryAttributes>.activities.first {
+            Task { await a.update(content) }
+        } else if UIApplication.shared.applicationState == .active {
+            _ = try? Activity.request(attributes: WatchBatteryAttributes(name: deviceName.isEmpty ? "Saat" : deviceName.replacingOccurrences(of: " (bağlı)", with: "")), content: content)
+        }
     }
 
     /// Saatin uygulama bildirim izinlerini gönder (0x05). mask nil: hepsi açık
@@ -605,11 +620,11 @@ struct ContentView: View {
                     tile("battery.75", "Saat pili", m.battery.map { "%\($0)" } ?? "—") { showBattery = true }
                     tile("heart.text.square.fill", "Sağlık", "Adım ve uyku") { showHealth = true }
                 }
-                // widget'ın pil okuyabilmesi için ortak klasör (App Group) izni var mı?
-                let shared = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: "group.com.alikiyak.kadranatolyesi") != nil
-                Label(shared ? "Pil widget'ı: ortak klasör var, widget pili gösterebilir" : "Pil widget'ı: ortak klasör yok, widget pili göremez (yükleme programı izni taşımadı)",
-                      systemImage: shared ? "checkmark.circle.fill" : "xmark.circle.fill")
-                    .font(.footnote).foregroundColor(shared ? .green : .orange)
+                Toggle(isOn: Binding(get: { m.liveOn }, set: { m.setLive($0) })) {
+                    Label("Kilit ekranında saat pili", systemImage: "lock.iphone")
+                }.tint(acc).padding(.horizontal, 4)
+                Text("Saatin pili kilit ekranında görünür; uygulama pili her okuduğunda güncellenir. iOS en fazla 8 saat gösterir, uygulamayı açınca yeniden başlar.")
+                    .font(.footnote).foregroundColor(.gray)
                 group("Saate gidenler")
                 grid {
                     tile("cloud.sun.fill", "Hava durumu", m.auto ? "Otomatik açık" : "Otomatik kapalı") { panel = .hava }
@@ -664,6 +679,7 @@ struct ContentView: View {
         .onChange(of: phase) { p in
             if p == .active {
                 m.lastSync = UserDefaults.standard.object(forKey: "lastSync") as? Date; m.autoSync()
+                if let v = m.battery { m.shareBattery(v) }   // kilit ekranı pili süresi dolduysa yeniden başlar
                 if widgetOnOpen { WidgetCenter.shared.reloadAllTimelines() }
             }
             if p == .background { BackgroundSync.shared.schedule() }

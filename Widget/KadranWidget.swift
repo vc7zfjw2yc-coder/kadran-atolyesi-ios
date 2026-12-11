@@ -221,6 +221,6 @@ struct KadranWidget: Widget {
 struct KadranWidgets: WidgetBundle {
     var body: some Widget {
         KadranWidget()
-        BatteryWidget()
+        BatteryLive()
     }
 }
