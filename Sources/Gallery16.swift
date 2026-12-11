@@ -188,7 +188,7 @@ extension Gallery {
         // hava: canlı simge, sıcaklık ve durum yazısı
         let n0 = L.items.count
         liveIcon(&L, 52, 96, 114)
-        liveTempC(&L, font: 2, size: 30, unitSize: 30, color: .white, x: 158, cy: 128)
+        liveTempC(&L, font: 2, size: 26, unitSize: 28, color: .white, x: 160, cy: 128)   // alttaki sayılarla aynı rakamlar: resim sayısı düşük kalsın (fazlası saatte siyah ekran)
         let words = sideWords(Renderer.font(2, 21), Weather.names, blue, left: true)
         L.items.append(Renderer.Item(5, words.imgs, 156, 160 - words.h / 2, type: Weather.typeIcon, sample: 11))
         for it in L.items[n0...] { it.tag = "sabit_hava" }
@@ -198,7 +198,7 @@ extension Gallery {
         // tarih
         dateLine(&L, days: fullDaysUpper, months: fullMonthsUpper, font: 2, size: 21, color: blue, cy: 310)
         // pil: canlı simge (saat pil seviyesine göre dolar) ve yüzde
-        let nd = Renderer.digitSet(Renderer.font(2, 22), .white, .white)
+        let nd = Renderer.digitSet(Renderer.font(2, 26), .white, .white)
         let k0 = L.items.count
         L.items.append(Renderer.Item(4, [Renderer.icon(2, 34, .white)], Int(xs[0]) - 17, Int(iy) - 17))
         let pct = Renderer.textImage(Renderer.font(2, 20), "%", .white)
