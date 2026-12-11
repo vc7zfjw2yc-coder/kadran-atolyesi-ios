@@ -6,6 +6,7 @@ extension Gallery {
     static let extra15: [(String, String, Build)] = [
         ("Turuncu çift pil", "Canlı hava", { orangeTwinBattery($0) }),
         ("Mavi halka hava", "Canlı hava", { blueRingWeather($0) }),
+        ("Nabız ve halkalar", "Dijital", { pulseRings($0) }),
     ]
 
     static let fullDaysTitle = ["Pzt,", "Sal,", "Çar,", "Per,", "Cum,", "Cmt,", "Paz,"]
@@ -211,6 +212,105 @@ extension Gallery {
         L.items.append(Renderer.Item(6, nd.imgs, Int(xs[2]), 396 - nd.h / 2, type: DataType.heart, align: Align.center, dw: nd.w, dh: nd.h, sample: 91))
         L.wxTimeY = 420
         L.wxTimeSmall = true
+        return L
+    }
+
+    /// Altı açık halka (sol alttan saat yönünde sağ alta), renk geçişli dolgu: 11 kare
+    static func openRingFrames(_ d: Int, _ lw: CGFloat, _ c0: UIColor, _ c1: UIColor, _ track: UIColor) -> [Bitmap] {
+        let cen = CGPoint(x: CGFloat(d) / 2, y: CGFloat(d) / 2), r = CGFloat(d) / 2 - lw / 2 - 2
+        let a0 = CGFloat.pi * 0.75, span = CGFloat.pi * 1.5
+        var r0: CGFloat = 0, g0: CGFloat = 0, b0: CGFloat = 0, r1: CGFloat = 0, g1: CGFloat = 0, b1: CGFloat = 0, al: CGFloat = 0
+        c0.getRed(&r0, green: &g0, blue: &b0, alpha: &al); c1.getRed(&r1, green: &g1, blue: &b1, alpha: &al)
+        return (0...10).map { f in
+            let b = Bitmap(d, d), c = b.ctx
+            c.setLineWidth(lw); c.setLineCap(.round)
+            c.setStrokeColor(track.cgColor); c.addArc(center: cen, radius: r, startAngle: a0, endAngle: a0 + span, clockwise: false); c.strokePath()
+            if f > 0 {
+                let end = span * CGFloat(f) / 10, n = 40 * f
+                c.setLineCap(.butt)
+                for i in 0..<n {
+                    let t = CGFloat(i) / CGFloat(max(1, n - 1))
+                    let rr: CGFloat = r0 + (r1 - r0) * t
+                    let gg: CGFloat = g0 + (g1 - g0) * t
+                    let bb: CGFloat = b0 + (b1 - b0) * t
+                    c.setStrokeColor(UIColor(red: rr, green: gg, blue: bb, alpha: 1).cgColor)
+                    let s0 = a0 + end * CGFloat(i) / CGFloat(n), s1 = a0 + end * CGFloat(i + 1) / CGFloat(n) + 0.01
+                    c.addArc(center: cen, radius: r, startAngle: s0, endAngle: s1, clockwise: false); c.strokePath()
+                }
+                // yuvarlak uçlar
+                for (a, cc) in [(a0, c0), (a0 + end, c1)] {
+                    c.setFillColor(cc.cgColor)
+                    c.fillEllipse(in: CGRect(x: cen.x + cos(a) * r - lw / 2, y: cen.y + sin(a) * r - lw / 2, width: lw, height: lw))
+                }
+            }
+            return b
+        }
+    }
+
+    // MARK: Nabız ve halkalar: üstte büyük saat ve tarih, ortada büyük kalp ve canlı nabız, altta adım halkası, kalori dairesi, pil halkası
+
+    static func pulseRings(_ s: Design) -> Renderer.Layout {
+        let bg = black(), c = bg.ctx
+        let red = col(240, 70, 50)
+        // ortadaki büyük kalp
+        sym(bg, "heart.fill", 70, red, cx: 112, cy: 262)
+        leftText(bg, "nabız", 2, 20, col(150, 150, 150), x: 178, cy: 312)
+        // altında hafif nabız çizgisi ve eksen (örnekteki grafiğin havası)
+        let base: CGFloat = 352
+        c.setStrokeColor(UIColor(white: 1, alpha: 0.35).cgColor); c.setLineWidth(1.5)
+        c.move(to: CGPoint(x: 24, y: base)); c.addLine(to: CGPoint(x: 386, y: base)); c.strokePath()
+        for k in 0...12 {
+            let x = 24 + CGFloat(k) * 362 / 12
+            c.move(to: CGPoint(x: x, y: base)); c.addLine(to: CGPoint(x: x, y: base + (k % 6 == 0 ? 6 : 3))); c.strokePath()
+        }
+        var pts: [CGPoint] = []
+        var seed: UInt32 = 7
+        for i in 0...120 {
+            seed = seed &* 1103515245 &+ 12345
+            let n = CGFloat((seed >> 16) & 0xFF) / 255
+            let x = 24 + CGFloat(i) * 362 / 120
+            var y: CGFloat = base - 14 - n * 10
+            if (i / 3) % 13 == 0 { y = base - 22 - n * 14 }
+            pts.append(CGPoint(x: x, y: y))
+        }
+        let area = CGMutablePath(); area.move(to: CGPoint(x: 24, y: base)); area.addLines(between: pts); area.addLine(to: CGPoint(x: 386, y: base)); area.closeSubpath()
+        c.saveGState(); c.addPath(area); c.clip()
+        let gc0: CGColor = col(200, 40, 20).withAlphaComponent(0.55).cgColor
+        let gc1: CGColor = col(80, 10, 5).withAlphaComponent(0.2).cgColor
+        let grad = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: [gc0, gc1] as CFArray, locations: [0, 1])!
+        c.drawLinearGradient(grad, start: CGPoint(x: 0, y: base - 40), end: CGPoint(x: 0, y: base), options: [])
+        c.restoreGState()
+        c.setStrokeColor(col(255, 90, 60).cgColor); c.setLineWidth(1.6); c.setLineJoin(.round)
+        c.addLines(between: pts); c.strokePath()
+        // alt simgeler ve yazılar
+        let xs = [84, CX, 326], ry = 432, d = 96
+        c.setFillColor(col(70, 18, 14).cgColor)
+        c.fillEllipse(in: CGRect(x: xs[1] - d / 2 + 4, y: ry - d / 2 + 4, width: d - 8, height: d - 8))
+        sym(bg, "figure.walk", 18, col(255, 110, 120), cx: CGFloat(xs[0]), cy: CGFloat(ry - 18))
+        sym(bg, "flame.fill", 18, col(255, 120, 60), cx: CGFloat(xs[1]), cy: CGFloat(ry - 18))
+        sym(bg, "battery.75", 20, col(90, 190, 255), cx: CGFloat(xs[2]), cy: CGFloat(ry - 18))
+        text(bg, "adım", 2, 14, col(170, 170, 170), cx: CGFloat(xs[0]), cy: CGFloat(ry + 30))
+        text(bg, "kcal", 2, 14, col(170, 170, 170), cx: CGFloat(xs[1]), cy: CGFloat(ry + 30))
+        text(bg, "pil", 2, 14, col(170, 170, 170), cx: CGFloat(xs[2]), cy: CGFloat(ry + 30))
+
+        var L = Renderer.Layout(bg: bg)
+        // büyük saat ve tarih
+        let ck = clk(2, 100, W - 80, .white, .white)
+        putClock(&L, ck, 40)
+        dateLine(&L, days: fullDaysTitle, months: fullMonthsTitle, font: 2, size: 24, color: col(190, 190, 190), cy: 168)
+        // canlı nabız (büyük)
+        let hd = Renderer.digitSet(Renderer.font(0, 84), .white, .white)
+        L.items.append(Renderer.Item(6, hd.imgs, 172, 262 - hd.h / 2, type: DataType.heart, align: Align.left, dw: hd.w, dh: hd.h, sample: 72))
+        // halkalar: adım (kırmızı), pil (mavi)
+        let st = Renderer.Item(5, openRingFrames(d, 10, col(255, 80, 110), col(200, 40, 50), col(70, 18, 22)), xs[0] - d / 2, ry - d / 2, type: Templates.gaugeSteps, sample: 7)
+        let bt = Renderer.Item(5, openRingFrames(d, 10, col(30, 110, 255), col(60, 200, 240), col(14, 36, 70)), xs[2] - d / 2, ry - d / 2, type: Templates.gaugeBattery, sample: 8)
+        st.tag = "sabit_halka"; bt.tag = "sabit_halka"
+        L.items.append(st); L.items.append(bt)
+        // halkaların içindeki canlı sayılar (tek rakam seti)
+        let sd = Renderer.digitSet(Renderer.font(2, 20), .white, .white)
+        for (x, ty, smp) in [(xs[0], DataType.steps, 6240), (xs[1], DataType.kcal, 210), (xs[2], DataType.battery, 85)] {
+            L.items.append(Renderer.Item(6, sd.imgs, x, ry + 6 - sd.h / 2, type: ty, align: Align.center, dw: sd.w, dh: sd.h, sample: smp))
+        }
         return L
     }
 }
