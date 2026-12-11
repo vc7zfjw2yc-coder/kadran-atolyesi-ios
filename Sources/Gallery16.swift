@@ -11,6 +11,8 @@ extension Gallery {
         ("Haftalık ajanda", "Canlı hava", { weekAgenda($0) }),
         ("Birlik ışıkları", "Apple tarzı", { unityLights($0) }),
         ("İnfograf canlı", "Canlı hava", { infographLive($0) }),
+        ("Modüler hava grafiği", "Canlı hava", { modWxGraph($0) }),
+        ("Modüler ajanda", "Canlı hava", { modAgenda($0) }),
     ]
 
     static let fullDaysTitle = ["Pzt,", "Sal,", "Çar,", "Per,", "Cum,", "Cmt,", "Paz,"]
@@ -694,6 +696,254 @@ extension Gallery {
         capB.ctx.setFillColor(UIColor.white.cgColor); capB.ctx.fillEllipse(in: CGRect(x: 0, y: 0, width: 16, height: 16))
         capB.ctx.setFillColor(red.cgColor); capB.ctx.fillEllipse(in: CGRect(x: 5, y: 5, width: 6, height: 6))
         L.items.append(Renderer.Item(4, [capB], CX - 8, CY - 8))
+        return L
+    }
+
+    /// Küçük dünya küresi: gece (koyu, konum noktası) ya da gündüz (mavi okyanus, yeşil kıtalar)
+    static func globe(_ bg: Bitmap, _ cen: CGPoint, _ r: CGFloat, night: Bool) {
+        let c = bg.ctx, space = CGColorSpaceCreateDeviceRGB()
+        c.saveGState()
+        c.addEllipse(in: CGRect(x: cen.x - r, y: cen.y - r, width: 2 * r, height: 2 * r)); c.clip()
+        let a: CGColor = night ? col(40, 60, 110).cgColor : col(70, 140, 255).cgColor
+        let b: CGColor = night ? col(4, 6, 14).cgColor : col(10, 30, 110).cgColor
+        let g = CGGradient(colorsSpace: space, colors: [a, b] as CFArray, locations: [0, 1])!
+        let hl = CGPoint(x: cen.x - r * 0.45, y: cen.y - r * 0.3)
+        c.drawRadialGradient(g, startCenter: hl, startRadius: 0, endCenter: cen, endRadius: r * 1.1, options: [.drawsAfterEndLocation])
+        // kıtalar
+        let land: UIColor = night ? col(60, 70, 80).withAlphaComponent(0.6) : col(60, 150, 70)
+        c.setFillColor(land.cgColor)
+        let blobs: [(CGFloat, CGFloat, CGFloat, CGFloat)] = [(-0.55, -0.45, 0.5, 0.35), (-0.25, -0.1, 0.35, 0.55), (0.15, -0.55, 0.6, 0.3), (0.3, 0.1, 0.35, 0.45), (-0.6, 0.35, 0.3, 0.25)]
+        for (x, y, w, h) in blobs {
+            c.fillEllipse(in: CGRect(x: cen.x + x * r, y: cen.y + y * r, width: w * r, height: h * r))
+        }
+        if !night {
+            c.setFillColor(UIColor(white: 1, alpha: 0.55).cgColor)
+            c.fillEllipse(in: CGRect(x: cen.x - 0.2 * r, y: cen.y - 0.95 * r, width: 0.5 * r, height: 0.18 * r))
+            c.fillEllipse(in: CGRect(x: cen.x + 0.1 * r, y: cen.y + 0.55 * r, width: 0.45 * r, height: 0.15 * r))
+        }
+        c.restoreGState()
+        if night {
+            c.setFillColor(col(80, 230, 230).cgColor)
+            c.fillEllipse(in: CGRect(x: cen.x + r + 2, y: cen.y - 3, width: 6, height: 6))
+        }
+    }
+
+    /// Gökkuşağı yarım halka (altı açık); mark 0...1 verilirse üstünde beyaz işaret
+    static func rainbowGauge(_ bg: Bitmap, _ cen: CGPoint, _ r: CGFloat, _ lw: CGFloat, hue0: CGFloat, hue1: CGFloat, mark: CGFloat? = nil) {
+        let c = bg.ctx
+        let st = CGFloat.pi * 0.75, span = CGFloat.pi * 1.5
+        c.setLineWidth(lw); c.setLineCap(.butt)
+        for i in 0..<60 {
+            let t = CGFloat(i) / 59
+            c.setStrokeColor(UIColor(hue: hue0 + (hue1 - hue0) * t, saturation: 0.85, brightness: 1, alpha: 1).cgColor)
+            c.addArc(center: cen, radius: r, startAngle: st + span * CGFloat(i) / 60, endAngle: st + span * CGFloat(i + 1) / 60 + 0.01, clockwise: false); c.strokePath()
+        }
+        if let m = mark {
+            let a = st + span * max(0, min(1, m))
+            let p = CGPoint(x: cen.x + cos(a) * r, y: cen.y + sin(a) * r)
+            c.setFillColor(UIColor.black.cgColor); c.fillEllipse(in: CGRect(x: p.x - lw * 0.8, y: p.y - lw * 0.8, width: lw * 1.6, height: lw * 1.6))
+            c.setStrokeColor(UIColor.white.cgColor); c.setLineWidth(2)
+            c.strokeEllipse(in: CGRect(x: p.x - lw * 0.6, y: p.y - lw * 0.6, width: lw * 1.2, height: lw * 1.2))
+        }
+    }
+
+    /// Sağ üstte kırmızı "CUM 11": gün adı ve gün sayısı, sağa dayalı
+    static func redDayNum(_ L: inout Renderer.Layout, _ color: UIColor, right: Int, cy: Int) {
+        let f = Renderer.font(2, 24)
+        let t = Templates.now()
+        let nd = Renderer.digitSet(f, color, color)
+        let dw = sideWords(f, Renderer.days, color, left: false)
+        L.items.append(Renderer.Item(6, nd.imgs, right, cy - nd.h / 2, type: DataType.day, align: Align.right, dw: nd.w, dh: nd.h, sample: t.day))
+        let numW = t.day < 10 ? nd.w : 2 * nd.w
+        L.items.append(Renderer.Item(5, dw.imgs, right - numW - 4 - dw.w, cy - dw.h / 2, type: DataType.weekday, sample: t.dow))
+    }
+
+    /// Canlı sıcaklık sayısı (ortalı) ve ardından küçük "°"
+    static func centerTemp(_ L: inout Renderer.Layout, _ font: Int, _ size: CGFloat, _ color: UIColor, cx: Int, cy: Int, tag: String = "sabit_hava") {
+        let td = Renderer.digitSet(Renderer.font(font, size), color, color)
+        let minus = Bitmap(td.w, td.h)
+        minus.ctx.setFillColor(color.cgColor)
+        minus.ctx.fill(CGRect(x: CGFloat(td.w) * 0.18, y: CGFloat(td.h) * 0.46, width: CGFloat(td.w) * 0.64, height: CGFloat(td.h) * 0.09))
+        let it = Renderer.Item(6, td.imgs, cx, cy - td.h / 2, type: Weather.typeTemp, align: Align.center, dw: td.w, dh: td.h, sample: 21)
+        it.minus = minus; it.tag = tag
+        L.items.append(it)
+    }
+
+    // MARK: Modüler hava grafiği (Infograph Modular, hava): OLED siyah, sağ üstte kırmızı gün ve büyük saat, solda gece küresi, hava satırı ve sütunlar, altta etkinlik halkaları, pusula, sıcaklık göstergesi
+
+    static func modWxGraph(_ s: Design) -> Renderer.Layout {
+        let bg = black(), c = bg.ctx
+        let e = wxExtra()
+        let red = col(250, 70, 60), cyan = col(90, 210, 240)
+        // üst ortada kırmızı nokta
+        c.setFillColor(red.cgColor); c.fillEllipse(in: CGRect(x: CGFloat(CX) - 5, y: 10, width: 10, height: 10))
+        // gece küresi
+        globe(bg, CGPoint(x: 58, y: 110), 34, night: true)
+        // hava satırı: en yüksek / en düşük
+        if e.hasLoHi { leftText(bg, "Y:\(e.hi)° D:\(e.lo)°", 2, 24, .white, x: 74, cy: 180) }
+        // sütunlar: dikey ince çizgiler
+        c.setStrokeColor(UIColor(white: 1, alpha: 0.22).cgColor); c.setLineWidth(1.2)
+        for x in stride(from: 166, through: 390, by: 56) {
+            c.move(to: CGPoint(x: x, y: 204)); c.addLine(to: CGPoint(x: x, y: 330)); c.strokePath()
+        }
+        c.setStrokeColor(UIColor(white: 1, alpha: 0.3).cgColor)
+        c.move(to: CGPoint(x: 96, y: 204)); c.addLine(to: CGPoint(x: 96, y: 330)); c.strokePath()
+        text(bg, "ŞİMDİ", 2, 17, .white, cx: 56, cy: 296)
+        // ikinci sütun: yarının tahmini (gönderirken)
+        let today = (Calendar(identifier: .gregorian).component(.weekday, from: Date()) + 5) % 7
+        if let f = e.fc.first(where: { $0.count == 4 && $0[3] != today }) {
+            bg.draw(Weather.icon(Weather.iconFor(f[0], true), 40), 110, 238)
+            text(bg, "\(f[1])°", 2, 17, cyan, cx: 130, cy: 220)
+            text(bg, Renderer.days[f[3] % 7], 2, 17, .white, cx: 130, cy: 296)
+        }
+        // alt sıra: etkinlik halkaları (dış: adım, orta: pil, iç: sabit), pusula, sıcaklık göstergesi
+        let ry: CGFloat = 420
+        let inner = CGPoint(x: 70, y: ry)
+        for (r, cl, frac) in [(CGFloat(15), col(30, 220, 230), CGFloat(0.6))] {
+            c.setLineWidth(9); c.setLineCap(.round)
+            c.setStrokeColor(cl.withAlphaComponent(0.25).cgColor); c.strokeEllipse(in: CGRect(x: inner.x - r, y: inner.y - r, width: 2 * r, height: 2 * r))
+            c.setStrokeColor(cl.cgColor)
+            c.addArc(center: inner, radius: r, startAngle: -.pi / 2, endAngle: -.pi / 2 + 2 * .pi * frac, clockwise: false); c.strokePath()
+        }
+        // pusula (rüzgâr yönü)
+        let pc = CGPoint(x: CGFloat(CX), y: ry)
+        c.setFillColor(col(30, 32, 36).cgColor); c.fillEllipse(in: CGRect(x: pc.x - 46, y: pc.y - 46, width: 92, height: 92))
+        c.setStrokeColor(UIColor(white: 1, alpha: 0.6).cgColor); c.setLineWidth(1.2)
+        for i in 0..<36 {
+            let (dx, dy) = ang(CGFloat(i) * 10)
+            let l: CGFloat = i % 9 == 0 ? 8 : 4
+            c.move(to: CGPoint(x: pc.x + dx * 44, y: pc.y + dy * 44)); c.addLine(to: CGPoint(x: pc.x + dx * (44 - l), y: pc.y + dy * (44 - l))); c.strokePath()
+        }
+        c.setFillColor(red.cgColor)
+        c.move(to: CGPoint(x: pc.x, y: pc.y - 44)); c.addLine(to: CGPoint(x: pc.x - 6, y: pc.y - 32)); c.addLine(to: CGPoint(x: pc.x + 6, y: pc.y - 32)); c.closePath(); c.fillPath()
+        text(bg, e.wind >= 0 ? "\(e.wind) km" : "--", 2, 15, red, cx: pc.x, cy: pc.y - 12)
+        text(bg, e.wdir.isEmpty ? "-" : e.wdir, 1, 24, .white, cx: pc.x, cy: pc.y + 12)
+        // sıcaklık göstergesi
+        let gc = CGPoint(x: 340, y: ry)
+        var mk: CGFloat? = nil
+        if e.hasLoHi && e.hi > e.lo { mk = 0.5 }
+        rainbowGauge(bg, gc, 38, 6, hue0: 0.55, hue1: 0.0, mark: mk)
+        if e.hasLoHi {
+            text(bg, "\(e.lo)", 2, 16, col(120, 230, 120), cx: gc.x - 22, cy: gc.y + 38)
+            text(bg, "\(e.hi)", 2, 16, col(255, 170, 60), cx: gc.x + 22, cy: gc.y + 38)
+        }
+
+        var L = Renderer.Layout(bg: bg)
+        redDayNum(&L, red, right: W - 18, cy: 42)
+        let ck = clk(2, 84, 250, col(225, 240, 248), col(225, 240, 248))
+        putClock(&L, ck, 66, x: W - 16 - (4 * ck.dw + ck.cw))
+        // canlı hava: küçük sıcaklık (camgöbeği), şimdi simgesi, gösterge içindeki sıcaklık
+        let td = Renderer.digitSet(Renderer.font(2, 24), cyan, cyan)
+        let tm = Bitmap(td.w, td.h)
+        tm.ctx.setFillColor(cyan.cgColor)
+        tm.ctx.fill(CGRect(x: CGFloat(td.w) * 0.18, y: CGFloat(td.h) * 0.46, width: CGFloat(td.w) * 0.64, height: CGFloat(td.h) * 0.09))
+        let t1 = Renderer.Item(6, td.imgs, 20 + 2 * td.w, 180 - td.h / 2, type: Weather.typeTemp, align: Align.right, dw: td.w, dh: td.h, sample: 21)
+        t1.minus = tm; t1.tag = "sabit_hava"
+        L.items.append(t1)
+        let deg = Renderer.Item(4, [Renderer.textImage(Renderer.font(2, 24), "°", cyan)], 20 + 2 * td.w, 180 - td.h / 2)
+        deg.tag = "sabit_hava"
+        L.items.append(deg)
+        let n0 = L.items.count
+        liveIcon(&L, 40, 36, 238)
+        for it in L.items[n0...] { it.tag = "sabit_hava" }
+        centerTemp(&L, 2, 26, .white, cx: Int(gc.x), cy: Int(gc.y))
+        // etkinlik halkaları: dış kırmızı adım, orta yeşil pil (canlı)
+        let o = Renderer.Item(5, fullRingFrames(90, 9, col(250, 50, 90), col(250, 50, 90).withAlphaComponent(0.25)), Int(inner.x) - 45, Int(ry) - 45, type: Templates.gaugeSteps, sample: 7)
+        let m = Renderer.Item(5, fullRingFrames(62, 9, col(160, 250, 20), col(160, 250, 20).withAlphaComponent(0.25)), Int(inner.x) - 31, Int(ry) - 31, type: Templates.gaugeBattery, sample: 8)
+        o.tag = "sabit_halka"; m.tag = "sabit_halka"
+        L.items.append(o); L.items.append(m)
+        return L
+    }
+
+    /// Tam halka (tepeden saat yönünde dolar), yuvarlak uç: 11 kare
+    static func fullRingFrames(_ d: Int, _ lw: CGFloat, _ color: UIColor, _ track: UIColor) -> [Bitmap] {
+        let cen = CGPoint(x: CGFloat(d) / 2, y: CGFloat(d) / 2), r = CGFloat(d) / 2 - lw / 2 - 1
+        return (0...10).map { f in
+            let b = Bitmap(d, d), c = b.ctx
+            c.setLineWidth(lw); c.setLineCap(.round)
+            c.setStrokeColor(track.cgColor); c.strokeEllipse(in: CGRect(x: cen.x - r, y: cen.y - r, width: 2 * r, height: 2 * r))
+            if f > 0 {
+                c.setStrokeColor(color.cgColor)
+                c.addArc(center: cen, radius: r, startAngle: -.pi / 2, endAngle: -.pi / 2 + 2 * .pi * CGFloat(f) / 10 - (f == 10 ? 0.001 : 0), clockwise: false); c.strokePath()
+            }
+            return b
+        }
+    }
+
+    // MARK: Modüler ajanda (Infograph Modular, takvim): OLED siyah, sağ üstte kırmızı gün ve büyük saat, solda dünya, takvim kartı, altta sıcaklık göstergesi, New York saati, UV göstergesi
+
+    static func modAgenda(_ s: Design) -> Renderer.Layout {
+        let bg = black(), c = bg.ctx
+        let e = wxExtra()
+        let red = col(250, 70, 60), blue = col(110, 170, 255)
+        // üst ortada kırmızı nokta
+        c.setFillColor(red.cgColor); c.fillEllipse(in: CGRect(x: CGFloat(CX) - 9, y: 6, width: 18, height: 18))
+        c.setFillColor(UIColor.white.cgColor)
+        for (k, hgt) in [CGFloat(5), 8, 6].enumerated() { c.fill(CGRect(x: CGFloat(CX) - 4.5 + CGFloat(k) * 3.2, y: 19 - hgt, width: 2, height: hgt)) }
+        // gündüz küresi
+        globe(bg, CGPoint(x: 60, y: 108), 38, night: false)
+        // takvim kartı
+        let card = CGRect(x: 10, y: 168, width: CGFloat(W) - 20, height: 168)
+        c.setFillColor(col(26, 26, 30).cgColor)
+        c.addPath(UIBezierPath(roundedRect: card, cornerRadius: 24).cgPath); c.fillPath()
+        let mark = CalMarks.get(Date()).map { CalMarks.types[min($0, CalMarks.types.count - 1)].name }
+        leftText(bg, mark ?? "Başka etkinlik yok", 2, 27, .white, x: 26, cy: 252)
+        leftText(bg, mark == nil ? "Günün boş" : "Tüm gün", 2, 27, blue, x: 26, cy: 294)
+        // alt sıra: sol sıcaklık göstergesi, orta New York saati, sağ UV
+        let ry: CGFloat = 424
+        let lc = CGPoint(x: 70, y: ry)
+        rainbowGauge(bg, lc, 38, 6, hue0: 0.33, hue1: 0.0)
+        let nc = CGPoint(x: CGFloat(CX), y: ry)
+        c.setFillColor(col(14, 20, 40).cgColor); c.fillEllipse(in: CGRect(x: nc.x - 46, y: nc.y - 46, width: 92, height: 92))
+        c.setStrokeColor(blue.cgColor); c.setLineCap(.round)
+        for i in 0..<12 {
+            let (dx, dy) = ang(CGFloat(i) * 30)
+            c.setLineWidth(i % 3 == 0 ? 3 : 2)
+            c.move(to: CGPoint(x: nc.x + dx * 42, y: nc.y + dy * 42)); c.addLine(to: CGPoint(x: nc.x + dx * 35, y: nc.y + dy * 35)); c.strokePath()
+        }
+        text(bg, "NYC", 1, 14, .white, cx: nc.x, cy: nc.y + 20)
+        let uc = CGPoint(x: 340, y: ry)
+        rainbowGauge(bg, uc, 38, 6, hue0: 0.33, hue1: 0.78, mark: e.uv >= 0 ? CGFloat(e.uv) / 11 : nil)
+        text(bg, e.uv >= 0 ? "\(e.uv)" : "--", 1, 26, .white, cx: uc.x, cy: uc.y - 4)
+        sym(bg, "sun.max.fill", 16, .white, cx: uc.x, cy: uc.y + 28)
+
+        var L = Renderer.Layout(bg: bg)
+        redDayNum(&L, red, right: W - 18, cy: 42)
+        let ck = clk(2, 84, 250, .white, .white)
+        putClock(&L, ck, 66, x: W - 16 - (4 * ck.dw + ck.cw))
+        // kart başlığı: "CUM, 11 ARA" (canlı)
+        let f = Renderer.font(1, 24)
+        let t = Templates.now()
+        let dw = sideWords(f, Renderer.days.map { $0 + "," }, .white, left: true)
+        let nd = Renderer.digitSet(f, .white, .white)
+        let mw = sideWords(f, Renderer.months, .white, left: true)
+        let x0 = 24, cy = 206
+        let dayW = Int(Renderer.advance(f, Renderer.days[t.dow] + ",")) + 10
+        L.items.append(Renderer.Item(5, dw.imgs, x0 - 2, cy - dw.h / 2, type: DataType.weekday, sample: t.dow))
+        L.items.append(Renderer.Item(6, nd.imgs, x0 + dayW, cy - nd.h / 2, type: DataType.day, align: Align.left, dw: nd.w, dh: nd.h, sample: t.day))
+        L.items.append(Renderer.Item(5, mw.imgs, x0 + dayW + 2 * nd.w + 6, cy - mw.h / 2, type: DataType.month, sample: t.month))
+        // sol gösterge: canlı sıcaklık
+        centerTemp(&L, 1, 26, .white, cx: Int(lc.x), cy: Int(lc.y))
+        // New York saati: İstanbul'dan 8 saat geri; akrep resmi önceden döndürülür, saat kendi saatine göre çevirir
+        let gold = col(240, 180, 60)
+        let len: CGFloat = 26, side = Int(len * 2 + 8)
+        let hb = Bitmap(side, side), hc = hb.ctx
+        let pc = CGPoint(x: CGFloat(side) / 2, y: CGFloat(side) / 2)
+        let a = -8.0 * 30.0 * Double.pi / 180   // -240°
+        let tip = CGPoint(x: pc.x + CGFloat(sin(a)) * len, y: pc.y - CGFloat(cos(a)) * len)
+        hc.setStrokeColor(gold.cgColor); hc.setLineWidth(3.5); hc.setLineCap(.round)
+        hc.move(to: pc); hc.addLine(to: tip); hc.strokePath()
+        let mb = Bitmap(6, 40)
+        mb.ctx.setFillColor(UIColor.white.cgColor); mb.ctx.fill(CGRect(x: 2, y: 0, width: 2, height: 40))
+        let cal = Calendar(identifier: .gregorian), d = Date()
+        let h = cal.component(.hour, from: d) % 12, m = cal.component(.minute, from: d)
+        Analog.addHand(&L, hb, side / 2, side / 2, DataType.handHour, h * 30 + m / 2)
+        L.items.last!.x = Int(nc.x); L.items.last!.y = Int(nc.y)
+        Analog.addHand(&L, mb, 3, 40, DataType.handMinute, m * 6)
+        L.items.last!.x = Int(nc.x); L.items.last!.y = Int(nc.y)
+        let capB = Bitmap(8, 8)
+        capB.ctx.setFillColor(gold.cgColor); capB.ctx.fillEllipse(in: CGRect(x: 0, y: 0, width: 8, height: 8))
+        L.items.append(Renderer.Item(4, [capB], Int(nc.x) - 4, Int(nc.y) - 4))
         return L
     }
 }
