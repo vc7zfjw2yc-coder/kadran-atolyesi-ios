@@ -1076,7 +1076,7 @@ enum Renderer {
 
     static let sizeLimit = 330_000
     static let hardLimit = 370_000
-    static let imageLimit = 120
+    static let imageLimit = 110   // saat ~120 resimde siyah ekranda kalıyor; güvenli pay
     static var lastShrink = 1.0
 
     static func buildFile(_ s: Design, photo: UIImage?, kind: Int = 1) -> Data {
@@ -1107,14 +1107,33 @@ enum Renderer {
             data = build(L, s, kind: kind, poster: poster)
         }
         lastShrink = total
-        // saat ~120'den fazla resimli kadranda siyah ekranda kalıyor: fazlaysa önemsiz öğeleri çıkar
+        // saat ~120'den fazla resimli kadranda siyah ekranda kalıyor: güvenli sınırın (imageLimit) altına inene kadar
+        // sırayla küçült: önce görünmez farklar (gösterge kareleri), sonra önemsizden önemliye öğeler
         var removed: [String] = []
+        var L2 = L
+        // 1) göstergeler (halka, çubuk, pil simgesi): 11 kare yerine 6 farklı kare, aradakiler tekrar (tekrarlar bir kez yazılır)
+        if FaceBuilder.lastImageCount > imageLimit {
+            let gauges: Set<Int> = [Templates.gaugeSteps, Templates.gaugeBattery, Templates.gaugeHeart]
+            var changed = false
+            for it in L2.items where it.kind == 5 && gauges.contains(it.type) && it.imgs.count == 11 {
+                let src = it.imgs
+                it.imgs = (0...10).map { src[min(10, ($0 + 1) / 2 * 2)] }
+                changed = true
+            }
+            if changed { data = build(L2, s, kind: kind, poster: poster) }
+        }
+        // 2) hâlâ fazlaysa öğeleri önemsizden başlayarak çıkar
         let order: [(String, (Item) -> Bool)] = [
             ("Bağlantı simgesi", { $0.kind == 5 && $0.type == typeLink }),
             ("Dijital saat", { $0.tag == "dijital" }),
             ("Hava güncellendi", { $0.tag == "havasaat" }),
+            ("Kalori", { $0.type == DataType.kcal }),
+            ("Hava durumu yazısı", { $0.kind == 5 && $0.type == Weather.typeIcon && $0.imgs[0].w > $0.imgs[0].h * 2 }),
+            ("Gün adı", { $0.kind == 5 && $0.type == DataType.weekday }),
+            ("Ay adı", { $0.kind == 5 && $0.type == DataType.month }),
+            ("Adım", { $0.type == DataType.steps }),
+            ("Hava simgesi", { $0.kind == 5 && $0.type == Weather.typeIcon }),
         ]
-        var L2 = L
         for (name, match) in order where FaceBuilder.lastImageCount > imageLimit {
             guard L2.items.contains(where: match) else { continue }
             L2.items.removeAll(where: match)
