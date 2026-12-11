@@ -462,7 +462,19 @@ final class Model: ObservableObject {
             self.up.upload(id: id, file: data, faceId: FaceBuilder.crc16(data), weather: weather) { ok, m in
                 self.busy = false
                 if ok { UserDefaults.standard.set(Date(), forKey: "lastFace"); if weather != nil { self.noteSync() }; UserDefaults.standard.set(Model.skyKey(), forKey: "faceSky") }
-                self.status = ok ? m + " (\(data.count / 1024) KB, \(FaceBuilder.lastImageCount) resim)" + (Renderer.lastShrink < 0.99 ? " Dosya büyük olduğu için halkalar %\(Int((1 - Renderer.lastShrink) * 100)) küçültüldü." : "") + (Renderer.lastDropped.isEmpty ? "" : " Yer kalmadığı için çıkarıldı: " + Renderer.lastDropped.joined(separator: ", ") + ".") + (FaceBuilder.lastImageCount > Renderer.imageLimit ? " Dikkat: resim sayısı yüksek, siyah ekran olursa bir öğeyi sil." : "") + " Saatin ekranına bak; görünmezse kadranlardan seç." : (m.contains("Bluetooth") ? m : m + "\nKIE OS kapalı mı ve saat yakında mı kontrol et, sonra tekrar dene.")
+                if ok {
+                    var t: String = m + " (\(data.count / 1024) KB, \(FaceBuilder.lastImageCount) resim)"
+                    if Renderer.lastShrink < 0.99 {
+                        let pc: Int = Int((1 - Renderer.lastShrink) * 100)
+                        t += " Dosya büyük olduğu için halkalar %\(pc) küçültüldü."
+                    }
+                    if !Renderer.lastDropped.isEmpty { t += " Yer kalmadığı için çıkarıldı: " + Renderer.lastDropped.joined(separator: ", ") + "." }
+                    if FaceBuilder.lastImageCount > Renderer.imageLimit { t += " Dikkat: resim sayısı yüksek, siyah ekran olursa bir öğeyi sil." }
+                    t += " Saatin ekranına bak; görünmezse kadranlardan seç."
+                    self.status = t
+                } else {
+                    self.status = m.contains("Bluetooth") ? m : m + "\nKIE OS kapalı mı ve saat yakında mı kontrol et, sonra tekrar dene."
+                }
                 self.statusColor = ok ? Color(red: 0.49, green: 0.88, blue: 0.65) : Color(red: 1, green: 0.54, blue: 0.5)
             }
         }

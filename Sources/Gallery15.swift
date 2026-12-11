@@ -2,6 +2,14 @@ import UIKit
 
 /// Tema galerisi, on beşinci paket: hava ağırlıklı kadranlar (kendi çizimimiz). Design: Ali Kıyak
 extension Gallery {
+    /// Kübik Bézier noktası (derleyici uzun ifadede zorlanmasın diye ayrı)
+    static func cubic(_ p0: CGPoint, _ p1: CGPoint, _ p2: CGPoint, _ p3: CGPoint, _ t: CGFloat, _ u: CGFloat) -> CGPoint {
+        let a: CGFloat = u * u * u, b: CGFloat = 3 * u * u * t, c: CGFloat = 3 * u * t * t, d: CGFloat = t * t * t
+        let x: CGFloat = a * p0.x + b * p1.x + c * p2.x + d * p3.x
+        let y: CGFloat = a * p0.y + b * p1.y + c * p2.y + d * p3.y
+        return CGPoint(x: x, y: y)
+    }
+
     static let extra14: [(String, String, Build)] = [
         ("Hava şeridi", "Canlı hava", { wxRibbon($0) }),
         ("Halka sayaçları", "Canlı hava", { ringCounters($0) }),
@@ -405,9 +413,7 @@ extension Gallery {
                 let p0 = pts.last ?? e.points[0]
                 for k in 1...12 {
                     let t = CGFloat(k) / 12, u = 1 - t
-                    let x = u * u * u * p0.x + 3 * u * u * t * e.points[0].x + 3 * u * t * t * e.points[1].x + t * t * t * e.points[2].x
-                    let y = u * u * u * p0.y + 3 * u * u * t * e.points[0].y + 3 * u * t * t * e.points[1].y + t * t * t * e.points[2].y
-                    pts.append(CGPoint(x: x, y: y))
+                    pts.append(cubic(p0, e.points[0], e.points[1], e.points[2], t, u))
                 }
             default: break
             }
@@ -641,8 +647,7 @@ extension Gallery {
                 let p0 = pts.last ?? q.points[0]
                 for k in 1...12 {
                     let t = CGFloat(k) / 12, u = 1 - t
-                    pts.append(CGPoint(x: u * u * u * p0.x + 3 * u * u * t * q.points[0].x + 3 * u * t * t * q.points[1].x + t * t * t * q.points[2].x,
-                                       y: u * u * u * p0.y + 3 * u * u * t * q.points[0].y + 3 * u * t * t * q.points[1].y + t * t * t * q.points[2].y))
+                    pts.append(cubic(p0, q.points[0], q.points[1], q.points[2], t, u))
                 }
             default: break
             }
