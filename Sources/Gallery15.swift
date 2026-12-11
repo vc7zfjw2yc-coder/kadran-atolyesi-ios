@@ -3,7 +3,7 @@ import UIKit
 /// Tema galerisi, on beşinci paket: hava ağırlıklı kadranlar (kendi çizimimiz). Design: Ali Kıyak
 extension Gallery {
     static let extra14: [(String, String, Build)] = [
-        ("Hava şeridi", "Canlı hava", { wxStrip($0) }),
+        ("Hava şeridi", "Canlı hava", { wxRibbon($0) }),
         ("Halka sayaçları", "Canlı hava", { ringCounters($0) }),
         ("Güneşli hava", "Canlı hava", { sunnyWeather($0) }),
     ]
@@ -32,7 +32,7 @@ extension Gallery {
 
     // MARK: Hava şeridi: üstte büyük saat, konum ve tarih, 5 sütun tahmin, altta üç yarım gösterge
 
-    static func wxStrip(_ s: Design) -> Renderer.Layout {
+    static func wxRibbon(_ s: Design) -> Renderer.Layout {
         let bg = black(), c = bg.ctx
         let e = wxExtra()
         let blue = col(80, 170, 255)
@@ -184,7 +184,7 @@ extension Gallery {
 
         var L = Renderer.Layout(bg: bg)
         // canlı yaylar: adım, saat pili, nabız (yalnız dolan kısım; iz arka planda)
-        for (i, g) in [(0, Templates.gaugeSteps), (2, Templates.gaugeBattery), (3, Templates.gaugeHeart)] {
+        for (i, g) in [(0, Templates.gaugeSteps), (2, Templates.gaugeBattery), (3, Templates.gaugeHeart)].enumerated() {
             let sl = slots[g.0]
             let bottom = sin(sl.0 * .pi / 180) > 0.2
             let a0 = bottom ? sl.0 + span / 2 : sl.0 - span / 2
