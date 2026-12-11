@@ -126,15 +126,15 @@ extension Gallery {
             text(bg, "\(e.hum)", 2, 34, .white, cx: gc.x, cy: gc.y - 4)
         }
         text(bg, "NEM", 2, 14, col(120, 220, 140), cx: gc.x, cy: gc.y + 32)
-        // halkaların soluk izleri arka plana sabit çizilir: her karede tekrar etmez, dosya küçülür
-        // ve halkalar küçültülmeden tam boyda kalır; iz koyu olduğu için saatte de görünür
-        func track(_ size: Int, _ lw: CGFloat, _ color: UIColor, _ x: Int, _ y: Int) {
-            let r = CGFloat(size) / 2 - lw / 2 - 1
-            c.setLineWidth(lw); c.setStrokeColor(color.cgColor)
-            c.strokeEllipse(in: CGRect(x: CGFloat(x) + CGFloat(size) / 2 - r, y: CGFloat(y) + CGFloat(size) / 2 - r, width: r * 2, height: r * 2))
+        // halkaların soluk izleri ayrı sabit resim: halkayla aynı grupta durur (sürükleyince birlikte gider),
+        // gönderirken arka plana gömülür (öğe ve resim sayısına eklenmez)
+        func track(_ size: Int, _ lw: CGFloat, _ color: UIColor) -> Bitmap {
+            let b = Bitmap(size, size), r = CGFloat(size) / 2 - lw / 2 - 1
+            b.ctx.setLineWidth(lw); b.ctx.setStrokeColor(color.cgColor)
+            b.ctx.strokeEllipse(in: CGRect(x: CGFloat(size) / 2 - r, y: CGFloat(size) / 2 - r, width: r * 2, height: r * 2))
+            return b
         }
-        for r in [(110, col(255, 40, 90)), (82, col(150, 255, 0)), (54, col(0, 220, 255))] { track(r.0, 11, r.1.withAlphaComponent(0.32), 74 - r.0 / 2, 436 - r.0 / 2) }
-        track(104, 8, UIColor(white: 1, alpha: 0.18), CX - 52, 436 - 52)
+        }
         // sıcaklığın ° işareti de sabit (sıcaklık sağa yaslı, ° yeri değişmez): bir öğe az, "Hava güncellendi" sığar
         let ndw = Renderer.digitSet(Renderer.font(2, 32), blueSky, blueSky)
         bg.draw(Renderer.textImage(Renderer.font(2, 32), "°", blueSky), 57 + 2 * ndw.w, 228 - ndw.h / 2)
@@ -156,11 +156,15 @@ extension Gallery {
         for it in L.items[s0...] { it.tag = "sabit_simdi" }
         // altta: aktivite halkaları (sol), pil halkası (orta)
         let n0 = L.items.count
+        for r in [(110, col(255, 40, 90)), (82, col(150, 255, 0)), (54, col(0, 220, 255))] {
+            L.items.append(Renderer.Item(4, [track(r.0, 11, r.1.withAlphaComponent(0.32))], 74 - r.0 / 2, 436 - r.0 / 2))
+        }
         for r in [(110, Templates.gaugeSteps, col(255, 40, 90), 7), (82, Templates.gaugeBattery, col(150, 255, 0), 8), (54, Templates.gaugeHeart, col(0, 220, 255), 6)] as [(Int, Int, UIColor, Int)] {
             L.items.append(Renderer.Item(5, fullRing(r.0, 11, r.2, .clear), 74 - r.0 / 2, 436 - r.0 / 2, type: r.1, sample: r.3))
         }
         for it in L.items[n0...] { it.tag = "sabit_halka" }
         let n1 = L.items.count
+        L.items.append(Renderer.Item(4, [track(104, 8, UIColor(white: 1, alpha: 0.18))], CX - 52, 436 - 52))
         L.items.append(Renderer.Item(5, fullRing(104, 8, col(60, 220, 110), .clear), CX - 52, 436 - 52, type: Templates.gaugeBattery, sample: 8))
         _ = numberItem(&L, 32, .white, CX, 436, DataType.battery, 85, Align.center)   // gün rakamlarıyla aynı resimler
         for it in L.items[n1...] { it.tag = "sabit_pil" }
