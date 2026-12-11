@@ -662,6 +662,11 @@ extension Gallery {
             c.setStrokeColor((accent ? or : UIColor(white: 1, alpha: big ? 0.7 : 0.35)).cgColor); c.setLineWidth(accent ? 4 : (big ? 2 : 1.2))
             c.move(to: p); c.addLine(to: CGPoint(x: p.x + vx / vl * l, y: p.y + vy / vl * l)); c.strokePath()
         }
+        // kenar ölçeği yazıları (fotoğraftaki gibi)
+        text(bg, "500", 2, 15, UIColor(white: 1, alpha: 0.8), cx: CGFloat(W) - 62, cy: 34)
+        text(bg, "150", 2, 15, UIColor(white: 1, alpha: 0.8), cx: CGFloat(W) - 34, cy: 300)
+        text(bg, "FT", 2, 15, UIColor(white: 1, alpha: 0.8), cx: 32, cy: 330)
+        text(bg, "M", 2, 15, UIColor(white: 1, alpha: 0.8), cx: 40, cy: CGFloat(H) - 34)
         // üstte nabız göstergesi (gökkuşağı yay)
         let hg = CGPoint(x: 236, y: 70)
         rainbowArc(c, hg, 32, 7, from: .pi * 0.75, to: .pi * 2.25)
@@ -670,8 +675,8 @@ extension Gallery {
         let dirs = ["K", "KD", "D", "GD", "G", "GB", "B", "KB"]
         let wi = dirs.firstIndex(of: e.wdir) ?? 7
         let hdg = wi * 45
-        text(bg, "\(hdg)° \(dirs[wi])", 2, 24, or, cx: 120, cy: 234)
-        text(bg, "RÜZGÂR", 2, 13, UIColor(white: 1, alpha: 0.6), cx: 120, cy: 256)
+        leftText(bg, "\(hdg)°", 2, 26, or, x: 36, cy: 150)
+        leftText(bg, dirs[wi], 2, 24, .white, x: 36 + Renderer.advance(Renderer.font(2, 26), "\(hdg)°") + 6, cy: 150)
         let y0: CGFloat = 300, x0: CGFloat = 40, x1: CGFloat = CGFloat(W) - 40
         for k in 0...60 {
             let x = x0 + (x1 - x0) * CGFloat(k) / 60
@@ -689,12 +694,24 @@ extension Gallery {
         c.setFillColor(or.cgColor)
         c.move(to: CGPoint(x: (x0 + x1) / 2, y: y0 - 22)); c.addLine(to: CGPoint(x: (x0 + x1) / 2 - 7, y: y0 - 34)); c.addLine(to: CGPoint(x: (x0 + x1) / 2 + 7, y: y0 - 34)); c.fillPath()
         // küçük kadranlar (sağda): çerçeveler
-        let sd1 = CGPoint(x: CGFloat(W) - 70, y: 372), sd2 = CGPoint(x: CGFloat(W) - 150, y: 420)
+        let sd1 = CGPoint(x: CGFloat(W) - 72, y: 196), sd2 = CGPoint(x: CGFloat(W) - 64, y: 270)
         for sp in [sd1, sd2] {
             c.setFillColor(col(26, 26, 30).cgColor); c.fillEllipse(in: CGRect(x: sp.x - 34, y: sp.y - 34, width: 68, height: 68))
             c.setStrokeColor(UIColor(white: 1, alpha: 0.25).cgColor); c.setLineWidth(1.5)
             c.strokeEllipse(in: CGRect(x: sp.x - 34, y: sp.y - 34, width: 68, height: 68))
         }
+        // küçük pusula gülü ve turuncu üçgen (süs)
+        for k in 0..<8 {
+            let a = CGFloat(k) * .pi / 4
+            text(bg, ["K", "KD", "D", "GD", "G", "GB", "B", "KB"][k], 2, 8, UIColor(white: 1, alpha: 0.75), cx: sd1.x + sin(a) * 25, cy: sd1.y - cos(a) * 25)
+        }
+        c.setStrokeColor(UIColor.white.cgColor); c.setLineWidth(2)
+        c.move(to: CGPoint(x: sd1.x - 14, y: sd1.y)); c.addLine(to: CGPoint(x: sd1.x + 14, y: sd1.y)); c.strokePath()
+        c.move(to: CGPoint(x: sd1.x, y: sd1.y - 14)); c.addLine(to: CGPoint(x: sd1.x, y: sd1.y + 14)); c.strokePath()
+        c.setFillColor(or.cgColor)
+        c.move(to: CGPoint(x: sd2.x, y: sd2.y - 16)); c.addLine(to: CGPoint(x: sd2.x - 15, y: sd2.y + 12)); c.addLine(to: CGPoint(x: sd2.x + 15, y: sd2.y + 12)); c.fillPath()
+        c.setFillColor(UIColor.black.cgColor)
+        c.move(to: CGPoint(x: sd2.x, y: sd2.y - 4)); c.addLine(to: CGPoint(x: sd2.x - 6, y: sd2.y + 8)); c.addLine(to: CGPoint(x: sd2.x + 6, y: sd2.y + 8)); c.fillPath()
         // gün batımı / doğumu kartı
         let sc = CGPoint(x: 150, y: 400)
         c.setFillColor(col(26, 26, 30).cgColor); c.fillEllipse(in: CGRect(x: sc.x - 40, y: sc.y - 40, width: 80, height: 80))
@@ -714,8 +731,8 @@ extension Gallery {
         let hd = Renderer.digitSet(Renderer.font(2, 26), .white, .white)
         L.items.append(Renderer.Item(6, hd.imgs, Int(hg.x), Int(hg.y) - 2 - hd.h / 2, type: DataType.heart, align: Align.center, dw: hd.w, dh: hd.h, sample: 72))
         // büyük ince saat (sağda)
-        let ck = clk(3, 118, W - 150, .white, .white)
-        putClock(&L, ck, 108, x: W - 30 - (4 * ck.dw + ck.cw))
+        let ck = clk(2, 104, W - 150, .white, .white)
+        putClock(&L, ck, 112, x: W - 112 - (4 * ck.dw + ck.cw))
         // solda etkinlik halkaları: adım (dış, kırmızı) ve pil (iç, yeşil)
         let rc = CGPoint(x: 66, y: 380)
         for (sz, colr, ty, smp) in [(92, col(255, 40, 90), Templates.gaugeSteps, 7), (64, col(150, 255, 0), Templates.gaugeBattery, 8)] {
@@ -724,16 +741,16 @@ extension Gallery {
             L.items.append(Renderer.Item(5, fullRing(sz, 11, colr, .clear), Int(rc.x) - sz / 2, Int(rc.y) - sz / 2, type: ty, sample: smp))
             for it in L.items[k0...] { it.tag = "sabit_halka" }
         }
-        // küçük kadranlar: canlı hava simgesi ve sıcaklık
-        liveIcon(&L, 42, Int(sd1.x) - 21, Int(sd1.y) - 21)
-        let td = Renderer.digitSet(Renderer.font(2, 26), .white, .white)
+        // canlı sıcaklık: cetvelin sağında turuncu (fotoğraftaki "0°")
+        let td = Renderer.digitSet(Renderer.font(2, 26), or, or)
         let minus = Bitmap(td.w, td.h)
-        minus.ctx.setFillColor(UIColor.white.cgColor)
+        minus.ctx.setFillColor(or.cgColor)
         minus.ctx.fill(CGRect(x: CGFloat(td.w) * 0.18, y: CGFloat(td.h) * 0.46, width: CGFloat(td.w) * 0.64, height: CGFloat(td.h) * 0.09))
-        let t = Renderer.Item(6, td.imgs, Int(sd2.x), Int(sd2.y) - td.h / 2, type: Weather.typeTemp, align: Align.center, dw: td.w, dh: td.h, sample: 9)
+        let t = Renderer.Item(6, td.imgs, W - 50, 340 - td.h / 2, type: Weather.typeTemp, align: Align.right, dw: td.w, dh: td.h, sample: 0)
         t.minus = minus
         L.items.append(t)
-        L.wxTimeY = 186
+        L.items.append(Renderer.Item(4, [Renderer.textImage(Renderer.font(2, 26), "°", or)], W - 49, 340 - td.h / 2))
+        L.wxTimeY = 226
         L.wxTimeSmall = true
         return L
     }
