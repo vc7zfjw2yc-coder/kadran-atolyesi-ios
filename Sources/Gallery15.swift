@@ -675,8 +675,8 @@ extension Gallery {
         let dirs = ["K", "KD", "D", "GD", "G", "GB", "B", "KB"]
         let wi = dirs.firstIndex(of: e.wdir) ?? 7
         let hdg = wi * 45
-        leftText(bg, "\(hdg)°", 2, 26, or, x: 36, cy: 150)
-        leftText(bg, dirs[wi], 2, 24, .white, x: 36 + Renderer.advance(Renderer.font(2, 26), "\(hdg)°") + 6, cy: 150)
+        leftText(bg, "\(hdg)°", 2, 26, or, x: 36, cy: 254)
+        leftText(bg, dirs[wi], 2, 24, .white, x: 36 + Renderer.advance(Renderer.font(2, 26), "\(hdg)°") + 6, cy: 254)
         let y0: CGFloat = 300, x0: CGFloat = 40, x1: CGFloat = CGFloat(W) - 40
         for k in 0...60 {
             let x = x0 + (x1 - x0) * CGFloat(k) / 60
@@ -750,7 +750,7 @@ extension Gallery {
         t.minus = minus
         L.items.append(t)
         L.items.append(Renderer.Item(4, [Renderer.textImage(Renderer.font(2, 26), "°", or)], W - 49, 340 - td.h / 2))
-        L.wxTimeY = 226
+        L.wxTimeY = 224
         L.wxTimeSmall = true
         return L
     }
