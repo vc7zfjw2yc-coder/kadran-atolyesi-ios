@@ -760,6 +760,9 @@ struct ContentView: View {
                 section("Renk")
                 colorRow(Renderer.linkColors, m.d.wxIconColor ?? 1, 36) { m.d.wxIconColor = $0 }
             }
+            section("Yeri")
+            chips(["Derecenin önünde", "Derecenin arkasında"], (m.d.wxIconAfter ?? false) ? 1 : 0) { m.d.wxIconAfter = $0 == 1 }
+            Text("Önündeyken tek haneli sıcaklıkta (1°, 5°) bulutla sayı arasında boşluk kalır; arkasında boşluk olmaz.").font(.footnote).foregroundColor(.gray)
             section("Boyut")
             sizeRow("hava", "Boyut")
             if m.d.showWxTime { sizeRow("havasaat", "Hava güncellendi") }

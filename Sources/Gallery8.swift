@@ -94,7 +94,12 @@ extension Gallery {
         L.items.append(t)
         let deg = Renderer.textImage(Renderer.font(2, size * 0.7), "°C", color)
         L.items.append(Renderer.Item(4, [deg], right + 2, y))
-        liveIcon(&L, iz, right - 2 * nd.w - iz - 4, y + nd.h / 2 - iz / 2)
+        // sıcaklık sağa yaslı: simge önde olursa tek haneli sıcaklıkta arada boşluk kalır; "arkada" seçilirse °C'nin hemen yanına
+        if Renderer.wxIconAfter {
+            liveIcon(&L, iz, right + 2 + deg.w + 6, y + nd.h / 2 - iz / 2)
+        } else {
+            liveIcon(&L, iz, right - 2 * nd.w - iz - 4, y + nd.h / 2 - iz / 2)
+        }
         return iz + 4 + 2 * nd.w + deg.w + 2
     }
 }

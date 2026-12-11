@@ -82,6 +82,7 @@ struct Design: Codable {
     var digiOn: Bool? = nil, digiColor: Int? = nil, digiFont: Int? = nil   // her kadrana eklenebilen dijital saat
     var batOrder: Int? = nil   // 0: [simge] %85, 1: 85% [simge]
     var wxIconStyle: Int? = nil, wxIconColor: Int? = nil       // hava simgesi
+    var wxIconAfter: Bool? = nil   // hava simgesi derecenin arkasında (tek haneli sıcaklıkta boşluk kalmaz)
     var stepStyle: Int? = nil, stepColor: Int? = nil           // adım simgesi
     var heartStyle: Int? = nil, heartColor: Int? = nil         // nabız simgesi   // pil simgesi: biçim ve renk (nil: kadranın kendi rengi)
     var cv: CanvasSpec? = nil   // kendi kadranın: zemin, katmanlar, öğe renkleri
@@ -579,6 +580,7 @@ enum Renderer {
     static let wxIconStyles = ["Renkli", "Tek renk", "Neon", "Daireli"]
     static let stepStyles = ["Ayak izi", "Oklar", "Daireli", "Yürüyüş"]
     static let heartStyles = ["Kalp", "Çizgi kalp", "Nabız çizgisi", "Kalp ve çizgi"]
+    static var wxIconAfter = false
     static var wxIconStyle = 0, wxIconColor: Int? = nil, stepStyle = 0, stepColor: Int? = nil, heartStyle = 0, heartColor: Int? = nil
 
     static func pal(_ i: Int) -> UIColor { let k = linkColors[min(max(0, i), linkColors.count - 1)]; return UIColor(red: k[0] / 255, green: k[1] / 255, blue: k[2] / 255, alpha: 1) }
@@ -670,7 +672,7 @@ enum Renderer {
         Gallery.photo = photo
         linkStyle = s.linkStyle ?? 0; linkColor = s.linkColor ?? 0; linkScale = 1.5
         batStyle = s.batStyle ?? 0; batColor = s.batColor
-        wxIconStyle = s.wxIconStyle ?? 0; wxIconColor = s.wxIconColor
+        wxIconStyle = s.wxIconStyle ?? 0; wxIconColor = s.wxIconColor; wxIconAfter = s.wxIconAfter ?? false
         stepStyle = s.stepStyle ?? 0; stepColor = s.stepColor; heartStyle = s.heartStyle ?? 0; heartColor = s.heartColor
         batteryIcons = [:]
         var dropped: [String] = []
