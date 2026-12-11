@@ -6,6 +6,7 @@ extension Gallery {
         ("Hava şeridi", "Canlı hava", { wxRibbon($0) }),
         ("Halka sayaçları", "Canlı hava", { ringCounters($0) }),
         ("Güneşli hava", "Canlı hava", { sunnyWeather($0) }),
+        ("Sade melez", "Analog", { plainHybrid($0) }),
     ]
 
     static func rightText(_ b: Bitmap, _ t: String, _ font: Int, _ size: CGFloat, _ color: UIColor, right: CGFloat, cy: CGFloat) {
@@ -317,6 +318,69 @@ extension Gallery {
         for it in L.items[n0...] { it.tag = "sabit_hava" }
         L.wxTimeY = 186
         L.wxTimeSmall = true
+        return L
+    }
+
+    // MARK: Sade melez: üstte ince dijital saat, sıcaklık ve tarih; altta silik çentikli analog saat, en altta not / yaklaşan takvim notu
+
+    static func plainHybrid(_ s: Design) -> Renderer.Layout {
+        let bg = black(), c = bg.ctx
+        let orange = col(255, 140, 30), dim = UIColor(white: 0.28, alpha: 1)
+        let hc = CGPoint(x: CGFloat(CX), y: 312), hr: CGFloat = 128
+        // saat başı çentikleri (silik)
+        c.setLineCap(.round); c.setStrokeColor(dim.cgColor); c.setLineWidth(2.5)
+        for i in 0..<12 {
+            let a = CGFloat(i) * .pi / 6
+            let r0: CGFloat = i % 3 == 0 ? hr - 26 : hr - 18
+            c.move(to: CGPoint(x: hc.x + sin(a) * r0, y: hc.y - cos(a) * r0)); c.addLine(to: CGPoint(x: hc.x + sin(a) * hr, y: hc.y - cos(a) * hr)); c.strokePath()
+        }
+        // en alt satır: yaklaşan takvim notu (Takvim notları)
+        var line = ""
+        if let up = CalMarks.upcoming().first {
+            let f = DateFormatter(); f.locale = Locale(identifier: "tr_TR"); f.dateFormat = "d MMMM"
+            let nm = CalMarks.types[min(up.1, CalMarks.types.count - 1)].name
+            line = Calendar.current.isDateInToday(up.0) ? "\(nm) bugün" : "\(nm) · \(f.string(from: up.0))"
+        }
+        if !line.isEmpty { leftText(bg, line, 2, 26, .white, x: 30, cy: 466) }
+        var L = Renderer.Layout(bg: bg)
+        // ince dijital saat
+        let ck = clk(3, 84, 250, .white, .white)
+        putClock(&L, ck, 26, x: 30)
+        // sağ üst: canlı sıcaklık
+        let n0 = L.items.count
+        let td = Renderer.digitSet(Renderer.font(3, 34), .white, .white)
+        let minus = Bitmap(td.w, td.h)
+        minus.ctx.setFillColor(UIColor.white.cgColor)
+        minus.ctx.fill(CGRect(x: CGFloat(td.w) * 0.18, y: CGFloat(td.h) * 0.46, width: CGFloat(td.w) * 0.64, height: CGFloat(td.h) * 0.06))
+        let t = Renderer.Item(6, td.imgs, W - 44, 40, type: Weather.typeTemp, align: Align.right, dw: td.w, dh: td.h, sample: 23)
+        t.minus = minus
+        L.items.append(t)
+        L.items.append(Renderer.Item(4, [Renderer.textImage(Renderer.font(3, 34), "°", .white)], W - 43, 40))
+        for it in L.items[n0...] { it.tag = "sabit_hava" }
+        // tarih: gün adı (kalın), ay, gün (turuncu)
+        let dw = Renderer.wordSet(Renderer.font(1, 28), Renderer.days, .white)
+        let mw = Renderer.wordSet(Renderer.font(2, 28), Renderer.months, .white)
+        let dd = Renderer.digitSet(Renderer.font(2, 28), orange, orange)
+        let y = 126
+        L.items.append(Renderer.Item(5, dw.imgs, 30, y, type: DataType.weekday, sample: Templates.now().dow))
+        L.items.append(Renderer.Item(5, mw.imgs, 30 + dw.w + 14, y + (dw.h - mw.h) / 2, type: DataType.month, sample: Templates.now().month))
+        L.items.append(Renderer.Item(6, dd.imgs, 30 + dw.w + 14 + mw.w + 12, y + (dw.h - dd.h) / 2, type: DataType.day, dw: dd.w, dh: dd.h, sample: Templates.now().day))
+        // ibreler: koyu gri akrep ve yelkovan, turuncu saniye
+        let hourB = Analog.handImage(12, 70, 0, UIColor(white: 0.42, alpha: 1), outline: false)
+        let minB = Analog.handImage(12, 110, 0, UIColor(white: 0.42, alpha: 1), outline: false)
+        let secB = Bitmap(8, 150)
+        secB.ctx.setFillColor(orange.cgColor)
+        secB.ctx.fill(CGRect(x: 3, y: 0, width: 2.5, height: 150))
+        let cal = Calendar(identifier: .gregorian), d = Date()
+        let h = cal.component(.hour, from: d) % 12, m = cal.component(.minute, from: d), sc = cal.component(.second, from: d)
+        for (b, py, ty, a) in [(hourB, 70, DataType.handHour, h * 30 + m / 2), (minB, 110, DataType.handMinute, m * 6), (secB, 124, DataType.handSecond, sc * 6)] {
+            Analog.addHand(&L, b, b.w / 2, py, ty, a)
+            L.items.last!.x = Int(hc.x); L.items.last!.y = Int(hc.y)
+        }
+        let capB = Bitmap(16, 16)
+        capB.ctx.setFillColor(orange.cgColor); capB.ctx.fillEllipse(in: CGRect(x: 0, y: 0, width: 16, height: 16))
+        capB.ctx.setFillColor(UIColor.black.cgColor); capB.ctx.fillEllipse(in: CGRect(x: 6, y: 6, width: 4, height: 4))
+        L.items.append(Renderer.Item(4, [capB], Int(hc.x) - 8, Int(hc.y) - 8))
         return L
     }
 }
