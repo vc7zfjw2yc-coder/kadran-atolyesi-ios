@@ -9,6 +9,7 @@ extension Gallery {
         ("Nabız ve halkalar", "Dijital", { pulseRings($0) }),
         ("Analog takvim", "Apple tarzı", { analogCalendar($0) }),
         ("Haftalık ajanda", "Canlı hava", { weekAgenda($0) }),
+        ("Birlik ışıkları", "Apple tarzı", { unityLights($0) }),
     ]
 
     static let fullDaysTitle = ["Pzt,", "Sal,", "Çar,", "Per,", "Cum,", "Cmt,", "Paz,"]
@@ -482,6 +483,86 @@ extension Gallery {
         for it in L.items[n0...] { it.tag = "sabit_hava" }
         L.wxTimeY = 476
         L.wxTimeSmall = true
+        return L
+    }
+
+    /// Koyu geniş ibre, kenarlarında renkli parıltı (uç yukarıda, pivot altta, pay kenarda)
+    static func glowBlade(_ len: Int, _ glow: UIColor) -> (Bitmap, Int) {
+        let m = 12, bw = 30
+        let w = bw + 2 * m, piv = len + m
+        let b = Bitmap(w, piv + 8), c = b.ctx
+        let cx = CGFloat(w) / 2, pv = CGFloat(piv), top = CGFloat(m), hw = CGFloat(bw) / 2
+        let p = CGMutablePath()
+        p.move(to: CGPoint(x: cx - 4, y: pv))
+        p.addLine(to: CGPoint(x: cx - hw, y: pv - 30))
+        p.addLine(to: CGPoint(x: cx - hw, y: top + 16))
+        p.addLine(to: CGPoint(x: cx, y: top))
+        p.addLine(to: CGPoint(x: cx + hw, y: top + 16))
+        p.addLine(to: CGPoint(x: cx + hw, y: pv - 30))
+        p.addLine(to: CGPoint(x: cx + 4, y: pv))
+        p.closeSubpath()
+        // parıltı
+        c.saveGState()
+        c.setShadow(offset: .zero, blur: 10, color: glow.cgColor)
+        c.setStrokeColor(glow.withAlphaComponent(0.9).cgColor); c.setLineWidth(3); c.setLineJoin(.round)
+        c.addPath(p); c.strokePath()
+        c.restoreGState()
+        c.setStrokeColor(UIColor(white: 1, alpha: 0.85).cgColor); c.setLineWidth(1.4)
+        c.addPath(p); c.strokePath()
+        // koyu gövde
+        c.setFillColor(col(24, 24, 26).cgColor)
+        c.addPath(p); c.fillPath()
+        return (b, piv)
+    }
+
+    // MARK: Birlik ışıkları (Apple Unity Lights tarzı): siyah üstünde yeşil, turuncu ve kırmızı ışık, koyu ibreler parlak kenarlı, sarı saniye
+
+    static func unityLights(_ s: Design) -> Renderer.Layout {
+        let bg = black(), c = bg.ctx
+        let ctr = CGPoint(x: CGFloat(CX), y: CGFloat(CY))
+        let space = CGColorSpaceCreateDeviceRGB()
+        // ışık lekeleri (üst yarıda, merkeze doğru toplanır)
+        c.saveGState()
+        c.clip(to: CGRect(x: 0, y: 0, width: CGFloat(W), height: ctr.y + 30))
+        let blobs: [(CGPoint, CGFloat, UIColor, CGFloat)] = [
+            (CGPoint(x: 90, y: 150), 230, col(70, 200, 80), 0.75),
+            (CGPoint(x: 205, y: 40), 230, col(200, 140, 40), 0.6),
+            (CGPoint(x: 330, y: 140), 230, col(230, 60, 70), 0.75),
+        ]
+        c.setBlendMode(.screen)
+        for (p, r, cl, a) in blobs {
+            let g0: CGColor = cl.withAlphaComponent(a).cgColor, g1: CGColor = cl.withAlphaComponent(0).cgColor
+            let g = CGGradient(colorsSpace: space, colors: [g0, g1] as CFArray, locations: [0, 1])!
+            c.drawRadialGradient(g, startCenter: p, startRadius: 0, endCenter: p, endRadius: r, options: [])
+        }
+        // merkezde hafif beyaz ışık
+        let w0: CGColor = UIColor(white: 1, alpha: 0.35).cgColor, w1: CGColor = UIColor(white: 1, alpha: 0).cgColor
+        let wg = CGGradient(colorsSpace: space, colors: [w0, w1] as CFArray, locations: [0, 1])!
+        c.drawRadialGradient(wg, startCenter: ctr, startRadius: 0, endCenter: ctr, endRadius: 90, options: [])
+        c.restoreGState()
+        // alt kenara doğru kararma
+        let d0: CGColor = UIColor(white: 0, alpha: 0).cgColor, d1: CGColor = UIColor(white: 0, alpha: 1).cgColor
+        let dg = CGGradient(colorsSpace: space, colors: [d0, d1] as CFArray, locations: [0, 1])!
+        c.drawLinearGradient(dg, start: CGPoint(x: 0, y: ctr.y - 40), end: CGPoint(x: 0, y: ctr.y + 30), options: [])
+
+        var L = Renderer.Layout(bg: bg)
+        let (hourB, hp) = glowBlade(96, col(120, 255, 130))
+        let (minB, mp) = glowBlade(160, col(255, 120, 140))
+        let yel = col(240, 230, 40)
+        let secLen = 165, tail = 22
+        let secB = Bitmap(6, secLen + tail)
+        secB.ctx.setFillColor(yel.cgColor)
+        secB.ctx.fill(CGRect(x: 2, y: 0, width: 2, height: secLen + tail))
+        let cal = Calendar(identifier: .gregorian), d = Date()
+        let h = cal.component(.hour, from: d) % 12, m = cal.component(.minute, from: d), sc = cal.component(.second, from: d)
+        Analog.addHand(&L, hourB, hourB.w / 2, hp, DataType.handHour, h * 30 + m / 2)
+        Analog.addHand(&L, minB, minB.w / 2, mp, DataType.handMinute, m * 6)
+        Analog.addHand(&L, secB, secB.w / 2, secLen, DataType.handSecond, sc * 6)
+        // göbek: sarı halka, ortası siyah
+        let capB = Bitmap(14, 14)
+        capB.ctx.setFillColor(yel.cgColor); capB.ctx.fillEllipse(in: CGRect(x: 0, y: 0, width: 14, height: 14))
+        capB.ctx.setFillColor(UIColor.black.cgColor); capB.ctx.fillEllipse(in: CGRect(x: 4, y: 4, width: 6, height: 6))
+        L.items.append(Renderer.Item(4, [capB], CX - 7, CY - 7))
         return L
     }
 }
