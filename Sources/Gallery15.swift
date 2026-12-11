@@ -8,6 +8,7 @@ extension Gallery {
         ("Güneşli hava", "Canlı hava", { sunnyWeather($0) }),
         ("Sade melez", "Analog", { plainHybrid($0) }),
         ("Turuncu nabız", "Apple tarzı", { orangePulse($0) }),
+        ("Turuncu pusula", "Apple tarzı", { orangeCompass($0) }),
     ]
 
     static func rightText(_ b: Bitmap, _ t: String, _ font: Int, _ size: CGFloat, _ color: UIColor, right: CGFloat, cy: CGFloat) {
@@ -491,5 +492,116 @@ extension Gallery {
         b.ctx.setLineWidth(lw); b.ctx.setStrokeColor(color.cgColor)
         b.ctx.strokeEllipse(in: CGRect(x: CGFloat(size) / 2 - r, y: CGFloat(size) / 2 - r, width: r * 2, height: r * 2))
         return b
+    }
+
+    // MARK: Turuncu pusula: turuncu derece halkası, krem renkli yazılı iç halka, analog ibreler, üç küçük kadran ve köşelerde bilgiler
+
+    static func orangeCompass(_ s: Design) -> Renderer.Layout {
+        let bg = black(), c = bg.ctx
+        let e = wxExtra()
+        let or = col(255, 110, 20), cream = col(245, 232, 215), green = col(60, 220, 90)
+        let cen = CGPoint(x: CGFloat(CX), y: CGFloat(CY))
+        func p(_ deg: CGFloat, _ r: CGFloat) -> CGPoint { let a = (deg - 90) * .pi / 180; return CGPoint(x: cen.x + cos(a) * r, y: cen.y + sin(a) * r) }
+        // dış turuncu derece halkası
+        c.setStrokeColor(or.cgColor); c.setLineWidth(30)
+        c.strokeEllipse(in: CGRect(x: cen.x - 172, y: cen.y - 172, width: 344, height: 344))
+        c.setLineCap(.butt)
+        for k in 0..<72 {
+            let d = CGFloat(k) * 5, big = k % 6 == 0
+            if big && k % 6 == 0 && k != 0 { }
+            c.setStrokeColor(UIColor(white: 0, alpha: 0.85).cgColor); c.setLineWidth(big ? 3 : 1.5)
+            if k % 6 != 0 { c.move(to: p(d, 186)); c.addLine(to: p(d, 178)); c.strokePath() }
+        }
+        for k in 0..<12 {
+            let d = CGFloat(k) * 30
+            let t = k == 0 ? "K" : "\(k * 30)"
+            let pp = p(d, 172)
+            if k == 0 {
+                // kuzey: üçgen
+                c.setFillColor(UIColor.black.cgColor)
+                c.move(to: CGPoint(x: pp.x, y: pp.y - 10)); c.addLine(to: CGPoint(x: pp.x - 9, y: pp.y + 8)); c.addLine(to: CGPoint(x: pp.x + 9, y: pp.y + 8)); c.fillPath()
+            } else {
+                text(bg, t, 2, 15, .black, cx: pp.x, cy: pp.y)
+            }
+        }
+        // krem iç halka ve üzerinde kavisli yazılar
+        c.setStrokeColor(cream.cgColor); c.setLineWidth(24)
+        c.strokeEllipse(in: CGRect(x: cen.x - 144, y: cen.y - 144, width: 288, height: 288))
+        c.setStrokeColor(or.cgColor); c.setLineWidth(2.5)
+        c.strokeEllipse(in: CGRect(x: cen.x - 157, y: cen.y - 157, width: 314, height: 314))
+        c.strokeEllipse(in: CGRect(x: cen.x - 131, y: cen.y - 131, width: 262, height: 262))
+        let hm: String = { let f = DateFormatter(); f.dateFormat = "HH:mm"; return f.string(from: UserDefaults.standard.object(forKey: "xAt") as? Date ?? Date()) }()
+        arcText(bg, e.city.uppercased(with: Locale(identifier: "tr_TR")), cx: cen.x, cy: cen.y, r: 144, deg: -90, size: 15, color: or)
+        arcText(bg, "GÜNCELLENDİ \(hm)", cx: cen.x, cy: cen.y, r: 144, deg: 90, size: 15, color: or)
+        if e.wind >= 0 { arcText(bg, "RÜZGÂR \(e.wind) KM/SA", cx: cen.x, cy: cen.y, r: 144, deg: 180, size: 13, color: or) }
+        if e.hum >= 0 { arcText(bg, "NEM %\(e.hum)", cx: cen.x, cy: cen.y, r: 144, deg: 0, size: 13, color: or) }
+        // iç kadran: saat çentikleri
+        for k in 0..<60 {
+            let big = k % 5 == 0
+            c.setStrokeColor(UIColor(white: 1, alpha: big ? 0.9 : 0.35).cgColor); c.setLineWidth(big ? 3 : 1.2)
+            c.move(to: p(CGFloat(k) * 6, 128)); c.addLine(to: p(CGFloat(k) * 6, big ? 116 : 122)); c.strokePath()
+        }
+        // üstte rüzgâr yönü ve yeşil noktalar
+        text(bg, e.wdir.isEmpty ? "--" : e.wdir, 2, 20, .white, cx: cen.x, cy: cen.y - 82)
+        for k in 0..<4 {
+            c.setFillColor(green.withAlphaComponent(k < 3 ? 1 : 0.3).cgColor)
+            c.fillEllipse(in: CGRect(x: cen.x - 34 + CGFloat(k) * 18, y: cen.y - 62, width: 10, height: 10))
+        }
+        // küçük kadranlar: sol hava, sağ nabız, alt pil
+        let subs: [CGPoint] = [CGPoint(x: cen.x - 62, y: cen.y + 4), CGPoint(x: cen.x + 62, y: cen.y + 4), CGPoint(x: cen.x, y: cen.y + 66)]
+        for sp in subs {
+            c.setStrokeColor(UIColor(white: 1, alpha: 0.3).cgColor); c.setLineWidth(1.5)
+            c.strokeEllipse(in: CGRect(x: sp.x - 34, y: sp.y - 34, width: 68, height: 68))
+        }
+        sym(bg, "heart.fill", 12, col(255, 70, 90), cx: subs[1].x, cy: subs[1].y + 20)
+        sym(bg, "bolt.fill", 12, green, cx: subs[2].x, cy: subs[2].y + 20)
+        // köşeler: sol üst sıcaklık, sağ üst UV, sol alt gün batımı, sağ alt adım
+        sym(bg, "location.fill", 16, or, cx: 24, cy: 28)
+        if e.uv >= 0 {
+            rightText(bg, "UV", 2, 18, col(255, 200, 40), right: CGFloat(W) - 52, cy: 30)
+            text(bg, "\(e.uv)", 2, 30, .white, cx: CGFloat(W) - 28, cy: 30)
+            let frac = min(1, CGFloat(e.uv) / 11)
+            c.setLineCap(.round); c.setLineWidth(6)
+            c.setStrokeColor(UIColor(white: 1, alpha: 0.15).cgColor); c.move(to: CGPoint(x: CGFloat(W) - 150, y: 56)); c.addLine(to: CGPoint(x: CGFloat(W) - 16, y: 56)); c.strokePath()
+            c.setStrokeColor(col(170, 90, 255).cgColor); c.move(to: CGPoint(x: CGFloat(W) - 150, y: 56)); c.addLine(to: CGPoint(x: CGFloat(W) - 150 + 134 * frac, y: 56)); c.strokePath()
+        }
+        sym(bg, e.nextIsSet ? "sunset.fill" : "sunrise.fill", 20, or, cx: 28, cy: CGFloat(H) - 58)
+        leftText(bg, e.nextTime, 2, 22, or, x: 16, cy: CGFloat(H) - 30)
+        var L = Renderer.Layout(bg: bg)
+        // sol üst canlı sıcaklık
+        let td = Renderer.digitSet(Renderer.font(2, 24), .white, .white)
+        let minus = Bitmap(td.w, td.h)
+        minus.ctx.setFillColor(UIColor.white.cgColor)
+        minus.ctx.fill(CGRect(x: CGFloat(td.w) * 0.18, y: CGFloat(td.h) * 0.46, width: CGFloat(td.w) * 0.64, height: CGFloat(td.h) * 0.09))
+        let t = Renderer.Item(6, td.imgs, 40, 28 - td.h / 2, type: Weather.typeTemp, align: Align.left, dw: td.w, dh: td.h, sample: 4)
+        t.minus = minus
+        L.items.append(t)
+        // küçük kadranlar: canlı hava simgesi, nabız yayı ve sayısı, pil sayısı
+        liveIcon(&L, 40, Int(subs[0].x) - 20, Int(subs[0].y) - 20)
+        let arc = (0...10).map { i -> Bitmap in
+            let b = Bitmap(68, 68), bc = b.ctx
+            bc.setLineCap(.round); bc.setLineWidth(5)
+            bc.setStrokeColor(UIColor(white: 1, alpha: 0.15).cgColor)
+            bc.addArc(center: CGPoint(x: 34, y: 34), radius: 30, startAngle: .pi * 0.75, endAngle: .pi * 2.25, clockwise: false); bc.strokePath()
+            if i > 0 {
+                bc.setStrokeColor(green.cgColor)
+                bc.addArc(center: CGPoint(x: 34, y: 34), radius: 30, startAngle: .pi * 0.75, endAngle: .pi * 0.75 + .pi * 1.5 * CGFloat(i) / 10, clockwise: false); bc.strokePath()
+            }
+            return b
+        }
+        L.items.append(Renderer.Item(5, arc, Int(subs[1].x) - 34, Int(subs[1].y) - 34, type: Templates.gaugeHeart, sample: 6))
+        let sd = Renderer.digitSet(Renderer.font(2, 24), .white, .white)
+        L.items.append(Renderer.Item(6, sd.imgs, Int(subs[1].x), Int(subs[1].y) - 4 - sd.h / 2, type: DataType.heart, align: Align.center, dw: sd.w, dh: sd.h, sample: 61))
+        L.items.append(Renderer.Item(6, sd.imgs, Int(subs[2].x), Int(subs[2].y) - 4 - sd.h / 2, type: DataType.battery, align: Align.center, dw: sd.w, dh: sd.h, sample: 85))
+        // sağ alt: adım halkası ve adım sayısı
+        L.items.append(Renderer.Item(4, [ringTrack(52, 7, col(255, 60, 90).withAlphaComponent(0.25))], W - 64, H - 64))
+        L.items.append(Renderer.Item(5, fullRing(52, 7, col(255, 60, 90), .clear), W - 64, H - 64, type: Templates.gaugeSteps, sample: 7))
+        let st = Renderer.digitSet(Renderer.font(2, 20), green, green)
+        L.items.append(Renderer.Item(6, st.imgs, W - 72, H - 38 - st.h / 2, type: DataType.steps, align: Align.right, dw: st.w, dh: st.h, sample: 3500))
+        // ibreler
+        hands(&L, hour: baton(12, 84, 16, .white), hourLen: 84, minute: baton(9, 118, 18, .white), minuteLen: 118,
+              second: needle(126, 24, or, 2), secondLen: 126, cap: or)
+        L.wxTimeY = nil
+        return L
     }
 }
