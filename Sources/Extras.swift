@@ -92,7 +92,7 @@ extension Smart {
         let from = d0.addingTimeInterval(-6 * 3600), to = d0.addingTimeInterval(14 * 3600)
         let r = HealthLog.sleep.filter { $0.t >= from && $0.t <= to }
         var tot: TimeInterval = 0
-        for (i, s) in r.enumerated() where s.stage != 0 {
+        for (i, s) in r.enumerated() where [0, 1, 5].contains(s.stage) {   // 2 uyanık, diğerleri uyanma anı
             let e = i + 1 < r.count ? r[i + 1].t : s.t.addingTimeInterval(600)
             tot += e.timeIntervalSince(s.t)
         }
@@ -194,7 +194,7 @@ extension Model {
                 if sl > 3600 {
                     ud.set(day, forKey: "sSleepDay")
                     let night = HealthLog.lastNight()
-                    let deep = night.filter { $0.stage == 2 }.reduce(0.0) { $0 + $1.end.timeIntervalSince($1.start) }
+                    let deep = night.filter { $0.stage == 0 }.reduce(0.0) { $0 + $1.end.timeIntervalSince($1.start) }
                     msg = ("Günaydın", "Dün gece \(Smart.hm(sl)) uyudun" + (deep > 0 ? ", derin uyku \(Smart.hm(deep))." : "."))
                 }
             } else if wantInact {

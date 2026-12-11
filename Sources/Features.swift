@@ -40,10 +40,10 @@ enum HealthLog {
     }
 
     static func stageName(_ s: Int) -> String {
-        switch s { case 0: return "Uyanık"; case 1: return "Hafif"; case 2: return "Derin"; case 5: return "REM"; default: return "Evre \(s)" }
+        switch s { case 0: return "Derin"; case 1: return "Hafif"; case 2: return "Uyanık"; case 5: return "REM"; default: return "Evre \(s)" }
     }
     static func stageColor(_ s: Int) -> Color {
-        switch s { case 0: return Color(red: 1, green: 0.6, blue: 0.3); case 1: return Color(red: 0.4, green: 0.6, blue: 1); case 2: return Color(red: 0.3, green: 0.3, blue: 0.85); case 5: return Color(red: 0.6, green: 0.4, blue: 1); default: return .gray }
+        switch s { case 0: return Color(red: 0.3, green: 0.3, blue: 0.85); case 1: return Color(red: 0.4, green: 0.6, blue: 1); case 2: return Color(red: 1, green: 0.6, blue: 0.3); case 5: return Color(red: 0.6, green: 0.4, blue: 1); default: return .gray }
     }
 
     /// Son gecenin uyku evreleri (dün 18:00 – bugün 14:00)
@@ -53,7 +53,8 @@ enum HealthLog {
         let from = today.addingTimeInterval(-6 * 3600), to = today.addingTimeInterval(14 * 3600)
         let r = sleep.filter { $0.t >= from && $0.t <= to }
         var out: [(Date, Date, Int)] = []
-        for (i, s) in r.enumerated() {
+        // saatle karşılaştırıldı: 0 derin, 1 hafif, 2 uyanık, 5 REM; başka bir kod uykunun bittiği an (uyanma zamanı)
+        for (i, s) in r.enumerated() where [0, 1, 2, 5].contains(s.stage) {
             let e = i + 1 < r.count ? r[i + 1].t : s.t.addingTimeInterval(600)
             out.append((s.t, e, s.stage))
         }
@@ -99,7 +100,7 @@ struct HealthView: View {
         let km = Double(today) * 0.72 / 1000, kcal = Int(Double(today) * 0.04)
         let activeMin = HealthLog.steps.filter { cal.isDateInToday($0.t) && $0.steps > 60 }.count * 30
         let night = HealthLog.lastNight()
-        let asleep = night.filter { $0.stage != 0 }.reduce(0.0) { $0 + $1.end.timeIntervalSince($1.start) }
+        let asleep = night.filter { $0.stage != 2 }.reduce(0.0) { $0 + $1.end.timeIntervalSince($1.start) }
         let week: [(Date, Int)] = (0..<7).reversed().map { i in
             let d = cal.date(byAdding: .day, value: -i, to: cal.startOfDay(for: Date()))!
             return (d, dayTotal(d))
