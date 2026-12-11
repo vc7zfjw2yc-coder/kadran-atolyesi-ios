@@ -7,6 +7,7 @@ extension Gallery {
         ("Turuncu çift pil", "Canlı hava", { orangeTwinBattery($0) }),
         ("Mavi halka hava", "Canlı hava", { blueRingWeather($0) }),
         ("Nabız ve halkalar", "Dijital", { pulseRings($0) }),
+        ("Analog takvim", "Apple tarzı", { analogCalendar($0) }),
     ]
 
     static let fullDaysTitle = ["Pzt,", "Sal,", "Çar,", "Per,", "Cum,", "Cmt,", "Paz,"]
@@ -311,6 +312,86 @@ extension Gallery {
         for (x, ty, smp) in [(xs[0], DataType.steps, 6240), (xs[1], DataType.kcal, 210), (xs[2], DataType.battery, 85)] {
             L.items.append(Renderer.Item(6, sd.imgs, x, ry + 6 - sd.h / 2, type: ty, align: Align.center, dw: sd.w, dh: sd.h, sample: smp))
         }
+        return L
+    }
+
+    /// Apple tarzı ibre: göbekte ince sap, sonra yuvarlak uçlu kalın çubuk (uç yukarıda, pivot altta)
+    static func appleHand(_ len: Int, _ width: CGFloat, _ stem: CGFloat, _ color: UIColor) -> Bitmap {
+        let w = Int(ceil(width)) + 4
+        let b = Bitmap(w, len + 4), c = b.ctx
+        let cx = CGFloat(w) / 2, piv = CGFloat(len)
+        c.setFillColor(color.cgColor)
+        c.fill(CGRect(x: cx - 1.5, y: piv - stem, width: 3, height: stem))
+        let bar = CGRect(x: cx - width / 2, y: 2, width: width, height: piv - stem - 2)
+        c.addPath(UIBezierPath(roundedRect: bar, cornerRadius: width / 2).cgPath); c.fillPath()
+        return b
+    }
+
+    // MARK: Analog takvim (iPhone bekleme modu tarzı): üstte rakamlı analog saat, altta ayın takvimi, bugün kırmızı daire içinde
+
+    static func analogCalendar(_ s: Design) -> Renderer.Layout {
+        let bg = black(), c = bg.ctx
+        let red = col(222, 92, 78), gold = col(232, 160, 60)
+        let hc = CGPoint(x: CGFloat(CX), y: 158), R: CGFloat = 146
+        // dakika çentikleri: saat başları beyaz ve uzun, diğerleri gri
+        c.setLineCap(.butt)
+        for i in 0..<60 {
+            let (dx, dy) = ang(CGFloat(i) * 6)
+            let big = i % 5 == 0
+            let r0 = R - (big ? 14 : 10)
+            c.setStrokeColor((big ? UIColor.white : UIColor(white: 0.45, alpha: 1)).cgColor)
+            c.setLineWidth(big ? 3.5 : 2.5)
+            c.move(to: CGPoint(x: hc.x + dx * r0, y: hc.y + dy * r0)); c.addLine(to: CGPoint(x: hc.x + dx * R, y: hc.y + dy * R)); c.strokePath()
+        }
+        // rakamlar
+        for h in 1...12 {
+            let (dx, dy) = ang(CGFloat(h) * 30)
+            text(bg, "\(h)", 2, 34, .white, cx: hc.x + dx * 108, cy: hc.y + dy * 108)
+        }
+        // takvim
+        let cal = Calendar(identifier: .gregorian), now = Date()
+        let comps = cal.dateComponents([.year, .month], from: now)
+        let first = cal.date(from: comps)!
+        let days = cal.range(of: .day, in: .month, for: now)!.count
+        let today = cal.component(.day, from: now)
+        let lead = (cal.component(.weekday, from: first) + 5) % 7   // pazartesi = 0
+        let month = cal.component(.month, from: now) - 1
+        leftText(bg, fullMonthsUpper[month], 2, 24, red, x: 24, cy: 322)
+        let x0: CGFloat = 18, cw = (CGFloat(W) - 36) / 7
+        for (i, d) in ["P", "S", "Ç", "P", "C", "C", "P"].enumerated() {
+            text(bg, d, 2, 20, i >= 5 ? UIColor(white: 0.55, alpha: 1) : .white, cx: x0 + cw * (CGFloat(i) + 0.5), cy: 350)
+        }
+        let rows = Int(ceil(Double(lead + days) / 7))
+        let top: CGFloat = 366, rh = min(27, (CGFloat(H) - 6 - top) / CGFloat(rows))
+        for d in 1...days {
+            let k = lead + d - 1
+            let x = x0 + cw * (CGFloat(k % 7) + 0.5), y = top + rh * (CGFloat(k / 7) + 0.5)
+            if d == today {
+                let rr = min(rh / 2 + 1, 15)
+                c.setFillColor(red.cgColor); c.fillEllipse(in: CGRect(x: x - rr, y: y - rr, width: rr * 2, height: rr * 2))
+            }
+            text(bg, "\(d)", 2, rh < 25 ? 19 : 21, .white, cx: x, cy: y)
+        }
+
+        var L = Renderer.Layout(bg: bg)
+        // ibreler: beyaz akrep ve yelkovan, altın renkli ince saniye (kuyruklu)
+        let hourB = appleHand(82, 10, 18, .white)
+        let minB = appleHand(130, 9, 18, .white)
+        let secLen = 140, tail = 24
+        let secB = Bitmap(6, secLen + tail)
+        secB.ctx.setFillColor(gold.cgColor)
+        secB.ctx.fill(CGRect(x: 2, y: 0, width: 2, height: secLen + tail))
+        let d = Date()
+        let h = cal.component(.hour, from: d) % 12, m = cal.component(.minute, from: d), sc = cal.component(.second, from: d)
+        for (b, py, ty, a) in [(hourB, 82, DataType.handHour, h * 30 + m / 2), (minB, 130, DataType.handMinute, m * 6), (secB, secLen, DataType.handSecond, sc * 6)] {
+            Analog.addHand(&L, b, b.w / 2, py, ty, a)
+            L.items.last!.x = Int(hc.x); L.items.last!.y = Int(hc.y)
+        }
+        // göbek: altın halka, ortası siyah
+        let capB = Bitmap(16, 16)
+        capB.ctx.setFillColor(gold.cgColor); capB.ctx.fillEllipse(in: CGRect(x: 0, y: 0, width: 16, height: 16))
+        capB.ctx.setFillColor(UIColor.black.cgColor); capB.ctx.fillEllipse(in: CGRect(x: 5, y: 5, width: 6, height: 6))
+        L.items.append(Renderer.Item(4, [capB], Int(hc.x) - 8, Int(hc.y) - 8))
         return L
     }
 }
