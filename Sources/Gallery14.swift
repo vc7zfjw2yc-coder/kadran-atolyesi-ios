@@ -134,7 +134,6 @@ extension Gallery {
             b.ctx.strokeEllipse(in: CGRect(x: CGFloat(size) / 2 - r, y: CGFloat(size) / 2 - r, width: r * 2, height: r * 2))
             return b
         }
-        }
         // sıcaklığın ° işareti de sabit (sıcaklık sağa yaslı, ° yeri değişmez): bir öğe az, "Hava güncellendi" sığar
         let ndw = Renderer.digitSet(Renderer.font(2, 32), blueSky, blueSky)
         bg.draw(Renderer.textImage(Renderer.font(2, 32), "°", blueSky), 57 + 2 * ndw.w, 228 - ndw.h / 2)
