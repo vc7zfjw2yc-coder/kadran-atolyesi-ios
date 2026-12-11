@@ -601,7 +601,8 @@ extension Gallery {
         // ibreler
         hands(&L, hour: baton(12, 84, 16, .white), hourLen: 84, minute: baton(9, 118, 18, .white), minuteLen: 118,
               second: needle(126, 24, or, 2), secondLen: 126, cap: or)
-        L.wxTimeY = nil
+        L.wxTimeY = H - 26
+        L.wxTimeSmall = true
         return L
     }
 }
