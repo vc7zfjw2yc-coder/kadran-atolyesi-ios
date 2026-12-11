@@ -252,7 +252,23 @@ final class Model: ObservableObject {
         }
     }
 
-    /// Kilit ekranındaki canlı saat pili
+    /// Ayar bulucu: saatin ayarlarını oku, öncekiyle karşılaştır
+    @Published var probe: [(String, String)] = []
+    @Published var probePrev: [String: String] = [:]
+    func probeSettings() {
+        guard let id = deviceId else { status = "Önce saati seç."; return }
+        probePrev = Dictionary(probe.map { ($0.0, $0.1) }, uniquingKeysWith: { a, _ in a })
+        up.probeOn = true
+        busy = true; statusColor = Color(white: 0.6); status = "Saatin ayarları okunuyor… (yaklaşık 1 dakika)"
+        up.upload(id: id, file: nil, faceId: 0) { ok, m in
+            self.up.probeOn = false
+            self.busy = false
+            self.probe = self.up.probeOut
+            self.status = ok ? "Ayarlar okundu: \(self.probe.count) değer." : m
+            self.statusColor = ok ? Color(red: 0.49, green: 0.88, blue: 0.65) : Color(red: 1, green: 0.54, blue: 0.5)
+        }
+    }
+
     @Published var liveOn = UserDefaults.standard.bool(forKey: "batLive")
     func setLive(_ on: Bool) {
         liveOn = on; UserDefaults.standard.set(on, forKey: "batLive")
@@ -914,6 +930,19 @@ struct ContentView: View {
             section("Saat")
             Toggle("Daima açık ekran", isOn: Binding(get: { m.aod }, set: { m.setAOD($0) })).tint(acc).disabled(m.busy)
             Button("Saati şimdi ayarla") { m.syncTime() }.buttonStyle(Pill()).disabled(m.busy)
+            section("Ayar bulucu (deneme)")
+            Text("Parlaklık, bileği uyandır, ekran zaman aşımı gibi ayarların saate nasıl gönderildiğini bulmak için: 1) Oku'ya bas. 2) Saatin kendi menüsünden TEK bir ayarı değiştir (ör. parlaklık). 3) Tekrar Oku'ya bas. Değişen satırlar turuncu olur; ekran görüntüsünü Claude'a gönder.")
+                .font(.footnote).foregroundColor(.gray)
+            Button(m.busy ? "Okunuyor…" : "Oku") { m.probeSettings() }.buttonStyle(Pill()).disabled(m.busy)
+            if !m.probe.isEmpty {
+                let changed = m.probe.filter { m.probePrev[$0.0] != nil && m.probePrev[$0.0] != $0.1 }
+                if !m.probePrev.isEmpty {
+                    Text(changed.isEmpty ? "Değişen yok" : "Değişen: " + changed.map { "\($0.0) \(m.probePrev[$0.0] ?? "") → \($0.1)" }.joined(separator: ", "))
+                        .font(.footnote.monospaced()).foregroundColor(.orange)
+                }
+                Text(m.probe.map { "\($0.0)=\($0.1)" }.joined(separator: "  "))
+                    .font(.caption2.monospaced()).foregroundColor(Color(white: 0.6)).textSelection(.enabled)
+            }
             section("Saatimi bul")
             Button("Saati titret") { m.findWatch() }.buttonStyle(Pill(fill: Color(red: 0.48, green: 0.36, blue: 1))).disabled(m.busy)
             Text("Saat 3 kez titrer ve ekranında \"Buradayım!\" yazar. Saat menzil içinde olmalı.").font(.footnote).foregroundColor(.gray)

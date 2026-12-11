@@ -139,6 +139,11 @@ final class Uploader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
     /// file nil ise yalnız hava durumu gönderilir
     /// Bildirim izni maskesi (0x05). nil: KIE OS'un "hepsi açık" maskesi
     var notifyMask: [UInt8]? = nil
+    /// Ayar bulucu: true iken bağlantıda saatin ayarları okunur (0x90 ve birkaç bilinmeyen komut), probeOut'a yazılır
+    var probeOn = false
+    var probeOut: [(String, String)] = []
+    /// Ayar bulucu ile bulunan ayarı yazmak için: [anahtar, değer...] (0x90 set)
+    var setting90: [UInt8]? = nil
 
     func upload(id: UUID, file: Data?, faceId: Int, weather: [UInt8]? = nil, contacts: [[UInt8]]? = nil, aod: Bool? = nil, notice: (String, String)? = nil, notifyAll: Bool = false, health: Bool = false, profile: [UInt8]? = nil, done: @escaping (Bool, String) -> Void) {
         DispatchQueue.global().async {
@@ -151,7 +156,25 @@ final class Uploader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
                 if health { message = "Sağlık verileri saatten alındı." }
                 if profile != nil { message = "Profil saate gönderildi." }
                 if notice != nil { message = "Mesaj saate gönderildi." }
-                if notifyAll { message = self.notifyMask == nil ? "Saatin bütün bildirimleri açıldı." : "Bildirim ayarları saate gönderildi." }
+                if probeOn {
+            var out: [(String, String)] = []
+            // 0x90 ayarlar: [anahtar] sor, yanıt [anahtar, değer…]
+            for k in 0..<64 {
+                if (try? cmd(p, cw, 0x90, 0x70, [UInt8(k)])) == nil { continue }
+                if let r = try? waitCmd(0x90, 0.7) { out.append((String(format: "90:%02x", k), hex(r))) }
+            }
+            // KIE OS kaydında görülen diğer sorgular
+            for (c, pl) in [(0x94, [0]), (0x40, [0]), (0x9e, [0]), (0x9e, [1]), (0x50, [0]), (0x66, [0]), (0x02, [0]), (0x03, [0]), (0x03, [7]), (0x03, [8])] as [(UInt8, [UInt8])] {
+                if (try? cmd(p, cw, c, 0x70, pl)) == nil { continue }
+                if let r = try? waitCmd(c, 1.0) { out.append((String(format: "%02x:", c) + hex(pl), hex(r))) }
+            }
+            probeOut = out
+        }
+        if let st = setting90 {
+            try cmd(p, cw, 0x90, 0x71, [1] + st)
+            _ = try waitCmd(0x01, 5)
+        }
+        if notifyAll { message = self.notifyMask == nil ? "Saatin bütün bildirimleri açıldı." : "Bildirim ayarları saate gönderildi." }
                 if contacts != nil { message = "Rehber saate gönderildi." }
                 if let a = aod { message = a ? "Daima açık ekran açıldı." : "Daima açık ekran kapatıldı." }
             } catch {
