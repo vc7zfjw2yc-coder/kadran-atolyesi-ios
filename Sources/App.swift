@@ -605,6 +605,11 @@ struct ContentView: View {
                     tile("battery.75", "Saat pili", m.battery.map { "%\($0)" } ?? "—") { showBattery = true }
                     tile("heart.text.square.fill", "Sağlık", "Adım ve uyku") { showHealth = true }
                 }
+                // widget'ın pil okuyabilmesi için ortak klasör (App Group) izni var mı?
+                let shared = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: "group.com.alikiyak.kadranatolyesi") != nil
+                Label(shared ? "Pil widget'ı: ortak klasör var, widget pili gösterebilir" : "Pil widget'ı: ortak klasör yok, widget pili göremez (yükleme programı izni taşımadı)",
+                      systemImage: shared ? "checkmark.circle.fill" : "xmark.circle.fill")
+                    .font(.footnote).foregroundColor(shared ? .green : .orange)
                 group("Saate gidenler")
                 grid {
                     tile("cloud.sun.fill", "Hava durumu", m.auto ? "Otomatik açık" : "Otomatik kapalı") { panel = .hava }
