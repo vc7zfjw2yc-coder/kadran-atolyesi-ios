@@ -228,11 +228,12 @@ extension Gallery {
         let ck = clk(2, 104, 270, .white, .white)
         putClock(&L, ck, 186)
         // tarih: gün ve ay
-        let dd = Renderer.digitSet(Renderer.font(2, 30), .white, .white)
-        let mw = Renderer.wordSet(Renderer.font(2, 30), Renderer.months, .white)
+        // gün rakamları alt satırla aynı (22): resim sayısı düşük kalsın, fazlası saatte siyah ekran
+        let dd = Renderer.digitSet(Renderer.font(2, 22), .white, .white)
+        let mw = Renderer.wordSet(Renderer.font(2, 24), Renderer.months, .white)
         let dx = CX - (2 * dd.w + 10 + mw.w) / 2
-        L.items.append(Renderer.Item(6, dd.imgs, dx, 302, type: DataType.day, dw: dd.w, dh: dd.h, sample: Templates.now().day))
-        L.items.append(Renderer.Item(5, mw.imgs, dx + 2 * dd.w + 10, 302 + (dd.h - mw.h) / 2, type: DataType.month, sample: Templates.now().month))
+        L.items.append(Renderer.Item(6, dd.imgs, dx, 306, type: DataType.day, dw: dd.w, dh: dd.h, sample: Templates.now().day))
+        L.items.append(Renderer.Item(5, mw.imgs, dx + 2 * dd.w + 10, 306 + (dd.h - mw.h) / 2, type: DataType.month, sample: Templates.now().month))
         // alt satır: adım, nabız, saat pili (aynı rakam resimleri)
         let sd = Renderer.digitSet(Renderer.font(2, 22), .white, .white)
         for (x, ty, smp) in [(CX - 106, DataType.steps, 6240), (CX - 8, DataType.heart, 71), (CX + 80, DataType.battery, 85)] {
