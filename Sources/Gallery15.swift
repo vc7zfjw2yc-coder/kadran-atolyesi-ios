@@ -18,6 +18,7 @@ extension Gallery {
         ("Turuncu nabız", "Apple tarzı", { orangePulse($0) }),
         ("Turuncu pusula", "Apple tarzı", { orangeCompass($0) }),
         ("Ultra modüler pusula", "Apple tarzı", { ultraCompass($0) }),
+        ("Dağ manzarası", "Dijital", { mountainScale($0) }),
     ]
 
     static func rightText(_ b: Bitmap, _ t: String, _ font: Int, _ size: CGFloat, _ color: UIColor, right: CGFloat, cy: CGFloat) {
@@ -757,6 +758,116 @@ extension Gallery {
         L.items.append(t)
         L.items.append(Renderer.Item(4, [Renderer.textImage(Renderer.font(2, 26), "°", or)], W - 49, 340 - td.h / 2))
         L.wxTimeY = 224
+        L.wxTimeSmall = true
+        return L
+    }
+
+    // MARK: Dağ manzarası: çizgi dağlar, güneş ve bulutlar; altta dönen dakika ölçeği ve kapsül pencerede saat
+
+    static func mountainScale(_ s: Design) -> Renderer.Layout {
+        let bg = black()
+        let white = UIColor.white, grey = UIColor(white: 0.55, alpha: 1)
+        let dc = CGPoint(x: CGFloat(CX), y: 286)          // dönen ölçeğin merkezi
+        let R = 196, lr: CGFloat = 166                    // resim yarıçapı, rakam yarıçapı
+        // dönen dakika ölçeği: dakika ibresi olarak döner. k. dakika (180 - 6k)° konumda çizilir;
+        // ibre m*6° dönünce o anki dakika tam alta (kapsülün içine) gelir, soldan sağa artarak okunur
+        let disc = Bitmap(2 * R, 2 * R), dcx = disc.ctx
+        dcx.setLineCap(.round)
+        for k in 0..<60 {
+            let th = (180 - CGFloat(k) * 6) * .pi / 180
+            let big = k % 5 == 0
+            let r0: CGFloat = big ? 174 : 180, r1: CGFloat = 192
+            dcx.setStrokeColor((big ? white : grey).cgColor); dcx.setLineWidth(big ? 3 : 1.6)
+            dcx.move(to: CGPoint(x: CGFloat(R) + sin(th) * r0, y: CGFloat(R) - cos(th) * r0))
+            dcx.addLine(to: CGPoint(x: CGFloat(R) + sin(th) * r1, y: CGFloat(R) - cos(th) * r1)); dcx.strokePath()
+            if big {
+                let img = Renderer.textImage(Renderer.font(2, 30), String(format: "%02d", k), grey)
+                dcx.saveGState()
+                dcx.translateBy(x: CGFloat(R) + sin(th) * (lr - 22), y: CGFloat(R) - cos(th) * (lr - 22))
+                dcx.rotate(by: th - .pi)
+                disc.draw(img, CGFloat(-img.w) / 2, CGFloat(-img.h) / 2)
+                dcx.restoreGState()
+            }
+        }
+        // üst bölüm: siyah örtü + çizimler; ibrenin üstünde durur, ölçeğin üst yarısını gizler
+        let coverH = 300
+        let cover = Bitmap(W, coverH), cc = cover.ctx
+        cc.setFillColor(UIColor.black.cgColor); cc.fill(CGRect(x: 0, y: 0, width: W, height: coverH))
+        cc.setStrokeColor(white.cgColor); cc.setLineWidth(3); cc.setLineCap(.round); cc.setLineJoin(.round)
+        // güneş
+        let sun = CGPoint(x: CGFloat(CX), y: 118)
+        cc.strokeEllipse(in: CGRect(x: sun.x - 22, y: sun.y - 22, width: 44, height: 44))
+        for k in 0..<12 {
+            let a = CGFloat(k) * .pi / 6
+            cc.move(to: CGPoint(x: sun.x + cos(a) * 30, y: sun.y + sin(a) * 30)); cc.addLine(to: CGPoint(x: sun.x + cos(a) * 42, y: sun.y + sin(a) * 42)); cc.strokePath()
+        }
+        // bulutlar (çizgi)
+        func cloud(_ x: CGFloat, _ y: CGFloat, _ w: CGFloat) {
+            let h = w * 0.42
+            let pth = CGMutablePath()
+            pth.move(to: CGPoint(x: x + h * 0.4, y: y + h))
+            pth.addLine(to: CGPoint(x: x + w - h * 0.4, y: y + h))
+            pth.addArc(center: CGPoint(x: x + w - h * 0.4, y: y + h * 0.6), radius: h * 0.4, startAngle: .pi / 2, endAngle: -.pi / 2, clockwise: true)
+            pth.addArc(center: CGPoint(x: x + w * 0.62, y: y + h * 0.42), radius: h * 0.42, startAngle: 0.1, endAngle: -.pi * 0.95, clockwise: true)
+            pth.addArc(center: CGPoint(x: x + w * 0.32, y: y + h * 0.58), radius: h * 0.32, startAngle: -.pi * 0.2, endAngle: -.pi * 1.0, clockwise: true)
+            pth.addArc(center: CGPoint(x: x + h * 0.4, y: y + h * 0.6), radius: h * 0.4, startAngle: -.pi / 2, endAngle: .pi / 2, clockwise: true)
+            cc.addPath(pth); cc.strokePath()
+        }
+        cloud(70, 150, 126); cloud(250, 120, 110); cloud(222, 202, 56)
+        // dağlar: beyaz dolgu ve gölge kesikleri
+        let base: CGFloat = 292
+        let m1: [CGPoint] = [CGPoint(x: 60, y: base), CGPoint(x: 120, y: 236), CGPoint(x: 160, y: 214), CGPoint(x: 205, y: 262), CGPoint(x: 236, y: 246),
+                             CGPoint(x: 268, y: 258), CGPoint(x: 300, y: 222), CGPoint(x: 350, y: base)]
+        cc.setFillColor(white.cgColor)
+        cc.move(to: m1[0]); for q in m1.dropFirst() { cc.addLine(to: q) }; cc.closePath(); cc.fillPath()
+        cc.setFillColor(UIColor.black.cgColor)
+        // gölge kesikleri (dağın sağ yamaçları)
+        let cuts: [[CGPoint]] = [
+            [CGPoint(x: 160, y: 222), CGPoint(x: 176, y: 238), CGPoint(x: 168, y: 254), CGPoint(x: 196, y: 286), CGPoint(x: 172, y: 286), CGPoint(x: 158, y: 262), CGPoint(x: 164, y: 244)],
+            [CGPoint(x: 300, y: 230), CGPoint(x: 314, y: 246), CGPoint(x: 306, y: 262), CGPoint(x: 332, y: 288), CGPoint(x: 308, y: 288), CGPoint(x: 296, y: 266), CGPoint(x: 302, y: 250)],
+            [CGPoint(x: 120, y: 244), CGPoint(x: 110, y: 262), CGPoint(x: 92, y: 288), CGPoint(x: 104, y: 288), CGPoint(x: 116, y: 268)],
+            [CGPoint(x: 236, y: 252), CGPoint(x: 226, y: 270), CGPoint(x: 214, y: 288), CGPoint(x: 230, y: 288), CGPoint(x: 240, y: 268)],
+        ]
+        for cut in cuts { cc.move(to: cut[0]); for q in cut.dropFirst() { cc.addLine(to: q) }; cc.closePath(); cc.fillPath() }
+        // ayraçlar (üst satır)
+        let sep = Renderer.textImage(Renderer.font(2, 30), "|", white)
+        cover.draw(sep, 142, 22); cover.draw(sep, 268, 22)
+
+        var L = Renderer.Layout(bg: bg)
+        // dönen ölçek (dakika ibresi)
+        let cal = Calendar(identifier: .gregorian), m = cal.component(.minute, from: Date())
+        let it = Renderer.Item(8, [disc], Int(dc.x), Int(dc.y), type: DataType.handMinute, sample: m * 6)
+        it.px = R; it.py = R
+        L.items.append(it)
+        // örtü: ölçeğin üstünde
+        L.items.append(Renderer.Item(4, [cover], 0, 0))
+        // kapsül pencere (ölçeğin üstünde; içi boş)
+        let pw = 112, py0 = 318
+        let pill = Bitmap(pw, H - py0 + 20), pc = pill.ctx
+        pc.setStrokeColor(UIColor(white: 0.75, alpha: 1).cgColor); pc.setLineWidth(5)
+        pc.addPath(UIBezierPath(roundedRect: CGRect(x: 3, y: 3, width: CGFloat(pw) - 6, height: CGFloat(H - py0) + 40), cornerRadius: CGFloat(pw) / 2 - 3).cgPath); pc.strokePath()
+        L.items.append(Renderer.Item(4, [pill], CX - pw / 2, py0))
+        // kapsülde saat (24 saat, iki hane)
+        let hd = Renderer.digitSet(Renderer.font(2, 54), white, white)
+        L.items.append(Renderer.Item(6, hd.imgs, CX, 370 - hd.h / 2, type: DataType.hour, align: Align.center, dw: hd.w, dh: hd.h, sample: 9, pad2: true))
+        // üst satır: sıcaklık | gün | tarih
+        let f = Renderer.font(2, 30)
+        let td = Renderer.digitSet(f, white, white)
+        let minus = Bitmap(td.w, td.h)
+        minus.ctx.setFillColor(white.cgColor)
+        minus.ctx.fill(CGRect(x: CGFloat(td.w) * 0.18, y: CGFloat(td.h) * 0.46, width: CGFloat(td.w) * 0.64, height: CGFloat(td.h) * 0.08))
+        let t = Renderer.Item(6, td.imgs, 92, 24, type: Weather.typeTemp, align: Align.right, dw: td.w, dh: td.h, sample: 25)
+        t.minus = minus
+        L.items.append(t)
+        L.items.append(Renderer.Item(4, [Renderer.textImage(f, "°C", white)], 94, 24))
+        let dw = Renderer.wordSet(f, Renderer.days, white)
+        L.items.append(Renderer.Item(5, dw.imgs, 205 - dw.w / 2, 24, type: DataType.weekday, sample: Templates.now().dow))
+        L.items.append(Renderer.Item(6, td.imgs, 292, 24, type: DataType.day, dw: td.w, dh: td.h, sample: Templates.now().day))
+        // solda adım, sağda pil
+        let sd = Renderer.digitSet(Renderer.font(2, 30), white, white)
+        L.items.append(Renderer.Item(6, sd.imgs, 18, 196 - sd.h / 2, type: DataType.steps, dw: sd.w, dh: sd.h, sample: 12755))
+        Templates.pctNumber(&L, sd, Renderer.textImage(Renderer.font(2, 26), "%", white), W - 40, 196 - sd.h / 2, DataType.battery, 86)
+        L.wxTimeY = 300
         L.wxTimeSmall = true
         return L
     }
