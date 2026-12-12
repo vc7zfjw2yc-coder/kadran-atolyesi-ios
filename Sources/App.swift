@@ -10,7 +10,12 @@ import BackgroundTasks
 /// Kadran Atölyesi — Kieslect KS Pro için kendi kadranını tasarla ve gönder. Design: Ali Kıyak
 @main
 struct KadranApp: App {
-    init() { BackgroundSync.shared.register() }
+    init() {
+        BackgroundSync.shared.register()
+        // iOS konum değişince uygulamayı arka planda yeniden başlatırsa ekran açılmaz; konum takibini yeniden kurmak için modeli hemen oluştur
+        let d = UserDefaults.standard
+        if d.bool(forKey: "followCity") || d.bool(forKey: "followMap") { _ = Model.shared }
+    }
     var body: some Scene {
         WindowGroup { ContentView().preferredColorScheme(.dark) }
     }
@@ -146,12 +151,17 @@ final class Model: ObservableObject {
             if self.followCity, !(Gallery.name(self.d.template) ?? "").hasPrefix("Harita") {
                 Task {
                     let p = try? await CLGeocoder().reverseGeocodeLocation(l, preferredLocale: Locale(identifier: "tr_TR")).first
+                    UserDefaults.standard.set(Date(), forKey: "lastMove")
                     let city = p.map { WeatherFetcher.placeName($0) } ?? ""
                     await MainActor.run {
                         let old = UserDefaults.standard.string(forKey: "xCity") ?? ""
                         guard !city.isEmpty, city != old, !self.busy, self.deviceId != nil else { return }
                         UserDefaults.standard.set(l.coordinate.latitude, forKey: "lat"); UserDefaults.standard.set(l.coordinate.longitude, forKey: "lon")
+                        // arka planda gönderim bitsin diye iOS'tan ek süre iste
+                        var bt = UIBackgroundTaskIdentifier.invalid
+                        bt = UIApplication.shared.beginBackgroundTask { UIApplication.shared.endBackgroundTask(bt) }
                         self.send()
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 28) { if bt != .invalid { UIApplication.shared.endBackgroundTask(bt) } }
                     }
                 }
                 return
@@ -927,6 +937,9 @@ struct ContentView: View {
             }.pickerStyle(.segmented)
             Text("Örnek: İlçe → Mamak · Semt → Kayaş · İlçe, semt → Mamak, Kayaş. Semt adı iPhone haritasından gelir; bulunamazsa ilçe yazar.").font(.footnote).foregroundColor(.gray)
             Toggle("Konum değişince kadranı hemen güncelle", isOn: $m.followCity).tint(acc)
+            if let mv = UserDefaults.standard.object(forKey: "lastMove") as? Date {
+                Text("iPhone en son konum değişikliği bildirdi: " + { let f = DateFormatter(); f.locale = Locale(identifier: "tr_TR"); f.dateFormat = "d MMM HH:mm"; return f.string(from: mv) }()).font(.footnote).foregroundColor(acc)
+            }
             Text("Başka bir semte geçtiğinde (yaklaşık 500 m'den fazla) iPhone uygulamayı uyandırır; uygulamaya girmeden kadrandaki konum ve hava yenilenir. Konum izninde \"Her Zaman\" seçilmeli.").font(.footnote).foregroundColor(.gray)
             Toggle("Uygulama açılınca widget'ı da yenile", isOn: $widgetOnOpen).tint(acc)
             Text("Kapalıyken ana ekrandaki hava widget'ı sadece kendi zamanında (yaklaşık 30 dakikada bir) yenilenir; üzerindeki ⟳ saati onun kendi çektiği saattir.").font(.footnote).foregroundColor(.gray)
