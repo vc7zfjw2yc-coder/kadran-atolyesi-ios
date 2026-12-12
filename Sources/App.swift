@@ -584,8 +584,11 @@ struct ContentView: View {
     }
     var watchRow: some View {
         HStack {
-            Image(systemName: "applewatch").foregroundColor(acc)
-            Text(m.deviceId == nil ? "Saat seçilmedi" : m.deviceName).font(.footnote)
+            // bağlıysa renkli, değilse soluk; "(bağlı)" yazısı gösterilmez
+            let on = m.deviceId != nil && m.deviceName.contains("bağlı")
+            let nm = m.deviceName.replacingOccurrences(of: " (bağlı)", with: "").replacingOccurrences(of: " (kayıtlı)", with: "")
+            Image(systemName: "applewatch").foregroundColor(on ? acc : Color(white: 0.35))
+            Text(m.deviceId == nil ? "Saat seçilmedi" : nm).font(.footnote).foregroundColor(on ? .white : Color(white: 0.45))
             Spacer()
             Button("Saati seç") { m.up.scan(); showDevices = true }
                 .font(.footnote).padding(.horizontal, 12).padding(.vertical, 5)
