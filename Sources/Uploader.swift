@@ -58,11 +58,20 @@ final class Uploader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
 
     // MARK: - saat bulma
 
+    /// Kieslect saat adları: "Ks Pro", "KS2", "Kieslect …", "KR Pro"…
+    static func looksLikeKieslect(_ n: String) -> Bool {
+        let l = n.lowercased().trimmingCharacters(in: .whitespaces)
+        return l.hasPrefix("ks") || l.hasPrefix("kr") || l.contains("kieslect") || l.hasPrefix("lora") || l.hasPrefix("calling")
+    }
+
     func scan() {
         q.async {
             guard self.central.state == .poweredOn else { return }
             // Saat iPhone'a zaten bağlıysa (KIE OS aracılığıyla) reklam yapmaz; sistemden bağlı olanları al
-            for p in self.central.retrieveConnectedPeripherals(withServices: [Uploader.sCmd, Uploader.sFile, CBUUID(string: "180A"), CBUUID(string: "1800")]) {
+            // yalnız Kieslect saatleri: saatin kendi servisleri olanlar ya da adı Kieslect saatine benzeyenler
+            let own = Set(self.central.retrieveConnectedPeripherals(withServices: [Uploader.sCmd, Uploader.sFile]).map { $0.identifier })
+            for p in self.central.retrieveConnectedPeripherals(withServices: [Uploader.sCmd, Uploader.sFile, CBUUID(string: "180A"), CBUUID(string: "1800")])
+                where own.contains(p.identifier) || Uploader.looksLikeKieslect(p.name ?? "") {
                 self.found[p.identifier] = Found(id: p.identifier, name: (p.name ?? "Saat") + " (bağlı)", peripheral: p, connected: true)
             }
             // daha önce seçilen saat: reklam yapmasa da kimliğiyle bulunabilir
@@ -122,12 +131,10 @@ final class Uploader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
     func centralManager(_ c: CBCentralManager, didDiscover p: CBPeripheral, advertisementData: [String: Any], rssi: NSNumber) {
         var name = p.name ?? (advertisementData[CBAdvertisementDataLocalNameKey] as? String) ?? ""
         let svcs = (advertisementData[CBAdvertisementDataServiceUUIDsKey] as? [CBUUID]) ?? []
-        let isWatch = svcs.contains(Uploader.sCmd) || svcs.contains(Uploader.sFile) || name.lowercased().contains("ks")
-        if name.isEmpty {
-            // isimsiz reklam: yalnız saatin servislerini duyuruyorsa göster
-            guard isWatch else { return }
-            name = "Saat (isimsiz)"
-        }
+        let isWatch = svcs.contains(Uploader.sCmd) || svcs.contains(Uploader.sFile) || Uploader.looksLikeKieslect(name)
+        // bilgisayar, kulaklık, başka marka saat gibi cihazlar listelenmez
+        guard isWatch else { return }
+        if name.isEmpty { name = "Saat (isimsiz)" }
         if found[p.identifier] == nil {
             found[p.identifier] = Found(id: p.identifier, name: name, peripheral: p, connected: false)
             publish()
