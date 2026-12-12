@@ -1,4 +1,5 @@
 import WidgetKit
+import AppIntents
 import SwiftUI
 import CoreLocation
 
@@ -88,22 +89,46 @@ final class WidgetLocation: NSObject, CLLocationManagerDelegate {
     func locationManager(_ m: CLLocationManager, didFailWithError error: Error) { finish(m.location) }
 }
 
-struct Provider: TimelineProvider {
+/// Widget'ta yazan yer: "Widget'ı Düzenle"den seçilir
+enum PlaceMode: String, AppEnum {
+    case ilce, semt, ikisi
+    static var typeDisplayRepresentation: TypeDisplayRepresentation = "Yer adı"
+    static var caseDisplayRepresentations: [PlaceMode: DisplayRepresentation] = [
+        .ilce: "İlçe (Mamak)", .semt: "Semt (Kayaş)", .ikisi: "İlçe, semt (Mamak, Kayaş)",
+    ]
+}
+
+struct WxConfig: WidgetConfigurationIntent {
+    static var title: LocalizedStringResource = "Hava durumu"
+    static var description = IntentDescription("Widget'ta yazacak yer adını seç.")
+    @Parameter(title: "Yazan yer", default: .ilce) var place: PlaceMode
+}
+
+struct Provider: AppIntentTimelineProvider {
     func placeholder(in context: Context) -> WxEntry { .sample }
 
-    func getSnapshot(in context: Context, completion: @escaping (WxEntry) -> Void) {
-        if context.isPreview { completion(.sample); return }
-        Task { completion(await Provider.load()) }
+    func snapshot(for configuration: WxConfig, in context: Context) async -> WxEntry {
+        if context.isPreview { return .sample }
+        return await Provider.load(configuration.place)
     }
 
-    func getTimeline(in context: Context, completion: @escaping (Timeline<WxEntry>) -> Void) {
-        Task {
-            let e = await Provider.load()
-            completion(Timeline(entries: [e], policy: .after(Date().addingTimeInterval(e.ok ? 30 * 60 : 10 * 60))))
+    func timeline(for configuration: WxConfig, in context: Context) async -> Timeline<WxEntry> {
+        let e = await Provider.load(configuration.place)
+        return Timeline(entries: [e], policy: .after(Date().addingTimeInterval(e.ok ? 30 * 60 : 10 * 60)))
+    }
+
+    static func placeName(_ p: CLPlacemark, _ mode: PlaceMode) -> String {
+        let ilce = p.subAdministrativeArea ?? p.locality ?? p.administrativeArea ?? "Konum"
+        var semt = p.subLocality ?? ""
+        for suf in [" Mahallesi", " Mah.", " Mh."] where semt.hasSuffix(suf) { semt = String(semt.dropLast(suf.count)) }
+        switch mode {
+        case .semt: return semt.isEmpty ? ilce : semt
+        case .ikisi: return semt.isEmpty || semt == ilce ? ilce : "\(ilce), \(semt)"
+        case .ilce: return ilce
         }
     }
 
-    static func load() async -> WxEntry {
+    static func load(_ mode: PlaceMode = .ilce) async -> WxEntry {
         let fail = WxEntry(date: Date(), city: "Konum yok", temp: 0, code: 3, day: true, lo: 0, hi: 0, days: [], ok: false)
         guard let l = await WidgetLocation().get() else { return fail }
         let url = String(format: "https://api.open-meteo.com/v1/forecast?latitude=%.4f&longitude=%.4f&current=temperature_2m,weather_code,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min&forecast_days=4&timezone=auto",
@@ -113,7 +138,7 @@ struct Provider: TimelineProvider {
               let cur = j["current"] as? [String: Any], let daily = j["daily"] as? [String: Any] else { return fail }
         var city = "Konum"
         if let p = try? await CLGeocoder().reverseGeocodeLocation(l, preferredLocale: Locale(identifier: "tr_TR")).first {
-            city = p.subAdministrativeArea ?? p.locality ?? p.administrativeArea ?? "Konum"
+            city = Provider.placeName(p, mode)
         }
         let codes = daily["weather_code"] as? [Int] ?? []
         let mx = daily["temperature_2m_max"] as? [Double] ?? []
@@ -201,14 +226,9 @@ struct WidgetView: View {
 
 struct KadranWidget: Widget {
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: "KadranHava", provider: Provider()) { e in
-            if #available(iOS 17.0, *) {
-                WidgetView(e: e).containerBackground(for: .widget) {
-                    LinearGradient(colors: Wx.colors(e.code, e.day), startPoint: .top, endPoint: .bottom)
-                }
-            } else {
-                WidgetView(e: e).padding()
-                    .background(LinearGradient(colors: Wx.colors(e.code, e.day), startPoint: .top, endPoint: .bottom))
+        AppIntentConfiguration(kind: "KadranHava", intent: WxConfig.self, provider: Provider()) { e in
+            WidgetView(e: e).containerBackground(for: .widget) {
+                LinearGradient(colors: Wx.colors(e.code, e.day), startPoint: .top, endPoint: .bottom)
             }
         }
         .configurationDisplayName("Hava durumu")
