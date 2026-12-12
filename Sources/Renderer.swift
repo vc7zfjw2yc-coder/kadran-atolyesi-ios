@@ -90,6 +90,8 @@ struct Design: Codable {
     var showWxTime: Bool { get { wxTimeOn ?? false } set { wxTimeOn = newValue } }
     // kendi notun ve döviz/altın
     var noteOn: Bool? = nil, noteText: String? = nil, fxOn: Bool? = nil
+    var moneyOn: Bool? = nil
+    var showMoney: Bool { get { moneyOn ?? false } set { moneyOn = newValue } }
     var showNote: Bool { get { noteOn ?? false } set { noteOn = newValue } }
     var showFx: Bool { get { fxOn ?? false } set { fxOn = newValue } }
     // namaz vakti ve vardiya
@@ -740,6 +742,17 @@ enum Renderer {
             it.tag = "doviz"
             L.items.append(it)
         }
+        if s.showMoney, ![97, 98, 99].contains(s.template) {
+            let lines = Money.faceLines()
+            var y = H - (s.showFx ? 126 : 96) - max(0, lines.count - 1) * 26
+            for (t, c) in lines {
+                let img = textImage(font(2, 20), t, c)
+                let it = Item(4, [img], W / 2 - img.w / 2, y)
+                it.tag = "harcama"
+                L.items.append(it)
+                y += 26
+            }
+        }
         if s.showPrayer, ![97, 98, 99].contains(s.template) {
             let img = textImage(font(2, 22), Prayer.nextText(), UIColor(red: 0.55, green: 0.9, blue: 0.75, alpha: 1))
             let it = Item(4, [img], W / 2 - img.w / 2, 76)
@@ -878,7 +891,7 @@ enum Renderer {
             if gs[m.0] == nil { gs[m.0] = Group(key: m.0, name: m.1, rect: b, items: [it]); order.append(m.0) }
             else { gs[m.0]!.items.append(it); gs[m.0]!.rect = gs[m.0]!.rect.union(b) }
         }
-        let tagNames = ["sayac": "Sayaç", "not": "Not", "doviz": "Döviz ve altın", "namaz": "Namaz vakti", "vardiya": "Vardiya", "havasaat": "Hava saati", "halka": "Halkalar", "dijital": "Dijital saat", "pil": "Pil", "kart": "Adım kartı", "sabit_hava": "Hava", "sabit_halka": "Halkalar", "sabit_pil": "Pil halkası"]
+        let tagNames = ["sayac": "Sayaç", "not": "Not", "doviz": "Döviz ve altın", "harcama": "Market ve fatura", "namaz": "Namaz vakti", "vardiya": "Vardiya", "havasaat": "Hava saati", "halka": "Halkalar", "dijital": "Dijital saat", "pil": "Pil", "kart": "Adım kartı", "sabit_hava": "Hava", "sabit_halka": "Halkalar", "sabit_pil": "Pil halkası"]
         for it in L.items {
             guard let tg = it.tag else { continue }
             if gs[tg] != nil { gs[tg]!.items.append(it); gs[tg]!.rect = gs[tg]!.rect.union(box(it)); continue }

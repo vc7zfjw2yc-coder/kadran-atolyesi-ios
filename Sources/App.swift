@@ -514,6 +514,7 @@ struct ContentView: View {
     @StateObject var m = Model.shared
     @Environment(\.scenePhase) var phase
     @State var showDevices = false
+    @State var showMoney = false
     @AppStorage("appBg") var appBg = 0
     @AppStorage("widgetOnOpen") var widgetOnOpen = false
     @State var appBgRev = 0
@@ -710,6 +711,7 @@ struct ContentView: View {
                     tile("timer", "Zamanlayıcı", m.timerEnd != nil ? "Çalışıyor" : "Kapalı") { panel = .sayac }
                     tile("sparkles", "Akıllı özellikler", "Uyarılar, otomatik kadran") { showSmart = true }
                     tile("sun.max.fill", "Günlük hayat", "Kamera, liste, namaz, vardiya…") { showDaily = true }
+                    tile("cart.fill", "Market ve faturalar", Money.bills.map { "Bu ay \(Money.tl($0.monthTotal))" } ?? "Araçlarım'dan gönder") { showMoney = true }
                 }
                 credit
             }
@@ -733,6 +735,13 @@ struct ContentView: View {
         .sheet(isPresented: $showHealth) { HealthView(m: m) }
         .sheet(isPresented: $showSmart) { SmartView(m: m) }
         .sheet(isPresented: $showDaily) { DailyView(m: m) }
+        .sheet(isPresented: $showMoney) { MoneyView(m: m) }
+        .onOpenURL { url in
+            guard let msg = Money.handle(url) else { return }
+            m.status = msg; m.statusColor = .green
+            if m.d.showMoney { m.render(); m.send() }
+            tab = 2; showMoney = true
+        }
         .sheet(isPresented: $showEditor) { EditorView(m: m) }
         .sheet(isPresented: $showGallery) { GalleryView(design: m.d) { t in m.d.template = t; showGallery = false } }
         .sheet(item: $panel) { p in panelSheet(p) }
@@ -900,6 +909,7 @@ struct ContentView: View {
             if m.d.showWxTime { sizeRow("havasaat", "Yazı boyutu") }
             Toggle("Döviz ve altın", isOn: Binding(get: { m.d.showFx }, set: { v in m.d.showFx = v; if v { FX.fetch { m.render() } } })).tint(acc)
             if m.d.showFx { Text(UserDefaults.standard.string(forKey: "fxText") ?? "Kurlar alınıyor…").font(.footnote).foregroundColor(.gray) }
+            Toggle("Market ve faturalar", isOn: $m.d.showMoney).tint(acc)
             Toggle("Kendi notum", isOn: $m.d.showNote).tint(acc)
             if m.d.showNote {
                 TextField("Örn. Bugün dişçi 15:00", text: Binding(get: { m.d.noteText ?? "" }, set: { m.d.noteText = String($0.prefix(30)) }))

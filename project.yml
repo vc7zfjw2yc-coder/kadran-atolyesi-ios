@@ -46,6 +46,10 @@ targets:
           - CrimsonText-Bold.ttf
         UILaunchScreen: {}
         NSSupportsLiveActivities: true
+        CFBundleURLTypes:
+          - CFBundleURLName: com.alikiyak.kadranatolyesi
+            CFBundleURLSchemes:
+              - kadranatolyesi
         UIBackgroundModes:
           - fetch
           - bluetooth-central
