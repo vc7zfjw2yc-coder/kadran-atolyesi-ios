@@ -20,6 +20,7 @@ extension Gallery {
         ("Ultra modüler pusula", "Apple tarzı", { ultraCompass($0) }),
         ("Dağ manzarası", "Dijital", { mountainScale($0) }),
         ("Etkinlik paneli", "Canlı hava", { activityPanel($0) }),
+        ("Tek kart hava", "Apple tarzı", { singleWeatherCard($0) }),
     ]
 
     static func rightText(_ b: Bitmap, _ t: String, _ font: Int, _ size: CGFloat, _ color: UIColor, right: CGFloat, cy: CGFloat) {
@@ -1023,6 +1024,78 @@ extension Gallery {
             L.items.append(Renderer.Item(6, bd.imgs, Int(bxs[i]) + dx, Int(by) + (i == 1 ? -4 : 6) - bd.h / 2, type: g.0, align: Align.center, dw: bd.w, dh: bd.h, sample: g.1))
         }
         L.wxTimeY = 340
+        L.wxTimeSmall = true
+        return L
+    }
+
+    // MARK: Tek kart hava: solda alt alta gün / tarih / ay, sağda çentikli daire içinde saat, altta tek mavi hava kartı
+
+    static func singleWeatherCard(_ s: Design) -> Renderer.Layout {
+        let bg = Bitmap(W, H), c = bg.ctx
+        let e = wxExtra()
+        // arka plan: bulanık duvar kâğıdı gibi koyu laciverden açık maviye
+        let g = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: [col(14, 18, 30).cgColor, col(40, 60, 100).cgColor, col(110, 140, 190).cgColor] as CFArray, locations: [0, 0.55, 1])!
+        c.drawLinearGradient(g, start: CGPoint(x: 0, y: 0), end: CGPoint(x: CGFloat(W) * 0.3, y: CGFloat(H)), options: [])
+        // saat dairesi: 60 çentik
+        let cc = CGPoint(x: 296, y: 112), cr: CGFloat = 88
+        c.setLineCap(.round)
+        for k in 0..<60 {
+            let a = CGFloat(k) * .pi / 30, big = k % 5 == 0
+            c.setStrokeColor(UIColor(white: 1, alpha: big ? 0.95 : 0.7).cgColor); c.setLineWidth(big ? 3 : 1.6)
+            c.move(to: CGPoint(x: cc.x + sin(a) * (cr - (big ? 10 : 6)), y: cc.y - cos(a) * (cr - (big ? 10 : 6))))
+            c.addLine(to: CGPoint(x: cc.x + sin(a) * cr, y: cc.y - cos(a) * cr)); c.strokePath()
+        }
+        // tek hava kartı
+        let card = CGRect(x: 14, y: 232, width: CGFloat(W) - 28, height: 236)
+        c.saveGState()
+        c.addPath(UIBezierPath(roundedRect: card, cornerRadius: 28).cgPath); c.clip()
+        let cg = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: [col(40, 110, 220).cgColor, col(30, 80, 190).cgColor] as CFArray, locations: [0, 1])!
+        c.drawLinearGradient(cg, start: CGPoint(x: card.minX, y: card.minY), end: CGPoint(x: card.maxX, y: card.maxY), options: [])
+        c.restoreGState()
+        // başlık: konum oku, (canlı sıcaklık), Maks / Min
+        sym(bg, "location.fill", 18, .white, cx: 42, cy: 268)
+        if e.hasLoHi { leftText(bg, "Maks \(e.hi)°  Min \(e.lo)°", 2, 26, .white, x: 120, cy: 268) }
+        // sütunlar: ŞİMDİ (canlı) + 4 gün (gönderildiği anki tahmin)
+        let colW = (card.width - 16) / 5
+        func cx(_ i: Int) -> CGFloat { card.minX + 8 + colW * (CGFloat(i) + 0.5) }
+        text(bg, "ŞİMDİ", 2, 18, .white, cx: cx(0), cy: 432)
+        let cal = Calendar.current
+        for (k, f) in e.fc.prefix(4).enumerated() where f.count >= 2 {
+            let x = cx(k + 1)
+            text(bg, "\(f[1])°", 2, 24, .white, cx: x, cy: 316)
+            bg.draw(Weather.icon(Weather.iconFor(f[0], true), 46), Int(x) - 23, 350)
+            let dnum = cal.component(.day, from: cal.date(byAdding: .day, value: k + 1, to: Date()) ?? Date())
+            text(bg, "\(dnum)", 2, 20, .white, cx: x, cy: 432)
+        }
+        var L = Renderer.Layout(bg: bg)
+        // solda alt alta: gün adı, gün, ay (noktalı)
+        let f = Renderer.font(2, 50)
+        let dw = Renderer.wordSet(f, Renderer.days.map { $0 + "." }, .white)
+        let dd = Renderer.digitSet(f, .white, .white)
+        let mw = Renderer.wordSet(f, Renderer.months.map { $0 + "." }, .white)
+        L.items.append(Renderer.Item(5, dw.imgs, 26, 28, type: DataType.weekday, sample: Templates.now().dow))
+        L.items.append(Renderer.Item(6, dd.imgs, 26, 28 + dw.h + 4, type: DataType.day, dw: dd.w, dh: dd.h, sample: Templates.now().day))
+        L.items.append(Renderer.Item(5, mw.imgs, 26, 28 + dw.h + dd.h + 8, type: DataType.month, sample: Templates.now().month))
+        // dairenin içinde dijital saat
+        let ck = clk(2, 50, 140, .white, .white)
+        putClock(&L, ck, Int(cc.y) - 25, x: Int(cc.x) - (4 * ck.dw + ck.cw) / 2)
+        // canlı sıcaklık: başlıkta ve ŞİMDİ sütununda (aynı rakamlar)
+        let n0 = L.items.count
+        let td = Renderer.digitSet(Renderer.font(2, 26), .white, .white)
+        let minus = Bitmap(td.w, td.h)
+        minus.ctx.setFillColor(UIColor.white.cgColor)
+        minus.ctx.fill(CGRect(x: CGFloat(td.w) * 0.18, y: CGFloat(td.h) * 0.46, width: CGFloat(td.w) * 0.64, height: CGFloat(td.h) * 0.09))
+        let t1 = Renderer.Item(6, td.imgs, 92, 268 - td.h / 2, type: Weather.typeTemp, align: Align.right, dw: td.w, dh: td.h, sample: 27)
+        t1.minus = minus
+        L.items.append(t1)
+        L.items.append(Renderer.Item(4, [Renderer.textImage(Renderer.font(2, 26), "°", .white)], 93, 268 - td.h / 2))
+        let t2 = Renderer.Item(6, td.imgs, Int(cx(0)) + 6, 316 - td.h / 2, type: Weather.typeTemp, align: Align.right, dw: td.w, dh: td.h, sample: 27)
+        t2.minus = minus
+        L.items.append(t2)
+        L.items.append(Renderer.Item(4, [Renderer.textImage(Renderer.font(2, 24), "°", .white)], Int(cx(0)) + 7, 316 - td.h / 2))
+        liveIcon(&L, 46, Int(cx(0)) - 23, 350)
+        for it in L.items[n0...] { it.tag = "sabit_hava" }
+        L.wxTimeY = 474
         L.wxTimeSmall = true
         return L
     }
