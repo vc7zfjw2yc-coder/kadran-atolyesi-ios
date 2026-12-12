@@ -14,7 +14,7 @@ workflows:
       - name: Imzasiz derle
         script: |
           set -eo pipefail
-          xcodebuild -project KadranAtolyesi.xcodeproj -scheme KadranAtolyesi -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" clean build
+          xcodebuild -project KadranAtolyesi.xcodeproj -scheme KadranAtolyesi -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" CURRENT_PROJECT_VERSION=$(date +%s) clean build
           APP=$(find build -type d -name "KadranAtolyesi.app" -path "*Release-iphoneos*" | head -1)
           test -n "$APP" || { echo "HATA: uygulama uretilmedi"; exit 1; }
           rm -rf Payload && mkdir Payload && cp -R "$APP" Payload/

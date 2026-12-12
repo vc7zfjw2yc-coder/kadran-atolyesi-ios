@@ -16,7 +16,7 @@ jobs:
       - name: Imzasiz derle
         run: |
           set -o pipefail
-          xcodebuild -project KadranAtolyesi.xcodeproj -scheme KadranAtolyesi -configuration Release -sdk iphoneos \
+          xcodebuild -project KadranAtolyesi.xcodeproj -scheme KadranAtolyesi -configuration Release -sdk iphoneos CURRENT_PROJECT_VERSION=$(date +%s) \
             -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" clean build 2>&1 | tee build.log | tail -40
       - name: Hatalari goster
         if: failure()
