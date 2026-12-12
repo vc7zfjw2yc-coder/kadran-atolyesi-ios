@@ -35,7 +35,7 @@ enum Money {
         if kind == "bills", let b = try? JSONDecoder().decode(Bills.self, from: data) {
             UserDefaults.standard.set(data, forKey: kBills)
             scheduleReminders()
-            return "Faturalar alındı: bu ay \(tl(b.monthTotal)), ödenmemiş \(b.bills.count)"
+            return "Faturalar alındı: bu ay \(tl(b.monthTotal)), yaklaşan \(upcoming(b).count)"
         }
         return "Gelen bilgi okunamadı."
     }
@@ -60,6 +60,10 @@ enum Money {
         return f.string(from: d)
     }
 
+    static func upcoming(_ b: Bills) -> [Bill] {
+        b.bills.filter { (daysLeft($0.due) ?? -1) >= 0 }.sorted { $0.due < $1.due }
+    }
+
     /// Kadrandaki satırlar
     static func faceLines() -> [(String, UIColor)] {
         var out: [(String, UIColor)] = []
@@ -76,9 +80,10 @@ enum Money {
         }
         if let b = bills {
             let monthTot = b.month == ym ? b.monthTotal : 0
-            if let next = b.bills.sorted(by: { $0.due < $1.due }).first, let d = daysLeft(next.due) {
-                let when = d < 0 ? "gecikti" : d == 0 ? "bugün" : d == 1 ? "yarın" : shortDate(next.due)
-                let col = d <= 0 ? UIColor(red: 1, green: 0.42, blue: 0.42, alpha: 1) : d <= remindDays ? UIColor(red: 1, green: 0.8, blue: 0.3, alpha: 1) : UIColor(white: 0.92, alpha: 1)
+            // Fatura Takip'te ödendi bilgisi yok: son ödeme günü geçmemiş faturalar "yaklaşan" sayılır
+            if let next = upcoming(b).first, let d = daysLeft(next.due) {
+                let when = d == 0 ? "bugün" : d == 1 ? "yarın" : shortDate(next.due)
+                let col = d == 0 ? UIColor(red: 1, green: 0.42, blue: 0.42, alpha: 1) : d <= remindDays ? UIColor(red: 1, green: 0.8, blue: 0.3, alpha: 1) : UIColor(white: 0.92, alpha: 1)
                 out.append(("\(next.n) \(tl(next.a)) · \(when)", col))
                 out.append(("Fatura bu ay \(tl(monthTot))", UIColor(white: 0.75, alpha: 1)))
             } else {
@@ -97,7 +102,7 @@ enum Money {
             c.requestAuthorization(options: [.alert, .sound]) { ok, _ in
                 guard ok else { return }
                 let cal = Calendar.current
-                for (i, bill) in b.bills.enumerated() {
+                for (i, bill) in upcoming(b).enumerated() {
                     guard let due = date(bill.due) else { continue }
                     for back in Set([remindDays, 0]) {
                         guard let day = cal.date(byAdding: .day, value: -back, to: due),
@@ -141,8 +146,8 @@ struct MoneyView: View {
                         Text("Faturalar").font(.headline)
                         if let b = Money.bills {
                             row("Bu ayın faturaları", Money.tl(b.monthTotal))
-                            if b.bills.isEmpty { Text("Ödenmemiş fatura yok ✓").foregroundColor(.green) }
-                            ForEach(Array(b.bills.sorted { $0.due < $1.due }.enumerated()), id: \.offset) { _, x in
+                            if Money.upcoming(b).isEmpty { Text("Son ödeme günü yaklaşan fatura yok ✓").foregroundColor(.green) }
+                            ForEach(Array(Money.upcoming(b).enumerated()), id: \.offset) { _, x in
                                 let d = Money.daysLeft(x.due) ?? 99
                                 HStack {
                                     VStack(alignment: .leading) {
@@ -154,14 +159,14 @@ struct MoneyView: View {
                                 }
                             }
                         } else {
-                            Text("Araçlarım › Faturalarım'da faturalarını gir, ⌚ Saate gönder düğmesine dokun.").font(.footnote).foregroundColor(.gray)
+                            Text("Fatura Takip'te faturayı \"Son ödeme tarihi\" ile gir, üstteki ⌚ Saate düğmesine dokun.").font(.footnote).foregroundColor(.gray)
                         }
                     }
                     card {
                         Toggle("Kadranda göster", isOn: $m.d.showMoney).tint(acc)
                         Stepper("Uyarı: son günden \(remind) gün önce", value: $remind, in: 1...10)
                             .onChange(of: remind) { Money.remindDays = $0 }
-                        Text("Son ödeme gününden önce ve son gün saat 10:00'da uyarı gelir. Saatte görmek için KIE OS'ta Kadran Atölyesi bildirimlerine izin ver. Ödediğin faturayı Faturalarım'da işaretleyip yeniden gönder.").font(.footnote).foregroundColor(.gray)
+                        Text("Son ödeme gününden önce ve son gün saat 10:00'da uyarı gelir. Saatte görmek için KIE OS'ta Kadran Atölyesi bildirimlerine izin ver. Son ödeme günü geçen fatura listeden kendiliğinden düşer. Yeni fatura girince Fatura Takip'ten yeniden gönder.").font(.footnote).foregroundColor(.gray)
                     }
                     Text("Design: Ali Kıyak").font(.footnote).foregroundColor(.gray).frame(maxWidth: .infinity)
                 }
