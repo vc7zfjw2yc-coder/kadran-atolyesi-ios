@@ -631,15 +631,16 @@ extension Gallery {
         }
     }
 
-    // MARK: Ultra modüler pusula: kenarda ölçek, sağda büyük ince saat, ortada pusula şeridi, solda halkalar, küçük kadranlar
+    // MARK: Ultra modüler pusula: fotoğrafa birebir: kenarda yükseklik ölçeği, üstte üç küçük kadran, sağda saat,
+    // ortada yön ve pusula cetveli, altta halkalar, gün batımı ve UV, en altta turuncu değer
 
     static func ultraCompass(_ s: Design) -> Renderer.Layout {
         let bg = black(), c = bg.ctx
         let e = wxExtra()
-        let or = col(255, 100, 30)
-        // kenar ölçeği (yuvarlatılmış dikdörtgen boyunca çentikler)
-        let rr = CGRect(x: 8, y: 8, width: CGFloat(W) - 16, height: CGFloat(H) - 16)
-        let path = UIBezierPath(roundedRect: rr, cornerRadius: 66).cgPath
+        let or = col(255, 80, 30), grey = UIColor(white: 0.55, alpha: 1)
+        // kenar ölçeği: yalnız sol ve sağ kenarlar (köşelerden kıvrılarak), alt yarı turuncu
+        let rr = CGRect(x: 26, y: 44, width: CGFloat(W) - 52, height: CGFloat(H) - 74)
+        let path = UIBezierPath(roundedRect: rr, cornerRadius: 70).cgPath
         var pts: [CGPoint] = []
         path.applyWithBlock { el in
             let q = el.pointee
@@ -647,9 +648,10 @@ extension Gallery {
             case .moveToPoint, .addLineToPoint: pts.append(q.points[0])
             case .addCurveToPoint:
                 let p0 = pts.last ?? q.points[0]
-                for k in 1...12 {
-                    let t = CGFloat(k) / 12, u = 1 - t
-                    pts.append(cubic(p0, q.points[0], q.points[1], q.points[2], t, u))
+                for k in 1...16 {
+                    let t = CGFloat(k) / 16, u = 1 - t
+                    pts.append(CGPoint(x: u * u * u * p0.x + 3 * u * u * t * q.points[0].x + 3 * u * t * t * q.points[1].x + t * t * t * q.points[2].x,
+                                       y: u * u * u * p0.y + 3 * u * u * t * q.points[0].y + 3 * u * t * t * q.points[1].y + t * t * t * q.points[2].y))
                 }
             default: break
             }
@@ -657,108 +659,128 @@ extension Gallery {
         if let f = pts.first { pts.append(f) }
         var lens: [CGFloat] = [0]
         for i in 1..<pts.count { lens.append(lens[i - 1] + hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y)) }
-        let total = lens.last ?? 1, n = 100
+        let total = lens.last ?? 1
+        let step: CGFloat = 8.5
+        var d: CGFloat = 0, idx = 0
         c.setLineCap(.butt)
-        for k in 0..<n {
-            let d = total * CGFloat(k) / CGFloat(n)
+        while d < total {
+            defer { d += step; idx += 1 }
             guard let j = lens.firstIndex(where: { $0 >= d }), j > 0 else { continue }
             let t = (d - lens[j - 1]) / max(0.001, lens[j] - lens[j - 1])
             let p = CGPoint(x: pts[j - 1].x + (pts[j].x - pts[j - 1].x) * t, y: pts[j - 1].y + (pts[j].y - pts[j - 1].y) * t)
+            if p.x > 100 && p.x < CGFloat(W) - 100 { continue }        // üst ve alt kenarda ölçek yok
+            if p.y < 56 || p.y > CGFloat(H) - 50 { continue }
             let vx = CGFloat(CX) - p.x, vy = 251 - p.y, vl = max(1, hypot(vx, vy))
-            let big = k % 5 == 0, accent = [12, 37, 62, 87].contains(k)
-            let l: CGFloat = accent ? 18 : (big ? 12 : 6)
-            c.setStrokeColor((accent ? or : UIColor(white: 1, alpha: big ? 0.7 : 0.35)).cgColor); c.setLineWidth(accent ? 4 : (big ? 2 : 1.2))
+            let mid = abs(p.y - 250) < 4.5
+            let big = idx % 5 == 0
+            let l: CGFloat = mid ? 22 : (big ? 16 : 10)
+            let colr = mid ? or : (p.y > 250 ? or : grey)
+            c.setStrokeColor(colr.cgColor); c.setLineWidth(mid ? 6 : (big ? 2.4 : 1.6))
             c.move(to: p); c.addLine(to: CGPoint(x: p.x + vx / vl * l, y: p.y + vy / vl * l)); c.strokePath()
         }
-        // kenar ölçeği yazıları (fotoğraftaki gibi)
-        text(bg, "500", 2, 15, UIColor(white: 1, alpha: 0.8), cx: CGFloat(W) - 62, cy: 34)
-        text(bg, "150", 2, 15, UIColor(white: 1, alpha: 0.8), cx: CGFloat(W) - 34, cy: 300)
-        text(bg, "FT", 2, 15, UIColor(white: 1, alpha: 0.8), cx: 32, cy: 330)
-        text(bg, "M", 2, 15, UIColor(white: 1, alpha: 0.8), cx: 40, cy: CGFloat(H) - 34)
-        // üstte nabız göstergesi (gökkuşağı yay)
-        let hg = CGPoint(x: 236, y: 70)
-        rainbowArc(c, hg, 32, 7, from: .pi * 0.75, to: .pi * 2.25)
-        sym(bg, "heart.fill", 11, col(255, 70, 90), cx: hg.x, cy: hg.y + 26)
-        // pusula şeridi: rüzgâr yönüne göre ortalanmış cetvel
+        // ortadaki turuncu kalın işaretler (sol ve sağ)
+        c.setStrokeColor(or.cgColor); c.setLineWidth(7); c.setLineCap(.round)
+        c.move(to: CGPoint(x: 28, y: 250)); c.addLine(to: CGPoint(x: 48, y: 250)); c.strokePath()
+        c.move(to: CGPoint(x: CGFloat(W) - 28, y: 250)); c.addLine(to: CGPoint(x: CGFloat(W) - 48, y: 250)); c.strokePath()
+        text(bg, "500", 2, 15, grey, cx: 90, cy: 56)
+        text(bg, "150", 2, 15, grey, cx: CGFloat(W) - 82, cy: 56)
+        text(bg, "FT", 2, 15, grey, cx: 82, cy: 436)
+        text(bg, "M", 2, 15, grey, cx: CGFloat(W) - 80, cy: 438)
+        // üst sıra: nabız göstergesi, pusula, çadır
+        let hg = CGPoint(x: 119, y: 104), cp = CGPoint(x: 206, y: 102), tp = CGPoint(x: 292, y: 102)
+        rainbowArc(c, hg, 32, 7, from: .pi * 0.72, to: .pi * 2.28)
+        c.setFillColor(UIColor.white.cgColor); c.fillEllipse(in: CGRect(x: hg.x + 22, y: hg.y - 28, width: 8, height: 8))
+        for (k, t) in ["K", "KD", "D", "GD", "G", "GB", "B", "KB"].enumerated() {
+            let a = CGFloat(k) * .pi / 4 - .pi / 8
+            text(bg, t, 2, k % 2 == 0 ? 10 : 7, UIColor(white: 1, alpha: 0.85), cx: cp.x + sin(a) * 26, cy: cp.y - cos(a) * 26)
+        }
+        for k in 0..<36 {
+            let a = CGFloat(k) * .pi / 18
+            c.setStrokeColor(UIColor(white: 1, alpha: 0.5).cgColor); c.setLineWidth(1)
+            c.move(to: CGPoint(x: cp.x + sin(a) * 32, y: cp.y - cos(a) * 32)); c.addLine(to: CGPoint(x: cp.x + sin(a) * 36, y: cp.y - cos(a) * 36)); c.strokePath()
+        }
+        c.setStrokeColor(UIColor.white.cgColor); c.setLineWidth(2.5)
+        c.move(to: CGPoint(x: cp.x - 16, y: cp.y)); c.addLine(to: CGPoint(x: cp.x + 16, y: cp.y)); c.strokePath()
+        c.move(to: CGPoint(x: cp.x, y: cp.y - 16)); c.addLine(to: CGPoint(x: cp.x, y: cp.y + 16)); c.strokePath()
+        c.setStrokeColor(or.cgColor); c.setLineWidth(2)
+        c.move(to: CGPoint(x: cp.x + 1, y: cp.y - 4)); c.addLine(to: CGPoint(x: cp.x + 11, y: cp.y - 4)); c.strokePath()
+        c.move(to: CGPoint(x: cp.x + 6, y: cp.y - 10)); c.addLine(to: CGPoint(x: cp.x + 6, y: cp.y + 2)); c.strokePath()
+        for k in 0..<36 {
+            let a = CGFloat(k) * .pi / 18
+            c.setStrokeColor((k == 33 ? or : UIColor(white: 1, alpha: 0.5)).cgColor); c.setLineWidth(k % 9 == 0 ? 2.5 : 1)
+            c.move(to: CGPoint(x: tp.x + sin(a) * (k % 9 == 0 ? 28 : 32), y: tp.y - cos(a) * (k % 9 == 0 ? 28 : 32)))
+            c.addLine(to: CGPoint(x: tp.x + sin(a) * 36, y: tp.y - cos(a) * 36)); c.strokePath()
+        }
+        c.setFillColor(or.cgColor)
+        c.move(to: CGPoint(x: tp.x, y: tp.y - 14)); c.addLine(to: CGPoint(x: tp.x - 16, y: tp.y + 12)); c.addLine(to: CGPoint(x: tp.x + 16, y: tp.y + 12)); c.fillPath()
+        c.setFillColor(UIColor.black.cgColor)
+        c.move(to: CGPoint(x: tp.x, y: tp.y)); c.addLine(to: CGPoint(x: tp.x - 6, y: tp.y + 12)); c.addLine(to: CGPoint(x: tp.x + 6, y: tp.y + 12)); c.fillPath()
+        c.move(to: CGPoint(x: tp.x - 14, y: tp.y - 22)); c.addLine(to: CGPoint(x: tp.x - 22, y: tp.y - 26)); c.addLine(to: CGPoint(x: tp.x - 14, y: tp.y - 30))
+        c.setFillColor(or.cgColor); c.fillPath()
+        // yön (rüzgâr) ve pusula cetveli
         let dirs = ["K", "KD", "D", "GD", "G", "GB", "B", "KB"]
         let wi = dirs.firstIndex(of: e.wdir) ?? 7
         let hdg = wi * 45
-        leftText(bg, "\(hdg)°", 2, 26, or, x: 36, cy: 254)
-        leftText(bg, dirs[wi], 2, 24, .white, x: 36 + Renderer.advance(Renderer.font(2, 26), "\(hdg)°") + 6, cy: 254)
-        let y0: CGFloat = 300, x0: CGFloat = 40, x1: CGFloat = CGFloat(W) - 40
-        for k in 0...60 {
-            let x = x0 + (x1 - x0) * CGFloat(k) / 60
-            let deg = hdg - 60 + k * 2
-            let big = deg % 30 == 0, mid = deg % 10 == 0
-            c.setStrokeColor((abs(k - 30) < 6 ? or : UIColor(white: 1, alpha: big ? 0.9 : 0.4)).cgColor)
-            c.setLineWidth(big ? 2.5 : 1.2)
-            c.move(to: CGPoint(x: x, y: y0 - (big ? 18 : (mid ? 12 : 6)))); c.addLine(to: CGPoint(x: x, y: y0)); c.strokePath()
-            if big {
-                let dd = ((deg % 360) + 360) % 360
-                let lbl = dd % 90 == 0 ? ["K", "D", "G", "B"][dd / 90] : "\(dd)"
-                text(bg, lbl, 2, 14, dd % 90 == 0 ? .white : or, cx: x, cy: y0 + 14)
+        let fH = Renderer.font(2, 34)
+        leftText(bg, "\(hdg)°", 2, 34, or, x: 89, cy: 250)
+        leftText(bg, dirs[wi], 2, 30, .white, x: 89 + Renderer.advance(fH, "\(hdg)°") + 10, cy: 250)
+        let x0: CGFloat = 67, x1: CGFloat = 343, ty: CGFloat = 329
+        let span = 120  // derece
+        for k in 0...48 {
+            let x = x0 + (x1 - x0) * CGFloat(k) / 48
+            let deg = hdg - span / 2 + k * span / 48
+            let dd = ((deg % 360) + 360) % 360
+            let big = deg % 15 == 0
+            let fade = min(1, min(CGFloat(k), CGFloat(48 - k)) / 6)
+            let right = x > (x0 + x1) / 2
+            c.setStrokeColor((right ? or : UIColor.white).withAlphaComponent(0.35 + 0.65 * fade).cgColor)
+            c.setLineWidth(big ? 2.2 : 1.4)
+            c.move(to: CGPoint(x: x, y: ty - (big ? 30 : 18))); c.addLine(to: CGPoint(x: x, y: ty)); c.strokePath()
+            if dd % 30 == 0 && k > 2 && k < 46 {
+                text(bg, "\(dd)", 2, 15, or, cx: x, cy: 281)
+            }
+            if dd % 45 == 0 && k > 2 && k < 46 {
+                text(bg, dirs[dd / 45], 2, 15, .white, cx: x, cy: 342)
             }
         }
         c.setFillColor(or.cgColor)
-        c.move(to: CGPoint(x: (x0 + x1) / 2, y: y0 - 22)); c.addLine(to: CGPoint(x: (x0 + x1) / 2 - 7, y: y0 - 34)); c.addLine(to: CGPoint(x: (x0 + x1) / 2 + 7, y: y0 - 34)); c.fillPath()
-        // küçük kadranlar (sağda): çerçeveler
-        let sd1 = CGPoint(x: CGFloat(W) - 72, y: 196), sd2 = CGPoint(x: CGFloat(W) - 64, y: 270)
-        for sp in [sd1, sd2] {
-            c.setFillColor(col(26, 26, 30).cgColor); c.fillEllipse(in: CGRect(x: sp.x - 34, y: sp.y - 34, width: 68, height: 68))
-            c.setStrokeColor(UIColor(white: 1, alpha: 0.25).cgColor); c.setLineWidth(1.5)
-            c.strokeEllipse(in: CGRect(x: sp.x - 34, y: sp.y - 34, width: 68, height: 68))
-        }
-        // küçük pusula gülü ve turuncu üçgen (süs)
-        for k in 0..<8 {
-            let a = CGFloat(k) * .pi / 4
-            text(bg, ["K", "KD", "D", "GD", "G", "GB", "B", "KB"][k], 2, 8, UIColor(white: 1, alpha: 0.75), cx: sd1.x + sin(a) * 25, cy: sd1.y - cos(a) * 25)
-        }
-        c.setStrokeColor(UIColor.white.cgColor); c.setLineWidth(2)
-        c.move(to: CGPoint(x: sd1.x - 14, y: sd1.y)); c.addLine(to: CGPoint(x: sd1.x + 14, y: sd1.y)); c.strokePath()
-        c.move(to: CGPoint(x: sd1.x, y: sd1.y - 14)); c.addLine(to: CGPoint(x: sd1.x, y: sd1.y + 14)); c.strokePath()
-        c.setFillColor(or.cgColor)
-        c.move(to: CGPoint(x: sd2.x, y: sd2.y - 16)); c.addLine(to: CGPoint(x: sd2.x - 15, y: sd2.y + 12)); c.addLine(to: CGPoint(x: sd2.x + 15, y: sd2.y + 12)); c.fillPath()
-        c.setFillColor(UIColor.black.cgColor)
-        c.move(to: CGPoint(x: sd2.x, y: sd2.y - 4)); c.addLine(to: CGPoint(x: sd2.x - 6, y: sd2.y + 8)); c.addLine(to: CGPoint(x: sd2.x + 6, y: sd2.y + 8)); c.fillPath()
-        // gün batımı / doğumu kartı
-        let sc = CGPoint(x: 150, y: 400)
-        c.setFillColor(col(26, 26, 30).cgColor); c.fillEllipse(in: CGRect(x: sc.x - 40, y: sc.y - 40, width: 80, height: 80))
-        sym(bg, e.nextIsSet ? "sunset.fill" : "sunrise.fill", 20, col(255, 190, 50), cx: sc.x, cy: sc.y - 14)
-        text(bg, e.nextTime, 2, 20, .white, cx: sc.x, cy: sc.y + 12)
-        // UV göstergesi (altta)
-        if e.uv >= 0 {
-            let uc = CGPoint(x: 250, y: 462)
-            rainbowArc(c, uc, 26, 6, from: .pi * 0.75, to: .pi * 2.25)
-            text(bg, "\(e.uv)", 2, 22, .white, cx: uc.x, cy: uc.y)
-            sym(bg, "sun.max.fill", 12, col(255, 200, 40), cx: uc.x - 34, cy: uc.y + 22)
-        }
-        // en düşük / en yüksek
-        if e.hasLoHi { leftText(bg, "Y:\(e.hi)° D:\(e.lo)°", 2, 18, or, x: 30, cy: 470) }
+        let px = (x0 + x1) / 2
+        c.move(to: CGPoint(x: px, y: ty - 10)); c.addLine(to: CGPoint(x: px - 8, y: ty + 2)); c.addLine(to: CGPoint(x: px + 8, y: ty + 2)); c.fillPath()
+        // alt sıra: gün batımı ve UV
+        let sc = CGPoint(x: 206, y: 395)
+        c.setFillColor(col(30, 30, 32).cgColor); c.fillEllipse(in: CGRect(x: sc.x - 38, y: sc.y - 38, width: 76, height: 76))
+        sym(bg, e.nextIsSet ? "sunset.fill" : "sunrise.fill", 20, col(255, 150, 40), cx: sc.x, cy: sc.y - 13)
+        text(bg, e.nextTime, 2, 19, .white, cx: sc.x, cy: sc.y + 12)
+        let uc = CGPoint(x: 294, y: 392)
+        rainbowArc(c, uc, 32, 7, from: .pi * 0.72, to: .pi * 2.28)
+        c.setFillColor(UIColor.white.cgColor); c.fillEllipse(in: CGRect(x: uc.x - 4 - 22, y: uc.y - 30, width: 8, height: 8))
+        text(bg, e.uv >= 0 ? "\(e.uv)" : "-", 2, 30, .white, cx: uc.x, cy: uc.y - 2)
+        sym(bg, "sun.max.fill", 14, col(255, 220, 40), cx: uc.x, cy: uc.y + 26)
         var L = Renderer.Layout(bg: bg)
-        // canlı nabız
-        let hd = Renderer.digitSet(Renderer.font(2, 26), .white, .white)
-        L.items.append(Renderer.Item(6, hd.imgs, Int(hg.x), Int(hg.y) - 2 - hd.h / 2, type: DataType.heart, align: Align.center, dw: hd.w, dh: hd.h, sample: 72))
-        // büyük ince saat (sağda)
-        let ck = clk(2, 104, W - 150, .white, .white)
-        putClock(&L, ck, 112, x: W - 112 - (4 * ck.dw + ck.cw))
-        // solda etkinlik halkaları: adım (dış, kırmızı) ve pil (iç, yeşil)
-        let rc = CGPoint(x: 66, y: 380)
-        for (sz, colr, ty, smp) in [(92, col(255, 40, 90), Templates.gaugeSteps, 7), (64, col(150, 255, 0), Templates.gaugeBattery, 8)] {
+        // nabız sayısı (göstergede)
+        let hd = Renderer.digitSet(Renderer.font(2, 34), .white, .white)
+        L.items.append(Renderer.Item(6, hd.imgs, Int(hg.x), Int(hg.y) - 4 - hd.h / 2, type: DataType.heart, align: Align.center, dw: hd.w, dh: hd.h, sample: 72))
+        // büyük saat (sağda)
+        let ck = clk(2, 92, 200, .white, .white)
+        putClock(&L, ck, 150, x: W - 50 - (4 * ck.dw + ck.cw))
+        // halkalar: adım (dış, pembe-kırmızı), pil (iç, yeşil)
+        let rc = CGPoint(x: 117, y: 395)
+        for (sz, colr, ty2) in [(72, col(255, 40, 110), Templates.gaugeSteps), (48, col(150, 255, 0), Templates.gaugeBattery)] {
             let k0 = L.items.count
             L.items.append(Renderer.Item(4, [ringTrack(sz, 11, colr.withAlphaComponent(0.25))], Int(rc.x) - sz / 2, Int(rc.y) - sz / 2))
-            L.items.append(Renderer.Item(5, fullRing(sz, 11, colr, .clear), Int(rc.x) - sz / 2, Int(rc.y) - sz / 2, type: ty, sample: smp))
+            L.items.append(Renderer.Item(5, fullRing(sz, 11, colr, .clear), Int(rc.x) - sz / 2, Int(rc.y) - sz / 2, type: ty2, sample: 7))
             for it in L.items[k0...] { it.tag = "sabit_halka" }
         }
-        // canlı sıcaklık: cetvelin sağında turuncu (fotoğraftaki "0°")
+        // en altta turuncu: canlı sıcaklık
         let td = Renderer.digitSet(Renderer.font(2, 26), or, or)
         let minus = Bitmap(td.w, td.h)
         minus.ctx.setFillColor(or.cgColor)
         minus.ctx.fill(CGRect(x: CGFloat(td.w) * 0.18, y: CGFloat(td.h) * 0.46, width: CGFloat(td.w) * 0.64, height: CGFloat(td.h) * 0.09))
-        let t = Renderer.Item(6, td.imgs, W - 50, 340 - td.h / 2, type: Weather.typeTemp, align: Align.right, dw: td.w, dh: td.h, sample: 0)
+        let t = Renderer.Item(6, td.imgs, CX + 4, 456 - td.h / 2, type: Weather.typeTemp, align: Align.right, dw: td.w, dh: td.h, sample: 3)
         t.minus = minus
         L.items.append(t)
-        L.items.append(Renderer.Item(4, [Renderer.textImage(Renderer.font(2, 26), "°", or)], W - 49, 340 - td.h / 2))
-        L.wxTimeY = 224
+        L.items.append(Renderer.Item(4, [Renderer.textImage(Renderer.font(2, 20), "°C", or)], CX + 7, 456 - td.h / 2 + 4))
+        L.wxTimeY = 196
         L.wxTimeSmall = true
         return L
     }
