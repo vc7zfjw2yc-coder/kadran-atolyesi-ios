@@ -1155,7 +1155,7 @@ enum Renderer {
         let bgB = L.bg.copy()
         for it in L.items where baked.contains(ObjectIdentifier(it)) { bgB.draw(it.imgs[0], CGFloat(it.x), CGFloat(it.y)) }
         var bgImg = bgB.faceImage(alpha: false)
-        if Gallery.name(s.template) == "Harita" { bgImg.dither = 0 }
+        if ["Harita", "Galata gecesi"].contains(Gallery.name(s.template) ?? "") { bgImg.dither = 0 }
         if poster { bgImg = posterize(bgImg) }
         let bgId = fb.addImage(bgImg)
         fb.addStatic(bgId, 0, 0)

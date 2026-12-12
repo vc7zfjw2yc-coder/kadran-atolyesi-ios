@@ -23,6 +23,7 @@ extension Gallery {
         ("Tek kart hava", "Apple tarzı", { singleWeatherCard($0) }),
         ("İnfograf ajanda", "Apple tarzı", { infoAgenda($0) }),
         ("İnfograf analog", "Apple tarzı", { infographAnalog($0) }),
+        ("Galata gecesi", "Doğa", { galataNight($0) }),
     ]
 
     static func rightText(_ b: Bitmap, _ t: String, _ font: Int, _ size: CGFloat, _ color: UIColor, right: CGFloat, cy: CGFloat) {
@@ -1281,6 +1282,40 @@ extension Gallery {
         hands(&L, hour: baton(12, 86, 18, .white), hourLen: 86, minute: baton(10, 136, 20, .white), minuteLen: 136,
               second: needle(156, 30, col(255, 59, 48), 2), secondLen: 156, cap: col(255, 59, 48))
         L.wxTimeY = 206
+        L.wxTimeSmall = true
+        return L
+    }
+
+    // MARK: Galata gecesi: kullanıcının fotoğrafı (dolunay önünde Galata Kulesi) arka planda; altın rengi saat ve bilgiler gökyüzünde
+
+    static func galataNight(_ s: Design) -> Renderer.Layout {
+        let bg = black()
+        if let img = UIImage(named: "galata_bg.png")?.cgImage {
+            bg.draw(img, CGRect(x: 0, y: 0, width: W, height: H))
+        }
+        let gold = col(240, 198, 125), soft = col(225, 205, 170)
+        sym(bg, "shoeprints.fill", 16, gold, cx: CGFloat(W) - 22, cy: 470)
+        var L = Renderer.Layout(bg: bg)
+        // üstte altın saat (kulenin tepesinin üstünde, yıldızlı gökyüzünde)
+        let ck = clk(2, 80, 300, gold, gold)
+        putClock(&L, ck, 4)
+        // sol gökyüzü: gün adı, gün, ay alt alta
+        let dw = Renderer.wordSet(Renderer.font(2, 24), Renderer.days, soft)
+        let dd = Renderer.digitSet(Renderer.font(2, 46), gold, gold)
+        let mw = Renderer.wordSet(Renderer.font(2, 24), Renderer.months, soft)
+        L.items.append(Renderer.Item(5, dw.imgs, 16, 170, type: DataType.weekday, sample: Templates.now().dow))
+        L.items.append(Renderer.Item(6, dd.imgs, 14, 170 + dw.h + 2, type: DataType.day, dw: dd.w, dh: dd.h, sample: Templates.now().day))
+        L.items.append(Renderer.Item(5, mw.imgs, 16, 170 + dw.h + dd.h + 4, type: DataType.month, sample: Templates.now().month))
+        // sağ gökyüzü: canlı hava simgesi ve sıcaklık
+        let n0 = L.items.count
+        liveIcon(&L, 44, W - 62, 170)
+        for it in L.items[n0...] { it.tag = "sabit_hava" }
+        liveTemp(&L, 32, gold, x: W - 30, y: 244, align: Align.right)
+        // altta: solda pil, sağda adım
+        let sd = Renderer.digitSet(Renderer.font(2, 22), soft, soft)
+        Templates.pctNumber(&L, sd, Renderer.textImage(Renderer.font(2, 18), "%", soft), 16 + 3 * sd.w, 470 - sd.h / 2, DataType.battery, 85)
+        L.items.append(Renderer.Item(6, sd.imgs, W - 36, 470 - sd.h / 2, type: DataType.steps, align: Align.right, dw: sd.w, dh: sd.h, sample: 6240))
+        L.wxTimeY = 96
         L.wxTimeSmall = true
         return L
     }
