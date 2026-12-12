@@ -762,7 +762,7 @@ extension Gallery {
         L.items.append(Renderer.Item(6, hd.imgs, Int(hg.x), Int(hg.y) - 4 - hd.h / 2, type: DataType.heart, align: Align.center, dw: hd.w, dh: hd.h, sample: 72))
         // büyük saat (sağda)
         let ck = clk(2, 92, 200, .white, .white)
-        putClock(&L, ck, 150, x: W - 50 - (4 * ck.dw + ck.cw))
+        putClock(&L, ck, 138, x: W - 50 - (4 * ck.dw + ck.cw))
         // halkalar: adım (dış, pembe-kırmızı), pil (iç, yeşil)
         let rc = CGPoint(x: 117, y: 395)
         for (sz, colr, ty2) in [(72, col(255, 40, 110), Templates.gaugeSteps), (48, col(150, 255, 0), Templates.gaugeBattery)] {
@@ -780,7 +780,7 @@ extension Gallery {
         t.minus = minus
         L.items.append(t)
         L.items.append(Renderer.Item(4, [Renderer.textImage(Renderer.font(2, 20), "°C", or)], CX + 7, 456 - td.h / 2 + 4))
-        L.wxTimeY = 196
+        L.wxTimeY = H - 24
         L.wxTimeSmall = true
         return L
     }
