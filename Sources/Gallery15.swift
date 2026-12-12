@@ -783,6 +783,8 @@ extension Gallery {
         t.minus = minus
         L.items.append(t)
         L.items.append(Renderer.Item(4, [Renderer.textImage(Renderer.font(2, 20), "°C", or)], CX + 7, 456 - td.h / 2 + 4))
+        // pil yüzdesi üstte ortada: alttaki sıcaklıkla (°C) üst üste binmesin
+        L.batSpot = (right: CX + 40, y: 12)
         L.wxTimeY = H - 24
         L.wxTimeSmall = true
         return L
