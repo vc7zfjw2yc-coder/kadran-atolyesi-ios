@@ -568,33 +568,33 @@ struct ContentView: View {
     }
     /// saat seçimi ve gönder düğmesi (Kadran sekmesinde)
     var sendCard: some View {
-        VStack(spacing: 12) {
+        VStack(spacing: 8) {
             watchRow
             Button { m.send() } label: {
-                Text(m.busy ? "Gönderiliyor…" : "Saate gönder").font(.headline)
-                    .frame(maxWidth: .infinity).frame(height: 54)
+                Text(m.busy ? "Gönderiliyor…" : "Saate gönder").font(.subheadline.weight(.semibold))
+                    .frame(maxWidth: .infinity).frame(height: 40)
                     .background(Capsule().fill(Color(red: 0.48, green: 0.36, blue: 1)))
                     .foregroundColor(.white)
             }
             .disabled(m.busy)
             statusLine
         }
-        .padding(14)
-        .background(RoundedRectangle(cornerRadius: 20).fill(Color(white: 0.08)))
+        .padding(10)
+        .background(RoundedRectangle(cornerRadius: 16).fill(Color(white: 0.08)))
     }
     var watchRow: some View {
         HStack {
             Image(systemName: "applewatch").foregroundColor(acc)
-            Text(m.deviceId == nil ? "Saat seçilmedi" : m.deviceName).font(.callout)
+            Text(m.deviceId == nil ? "Saat seçilmedi" : m.deviceName).font(.footnote)
             Spacer()
             Button("Saati seç") { m.up.scan(); showDevices = true }
-                .font(.callout).padding(.horizontal, 14).padding(.vertical, 8)
+                .font(.footnote).padding(.horizontal, 12).padding(.vertical, 5)
                 .background(Capsule().fill(Color(white: 0.18)))
         }
     }
     @ViewBuilder var statusLine: some View {
         if m.busy || m.progress > 0 { ProgressView(value: m.progress).tint(acc) }
-        if !m.status.isEmpty { Text(m.status).font(.footnote).foregroundColor(m.statusColor).frame(maxWidth: .infinity, alignment: .leading) }
+        if !m.status.isEmpty { Text(m.status).font(.caption).foregroundColor(m.statusColor).frame(maxWidth: .infinity, alignment: .leading) }
     }
 
     // 1. sekme: kadranı seç, düzenle, gönder
@@ -610,7 +610,7 @@ struct ContentView: View {
                 }
                 if !m.dropped.isEmpty {
                     Text("Kadranda yer kalmadığı için çıkarıldı: " + m.dropped.joined(separator: ", ") + ". Başka bir öğeyi silersen geri gelir.")
-                        .font(.footnote).foregroundColor(.orange)
+                        .font(.caption).foregroundColor(.orange)
                 }
                 sendCard
                 group("Kadran seç")
