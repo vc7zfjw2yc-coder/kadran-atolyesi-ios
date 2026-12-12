@@ -146,7 +146,7 @@ final class Model: ObservableObject {
             if self.followCity, !(Gallery.name(self.d.template) ?? "").hasPrefix("Harita") {
                 Task {
                     let p = try? await CLGeocoder().reverseGeocodeLocation(l, preferredLocale: Locale(identifier: "tr_TR")).first
-                    let city = p?.subAdministrativeArea ?? p?.locality ?? p?.administrativeArea ?? ""
+                    let city = p.map { WeatherFetcher.placeName($0) } ?? ""
                     await MainActor.run {
                         let old = UserDefaults.standard.string(forKey: "xCity") ?? ""
                         guard !city.isEmpty, city != old, !self.busy, self.deviceId != nil else { return }
@@ -921,6 +921,11 @@ struct ContentView: View {
             iconSettings(iconTab)
         case .hava:
             Toggle("Saati ve hava durumunu otomatik güncelle", isOn: $m.auto).tint(acc)
+            Text("Kadranda yazan yer").font(.subheadline)
+            Picker("", selection: Binding(get: { UserDefaults.standard.integer(forKey: "cityMode") }, set: { UserDefaults.standard.set($0, forKey: "cityMode"); m.send() })) {
+                Text("İlçe").tag(0); Text("Semt").tag(1); Text("İlçe, semt").tag(2)
+            }.pickerStyle(.segmented)
+            Text("Örnek: İlçe → Mamak · Semt → Kayaş · İlçe, semt → Mamak, Kayaş. Semt adı iPhone haritasından gelir; bulunamazsa ilçe yazar.").font(.footnote).foregroundColor(.gray)
             Toggle("Konum değişince kadranı hemen güncelle", isOn: $m.followCity).tint(acc)
             Text("Başka bir semte geçtiğinde (yaklaşık 500 m'den fazla) iPhone uygulamayı uyandırır; uygulamaya girmeden kadrandaki konum ve hava yenilenir. Konum izninde \"Her Zaman\" seçilmeli.").font(.footnote).foregroundColor(.gray)
             Toggle("Uygulama açılınca widget'ı da yenile", isOn: $widgetOnOpen).tint(acc)
