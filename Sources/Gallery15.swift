@@ -19,6 +19,7 @@ extension Gallery {
         ("Turuncu pusula", "Apple tarzı", { orangeCompass($0) }),
         ("Ultra modüler pusula", "Apple tarzı", { ultraCompass($0) }),
         ("Dağ manzarası", "Dijital", { mountainScale($0) }),
+        ("Etkinlik paneli", "Canlı hava", { activityPanel($0) }),
     ]
 
     static func rightText(_ b: Bitmap, _ t: String, _ font: Int, _ size: CGFloat, _ color: UIColor, right: CGFloat, cy: CGFloat) {
@@ -868,6 +869,133 @@ extension Gallery {
         L.items.append(Renderer.Item(6, sd.imgs, 18, 196 - sd.h / 2, type: DataType.steps, dw: sd.w, dh: sd.h, sample: 12755))
         Templates.pctNumber(&L, sd, Renderer.textImage(Renderer.font(2, 26), "%", white), W - 40, 196 - sd.h / 2, DataType.battery, 86)
         L.wxTimeY = 300
+        L.wxTimeSmall = true
+        return L
+    }
+
+    // MARK: Etkinlik paneli: adım, gün ve büyük saat; hava kartı, hedef grafiği ve mesafe, sağda üç yay; altta nabız, pil, kalori halkaları
+
+    /// k. yay: tepeden saat yönünde 270°, sol üst çeyrek boş (sayılar orada)
+    static func ringFrames(_ size: Int, _ lw: CGFloat, _ colr: UIColor) -> [Bitmap] {
+        (0...10).map { i in
+            let b = Bitmap(size, size), c = b.ctx, r = CGFloat(size) / 2 - lw / 2 - 1
+            let cen = CGPoint(x: CGFloat(size) / 2, y: CGFloat(size) / 2)
+            c.setLineCap(.round); c.setLineWidth(lw)
+            if i > 0 {
+                c.setStrokeColor(colr.cgColor)
+                c.addArc(center: cen, radius: r, startAngle: -.pi / 2, endAngle: -.pi / 2 + .pi * 1.5 * CGFloat(i) / 10, clockwise: false); c.strokePath()
+            }
+            return b
+        }
+    }
+
+    static func activityPanel(_ s: Design) -> Renderer.Layout {
+        let bg = black(), c = bg.ctx
+        let e = wxExtra()
+        let red = col(255, 59, 48), green = col(60, 230, 120), cyan = col(40, 200, 230), orange = col(255, 150, 30)
+        // sol üst: ayakkabı ve "Adım"
+        sym(bg, "shoeprints.fill", 26, orange, cx: 62, cy: 64)
+        text(bg, "Adım", 2, 20, .white, cx: 80, cy: 164)
+        // hava kartı: gökyüzü + büyük hava çizimi (gönderildiği anki hava)
+        let card = CGRect(x: 14, y: 198, width: 140, height: 104)
+        c.saveGState()
+        c.addPath(UIBezierPath(roundedRect: card, cornerRadius: 14).cgPath); c.clip()
+        let sky = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: (e.day ? [col(70, 130, 220), col(240, 170, 110)] : [col(30, 30, 90), col(150, 60, 120)]).map { $0.cgColor } as CFArray, locations: [0, 1])!
+        c.drawLinearGradient(sky, start: CGPoint(x: card.midX, y: card.minY), end: CGPoint(x: card.midX, y: card.maxY), options: [])
+        c.restoreGState()
+        bg.draw(Weather.icon(Weather.iconFor(e.code, e.day), 86), Int(card.midX) - 43, Int(card.midY) - 43)
+        text(bg, e.city, 2, 24, .white, cx: 150, cy: 326)
+        // hedef grafiği: bugünkü saatlik adımlar (birikimli alan)
+        let gR = CGRect(x: 164, y: 204, width: 120, height: 50)
+        let cal = Calendar.current, today = cal.startOfDay(for: Date())
+        var hours = [Int](repeating: 0, count: 24)
+        for r in HealthLog.steps where r.t >= today { hours[min(23, cal.component(.hour, from: r.t))] += r.steps }
+        var acc = 0, cum: [Int] = []
+        for v in hours { acc += v; cum.append(acc) }
+        let goal = max(1, max(acc, UserDefaults.standard.integer(forKey: "stepGoal") > 0 ? UserDefaults.standard.integer(forKey: "stepGoal") : 8000))
+        let area = CGMutablePath()
+        area.move(to: CGPoint(x: gR.minX, y: gR.maxY))
+        let nowH = cal.component(.hour, from: Date())
+        for h in 0...nowH { area.addLine(to: CGPoint(x: gR.minX + gR.width * CGFloat(h) / 23, y: gR.maxY - gR.height * CGFloat(cum[h]) / CGFloat(goal))) }
+        area.addLine(to: CGPoint(x: gR.minX + gR.width * CGFloat(nowH) / 23, y: gR.maxY)); area.closeSubpath()
+        c.saveGState(); c.addPath(area); c.clip()
+        let ag = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: [col(60, 140, 255).cgColor, col(20, 50, 120).cgColor] as CFArray, locations: [0, 1])!
+        c.drawLinearGradient(ag, start: CGPoint(x: 0, y: gR.minY), end: CGPoint(x: 0, y: gR.maxY), options: [])
+        c.restoreGState()
+        c.setStrokeColor(UIColor.white.cgColor); c.setLineWidth(1.5)
+        c.move(to: CGPoint(x: gR.minX, y: gR.minY)); c.addLine(to: CGPoint(x: gR.maxX, y: gR.minY)); c.strokePath()
+        leftText(bg, "Hedef", 2, 15, .white, x: gR.minX, cy: gR.minY - 10)
+        // mesafe (adımdan, gönderildiği an): büyük tam kısım, küçük ondalık
+        let km = Double(acc) * 0.75 / 1000
+        let whole = Int(km), frac = Int((km - Double(whole)) * 100)
+        let fBig = Renderer.font(2, 64), fSm = Renderer.font(2, 40)
+        let wTxt = "\(whole).", x0: CGFloat = 166
+        leftText(bg, wTxt, 2, 64, .white, x: x0, cy: 284)
+        let xw = x0 + Renderer.advance(fBig, wTxt)
+        leftText(bg, String(format: "%02d", frac), 2, 40, UIColor(white: 0.6, alpha: 1), x: xw, cy: 292)
+        leftText(bg, "km", 2, 18, .white, x: xw + Renderer.advance(fSm, "00") + 4, cy: 300)
+        // sağ yayların izleri
+        let rc = CGPoint(x: 350, y: 262)
+        for (i, colr) in [red, green, cyan].enumerated() {
+            let r = CGFloat(58 - i * 15)
+            c.setLineCap(.round); c.setLineWidth(11); c.setStrokeColor(colr.withAlphaComponent(0.22).cgColor)
+            c.addArc(center: rc, radius: r, startAngle: -.pi / 2, endAngle: .pi, clockwise: false); c.strokePath()
+        }
+        // alt halkalar (süs, dolu gradyan) ve etiketler
+        let by: CGFloat = 432, br: CGFloat = 54
+        let bxs: [CGFloat] = [70, CGFloat(CX), CGFloat(W) - 70]
+        let grads: [[UIColor]] = [[col(255, 60, 60), col(255, 160, 60)], [col(30, 220, 160), col(120, 255, 90)], [col(255, 40, 80), col(255, 120, 60)]]
+        for (i, x) in bxs.enumerated() {
+            let n = 40
+            c.setLineCap(.butt); c.setLineWidth(13)
+            for k in 0..<n {
+                let a0 = -CGFloat.pi / 2 + 0.35 + (2 * .pi - 0.7) * CGFloat(k) / CGFloat(n), a1 = -CGFloat.pi / 2 + 0.35 + (2 * .pi - 0.7) * CGFloat(k + 1) / CGFloat(n) + 0.01
+                let t = CGFloat(k) / CGFloat(n - 1)
+                var r0: CGFloat = 0, g0: CGFloat = 0, b0: CGFloat = 0, r1: CGFloat = 0, g1: CGFloat = 0, b1: CGFloat = 0, al: CGFloat = 0
+                grads[i][0].getRed(&r0, green: &g0, blue: &b0, alpha: &al); grads[i][1].getRed(&r1, green: &g1, blue: &b1, alpha: &al)
+                c.setStrokeColor(UIColor(red: r0 + (r1 - r0) * t, green: g0 + (g1 - g0) * t, blue: b0 + (b1 - b0) * t, alpha: 1).cgColor)
+                c.addArc(center: CGPoint(x: x, y: by), radius: br, startAngle: a0, endAngle: a1, clockwise: false); c.strokePath()
+            }
+        }
+        text(bg, "Nabız", 2, 15, .white, cx: bxs[0], cy: by - 24)
+        text(bg, "Pil", 2, 15, .white, cx: bxs[1], cy: by + 30)
+        text(bg, "Kalori", 2, 15, .white, cx: bxs[2], cy: by - 24)
+        sym(bg, "heart.fill", 16, red, cx: bxs[0] + 30, cy: by + 4)
+        sym(bg, "bolt.circle.fill", 22, green, cx: bxs[1], cy: by - br - 2)
+        sym(bg, "flame.fill", 16, red, cx: bxs[2] - 30, cy: by + 4)
+        var L = Renderer.Layout(bg: bg)
+        // adım
+        let sd = Renderer.digitSet(Renderer.font(2, 40), .white, .white)
+        L.items.append(Renderer.Item(6, sd.imgs, 80, 120 - sd.h / 2, type: DataType.steps, align: Align.center, dw: sd.w, dh: sd.h, sample: 8948))
+        // gün adı (kırmızı) ve gün
+        let f = Renderer.font(2, 36)
+        let dw = Renderer.wordSet(f, Renderer.days, red), dd = Renderer.digitSet(f, .white, .white)
+        L.items.append(Renderer.Item(5, dw.imgs, W - 26 - 2 * dd.w - 12 - dw.w, 18, type: DataType.weekday, sample: Templates.now().dow))
+        L.items.append(Renderer.Item(6, dd.imgs, W - 26 - 2 * dd.w, 18, type: DataType.day, dw: dd.w, dh: dd.h, sample: Templates.now().day))
+        // büyük saat
+        let ck = clk(2, 116, W - 170, .white, .white)
+        putClock(&L, ck, 66, x: W - 18 - (4 * ck.dw + ck.cw))
+        // sağ yaylar: adım (kırmızı), pil (yeşil), nabız (camgöbeği); sayılar sol üst boşlukta
+        for (i, g) in [(Templates.gaugeSteps, red), (Templates.gaugeBattery, green), (Templates.gaugeHeart, cyan)].enumerated() {
+            let size = 2 * (58 - i * 15) + 12
+            let it = Renderer.Item(5, ringFrames(size, 11, g.1), Int(rc.x) - size / 2, Int(rc.y) - size / 2, type: g.0, sample: 7)
+            it.tag = "sabit_halka"
+            L.items.append(it)
+        }
+        let nf = Renderer.font(2, 24)
+        for (i, g) in [(DataType.kcal, red, 955), (DataType.battery, green, 68), (DataType.heart, cyan, 72)].enumerated() {
+            let nd = Renderer.digitSet(nf, g.1, g.1)
+            let it = Renderer.Item(6, nd.imgs, Int(rc.x) - 8, 196 + i * 24, type: g.0, align: Align.right, dw: nd.w, dh: nd.h, sample: g.2)
+            it.tag = "sabit_halka"
+            L.items.append(it)
+        }
+        // alt halkaların sayıları
+        let bd = Renderer.digitSet(Renderer.font(2, 38), .white, .white)
+        for (i, g) in [(DataType.heart, 71), (DataType.battery, 64), (DataType.kcal, 11)].enumerated() {
+            let dx = i == 0 ? -8 : (i == 2 ? 10 : 0)
+            L.items.append(Renderer.Item(6, bd.imgs, Int(bxs[i]) + dx, Int(by) + (i == 1 ? -4 : 6) - bd.h / 2, type: g.0, align: Align.center, dw: bd.w, dh: bd.h, sample: g.1))
+        }
+        L.wxTimeY = 340
         L.wxTimeSmall = true
         return L
     }
