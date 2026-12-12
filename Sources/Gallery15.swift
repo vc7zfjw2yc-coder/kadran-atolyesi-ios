@@ -24,6 +24,7 @@ extension Gallery {
         ("İnfograf ajanda", "Apple tarzı", { infoAgenda($0) }),
         ("İnfograf analog", "Apple tarzı", { infographAnalog($0) }),
         ("Galata gecesi", "Doğa", { galataNight($0) }),
+        ("Fiorino", "Araba", { fiorinoFace($0) }),
     ]
 
     static func rightText(_ b: Bitmap, _ t: String, _ font: Int, _ size: CGFloat, _ color: UIColor, right: CGFloat, cy: CGFloat) {
@@ -1316,6 +1317,40 @@ extension Gallery {
         Templates.pctNumber(&L, sd, Renderer.textImage(Renderer.font(2, 18), "%", soft), 16 + 3 * sd.w, 470 - sd.h / 2, DataType.battery, 85)
         L.items.append(Renderer.Item(6, sd.imgs, W - 36, 470 - sd.h / 2, type: DataType.steps, align: Align.right, dw: sd.w, dh: sd.h, sample: 6240))
         L.wxTimeY = 96
+        L.wxTimeSmall = true
+        return L
+    }
+
+    // MARK: Fiorino: kullanıcının aracı (beyaz Fiorino) altta, gece lacivert arka plan; üstte saat, tarih, hava, pil ve adım
+
+    static func fiorinoFace(_ s: Design) -> Renderer.Layout {
+        let bg = black()
+        if let img = UIImage(named: "fiorino_bg.png")?.cgImage {
+            bg.draw(img, CGRect(x: 0, y: 0, width: W, height: H))
+        }
+        let soft = UIColor(white: 0.85, alpha: 1), green = col(80, 220, 110)
+        sym(bg, "bolt.fill", 16, green, cx: CGFloat(W) - 24, cy: 196)
+        sym(bg, "shoeprints.fill", 16, soft, cx: CGFloat(CX) - 46, cy: 196)
+        var L = Renderer.Layout(bg: bg)
+        // büyük saat
+        let ck = clk(2, 100, 330, .white, .white)
+        putClock(&L, ck, 20)
+        // tarih: gün adı, gün, ay (ortalı)
+        let f = Renderer.font(2, 26)
+        let dw = Renderer.wordSet(f, Renderer.days, soft), dd = Renderer.digitSet(f, .white, .white), mw = Renderer.wordSet(f, Renderer.months, soft)
+        let tw = dw.w + 10 + 2 * dd.w + 10 + mw.w, x0 = CX - tw / 2
+        L.items.append(Renderer.Item(5, dw.imgs, x0, 132, type: DataType.weekday, sample: Templates.now().dow))
+        L.items.append(Renderer.Item(6, dd.imgs, x0 + dw.w + 10, 132 + (dw.h - dd.h) / 2, type: DataType.day, dw: dd.w, dh: dd.h, sample: Templates.now().day))
+        L.items.append(Renderer.Item(5, mw.imgs, x0 + dw.w + 20 + 2 * dd.w, 132, type: DataType.month, sample: Templates.now().month))
+        // hava (sol), adım (orta), pil (sağ)
+        let n0 = L.items.count
+        liveIcon(&L, 38, 18, 177)
+        for it in L.items[n0...] { it.tag = "sabit_hava" }
+        liveTemp(&L, 28, .white, x: 60, y: 196, align: Align.left)
+        let sd = Renderer.digitSet(Renderer.font(2, 24), .white, .white)
+        L.items.append(Renderer.Item(6, sd.imgs, CX - 32, 196 - sd.h / 2, type: DataType.steps, dw: sd.w, dh: sd.h, sample: 6240))
+        Templates.pctNumber(&L, sd, Renderer.textImage(Renderer.font(2, 20), "%", .white), W - 56, 196 - sd.h / 2, DataType.battery, 85)
+        L.wxTimeY = 220
         L.wxTimeSmall = true
         return L
     }
