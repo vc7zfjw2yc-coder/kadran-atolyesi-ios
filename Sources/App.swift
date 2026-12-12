@@ -95,7 +95,11 @@ final class Model: ObservableObject {
     @Published var lastSync = UserDefaults.standard.object(forKey: "lastSync") as? Date
     let follow = MapFollow()
     @Published var followMap = UserDefaults.standard.bool(forKey: "followMap") {
-        didSet { UserDefaults.standard.set(followMap, forKey: "followMap"); followMap ? follow.start() : follow.stop() }
+        didSet { UserDefaults.standard.set(followMap, forKey: "followMap"); (followMap || followCity) ? follow.start() : follow.stop() }
+    }
+    /// Konum (semt) değişince uygulama açılmadan kadranı ve havayı yenile
+    @Published var followCity = UserDefaults.standard.bool(forKey: "followCity") {
+        didSet { UserDefaults.standard.set(followCity, forKey: "followCity"); (followMap || followCity) ? follow.start() : follow.stop() }
     }
     @Published var auto = UserDefaults.standard.bool(forKey: "auto") { didSet { UserDefaults.standard.set(auto, forKey: "auto") } }
 
@@ -137,14 +141,29 @@ final class Model: ObservableObject {
         if let id = deviceId { up.keep(id: id) }
         // harita takibi: 300 m'den fazla gidildiyse ve kadran Harita ise yeniden gönder
         follow.onMove = { [weak self] l in
-            guard let self = self, (Gallery.name(self.d.template) ?? "").hasPrefix("Harita") else { return }
+            guard let self = self else { return }
+            // semt değiştiyse (uygulama kapalıyken de iOS uyandırır) kadranı yeni konumla gönder
+            if self.followCity, !(Gallery.name(self.d.template) ?? "").hasPrefix("Harita") {
+                Task {
+                    let p = try? await CLGeocoder().reverseGeocodeLocation(l, preferredLocale: Locale(identifier: "tr_TR")).first
+                    let city = p?.subAdministrativeArea ?? p?.locality ?? p?.administrativeArea ?? ""
+                    await MainActor.run {
+                        let old = UserDefaults.standard.string(forKey: "xCity") ?? ""
+                        guard !city.isEmpty, city != old, !self.busy, self.deviceId != nil else { return }
+                        UserDefaults.standard.set(l.coordinate.latitude, forKey: "lat"); UserDefaults.standard.set(l.coordinate.longitude, forKey: "lon")
+                        self.send()
+                    }
+                }
+                return
+            }
+            guard (Gallery.name(self.d.template) ?? "").hasPrefix("Harita") else { return }
             let ud = UserDefaults.standard
             let last = CLLocation(latitude: ud.double(forKey: "mapLat"), longitude: ud.double(forKey: "mapLon"))
             guard ud.object(forKey: "mapLat") == nil || l.distance(from: last) > 300, !self.busy else { return }
             ud.set(l.coordinate.latitude, forKey: "lat"); ud.set(l.coordinate.longitude, forKey: "lon")
             self.send()
         }
-        if followMap { follow.start() }
+        if followMap || followCity { follow.start() }
         render()
     }
 
@@ -902,6 +921,8 @@ struct ContentView: View {
             iconSettings(iconTab)
         case .hava:
             Toggle("Saati ve hava durumunu otomatik güncelle", isOn: $m.auto).tint(acc)
+            Toggle("Konum değişince kadranı hemen güncelle", isOn: $m.followCity).tint(acc)
+            Text("Başka bir semte geçtiğinde (yaklaşık 500 m'den fazla) iPhone uygulamayı uyandırır; uygulamaya girmeden kadrandaki konum ve hava yenilenir. Konum izninde \"Her Zaman\" seçilmeli.").font(.footnote).foregroundColor(.gray)
             Toggle("Uygulama açılınca widget'ı da yenile", isOn: $widgetOnOpen).tint(acc)
             Text("Kapalıyken ana ekrandaki hava widget'ı sadece kendi zamanında (yaklaşık 30 dakikada bir) yenilenir; üzerindeki ⟳ saati onun kendi çektiği saattir.").font(.footnote).foregroundColor(.gray)
             Toggle("Kadranda \"Hava güncellendi\" yazısı", isOn: $m.d.showWxTime).tint(acc)
