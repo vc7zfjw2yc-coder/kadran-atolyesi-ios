@@ -3,11 +3,14 @@ import SwiftUI
 /// Sağlık: KIE OS'taki Aktivite sayfası gibi. Turuncu üst bölüm (adım göstergesi, hedef, kalori/km/dakika),
 /// altında Nabız, Uyku, SpO2 ve Stres kartları. Uyku kartı ayrıntılı uyku sayfasını açar. Design: Ali Kıyak
 enum HealthUI {
-    static let orange = Color(red: 1, green: 0.45, blue: 0.16)
-    static let pink = Color(red: 1, green: 0.42, blue: 0.55)
-    static let bgGray = Color(red: 0.96, green: 0.96, blue: 0.97)
-    static let ink = Color(red: 0.2, green: 0.2, blue: 0.22)
-    static let sub = Color(red: 0.45, green: 0.45, blue: 0.48)
+    // Kadran Atölyesi renkleri: koyu zemin, mor vurgu
+    static let orange = Color(red: 0.49, green: 0.4, blue: 1)          // ana vurgu (mor)
+    static let violet = Color(red: 0.36, green: 0.28, blue: 0.85)
+    static let pink = Color(red: 0.78, green: 0.42, blue: 1)
+    static let bgGray = Color.black
+    static let cardBg = Color(white: 0.1)
+    static let ink = Color.white
+    static let sub = Color(white: 0.6)
     static let rem = Color(red: 0.99, green: 0.47, blue: 0.47)
     static let light = Color(red: 0.76, green: 0.29, blue: 0.87)
     static let deep = Color(red: 0.47, green: 0.2, blue: 0.85)
@@ -34,8 +37,8 @@ struct HealthView: View {
 
     func card<V: View>(@ViewBuilder _ v: () -> V) -> some View {
         VStack(alignment: .leading, spacing: 10, content: v).padding(16).frame(maxWidth: .infinity, alignment: .leading)
-            .background(RoundedRectangle(cornerRadius: 18).fill(Color.white))
-            .shadow(color: .black.opacity(0.04), radius: 6, y: 2)
+            .background(RoundedRectangle(cornerRadius: 18).fill(HealthUI.cardBg))
+            .overlay(RoundedRectangle(cornerRadius: 18).stroke(Color.white.opacity(0.06)))
     }
     func title(_ icon: String, _ t: String, _ c: Color) -> some View {
         HStack(spacing: 8) {
@@ -48,7 +51,7 @@ struct HealthView: View {
             title(icon, t, c)
             HStack(spacing: 10) {
                 ZStack {
-                    Circle().trim(from: full ? 0 : 0.12, to: full ? 1 : 0.88).stroke(Color(white: 0.9), style: StrokeStyle(lineWidth: 10, lineCap: .round))
+                    Circle().trim(from: full ? 0 : 0.12, to: full ? 1 : 0.88).stroke(Color(white: 0.22), style: StrokeStyle(lineWidth: 10, lineCap: .round))
                         .rotationEffect(.degrees(90))
                     VStack(spacing: 2) {
                         Image(systemName: icon).font(.system(size: 13)).foregroundColor(c)
@@ -85,7 +88,7 @@ struct HealthView: View {
                     VStack(spacing: 18) {
                         HStack(spacing: 14) {
                             ZStack {
-                                Circle().trim(from: 0.12, to: 0.88).stroke(Color.white.opacity(0.75), style: StrokeStyle(lineWidth: 14, lineCap: .round))
+                                Circle().trim(from: 0.12, to: 0.88).stroke(Color.white.opacity(0.3), style: StrokeStyle(lineWidth: 14, lineCap: .round))
                                     .rotationEffect(.degrees(90))
                                 Circle().trim(from: 0.12, to: 0.12 + 0.76 * pct).stroke(Color(red: 0.7, green: 1, blue: 0.45), style: StrokeStyle(lineWidth: 14, lineCap: .round))
                                     .rotationEffect(.degrees(90))
@@ -107,19 +110,19 @@ struct HealthView: View {
                         }
                         HStack(spacing: 0) {
                             ForEach(Array([("\(kcal)", "Kalori"), (String(format: "%.2f", km), "Kilometre"), ("\(mins)", "Dakika")].enumerated()), id: \.offset) { i, e in
-                                if i > 0 { Rectangle().fill(HealthUI.orange.opacity(0.35)).frame(width: 1, height: 40) }
+                                if i > 0 { Rectangle().fill(Color.white.opacity(0.2)).frame(width: 1, height: 40) }
                                 VStack(spacing: 6) {
-                                    Text(e.0).font(.system(size: 22, weight: .heavy)).foregroundColor(HealthUI.orange)
-                                    Text(e.1).font(.subheadline).foregroundColor(HealthUI.orange.opacity(0.85))
+                                    Text(e.0).font(.system(size: 22, weight: .heavy)).foregroundColor(.white)
+                                    Text(e.1).font(.subheadline).foregroundColor(Color(white: 0.75))
                                 }
                                 .frame(maxWidth: .infinity)
                             }
                         }
                         .padding(.vertical, 14)
-                        .background(RoundedRectangle(cornerRadius: 16).fill(Color.white.opacity(0.6)))
+                        .background(RoundedRectangle(cornerRadius: 16).fill(Color.black.opacity(0.25)))
                     }
                     .padding(.horizontal, 16).padding(.top, 8).padding(.bottom, 22)
-                    .background(LinearGradient(colors: [Color(red: 1, green: 0.62, blue: 0.3), HealthUI.orange, HealthUI.pink], startPoint: .topLeading, endPoint: .bottomTrailing))
+                    .background(LinearGradient(colors: [HealthUI.violet, HealthUI.orange, HealthUI.pink], startPoint: .topLeading, endPoint: .bottomTrailing))
 
                     // KARTLAR
                     LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
@@ -165,7 +168,7 @@ struct HealthView: View {
                 Button("Vazgeç", role: .cancel) {}
             }
         }
-        .preferredColorScheme(.light)
+        .preferredColorScheme(.dark)
         .onAppear { m.readHealth() }
     }
 }
@@ -200,8 +203,8 @@ struct SleepDetailView: View {
     }
     func card<V: View>(@ViewBuilder _ v: () -> V) -> some View {
         VStack(alignment: .leading, spacing: 12, content: v).padding(16).frame(maxWidth: .infinity, alignment: .leading)
-            .background(RoundedRectangle(cornerRadius: 18).fill(Color.white))
-            .shadow(color: .black.opacity(0.04), radius: 6, y: 2)
+            .background(RoundedRectangle(cornerRadius: 18).fill(HealthUI.cardBg))
+            .overlay(RoundedRectangle(cornerRadius: 18).stroke(Color.white.opacity(0.06)))
     }
     func legend(_ c: Color, _ t: String) -> some View {
         HStack(spacing: 5) { RoundedRectangle(cornerRadius: 2).fill(c).frame(width: 6, height: 14); Text(t).font(.subheadline).foregroundColor(HealthUI.ink) }
@@ -220,7 +223,7 @@ struct SleepDetailView: View {
             Divider()
         }
     }
-    let lowC = Color(red: 0.25, green: 0.1, blue: 0.85), highC = Color(red: 0.85, green: 0.1, blue: 0.1), okC = Color(red: 0.1, green: 0.7, blue: 0.3)
+    let lowC = Color(red: 0.6, green: 0.55, blue: 1), highC = Color(red: 1, green: 0.4, blue: 0.4), okC = Color(red: 0.35, green: 0.9, blue: 0.5)
     func judge(_ v: Double, _ lo: Double, _ hi: Double) -> (String, Color) { v < lo ? ("Düşük", lowC) : v > hi ? ("Yüksek", highC) : ("Normal", okC) }
 
     var hypnogram: some View {
@@ -358,6 +361,6 @@ struct SleepDetailView: View {
             .navigationTitle("Uyumak").navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Bitti") { dismiss() } } }
         }
-        .preferredColorScheme(.light)
+        .preferredColorScheme(.dark)
     }
 }
