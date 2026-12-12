@@ -648,10 +648,13 @@ extension Gallery {
             case .moveToPoint, .addLineToPoint: pts.append(q.points[0])
             case .addCurveToPoint:
                 let p0 = pts.last ?? q.points[0]
+                let a1 = q.points[0], a2 = q.points[1], a3 = q.points[2]
                 for k in 1...16 {
                     let t = CGFloat(k) / 16, u = 1 - t
-                    pts.append(CGPoint(x: u * u * u * p0.x + 3 * u * u * t * q.points[0].x + 3 * u * t * t * q.points[1].x + t * t * t * q.points[2].x,
-                                       y: u * u * u * p0.y + 3 * u * u * t * q.points[0].y + 3 * u * t * t * q.points[1].y + t * t * t * q.points[2].y))
+                    let w0: CGFloat = u * u * u, w1: CGFloat = 3 * u * u * t, w2: CGFloat = 3 * u * t * t, w3: CGFloat = t * t * t
+                    let x: CGFloat = w0 * p0.x + w1 * a1.x + w2 * a2.x + w3 * a3.x
+                    let y: CGFloat = w0 * p0.y + w1 * a1.y + w2 * a2.y + w3 * a3.y
+                    pts.append(CGPoint(x: x, y: y))
                 }
             default: break
             }
