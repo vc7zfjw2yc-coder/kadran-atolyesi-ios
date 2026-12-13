@@ -35,7 +35,7 @@ final class Uploader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
     var keepAlive = false
     /// Kalıcı bağlantı (yeniden) kurulunca çağrılır; uygulama arka plandayken de
     var onLinked: (() -> Void)?
-    private(set) var busy = false
+    var busy = false
     private var linkReady = false
     private var attaching = false
     private var keepId: UUID?

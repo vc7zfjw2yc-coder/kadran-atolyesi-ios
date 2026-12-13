@@ -98,7 +98,8 @@ final class Model: ObservableObject {
     @Published var status = "Göndermeden önce KIE OS uygulamasını kapat (uygulama değiştiricide yukarı kaydır)."
     @Published var statusColor = Color(white: 0.6)
     @Published var progress = 0.0
-    @Published var busy = false
+    @Published var busy = false { didSet { if busy && !oldValue { busySince = Date() } } }
+    private var busySince = Date.distantPast
     @Published var kisiler: [Kisi] = {
         if let d = UserDefaults.standard.data(forKey: "kisiler"), let v = try? JSONDecoder().decode([Kisi].self, from: d) { return v }
         return []
@@ -244,6 +245,8 @@ final class Model: ObservableObject {
     /// Uygulama açıldığında: saati ayarla ve hava durumunu gönder (KIE OS olmadan kullanım için)
     func autoSync() {
         // son 30 dakika içinde güncelleme yapıldıysa (açılışta ya da arka planda) tekrar yapma
+        // bir gönderim 4 dakikadan uzun sürdüyse takılmıştır: kilidi aç, sonraki denemeye izin ver
+        if busy && Date().timeIntervalSince(busySince) > 240 { busy = false; up.busy = false; Model.keepLog("Önceki gönderim takıldı, sıfırlandı") }
         let since = Date().timeIntervalSince(lastSync ?? .distantPast)
         if since > 30 * 60 {
             let why = !auto ? "otomatik güncelleme kapalı" : busy ? "meşgul (önceki gönderim sürüyor)" : deviceId == nil ? "saat seçili değil" : Date().timeIntervalSince(lastAuto) <= 600 ? "10 dk içinde denendi, bekliyor" : nil
