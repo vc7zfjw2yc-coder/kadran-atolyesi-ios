@@ -44,6 +44,7 @@ final class KeepAwake: NSObject, CLLocationManagerDelegate {
 
     func stop() {
         lm.stopUpdatingLocation()
+        lm.stopMonitoringSignificantLocationChanges()
         if #available(iOS 17.0, *) { (session as? CLBackgroundActivitySession)?.invalidate() }
         session = nil
         lm.allowsBackgroundLocationUpdates = false
