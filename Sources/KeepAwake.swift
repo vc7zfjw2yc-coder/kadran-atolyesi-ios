@@ -30,6 +30,8 @@ final class KeepAwake: NSObject, CLLocationManagerDelegate {
         lm.allowsBackgroundLocationUpdates = true
         lm.showsBackgroundLocationIndicator = false
         lm.startUpdatingLocation()
+        // iPhone uygulamayı kapatırsa belirgin konum değişikliğinde yeniden başlatsın
+        if CLLocationManager.significantLocationChangeMonitoringAvailable() { lm.startMonitoringSignificantLocationChanges() }
         if #available(iOS 17.0, *), session == nil { session = CLBackgroundActivitySession() }
         if timer == nil {
             let t = DispatchSource.makeTimerSource(queue: .main)
@@ -51,11 +53,37 @@ final class KeepAwake: NSObject, CLLocationManagerDelegate {
     /// Model.autoSync kendi içinde 30 dakika kuralına bakar
     static func tick() {
         guard on else { return }
-        UserDefaults.standard.set(Date(), forKey: "keepTick")
+        let ud = UserDefaults.standard
+        // kontrol dakikada bir olmalı; 2,5 dakikadan uzun ara verdiyse iPhone uygulamayı o arada durdurmuş demektir
+        if let last = ud.object(forKey: "keepTick") as? Date, Date().timeIntervalSince(last) > 150 {
+            let f = DateFormatter(); f.dateFormat = "HH:mm"
+            ud.set(f.string(from: last) + " – " + f.string(from: Date()) + " arası iPhone uygulamayı durdurdu (\(Int(Date().timeIntervalSince(last) / 60)) dk)", forKey: "keepGap")
+        }
+        ud.set(Date(), forKey: "keepTick")
         var bg: UIBackgroundTaskIdentifier = .invalid
         bg = UIApplication.shared.beginBackgroundTask { UIApplication.shared.endBackgroundTask(bg); bg = .invalid }
         Model.shared.autoSync()
         DispatchQueue.main.asyncAfter(deadline: .now() + 60) { if bg != .invalid { UIApplication.shared.endBackgroundTask(bg); bg = .invalid } }
+    }
+
+    /// Arka planda çalışmayı etkileyen iPhone ayarları
+    static func diag() -> String {
+        let m = shared.lm
+        let auth: String
+        switch m.authorizationStatus {
+        case .authorizedAlways: auth = "Her Zaman"
+        case .authorizedWhenInUse: auth = "Uygulamayı Kullanırken (Her Zaman olmalı)"
+        case .denied: auth = "Kapalı"
+        case .restricted: auth = "Kısıtlı"
+        default: auth = "Sorulmadı"
+        }
+        let prec = m.accuracyAuthorization == .fullAccuracy ? "açık" : "kapalı"
+        let low = ProcessInfo.processInfo.isLowPowerModeEnabled ? "açık (arka planı durdurur)" : "kapalı"
+        let bgr = UIApplication.shared.backgroundRefreshStatus == .available ? "açık" : "kapalı"
+        return "Konum izni: \(auth) · Tam konum: \(prec) · Düşük güç modu: \(low) · Arka planda yenileme: \(bgr)"
+    }
+    static func diagOK() -> Bool {
+        shared.lm.authorizationStatus == .authorizedAlways && !ProcessInfo.processInfo.isLowPowerModeEnabled
     }
 
     static var lastLoc: CLLocation?

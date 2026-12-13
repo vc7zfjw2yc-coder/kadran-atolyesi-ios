@@ -18,6 +18,8 @@ struct KadranApp: App {
         if d.bool(forKey: "keepAwake") {
             _ = Model.shared; KeepAwake.shared.start()
             let f = DateFormatter(); f.dateFormat = "HH:mm"
+            // önceki çalışmanın son arka plan kontrolü: uygulama o saatten sonra iPhone tarafından kapatılmış demektir
+            if let t = d.object(forKey: "keepTick") as? Date { d.set(f.string(from: t), forKey: "keepPrevTick") }
             d.set(f.string(from: Date()) + (UIApplication.shared.applicationState == .background ? " (iPhone arka planda yeniden başlattı)" : ""), forKey: "keepLaunch")
         }
     }
@@ -999,7 +1001,11 @@ struct ContentView: View {
                 let f: (String) -> String = { k in (UserDefaults.standard.object(forKey: k) as? Date).map { $0.formatted(date: .omitted, time: .shortened) } ?? "—" }
                 Text("Arka plan kontrolü: \(f("keepTick")) · konum: \(f("keepLoc")) · saate son gönderim: \(f("lastSync"))").font(.footnote).foregroundColor(acc)
                 Text("Son durum: " + (UserDefaults.standard.string(forKey: "keepLog") ?? "—")).font(.footnote).foregroundColor(.orange)
-                Text("Uygulama başladı: " + (UserDefaults.standard.string(forKey: "keepLaunch") ?? "—")).font(.footnote).foregroundColor(.gray)
+                Text("Uygulama başladı: " + (UserDefaults.standard.string(forKey: "keepLaunch") ?? "—") + (UserDefaults.standard.string(forKey: "keepPrevTick").map { " · önceki çalışmanın son kontrolü: " + $0 } ?? "")).font(.footnote).foregroundColor(.gray)
+                if let g = UserDefaults.standard.string(forKey: "keepGap") {
+                    Text("Son duraklama: " + g).font(.footnote).foregroundColor(Color(red: 1, green: 0.45, blue: 0.45))
+                }
+                Text(KeepAwake.diag()).font(.footnote).foregroundColor(KeepAwake.diagOK() ? .gray : Color(red: 1, green: 0.45, blue: 0.45))
                 if let st = UserDefaults.standard.string(forKey: "keepStuck") {
                     Text("Son takılma: " + st).font(.footnote).foregroundColor(Color(red: 1, green: 0.45, blue: 0.45))
                 }
