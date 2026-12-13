@@ -36,6 +36,7 @@ final class WeatherFetcher: NSObject, CLLocationManagerDelegate {
 
     private let lm = CLLocationManager()
     private var done: ((Result?, String?) -> Void)?
+    private var loading = false
 
     override init() {
         super.init()
@@ -45,8 +46,15 @@ final class WeatherFetcher: NSObject, CLLocationManagerDelegate {
 
     func fetch(_ cb: @escaping (Result?, String?) -> Void) {
         done = cb
-        // "Arka planda canlı tut" zaten konumu biliyorsa yeniden sorma (arka planda requestLocation gecikebiliyor)
-        if KeepAwake.on, let l = KeepAwake.lastLoc, Date().timeIntervalSince(l.timestamp) < 20 * 60 { load(l); return }
+        loading = false
+        // Önce tam konumu iste (semt adı doğru çıksın). Arka planda 20 sn'de yanıt gelmezse
+        // "Arka planda canlı tut"un bildiği konumla devam et (o konum daha kaba ama hava için yeterli).
+        if KeepAwake.on, let l = KeepAwake.lastLoc, Date().timeIntervalSince(l.timestamp) < 20 * 60 {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 20) { [weak self] in
+                guard let self = self, self.done != nil, !self.loading else { return }
+                self.load(l)
+            }
+        }
         switch lm.authorizationStatus {
         case .notDetermined: lm.requestWhenInUseAuthorization()
         case .denied, .restricted: finish(nil, "konum izni kapalı (Ayarlar > Kadran Atölyesi > Konum)")
@@ -63,7 +71,10 @@ final class WeatherFetcher: NSObject, CLLocationManagerDelegate {
         }
     }
 
-    func locationManager(_ m: CLLocationManager, didFailWithError error: Error) { finish(nil, "konum alınamadı") }
+    func locationManager(_ m: CLLocationManager, didFailWithError error: Error) {
+        if done != nil, !loading, KeepAwake.on, let l = KeepAwake.lastLoc, Date().timeIntervalSince(l.timestamp) < 20 * 60 { load(l); return }
+        if !loading { finish(nil, "konum alınamadı") }
+    }
 
     func locationManager(_ m: CLLocationManager, didUpdateLocations locs: [CLLocation]) {
         guard let l = locs.last, done != nil else { return }
@@ -131,11 +142,14 @@ final class WeatherFetcher: NSObject, CLLocationManagerDelegate {
         let d = UserDefaults.standard
         if d.object(forKey: "lat") != nil {
             done = cb
+            loading = false
             load(CLLocation(latitude: d.double(forKey: "lat"), longitude: d.double(forKey: "lon")))
         } else { fetch(cb) }
     }
 
     private func load(_ l: CLLocation) {
+        if loading { return }
+        loading = true
         let lat = l.coordinate.latitude, lon = l.coordinate.longitude
         UserDefaults.standard.set(lat, forKey: "lat"); UserDefaults.standard.set(lon, forKey: "lon")
         Task {
