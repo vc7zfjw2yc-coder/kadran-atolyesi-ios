@@ -15,6 +15,7 @@ struct KadranApp: App {
         // iOS konum değişince uygulamayı arka planda yeniden başlatırsa ekran açılmaz; konum takibini yeniden kurmak için modeli hemen oluştur
         let d = UserDefaults.standard
         if d.bool(forKey: "followCity") || d.bool(forKey: "followMap") { _ = Model.shared }
+        if d.bool(forKey: "keepAwake") { _ = Model.shared; KeepAwake.shared.start() }
     }
     var body: some Scene {
         WindowGroup { ContentView().preferredColorScheme(.dark) }
@@ -946,6 +947,8 @@ struct ContentView: View {
                 Text("İlçe").tag(0); Text("Semt").tag(1); Text("İlçe, semt").tag(2)
             }.pickerStyle(.segmented)
             Text("Örnek: İlçe → Mamak · Semt → Kayaş · İlçe, semt → Mamak, Kayaş. Semt adı iPhone haritasından gelir; bulunamazsa ilçe yazar.").font(.footnote).foregroundColor(.gray)
+            Toggle("Hava durumunu arka planda canlı tut", isOn: Binding(get: { KeepAwake.on }, set: { KeepAwake.shared.set($0); m.objectWillChange.send() })).tint(acc)
+            Text("Açıkken iPhone saate 30 dakikada bir hava gönderir, gece de. Uygulamayı uygulama değiştiriciden yukarı kaydırıp kapatma. Pil biraz daha fazla harcanır (konum düşük hassasiyette kullanılır).").font(.footnote).foregroundColor(.gray)
             Toggle("Konum değişince kadranı hemen güncelle", isOn: $m.followCity).tint(acc)
             if let mv = UserDefaults.standard.object(forKey: "lastMove") as? Date {
                 Text("iPhone en son konum değişikliği bildirdi: " + { let f = DateFormatter(); f.locale = Locale(identifier: "tr_TR"); f.dateFormat = "d MMM HH:mm"; return f.string(from: mv) }()).font(.footnote).foregroundColor(acc)

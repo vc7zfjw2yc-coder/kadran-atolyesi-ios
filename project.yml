@@ -53,6 +53,7 @@ targets:
         UIBackgroundModes:
           - fetch
           - bluetooth-central
+          - location
         BGTaskSchedulerPermittedIdentifiers:
           - com.alikiyak.kadranatolyesi.yenile
         UIApplicationSceneManifest:
