@@ -543,6 +543,25 @@ enum Renderer {
 
     // MARK: - yerleşim
 
+    /// Rakam resminin en belirgin pikselinin rengini alır, o renkte rakam genişliğinde bir eksi çizer
+    static func minusFor(_ digit: Bitmap, _ dw: Int, _ dh: Int) -> Bitmap {
+        var r: CGFloat = 1, g: CGFloat = 1, b: CGFloat = 1
+        if let data = digit.ctx.data {
+            let px = data.bindMemory(to: UInt8.self, capacity: digit.w * digit.h * 4)
+            var best = 0, bi = -1
+            for i in 0..<(digit.w * digit.h) where Int(px[i * 4 + 3]) > best { best = Int(px[i * 4 + 3]); bi = i }
+            if bi >= 0 && best > 0 {
+                let a = CGFloat(best)
+                b = CGFloat(px[bi * 4]) / a; g = CGFloat(px[bi * 4 + 1]) / a; r = CGFloat(px[bi * 4 + 2]) / a
+            }
+        }
+        let w = max(1, dw), h = max(1, dh)
+        let m = Bitmap(w, h)
+        m.ctx.setFillColor(UIColor(red: min(1, r), green: min(1, g), blue: min(1, b), alpha: 1).cgColor)
+        m.ctx.fill(CGRect(x: CGFloat(w) * 0.18, y: CGFloat(h) * 0.46, width: CGFloat(w) * 0.64, height: max(2, CGFloat(h) * 0.09)))
+        return m
+    }
+
     final class Item {
         let kind: Int
         var imgs: [Bitmap]
@@ -799,6 +818,10 @@ enum Renderer {
             for g in groups(L) where hid.contains(g.key) { for it in g.items { drop.insert(ObjectIdentifier(it)) } }
             if hid.contains("ibre") { for it in L.items where it.kind == 8 || (it.kind == 4 && it.x == W / 2 - 10 && it.y == H / 2 - 10 && it.imgs[0].w == 20) { drop.insert(ObjectIdentifier(it)) } }
             L.items.removeAll { drop.contains(ObjectIdentifier($0)) }
+        }
+        // eksi sıcaklık: eksi işareti olmayan her canlı sıcaklığa rakamların renginde "-" ekle (yoksa -1° saatte 1° görünür)
+        for it in L.items where it.kind == 6 && it.type == Weather.typeTemp && it.minus == nil && it.imgs.count >= 10 {
+            it.minus = minusFor(it.imgs[8], it.dw, it.dh)
         }
         // öğe renkleri
         if let tints = s.cv?.tints, !tints.isEmpty {
