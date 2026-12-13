@@ -15,7 +15,11 @@ struct KadranApp: App {
         // iOS konum değişince uygulamayı arka planda yeniden başlatırsa ekran açılmaz; konum takibini yeniden kurmak için modeli hemen oluştur
         let d = UserDefaults.standard
         if d.bool(forKey: "followCity") || d.bool(forKey: "followMap") { _ = Model.shared }
-        if d.bool(forKey: "keepAwake") { _ = Model.shared; KeepAwake.shared.start() }
+        if d.bool(forKey: "keepAwake") {
+            _ = Model.shared; KeepAwake.shared.start()
+            let f = DateFormatter(); f.dateFormat = "HH:mm"
+            d.set(f.string(from: Date()) + (UIApplication.shared.applicationState == .background ? " (iPhone arka planda yeniden başlattı)" : ""), forKey: "keepLaunch")
+        }
     }
     var body: some Scene {
         WindowGroup { ContentView().preferredColorScheme(.dark) }
@@ -984,6 +988,7 @@ struct ContentView: View {
                 let f: (String) -> String = { k in (UserDefaults.standard.object(forKey: k) as? Date).map { $0.formatted(date: .omitted, time: .shortened) } ?? "—" }
                 Text("Arka plan kontrolü: \(f("keepTick")) · konum: \(f("keepLoc")) · saate son gönderim: \(f("lastSync"))").font(.footnote).foregroundColor(acc)
                 Text("Son durum: " + (UserDefaults.standard.string(forKey: "keepLog") ?? "—")).font(.footnote).foregroundColor(.orange)
+                Text("Uygulama başladı: " + (UserDefaults.standard.string(forKey: "keepLaunch") ?? "—")).font(.footnote).foregroundColor(.gray)
             }
             Text("Açıkken iPhone saate 30 dakikada bir hava gönderir, gece de. Uygulamayı uygulama değiştiriciden yukarı kaydırıp kapatma. Hareket ettiğinde semt değişince kadran hemen yenilenir. Pil biraz daha fazla harcanır.").font(.footnote).foregroundColor(.gray)
             Toggle("Konum değişince kadranı hemen güncelle", isOn: $m.followCity).tint(acc)

@@ -8,6 +8,7 @@ final class KeepAwake: NSObject, CLLocationManagerDelegate {
     static let shared = KeepAwake()
     private let lm = CLLocationManager()
     private var timer: DispatchSourceTimer?
+    private var session: AnyObject?   // iOS 17+: CLBackgroundActivitySession (arka planda konumu ve uygulamayı canlı tutar)
     static var on: Bool { UserDefaults.standard.bool(forKey: "keepAwake") }
 
     override init() {
@@ -29,6 +30,7 @@ final class KeepAwake: NSObject, CLLocationManagerDelegate {
         lm.allowsBackgroundLocationUpdates = true
         lm.showsBackgroundLocationIndicator = false
         lm.startUpdatingLocation()
+        if #available(iOS 17.0, *), session == nil { session = CLBackgroundActivitySession() }
         if timer == nil {
             let t = DispatchSource.makeTimerSource(queue: .main)
             t.schedule(deadline: .now() + 30, repeating: 60)
@@ -40,6 +42,8 @@ final class KeepAwake: NSObject, CLLocationManagerDelegate {
 
     func stop() {
         lm.stopUpdatingLocation()
+        if #available(iOS 17.0, *) { (session as? CLBackgroundActivitySession)?.invalidate() }
+        session = nil
         lm.allowsBackgroundLocationUpdates = false
         timer?.cancel(); timer = nil
     }
