@@ -159,7 +159,17 @@ final class Uploader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
                 : (weather != nil ? "Hava durumu saate gönderildi." : "Saat ayarlandı.")
             self.busy = true
             do {
-                try self.run(id: id, file: file, faceId: faceId, weather: weather, contacts: contacts, aod: aod, notice: notice, notifyAll: notifyAll, health: health, profile: profile)
+                do {
+                    try self.run(id: id, file: file, faceId: faceId, weather: weather, contacts: contacts, aod: aod, notice: notice, notifyAll: notifyAll, health: health, profile: profile)
+                } catch let e as Fail where e.m.contains("yanıtsız") || e.m.contains("yanıt vermedi") {
+                    // Uzun süre açık kalan bağlantıda saat yanıt göndermeyi bırakabiliyor (bildirim aboneliği düşüyor).
+                    // Bağlantıyı kapatıp baştan kur ve bir kez daha dene.
+                    self.log("Saat yanıt vermedi, bağlantı yenileniyor…")
+                    self.linkReady = false
+                    if let p = self.peripheral { self.central.cancelPeripheralConnection(p) }
+                    Thread.sleep(forTimeInterval: 3)
+                    try self.run(id: id, file: file, faceId: faceId, weather: weather, contacts: contacts, aod: aod, notice: notice, notifyAll: notifyAll, health: health, profile: profile)
+                }
                 if health { message = "Sağlık verileri saatten alındı." }
                 if profile != nil { message = "Profil saate gönderildi." }
                 if notice != nil { message = "Mesaj saate gönderildi." }
@@ -214,6 +224,7 @@ final class Uploader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
         guard let p = q.sync(execute: { self.lookup(id: id) }) else { throw Fail("saat bulunamadı") }
         // kalıcı bağlantı hazırsa yeniden bağlanmadan kullan
         let reuse = peripheral?.identifier == p.identifier && p.state == .connected && linkReady && !attaching
+            && (chars[Uploader.cCmdN]?.isNotifying ?? false) && (chars[Uploader.cFileCtrl]?.isNotifying ?? false)
             && chars[Uploader.cCmdW] != nil && chars[Uploader.cCmdN] != nil && chars[Uploader.cFileCtrl] != nil && chars[Uploader.cFileData] != nil
         peripheral = p
         // önceki denemeden kalan sinyalleri temizle
