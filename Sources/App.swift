@@ -222,10 +222,15 @@ final class Model: ObservableObject {
         DispatchQueue.main.asyncAfter(deadline: .now() + 25) { self.smartTick() }
         DispatchQueue.main.asyncAfter(deadline: .now() + 50) { self.dailyTick() }
         let age = Date().timeIntervalSince(lastSync ?? .distantPast)
-        guard auto, !busy, age > 30 * 60 else { return }
+        guard auto, !busy, age > Model.syncGap else { return }
         if d.showWxTime { send(); return }
         sendWeather()
     }
+
+    /// Deneme modu: 1 saat boyunca 30 dakika yerine 2 dakikada bir gönderir, sonra kendiliğinden kapanır
+    static var testOn: Bool { (UserDefaults.standard.object(forKey: "testUntil") as? Date ?? .distantPast) > Date() }
+    static var syncGap: TimeInterval { testOn ? 2 * 60 : 30 * 60 }
+    static var retryGap: TimeInterval { testOn ? 60 : 600 }
 
     /// Arka plan gönderimlerinin son durumunu saklar (Hava panelinde görünür)
     static func keepLog(_ t: String) {
@@ -252,14 +257,14 @@ final class Model: ObservableObject {
         // bir gönderim 4 dakikadan uzun sürdüyse takılmıştır: kilidi aç, sonraki denemeye izin ver
         if busy && Date().timeIntervalSince(busySince) > 240 { busy = false; up.busy = false; Model.keepLog("Önceki iş takıldı, sıfırlandı. Takıldığı yer: " + String(status.prefix(90))) }
         let since = Date().timeIntervalSince(lastSync ?? .distantPast)
-        if since > 30 * 60 {
-            let why = !auto ? "otomatik güncelleme kapalı" : busy ? "meşgul (önceki gönderim sürüyor)" : deviceId == nil ? "saat seçili değil" : Date().timeIntervalSince(lastAuto) <= 600 ? "10 dk içinde denendi, bekliyor" : nil
+        if since > Model.syncGap {
+            let why = !auto ? "otomatik güncelleme kapalı" : busy ? "meşgul (önceki gönderim sürüyor)" : deviceId == nil ? "saat seçili değil" : Date().timeIntervalSince(lastAuto) <= Model.retryGap ? (Model.testOn ? "1 dk içinde denendi, bekliyor" : "10 dk içinde denendi, bekliyor") : nil
             // "10 dk içinde denendi" kaydı az önceki denemenin sonucunu (Tamam / hata) silmesin: o sonuç görünür kalsın
             let prev = UserDefaults.standard.string(forKey: "keepLog") ?? ""
-            let quietSkip = why?.hasPrefix("10 dk") == true && !prev.isEmpty && !prev.contains("Atlandı")
+            let quietSkip = why?.contains("dk içinde denendi") == true && !prev.isEmpty && !prev.contains("Atlandı")
             if let w = why, !quietSkip { Model.keepLog("Atlandı: " + w) }
         }
-        guard auto, !busy, deviceId != nil, since > 30 * 60, Date().timeIntervalSince(lastAuto) > 600 else { return }
+        guard auto, !busy, deviceId != nil, since > Model.syncGap, Date().timeIntervalSince(lastAuto) > Model.retryGap else { return }
         Model.keepLog("Gönderim başladı" + (UIApplication.shared.applicationState == .background ? " (arka planda)" : ""))
         lastAuto = Date()
         // Hava kadranı ve Canlı bulut: arka plan/tahmin kadrana çizili; 3 saatten eskiyse kadranı da yenile
@@ -992,6 +997,13 @@ struct ContentView: View {
                 Text("Arka plan kontrolü: \(f("keepTick")) · konum: \(f("keepLoc")) · saate son gönderim: \(f("lastSync"))").font(.footnote).foregroundColor(acc)
                 Text("Son durum: " + (UserDefaults.standard.string(forKey: "keepLog") ?? "—")).font(.footnote).foregroundColor(.orange)
                 Text("Uygulama başladı: " + (UserDefaults.standard.string(forKey: "keepLaunch") ?? "—")).font(.footnote).foregroundColor(.gray)
+                Toggle("Deneme: 2 dakikada bir gönder (1 saat)", isOn: Binding(get: { Model.testOn }, set: { on in
+                    if on { UserDefaults.standard.set(Date().addingTimeInterval(3600), forKey: "testUntil") } else { UserDefaults.standard.removeObject(forKey: "testUntil") }
+                    m.objectWillChange.send()
+                })).tint(.orange)
+                if Model.testOn, let u = UserDefaults.standard.object(forKey: "testUntil") as? Date {
+                    Text("Deneme açık: \(u.formatted(date: .omitted, time: .shortened))'e kadar 2 dakikada bir gönderir, sonra 30 dakikaya döner. Uygulamayı arka plana at, saate bak.").font(.footnote).foregroundColor(.orange)
+                }
             }
             Text("Açıkken iPhone saate 30 dakikada bir hava gönderir, gece de. Uygulamayı uygulama değiştiriciden yukarı kaydırıp kapatma. Hareket ettiğinde semt değişince kadran hemen yenilenir. Pil biraz daha fazla harcanır.").font(.footnote).foregroundColor(.gray)
             Toggle("Konum değişince kadranı hemen güncelle", isOn: $m.followCity).tint(acc)
