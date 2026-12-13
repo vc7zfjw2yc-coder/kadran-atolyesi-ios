@@ -54,7 +54,8 @@ final class KeepAwake: NSObject, CLLocationManagerDelegate {
         DispatchQueue.main.asyncAfter(deadline: .now() + 60) { if bg != .invalid { UIApplication.shared.endBackgroundTask(bg); bg = .invalid } }
     }
 
-    func locationManager(_ m: CLLocationManager, didUpdateLocations locs: [CLLocation]) { UserDefaults.standard.set(Date(), forKey: "keepLoc") }
+    static var lastLoc: CLLocation?
+    func locationManager(_ m: CLLocationManager, didUpdateLocations locs: [CLLocation]) { UserDefaults.standard.set(Date(), forKey: "keepLoc"); if let l = locs.last { KeepAwake.lastLoc = l } }
     func locationManager(_ m: CLLocationManager, didFailWithError error: Error) {}
     func locationManagerDidChangeAuthorization(_ m: CLLocationManager) {
         if KeepAwake.on, m.authorizationStatus == .authorizedWhenInUse { m.requestAlwaysAuthorization() }

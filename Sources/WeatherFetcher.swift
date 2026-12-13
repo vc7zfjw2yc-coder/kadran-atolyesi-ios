@@ -45,6 +45,8 @@ final class WeatherFetcher: NSObject, CLLocationManagerDelegate {
 
     func fetch(_ cb: @escaping (Result?, String?) -> Void) {
         done = cb
+        // "Arka planda canlı tut" zaten konumu biliyorsa yeniden sorma (arka planda requestLocation gecikebiliyor)
+        if KeepAwake.on, let l = KeepAwake.lastLoc, Date().timeIntervalSince(l.timestamp) < 20 * 60 { load(l); return }
         switch lm.authorizationStatus {
         case .notDetermined: lm.requestWhenInUseAuthorization()
         case .denied, .restricted: finish(nil, "konum izni kapalı (Ayarlar > Kadran Atölyesi > Konum)")

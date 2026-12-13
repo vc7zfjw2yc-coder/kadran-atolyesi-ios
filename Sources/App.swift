@@ -221,6 +221,12 @@ final class Model: ObservableObject {
         sendWeather()
     }
 
+    /// Arka plan gönderimlerinin son durumunu saklar (Hava panelinde görünür)
+    static func keepLog(_ t: String) {
+        let f = DateFormatter(); f.dateFormat = "HH:mm"
+        UserDefaults.standard.set(f.string(from: Date()) + " " + t, forKey: "keepLog")
+    }
+
     func noteSync() {
         let now = Date()
         UserDefaults.standard.set(now, forKey: "lastSync")
@@ -238,7 +244,12 @@ final class Model: ObservableObject {
     func autoSync() {
         // son 30 dakika içinde güncelleme yapıldıysa (açılışta ya da arka planda) tekrar yapma
         let since = Date().timeIntervalSince(lastSync ?? .distantPast)
+        if since > 30 * 60 {
+            let why = !auto ? "otomatik güncelleme kapalı" : busy ? "meşgul (önceki gönderim sürüyor)" : deviceId == nil ? "saat seçili değil" : Date().timeIntervalSince(lastAuto) <= 600 ? "10 dk içinde denendi, bekliyor" : nil
+            if let w = why { Model.keepLog("Atlandı: " + w) }
+        }
         guard auto, !busy, deviceId != nil, since > 30 * 60, Date().timeIntervalSince(lastAuto) > 600 else { return }
+        Model.keepLog("Gönderim başladı" + (UIApplication.shared.applicationState == .background ? " (arka planda)" : ""))
         lastAuto = Date()
         // Hava kadranı ve Canlı bulut: arka plan/tahmin kadrana çizili; 3 saatten eskiyse kadranı da yenile
         let lastFace = UserDefaults.standard.object(forKey: "lastFace") as? Date ?? .distantPast
@@ -470,7 +481,14 @@ final class Model: ObservableObject {
             // hava durumu kadranı: önce havayı al, kadranla birlikte gönder
             busy = true
             status = "Hava durumu alınıyor…"
-            wx.fetch { r, _ in
+            var answered = false
+            DispatchQueue.main.asyncAfter(deadline: .now() + 90) {
+                if !answered { answered = true; self.busy = false; Model.keepLog("Hava alınamadı (konum ya da internet yanıt vermedi)") }
+            }
+            wx.fetch { r, e in
+                if answered { return }
+                answered = true
+                if r == nil { Model.keepLog("Hava alınamadı: " + (e ?? "bilinmeyen")) }
                 if (Gallery.name(self.d.template) ?? "").hasPrefix("Harita") {
                     self.status = "Harita hazırlanıyor…"
                     MapSnap.fetch { _ in self.sendFace(id: id, file: nil, label: label, weather: r?.payload) }
@@ -498,6 +516,7 @@ final class Model: ObservableObject {
             let data = file ?? Renderer.buildFile(s, photo: ph)
             self.up.upload(id: id, file: data, faceId: FaceBuilder.crc16(data), weather: weather) { ok, m in
                 self.busy = false
+                Model.keepLog((ok ? "Tamam: " : "") + m + (weather == nil ? " (hava alınamadı)" : ""))
                 if ok { UserDefaults.standard.set(Date(), forKey: "lastFace"); if weather != nil { self.noteSync() }; UserDefaults.standard.set(Model.skyKey(), forKey: "faceSky") }
                 if ok {
                     var t: String = m + " (\(data.count / 1024) KB, \(FaceBuilder.lastImageCount) resim)"
@@ -958,6 +977,7 @@ struct ContentView: View {
             if KeepAwake.on {
                 let f: (String) -> String = { k in (UserDefaults.standard.object(forKey: k) as? Date).map { $0.formatted(date: .omitted, time: .shortened) } ?? "—" }
                 Text("Arka plan kontrolü: \(f("keepTick")) · konum: \(f("keepLoc")) · saate son gönderim: \(f("lastSync"))").font(.footnote).foregroundColor(acc)
+                Text("Son durum: " + (UserDefaults.standard.string(forKey: "keepLog") ?? "—")).font(.footnote).foregroundColor(.orange)
             }
             Text("Açıkken iPhone saate 30 dakikada bir hava gönderir, gece de. Uygulamayı uygulama değiştiriciden yukarı kaydırıp kapatma. Pil biraz daha fazla harcanır (konum düşük hassasiyette kullanılır).").font(.footnote).foregroundColor(.gray)
             Toggle("Konum değişince kadranı hemen güncelle", isOn: $m.followCity).tint(acc)
