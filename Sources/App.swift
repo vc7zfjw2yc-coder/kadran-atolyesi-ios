@@ -518,6 +518,8 @@ final class Model: ObservableObject {
             self.up.upload(id: id, file: data, faceId: FaceBuilder.crc16(data), weather: weather) { ok, m in
                 self.busy = false
                 Model.keepLog((ok ? "Tamam: " : "") + m + (weather == nil ? " (hava alınamadı)" : ""))
+                // yarıda kaldıysa (saat "Yükseltme başarısız" der, eski kadranda kalır) 2 dakika sonra yeniden dene
+                if !ok { self.lastAuto = Date().addingTimeInterval(-480) }
                 if ok { UserDefaults.standard.set(Date(), forKey: "lastFace"); if weather != nil { self.noteSync() }; UserDefaults.standard.set(Model.skyKey(), forKey: "faceSky") }
                 if ok {
                     var t: String = m + " (\(data.count / 1024) KB, \(FaceBuilder.lastImageCount) resim)"
