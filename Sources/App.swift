@@ -49,6 +49,13 @@ final class BackgroundSync {
         guard d.bool(forKey: "auto"), let s = d.string(forKey: "dev"), let id = UUID(uuidString: s) else {
             task.setTaskCompleted(success: true); return
         }
+        // "Arka planda canlı tut" açıksa gönderimi o yapar (kadranla birlikte, "Hava güncellendi" saati de yenilenir);
+        // burada yalnız havayı göndermek kadrandaki saati eski bırakıp 30 dakikalık sırayı bozuyordu
+        if KeepAwake.on {
+            DispatchQueue.main.async { Model.shared.autoSync() }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 25) { task.setTaskCompleted(success: true) }
+            return
+        }
         var finished = false
         let end: (Bool) -> Void = { ok in
             DispatchQueue.main.async {
