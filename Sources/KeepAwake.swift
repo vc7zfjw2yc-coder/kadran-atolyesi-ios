@@ -14,8 +14,10 @@ final class KeepAwake: NSObject, CLLocationManagerDelegate {
     override init() {
         super.init()
         lm.delegate = self
-        lm.desiredAccuracy = kCLLocationAccuracyHundredMeters
-        lm.distanceFilter = 250
+        // dururken konum hiç gelmiyordu (250 m filtresi) ve iPhone uygulamayı birkaç dakikada durduruyordu:
+        // her konum güncellemesini al ki uygulama arka planda canlı kalsın
+        lm.desiredAccuracy = kCLLocationAccuracyNearestTenMeters
+        lm.distanceFilter = kCLDistanceFilterNone
         lm.pausesLocationUpdatesAutomatically = false
         lm.activityType = .other
     }
@@ -28,7 +30,7 @@ final class KeepAwake: NSObject, CLLocationManagerDelegate {
     func start() {
         if lm.authorizationStatus == .notDetermined || lm.authorizationStatus == .authorizedWhenInUse { lm.requestAlwaysAuthorization() }
         lm.allowsBackgroundLocationUpdates = true
-        lm.showsBackgroundLocationIndicator = false
+        lm.showsBackgroundLocationIndicator = true   // mavi konum işareti: iPhone arka plan oturumunu görünür sayar, daha az durdurur
         lm.startUpdatingLocation()
         // iPhone uygulamayı kapatırsa belirgin konum değişikliğinde yeniden başlatsın
         if CLLocationManager.significantLocationChangeMonitoringAvailable() { lm.startMonitoringSignificantLocationChanges() }
