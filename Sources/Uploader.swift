@@ -161,7 +161,7 @@ final class Uploader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
             do {
                 do {
                     try self.run(id: id, file: file, faceId: faceId, weather: weather, contacts: contacts, aod: aod, notice: notice, notifyAll: notifyAll, health: health, profile: profile)
-                } catch let e as Fail where e.m.contains("yanıtsız") || e.m.contains("yanıt vermedi") {
+                } catch let e as Fail where e.m.contains("yanıtsız") || e.m.contains("yanıt vermedi") || e.m.contains("yazma zaman aşımı") || e.m.contains("bağlantı koptu") {
                     // Uzun süre açık kalan bağlantıda saat yanıt göndermeyi bırakabiliyor (bildirim aboneliği düşüyor).
                     // Bağlantıyı kapatıp baştan kur ve bir kez daha dene.
                     self.log("Saat yanıt vermedi, bağlantı yenileniyor…")
@@ -446,9 +446,14 @@ final class Uploader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
 
     /// KIE OS tüm yazmaları yanıtsız (write command) yapıyor; akış kontrolü canSendWriteWithoutResponse ile
     private func write(_ p: CBPeripheral, _ c: CBCharacteristic, _ v: [UInt8]) throws {
-        let end = Date().addingTimeInterval(10)
+        let end = Date().addingTimeInterval(10), soft = Date().addingTimeInterval(2)
         while !p.canSendWriteWithoutResponse {
             if !connected { throw Fail("bağlantı koptu") }
+            // iPhone "yazmaya hazır" sinyalini bazen hiç vermiyor (uzun açık kalan bağlantıda): yanıtlı yazmaya geç
+            if Date() > soft && c.properties.contains(.write) {
+                p.writeValue(Data(v), for: c, type: .withResponse)
+                return
+            }
             if Date() > end { throw Fail("yazma zaman aşımı") }
             _ = ready.wait(timeout: .now() + 0.05)
         }
