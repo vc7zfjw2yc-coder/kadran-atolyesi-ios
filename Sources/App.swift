@@ -948,6 +948,10 @@ struct ContentView: View {
             }.pickerStyle(.segmented)
             Text("Örnek: İlçe → Mamak · Semt → Kayaş · İlçe, semt → Mamak, Kayaş. Semt adı iPhone haritasından gelir; bulunamazsa ilçe yazar.").font(.footnote).foregroundColor(.gray)
             Toggle("Hava durumunu arka planda canlı tut", isOn: Binding(get: { KeepAwake.on }, set: { KeepAwake.shared.set($0); m.objectWillChange.send() })).tint(acc)
+            if KeepAwake.on {
+                let f: (String) -> String = { k in (UserDefaults.standard.object(forKey: k) as? Date).map { $0.formatted(date: .omitted, time: .shortened) } ?? "—" }
+                Text("Arka plan kontrolü: \(f("keepTick")) · konum: \(f("keepLoc")) · saate son gönderim: \(f("lastSync"))").font(.footnote).foregroundColor(acc)
+            }
             Text("Açıkken iPhone saate 30 dakikada bir hava gönderir, gece de. Uygulamayı uygulama değiştiriciden yukarı kaydırıp kapatma. Pil biraz daha fazla harcanır (konum düşük hassasiyette kullanılır).").font(.footnote).foregroundColor(.gray)
             Toggle("Konum değişince kadranı hemen güncelle", isOn: $m.followCity).tint(acc)
             if let mv = UserDefaults.standard.object(forKey: "lastMove") as? Date {

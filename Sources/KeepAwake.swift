@@ -31,7 +31,7 @@ final class KeepAwake: NSObject, CLLocationManagerDelegate {
         lm.startUpdatingLocation()
         if timer == nil {
             let t = DispatchSource.makeTimerSource(queue: .main)
-            t.schedule(deadline: .now() + 60, repeating: 300)
+            t.schedule(deadline: .now() + 30, repeating: 60)
             t.setEventHandler { KeepAwake.tick() }
             t.resume()
             timer = t
@@ -47,13 +47,14 @@ final class KeepAwake: NSObject, CLLocationManagerDelegate {
     /// Model.autoSync kendi içinde 30 dakika kuralına bakar
     static func tick() {
         guard on else { return }
+        UserDefaults.standard.set(Date(), forKey: "keepTick")
         var bg: UIBackgroundTaskIdentifier = .invalid
         bg = UIApplication.shared.beginBackgroundTask { UIApplication.shared.endBackgroundTask(bg); bg = .invalid }
         Model.shared.autoSync()
         DispatchQueue.main.asyncAfter(deadline: .now() + 60) { if bg != .invalid { UIApplication.shared.endBackgroundTask(bg); bg = .invalid } }
     }
 
-    func locationManager(_ m: CLLocationManager, didUpdateLocations locs: [CLLocation]) {}
+    func locationManager(_ m: CLLocationManager, didUpdateLocations locs: [CLLocation]) { UserDefaults.standard.set(Date(), forKey: "keepLoc") }
     func locationManager(_ m: CLLocationManager, didFailWithError error: Error) {}
     func locationManagerDidChangeAuthorization(_ m: CLLocationManager) {
         if KeepAwake.on, m.authorizationStatus == .authorizedWhenInUse { m.requestAlwaysAuthorization() }
