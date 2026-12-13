@@ -237,7 +237,12 @@ final class Model: ObservableObject {
     /// Arka plan gönderimlerinin son durumunu saklar (Hava panelinde görünür)
     static func keepLog(_ t: String) {
         let f = DateFormatter(); f.dateFormat = "HH:mm"
+        let line = f.string(from: Date()) + " " + t + (UIApplication.shared.applicationState == .background ? " ·arka plan" : "")
         UserDefaults.standard.set(f.string(from: Date()) + " " + t, forKey: "keepLog")
+        // son 12 kayıt: tek satır birbirini eziyordu, hangi denemenin neden olmadığı görünmüyordu
+        var h = UserDefaults.standard.stringArray(forKey: "keepHist") ?? []
+        h.append(line); if h.count > 12 { h.removeFirst(h.count - 12) }
+        UserDefaults.standard.set(h, forKey: "keepHist")
     }
 
     func noteSync() {
@@ -1004,6 +1009,9 @@ struct ContentView: View {
                 Text("Uygulama başladı: " + (UserDefaults.standard.string(forKey: "keepLaunch") ?? "—") + (UserDefaults.standard.string(forKey: "keepPrevTick").map { " · önceki çalışmanın son kontrolü: " + $0 } ?? "")).font(.footnote).foregroundColor(.gray)
                 if let g = UserDefaults.standard.string(forKey: "keepGap") {
                     Text("Son duraklama: " + g).font(.footnote).foregroundColor(Color(red: 1, green: 0.45, blue: 0.45))
+                }
+                if let h = UserDefaults.standard.stringArray(forKey: "keepHist"), !h.isEmpty {
+                    Text("Son kayıtlar (yeniden eskiye):\n" + h.reversed().joined(separator: "\n")).font(.caption.monospacedDigit()).foregroundColor(.gray)
                 }
                 Text(KeepAwake.diag()).font(.footnote).foregroundColor(KeepAwake.diagOK() ? .gray : Color(red: 1, green: 0.45, blue: 0.45))
                 if let st = UserDefaults.standard.string(forKey: "keepStuck") {
