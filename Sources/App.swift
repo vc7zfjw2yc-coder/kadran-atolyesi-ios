@@ -255,7 +255,10 @@ final class Model: ObservableObject {
     func autoSync() {
         // son 30 dakika içinde güncelleme yapıldıysa (açılışta ya da arka planda) tekrar yapma
         // bir gönderim 4 dakikadan uzun sürdüyse takılmıştır: kilidi aç, sonraki denemeye izin ver
-        if busy && Date().timeIntervalSince(busySince) > 240 { busy = false; up.busy = false; Model.keepLog("Önceki iş takıldı, sıfırlandı. Takıldığı yer: " + String(status.prefix(90))) }
+        if busy && Date().timeIntervalSince(busySince) > 240 { busy = false; up.busy = false; Model.keepLog("Önceki iş takıldı, sıfırlandı. Takıldığı yer: " + String(status.prefix(90)))
+            // ayrı satırda kalıcı sakla: hemen ardından başlayan yeni gönderim "Son durum"u ezse de görünsün
+            let f = DateFormatter(); f.dateFormat = "HH:mm"
+            UserDefaults.standard.set(f.string(from: busySince) + " başladı, " + f.string(from: Date()) + " sıfırlandı (" + (UIApplication.shared.applicationState == .background ? "arka planda" : "açıkken") + "). Takıldığı yer: " + String(status.prefix(120)), forKey: "keepStuck") }
         let since = Date().timeIntervalSince(lastSync ?? .distantPast)
         if since > Model.syncGap {
             let why = !auto ? "otomatik güncelleme kapalı" : busy ? "meşgul (önceki gönderim sürüyor)" : deviceId == nil ? "saat seçili değil" : Date().timeIntervalSince(lastAuto) <= Model.retryGap ? (Model.testOn ? "1 dk içinde denendi, bekliyor" : "10 dk içinde denendi, bekliyor") : nil
@@ -997,6 +1000,9 @@ struct ContentView: View {
                 Text("Arka plan kontrolü: \(f("keepTick")) · konum: \(f("keepLoc")) · saate son gönderim: \(f("lastSync"))").font(.footnote).foregroundColor(acc)
                 Text("Son durum: " + (UserDefaults.standard.string(forKey: "keepLog") ?? "—")).font(.footnote).foregroundColor(.orange)
                 Text("Uygulama başladı: " + (UserDefaults.standard.string(forKey: "keepLaunch") ?? "—")).font(.footnote).foregroundColor(.gray)
+                if let st = UserDefaults.standard.string(forKey: "keepStuck") {
+                    Text("Son takılma: " + st).font(.footnote).foregroundColor(Color(red: 1, green: 0.45, blue: 0.45))
+                }
                 Toggle("Deneme: 2 dakikada bir gönder (1 saat)", isOn: Binding(get: { Model.testOn }, set: { on in
                     if on { UserDefaults.standard.set(Date().addingTimeInterval(3600), forKey: "testUntil") } else { UserDefaults.standard.removeObject(forKey: "testUntil") }
                     m.objectWillChange.send()
