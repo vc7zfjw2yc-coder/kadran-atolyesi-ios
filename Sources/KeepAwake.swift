@@ -13,8 +13,8 @@ final class KeepAwake: NSObject, CLLocationManagerDelegate {
     override init() {
         super.init()
         lm.delegate = self
-        lm.desiredAccuracy = kCLLocationAccuracyThreeKilometers
-        lm.distanceFilter = kCLDistanceFilterNone
+        lm.desiredAccuracy = kCLLocationAccuracyHundredMeters
+        lm.distanceFilter = 250
         lm.pausesLocationUpdatesAutomatically = false
         lm.activityType = .other
     }
@@ -55,7 +55,18 @@ final class KeepAwake: NSObject, CLLocationManagerDelegate {
     }
 
     static var lastLoc: CLLocation?
-    func locationManager(_ m: CLLocationManager, didUpdateLocations locs: [CLLocation]) { UserDefaults.standard.set(Date(), forKey: "keepLoc"); if let l = locs.last { KeepAwake.lastLoc = l } }
+    var onMove: ((CLLocation) -> Void)?
+    private var lastMoveLoc: CLLocation?
+    func locationManager(_ m: CLLocationManager, didUpdateLocations locs: [CLLocation]) {
+        UserDefaults.standard.set(Date(), forKey: "keepLoc")
+        guard let l = locs.last else { return }
+        KeepAwake.lastLoc = l
+        // semt değişti mi: 300 m'den fazla gidildiyse "Konum değişince kadranı hemen güncelle" ile aynı kontrolü yap
+        guard l.horizontalAccuracy > 0, l.horizontalAccuracy < 500 else { return }
+        if let p = lastMoveLoc, l.distance(from: p) < 300 { return }
+        lastMoveLoc = l
+        onMove?(l)
+    }
     func locationManager(_ m: CLLocationManager, didFailWithError error: Error) {}
     func locationManagerDidChangeAuthorization(_ m: CLLocationManager) {
         if KeepAwake.on, m.authorizationStatus == .authorizedWhenInUse { m.requestAlwaysAuthorization() }

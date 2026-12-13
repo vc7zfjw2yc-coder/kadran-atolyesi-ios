@@ -153,6 +153,7 @@ final class Model: ObservableObject {
         batteryTimer = Timer.scheduledTimer(withTimeInterval: 900, repeats: true) { [weak self] _ in self?.readBattery(quiet: true); DispatchQueue.main.asyncAfter(deadline: .now() + 20) { self?.smartTick() }; DispatchQueue.main.asyncAfter(deadline: .now() + 45) { self?.healthTick() }; DispatchQueue.main.asyncAfter(deadline: .now() + 70) { self?.dailyTick() } }
         if let id = deviceId { up.keep(id: id) }
         // harita takibi: 300 m'den fazla gidildiyse ve kadran Harita ise yeniden gönder
+        defer { KeepAwake.shared.onMove = { [weak self] l in self?.follow.onMove?(l) } }
         follow.onMove = { [weak self] l in
             guard let self = self else { return }
             // semt değiştiyse (uygulama kapalıyken de iOS uyandırır) kadranı yeni konumla gönder
@@ -979,7 +980,7 @@ struct ContentView: View {
                 Text("Arka plan kontrolü: \(f("keepTick")) · konum: \(f("keepLoc")) · saate son gönderim: \(f("lastSync"))").font(.footnote).foregroundColor(acc)
                 Text("Son durum: " + (UserDefaults.standard.string(forKey: "keepLog") ?? "—")).font(.footnote).foregroundColor(.orange)
             }
-            Text("Açıkken iPhone saate 30 dakikada bir hava gönderir, gece de. Uygulamayı uygulama değiştiriciden yukarı kaydırıp kapatma. Pil biraz daha fazla harcanır (konum düşük hassasiyette kullanılır).").font(.footnote).foregroundColor(.gray)
+            Text("Açıkken iPhone saate 30 dakikada bir hava gönderir, gece de. Uygulamayı uygulama değiştiriciden yukarı kaydırıp kapatma. Hareket ettiğinde semt değişince kadran hemen yenilenir. Pil biraz daha fazla harcanır.").font(.footnote).foregroundColor(.gray)
             Toggle("Konum değişince kadranı hemen güncelle", isOn: $m.followCity).tint(acc)
             if let mv = UserDefaults.standard.object(forKey: "lastMove") as? Date {
                 Text("iPhone en son konum değişikliği bildirdi: " + { let f = DateFormatter(); f.locale = Locale(identifier: "tr_TR"); f.dateFormat = "d MMM HH:mm"; return f.string(from: mv) }()).font(.footnote).foregroundColor(acc)
