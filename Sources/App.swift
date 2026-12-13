@@ -246,7 +246,7 @@ final class Model: ObservableObject {
     func autoSync() {
         // son 30 dakika içinde güncelleme yapıldıysa (açılışta ya da arka planda) tekrar yapma
         // bir gönderim 4 dakikadan uzun sürdüyse takılmıştır: kilidi aç, sonraki denemeye izin ver
-        if busy && Date().timeIntervalSince(busySince) > 240 { busy = false; up.busy = false; Model.keepLog("Önceki gönderim takıldı, sıfırlandı") }
+        if busy && Date().timeIntervalSince(busySince) > 240 { busy = false; up.busy = false; Model.keepLog("Önceki iş takıldı, sıfırlandı. Takıldığı yer: " + String(status.prefix(90))) }
         let since = Date().timeIntervalSince(lastSync ?? .distantPast)
         if since > 30 * 60 {
             let why = !auto ? "otomatik güncelleme kapalı" : busy ? "meşgul (önceki gönderim sürüyor)" : deviceId == nil ? "saat seçili değil" : Date().timeIntervalSince(lastAuto) <= 600 ? "10 dk içinde denendi, bekliyor" : nil
