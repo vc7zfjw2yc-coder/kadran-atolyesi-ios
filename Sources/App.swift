@@ -254,7 +254,10 @@ final class Model: ObservableObject {
         let since = Date().timeIntervalSince(lastSync ?? .distantPast)
         if since > 30 * 60 {
             let why = !auto ? "otomatik güncelleme kapalı" : busy ? "meşgul (önceki gönderim sürüyor)" : deviceId == nil ? "saat seçili değil" : Date().timeIntervalSince(lastAuto) <= 600 ? "10 dk içinde denendi, bekliyor" : nil
-            if let w = why { Model.keepLog("Atlandı: " + w) }
+            // "10 dk içinde denendi" kaydı az önceki denemenin sonucunu (Tamam / hata) silmesin: o sonuç görünür kalsın
+            let prev = UserDefaults.standard.string(forKey: "keepLog") ?? ""
+            let quietSkip = why?.hasPrefix("10 dk") == true && !prev.isEmpty && !prev.contains("Atlandı")
+            if let w = why, !quietSkip { Model.keepLog("Atlandı: " + w) }
         }
         guard auto, !busy, deviceId != nil, since > 30 * 60, Date().timeIntervalSince(lastAuto) > 600 else { return }
         Model.keepLog("Gönderim başladı" + (UIApplication.shared.applicationState == .background ? " (arka planda)" : ""))
