@@ -1075,6 +1075,7 @@ struct ContentView: View {
             Toggle("Uygulama açılınca widget'ı da yenile", isOn: $widgetOnOpen).tint(acc)
             Text("Kapalıyken ana ekrandaki hava widget'ı sadece kendi zamanında (yaklaşık 30 dakikada bir) yenilenir; üzerindeki ⟳ saati onun kendi çektiği saattir.").font(.footnote).foregroundColor(.gray)
             Toggle("Kadranda \"Hava güncellendi\" yazısı", isOn: $m.d.showWxTime).tint(acc)
+            if m.d.showWxTime { Text("Saate giden canlı saat: " + (UserDefaults.standard.string(forKey: "wxLiveSent") ?? "henüz gitmedi")).font(.footnote).foregroundColor(.orange) }
             if m.d.showWxTime { sizeRow("havasaat", "Yazı boyutu") }
             Text("Uygulama saate sürekli bağlı kalır. Açılınca, saat yeniden bağlanınca ve arka planda iPhone'un izin verdiği zamanlarda güncellenir. Uygulamayı uygulama değiştiriciden yukarı kaydırıp kapatma." + lastBgText)
                 .font(.footnote).foregroundColor(.gray)

@@ -193,6 +193,7 @@ final class WeatherFetcher: NSObject, CLLocationManagerDelegate {
                 // "Hava güncellendi" canlı saati: saatte denenerek bulundu — kadran türü 21 = 1. günün en yükseği, 20 = 2. günün en düşüğü.
                 // Bu iki sayıya güncelleme saatini koyuyoruz (saat kendisi yazar; kadranı yeniden göndermek gerekmez).
                 var mnP = mn, mxP = mx
+                if !UserDefaults.standard.bool(forKey: "wxTimeLive") { UserDefaults.standard.set("kapalı (paket gerçek tahminle gitti)", forKey: "wxLiveSent") }
                 if UserDefaults.standard.bool(forKey: "wxTimeLive"), mnP.count > 1, mxP.count > 0 {
                     let ud = UserDefaults.standard
                     let c = Calendar.current.dateComponents([.hour, .minute], from: Date())
@@ -201,6 +202,8 @@ final class WeatherFetcher: NSObject, CLLocationManagerDelegate {
                     if m < 10, ud.object(forKey: "wxLiveM") != nil { h = ud.integer(forKey: "wxLiveH"); m = ud.integer(forKey: "wxLiveM") }
                     else { ud.set(h, forKey: "wxLiveH"); ud.set(m, forKey: "wxLiveM") }
                     mxP[0] = Double(h); mnP[1] = Double(m)
+                    let f = DateFormatter(); f.dateFormat = "HH:mm"
+                    ud.set("\(h):" + String(format: "%02d", m) + " (paket " + f.string(from: Date()) + ")", forKey: "wxLiveSent")
                 }
                 for d in 0..<min(3, dc.count, mnP.count, mxP.count) {
                     let wc = WeatherFetcher.toWatch(dc[d])
