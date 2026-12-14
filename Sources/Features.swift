@@ -71,6 +71,20 @@ enum Smart {
     // ayarlar
     static var morningOn: Bool { get { ud.bool(forKey: "sMorning") } set { ud.set(newValue, forKey: "sMorning") } }
     static var morningMin: Int { get { ud.object(forKey: "sMorningMin") as? Int ?? 7 * 60 + 30 } set { ud.set(newValue, forKey: "sMorningMin") } }
+    // her sabah kendi yazdığın mesaj
+    static var msgOn: Bool { get { ud.bool(forKey: "sMsg") } set { ud.set(newValue, forKey: "sMsg") } }
+    static var msgMin: Int { get { ud.object(forKey: "sMsgMin") as? Int ?? 7 * 60 } set { ud.set(newValue, forKey: "sMsgMin") } }
+    static var msgText: String { get { ud.string(forKey: "sMsgText") ?? "" } set { ud.set(newValue, forKey: "sMsgText") } }
+    /// Her gün aynı saatte tekrarlanan bildirim: uygulama kapalıyken de gelir, saate düşer
+    static func scheduleMsg() {
+        let c = UNUserNotificationCenter.current()
+        c.removePendingNotificationRequests(withIdentifiers: ["mesajim"])
+        let t = msgText.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard msgOn, !t.isEmpty else { return }
+        let n = UNMutableNotificationContent(); n.title = "Günaydın"; n.body = t; n.sound = .default
+        var dc = DateComponents(); dc.hour = msgMin / 60; dc.minute = msgMin % 60
+        c.add(UNNotificationRequest(identifier: "mesajim", content: n, trigger: UNCalendarNotificationTrigger(dateMatching: dc, repeats: true)))
+    }
     static var rainOn: Bool { get { ud.bool(forKey: "sRain") } set { ud.set(newValue, forKey: "sRain") } }
     static var phoneBatOn: Bool { get { ud.bool(forKey: "sPhoneBat") } set { ud.set(newValue, forKey: "sPhoneBat") } }
     static var phoneBatLevel: Int { get { ud.object(forKey: "sPhoneBatLv") as? Int ?? 20 } set { ud.set(newValue, forKey: "sPhoneBatLv") } }
@@ -212,6 +226,9 @@ struct SmartView: View {
     @State var morningOn = Smart.morningOn
     @State var morningTime = Calendar.current.date(bySettingHour: Smart.morningMin / 60, minute: Smart.morningMin % 60, second: 0, of: Date())!
     @State var rainOn = Smart.rainOn
+    @State var msgOn = Smart.msgOn
+    @State var msgText = Smart.msgText
+    @State var msgTime = Calendar.current.date(bySettingHour: Smart.msgMin / 60, minute: Smart.msgMin % 60, second: 0, of: Date())!
     @State var batOn = Smart.phoneBatOn
     @State var batLv = Double(Smart.phoneBatLevel)
     @State var lostOn = Smart.lostOn
@@ -242,6 +259,17 @@ struct SmartView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 10) {
                     head("Bildirimler (saate de düşer)")
+                    Toggle("Sabah mesajım", isOn: $msgOn).tint(acc)
+                    if msgOn {
+                        TextField("Mesajını yaz (örn. İlaçlarını al, iyi günler)", text: $msgText, axis: .vertical)
+                            .lineLimit(1...4).textFieldStyle(.roundedBorder)
+                        DatePicker("Saat", selection: $msgTime, displayedComponents: .hourAndMinute)
+                        Button("Şimdi dene") {
+                            Smart.ask()
+                            Smart.notify("mesajimdeneme", "Günaydın", msgText.isEmpty ? "Mesajını yaz" : msgText, at: nil)
+                        }.font(.footnote)
+                    }
+                    note("Her gün seçtiğin saatte yazdığın mesaj saate düşer. Uygulama kapalıyken de gelir. \"Şimdi dene\" 1 dakika sonra gönderir.")
                     Toggle("Sabah hava özeti", isOn: $morningOn).tint(acc)
                     if morningOn { DatePicker("Saat", selection: $morningTime, displayedComponents: .hourAndMinute) }
                     note("Her sabah \"Mamak: Parçalı bulutlu, -3° / 4°. Yağış olasılığı %60, şemsiyeni al.\" gibi.")
@@ -310,6 +338,8 @@ struct SmartView: View {
         .preferredColorScheme(.dark)
         .onChange(of: morningOn) { _ in saveAll() }
         .onChange(of: rainOn) { _ in saveAll() }
+        .onChange(of: msgOn) { _ in saveAll() }
+        .onChange(of: msgTime) { _ in saveAll() }
         .onChange(of: autoFace) { _ in saveAll() }
         .onChange(of: rotate) { _ in saveAll() }
         .onChange(of: batOn) { _ in saveAll() }
@@ -327,12 +357,16 @@ struct SmartView: View {
         Smart.morningOn = morningOn
         let c = Calendar.current.dateComponents([.hour, .minute], from: morningTime)
         Smart.morningMin = (c.hour ?? 7) * 60 + (c.minute ?? 30)
+        Smart.msgOn = msgOn; Smart.msgText = msgText
+        let mc = Calendar.current.dateComponents([.hour, .minute], from: msgTime)
+        Smart.msgMin = (mc.hour ?? 7) * 60 + (mc.minute ?? 0)
+        Smart.scheduleMsg()
         Smart.rainOn = rainOn; Smart.phoneBatOn = batOn; Smart.phoneBatLevel = Int(batLv); Smart.lostOn = lostOn
         Smart.autoFaceOn = autoFace; Smart.dayFace = dayFace; Smart.nightFace = nightFace; Smart.dayStart = dayStart; Smart.nightStart = nightStart
         Smart.rotateOn = rotate
         Smart.watchLowOn = watchLow; Smart.inactOn = inact; Smart.waterOn = water; Smart.waterEvery = waterEvery
         Smart.sleepSumOn = sleepSum; Smart.weeklyOn = weekly
-        if morningOn || rainOn || lostOn || water || watchLow { Smart.ask() }
+        if msgOn || morningOn || rainOn || lostOn || water || watchLow { Smart.ask() }
         Smart.scheduleWater()
         UserDefaults.standard.removeObject(forKey: "sRainFor")
         Smart.reschedule()
