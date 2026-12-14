@@ -555,6 +555,20 @@ final class Model: ObservableObject {
                  weather: WeatherFetcher.probePayload())
     }
 
+    /// Canlı alan bulucu: deneme kadranı + deneme havası
+    func probeFields() {
+        guard let id = deviceId, !busy else { status = deviceId == nil ? "Önce saati seç." : "Önceki iş sürüyor."; return }
+        busy = true; status = "Deneme kadranı hazırlanıyor…"
+        let s = d
+        DispatchQueue.global(qos: .userInitiated).async {
+            let file = FieldProbe.face(s)
+            DispatchQueue.main.async {
+                self.busy = false
+                self.sendFace(id: id, file: file, label: "Alan bulucu kadranı gönderiliyor…", weather: FieldProbe.weather())
+            }
+        }
+    }
+
     private func sendFace(id: UUID, file: Data?, label: String, weather: [UInt8]?) {
         busy = true; progress = 0; statusColor = Color(white: 0.6)
         status = label.isEmpty ? "Kadran hazırlanıyor…" : label
@@ -1039,6 +1053,8 @@ struct ContentView: View {
                 if let st = UserDefaults.standard.string(forKey: "keepStuck") {
                     Text("Son takılma: " + st).font(.footnote).foregroundColor(Color(red: 1, green: 0.45, blue: 0.45))
                 }
+                Button { m.probeFields() } label: { Label("Canlı alan bulucu (deneme kadranı gönder)", systemImage: "magnifyingglass") }
+                Text("Saate özel bir deneme kadranı ve deneme havası gönderir. Saatin fotoğrafını çek, sonra kendi kadranını yeniden gönder.").font(.footnote).foregroundColor(.gray)
                 Toggle("Deneme: 2 dakikada bir gönder (1 saat)", isOn: Binding(get: { Model.testOn }, set: { on in
                     if on { UserDefaults.standard.set(Date().addingTimeInterval(3600), forKey: "testUntil") } else { UserDefaults.standard.removeObject(forKey: "testUntil") }
                     m.objectWillChange.send()
