@@ -30,7 +30,7 @@ final class KeepAwake: NSObject, CLLocationManagerDelegate {
     func start() {
         if lm.authorizationStatus == .notDetermined || lm.authorizationStatus == .authorizedWhenInUse { lm.requestAlwaysAuthorization() }
         lm.allowsBackgroundLocationUpdates = true
-        lm.showsBackgroundLocationIndicator = true   // mavi konum işareti: iPhone arka plan oturumunu görünür sayar, daha az durdurur
+        lm.showsBackgroundLocationIndicator = false  // mavi baloncuk yok (arka planda yalnız küçük hava paketi gittiği için gerek kalmadı)
         lm.startUpdatingLocation()
         // iPhone uygulamayı kapatırsa belirgin konum değişikliğinde yeniden başlatsın
         if CLLocationManager.significantLocationChangeMonitoringAvailable() { lm.startMonitoringSignificantLocationChanges() }
