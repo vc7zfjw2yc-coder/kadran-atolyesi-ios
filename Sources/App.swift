@@ -173,6 +173,18 @@ final class Model: ObservableObject {
                     await MainActor.run {
                         let old = UserDefaults.standard.string(forKey: "xCity") ?? ""
                         guard !city.isEmpty, city != old, !self.busy, self.deviceId != nil else { return }
+                        // "Durunca" seçiliyse: yoldayken her semtte gönderme; araç durunca ya da aynı semtte 3 dk kalınca gönder
+                        if UserDefaults.standard.integer(forKey: "cityWhen") == 1 {
+                            let ud = UserDefaults.standard
+                            if ud.string(forKey: "pendCity") != city {
+                                ud.set(city, forKey: "pendCity"); ud.set(Date(), forKey: "pendAt")
+                            }
+                            ud.set(l.coordinate.latitude, forKey: "pendLat"); ud.set(l.coordinate.longitude, forKey: "pendLon")
+                            let stopped = l.speed >= 0 && l.speed < 2   // 7 km/s altı: durdu ya da yürüyor
+                            guard stopped else { return }
+                            Model.keepLog("Durdun (\(city)): kadran gönderiliyor · arka plan")
+                            ud.set("", forKey: "pendCity")
+                        }
                         UserDefaults.standard.set(l.coordinate.latitude, forKey: "lat"); UserDefaults.standard.set(l.coordinate.longitude, forKey: "lon")
                         // arka planda gönderim bitsin diye iOS'tan ek süre iste
                         var bt = UIBackgroundTaskIdentifier.invalid
@@ -292,6 +304,20 @@ final class Model: ObservableObject {
                 Model.keepLog((ud.bool(forKey: "faceBroken") ? "Saat hazır kadrana düşmüştü" : "Sinyal güçlendi") + ", kadran gönderiliyor" + (v.map { " (\($0) dBm)" } ?? "") + (UIApplication.shared.applicationState == .background ? " (arka planda)" : ""))
                 self.faceInBg = true
                 self.sendFace(id: id, file: nil, label: "Kadran gönderiliyor…", weather: nil)
+            }
+        }
+        // "Durunca": yeni semtte 3 dakikadır kalındıysa (araç durunca konum bildirimi gelmez) kadranı şimdi gönder
+        if followCity, ud.integer(forKey: "cityWhen") == 1, let pc = ud.string(forKey: "pendCity"), !pc.isEmpty,
+           let at = ud.object(forKey: "pendAt") as? Date, Date().timeIntervalSince(at) >= 180, !busy, deviceId != nil {
+            ud.set("", forKey: "pendCity")
+            if pc != (ud.string(forKey: "xCity") ?? "") {
+                ud.set(ud.double(forKey: "pendLat"), forKey: "lat"); ud.set(ud.double(forKey: "pendLon"), forKey: "lon")
+                Model.keepLog("3 dk aynı semtte (\(pc)): kadran gönderiliyor" + (UIApplication.shared.applicationState == .background ? " · arka plan" : ""))
+                var bt = UIBackgroundTaskIdentifier.invalid
+                bt = UIApplication.shared.beginBackgroundTask { UIApplication.shared.endBackgroundTask(bt) }
+                send()
+                DispatchQueue.main.asyncAfter(deadline: .now() + 28) { if bt != .invalid { UIApplication.shared.endBackgroundTask(bt) } }
+                return
             }
         }
         let since = Date().timeIntervalSince(lastSync ?? .distantPast)
@@ -1106,6 +1132,14 @@ struct ContentView: View {
             }
             Text("Açıkken iPhone saate 30 dakikada bir hava gönderir, gece de. Uygulamayı uygulama değiştiriciden yukarı kaydırıp kapatma. Hareket ettiğinde semt değişince kadran hemen yenilenir. Pil biraz daha fazla harcanır.").font(.footnote).foregroundColor(.gray)
             Toggle("Konum değişince kadranı hemen güncelle", isOn: $m.followCity).tint(acc)
+            if m.followCity {
+                Picker("Ne zaman", selection: Binding(get: { UserDefaults.standard.integer(forKey: "cityWhen") }, set: { UserDefaults.standard.set($0, forKey: "cityWhen"); UserDefaults.standard.set("", forKey: "pendCity"); m.objectWillChange.send() })) {
+                    Text("Hemen").tag(0); Text("Durunca").tag(1)
+                }.pickerStyle(.segmented)
+                Text(UserDefaults.standard.integer(forKey: "cityWhen") == 1
+                     ? "Durunca: araç durduğunda ya da aynı semtte 3 dakika kaldığında güncellenir. Yolda geçtiğin semtler için kadran gönderilmez, pil daha az gider."
+                     : "Hemen: her yeni semtte güncellenir. Hızlı giderken birkaç semt atlanabilir.").font(.footnote).foregroundColor(.gray)
+            }
             if let mv = UserDefaults.standard.object(forKey: "lastMove") as? Date {
                 Text("iPhone en son konum değişikliği bildirdi: " + { let f = DateFormatter(); f.locale = Locale(identifier: "tr_TR"); f.dateFormat = "d MMM HH:mm"; return f.string(from: mv) }()).font(.footnote).foregroundColor(acc)
             }
