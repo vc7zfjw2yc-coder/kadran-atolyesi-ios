@@ -222,6 +222,9 @@ final class Model: ObservableObject {
 
     func render() {
         let s = d, ph = photo
+        if Gallery.name(s.template) == "Meşhur yer" {
+            Task { if await Landmark.refreshIfNeeded() { await MainActor.run { self.render() } } }
+        }
         DispatchQueue.global(qos: .userInitiated).async {
             let L = Renderer.layout(s, photo: ph)
             let img = UIImage(cgImage: Renderer.compose(L).cgImage)
@@ -636,6 +639,12 @@ final class Model: ObservableObject {
         status = label.isEmpty ? "Kadran hazırlanıyor…" : label
         let s = d, ph = photo
         DispatchQueue.global(qos: .userInitiated).async {
+            // Meşhur yer kadranı: ilçe değiştiyse önce yeni yerin fotoğrafını getir
+            if file == nil && Gallery.name(s.template) == "Meşhur yer" {
+                let sem = DispatchSemaphore(value: 0)
+                Task { _ = await Landmark.refreshIfNeeded(); sem.signal() }
+                _ = sem.wait(timeout: .now() + 30)
+            }
             let data = file ?? Renderer.buildFile(s, photo: ph)
             self.up.upload(id: id, file: data, faceId: FaceBuilder.crc16(data), weather: weather) { ok, m in
                 self.busy = false

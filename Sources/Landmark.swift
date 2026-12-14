@@ -1,0 +1,116 @@
+import UIKit
+import CoreLocation
+
+/// Bulunduğun ilçenin meşhur yeri: Vikipedi'den yakındaki en çok okunan, fotoğraflı yer.
+/// İlçe değişince bir kez aranır, fotoğraf telefonda saklanır. Design: Ali Kıyak
+enum Landmark {
+    static var ud: UserDefaults { .standard }
+    static var file: URL { FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("meshur-yer.jpg") }
+    static var title: String { ud.string(forKey: "lmTitle") ?? "" }
+    static var ilce: String { ud.string(forKey: "lmIlce") ?? "" }
+    private static var cache: UIImage?
+    private static var cacheKey = "-"
+    static var image: UIImage? {
+        if cacheKey != title { cache = UIImage(contentsOfFile: file.path); cacheKey = title }
+        return cache
+    }
+
+    /// İlçe değiştiyse yeni meşhur yeri bul. Değiştiyse true.
+    static func refreshIfNeeded() async -> Bool {
+        let cur = ud.string(forKey: "xIlce") ?? ""
+        guard !cur.isEmpty, cur != ilce, ud.object(forKey: "lat") != nil else { return false }
+        // aynı ilçe için 10 dakikada bir denemeden fazla arama
+        if ud.string(forKey: "lmTryIlce") == cur, let t = ud.object(forKey: "lmTryAt") as? Date, Date().timeIntervalSince(t) < 600 { return false }
+        ud.set(cur, forKey: "lmTryIlce"); ud.set(Date(), forKey: "lmTryAt")
+        guard let (name, img) = await find(ud.double(forKey: "lat"), ud.double(forKey: "lon"), cur),
+              let jpg = img.jpegData(compressionQuality: 0.85) else { return false }
+        try? jpg.write(to: file)
+        ud.set(name, forKey: "lmTitle"); ud.set(cur, forKey: "lmIlce")
+        cacheKey = "-"
+        await MainActor.run { Model.keepLog("Meşhur yer: \(name) (\(cur))") }
+        return true
+    }
+
+    private struct Cand { let title: String; let thumb: String; let lat: Double; let lon: Double; let score: Double }
+
+    static func find(_ lat: Double, _ lon: Double, _ ilce: String) async -> (String, UIImage)? {
+        var c = URLComponents(string: "https://tr.wikipedia.org/w/api.php")!
+        c.queryItems = [
+            .init(name: "action", value: "query"), .init(name: "format", value: "json"),
+            .init(name: "generator", value: "geosearch"), .init(name: "ggscoord", value: String(format: "%.5f|%.5f", lat, lon)),
+            .init(name: "ggsradius", value: "10000"), .init(name: "ggslimit", value: "50"),
+            .init(name: "prop", value: "pageimages|pageviews|description|coordinates"),
+            .init(name: "piprop", value: "thumbnail"), .init(name: "pithumbsize", value: "1000"), .init(name: "pilicense", value: "any"),
+            .init(name: "pvipdays", value: "30"),
+        ]
+        var req = URLRequest(url: c.url!, timeoutInterval: 20)
+        req.setValue("KadranAtolyesi/1.0 (iOS; kisisel kullanim)", forHTTPHeaderField: "User-Agent")
+        guard let (data, _) = try? await URLSession.shared.data(for: req),
+              let j = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let pages = (j["query"] as? [String: Any])?["pages"] as? [String: Any] else { return nil }
+        let here = CLLocation(latitude: lat, longitude: lon)
+        let skipWords = ["mahalle", "köy", "ilçe", "belediye", "semt", "lisesi", "ilkokul", "ortaokul", "okulu", "seçim bölgesi", "istasyon", "durağı", "cadde", "sokak", "bulvar", "otoyol", "kavşak"]
+        let skipImg = [".svg", "harita", "map", "locator", "flag", "logo", "bayrak", "konum"]
+        var cands: [Cand] = []
+        for case let p as [String: Any] in pages.values {
+            guard let t = p["title"] as? String, let th = (p["thumbnail"] as? [String: Any])?["source"] as? String,
+                  let co = (p["coordinates"] as? [[String: Any]])?.first, let la = co["lat"] as? Double, let lo = co["lon"] as? Double else { continue }
+            let desc = ((p["description"] as? String) ?? "").lowercased(with: Locale(identifier: "tr_TR"))
+            let low = t.lowercased(with: Locale(identifier: "tr_TR"))
+            if skipWords.contains(where: { low.contains($0) || desc.contains($0) }) { continue }
+            if skipImg.contains(where: { th.lowercased().contains($0) }) { continue }
+            let views = ((p["pageviews"] as? [String: Any]) ?? [:]).values.compactMap { $0 as? Int }.reduce(0, +)
+            let d = here.distance(from: CLLocation(latitude: la, longitude: lo))
+            cands.append(Cand(title: t, thumb: th, lat: la, lon: lo, score: Double(views + 20) / (1 + d / 2500)))
+        }
+        cands.sort { $0.score > $1.score }
+        guard !cands.isEmpty else { return nil }
+        // ilçeye ait olanı seç: en iyi 8 adayın ilçesine bak
+        var pick = cands[0]
+        for cd in cands.prefix(8) {
+            let p = try? await CLGeocoder().reverseGeocodeLocation(CLLocation(latitude: cd.lat, longitude: cd.lon), preferredLocale: Locale(identifier: "tr_TR")).first
+            if let p = p, (p.subAdministrativeArea ?? p.locality ?? "") == ilce { pick = cd; break }
+        }
+        guard let u = URL(string: pick.thumb) else { return nil }
+        var r2 = URLRequest(url: u, timeoutInterval: 20)
+        r2.setValue("KadranAtolyesi/1.0 (iOS; kisisel kullanim)", forHTTPHeaderField: "User-Agent")
+        guard let (img, _) = try? await URLSession.shared.data(for: r2), let ui = UIImage(data: img) else { return nil }
+        var name = pick.title
+        if let i = name.firstIndex(of: "(") { name = String(name[..<i]).trimmingCharacters(in: .whitespaces) }
+        return (name, ui.downsized(maxSide: 1000))
+    }
+}
+
+/// Meşhur yer kadranı: arka planda ilçenin meşhur yerinin fotoğrafı; üstte saat ve tarih, altta hava ve yerin adı
+extension Gallery {
+    static let extra16: [(String, String, Build)] = [
+        ("Meşhur yer", "Canlı hava", { landmarkFace($0) }),
+    ]
+
+    static func landmarkFace(_ s: Design) -> Renderer.Layout {
+        let b = Bitmap(W, H), c = b.ctx
+        if let cg = Landmark.image?.cgImage {
+            let pw = CGFloat(cg.width), ph = CGFloat(cg.height)
+            let sc = max(CGFloat(W) / pw, CGFloat(H) / ph)
+            b.draw(cg, CGRect(x: (CGFloat(W) - pw * sc) / 2, y: (CGFloat(H) - ph * sc) / 2, width: pw * sc, height: ph * sc))
+        } else {
+            let g = layered([40, 70, 130], [120, 160, 220], skyH: 280, layers: [
+                (290, 14, 70, [50, 60, 90], 41), (340, 12, 55, [35, 42, 66], 42), (390, 10, 45, [22, 26, 42], 43)], sun: (300, 120, 34, [255, 236, 180]))
+            b.draw(g, 0, 0)
+        }
+        // üst ve alt koyu geçiş: yazılar okunsun
+        for y in 0..<220 { c.setFillColor(UIColor(white: 0, alpha: 0.6 * (1 - CGFloat(y) / 220)).cgColor); c.fill(CGRect(x: 0, y: y, width: W, height: 1)) }
+        for y in 0..<200 { c.setFillColor(UIColor(white: 0, alpha: 0.8 * CGFloat(y) / 200).cgColor); c.fill(CGRect(x: 0, y: H - 200 + y, width: W, height: 1)) }
+        let ilce = UserDefaults.standard.string(forKey: "xIlce") ?? ""
+        var name = Landmark.title.isEmpty ? "Meşhur yer aranıyor…" : Landmark.title
+        if name.count > 24 { name = String(name.prefix(23)) + "…" }
+        text(b, name, 2, name.count > 16 ? 22 : 27, .white, cx: CGFloat(CX), cy: CGFloat(H - 74))
+        if !ilce.isEmpty { text(b, ilce.uppercased(with: Locale(identifier: "tr_TR")), 2, 15, UIColor(white: 1, alpha: 0.75), cx: CGFloat(CX), cy: CGFloat(H - 44)) }
+        var L = Renderer.Layout(bg: b)
+        let ck = clk(s.font, 108, W - 70, .white, col(235, 236, 242), glow: UIColor(white: 0, alpha: 0.55))
+        putClock(&L, ck, 36)
+        if s.date { _ = Templates.date(&L, s, 2, CX, 36 + ck.dh + 8, 22, center: true, dayColor: .white) }
+        weatherChip(&L, right: CX + 20, y: H - 150, size: 26)
+        return L
+    }
+}

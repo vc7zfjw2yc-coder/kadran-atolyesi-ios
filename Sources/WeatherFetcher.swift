@@ -162,6 +162,7 @@ final class WeatherFetcher: NSObject, CLLocationManagerDelegate {
                 var city = "Konum"
                 if let p = try? await CLGeocoder().reverseGeocodeLocation(l, preferredLocale: Locale(identifier: "tr_TR")).first {
                     city = WeatherFetcher.placeName(p)
+                    UserDefaults.standard.set(p.subAdministrativeArea ?? p.locality ?? "", forKey: "xIlce")
                 }
                 let code = cur["weather_code"] as? Int ?? 1
                 let temp = Int(((cur["temperature_2m"] as? Double) ?? 0).rounded())
