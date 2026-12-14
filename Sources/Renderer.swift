@@ -799,7 +799,8 @@ enum Renderer {
         if s.showLoc, ![97, 98, 99].contains(s.template), !Renderer.hasOwnCity(s.template) {
             let city = UserDefaults.standard.string(forKey: "xCity") ?? ""
             let img = textImage(font(2, 20 * CGFloat(s.size("konum"))), city.isEmpty ? "Konum bekleniyor" : "➤ " + city, UIColor(red: 0.55, green: 0.8, blue: 1, alpha: 1))
-            let it = Item(4, [img], W / 2 - img.w / 2, s.showPrayer ? 104 : 80)
+            let spot = Renderer.freeSpot(L, img.w, img.h, prefY: s.showPrayer ? 104 : 80)
+            let it = Item(4, [img], spot.0, spot.1)
             it.tag = "konum"
             L.items.append(it)
         }
@@ -905,6 +906,41 @@ enum Renderer {
     }
 
     /// Sürüklenebilir öğe grupları: saat, tarih, adım, nabız, pil, kalori, hava, bağlantı
+    /// Kadranda bir yazının sığacağı en boş yer (ortalanmış): arka plan çizimleri ve öğelerle çakışmayan,
+    /// istenen yüksekliğe en yakın satır. Canlı öğelerle (sayı, liste) çakışmadığı için arka plana gömülür, öğe sayısına girmez.
+    static func freeSpot(_ L: Layout, _ w: Int, _ h: Int, prefY: Int) -> (Int, Int) {
+        let b = L.bg.copy()
+        for it in L.items where it.kind == 4 || it.kind == 5 {
+            b.draw(it.imgs[it.kind == 5 ? max(0, min(it.imgs.count - 1, it.sample)) : 0], CGFloat(it.x), CGFloat(it.y))
+        }
+        let px = b.pixels()
+        let live = L.items.filter { $0.kind == 5 || $0.kind == 6 }.map { box($0).insetBy(dx: -6, dy: -6) }
+        let x0 = max(0, W / 2 - w / 2)
+        var best: (Double, Int)? = nil
+        var y = 22
+        while y + h < H - 22 {
+            let r = CGRect(x: x0 - 6, y: y - 4, width: w + 12, height: h + 8)
+            if !live.contains(where: { $0.intersects(r) }) {
+                var busy = 0, n = 0
+                var yy = max(0, Int(r.minY))
+                while yy < min(H, Int(r.maxY)) {
+                    var xx = max(0, Int(r.minX))
+                    while xx < min(W, Int(r.maxX)) {
+                        let v = px[yy * W + xx]
+                        let a = (v >> 24) & 0xff, m = max((v >> 16) & 0xff, (v >> 8) & 0xff, v & 0xff)
+                        if a > 80 && m > 70 { busy += 1 }
+                        n += 1; xx += 3
+                    }
+                    yy += 3
+                }
+                let score = Double(busy) / Double(max(1, n)) * 4000 + Double(abs(y - prefY))
+                if best == nil || score < best!.0 { best = (score, y) }
+            }
+            y += 4
+        }
+        return (x0, best?.1 ?? prefY)
+    }
+
     /// Semt adını kendi tasarımında zaten yazan kadranlar
     static func hasOwnCity(_ t: Int) -> Bool {
         let n = Gallery.name(t) ?? ""
