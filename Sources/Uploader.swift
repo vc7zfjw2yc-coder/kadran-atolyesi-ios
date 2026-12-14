@@ -212,6 +212,7 @@ final class Uploader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
 
     private func run(id: UUID, file: Data?, faceId: Int, weather: [UInt8]?, contacts: [[UInt8]]?, aod: Bool?, notice: (String, String)? = nil, notifyAll: Bool = false, health: Bool = false, profile: [UInt8]? = nil) throws {
         // arka planda yeni açılmışsa Bluetooth'un hazır olmasını kısa süre bekle
+        blind = false
         func waitReady(_ n: Int) { for _ in 0..<n where central.state == .unknown || central.state == .resetting { Thread.sleep(forTimeInterval: 0.1) } }
         waitReady(80)
         if central.state == .unknown || central.state == .resetting || central.state == .unsupported {
@@ -450,10 +451,28 @@ final class Uploader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
     }
 
     /// KIE OS tüm yazmaları yanıtsız (write command) yapıyor; akış kontrolü canSendWriteWithoutResponse ile
+    /// Arka planda iPhone "yazmaya hazır" sinyalini (canSendWriteWithoutResponse) hiç vermeyebiliyor; kadran gönderimi bu yüzden
+    /// "yazma zaman aşımı" ile duruyordu. Sinyal 1 sn gelmezse o gönderimde sinyali beklemeden, paketler arasında kısa ara vererek yaz.
+    /// Saat her 2 KB'ı ayrıca onayladığı için eksik giden olursa yine fark edilir.
+    private var blind = false
     private func write(_ p: CBPeripheral, _ c: CBCharacteristic, _ v: [UInt8]) throws {
-        let end = Date().addingTimeInterval(10), soft = Date().addingTimeInterval(2)
+        if blind {
+            if !connected { throw Fail("bağlantı koptu") }
+            if p.canSendWriteWithoutResponse { p.writeValue(Data(v), for: c, type: .withoutResponse); return }
+            Thread.sleep(forTimeInterval: 0.02)
+            p.writeValue(Data(v), for: c, type: .withoutResponse)
+            return
+        }
+        let end = Date().addingTimeInterval(10), soft = Date().addingTimeInterval(2), stuck = Date().addingTimeInterval(1)
         while !p.canSendWriteWithoutResponse {
             if !connected { throw Fail("bağlantı koptu") }
+            if Date() > stuck {
+                blind = true
+                log("Saat yazmaya hazır sinyali gelmedi, aralıklı yazılıyor…")
+                Thread.sleep(forTimeInterval: 0.02)
+                p.writeValue(Data(v), for: c, type: .withoutResponse)
+                return
+            }
             // iPhone "yazmaya hazır" sinyalini bazen hiç vermiyor (uzun açık kalan bağlantıda): yanıtlı yazmaya geç
             if Date() > soft && c.properties.contains(.write) {
                 p.writeValue(Data(v), for: c, type: .withResponse)
