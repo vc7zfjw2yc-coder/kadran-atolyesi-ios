@@ -57,6 +57,23 @@ final class Bitmap {
 
     func faceImage(alpha: Bool) -> FaceImage { FaceImage(w: w, h: h, argb: pixels(), alpha: alpha) }
 
+    /// Fotoğraflı arka planı saate sığdırmak için: önce yumuşatır (1/f boyuta küçültüp geri büyütür),
+    /// sonra her renk kanalını `bits` bite indirir. Aynı renkli komşular artar, RLE dosyası küçülür.
+    func reduced(blur f: Int, bits: Int) -> Bitmap {
+        let b = f > 1 ? scaled(max(1, w / f), max(1, h / f)).scaled(w, h) : copy()
+        guard let data = b.ctx.data, bits < 8 else { return b }
+        let n = b.w * b.h
+        let p = data.bindMemory(to: UInt32.self, capacity: n)
+        let m = UInt32((0xff << (8 - bits)) & 0xff)
+        func q(_ c: UInt32) -> UInt32 { let v = c & m; return min(255, v | (v >> UInt32(bits)) | (v >> UInt32(2 * bits))) }
+        for i in 0..<n {
+            let v = p[i]
+            guard (v >> 24) & 0xff == 255 else { continue }
+            p[i] = 0xFF000000 | (q((v >> 16) & 0xff) << 16) | (q((v >> 8) & 0xff) << 8) | q(v & 0xff)
+        }
+        return b
+    }
+
     func scaled(_ nw: Int, _ nh: Int) -> Bitmap {
         let b = Bitmap(nw, nh)
         b.draw(cgImage, CGRect(x: 0, y: 0, width: nw, height: nh))
@@ -1217,6 +1234,8 @@ enum Renderer {
     static let hardLimit = 370_000
     static let imageLimit = 110   // saat ~120 resimde siyah ekranda kalıyor; güvenli pay
     static var lastShrink = 1.0
+    /// Son kadranda fotoğrafın kaç adım sadeleştirildiği (0: hiç)
+    static var lastPhotoReduced = 0
 
     static func buildFile(_ s: Design, photo: UIImage?, kind: Int = 1) -> Data {
         let L = layout(s, photo: photo)
@@ -1279,11 +1298,18 @@ enum Renderer {
             removed.append(name)
             data = build(L2, s, kind: kind, poster: poster)
         }
+        // fotoğraflı arka plan hâlâ büyükse (saat ~370 KB üstünü reddediyor) fotoğrafı adım adım sadeleştir
+        var reducedStep = 0
+        for r in [(2, 4), (2, 3), (3, 3), (4, 3), (3, 2), (4, 2)] where data.count > hardLimit {
+            reducedStep += 1
+            data = build(L2, s, kind: kind, poster: poster, reduce: r)
+        }
+        lastPhotoReduced = reducedStep
         lastDropped += removed
         return data
     }
 
-    static func build(_ L: Layout, _ s: Design, kind: Int, poster: Bool = false) -> Data {
+    static func build(_ L: Layout, _ s: Design, kind: Int, poster: Bool = false, reduce: (Int, Int)? = nil) -> Data {
         let fb = FaceBuilder()
         fb.faceNumber = 901
         fb.kind = kind
@@ -1291,11 +1317,13 @@ enum Renderer {
         pv.dither = 0
         fb.setPreview(pv)
         let baked = bakeSet(L)
-        let bgB = L.bg.copy()
+        // yazılar arka plana sonradan gömülür, böylece küçültmede bulanıklaşmaz
+        let bgB = reduce.map { L.bg.reduced(blur: $0.0, bits: $0.1) } ?? L.bg.copy()
         for it in L.items where baked.contains(ObjectIdentifier(it)) { bgB.draw(it.imgs[0], CGFloat(it.x), CGFloat(it.y)) }
         var bgImg = bgB.faceImage(alpha: false)
         if ["Harita", "Galata gecesi", "Fiorino", "Meşhur yer"].contains(Gallery.name(s.template) ?? "") { bgImg.dither = 0 }
-        if poster { bgImg = posterize(bgImg) }
+        if poster && reduce == nil { bgImg = posterize(bgImg) }
+        if reduce != nil { bgImg.dither = 0 }
         let bgId = fb.addImage(bgImg)
         fb.addStatic(bgId, 0, 0)
         var done: [ObjectIdentifier: [Int]] = [:]
