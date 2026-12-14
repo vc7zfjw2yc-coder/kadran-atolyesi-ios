@@ -27,29 +27,44 @@ enum Landmark {
         return await refreshIfNeeded()
     }
 
+    /// 0: ilçenin meşhur yeri, 1: semtin (yakınındaki) meşhur yeri
+    static var semtMode: Bool { get { ud.integer(forKey: "lmMode") == 1 } set { ud.set(newValue ? 1 : 0, forKey: "lmMode"); ud.set("", forKey: "lmIlce"); ud.removeObject(forKey: "lmTryAt") } }
+    static var curIlce: String { ud.string(forKey: "xIlce") ?? "" }
+    static var curSemt: String { ud.string(forKey: "xSemt") ?? "" }
+    /// Kadranın alt satırı: "MAMAK" ya da "MAMAK · MİSKET"
+    static var placeLine: String {
+        let l = semtMode && !curSemt.isEmpty && curSemt != curIlce ? "\(curIlce) · \(curSemt)" : curIlce
+        return l.uppercased(with: Locale(identifier: "tr_TR"))
+    }
+
     static func refreshIfNeeded() async -> Bool {
-        let cur = ud.string(forKey: "xIlce") ?? ""
-        guard !cur.isEmpty, cur != ilce, ud.object(forKey: "lat") != nil else { return false }
+        let il = curIlce, se = semtMode ? curSemt : ""
+        let cur = se.isEmpty ? il : "\(il)|\(se)"
+        guard !il.isEmpty, cur != ilce, ud.object(forKey: "lat") != nil else { return false }
         // aynı ilçe için 10 dakikada bir denemeden fazla arama
         if ud.string(forKey: "lmTryIlce") == cur, let t = ud.object(forKey: "lmTryAt") as? Date, Date().timeIntervalSince(t) < 600 { return false }
         ud.set(cur, forKey: "lmTryIlce"); ud.set(Date(), forKey: "lmTryAt")
-        guard let (name, img) = await find(ud.double(forKey: "lat"), ud.double(forKey: "lon"), cur),
+        let la = ud.double(forKey: "lat"), lo = ud.double(forKey: "lon")
+        var found = se.isEmpty ? nil : await find(la, lo, il, semt: se)
+        if found == nil { found = await find(la, lo, il, semt: nil) }   // semtte bilinen yer yoksa ilçenin meşhur yeri
+        guard let (name, img) = found,
               let jpg = img.jpegData(compressionQuality: 0.85) else { return false }
         try? jpg.write(to: file)
         ud.set(name, forKey: "lmTitle"); ud.set(cur, forKey: "lmIlce")
         cacheKey = "-"
-        await MainActor.run { Model.keepLog("Meşhur yer: \(name) (\(cur))") }
+        await MainActor.run { Model.keepLog("Meşhur yer: \(name) (\(cur.replacingOccurrences(of: "|", with: ", ")))") }
         return true
     }
 
     private struct Cand { let title: String; let thumb: String; let lat: Double; let lon: Double; let score: Double }
 
-    static func find(_ lat: Double, _ lon: Double, _ ilce: String) async -> (String, UIImage)? {
+    /// semt verilirse: 3 km içinde, o semtteki (ya da 1,5 km yakınındaki) yer; yoksa nil
+    static func find(_ lat: Double, _ lon: Double, _ ilce: String, semt: String?) async -> (String, UIImage)? {
         var c = URLComponents(string: "https://tr.wikipedia.org/w/api.php")!
         c.queryItems = [
             .init(name: "action", value: "query"), .init(name: "format", value: "json"),
             .init(name: "generator", value: "geosearch"), .init(name: "ggscoord", value: String(format: "%.5f|%.5f", lat, lon)),
-            .init(name: "ggsradius", value: "10000"), .init(name: "ggslimit", value: "50"),
+            .init(name: "ggsradius", value: semt == nil ? "10000" : "3000"), .init(name: "ggslimit", value: "50"),
             .init(name: "prop", value: "pageimages|pageviews|description|coordinates"),
             .init(name: "piprop", value: "thumbnail"), .init(name: "pithumbsize", value: "1000"), .init(name: "pilicense", value: "any"),
             .init(name: "pvipdays", value: "30"),
@@ -74,16 +89,24 @@ enum Landmark {
             if skipped.contains(t) { continue }
             let views = ((p["pageviews"] as? [String: Any]) ?? [:]).values.compactMap { $0 as? Int }.reduce(0, +)
             let d = here.distance(from: CLLocation(latitude: la, longitude: lo))
-            cands.append(Cand(title: t, thumb: th, lat: la, lon: lo, score: Double(views + 20) / (1 + d / 2500)))
+            cands.append(Cand(title: t, thumb: th, lat: la, lon: lo, score: Double(views + 20) / (1 + d / (semt == nil ? 2500 : 700))))
         }
         cands.sort { $0.score > $1.score }
         guard !cands.isEmpty else { return nil }
-        // ilçeye ait olanı seç: en iyi 8 adayın ilçesine bak
-        var pick = cands[0]
+        // ilçeye (semt seçiliyse semte) ait olanı seç: en iyi 8 adayın yerine bak
+        var pick: Cand? = semt == nil ? cands[0] : nil
         for cd in cands.prefix(8) {
             let p = try? await CLGeocoder().reverseGeocodeLocation(CLLocation(latitude: cd.lat, longitude: cd.lon), preferredLocale: Locale(identifier: "tr_TR")).first
-            if let p = p, (p.subAdministrativeArea ?? p.locality ?? "") == ilce { pick = cd; break }
+            guard let p = p else { continue }
+            if let se = semt {
+                if WeatherFetcher.semtName(p) == se { pick = cd; break }
+            } else if (p.subAdministrativeArea ?? p.locality ?? "") == ilce { pick = cd; break }
         }
+        // semtte bulunamadıysa çok yakındaki (1,5 km) en bilineni
+        if semt != nil, pick == nil {
+            pick = cands.first { here.distance(from: CLLocation(latitude: $0.lat, longitude: $0.lon)) < 1500 }
+        }
+        guard let pick = pick else { return nil }
         guard let u = URL(string: pick.thumb) else { return nil }
         var r2 = URLRequest(url: u, timeoutInterval: 20)
         r2.setValue("KadranAtolyesi/1.0 (iOS; kisisel kullanim)", forHTTPHeaderField: "User-Agent")
@@ -118,7 +141,7 @@ extension Gallery {
         var name = Landmark.title.isEmpty ? "Meşhur yer aranıyor…" : Landmark.title
         if name.count > 24 { name = String(name.prefix(23)) + "…" }
         text(b, name, 2, name.count > 16 ? 22 : 27, .white, cx: CGFloat(CX), cy: CGFloat(H - 74))
-        if !ilce.isEmpty { text(b, ilce.uppercased(with: Locale(identifier: "tr_TR")), 2, 15, UIColor(white: 1, alpha: 0.75), cx: CGFloat(CX), cy: CGFloat(H - 44)) }
+        if !ilce.isEmpty { text(b, Landmark.placeLine, 2, 15, UIColor(white: 1, alpha: 0.75), cx: CGFloat(CX), cy: CGFloat(H - 44)) }
         var L = Renderer.Layout(bg: b)
         let ck = clk(s.font, 108, W - 70, .white, col(235, 236, 242), glow: UIColor(white: 0, alpha: 0.55))
         putClock(&L, ck, 36)

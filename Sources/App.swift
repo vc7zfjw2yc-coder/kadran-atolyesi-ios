@@ -1069,7 +1069,12 @@ struct ContentView: View {
                 Button {
                     Task { if await Landmark.next() { await MainActor.run { m.render(); m.send() } } }
                 } label: { Label("Başka bir meşhur yer göster" + (Landmark.title.isEmpty ? "" : " (şu an: \(Landmark.title))"), systemImage: "arrow.triangle.2.circlepath") }
-                Text("Beğenmediğin yer bir daha seçilmez; aynı ilçedeki sıradaki bilinen yer gelir ve kadran saate gönderilir.").font(.footnote).foregroundColor(.gray)
+                Text("Beğenmediğin yer bir daha seçilmez; aynı yerdeki sıradaki bilinen yer gelir ve kadran saate gönderilir.").font(.footnote).foregroundColor(.gray)
+                Picker("Meşhur yer", selection: Binding(get: { Landmark.semtMode ? 1 : 0 }, set: { v in
+                    Landmark.semtMode = v == 1; m.objectWillChange.send()
+                    Task { if await Landmark.refreshIfNeeded() { await MainActor.run { m.render(); m.send() } } }
+                })) { Text("İlçenin").tag(0); Text("Semtin").tag(1) }.pickerStyle(.segmented)
+                Text("Semtin: bulunduğun semtin yakınındaki (3 km) en bilinen yer; semt değişince yenilenir. Semtte bilinen yer yoksa ilçenin meşhur yeri gelir.").font(.footnote).foregroundColor(.gray)
             }
             Toggle("Tarih (gün, ay)", isOn: $m.d.date).tint(acc)
             Toggle("Adım", isOn: $m.d.steps).tint(acc)

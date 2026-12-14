@@ -163,6 +163,7 @@ final class WeatherFetcher: NSObject, CLLocationManagerDelegate {
                 if let p = try? await CLGeocoder().reverseGeocodeLocation(l, preferredLocale: Locale(identifier: "tr_TR")).first {
                     city = WeatherFetcher.placeName(p)
                     UserDefaults.standard.set(p.subAdministrativeArea ?? p.locality ?? "", forKey: "xIlce")
+                    UserDefaults.standard.set(WeatherFetcher.semtName(p), forKey: "xSemt")
                 }
                 let code = cur["weather_code"] as? Int ?? 1
                 let temp = Int(((cur["temperature_2m"] as? Double) ?? 0).rounded())
@@ -240,6 +241,13 @@ final class WeatherFetcher: NSObject, CLLocationManagerDelegate {
 
 extension WeatherFetcher {
     /// Kadranda yazacak yer adı. Ayar (cityMode): 0 ilçe (Mamak), 1 semt/mahalle (Kayaş), 2 ilçe ve semt (Mamak, Kayaş)
+    /// Semt/mahalle adı ("Mahallesi" eki olmadan); yoksa boş
+    static func semtName(_ p: CLPlacemark) -> String {
+        var semt = p.subLocality ?? ""
+        for suf in [" Mahallesi", " Mah.", " Mh."] where semt.hasSuffix(suf) { semt = String(semt.dropLast(suf.count)) }
+        return semt
+    }
+
     static func placeName(_ p: CLPlacemark) -> String {
         let ilce = p.subAdministrativeArea ?? p.locality ?? p.administrativeArea ?? "Konum"
         var semt = p.subLocality ?? ""
