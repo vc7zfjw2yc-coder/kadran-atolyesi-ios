@@ -1,0 +1,40 @@
+import UIKit
+
+/// Geliştirme denetimi: tüm kadranları konum + "Hava güncellendi" + bağlantı açıkken çizer,
+/// düşen öğeleri ve konum yazısının çakıştığı öğeleri raporlar. Yalnız "-faceCheck" ile açılınca çalışır.
+enum FaceCheck {
+    static func run() {
+        let ud = UserDefaults.standard
+        ud.set("Mamak, Misket", forKey: "xCity")
+        ud.set(Date(), forKey: "xAt")
+        let fm = FileManager.default
+        let dir = fm.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("facecheck")
+        try? fm.removeItem(at: dir)
+        try? fm.createDirectory(at: dir, withIntermediateDirectories: true)
+        var lines: [String] = []
+        for t in Gallery.all {
+            var d = Design()
+            d.template = t.template
+            d.steps = false; d.heart = false; d.date = true; d.battery = true
+            d.showWeather = true; d.showWxTime = true; d.showLoc = true
+            let L = Renderer.layout(d, photo: nil)
+            let dropped = Renderer.lastDropped
+            let baked = Renderer.bakeSet(L)
+            let live = L.items.filter { $0.kind != 8 && !baked.contains(ObjectIdentifier($0)) }.count
+            var info = "yok"
+            if let k = L.items.first(where: { $0.tag == "konum" }) {
+                let r = Renderer.box(k)
+                let hits = Renderer.groups(L).filter { $0.key != "konum" && $0.rect.insetBy(dx: 2, dy: 2).intersects(r) }.map { $0.key }
+                info = (baked.contains(ObjectIdentifier(k)) ? "gömülü" : "CANLI") + " y=\(Int(r.minY))-\(Int(r.maxY))" + (hits.isEmpty ? "" : " ÇAKIŞMA:" + hits.joined(separator: ","))
+            } else if Renderer.hasOwnCity(t.template) { info = "kendi semti" }
+            lines.append("CHECK|\(t.template)|\(t.name)|canli=\(live)|dusen=\(dropped.joined(separator: ","))|konum=\(info)")
+            let img = Renderer.compose(L).scaled(205, 251)
+            if let png = UIImage(cgImage: img.cgImage).pngData() {
+                try? png.write(to: dir.appendingPathComponent(String(format: "%03d", t.template) + ".png"))
+            }
+        }
+        let rep = lines.joined(separator: "\n")
+        try? rep.write(to: dir.appendingPathComponent("rapor.txt"), atomically: true, encoding: .utf8)
+        print(rep)
+    }
+}

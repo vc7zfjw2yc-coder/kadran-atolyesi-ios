@@ -11,6 +11,7 @@ import BackgroundTasks
 @main
 struct KadranApp: App {
     init() {
+        if ProcessInfo.processInfo.arguments.contains("-faceCheck") { FaceCheck.run(); exit(0) }
         BackgroundSync.shared.register()
         // iOS konum değişince uygulamayı arka planda yeniden başlatırsa ekran açılmaz; konum takibini yeniden kurmak için modeli hemen oluştur
         let d = UserDefaults.standard
