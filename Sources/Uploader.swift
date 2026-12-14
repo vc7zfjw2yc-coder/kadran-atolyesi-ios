@@ -540,6 +540,25 @@ final class Uploader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
         if keepAlive && !busy { q.asyncAfter(deadline: .now() + 2) { if !self.busy && p.state == .disconnected { self.central.connect(p, options: nil) } } }
     }
 
+    /// Bluetooth sinyal gücü (dBm); bağlı değilse ya da 3 sn'de yanıt gelmezse nil
+    private var rssiDone: ((Int?) -> Void)?
+    func rssi(_ done: @escaping (Int?) -> Void) {
+        q.async {
+            guard self.rssiDone == nil, let p = self.peripheral, p.state == .connected else { DispatchQueue.main.async { done(nil) }; return }
+            self.rssiDone = done
+            p.readRSSI()
+            self.q.asyncAfter(deadline: .now() + 3) {
+                if let d = self.rssiDone { self.rssiDone = nil; DispatchQueue.main.async { d(nil) } }
+            }
+        }
+    }
+    func peripheral(_ p: CBPeripheral, didReadRSSI RSSI: NSNumber, error: Error?) {
+        guard let d = rssiDone else { return }
+        rssiDone = nil
+        let v = error == nil ? RSSI.intValue : nil
+        DispatchQueue.main.async { d(v) }
+    }
+
     func peripheral(_ p: CBPeripheral, didDiscoverServices error: Error?) {
         let svcs = p.services ?? []
         pendingServices = svcs.count

@@ -274,13 +274,18 @@ final class Model: ObservableObject {
             // ayrı satırda kalıcı sakla: hemen ardından başlayan yeni gönderim "Son durum"u ezse de görünsün
             let f = DateFormatter(); f.dateFormat = "HH:mm"
             UserDefaults.standard.set(f.string(from: busySince) + " başladı, " + f.string(from: Date()) + " sıfırlandı (" + (UIApplication.shared.applicationState == .background ? "arka planda" : "açıkken") + "). Takıldığı yer: " + String(status.prefix(120)), forKey: "keepStuck") }
-        // son kadran gönderimi yarıda kaldıysa saat hazır kadrana düşmüştür: 5 dakikada bir yeniden dene (30 dakikayı bekleme)
-        if UserDefaults.standard.bool(forKey: "faceBroken"), auto, !busy, let id = deviceId, Date().timeIntervalSince(lastBrokenTry) > 300 {
+        // kadran bekliyorsa (yarıda kaldı → saat hazır kadrana düştü, ya da sinyal zayıf olduğu için gönderilmedi):
+        // dakikada bir sinyale bak, güçlüyse gönder (telefon saatin yanına gelince kendiliğinden)
+        let ud = UserDefaults.standard
+        if ud.bool(forKey: "faceBroken") || ud.bool(forKey: "facePending"), auto, !busy, deviceId != nil, Date().timeIntervalSince(lastBrokenTry) > 60 {
             lastBrokenTry = Date()
-            Model.keepLog("Saat hazır kadrana düşmüştü, kadran yeniden gönderiliyor" + (UIApplication.shared.applicationState == .background ? " (arka planda)" : ""))
-            faceInBg = true
-            sendFace(id: id, file: nil, label: "Kadran yeniden gönderiliyor…", weather: nil)
-            return
+            up.rssi { [weak self] v in
+                guard let self = self, !self.busy, let id = self.deviceId else { return }
+                guard Model.strong(v) else { return }
+                Model.keepLog((ud.bool(forKey: "faceBroken") ? "Saat hazır kadrana düşmüştü" : "Sinyal güçlendi") + ", kadran gönderiliyor" + (v.map { " (\($0) dBm)" } ?? "") + (UIApplication.shared.applicationState == .background ? " (arka planda)" : ""))
+                self.faceInBg = true
+                self.sendFace(id: id, file: nil, label: "Kadran gönderiliyor…", weather: nil)
+            }
         }
         let since = Date().timeIntervalSince(lastSync ?? .distantPast)
         if since > Model.syncGap {
@@ -302,9 +307,18 @@ final class Model: ObservableObject {
             // Kadran yarıda kalırsa hava yine güncel kalır, yazı bir sonraki turda düzelir.
             if d.showWxTime {
                 sendWeather { [weak self] in
-                    guard let self = self, !self.busy, let id = self.deviceId else { return }
-                    self.faceInBg = true
-                    self.sendFace(id: id, file: nil, label: "Kadran (Hava güncellendi saati)", weather: nil)
+                    guard let self = self else { return }
+                    self.up.rssi { v in
+                        guard !self.busy, let id = self.deviceId else { return }
+                        guard Model.strong(v) else {
+                            // zayıf sinyalde kadran yarıda kalıp saati hazır kadrana düşürüyordu: şimdilik yalnız hava, kadran yaklaşınca
+                            UserDefaults.standard.set(true, forKey: "facePending")
+                            Model.keepLog("Sinyal zayıf (\(v.map { "\($0) dBm" } ?? "?")): yalnız hava gitti, kadran telefon yaklaşınca · arka plan")
+                            return
+                        }
+                        self.faceInBg = true
+                        self.sendFace(id: id, file: nil, label: "Kadran (Hava güncellendi saati)", weather: nil)
+                    }
                 }
             } else { sendWeather() }
             return
@@ -445,6 +459,8 @@ final class Model: ObservableObject {
     private var lastRetry = Date.distantPast
     /// arka planda havadan sonra giden kadran: yarıda kalırsa tekrar denemeyi tetiklemesin (hava zaten gitti)
     var faceInBg = false
+    /// kadran gönderimi için yeterli sinyal: -80 dBm ve üstü (aynı odada genelde -50…-70); okunamazsa dene
+    static func strong(_ v: Int?) -> Bool { guard let v = v else { return true }; return v >= -80 }
     private var lastBrokenTry = Date.distantPast
     func retrySoon() {
         if faceInBg { faceInBg = false; return }
@@ -592,6 +608,7 @@ final class Model: ObservableObject {
                 if !ok { self.retrySoon() } else { self.faceInBg = false }
                 // yarıda kalan kadran gönderiminde saat kendi hazır kadranına (renkli şeritler) düşüyor: işaretle, en kısa sürede yeniden gönder
                 UserDefaults.standard.set(!ok, forKey: "faceBroken")
+                if ok { UserDefaults.standard.set(false, forKey: "facePending") }
                 if ok { UserDefaults.standard.set(Date(), forKey: "lastFace"); if weather != nil { self.noteSync() }; UserDefaults.standard.set(Model.skyKey(), forKey: "faceSky") }
                 if ok {
                     var t: String = m + " (\(data.count / 1024) KB, \(FaceBuilder.lastImageCount) resim)"
