@@ -57,10 +57,10 @@ final class Bitmap {
 
     func faceImage(alpha: Bool) -> FaceImage { FaceImage(w: w, h: h, argb: pixels(), alpha: alpha) }
 
-    /// Fotoğraflı arka planı saate sığdırmak için: önce yumuşatır (1/f boyuta küçültüp geri büyütür),
+    /// Fotoğraflı arka planı saate sığdırmak için: önce yumuşatır (küçültüp geri büyütür; RLE satır satır olduğu için yatayda daha çok),
     /// sonra her renk kanalını `bits` bite indirir. Aynı renkli komşular artar, RLE dosyası küçülür.
-    func reduced(blur f: Int, bits: Int) -> Bitmap {
-        let b = f > 1 ? scaled(max(1, w / f), max(1, h / f)).scaled(w, h) : copy()
+    func reduced(blurX fx: Int, blurY fy: Int, bits: Int) -> Bitmap {
+        let b = (fx > 1 || fy > 1) ? scaled(max(1, w / fx), max(1, h / fy)).scaled(w, h) : copy()
         guard let data = b.ctx.data, bits < 8 else { return b }
         let n = b.w * b.h
         let p = data.bindMemory(to: UInt32.self, capacity: n)
@@ -1298,9 +1298,10 @@ enum Renderer {
             removed.append(name)
             data = build(L2, s, kind: kind, poster: poster)
         }
-        // fotoğraflı arka plan hâlâ büyükse (saat ~370 KB üstünü reddediyor) fotoğrafı adım adım sadeleştir
+        // fotoğraflı arka plan hâlâ büyükse (saat ~370 KB üstünü reddediyor) fotoğrafı adım adım yumuşat.
+        // Renkler 4 bitte kalır (doğal görünür); 3 ve 2 bit sarı-pembe bozukluk yapıyordu.
         var reducedStep = 0
-        for r in [(2, 4), (2, 3), (3, 3), (4, 3), (3, 2), (4, 2)] where data.count > hardLimit {
+        for r in [(2, 1, 4), (4, 2, 4), (8, 2, 4), (12, 3, 4), (10, 10, 4), (16, 16, 4), (24, 24, 4), (40, 40, 4)] where data.count > hardLimit {
             reducedStep += 1
             data = build(L2, s, kind: kind, poster: poster, reduce: r)
         }
@@ -1309,7 +1310,7 @@ enum Renderer {
         return data
     }
 
-    static func build(_ L: Layout, _ s: Design, kind: Int, poster: Bool = false, reduce: (Int, Int)? = nil) -> Data {
+    static func build(_ L: Layout, _ s: Design, kind: Int, poster: Bool = false, reduce: (Int, Int, Int)? = nil) -> Data {
         let fb = FaceBuilder()
         fb.faceNumber = 901
         fb.kind = kind
@@ -1318,7 +1319,7 @@ enum Renderer {
         fb.setPreview(pv)
         let baked = bakeSet(L)
         // yazılar arka plana sonradan gömülür, böylece küçültmede bulanıklaşmaz
-        let bgB = reduce.map { L.bg.reduced(blur: $0.0, bits: $0.1) } ?? L.bg.copy()
+        let bgB = reduce.map { L.bg.reduced(blurX: $0.0, blurY: $0.1, bits: $0.2) } ?? L.bg.copy()
         for it in L.items where baked.contains(ObjectIdentifier(it)) { bgB.draw(it.imgs[0], CGFloat(it.x), CGFloat(it.y)) }
         var bgImg = bgB.faceImage(alpha: false)
         if ["Harita", "Galata gecesi", "Fiorino", "Meşhur yer"].contains(Gallery.name(s.template) ?? "") { bgImg.dither = 0 }
