@@ -16,7 +16,8 @@ final class KeepAwake: NSObject, CLLocationManagerDelegate {
         lm.delegate = self
         // dururken konum hiç gelmiyordu (250 m filtresi) ve iPhone uygulamayı birkaç dakikada durduruyordu:
         // her konum güncellemesini al ki uygulama arka planda canlı kalsın
-        lm.desiredAccuracy = kCLLocationAccuracyNearestTenMeters
+        // pil: 10 m hassasiyet sürekli GPS açık tutuyordu (günde pilin %40'ı). Semt için 100 m yeterli; iPhone çoğunlukla Wi-Fi/baz istasyonu kullanır
+        lm.desiredAccuracy = kCLLocationAccuracyHundredMeters
         lm.distanceFilter = kCLDistanceFilterNone
         lm.pausesLocationUpdatesAutomatically = false
         lm.activityType = .other
