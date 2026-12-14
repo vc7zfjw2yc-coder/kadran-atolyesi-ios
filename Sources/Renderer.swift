@@ -92,6 +92,8 @@ struct Design: Codable {
     var noteOn: Bool? = nil, noteText: String? = nil, fxOn: Bool? = nil
     var moneyOn: Bool? = nil
     var showMoney: Bool { get { moneyOn ?? false } set { moneyOn = newValue } }
+    var locOn: Bool? = nil      // her kadranda konum (semt) yazısı
+    var showLoc: Bool { get { locOn ?? false } set { locOn = newValue } }
     var showNote: Bool { get { noteOn ?? false } set { noteOn = newValue } }
     var showFx: Bool { get { fxOn ?? false } set { fxOn = newValue } }
     // namaz vakti ve vardiya
@@ -793,6 +795,14 @@ enum Renderer {
             it.tag = "havasaat"
             L.items.append(it)
         }
+        // konum (semt): her kadranda; zaten konum yazan kadranlarda iki kez yazılmaz
+        if s.showLoc, ![97, 98, 99].contains(s.template), !Renderer.hasOwnCity(s.template) {
+            let city = UserDefaults.standard.string(forKey: "xCity") ?? ""
+            let img = textImage(font(2, 20 * CGFloat(s.size("konum"))), city.isEmpty ? "Konum bekleniyor" : "➤ " + city, UIColor(red: 0.55, green: 0.8, blue: 1, alpha: 1))
+            let it = Item(4, [img], W / 2 - img.w / 2, s.showPrayer ? 104 : 80)
+            it.tag = "konum"
+            L.items.append(it)
+        }
         // kendi katmanların (yazı, şekil): ortada başlar, sürüklenir
         if let cv = s.cv, ![97, 98, 99].contains(s.template) {
             for l in cv.layers {
@@ -895,6 +905,12 @@ enum Renderer {
     }
 
     /// Sürüklenebilir öğe grupları: saat, tarih, adım, nabız, pil, kalori, hava, bağlantı
+    /// Semt adını kendi tasarımında zaten yazan kadranlar
+    static func hasOwnCity(_ t: Int) -> Bool {
+        let n = Gallery.name(t) ?? ""
+        return n.hasPrefix("Harita") || ["Hava şeridi", "Etkinlik paneli", "İnfograf ajanda", "Hava paneli", "Modüler sade", "Mavi halka hava", "Halka sayaçları", "Turuncu pusula"].contains(n)
+    }
+
     static func groups(_ L: Layout) -> [Group] {
         let map: [Int: (String, String)] = [
             DataType.hour: ("saat", "Saat"), DataType.minute: ("saat", "Saat"),
@@ -914,7 +930,7 @@ enum Renderer {
             if gs[m.0] == nil { gs[m.0] = Group(key: m.0, name: m.1, rect: b, items: [it]); order.append(m.0) }
             else { gs[m.0]!.items.append(it); gs[m.0]!.rect = gs[m.0]!.rect.union(b) }
         }
-        let tagNames = ["sayac": "Sayaç", "not": "Not", "doviz": "Döviz ve altın", "harcama": "Market ve fatura", "namaz": "Namaz vakti", "vardiya": "Vardiya", "havasaat": "Hava saati", "halka": "Halkalar", "dijital": "Dijital saat", "pil": "Pil", "kart": "Adım kartı", "sabit_hava": "Hava", "sabit_halka": "Halkalar", "sabit_pil": "Pil halkası"]
+        let tagNames = ["sayac": "Sayaç", "not": "Not", "doviz": "Döviz ve altın", "harcama": "Market ve fatura", "namaz": "Namaz vakti", "vardiya": "Vardiya", "havasaat": "Hava saati", "konum": "Konum", "halka": "Halkalar", "dijital": "Dijital saat", "pil": "Pil", "kart": "Adım kartı", "sabit_hava": "Hava", "sabit_halka": "Halkalar", "sabit_pil": "Pil halkası"]
         for it in L.items {
             guard let tg = it.tag else { continue }
             if gs[tg] != nil { gs[tg]!.items.append(it); gs[tg]!.rect = gs[tg]!.rect.union(box(it)); continue }

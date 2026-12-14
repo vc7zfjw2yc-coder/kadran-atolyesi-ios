@@ -220,6 +220,13 @@ final class Model: ObservableObject {
         }
     }
 
+    /// Kadranda yazan semt, son alınan konumdan farklı mı (konum yazısı açıksa)
+    var cityStale: Bool {
+        guard d.showLoc else { return false }
+        let c = UserDefaults.standard.string(forKey: "xCity") ?? ""
+        return !c.isEmpty && c != (UserDefaults.standard.string(forKey: "faceCity") ?? "")
+    }
+
     func linked() {
         UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: ["kopma"])
         DispatchQueue.main.asyncAfter(deadline: .now() + 25) { self.smartTick() }
@@ -305,9 +312,11 @@ final class Model: ObservableObject {
         if UIApplication.shared.applicationState == .background {
             // önce küçük hava paketi (her zaman gidiyor); "Hava güncellendi" açıksa ardından kadran da gitsin.
             // Kadran yarıda kalırsa hava yine güncel kalır, yazı bir sonraki turda düzelir.
-            if d.showWxTime {
+            if d.showWxTime || d.showLoc {
                 sendWeather { [weak self] in
                     guard let self = self else { return }
+                    // yalnız konum açıksa: semt değişmediyse kadranı boşuna gönderme
+                    guard self.d.showWxTime || self.cityStale else { return }
                     self.up.rssi { v in
                         guard !self.busy, let id = self.deviceId else { return }
                         guard Model.strong(v) else {
@@ -323,7 +332,7 @@ final class Model: ObservableObject {
             } else { sendWeather() }
             return
         }
-        if d.showWxTime { send(); return }
+        if d.showWxTime || cityStale { send(); return }
         if (Gallery.baked(d.template) || d.showCounter || d.showFx || d.showPrayer || d.showShift) && Date().timeIntervalSince(lastFace) > (d.showPrayer ? 3600 : 3 * 3600) { send(); return }
         sendWeather()
     }
@@ -564,7 +573,7 @@ final class Model: ObservableObject {
             FX.fetch { self.busy = false; self.render(); self.send(label: label) }
             return
         }
-        if file == nil && (Gallery.needsWeather(d.template) || d.showWeather || d.showWxTime) {
+        if file == nil && (Gallery.needsWeather(d.template) || d.showWeather || d.showWxTime || d.showLoc) {
             // hava durumu kadranı: önce havayı al, kadranla birlikte gönder
             busy = true
             status = "Hava durumu alınıyor…"
@@ -608,7 +617,7 @@ final class Model: ObservableObject {
                 if !ok { self.retrySoon() } else { self.faceInBg = false }
                 // yarıda kalan kadran gönderiminde saat kendi hazır kadranına (renkli şeritler) düşüyor: işaretle, en kısa sürede yeniden gönder
                 UserDefaults.standard.set(!ok, forKey: "faceBroken")
-                if ok { UserDefaults.standard.set(false, forKey: "facePending") }
+                if ok { UserDefaults.standard.set(false, forKey: "facePending"); UserDefaults.standard.set(UserDefaults.standard.string(forKey: "xCity") ?? "", forKey: "faceCity") }
                 if ok { UserDefaults.standard.set(Date(), forKey: "lastFace"); if weather != nil { self.noteSync() }; UserDefaults.standard.set(Model.skyKey(), forKey: "faceSky") }
                 if ok {
                     var t: String = m + " (\(data.count / 1024) KB, \(FaceBuilder.lastImageCount) resim)"
@@ -1027,6 +1036,11 @@ struct ContentView: View {
             Toggle("Hava durumu", isOn: $m.d.showWeather).tint(acc)
             Toggle("Havanın güncellendiği saat", isOn: $m.d.showWxTime).tint(acc)
             if m.d.showWxTime { sizeRow("havasaat", "Yazı boyutu") }
+            Toggle("Konum (semt) tüm kadranlarda", isOn: $m.d.showLoc).tint(acc)
+            if m.d.showLoc {
+                sizeRow("konum", "Yazı boyutu")
+                Text("Semt adı her kadranın üst kısmına yazılır, parmağınla sürükleyip yerini değiştirebilirsin. Yer değiştirince yenilenmesi için Ayarlar'da \"Konum değişince kadranı hemen güncelle\" açık olmalı.").font(.footnote).foregroundColor(.gray)
+            }
             Toggle("Döviz ve altın", isOn: Binding(get: { m.d.showFx }, set: { v in m.d.showFx = v; if v { FX.fetch { m.render() } } })).tint(acc)
             if m.d.showFx { Text(UserDefaults.standard.string(forKey: "fxText") ?? "Kurlar alınıyor…").font(.footnote).foregroundColor(.gray) }
             Toggle("Market ve faturalar", isOn: $m.d.showMoney).tint(acc)
