@@ -1107,9 +1107,13 @@ enum Renderer {
     static func bakeSet(_ L: Layout) -> Set<ObjectIdentifier> {
         var out = Set<ObjectIdentifier>()
         var above: [CGRect] = []
+        var handRects = Set<Int>()
         for it in L.items {
             let r = itemRect(it)
             if it.kind == 4 && !above.contains(where: { $0.intersects(r) }) { out.insert(ObjectIdentifier(it)); continue }
+            // konum yazısı ibrelerin altında kalabilir: ibreler engel sayılmaz, arka plana gömülür (öğe sayısına girmez)
+            if it.kind == 4, it.tag == "konum", !above.enumerated().contains(where: { i, a in !handRects.contains(i) && a.intersects(r) }) { out.insert(ObjectIdentifier(it)); continue }
+            if it.kind == 8 { handRects.insert(above.count) }
             above.append(r)
         }
         return out
