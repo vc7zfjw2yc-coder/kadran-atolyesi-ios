@@ -156,7 +156,9 @@ final class Model: ObservableObject {
             UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: "kopma", content: n, trigger: UNTimeIntervalNotificationTrigger(timeInterval: 60, repeats: false)))
         }
         NotificationCenter.default.addObserver(forName: Notification.Name("wxSaved"), object: nil, queue: .main) { _ in Smart.reschedule() }
-        NotificationCenter.default.addObserver(forName: UIDevice.batteryLevelDidChangeNotification, object: nil, queue: .main) { [weak self] _ in self?.smartTick() }
+        NotificationCenter.default.addObserver(forName: UIDevice.batteryLevelDidChangeNotification, object: nil, queue: .main) { [weak self] _ in self?.smartTick(); self?.telPilCheck() }
+        NotificationCenter.default.addObserver(forName: UIDevice.batteryStateDidChangeNotification, object: nil, queue: .main) { [weak self] _ in self?.telPilCheck() }
+        if d.showTelPil { UIDevice.current.isBatteryMonitoringEnabled = true }
         if Smart.phoneBatOn { UIDevice.current.isBatteryMonitoringEnabled = true }
         // pil geçmişi için 15 dakikada bir sessizce oku
         batteryTimer = Timer.scheduledTimer(withTimeInterval: 900, repeats: true) { [weak self] _ in self?.readBattery(quiet: true); DispatchQueue.main.asyncAfter(deadline: .now() + 20) { self?.smartTick() }; DispatchQueue.main.asyncAfter(deadline: .now() + 45) { self?.healthTick() }; DispatchQueue.main.asyncAfter(deadline: .now() + 70) { self?.dailyTick() } }
@@ -236,6 +238,22 @@ final class Model: ObservableObject {
         }
     }
 
+    /// Telefon şarja takıldı / çıkarıldı ya da pil %20'nin altına indi: kadrandaki yüzde beklemeden yenilensin
+    /// (facePending: dakikada bir sinyale bakılır, saat yakındaysa kadran gider)
+    func telPilCheck() {
+        guard d.showTelPil else { return }
+        let dev = UIDevice.current
+        let charging = dev.batteryState == .charging || dev.batteryState == .full
+        let low = dev.batteryLevel >= 0 && dev.batteryLevel <= 0.2
+        let key = (charging ? "s" : "d") + (low ? "l" : "n")
+        let ud = UserDefaults.standard
+        guard let old = ud.string(forKey: "telPilKey") else { ud.set(key, forKey: "telPilKey"); return }
+        guard old != key else { return }
+        ud.set(key, forKey: "telPilKey")
+        ud.set(true, forKey: "facePending")
+        Model.keepLog("Telefon " + (charging ? "şarja takıldı" : low ? "pili %20'nin altında" : "şarjdan çıkarıldı") + ": kadran yenilenecek")
+    }
+
     /// Kadranda yazan semt, son alınan konumdan farklı mı (konum yazısı açıksa)
     var cityStale: Bool {
         guard d.showLoc else { return false }
@@ -249,7 +267,7 @@ final class Model: ObservableObject {
         DispatchQueue.main.asyncAfter(deadline: .now() + 50) { self.dailyTick() }
         let age = Date().timeIntervalSince(lastSync ?? .distantPast)
         guard auto, !busy, age > Model.syncGap else { return }
-        if d.showWxTime { send(); return }
+        if d.liveFace { send(); return }
         sendWeather()
     }
 
@@ -342,11 +360,11 @@ final class Model: ObservableObject {
         if UIApplication.shared.applicationState == .background {
             // önce küçük hava paketi (her zaman gidiyor); "Hava güncellendi" açıksa ardından kadran da gitsin.
             // Kadran yarıda kalırsa hava yine güncel kalır, yazı bir sonraki turda düzelir.
-            if d.showWxTime || d.showLoc {
+            if d.liveFace || d.showLoc {
                 sendWeather { [weak self] in
                     guard let self = self else { return }
                     // yalnız konum açıksa: semt değişmediyse kadranı boşuna gönderme
-                    guard self.d.showWxTime || self.cityStale else { return }
+                    guard self.d.liveFace || self.cityStale else { return }
                     self.up.rssi { v in
                         guard !self.busy, let id = self.deviceId else { return }
                         guard Model.strong(v) else {
@@ -362,7 +380,7 @@ final class Model: ObservableObject {
             } else { sendWeather() }
             return
         }
-        if d.showWxTime || cityStale { send(); return }
+        if d.liveFace || cityStale { send(); return }
         if (Gallery.baked(d.template) || d.showCounter || d.showFx || d.showPrayer || d.showShift) && Date().timeIntervalSince(lastFace) > (d.showPrayer ? 3600 : 3 * 3600) { send(); return }
         sendWeather()
     }
@@ -603,7 +621,7 @@ final class Model: ObservableObject {
             FX.fetch { self.busy = false; self.render(); self.send(label: label) }
             return
         }
-        if file == nil && (Gallery.needsWeather(d.template) || d.showWeather || d.showWxTime || d.showLoc) {
+        if file == nil && (Gallery.needsWeather(d.template) || d.showWeather || d.showWxTime || d.showLoc || d.showRain) {
             // hava durumu kadranı: önce havayı al, kadranla birlikte gönder
             busy = true
             status = "Hava durumu alınıyor…"
@@ -901,6 +919,11 @@ struct ContentView: View {
         .sheet(isPresented: $showDaily) { DailyView(m: m) }
         .sheet(isPresented: $showMoney) { MoneyView(m: m) }
         .onOpenURL { url in
+            if let msg = ShiftSync.handle(url) {
+                m.status = msg; m.statusColor = .green
+                m.d.showShift = true; m.render(); m.send()
+                return
+            }
             guard let msg = Money.handle(url) else { return }
             m.status = msg; m.statusColor = .green
             if m.d.showMoney { m.render(); m.send() }
@@ -1083,6 +1106,11 @@ struct ContentView: View {
             Toggle("Hava durumu", isOn: $m.d.showWeather).tint(acc)
             Toggle("Havanın güncellendiği saat", isOn: $m.d.showWxTime).tint(acc)
             if m.d.showWxTime { sizeRow("havasaat", "Yazı boyutu") }
+            Toggle("Telefonun pili", isOn: Binding(get: { m.d.showTelPil }, set: { m.d.showTelPil = $0; UIDevice.current.isBatteryMonitoringEnabled = true })).tint(acc)
+            Toggle("İlk yağış saati", isOn: $m.d.showRain).tint(acc)
+            if m.d.showTelPil || m.d.showRain {
+                Text("Kadranın içine yazılır, 30 dakikada bir yenilenir (telefon saatin yakınındayken). Telefon şarja takılınca, çıkarılınca ya da pil %20'nin altına düşünce kadran beklemeden yenilenir.").font(.footnote).foregroundColor(.gray)
+            }
             Toggle("Konum (semt) tüm kadranlarda", isOn: $m.d.showLoc).tint(acc)
             if m.d.showLoc {
                 sizeRow("konum", "Yazı boyutu")

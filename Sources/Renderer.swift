@@ -92,6 +92,11 @@ struct Design: Codable {
     var noteOn: Bool? = nil, noteText: String? = nil, fxOn: Bool? = nil
     var moneyOn: Bool? = nil
     var showMoney: Bool { get { moneyOn ?? false } set { moneyOn = newValue } }
+    var telPilOn: Bool? = nil, rainOn: Bool? = nil   // kadranda telefonun pili, ilk yağış saati
+    var showTelPil: Bool { get { telPilOn ?? false } set { telPilOn = newValue } }
+    var showRain: Bool { get { rainOn ?? false } set { rainOn = newValue } }
+    /// kadranın içine yazılı, zamanla değişen bilgiler: kadran 30 dakikada bir yeniden gönderilir
+    var liveFace: Bool { showWxTime || showTelPil || showRain }
     var locOn: Bool? = nil      // her kadranda konum (semt) yazısı
     var showLoc: Bool { get { locOn ?? false } set { locOn = newValue } }
     var showNote: Bool { get { noteOn ?? false } set { noteOn = newValue } }
@@ -101,6 +106,7 @@ struct Design: Codable {
     var showPrayer: Bool { get { prayerOn ?? false } set { prayerOn = newValue } }
     var showShift: Bool { get { shiftOn ?? false } set { shiftOn = newValue } }
     var shiftText: String {
+        if let t = ShiftSync.text() { return t }   // Araçlarım › Vardiya Takvimi'nden gelen gerçek vardiya
         let parts = (shiftCycle ?? "").split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
         guard !parts.isEmpty else { return "Vardiya ayarlanmadı" }
         let cal = Calendar.current
@@ -804,6 +810,27 @@ enum Renderer {
             it.tag = "konum"
             L.items.append(it)
         }
+        // telefonun pili ve ilk yağış saati: boş bir satıra yerleşir
+        if s.showTelPil, ![97, 98, 99].contains(s.template) {
+            UIDevice.current.isBatteryMonitoringEnabled = true
+            let lv = Int((UIDevice.current.batteryLevel * 100).rounded())
+            let st = UIDevice.current.batteryState
+            let t = lv < 0 ? "Telefon pili ?" : "Telefon %\(lv)" + (st == .charging || st == .full ? " şarjda" : "")
+            let col = lv >= 0 && lv <= 20 && st != .charging ? UIColor(red: 1, green: 0.45, blue: 0.4, alpha: 1) : UIColor(red: 0.6, green: 0.95, blue: 0.65, alpha: 1)
+            let img = textImage(font(2, 18 * CGFloat(s.size("telpil"))), t, col)
+            let spot = Renderer.freeSpot(L, img.w, img.h, prefY: H - 70)
+            let it = Item(4, [img], spot.0, spot.1)
+            it.tag = "telpil"
+            L.items.append(it)
+        }
+        if s.showRain, ![97, 98, 99].contains(s.template) {
+            let r = Renderer.rainText()
+            let img = textImage(font(2, 18 * CGFloat(s.size("yagmur"))), r.0, r.1 ? UIColor(red: 0.55, green: 0.8, blue: 1, alpha: 1) : UIColor(white: 1, alpha: 0.55))
+            let spot = Renderer.freeSpot(L, img.w, img.h, prefY: H - 100)
+            let it = Item(4, [img], spot.0, spot.1)
+            it.tag = "yagmur"
+            L.items.append(it)
+        }
         // kendi katmanların (yazı, şekil): ortada başlar, sürüklenir
         if let cv = s.cv, ![97, 98, 99].contains(s.template) {
             for l in cv.layers {
@@ -941,6 +968,26 @@ enum Renderer {
         return (x0, best?.1 ?? prefY)
     }
 
+    /// Önümüzdeki 12 saatte ilk yağış: ("15:00 yağmur", true) ya da ("Yağış beklenmiyor", false)
+    static func rainText() -> (String, Bool) {
+        let ud = UserDefaults.standard
+        guard let codes = ud.array(forKey: "hCodes") as? [Int], !codes.isEmpty else { return ("Yağış bilgisi yok", false) }
+        let cal = Calendar.current
+        var base = cal.date(bySettingHour: ud.integer(forKey: "hStart"), minute: 0, second: 0, of: Date())!
+        if base > Date().addingTimeInterval(3600) { base = cal.date(byAdding: .day, value: -1, to: base)! }
+        for (i, w) in codes.enumerated() {
+            let snow = (71...77).contains(w) || w == 85 || w == 86
+            let rain = (51...67).contains(w) || (80...82).contains(w) || (95...99).contains(w)
+            guard snow || rain else { continue }
+            let when = base.addingTimeInterval(Double(i) * 3600)
+            guard when.addingTimeInterval(3600) > Date() else { continue }
+            let f = DateFormatter(); f.dateFormat = "HH:mm"
+            let now = when <= Date()
+            return ((now ? "Şu an " : f.string(from: when) + " ") + (snow ? "kar" : (95...99).contains(w) ? "sağanak" : "yağmur"), true)
+        }
+        return ("12 saat yağış yok", false)
+    }
+
     /// Semt adını kendi tasarımında zaten yazan kadranlar
     static func hasOwnCity(_ t: Int) -> Bool {
         let n = Gallery.name(t) ?? ""
@@ -966,7 +1013,7 @@ enum Renderer {
             if gs[m.0] == nil { gs[m.0] = Group(key: m.0, name: m.1, rect: b, items: [it]); order.append(m.0) }
             else { gs[m.0]!.items.append(it); gs[m.0]!.rect = gs[m.0]!.rect.union(b) }
         }
-        let tagNames = ["sayac": "Sayaç", "not": "Not", "doviz": "Döviz ve altın", "harcama": "Market ve fatura", "namaz": "Namaz vakti", "vardiya": "Vardiya", "havasaat": "Hava saati", "konum": "Konum", "halka": "Halkalar", "dijital": "Dijital saat", "pil": "Pil", "kart": "Adım kartı", "sabit_hava": "Hava", "sabit_halka": "Halkalar", "sabit_pil": "Pil halkası"]
+        let tagNames = ["sayac": "Sayaç", "not": "Not", "doviz": "Döviz ve altın", "harcama": "Market ve fatura", "namaz": "Namaz vakti", "vardiya": "Vardiya", "havasaat": "Hava saati", "konum": "Konum", "telpil": "Telefon pili", "yagmur": "Yağmur saati", "halka": "Halkalar", "dijital": "Dijital saat", "pil": "Pil", "kart": "Adım kartı", "sabit_hava": "Hava", "sabit_halka": "Halkalar", "sabit_pil": "Pil halkası"]
         for it in L.items {
             guard let tg = it.tag else { continue }
             if gs[tg] != nil { gs[tg]!.items.append(it); gs[tg]!.rect = gs[tg]!.rect.union(box(it)); continue }

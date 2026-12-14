@@ -317,7 +317,12 @@ struct DailyView: View {
 
                     head("Vardiya")
                     Toggle("Kadranda bugünkü ve yarınki vardiya", isOn: $m.d.showShift).tint(acc)
-                    if m.d.showShift {
+                    if ShiftSync.text() != nil {
+                        note("Araçlarım › Vardiya Takvimi'nden geliyor: \(m.d.shiftText). Vardiyanı değiştirince orada \"⌚ Saate\" düğmesine bas.")
+                    } else {
+                        note("Araçlarım'daki Vardiya Takvimi'nde \"⌚ Saate\" düğmesine basarsan vardiyan, fazla mesai ve izinlerin oradan gelir. Basmazsan aşağıdaki döngü kullanılır.")
+                    }
+                    if m.d.showShift && ShiftSync.text() == nil {
                         TextField("Döngü: Sabah,Sabah,Akşam,Akşam,Gece,Gece,İzin,İzin", text: Binding(get: { m.d.shiftCycle ?? "" }, set: { m.d.shiftCycle = $0 }))
                             .textFieldStyle(.roundedBorder)
                         DatePicker("Döngünün ilk günü", selection: Binding(get: { Date(timeIntervalSince1970: m.d.shiftStart ?? Date().timeIntervalSince1970) }, set: { m.d.shiftStart = $0.timeIntervalSince1970 }), displayedComponents: .date)
