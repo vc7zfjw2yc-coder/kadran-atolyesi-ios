@@ -1065,6 +1065,12 @@ struct ContentView: View {
             section("Renk")
             colorRow(Renderer.colors, m.d.color, 40) { m.d.color = $0 }
         case .goster:
+            if Gallery.name(m.d.template) == "Meşhur yer" {
+                Button {
+                    Task { if await Landmark.next() { await MainActor.run { m.render(); m.send() } } }
+                } label: { Label("Başka bir meşhur yer göster" + (Landmark.title.isEmpty ? "" : " (şu an: \(Landmark.title))"), systemImage: "arrow.triangle.2.circlepath") }
+                Text("Beğenmediğin yer bir daha seçilmez; aynı ilçedeki sıradaki bilinen yer gelir ve kadran saate gönderilir.").font(.footnote).foregroundColor(.gray)
+            }
             Toggle("Tarih (gün, ay)", isOn: $m.d.date).tint(acc)
             Toggle("Adım", isOn: $m.d.steps).tint(acc)
             Toggle("Nabız", isOn: $m.d.heart).tint(acc)

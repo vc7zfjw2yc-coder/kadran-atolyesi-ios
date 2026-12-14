@@ -16,6 +16,17 @@ enum Landmark {
     }
 
     /// İlçe değiştiyse yeni meşhur yeri bul. Değiştiyse true.
+    /// Beğenilmeyen yerler (ilçe başına): "Başka yer göster" bunları atlar
+    static var skipped: [String] { ud.stringArray(forKey: "lmSkip") ?? [] }
+
+    /// Şu anki yeri atla, aynı ilçede sıradakini bul
+    static func next() async -> Bool {
+        guard !title.isEmpty else { return false }
+        ud.set(Array((skipped + [title]).suffix(40)), forKey: "lmSkip")
+        ud.set("", forKey: "lmIlce"); ud.removeObject(forKey: "lmTryAt")
+        return await refreshIfNeeded()
+    }
+
     static func refreshIfNeeded() async -> Bool {
         let cur = ud.string(forKey: "xIlce") ?? ""
         guard !cur.isEmpty, cur != ilce, ud.object(forKey: "lat") != nil else { return false }
@@ -49,7 +60,8 @@ enum Landmark {
               let j = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
               let pages = (j["query"] as? [String: Any])?["pages"] as? [String: Any] else { return nil }
         let here = CLLocation(latitude: lat, longitude: lon)
-        let skipWords = ["mahalle", "köy", "ilçe", "belediye", "semt", "lisesi", "ilkokul", "ortaokul", "okulu", "seçim bölgesi", "istasyon", "durağı", "cadde", "sokak", "bulvar", "otoyol", "kavşak"]
+        let skipWords = ["mahalle", "köy", "ilçe", "belediye", "semt", "lisesi", "ilkokul", "ortaokul", "okulu", "seçim bölgesi", "istasyon", "durağı", "cadde", "sokak", "bulvar", "otoyol", "kavşak",
+                         "mezar", "şehitli", "hastane", "cezaevi", "karakol", "kışla", "fabrika", "sanayi", "depo", "çöp", "katı atık", "arıtma", "trafo", "santral", "otogar", "terminal", "garaj", "kampüs", "fakülte", "yurdu", "apartman", "sitesi", "konutları", "toki", "tüneli"]
         let skipImg = [".svg", "harita", "map", "locator", "flag", "logo", "bayrak", "konum"]
         var cands: [Cand] = []
         for case let p as [String: Any] in pages.values {
@@ -59,6 +71,7 @@ enum Landmark {
             let low = t.lowercased(with: Locale(identifier: "tr_TR"))
             if skipWords.contains(where: { low.contains($0) || desc.contains($0) }) { continue }
             if skipImg.contains(where: { th.lowercased().contains($0) }) { continue }
+            if skipped.contains(t) { continue }
             let views = ((p["pageviews"] as? [String: Any]) ?? [:]).values.compactMap { $0 as? Int }.reduce(0, +)
             let d = here.distance(from: CLLocation(latitude: la, longitude: lo))
             cands.append(Cand(title: t, thumb: th, lat: la, lon: lo, score: Double(views + 20) / (1 + d / 2500)))
