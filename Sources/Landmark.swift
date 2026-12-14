@@ -45,7 +45,8 @@ enum Landmark {
         if ud.string(forKey: "lmTryIlce") == cur, let t = ud.object(forKey: "lmTryAt") as? Date, Date().timeIntervalSince(t) < 600 { return false }
         ud.set(cur, forKey: "lmTryIlce"); ud.set(Date(), forKey: "lmTryAt")
         let la = ud.double(forKey: "lat"), lo = ud.double(forKey: "lon")
-        var found = se.isEmpty ? nil : await find(la, lo, il, semt: se)
+        var found: (String, UIImage)? = nil
+        if !se.isEmpty { found = await find(la, lo, il, semt: se) }
         if found == nil { found = await find(la, lo, il, semt: nil) }   // semtte bilinen yer yoksa ilçenin meşhur yeri
         guard let (name, img) = found,
               let jpg = img.jpegData(compressionQuality: 0.85) else { return false }
