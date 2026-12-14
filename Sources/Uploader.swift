@@ -36,6 +36,10 @@ final class Uploader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
     /// Kalıcı bağlantı (yeniden) kurulunca çağrılır; uygulama arka plandayken de
     var onLinked: (() -> Void)?
     var busy = false
+    /// bağlantı kurulunca (yükleme sırasında da) çağrılır: bekleyen "bağlantı koptu" uyarısını iptal etmek için
+    var onLinkUp: (() -> Void)?
+    /// bilerek kapatılan bağlantıda "koptu" uyarısı verme
+    private var quietDrop = false
     private var linkReady = false
     private var attaching = false
     private var keepId: UUID?
@@ -166,7 +170,7 @@ final class Uploader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
                     // Bağlantıyı kapatıp baştan kur ve bir kez daha dene.
                     self.log("Saat yanıt vermedi, bağlantı yenileniyor…")
                     self.linkReady = false
-                    if let p = self.peripheral { self.central.cancelPeripheralConnection(p) }
+                    if let p = self.peripheral { self.quietDrop = true; self.central.cancelPeripheralConnection(p) }
                     Thread.sleep(forTimeInterval: 3)
                     try self.run(id: id, file: file, faceId: faceId, weather: weather, contacts: contacts, aod: aod, notice: notice, notifyAll: notifyAll, health: health, profile: profile)
                 }
@@ -250,6 +254,7 @@ final class Uploader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
             if op.wait(timeout: .now() + 15) == .timedOut { central.cancelPeripheralConnection(p); continue }
             linked = true
         }
+        if linked { DispatchQueue.main.async { self.onLinkUp?() } }
         if !linked { throw Fail("bağlantı kurulamadı (zaman aşımı). Saatin ekranını açıp tekrar dene; olmazsa iPhone'un Bluetooth'unu kapatıp aç.") }
         if !connected { throw Fail("bağlantı kurulamadı (\(lastError ?? "saat bağlantıyı reddetti"))") }
         lastError = nil
@@ -510,7 +515,8 @@ final class Uploader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
     }
     func centralManager(_ c: CBCentralManager, didDisconnectPeripheral p: CBPeripheral, error: Error?) {
         connected = false; linkReady = false; attaching = false; op.signal(); ready.signal()
-        if keepAlive { DispatchQueue.main.async { self.onDisconnect?() } }
+        if keepAlive && !quietDrop && !busy { DispatchQueue.main.async { self.onDisconnect?() } }
+        quietDrop = false
         // kalıcı bağlantı: saat uzaklaşınca/kapanınca bekleyen bağlantı isteği bırak, yakına gelince iOS bağlar
         if keepAlive && !busy { q.asyncAfter(deadline: .now() + 2) { if !self.busy && p.state == .disconnected { self.central.connect(p, options: nil) } } }
     }
