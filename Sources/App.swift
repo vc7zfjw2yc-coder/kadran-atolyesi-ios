@@ -259,6 +259,13 @@ final class Model: ObservableObject {
         UserDefaults.standard.set(f.name, forKey: "devName")
     }
 
+    /// Arka planda yalnız hava gittiyse uygulama açılınca kadranı da (ör. "Hava güncellendi" saati) yenile
+    func refreshFaceIfStale() {
+        let lastFace = UserDefaults.standard.object(forKey: "lastFace") as? Date ?? .distantPast
+        guard d.showWxTime, deviceId != nil, Date().timeIntervalSince(lastFace) > Model.syncGap else { return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 4) { if !self.busy { self.send() } }
+    }
+
     /// Uygulama açıldığında: saati ayarla ve hava durumunu gönder (KIE OS olmadan kullanım için)
     func autoSync() {
         // son 30 dakika içinde güncelleme yapıldıysa (açılışta ya da arka planda) tekrar yapma
@@ -280,6 +287,9 @@ final class Model: ObservableObject {
         lastAuto = Date()
         // Hava kadranı ve Canlı bulut: arka plan/tahmin kadrana çizili; 3 saatten eskiyse kadranı da yenile
         let lastFace = UserDefaults.standard.object(forKey: "lastFace") as? Date ?? .distantPast
+        // Arka planda kadranın tamamını (yüzlerce KB) göndermek gece boyunca "yazma zaman aşımı" / "0x19 yanıtsız" ile hep yarıda kaldı;
+        // arka planda yalnız hava bilgisi gider (birkaç yüz bayt). Kadranın kendisi uygulama açılınca yenilenir.
+        if UIApplication.shared.applicationState == .background { sendWeather(); return }
         if d.showWxTime { send(); return }
         if (Gallery.baked(d.template) || d.showCounter || d.showFx || d.showPrayer || d.showShift) && Date().timeIntervalSince(lastFace) > (d.showPrayer ? 3600 : 3 * 3600) { send(); return }
         sendWeather()
@@ -412,6 +422,14 @@ final class Model: ObservableObject {
         }
     }
 
+    /// Yarıda kalan gönderimi 2 dakika sonra bir kez daha dene; üst üste hatada 30 dakikayı bekle (gece boyu 3 dakikada bir deneyip saati yormasın)
+    private var lastRetry = Date.distantPast
+    func retrySoon() {
+        guard Date().timeIntervalSince(lastRetry) > 20 * 60 else { return }
+        lastRetry = Date()
+        lastAuto = Date().addingTimeInterval(-Model.retryGap + 120)
+    }
+
     func sendWeather() {
         guard let id = deviceId else { status = "Önce saati seç."; return }
         busy = true; progress = 0; statusColor = Color(white: 0.6)
@@ -426,12 +444,14 @@ final class Model: ObservableObject {
             self.status = r.summary
             self.up.upload(id: id, file: nil, faceId: 0, weather: r.payload) { ok, m in
                 self.busy = false
+                Model.keepLog((ok ? "Tamam: " : "") + m)
+                if !ok { self.retrySoon() }
                 if ok { self.noteSync() }
                 self.status = r.summary + "\n" + m
                 self.statusColor = ok ? Color(red: 0.49, green: 0.88, blue: 0.65) : Color(red: 1, green: 0.54, blue: 0.5)
                 // arka planı havaya göre çizilen kadranlarda hava değiştiyse (bulut → yağmur, gündüz → gece) kadranı da yenile
                 let ud = UserDefaults.standard
-                if ok && Gallery.baked(self.d.template),
+                if ok && Gallery.baked(self.d.template) && UIApplication.shared.applicationState != .background,
                    ud.string(forKey: "faceSky") != Model.skyKey() {
                     DispatchQueue.main.asyncAfter(deadline: .now() + 2) { self.send() }
                 }
@@ -545,7 +565,7 @@ final class Model: ObservableObject {
                 self.busy = false
                 Model.keepLog((ok ? "Tamam: " : "") + m + (weather == nil ? " (hava alınamadı)" : ""))
                 // yarıda kaldıysa (saat "Yükseltme başarısız" der, eski kadranda kalır) 2 dakika sonra yeniden dene
-                if !ok { self.lastAuto = Date().addingTimeInterval(-480) }
+                if !ok { self.retrySoon() }
                 if ok { UserDefaults.standard.set(Date(), forKey: "lastFace"); if weather != nil { self.noteSync() }; UserDefaults.standard.set(Model.skyKey(), forKey: "faceSky") }
                 if ok {
                     var t: String = m + " (\(data.count / 1024) KB, \(FaceBuilder.lastImageCount) resim)"
@@ -804,6 +824,7 @@ struct ContentView: View {
         .onChange(of: phase) { p in
             if p == .active {
                 m.lastSync = UserDefaults.standard.object(forKey: "lastSync") as? Date; m.autoSync()
+                m.refreshFaceIfStale()
                 if let v = m.battery { m.shareBattery(v) }   // kilit ekranı pili süresi dolduysa yeniden başlar
                 if widgetOnOpen { WidgetCenter.shared.reloadAllTimelines() }
             }
