@@ -274,6 +274,14 @@ final class Model: ObservableObject {
             // ayrı satırda kalıcı sakla: hemen ardından başlayan yeni gönderim "Son durum"u ezse de görünsün
             let f = DateFormatter(); f.dateFormat = "HH:mm"
             UserDefaults.standard.set(f.string(from: busySince) + " başladı, " + f.string(from: Date()) + " sıfırlandı (" + (UIApplication.shared.applicationState == .background ? "arka planda" : "açıkken") + "). Takıldığı yer: " + String(status.prefix(120)), forKey: "keepStuck") }
+        // son kadran gönderimi yarıda kaldıysa saat hazır kadrana düşmüştür: 5 dakikada bir yeniden dene (30 dakikayı bekleme)
+        if UserDefaults.standard.bool(forKey: "faceBroken"), auto, !busy, let id = deviceId, Date().timeIntervalSince(lastBrokenTry) > 300 {
+            lastBrokenTry = Date()
+            Model.keepLog("Saat hazır kadrana düşmüştü, kadran yeniden gönderiliyor" + (UIApplication.shared.applicationState == .background ? " (arka planda)" : ""))
+            faceInBg = true
+            sendFace(id: id, file: nil, label: "Kadran yeniden gönderiliyor…", weather: nil)
+            return
+        }
         let since = Date().timeIntervalSince(lastSync ?? .distantPast)
         if since > Model.syncGap {
             let why = !auto ? "otomatik güncelleme kapalı" : busy ? "meşgul (önceki gönderim sürüyor)" : deviceId == nil ? "saat seçili değil" : Date().timeIntervalSince(lastAuto) <= Model.retryGap ? (Model.testOn ? "1 dk içinde denendi, bekliyor" : "10 dk içinde denendi, bekliyor") : nil
@@ -437,6 +445,7 @@ final class Model: ObservableObject {
     private var lastRetry = Date.distantPast
     /// arka planda havadan sonra giden kadran: yarıda kalırsa tekrar denemeyi tetiklemesin (hava zaten gitti)
     var faceInBg = false
+    private var lastBrokenTry = Date.distantPast
     func retrySoon() {
         if faceInBg { faceInBg = false; return }
         guard Date().timeIntervalSince(lastRetry) > 20 * 60 else { return }
@@ -581,6 +590,8 @@ final class Model: ObservableObject {
                 Model.keepLog((ok ? "Tamam: " : "") + m + (weather == nil && !self.faceInBg ? " (hava alınamadı)" : ""))
                 // yarıda kaldıysa (saat "Yükseltme başarısız" der, eski kadranda kalır) 2 dakika sonra yeniden dene
                 if !ok { self.retrySoon() } else { self.faceInBg = false }
+                // yarıda kalan kadran gönderiminde saat kendi hazır kadranına (renkli şeritler) düşüyor: işaretle, en kısa sürede yeniden gönder
+                UserDefaults.standard.set(!ok, forKey: "faceBroken")
                 if ok { UserDefaults.standard.set(Date(), forKey: "lastFace"); if weather != nil { self.noteSync() }; UserDefaults.standard.set(Model.skyKey(), forKey: "faceSky") }
                 if ok {
                     var t: String = m + " (\(data.count / 1024) KB, \(FaceBuilder.lastImageCount) resim)"
