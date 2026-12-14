@@ -190,9 +190,21 @@ final class WeatherFetcher: NSObject, CLLocationManagerDelegate {
                 tlv(0x11, le32(max(0, min(vis, 50000))))
                 tlv(0x0c, le32(press))
                 tlv(0x1f, [UInt8(WeatherFetcher.beaufort(wind))])
-                for d in 0..<min(3, dc.count, mn.count, mx.count) {
+                // "Hava güncellendi" canlı saati: saatte denenerek bulundu — kadran türü 21 = 1. günün en yükseği, 20 = 2. günün en düşüğü.
+                // Bu iki sayıya güncelleme saatini koyuyoruz (saat kendisi yazar; kadranı yeniden göndermek gerekmez).
+                var mnP = mn, mxP = mx
+                if UserDefaults.standard.bool(forKey: "wxTimeLive"), mnP.count > 1, mxP.count > 0 {
+                    let ud = UserDefaults.standard
+                    let c = Calendar.current.dateComponents([.hour, .minute], from: Date())
+                    var h = c.hour ?? 0, m = c.minute ?? 0
+                    // saat dakikanın başına 0 koymuyor: 9:05 "9:5" görünmesin diye :00–:09 arası önceki saati koru
+                    if m < 10, ud.object(forKey: "wxLiveM") != nil { h = ud.integer(forKey: "wxLiveH"); m = ud.integer(forKey: "wxLiveM") }
+                    else { ud.set(h, forKey: "wxLiveH"); ud.set(m, forKey: "wxLiveM") }
+                    mxP[0] = Double(h); mnP[1] = Double(m)
+                }
+                for d in 0..<min(3, dc.count, mnP.count, mxP.count) {
                     let wc = WeatherFetcher.toWatch(dc[d])
-                    tlv(0x1d, [UInt8(d + 1), UInt8(wc & 0xff), UInt8((wc >> 8) & 0xff), s8(mn[d]), s8(mx[d])])
+                    tlv(0x1d, [UInt8(d + 1), UInt8(wc & 0xff), UInt8((wc >> 8) & 0xff), s8(mnP[d]), s8(mxP[d])])
                 }
                 // "Hava kadranı" için: önümüzdeki 12 saatin tahmini ve bugünün en düşük/en yüksek değeri
                 if let hr = j["hourly"] as? [String: Any], let hc = hr["weather_code"] as? [Int], let ht = hr["time"] as? [String], let first = ht.first {

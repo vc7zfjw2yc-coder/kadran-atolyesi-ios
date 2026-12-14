@@ -788,10 +788,23 @@ enum Renderer {
             let at = UserDefaults.standard.object(forKey: "xAt") as? Date
             let f = DateFormatter(); f.dateFormat = "HH:mm"
             let wk = CGFloat(s.size("havasaat"))   // kullanıcının seçtiği boyut: yazı bu büyüklükte çizilir (net kalsın)
-            let img = textImage(font(2, (L.wxTimeSmall ? 16 : 20) * wk), at.map { "Hava güncellendi " + f.string(from: $0) } ?? "Hava güncellenmedi", UIColor(white: 1, alpha: L.wxTimeSmall ? 0.55 : 0.75))
-            let it = Item(4, [img], W / 2 - img.w / 2, L.wxTimeY ?? (H - 122))
-            it.tag = "havasaat"
-            L.items.append(it)
+            // saat ve dakika canlı: saat, hava paketindeki iki sayıdan kendisi yazar (tür 21 = saat, 20 = dakika)
+            let col = UIColor(white: 1, alpha: L.wxTimeSmall ? 0.55 : 0.75)
+            let fnt = font(2, (L.wxTimeSmall ? 16 : 20) * wk)
+            let lab = textImage(fnt, "Hava güncellendi ", col)
+            let nd = digitSet(fnt, col, col)
+            let colon = textImage(fnt, ":", col)
+            let y = L.wxTimeY ?? (H - 122)
+            let total = lab.w + 2 * nd.w + colon.w + 2 * nd.w
+            let x0 = W / 2 - total / 2
+            let c = Calendar.current.dateComponents([.hour, .minute], from: at ?? Date())
+            let yo = (nd.h - lab.h) / 2
+            let items = [
+                Item(4, [lab], x0, y + yo),
+                Item(6, nd.imgs, x0 + lab.w + 2 * nd.w, y, type: 21, align: Align.right, dw: nd.w, dh: nd.h, sample: c.hour ?? 9),
+                Item(4, [colon], x0 + lab.w + 2 * nd.w, y + (nd.h - colon.h) / 2),
+                Item(6, nd.imgs, x0 + lab.w + 2 * nd.w + colon.w, y, type: 20, align: Align.left, dw: nd.w, dh: nd.h, sample: max(10, c.minute ?? 20), pad2: true)]
+            for it in items { it.tag = "havasaat"; L.items.append(it) }
         }
         // kendi katmanların (yazı, şekil): ortada başlar, sürüklenir
         if let cv = s.cv, ![97, 98, 99].contains(s.template) {

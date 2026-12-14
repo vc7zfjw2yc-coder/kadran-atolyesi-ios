@@ -82,7 +82,7 @@ final class BackgroundSync {
 }
 
 final class Model: ObservableObject {
-    @Published var d: Design { didSet { save(); render() } }
+    @Published var d: Design { didSet { UserDefaults.standard.set(d.showWxTime, forKey: "wxTimeLive"); save(); render() } }
     @Published var preview: UIImage?
     @Published var battery: Int? = BatteryLog.all().last?.v
     var batteryTimer: Timer?
@@ -262,7 +262,8 @@ final class Model: ObservableObject {
     /// Arka planda yalnız hava gittiyse uygulama açılınca kadranı da (ör. "Hava güncellendi" saati) yenile
     func refreshFaceIfStale() {
         let lastFace = UserDefaults.standard.object(forKey: "lastFace") as? Date ?? .distantPast
-        guard d.showWxTime, deviceId != nil, Date().timeIntervalSince(lastFace) > Model.syncGap else { return }
+        // "Hava güncellendi" saati artık hava paketiyle canlı gidiyor: kadranı yeniden göndermeye gerek yok
+        guard false, d.showWxTime, deviceId != nil, Date().timeIntervalSince(lastFace) > Model.syncGap else { return }
         DispatchQueue.main.asyncAfter(deadline: .now() + 4) { if !self.busy { self.send() } }
     }
 
@@ -283,14 +284,16 @@ final class Model: ObservableObject {
             if let w = why, !quietSkip { Model.keepLog("Atlandı: " + w) }
         }
         guard auto, !busy, deviceId != nil, since > Model.syncGap, Date().timeIntervalSince(lastAuto) > Model.retryGap else { return }
+        // "Hava güncellendi" saati artık canlı (hava paketiyle gider); dakika :00–:09 iken 10'u bekle ki "9:5" görünmesin
+        if d.showWxTime, (Calendar.current.component(.minute, from: Date())) < 10, UIApplication.shared.applicationState == .background { return }
         Model.keepLog("Gönderim başladı" + (UIApplication.shared.applicationState == .background ? " (arka planda)" : ""))
         lastAuto = Date()
         // Hava kadranı ve Canlı bulut: arka plan/tahmin kadrana çizili; 3 saatten eskiyse kadranı da yenile
         let lastFace = UserDefaults.standard.object(forKey: "lastFace") as? Date ?? .distantPast
         // Arka planda kadranın tamamını (yüzlerce KB) göndermek gece boyunca "yazma zaman aşımı" / "0x19 yanıtsız" ile hep yarıda kaldı;
         // arka planda yalnız hava bilgisi gider (birkaç yüz bayt). Kadranın kendisi uygulama açılınca yenilenir.
+        UserDefaults.standard.set(d.showWxTime, forKey: "wxTimeLive")
         if UIApplication.shared.applicationState == .background { sendWeather(); return }
-        if d.showWxTime { send(); return }
         if (Gallery.baked(d.template) || d.showCounter || d.showFx || d.showPrayer || d.showShift) && Date().timeIntervalSince(lastFace) > (d.showPrayer ? 3600 : 3 * 3600) { send(); return }
         sendWeather()
     }
