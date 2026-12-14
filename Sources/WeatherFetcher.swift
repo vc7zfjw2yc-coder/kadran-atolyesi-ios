@@ -202,6 +202,9 @@ final class WeatherFetcher: NSObject, CLLocationManagerDelegate {
                     if m < 10, ud.object(forKey: "wxLiveM") != nil { h = ud.integer(forKey: "wxLiveH"); m = ud.integer(forKey: "wxLiveM") }
                     else { ud.set(h, forKey: "wxLiveH"); ud.set(m, forKey: "wxLiveM") }
                     mxP[0] = Double(h); mnP[1] = Double(m)
+                    // saat, en düşüğü en yüksekten büyük olan tahmini kabul etmiyor gibi (eski değerler kaldı): sırayı koru
+                    mnP[0] = min(mnP[0], Double(h))
+                    if mxP.count > 1 { mxP[1] = max(mxP[1], Double(m)) }
                     let f = DateFormatter(); f.dateFormat = "HH:mm"
                     ud.set("\(h):" + String(format: "%02d", m) + " (paket " + f.string(from: Date()) + ")", forKey: "wxLiveSent")
                 }
