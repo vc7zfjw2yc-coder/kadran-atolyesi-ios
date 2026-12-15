@@ -964,16 +964,21 @@ struct ContentView: View {
 
     func panelSheet(_ p: Panel) -> some View {
         NavigationView {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 12) {
-                    if [.sablon, .arka, .goster, .baglanti, .pil, .simgeler, .ogeler, .sayac].contains(p), let img = m.preview {
-                        Image(uiImage: img).resizable().aspectRatio(410.0 / 502.0, contentMode: .fit)
-                            .frame(height: 190).clipShape(RoundedRectangle(cornerRadius: 26))
-                            .frame(maxWidth: .infinity)
-                    }
-                    panelContent(p)
+            VStack(spacing: 0) {
+                // önizleme sabit: aşağı kaydırınca da üstte görünür kalır
+                if [.sablon, .arka, .goster, .baglanti, .pil, .simgeler, .ogeler, .sayac].contains(p), let img = m.preview {
+                    Image(uiImage: img).resizable().aspectRatio(410.0 / 502.0, contentMode: .fit)
+                        .frame(height: 190).clipShape(RoundedRectangle(cornerRadius: 26))
+                        .frame(maxWidth: .infinity)
+                        .padding(.top, 8).padding(.bottom, 10)
+                    Divider().opacity(0.4)
                 }
-                .padding(18)
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 12) {
+                        panelContent(p)
+                    }
+                    .padding(18)
+                }
             }
             .background(AppBackground(index: appBg, rev: appBgRev).ignoresSafeArea())
             .navigationTitle(p.title).navigationBarTitleDisplayMode(.inline)
