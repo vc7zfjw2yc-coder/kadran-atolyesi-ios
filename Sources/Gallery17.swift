@@ -11,6 +11,10 @@ extension Gallery {
     static let shortDays = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"]
     static let shortMonths = ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"]
 
+    /// Halka/yay kareleri 11 yerine 6 farklı resim (aradakiler tekrar, tekrarlar dosyaya bir kez yazılır):
+    /// saat en fazla ~110 resim kaldırıyor, böylece bağlantı simgesi, gün adı ve "Hava güncellendi" çıkarılmıyor
+    static func sixFrames(_ f: [Bitmap]) -> [Bitmap] { (0...10).map { f[min(10, ($0 + 1) / 2 * 2)] } }
+
     /// "Gün 15 Ay" satırı, verilen rakam setiyle (rakamlar başka sayılarla paylaşılsın: resim sayısı düşük kalsın)
     static func dateRow(_ L: inout Renderer.Layout, nd: (imgs: [Bitmap], w: Int, h: Int), font: UIFont, days: [String], months: [String], color: UIColor, cy: Int) {
         let t = Templates.now()
@@ -76,7 +80,7 @@ extension Gallery {
         for it in L.items[n0...] { it.tag = "sabit_hava" }
         // pil halkası: simge ve yüzde
         let k0 = L.items.count
-        L.items.append(Renderer.Item(5, fullRingFrames(rd, 12, amber, amber.withAlphaComponent(0.2)), rx - rd / 2, r1 - rd / 2, type: Templates.gaugeBattery, sample: 8))
+        L.items.append(Renderer.Item(5, sixFrames(fullRingFrames(rd, 12, amber, amber.withAlphaComponent(0.2))), rx - rd / 2, r1 - rd / 2, type: Templates.gaugeBattery, sample: 8))
         L.items.append(Renderer.Item(4, [Renderer.icon(2, 26, amber)], rx - 13, r1 - 32))
         let pct = Renderer.textImage(Renderer.font(2, 18), "%", .white)
         let bx = rx - (2 * nd.w + pct.w) / 2
@@ -84,7 +88,7 @@ extension Gallery {
         L.items.append(Renderer.Item(4, [pct], bx + 2 * nd.w + 1, r1 + 14 - pct.h / 2))
         for it in L.items[k0...] { it.tag = "sabit_pil" }
         // adım halkası ve sayısı
-        L.items.append(Renderer.Item(5, fullRingFrames(rd, 12, teal, teal.withAlphaComponent(0.2)), rx - rd / 2, r2 - rd / 2, type: Templates.gaugeSteps, sample: 6))
+        L.items.append(Renderer.Item(5, sixFrames(fullRingFrames(rd, 12, teal, teal.withAlphaComponent(0.2))), rx - rd / 2, r2 - rd / 2, type: Templates.gaugeSteps, sample: 6))
         L.items.append(Renderer.Item(6, nd.imgs, rx, r2 + 12 - nd.h / 2, type: DataType.steps, align: Align.center, dw: nd.w, dh: nd.h, sample: 6240))
         L.wxTimeY = 440
         L.wxTimeSmall = true
@@ -145,8 +149,8 @@ extension Gallery {
                 return b
             }
         }
-        L.items.append(Renderer.Item(5, arc(rose), Int(left.x) - 42, Int(left.y) - 42, type: Templates.gaugeHeart, sample: 6))
-        L.items.append(Renderer.Item(5, arc(mint), Int(right.x) - 42, Int(right.y) - 42, type: Templates.gaugeSteps, sample: 7))
+        L.items.append(Renderer.Item(5, sixFrames(arc(rose)), Int(left.x) - 42, Int(left.y) - 42, type: Templates.gaugeHeart, sample: 6))
+        L.items.append(Renderer.Item(5, sixFrames(arc(mint)), Int(right.x) - 42, Int(right.y) - 42, type: Templates.gaugeSteps, sample: 7))
         L.items.append(Renderer.Item(6, nd.imgs, Int(left.x), Int(left.y) + 8 - nd.h / 2, type: DataType.heart, align: Align.center, dw: nd.w, dh: nd.h, sample: 65))
         L.items.append(Renderer.Item(6, nd.imgs, Int(right.x), Int(right.y) + 8 - nd.h / 2, type: DataType.steps, align: Align.center, dw: nd.w, dh: nd.h, sample: 2397))
         // pil yüzdesi
