@@ -1236,6 +1236,8 @@ enum Renderer {
     static var lastShrink = 1.0
     /// Son kadranda fotoğrafın kaç adım sadeleştirildiği (0: hiç)
     static var lastPhotoReduced = 0
+    /// Son kadranda arka plan resminin (fotoğrafın) tuttuğu bayt
+    static var lastBgBytes = 0
 
     static func buildFile(_ s: Design, photo: UIImage?, kind: Int = 1) -> Data {
         let L = layout(s, photo: photo)
@@ -1301,7 +1303,8 @@ enum Renderer {
         // fotoğraflı arka plan hâlâ büyükse (saat ~370 KB üstünü reddediyor) fotoğrafı adım adım yumuşat.
         // Renkler 4 bitte kalır (doğal görünür); 3 ve 2 bit sarı-pembe bozukluk yapıyordu.
         var reducedStep = 0
-        for r in [(2, 1, 4), (4, 2, 4), (8, 2, 4), (12, 3, 4), (10, 10, 4), (16, 16, 4), (24, 24, 4), (40, 40, 4)] where data.count > hardLimit {
+        // Daha fazlası fotoğrafı tanınmaz yapıyor (bloklu yeşil-turuncu leke); sığmazsa gönderim açık bir uyarıyla durur.
+        for r in [(2, 1, 4), (3, 1, 4), (4, 2, 4)] where data.count > hardLimit {
             reducedStep += 1
             data = build(L2, s, kind: kind, poster: poster, reduce: r)
         }
@@ -1325,6 +1328,7 @@ enum Renderer {
         if ["Harita", "Galata gecesi", "Fiorino", "Meşhur yer"].contains(Gallery.name(s.template) ?? "") { bgImg.dither = 0 }
         if poster && reduce == nil { bgImg = posterize(bgImg) }
         if reduce != nil { bgImg.dither = 0 }
+        lastBgBytes = FaceBuilder.encode(bgImg).count
         let bgId = fb.addImage(bgImg)
         fb.addStatic(bgId, 0, 0)
         var done: [ObjectIdentifier: [Int]] = [:]
