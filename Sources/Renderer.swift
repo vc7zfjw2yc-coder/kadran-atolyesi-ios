@@ -1317,7 +1317,7 @@ enum Renderer {
         var reducedStep = 0
         // Daha fazlası fotoğrafı tanınmaz yapıyor (bloklu yeşil-turuncu leke); sığmazsa gönderim açık bir uyarıyla durur.
         // önce öğelerin gölgelerini sadeleştir (görünmez), sonra gerekirse fotoğrafı hafifçe yumuşat
-        let steps: [(Int, Int, Int)?] = [nil, (2, 1, 4), (3, 1, 4), (4, 2, 4)]
+        let steps: [(Int, Int, Int)?] = [nil, (2, 1, 4), (3, 1, 4), (4, 2, 4), (6, 2, 4)]
         for r in steps where data.count > hardLimit {
             if r != nil { reducedStep += 1 }
             data = build(L2, s, kind: kind, poster: poster, reduce: r, qItems: true)

@@ -136,7 +136,7 @@ extension Gallery {
             b.draw(g, 0, 0)
         }
         // üst ve alt koyu geçiş: yazılar okunsun
-        for y in 0..<220 { c.setFillColor(UIColor(white: 0, alpha: 0.6 * (1 - CGFloat(y) / 220)).cgColor); c.fill(CGRect(x: 0, y: y, width: W, height: 1)) }
+        for y in 0..<220 { c.setFillColor(UIColor(white: 0, alpha: 0.7 * (1 - CGFloat(y) / 220)).cgColor); c.fill(CGRect(x: 0, y: y, width: W, height: 1)) }
         for y in 0..<200 { c.setFillColor(UIColor(white: 0, alpha: 0.8 * CGFloat(y) / 200).cgColor); c.fill(CGRect(x: 0, y: H - 200 + y, width: W, height: 1)) }
         let ilce = UserDefaults.standard.string(forKey: "xIlce") ?? ""
         var name = Landmark.title.isEmpty ? "Meşhur yer aranıyor…" : Landmark.title
@@ -144,7 +144,8 @@ extension Gallery {
         text(b, name, 2, name.count > 16 ? 22 : 27, .white, cx: CGFloat(CX), cy: CGFloat(H - 74))
         if !ilce.isEmpty { text(b, Landmark.placeLine, 2, 15, UIColor(white: 1, alpha: 0.75), cx: CGFloat(CX), cy: CGFloat(H - 44)) }
         var L = Renderer.Layout(bg: b)
-        let ck = clk(s.font, 108, W - 70, .white, col(235, 236, 242), glow: UIColor(white: 0, alpha: 0.55))
+        // gölge yok: rakam gölgesi dosyayı ~100 KB büyütüp kadranı saate sığmaz yapıyordu; üst kısım zaten koyulaştırılmış
+        let ck = clk(s.font, 108, W - 70, .white, col(235, 236, 242))
         putClock(&L, ck, 36)
         if s.date { _ = Templates.date(&L, s, 2, CX, 36 + ck.dh + 8, 22, center: true, dayColor: .white) }
         weatherChip(&L, right: CX + 20, y: H - 150, size: 26)
