@@ -726,7 +726,7 @@ struct ContentView: View {
         var id: String { rawValue }
         var title: String {
             switch self {
-            case .sablon: return "Şablon ve yazı tipi"
+            case .sablon: return "Şablon, yazı tipi ve renk"
             case .arka: return "Arka plan ve renk"
             case .goster: return "Kadranda göster"
             case .baglanti: return "Bağlantı simgesi"
@@ -829,20 +829,14 @@ struct ContentView: View {
                         .font(.caption).foregroundColor(.orange)
                 }
                 sendCard
-                group("Kadran seç")
+                group("Kadran")
                 grid {
-                    tile("square.grid.2x2.fill", "Tema galerisi", Gallery.name(m.d.template) ?? Renderer.templates[min(m.d.template, Renderer.templates.count - 1)]) { showGallery = true }
-                    tile("paintbrush.pointed.fill", "Kendi kadranın", "Yazı, şekil, renk, kaydet") { showEditor = true }
-                }
-                group("Görünüm")
-                grid {
-                    tile("textformat", "Şablon ve yazı tipi", Renderer.fonts[min(m.d.font, Renderer.fonts.count - 1)]) { panel = .sablon }
-                    tile("paintpalette.fill", "Arka plan ve renk", Renderer.styles[min(m.d.style, Renderer.styles.count - 1)]) { panel = .arka }
+                    tile("square.grid.2x2.fill", "Tema galerisi", (Gallery.name(m.d.template) ?? Renderer.templates[min(m.d.template, Renderer.templates.count - 1)]) + " · kendi kadranın") { showGallery = true }
+                    tile("textformat", "Şablon ve yazı tipi", Renderer.fonts[min(m.d.font, Renderer.fonts.count - 1)] + " · arka plan, renk") { panel = .sablon }
                 }
                 group("Kadrandakiler")
                 grid {
-                    tile("list.bullet.rectangle", "Kadranda göster", "Tarih, adım, pil…") { panel = .goster }
-                    tile("square.grid.3x3.fill", "Simgeler", "Bağlantı, pil, hava, adım…") { panel = .simgeler }
+                    tile("list.bullet.rectangle", "Kadranda göster", "Tarih, adım, pil, simgeler…") { panel = .goster }
                     tile("trash.slash", "Sil ve geri yükle", m.d.hidden.isEmpty ? "Silinen yok" : "Silinen: \(m.d.hidden.count)") { panel = .ogeler }
                     tile("timer", "Sayaç", m.d.showCounter ? m.d.counterText : "Kapalı") { panel = .sayac }
                 }
@@ -931,7 +925,10 @@ struct ContentView: View {
             tab = 2; showMoney = true
         }
         .sheet(isPresented: $showEditor) { EditorView(m: m) }
-        .sheet(isPresented: $showGallery) { GalleryView(design: m.d) { t in m.d.template = t; showGallery = false } }
+        .sheet(isPresented: $showGallery) {
+            GalleryView(design: m.d, choose: { t in m.d.template = t; showGallery = false },
+                        custom: { showGallery = false; DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { showEditor = true } })
+        }
         .sheet(item: $panel) { p in panelSheet(p) }
         .onChange(of: phase) { p in
             if p == .active {
@@ -1056,6 +1053,33 @@ struct ContentView: View {
         }
     }
 
+    // "Arka plan ve renk" artık "Şablon ve yazı tipi" sayfasının içinde
+    @ViewBuilder var arkaContent: some View {
+        section("Arka plan")
+        chips(Renderer.styles, m.d.style) { m.d.style = $0 }
+        if m.d.style == Renderer.stylePhoto || Gallery.name(m.d.template) == "Fotoğraflı hava" {
+            PhotosPicker(selection: $pick, matching: .images) {
+                Label(m.photo == nil ? "Fotoğraf seç" : "Fotoğrafı değiştir", systemImage: "photo")
+            }
+            .onChange(of: pick) { item in
+                Task {
+                    if let data = try? await item?.loadTransferable(type: Data.self), let img = UIImage(data: data) {
+                        await MainActor.run { m.photo = img.downsized(maxSide: 1200) }
+                    }
+                }
+            }
+        }
+        section("Renk")
+        colorRow(Renderer.colors, m.d.color, 40) { m.d.color = $0 }
+    }
+
+    // "Simgeler" artık "Kadranda göster" sayfasının içinde
+    @ViewBuilder var simgelerContent: some View {
+            Picker("", selection: $iconTab) { ForEach(0..<6, id: \.self) { Text(["Bağlantı", "Pil", "Hava", "Adım", "Nabız", "Saat"][$0]).tag($0) } }
+                .pickerStyle(.segmented)
+            iconSettings(iconTab)
+    }
+
     @ViewBuilder func panelContent(_ p: Panel) -> some View {
         switch p {
         case .sablon:
@@ -1071,23 +1095,9 @@ struct ContentView: View {
             Slider(value: Binding(get: { Double(m.d.size) }, set: { m.d.size = Int($0) }), in: 90...190).tint(acc)
             section("Işık gücü")
             Slider(value: Binding(get: { Double(m.d.glow) }, set: { m.d.glow = Int($0) }), in: 10...100).tint(acc)
+            arkaContent
         case .arka:
-            section("Arka plan")
-            chips(Renderer.styles, m.d.style) { m.d.style = $0 }
-            if m.d.style == Renderer.stylePhoto || Gallery.name(m.d.template) == "Fotoğraflı hava" {
-                PhotosPicker(selection: $pick, matching: .images) {
-                    Label(m.photo == nil ? "Fotoğraf seç" : "Fotoğrafı değiştir", systemImage: "photo")
-                }
-                .onChange(of: pick) { item in
-                    Task {
-                        if let data = try? await item?.loadTransferable(type: Data.self), let img = UIImage(data: data) {
-                            await MainActor.run { m.photo = img.downsized(maxSide: 1200) }
-                        }
-                    }
-                }
-            }
-            section("Renk")
-            colorRow(Renderer.colors, m.d.color, 40) { m.d.color = $0 }
+            arkaContent
         case .goster:
             if (Gallery.name(m.d.template) ?? "").hasPrefix("Meşhur yer") {
                 Button {
@@ -1131,11 +1141,13 @@ struct ContentView: View {
                 TextField("Örn. Bugün dişçi 15:00", text: Binding(get: { m.d.noteText ?? "" }, set: { m.d.noteText = String($0.prefix(30)) }))
                     .textFieldStyle(.roundedBorder)
             }
-            Text("Bağlantı simgesinin ayarları ayrı bölümde. Not, döviz ve sayaç da önizlemede sürüklenebilir.").font(.footnote).foregroundColor(.gray)
+            Text("Simgelerin ayarları aşağıda. Not, döviz ve sayaç da önizlemede sürüklenebilir.").font(.footnote).foregroundColor(.gray)
             section("Boyutlar")
             ForEach([("tarih", "Tarih"), ("adim", "Adım"), ("nabiz", "Nabız"), ("pil", "Pil"), ("halka", "Halkalar"), ("kalori", "Kalori"), ("hava", "Hava durumu"), ("havasaat", "Hava güncellendi")], id: \.0) { g in sizeRow(g.0, g.1) }
             if Gallery.name(m.d.template) == "Takvimli yığın" { sizeRow("takvim", "Takvim yazıları") }
             Text("Kalabalık kadranlarda hepsi birden açıkken saat siyah ekranda kalabilir; öyle olursa birini kapat.").font(.footnote).foregroundColor(.gray)
+            section("Simgeler")
+            simgelerContent
         case .baglanti:
             iconSettings(0)
         case .takvim:
@@ -1152,9 +1164,7 @@ struct ContentView: View {
         case .pil:
             iconSettings(1)
         case .simgeler:
-            Picker("", selection: $iconTab) { ForEach(0..<6, id: \.self) { Text(["Bağlantı", "Pil", "Hava", "Adım", "Nabız", "Saat"][$0]).tag($0) } }
-                .pickerStyle(.segmented)
-            iconSettings(iconTab)
+            simgelerContent
         case .hava:
             Toggle("Saati ve hava durumunu otomatik güncelle", isOn: $m.auto).tint(acc)
             Text("Kadranda yazan yer").font(.subheadline)
@@ -1472,6 +1482,7 @@ final class ThumbCache: ObservableObject {
 struct GalleryView: View {
     let design: Design
     let choose: (Int) -> Void
+    var custom: (() -> Void)? = nil
     static let favCat = "♥ Favorilerim"
     @State var cat = (UserDefaults.standard.array(forKey: "favs") as? [Int] ?? []).isEmpty ? Gallery.cats[0] : GalleryView.favCat
     @State var favs: [Int] = UserDefaults.standard.array(forKey: "favs") as? [Int] ?? []
@@ -1489,6 +1500,24 @@ struct GalleryView: View {
     var body: some View {
         NavigationView {
             VStack(spacing: 10) {
+                if let custom = custom {
+                    // "Kendi kadranın" artık galerinin içinde
+                    Button(action: custom) {
+                        HStack(spacing: 12) {
+                            Image(systemName: "paintbrush.pointed.fill").font(.title3)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("Kendi kadranın").font(.subheadline.weight(.semibold))
+                                Text("Yazı, şekil, renk, kaydet").font(.caption).foregroundColor(.gray)
+                            }
+                            Spacer()
+                            Image(systemName: "chevron.right").foregroundColor(.gray)
+                        }
+                        .padding(14)
+                        .background(RoundedRectangle(cornerRadius: 16).fill(Color(white: 0.1)))
+                    }
+                    .buttonStyle(.plain)
+                    .padding(.horizontal, 16)
+                }
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 8) {
                         ForEach([GalleryView.favCat] + Gallery.cats, id: \.self) { c in
