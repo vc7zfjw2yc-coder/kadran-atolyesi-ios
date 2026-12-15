@@ -141,9 +141,14 @@ extension Gallery {
         let ilce = UserDefaults.standard.string(forKey: "xIlce") ?? ""
         var name = Landmark.title.isEmpty ? "Meşhur yer aranıyor…" : Landmark.title
         if name.count > 24 { name = String(name.prefix(23)) + "…" }
-        text(b, name, 2, name.count > 16 ? 22 : 27, .white, cx: CGFloat(CX), cy: CGFloat(H - 74))
-        if !ilce.isEmpty { text(b, Landmark.placeLine, 2, 15, UIColor(white: 1, alpha: 0.75), cx: CGFloat(CX), cy: CGFloat(H - 44)) }
         var L = Renderer.Layout(bg: b)
+        // yerin adı fotoğrafa değil ayrı öğe olarak: fotoğraf saate sığsın diye yumuşatılsa da yazı keskin kalır
+        func line(_ t: String, _ size: CGFloat, _ color: UIColor, _ cy: Int) {
+            let img = Renderer.textImage(Renderer.font(2, size), t, color)
+            L.items.append(Renderer.Item(4, [img], CX - img.w / 2, cy - img.h / 2))
+        }
+        line(name, name.count > 16 ? 22 : 27, .white, H - 74)
+        if !ilce.isEmpty { line(Landmark.placeLine, 15, UIColor(white: 1, alpha: 0.75), H - 44) }
         // gölge yok: rakam gölgesi dosyayı ~100 KB büyütüp kadranı saate sığmaz yapıyordu; üst kısım zaten koyulaştırılmış
         let ck = clk(s.font, 108, W - 70, .white, col(235, 236, 242))
         putClock(&L, ck, 36)
