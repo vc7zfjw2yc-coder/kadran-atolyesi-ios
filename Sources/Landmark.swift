@@ -147,8 +147,10 @@ extension Gallery {
             let img = Renderer.textImage(Renderer.font(2, size), t, color)
             L.items.append(Renderer.Item(4, [img], CX - img.w / 2, cy - img.h / 2))
         }
-        line(name, name.count > 16 ? 22 : 27, .white, H - 74)
-        if !ilce.isEmpty { line(Landmark.placeLine, 15, UIColor(white: 1, alpha: 0.75), H - 44) }
+        // pil en altta (H-34), semt satırı onun üstünde: üst üste binmesinler
+        line(name, name.count > 16 ? 22 : 27, .white, H - 86)
+        if !ilce.isEmpty { line(Landmark.placeLine, 15, UIColor(white: 1, alpha: 0.75), H - 60) }
+        L.batSpot = (right: W / 2 + 40, y: H - 34)
         // gölge yok: rakam gölgesi dosyayı ~100 KB büyütüp kadranı saate sığmaz yapıyordu; üst kısım zaten koyulaştırılmış
         let ck = clk(s.font, 108, W - 70, .white, col(235, 236, 242))
         putClock(&L, ck, 36)
