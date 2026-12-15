@@ -125,19 +125,23 @@ extension Gallery {
     ]
 
     static func landmarkFace(_ s: Design) -> Renderer.Layout {
+        // Fotoğraf yalnızca ortadaki kartta; üst ve alt düz siyah. Saat ve yazılar siyahın üstünde durur.
+        // Böylece fotoğraf dosyada az yer tutar ve saate yumuşatılmadan, net sığar.
         let b = Bitmap(W, H), c = b.ctx
+        c.setFillColor(UIColor.black.cgColor); c.fill(CGRect(x: 0, y: 0, width: W, height: H))
+        let card = CGRect(x: 14, y: 190, width: CGFloat(W) - 28, height: 152)
+        c.saveGState()
+        c.addPath(UIBezierPath(roundedRect: card, cornerRadius: 22).cgPath); c.clip()
         if let cg = Landmark.image?.cgImage {
             let pw = CGFloat(cg.width), ph = CGFloat(cg.height)
-            let sc = max(CGFloat(W) / pw, CGFloat(H) / ph)
-            b.draw(cg, CGRect(x: (CGFloat(W) - pw * sc) / 2, y: (CGFloat(H) - ph * sc) / 2, width: pw * sc, height: ph * sc))
+            let sc = max(card.width / pw, card.height / ph)
+            b.draw(cg, CGRect(x: card.midX - pw * sc / 2, y: card.midY - ph * sc / 2, width: pw * sc, height: ph * sc))
         } else {
             let g = layered([40, 70, 130], [120, 160, 220], skyH: 280, layers: [
                 (290, 14, 70, [50, 60, 90], 41), (340, 12, 55, [35, 42, 66], 42), (390, 10, 45, [22, 26, 42], 43)], sun: (300, 120, 34, [255, 236, 180]))
-            b.draw(g, 0, 0)
+            b.draw(g, 0, -120)
         }
-        // üst ve alt koyu geçiş: yazılar okunsun
-        for y in 0..<220 { c.setFillColor(UIColor(white: 0, alpha: 0.7 * (1 - CGFloat(y) / 220)).cgColor); c.fill(CGRect(x: 0, y: y, width: W, height: 1)) }
-        for y in 0..<200 { c.setFillColor(UIColor(white: 0, alpha: 0.8 * CGFloat(y) / 200).cgColor); c.fill(CGRect(x: 0, y: H - 200 + y, width: W, height: 1)) }
+        c.restoreGState()
         let ilce = UserDefaults.standard.string(forKey: "xIlce") ?? ""
         var name = Landmark.title.isEmpty ? "Meşhur yer aranıyor…" : Landmark.title
         if name.count > 24 { name = String(name.prefix(23)) + "…" }
