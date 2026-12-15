@@ -1091,7 +1091,13 @@ struct ContentView: View {
         case .goster:
             if (Gallery.name(m.d.template) ?? "").hasPrefix("Meşhur yer") {
                 Button {
-                    Task { if await Landmark.next() { await MainActor.run { m.render(); m.send() } } }
+                    Task {
+                        let ok = await Landmark.next()
+                        await MainActor.run {
+                            if !ok { Model.keepLog("Meşhur yer: ilçede fotoğraflı başka bilinen yer bulunamadı, 10 dk sonra yeniden aranacak") }
+                            m.render(); m.send()
+                        }
+                    }
                 } label: { Label("Başka bir meşhur yer göster" + (Landmark.title.isEmpty ? "" : " (şu an: \(Landmark.title))"), systemImage: "arrow.triangle.2.circlepath") }
                 Text("Beğenmediğin yer bir daha seçilmez; aynı yerdeki sıradaki bilinen yer gelir ve kadran saate gönderilir.").font(.footnote).foregroundColor(.gray)
                 Picker("Meşhur yer", selection: Binding(get: { Landmark.semtMode ? 1 : 0 }, set: { v in

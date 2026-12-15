@@ -24,7 +24,12 @@ enum Landmark {
         guard !title.isEmpty else { return false }
         ud.set(Array((skipped + [title]).suffix(40)), forKey: "lmSkip")
         ud.set("", forKey: "lmIlce"); ud.removeObject(forKey: "lmTryAt")
-        return await refreshIfNeeded()
+        let ok = await refreshIfNeeded()
+        if !ok {
+            // beğenilmeyen yer kadranda kalmasın: yer bulunana kadar "Meşhur yer aranıyor…" görünür, 10 dakikada bir yeniden aranır
+            ud.set("", forKey: "lmTitle"); try? FileManager.default.removeItem(at: file); cacheKey = "-"
+        }
+        return ok
     }
 
     /// 0: ilçenin meşhur yeri, 1: semtin (yakınındaki) meşhur yeri
@@ -61,20 +66,31 @@ enum Landmark {
 
     /// semt verilirse: 3 km içinde, o semtteki (ya da 1,5 km yakınındaki) yer; yoksa nil
     static func find(_ lat: Double, _ lon: Double, _ ilce: String, semt: String?) async -> (String, UIImage)? {
-        var c = URLComponents(string: "https://tr.wikipedia.org/w/api.php")!
-        c.queryItems = [
-            .init(name: "action", value: "query"), .init(name: "format", value: "json"),
+        func pagesFor(_ gen: [URLQueryItem]) async -> [String: Any] {
+            var c = URLComponents(string: "https://tr.wikipedia.org/w/api.php")!
+            c.queryItems = [.init(name: "action", value: "query"), .init(name: "format", value: "json")] + gen + [
+                .init(name: "prop", value: "pageimages|pageviews|description|coordinates"),
+                .init(name: "piprop", value: "thumbnail"), .init(name: "pithumbsize", value: "1000"), .init(name: "pilicense", value: "any"),
+                .init(name: "pvipdays", value: "30"),
+            ]
+            var req = URLRequest(url: c.url!, timeoutInterval: 20)
+            req.setValue("KadranAtolyesi/1.0 (iOS; kisisel kullanim)", forHTTPHeaderField: "User-Agent")
+            guard let (data, _) = try? await URLSession.shared.data(for: req),
+                  let j = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+                  let pages = (j["query"] as? [String: Any])?["pages"] as? [String: Any] else { return [:] }
+            return pages
+        }
+        var pages = await pagesFor([
             .init(name: "generator", value: "geosearch"), .init(name: "ggscoord", value: String(format: "%.5f|%.5f", lat, lon)),
             .init(name: "ggsradius", value: semt == nil ? "10000" : "3000"), .init(name: "ggslimit", value: "50"),
-            .init(name: "prop", value: "pageimages|pageviews|description|coordinates"),
-            .init(name: "piprop", value: "thumbnail"), .init(name: "pithumbsize", value: "1000"), .init(name: "pilicense", value: "any"),
-            .init(name: "pvipdays", value: "30"),
-        ]
-        var req = URLRequest(url: c.url!, timeoutInterval: 20)
-        req.setValue("KadranAtolyesi/1.0 (iOS; kisisel kullanim)", forHTTPHeaderField: "User-Agent")
-        guard let (data, _) = try? await URLSession.shared.data(for: req),
-              let j = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-              let pages = (j["query"] as? [String: Any])?["pages"] as? [String: Any] else { return nil }
+        ])
+        // ilçenin adıyla da ara: yakında daha popüler başka ilçe yerleri (Kızılay, Karum) varken ilçenin kendi yerleri de aday olsun
+        if semt == nil, !ilce.isEmpty {
+            let more = await pagesFor([.init(name: "generator", value: "search"), .init(name: "gsrsearch", value: ilce),
+                                       .init(name: "gsrlimit", value: "50"), .init(name: "gsrnamespace", value: "0")])
+            for (k, v) in more where pages[k] == nil { pages[k] = v }
+        }
+        guard !pages.isEmpty else { return nil }
         let here = CLLocation(latitude: lat, longitude: lon)
         let skipWords = ["mahalle", "köy", "ilçe", "belediye", "semt", "lisesi", "ilkokul", "ortaokul", "okulu", "seçim bölgesi", "istasyon", "durağı", "cadde", "sokak", "bulvar", "otoyol", "kavşak",
                          "mezar", "şehitli", "hastane", "cezaevi", "karakol", "kışla", "fabrika", "sanayi", "depo", "çöp", "katı atık", "arıtma", "trafo", "santral", "otogar", "terminal", "garaj", "kampüs", "fakülte", "yurdu", "apartman", "sitesi", "konutları", "toki", "tüneli"]
@@ -90,6 +106,7 @@ enum Landmark {
             if skipped.contains(t) { continue }
             let views = ((p["pageviews"] as? [String: Any]) ?? [:]).values.compactMap { $0 as? Int }.reduce(0, +)
             let d = here.distance(from: CLLocation(latitude: la, longitude: lo))
+            if d > 20000 { continue }   // ilçe adıyla aramada çıkan uzak yerler
             cands.append(Cand(title: t, thumb: th, lat: la, lon: lo, score: Double(views + 20) / (1 + d / (semt == nil ? 2500 : 700)), desc: desc))
         }
         cands.sort { $0.score > $1.score }
@@ -101,7 +118,7 @@ enum Landmark {
         var pick: Cand? = nil
         for cd in cands.prefix(12) {
             // Vikipedi açıklaması ilçeyi söylüyorsa ("Mamak, Ankara'da bir park") adres sormaya gerek yok
-            if semt == nil, !ilceLow.isEmpty, cd.desc.contains(ilceLow) { pick = cd; break }
+            if semt == nil, !ilceLow.isEmpty, cd.desc.contains(ilceLow) || cd.title.lowercased(with: tr).contains(ilceLow) { pick = cd; break }
             let p = try? await CLGeocoder().reverseGeocodeLocation(CLLocation(latitude: cd.lat, longitude: cd.lon), preferredLocale: tr).first
             guard let p = p else { try? await Task.sleep(nanoseconds: 1_200_000_000); continue }   // iPhone sık sorguyu kısıyor: biraz bekle
             if let se = semt {
@@ -109,6 +126,10 @@ enum Landmark {
             } else if (p.subAdministrativeArea ?? p.locality ?? "") == ilce { pick = cd; break }
         }
         // ilçe kesinleşmediyse yalnızca çok yakındaki (2 km) en bilineni; o da yoksa eski fotoğraf kalır, sonra yeniden denenir
+        if semt == nil, pick == nil, !ilceLow.isEmpty {
+            // ilk 12'de yoksa: açıklamasında ya da adında ilçe geçen en bilinen yer (15 km içinde)
+            pick = cands.first { ($0.desc.contains(ilceLow) || $0.title.lowercased(with: tr).contains(ilceLow)) && here.distance(from: CLLocation(latitude: $0.lat, longitude: $0.lon)) < 15000 }
+        }
         if semt == nil, pick == nil {
             pick = cands.first { here.distance(from: CLLocation(latitude: $0.lat, longitude: $0.lon)) < 2000 }
         }
