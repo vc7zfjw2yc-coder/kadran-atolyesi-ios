@@ -57,7 +57,7 @@ enum Landmark {
         return true
     }
 
-    private struct Cand { let title: String; let thumb: String; let lat: Double; let lon: Double; let score: Double }
+    private struct Cand { let title: String; let thumb: String; let lat: Double; let lon: Double; let score: Double; let desc: String }
 
     /// semt verilirse: 3 km içinde, o semtteki (ya da 1,5 km yakınındaki) yer; yoksa nil
     static func find(_ lat: Double, _ lon: Double, _ ilce: String, semt: String?) async -> (String, UIImage)? {
@@ -90,18 +90,27 @@ enum Landmark {
             if skipped.contains(t) { continue }
             let views = ((p["pageviews"] as? [String: Any]) ?? [:]).values.compactMap { $0 as? Int }.reduce(0, +)
             let d = here.distance(from: CLLocation(latitude: la, longitude: lo))
-            cands.append(Cand(title: t, thumb: th, lat: la, lon: lo, score: Double(views + 20) / (1 + d / (semt == nil ? 2500 : 700))))
+            cands.append(Cand(title: t, thumb: th, lat: la, lon: lo, score: Double(views + 20) / (1 + d / (semt == nil ? 2500 : 700)), desc: desc))
         }
         cands.sort { $0.score > $1.score }
         guard !cands.isEmpty else { return nil }
-        // ilçeye (semt seçiliyse semte) ait olanı seç: en iyi 8 adayın yerine bak
-        var pick: Cand? = semt == nil ? cands[0] : nil
-        for cd in cands.prefix(8) {
-            let p = try? await CLGeocoder().reverseGeocodeLocation(CLLocation(latitude: cd.lat, longitude: cd.lon), preferredLocale: Locale(identifier: "tr_TR")).first
-            guard let p = p else { continue }
+        // ilçeye (semt seçiliyse semte) ait olanı seç. Başka ilçedeki yer asla seçilmez: önceden adres
+        // bulunamayınca en popüler yer (ör. Mamak'tayken Çankaya'daki Karum) seçiliyordu.
+        let tr = Locale(identifier: "tr_TR")
+        let ilceLow = ilce.lowercased(with: tr)
+        var pick: Cand? = nil
+        for cd in cands.prefix(12) {
+            // Vikipedi açıklaması ilçeyi söylüyorsa ("Mamak, Ankara'da bir park") adres sormaya gerek yok
+            if semt == nil, !ilceLow.isEmpty, cd.desc.contains(ilceLow) { pick = cd; break }
+            let p = try? await CLGeocoder().reverseGeocodeLocation(CLLocation(latitude: cd.lat, longitude: cd.lon), preferredLocale: tr).first
+            guard let p = p else { try? await Task.sleep(nanoseconds: 1_200_000_000); continue }   // iPhone sık sorguyu kısıyor: biraz bekle
             if let se = semt {
                 if WeatherFetcher.semtName(p) == se { pick = cd; break }
             } else if (p.subAdministrativeArea ?? p.locality ?? "") == ilce { pick = cd; break }
+        }
+        // ilçe kesinleşmediyse yalnızca çok yakındaki (2 km) en bilineni; o da yoksa eski fotoğraf kalır, sonra yeniden denenir
+        if semt == nil, pick == nil {
+            pick = cands.first { here.distance(from: CLLocation(latitude: $0.lat, longitude: $0.lon)) < 2000 }
         }
         // semtte bulunamadıysa çok yakındaki (1,5 km) en bilineni
         if semt != nil, pick == nil {
