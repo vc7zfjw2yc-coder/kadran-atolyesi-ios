@@ -224,7 +224,7 @@ final class Model: ObservableObject {
 
     func render() {
         let s = d, ph = photo
-        if Gallery.name(s.template) == "Meşhur yer" {
+        if (Gallery.name(s.template) ?? "").hasPrefix("Meşhur yer") {
             Task { if await Landmark.refreshIfNeeded() { await MainActor.run { self.render() } } }
         }
         DispatchQueue.global(qos: .userInitiated).async {
@@ -658,7 +658,7 @@ final class Model: ObservableObject {
         let s = d, ph = photo
         DispatchQueue.global(qos: .userInitiated).async {
             // Meşhur yer kadranı: ilçe değiştiyse önce yeni yerin fotoğrafını getir
-            if file == nil && Gallery.name(s.template) == "Meşhur yer" {
+            if file == nil && (Gallery.name(s.template) ?? "").hasPrefix("Meşhur yer") {
                 let sem = DispatchSemaphore(value: 0)
                 Task { _ = await Landmark.refreshIfNeeded(); sem.signal() }
                 _ = sem.wait(timeout: .now() + 30)
@@ -1089,7 +1089,7 @@ struct ContentView: View {
             section("Renk")
             colorRow(Renderer.colors, m.d.color, 40) { m.d.color = $0 }
         case .goster:
-            if Gallery.name(m.d.template) == "Meşhur yer" {
+            if (Gallery.name(m.d.template) ?? "").hasPrefix("Meşhur yer") {
                 Button {
                     Task { if await Landmark.next() { await MainActor.run { m.render(); m.send() } } }
                 } label: { Label("Başka bir meşhur yer göster" + (Landmark.title.isEmpty ? "" : " (şu an: \(Landmark.title))"), systemImage: "arrow.triangle.2.circlepath") }

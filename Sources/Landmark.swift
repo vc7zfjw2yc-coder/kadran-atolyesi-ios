@@ -122,14 +122,16 @@ enum Landmark {
 extension Gallery {
     static let extra16: [(String, String, Build)] = [
         ("Meşhur yer", "Canlı hava", { landmarkFace($0) }),
+        ("Meşhur yer büyük", "Canlı hava", { landmarkFace($0, big: true) }),
     ]
 
-    static func landmarkFace(_ s: Design) -> Renderer.Layout {
+    static func landmarkFace(_ s: Design, big: Bool = false) -> Renderer.Layout {
         // Fotoğraf yalnızca ortadaki kartta; üst ve alt düz siyah. Saat ve yazılar siyahın üstünde durur.
         // Böylece fotoğraf dosyada az yer tutar ve saate yumuşatılmadan, net sığar.
         let b = Bitmap(W, H), c = b.ctx
         c.setFillColor(UIColor.black.cgColor); c.fill(CGRect(x: 0, y: 0, width: W, height: H))
-        let card = CGRect(x: 14, y: 190, width: CGFloat(W) - 28, height: 152)
+        // büyük: saat biraz küçük, kart daha uzun (172–392); hava ve pil en alt satırda yan yana
+        let card = big ? CGRect(x: 10, y: 172, width: CGFloat(W) - 20, height: 220) : CGRect(x: 14, y: 190, width: CGFloat(W) - 28, height: 152)
         c.saveGState()
         c.addPath(UIBezierPath(roundedRect: card, cornerRadius: 22).cgPath); c.clip()
         if let cg = Landmark.image?.cgImage {
@@ -152,6 +154,16 @@ extension Gallery {
             L.items.append(Renderer.Item(4, [img], CX - img.w / 2, cy - img.h / 2))
         }
         // pil en altta (H-34), semt satırı onun üstünde: üst üste binmesinler
+        if big {
+            line(name, name.count > 16 ? 20 : 24, .white, 413)
+            if !ilce.isEmpty { line(Landmark.placeLine, 14, UIColor(white: 1, alpha: 0.75), 437) }
+            L.batSpot = (right: W - 60, y: H - 42)
+            let ck = clk(s.font, 92, W - 90, .white, col(235, 236, 242))
+            putClock(&L, ck, 30)
+            if s.date { _ = Templates.date(&L, s, 2, CX, 30 + ck.dh + 4, 20, center: true, dayColor: .white) }
+            weatherChip(&L, right: CX - 30, y: H - 44, size: 22)
+            return L
+        }
         line(name, name.count > 16 ? 22 : 27, .white, H - 86)
         if !ilce.isEmpty { line(Landmark.placeLine, 15, UIColor(white: 1, alpha: 0.75), H - 60) }
         L.batSpot = (right: W / 2 + 40, y: H - 34)
