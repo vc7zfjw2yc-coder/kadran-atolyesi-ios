@@ -89,7 +89,10 @@ enum Landmark {
             name = name.replacingOccurrences(of: "<[^>]+>", with: "", options: .regularExpression)
             name = name.replacingOccurrences(of: "File:", with: "").replacingOccurrences(of: "Dosya:", with: "")
             if let dot = name.range(of: ".", options: .backwards), name[dot.upperBound...].count <= 4 { name = String(name[..<dot.lowerBound]) }
-            name = name.replacingOccurrences(of: "_", with: " ").trimmingCharacters(in: .whitespaces)
+            name = name.replacingOccurrences(of: "_", with: " ")
+            // Commons açıklamaları satır sonu ve HTML boşluğu içerebilir: tek satıra indir (yoksa kadranda yazı görünmüyordu)
+            name = name.replacingOccurrences(of: "&nbsp;", with: " ").replacingOccurrences(of: "&amp;", with: "&")
+            name = name.components(separatedBy: .whitespacesAndNewlines).filter { !$0.isEmpty }.joined(separator: " ")
             // IMG_1234, DSC0012, 20190512_… gibi anlamsız adlar ve yer olmayan fotoğraflar atlanır
             let letters = name.unicodeScalars.filter { CharacterSet.letters.contains($0) }.count
             let low = name.lowercased(with: tr)
@@ -233,7 +236,8 @@ extension Gallery {
         }
         c.restoreGState()
         let ilce = UserDefaults.standard.string(forKey: "xIlce") ?? ""
-        var name = Landmark.title.isEmpty ? "Meşhur yer aranıyor…" : Landmark.title
+        var name = Landmark.title.components(separatedBy: .whitespacesAndNewlines).filter { !$0.isEmpty }.joined(separator: " ")
+        if name.isEmpty { name = "Meşhur yer aranıyor…" }
         if name.count > 24 { name = String(name.prefix(23)) + "…" }
         var L = Renderer.Layout(bg: b)
         // yerin adı fotoğrafa değil ayrı öğe olarak: fotoğraf saate sığsın diye yumuşatılsa da yazı keskin kalır
