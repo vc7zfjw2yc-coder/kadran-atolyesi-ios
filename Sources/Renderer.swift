@@ -1317,7 +1317,7 @@ enum Renderer {
         var reducedStep = 0
         // Daha fazlası fotoğrafı tanınmaz yapıyor (bloklu yeşil-turuncu leke); sığmazsa gönderim açık bir uyarıyla durur.
         // önce öğelerin gölgelerini sadeleştir (görünmez), sonra gerekirse fotoğrafı hafifçe yumuşat
-        let steps: [(Int, Int, Int)?] = [nil, (2, 1, 4), (3, 1, 4), (4, 2, 4), (6, 2, 4)]
+        let steps: [(Int, Int, Int)?] = [nil, (2, 1, 4), (3, 1, 4), (4, 2, 4), (6, 2, 4), (8, 2, 4)]
         for r in steps where data.count > hardLimit {
             if r != nil { reducedStep += 1 }
             data = build(L2, s, kind: kind, poster: poster, reduce: r, qItems: true)
@@ -1331,7 +1331,9 @@ enum Renderer {
         let fb = FaceBuilder()
         fb.faceNumber = 901
         fb.kind = kind
-        var pv = compose(L).scaled(FaceBuilder.PW, FaceBuilder.PH).faceImage(alpha: false)
+        // önizleme (saatin kadran listesindeki küçük resim) fotoğrafı da taşır: büyük kadranda yumuşatılıp renkleri azaltılır
+        let pvB = compose(L).scaled(FaceBuilder.PW, FaceBuilder.PH)
+        var pv = (qItems ? pvB.reduced(blurX: 3, blurY: 2, bits: 4) : pvB).faceImage(alpha: false)
         pv.dither = 0
         fb.setPreview(pv)
         let baked = bakeSet(L)
