@@ -679,6 +679,7 @@ final class Model: ObservableObject {
                         let pc: Int = Int((1 - Renderer.lastShrink) * 100)
                         t += " Dosya büyük olduğu için halkalar %\(pc) küçültüldü."
                     }
+                    if Renderer.lastPhotoReduced > 0 { t += " Saate sığsın diye fotoğraf yumuşatıldı (\(Renderer.lastPhotoReduced). adım). En çok yer: \(Renderer.lastBreakdown)." }
                     if !Renderer.lastDropped.isEmpty { t += " Yer kalmadığı için çıkarıldı: " + Renderer.lastDropped.joined(separator: ", ") + "." }
                     if FaceBuilder.lastImageCount > Renderer.imageLimit { t += " Dikkat: resim sayısı yüksek, siyah ekran olursa bir öğeyi sil." }
                     t += " Saatin ekranına bak; görünmezse kadranlardan seç."

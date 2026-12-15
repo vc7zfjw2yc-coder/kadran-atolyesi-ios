@@ -392,7 +392,7 @@ final class Uploader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
         // saat ~370 KB üstünü 2. adımda "0200" diye reddediyor: boşuna denemeden anlaşılır uyarı ver
         if size > Renderer.hardLimit + 20_000 {
             let bg = Renderer.lastBgBytes / 1024, rest = max(0, size / 1024 - bg)
-            throw Fail("kadran saate sığmıyor (\(size / 1024) KB, sınır ~370 KB: fotoğraf \(bg) KB, saat ve diğer öğeler \(rest) KB). Meşhur yer'de \"Başka bir meşhur yer göster\"e bas ya da kadrandaki ek bilgilerden birkaçını kapat.")
+            throw Fail("kadran saate sığmıyor (\(size / 1024) KB, sınır ~370 KB: fotoğraf \(bg) KB, saat ve diğer öğeler \(rest) KB). Meşhur yer'de \"Başka bir meşhur yer göster\"e bas ya da kadrandaki ek bilgilerden birkaçını kapat. En çok yer: \(Renderer.lastBreakdown)")
         }
         try write(p, fc, [1] + le32(size + 4))
         try expectFile(1, 10)

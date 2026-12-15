@@ -1250,6 +1250,8 @@ enum Renderer {
     static var lastPhotoReduced = 0
     /// Son kadranda arka plan resminin (fotoğrafın) tuttuğu bayt
     static var lastBgBytes = 0
+    /// Son kadranda en çok yer tutan parçalar ("Saat rakamları 80 KB, …")
+    static var lastBreakdown = ""
 
     static func buildFile(_ s: Design, photo: UIImage?, kind: Int = 1) -> Data {
         let L = layout(s, photo: photo)
@@ -1336,6 +1338,7 @@ enum Renderer {
         var pv = (qItems ? pvB.reduced(blurX: 3, blurY: 2, bits: 4) : pvB).faceImage(alpha: false)
         pv.dither = 0
         fb.setPreview(pv)
+        var sizes: [String: Int] = ["Önizleme": FaceBuilder.encode(pv).count]
         let baked = bakeSet(L)
         // yazılar arka plana sonradan gömülür, böylece küçültmede bulanıklaşmaz
         let bgB = reduce.map { L.bg.reduced(blurX: $0.0, blurY: $0.1, bits: $0.2) } ?? L.bg.copy()
@@ -1356,6 +1359,7 @@ enum Renderer {
                     var im = bm.faceImage(alpha: true)
                     if qItems && it.kind != 8 { im = quantItem(im) }
                     if it.kind == 8 { im.raw = true; im.dither = 0 }
+                    sizes[itemName(it), default: 0] += FaceBuilder.encode(im).count
                     return fb.addImage(im)
                 }
                 done[key] = ids
@@ -1369,7 +1373,31 @@ enum Renderer {
                 fb.addNumber(ids!, it.x, it.align == Align.center ? it.y + it.dh / 2 : it.y, it.type, it.dw, it.dh, it.align, minusId: minusId)
             }
         }
+        sizes["Fotoğraf/arka plan"] = lastBgBytes
+        lastBreakdown = sizes.sorted { $0.value > $1.value }.prefix(5).map { "\($0.key) \($0.value / 1024) KB" }.joined(separator: ", ")
         return fb.build()
+    }
+
+    /// Boyut dökümünde öğenin adı
+    static func itemName(_ it: Item) -> String {
+        if let t = it.tag { return t }
+        switch it.kind {
+        case 8: return "İbre"
+        case 4: return "Sabit resim"
+        default: break
+        }
+        switch it.type {
+        case DataType.hour, DataType.minute: return "Saat rakamları"
+        case DataType.day: return "Gün"
+        case DataType.month: return "Ay"
+        case DataType.weekday: return "Gün adı"
+        case DataType.steps: return "Adım"
+        case DataType.heart: return "Nabız"
+        case DataType.battery: return "Pil"
+        case DataType.kcal: return "Kalori"
+        case Weather.typeIcon: return "Hava simgesi"
+        default: return "Öğe \(it.kind)/\(it.type)"
+        }
     }
 }
 
