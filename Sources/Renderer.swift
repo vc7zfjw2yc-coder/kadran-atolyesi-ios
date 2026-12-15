@@ -1230,6 +1230,18 @@ enum Renderer {
         return o
     }
 
+    /// Öğe resimlerinde (rakam gölgesi, parıltı) alfa ve renkleri 16 kademeye indirir: yumuşak gölgeler
+    /// aynı değerli komşular oluşturur, RLE çok küçülür; gözle fark edilmez.
+    static func quantItem(_ f: FaceImage) -> FaceImage {
+        let a = f.argb.map { p -> UInt32 in
+            let hi = p & 0xF0F0F0F0
+            return hi | ((hi >> 4) & 0x0F0F0F0F)
+        }
+        var o = FaceImage(w: f.w, h: f.h, argb: a, alpha: f.alpha)
+        o.dither = 0
+        return o
+    }
+
     static let sizeLimit = 330_000
     static let hardLimit = 370_000
     static let imageLimit = 110   // saat ~120 resimde siyah ekranda kalıyor; güvenli pay
@@ -1304,16 +1316,18 @@ enum Renderer {
         // Renkler 4 bitte kalır (doğal görünür); 3 ve 2 bit sarı-pembe bozukluk yapıyordu.
         var reducedStep = 0
         // Daha fazlası fotoğrafı tanınmaz yapıyor (bloklu yeşil-turuncu leke); sığmazsa gönderim açık bir uyarıyla durur.
-        for r in [(2, 1, 4), (3, 1, 4), (4, 2, 4)] where data.count > hardLimit {
-            reducedStep += 1
-            data = build(L2, s, kind: kind, poster: poster, reduce: r)
+        // önce öğelerin gölgelerini sadeleştir (görünmez), sonra gerekirse fotoğrafı hafifçe yumuşat
+        let steps: [(Int, Int, Int)?] = [nil, (2, 1, 4), (3, 1, 4), (4, 2, 4)]
+        for r in steps where data.count > hardLimit {
+            if r != nil { reducedStep += 1 }
+            data = build(L2, s, kind: kind, poster: poster, reduce: r, qItems: true)
         }
         lastPhotoReduced = reducedStep
         lastDropped += removed
         return data
     }
 
-    static func build(_ L: Layout, _ s: Design, kind: Int, poster: Bool = false, reduce: (Int, Int, Int)? = nil) -> Data {
+    static func build(_ L: Layout, _ s: Design, kind: Int, poster: Bool = false, reduce: (Int, Int, Int)? = nil, qItems: Bool = false) -> Data {
         let fb = FaceBuilder()
         fb.faceNumber = 901
         fb.kind = kind
@@ -1338,6 +1352,7 @@ enum Renderer {
             if ids == nil {
                 ids = it.imgs.map { bm -> Int in
                     var im = bm.faceImage(alpha: true)
+                    if qItems && it.kind != 8 { im = quantItem(im) }
                     if it.kind == 8 { im.raw = true; im.dither = 0 }
                     return fb.addImage(im)
                 }
