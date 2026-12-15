@@ -21,8 +21,7 @@ enum Landmark {
 
     /// Şu anki yeri atla, aynı ilçede sıradakini bul
     static func next() async -> Bool {
-        guard !title.isEmpty else { return false }
-        ud.set(Array((skipped + [title]).suffix(40)), forKey: "lmSkip")
+        if !title.isEmpty { ud.set(Array((skipped + [title]).suffix(40)), forKey: "lmSkip") }
         ud.set("", forKey: "lmIlce"); ud.removeObject(forKey: "lmTryAt")
         let ok = await refreshIfNeeded()
         if !ok {
@@ -53,6 +52,7 @@ enum Landmark {
         var found: (String, UIImage)? = nil
         if !se.isEmpty { found = await find(la, lo, il, semt: se) }
         if found == nil { found = await find(la, lo, il, semt: nil) }   // semtte bilinen yer yoksa ilçenin meşhur yeri
+        if found == nil { found = await commons(la, lo, il) }   // Vikipedi'de yoksa: Wikimedia Commons'taki yakın fotoğraflar
         guard let (name, img) = found,
               let jpg = img.jpegData(compressionQuality: 0.85) else { return false }
         try? jpg.write(to: file)
@@ -60,6 +60,55 @@ enum Landmark {
         cacheKey = "-"
         await MainActor.run { Model.keepLog("Meşhur yer: \(name) (\(cur.replacingOccurrences(of: "|", with: ", ")))") }
         return true
+    }
+
+    /// Vikipedi'de ilçede fotoğraflı bilinen yer yoksa: Commons'ta 5 km içinde çekilmiş, adı anlamlı, ilçeye ait bir fotoğraf
+    static func commons(_ lat: Double, _ lon: Double, _ ilce: String) async -> (String, UIImage)? {
+        var c = URLComponents(string: "https://commons.wikimedia.org/w/api.php")!
+        c.queryItems = [
+            .init(name: "action", value: "query"), .init(name: "format", value: "json"),
+            .init(name: "generator", value: "geosearch"), .init(name: "ggsnamespace", value: "6"),
+            .init(name: "ggscoord", value: String(format: "%.5f|%.5f", lat, lon)), .init(name: "ggsradius", value: "5000"), .init(name: "ggslimit", value: "50"),
+            .init(name: "prop", value: "imageinfo|coordinates"), .init(name: "iiprop", value: "url|mime|extmetadata"), .init(name: "iiurlwidth", value: "1000"),
+            .init(name: "iiextmetadatafilter", value: "ObjectName"), .init(name: "iiextmetadatalanguage", value: "tr"),
+        ]
+        var req = URLRequest(url: c.url!, timeoutInterval: 20)
+        req.setValue("KadranAtolyesi/1.0 (iOS; kisisel kullanim)", forHTTPHeaderField: "User-Agent")
+        guard let (data, _) = try? await URLSession.shared.data(for: req),
+              let j = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let pages = (j["query"] as? [String: Any])?["pages"] as? [String: Any] else { return nil }
+        let tr = Locale(identifier: "tr_TR")
+        let here = CLLocation(latitude: lat, longitude: lon)
+        let bad = ["harita", "map", "locator", "flag", "logo", "bayrak", "konum", "plan", "diagram", "mezar", "hastane", "sanayi", "fabrika", "apartman", "otoyol", "kavşak"]
+        var list: [(name: String, url: String, lat: Double, lon: Double, d: Double)] = []
+        for case let p as [String: Any] in pages.values {
+            guard let t = p["title"] as? String, let ii = (p["imageinfo"] as? [[String: Any]])?.first,
+                  (ii["mime"] as? String) == "image/jpeg", let url = (ii["thumburl"] as? String) ?? (ii["url"] as? String),
+                  let co = (p["coordinates"] as? [[String: Any]])?.first, let la = co["lat"] as? Double, let lo = co["lon"] as? Double else { continue }
+            var name = (((ii["extmetadata"] as? [String: Any])?["ObjectName"] as? [String: Any])?["value"] as? String) ?? t
+            name = name.replacingOccurrences(of: "<[^>]+>", with: "", options: .regularExpression)
+            name = name.replacingOccurrences(of: "File:", with: "").replacingOccurrences(of: "Dosya:", with: "")
+            if let dot = name.range(of: ".", options: .backwards), name[dot.upperBound...].count <= 4 { name = String(name[..<dot.lowerBound]) }
+            name = name.replacingOccurrences(of: "_", with: " ").trimmingCharacters(in: .whitespaces)
+            // IMG_1234, DSC0012, 20190512_… gibi anlamsız adlar ve yer olmayan fotoğraflar atlanır
+            let letters = name.unicodeScalars.filter { CharacterSet.letters.contains($0) }.count
+            let low = name.lowercased(with: tr)
+            if letters < 5 || low.hasPrefix("img") || low.hasPrefix("dsc") || bad.contains(where: { low.contains($0) }) { continue }
+            if skipped.contains(name) { continue }
+            if name.count > 40 { name = String(name.prefix(39)) + "…" }
+            list.append((name, url, la, lo, here.distance(from: CLLocation(latitude: la, longitude: lo))))
+        }
+        list.sort { $0.d < $1.d }
+        for cd in list.prefix(10) {
+            let p = try? await CLGeocoder().reverseGeocodeLocation(CLLocation(latitude: cd.lat, longitude: cd.lon), preferredLocale: tr).first
+            guard let p = p else { try? await Task.sleep(nanoseconds: 1_200_000_000); continue }
+            guard (p.subAdministrativeArea ?? p.locality ?? "") == ilce, let u = URL(string: cd.url) else { continue }
+            var r2 = URLRequest(url: u, timeoutInterval: 20)
+            r2.setValue("KadranAtolyesi/1.0 (iOS; kisisel kullanim)", forHTTPHeaderField: "User-Agent")
+            guard let (img, _) = try? await URLSession.shared.data(for: r2), let ui = UIImage(data: img) else { continue }
+            return (cd.name, ui.downsized(maxSide: 1000))
+        }
+        return nil
     }
 
     private struct Cand { let title: String; let thumb: String; let lat: Double; let lon: Double; let score: Double; let desc: String }
@@ -80,6 +129,7 @@ enum Landmark {
                   let pages = (j["query"] as? [String: Any])?["pages"] as? [String: Any] else { return [:] }
             return pages
         }
+        var searchHits = Set<String>()
         var pages = await pagesFor([
             .init(name: "generator", value: "geosearch"), .init(name: "ggscoord", value: String(format: "%.5f|%.5f", lat, lon)),
             .init(name: "ggsradius", value: semt == nil ? "10000" : "3000"), .init(name: "ggslimit", value: "50"),
@@ -88,7 +138,7 @@ enum Landmark {
         if semt == nil, !ilce.isEmpty {
             let more = await pagesFor([.init(name: "generator", value: "search"), .init(name: "gsrsearch", value: ilce),
                                        .init(name: "gsrlimit", value: "50"), .init(name: "gsrnamespace", value: "0")])
-            for (k, v) in more where pages[k] == nil { pages[k] = v }
+            for (k, v) in more where pages[k] == nil { pages[k] = v; if let t = (v as? [String: Any])?["title"] as? String { searchHits.insert(t) } }
         }
         guard !pages.isEmpty else { return nil }
         let here = CLLocation(latitude: lat, longitude: lon)
@@ -124,6 +174,14 @@ enum Landmark {
             if let se = semt {
                 if WeatherFetcher.semtName(p) == se { pick = cd; break }
             } else if (p.subAdministrativeArea ?? p.locality ?? "") == ilce { pick = cd; break }
+        }
+        // ilçe adıyla aramada çıkan yerler (metninde ilçe geçiyor): en bilinen 8'inin adresine bak
+        if semt == nil, pick == nil {
+            for cd in cands.filter({ searchHits.contains($0.title) }).prefix(8) {
+                let p = try? await CLGeocoder().reverseGeocodeLocation(CLLocation(latitude: cd.lat, longitude: cd.lon), preferredLocale: tr).first
+                guard let p = p else { try? await Task.sleep(nanoseconds: 1_200_000_000); continue }
+                if (p.subAdministrativeArea ?? p.locality ?? "") == ilce { pick = cd; break }
+            }
         }
         // ilçe kesinleşmediyse yalnızca çok yakındaki (2 km) en bilineni; o da yoksa eski fotoğraf kalır, sonra yeniden denenir
         if semt == nil, pick == nil, !ilceLow.isEmpty {
