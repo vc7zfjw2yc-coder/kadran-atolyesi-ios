@@ -154,7 +154,7 @@ final class WeatherFetcher: NSObject, CLLocationManagerDelegate {
         UserDefaults.standard.set(lat, forKey: "lat"); UserDefaults.standard.set(lon, forKey: "lon")
         Task {
             do {
-                let url = String(format: "https://api.open-meteo.com/v1/forecast?latitude=%.4f&longitude=%.4f&current=temperature_2m,apparent_temperature,is_day,relative_humidity_2m,weather_code,pressure_msl,wind_speed_10m,wind_direction_10m,visibility,uv_index&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,precipitation_probability_max,uv_index_max&hourly=weather_code,is_day&forecast_hours=12&forecast_days=5&timezone=auto", lat, lon)
+                let url = String(format: "https://api.open-meteo.com/v1/forecast?latitude=%.4f&longitude=%.4f&current=temperature_2m,apparent_temperature,is_day,relative_humidity_2m,weather_code,pressure_msl,wind_speed_10m,wind_direction_10m,visibility,uv_index&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,precipitation_probability_max,uv_index_max&hourly=weather_code,is_day,precipitation_probability&forecast_hours=12&forecast_days=5&timezone=auto", lat, lon)
                 let j = try await json(url)
                 guard let cur = j["current"] as? [String: Any], let daily = j["daily"] as? [String: Any],
                       let dc = daily["weather_code"] as? [Int], let mx = daily["temperature_2m_max"] as? [Double],
@@ -201,6 +201,7 @@ final class WeatherFetcher: NSObject, CLLocationManagerDelegate {
                     let d = UserDefaults.standard
                     d.set(hc, forKey: "hCodes")
                     d.set(hr["is_day"] as? [Int] ?? [], forKey: "hDay")
+                    d.set((hr["precipitation_probability"] as? [Any] ?? []).map { ($0 as? Int) ?? Int(($0 as? Double) ?? 0) }, forKey: "hPop")
                     d.set(Int(first.dropFirst(11).prefix(2)) ?? 0, forKey: "hStart")
                     d.set(Int((mn.first ?? 0).rounded()), forKey: "dLo"); d.set(Int((mx.first ?? 0).rounded()), forKey: "dHi")
                     d.set(code, forKey: "cCode"); d.set(((cur["is_day"] as? Int) ?? 1) == 1, forKey: "cDay")
