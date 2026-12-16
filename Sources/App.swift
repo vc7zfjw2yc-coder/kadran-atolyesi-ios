@@ -257,14 +257,14 @@ final class Model: ObservableObject {
 
     /// Cevapsız arama sayısı değişti: önizlemeyi yenile, kadranı hemen göndermeyi dene.
     /// Meşgulse ya da sinyal zayıfsa facePending işaretli kalır, dakikalık kontrolde gönderilir.
-    func missedChanged() {
+    func missedChanged(delay: Double = 5) {
         render()
         guard MissedCalls.count != MissedCalls.onFace, deviceId != nil else { return }
         UserDefaults.standard.set(true, forKey: "facePending")
         var bt = UIBackgroundTaskIdentifier.invalid
         bt = UIApplication.shared.beginBackgroundTask { UIApplication.shared.endBackgroundTask(bt); bt = .invalid }
-        // arama bildirimi saate önce ulaşsın
-        DispatchQueue.main.asyncAfter(deadline: .now() + 5) { self.lastBrokenTry = .distantPast; self.autoSync() }
+        // yeni cevapsızda 5 sn bekle: arama bildirimi saate önce ulaşsın
+        DispatchQueue.main.asyncAfter(deadline: .now() + delay) { self.lastBrokenTry = .distantPast; self.autoSync() }
         DispatchQueue.main.asyncAfter(deadline: .now() + 28) { if bt != .invalid { UIApplication.shared.endBackgroundTask(bt); bt = .invalid } }
     }
 
@@ -1151,7 +1151,7 @@ struct ContentView: View {
             if m.d.showWxTime { sizeRow("havasaat", "Yazı boyutu") }
             Toggle("Cevapsız arama sayısı", isOn: Binding(get: { m.d.showMissed }, set: { v in MissedCalls.count = 0; m.d.showMissed = v; m.missedChanged() })).tint(acc)
             if m.d.showMissed {
-                Text("Cevapsız arama gelince \"Hava güncellendi\" satırının yerinde sayısı yazar. Reddettiğin aramalar da sayılır, arayanın adı yazılamaz. Uygulamayı açınca sıfırlanır. Ayarlar'da otomatik güncelleme ve \"Hava durumunu arka planda canlı tut\" açık olmalı.").font(.footnote).foregroundColor(.gray)
+                Text("Cevapsız arama gelince \"Hava güncellendi\" satırının yerinde sayısı yazar. Reddettiğin aramalar da sayılır, arayanın adı yazılamaz. Uygulamayı açınca ya da birini arayınca sıfırlanır. Telefon uygulamasını açınca da sıfırlansın istersen: Kestirmeler › Otomasyon › + › Uygulama › Telefon, \"Açıldığında\" ve \"Hemen Çalıştır\"; eylem olarak \"Cevapsızı sıfırla\"yı seç. Ayarlar'da otomatik güncelleme ve \"Hava durumunu arka planda canlı tut\" açık olmalı.").font(.footnote).foregroundColor(.gray)
             }
             Toggle("Telefonun pili", isOn: Binding(get: { m.d.showTelPil }, set: { m.d.showTelPil = $0; UIDevice.current.isBatteryMonitoringEnabled = true })).tint(acc)
             Toggle("İlk yağış saati", isOn: $m.d.showRain).tint(acc)

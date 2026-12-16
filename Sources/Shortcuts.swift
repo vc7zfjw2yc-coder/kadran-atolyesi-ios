@@ -19,6 +19,19 @@ struct WatchBatteryIntent: AppIntent {
     }
 }
 
+/// Otomasyon için: "Telefon" uygulaması açılınca çalıştırılır, saatteki cevapsız yazısını kaldırır
+struct ClearMissedIntent: AppIntent {
+    static var title: LocalizedStringResource = "Cevapsızı sıfırla"
+    static var description = IntentDescription("Saatteki cevapsız arama yazısını kaldırır. Telefon uygulaması açılınca çalışan bir otomasyonda kullan.")
+    static var openAppWhenRun = false
+
+    @MainActor
+    func perform() async throws -> some IntentResult {
+        MissedCalls.clear("Kestirmeler")
+        return .result()
+    }
+}
+
 struct KadranShortcuts: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
         AppShortcut(intent: WatchBatteryIntent(), phrases: [
@@ -28,6 +41,9 @@ struct KadranShortcuts: AppShortcutsProvider {
         ])
         AppShortcut(intent: SendWatchMessageIntent(), phrases: [
             "\(.applicationName) saate mesaj gönder",
+        ])
+        AppShortcut(intent: ClearMissedIntent(), phrases: [
+            "\(.applicationName) cevapsızı sıfırla",
         ])
     }
 }

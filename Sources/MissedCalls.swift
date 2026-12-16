@@ -3,7 +3,7 @@ import UIKit
 
 /// Cevapsız aramalar: iPhone arayanın adını uygulamalara vermez, yalnız "arama geldi / açıldı / bitti" bilgisi gelir.
 /// Açılmadan biten gelen arama cevapsız sayılır (reddedilen ve başka cihazda açılan da). Uygulama arka planda canlıyken çalışır.
-/// Sayı kadranda "Hava güncellendi" satırının yerinde görünür, uygulama arka plandan açılınca sıfırlanır.
+/// Sayı kadranda "Hava güncellendi" satırının yerinde görünür, uygulama açılınca, arama yapınca ya da "Cevapsızı sıfırla" kestirmesiyle sıfırlanır.
 /// Design: Ali Kıyak
 final class MissedCalls: NSObject, CXCallObserverDelegate {
     static let shared = MissedCalls()
@@ -29,13 +29,21 @@ final class MissedCalls: NSObject, CXCallObserverDelegate {
         observer.setDelegate(self, queue: .main)
         // yalnız arka plandan öne gelince (ya da ilk açılışta) çalışır; arama ekranı gelip gidince sıfırlanmaz
         NotificationCenter.default.addObserver(forName: UIScene.willEnterForegroundNotification, object: nil, queue: .main) { _ in
-            guard MissedCalls.count > 0 || MissedCalls.onFace > 0 else { return }
-            MissedCalls.count = 0
-            Model.shared.missedChanged()
+            MissedCalls.clear("uygulama açıldı")
         }
     }
 
+    /// Cevapsızlara bakıldı: sayıyı sıfırla, kadranı beklemeden gönder
+    static func clear(_ why: String) {
+        guard count > 0 || onFace > 0 else { return }
+        if count > 0 { Model.keepLog("Cevapsız sıfırlandı (\(why))") }
+        count = 0
+        Model.shared.missedChanged(delay: 0)
+    }
+
     func callObserver(_ o: CXCallObserver, callChanged call: CXCall) {
+        // telefondan birini aradın: cevapsızlara bakılmış sayılır
+        if call.isOutgoing, !call.hasEnded { MissedCalls.clear("arama yaptın") }
         if call.hasConnected { connected.insert(call.uuid) }
         guard call.hasEnded, ended.insert(call.uuid).inserted else { return }
         let answered = connected.remove(call.uuid) != nil
