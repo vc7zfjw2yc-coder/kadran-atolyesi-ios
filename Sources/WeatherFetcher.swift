@@ -179,6 +179,7 @@ final class WeatherFetcher: NSObject, CLLocationManagerDelegate {
                 var cb = Array(city.utf8)
                 if cb.count > 24 { cb = Array(String(city.prefix(10)).utf8) }
                 let feels = Int(((cur["apparent_temperature"] as? Double) ?? Double(temp)).rounded())
+                UserDefaults.standard.set(feels, forKey: "xFeel"); UserDefaults.standard.set(press, forKey: "xPress")
                 // Saatte denenerek bulunan alanlar: 03 hava kodu, 04 şimdiki sıcaklık, 05 nem, 08 en düşük, 09 en yüksek, 0a hissedilen
                 tlv(0x02, cb)
                 let isDay = ((cur["is_day"] as? Int) ?? 1) == 1
