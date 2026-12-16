@@ -282,6 +282,24 @@ enum Weather {
         return L
     }
 
+    /// Simge sırası denemesi: solda gönderilen hava kodu (sıcaklık alanından), sağda saatin 24 resimden seçtiğinin sırası.
+    /// Amaç: "Hava güncellendi" saatini kadranı yeniden yüklemeden, hava koduyla değiştirebilmek.
+    static func codeFace(_ s: Design) -> Renderer.Layout {
+        let bg = Bitmap(W, H)
+        bg.ctx.setFillColor(UIColor.black.cgColor); bg.ctx.fill(CGRect(x: 0, y: 0, width: W, height: H))
+        var L = Renderer.Layout(bg: bg)
+        let orange = UIColor(red: 1, green: 0.6, blue: 0.2, alpha: 1), green = UIColor(red: 0.45, green: 1, blue: 0.55, alpha: 1)
+        let t1 = Renderer.textImage(Renderer.font(2, 34), "KOD", orange)
+        let t2 = Renderer.textImage(Renderer.font(2, 34), "RESİM", green)
+        L.items.append(Renderer.Item(4, [t1], W / 4 - t1.w / 2, 110))
+        L.items.append(Renderer.Item(4, [t2], W * 3 / 4 - t2.w / 2, 110))
+        let nd = Renderer.digitSet(Renderer.font(2, 120), orange, orange)
+        L.items.append(Renderer.Item(6, nd.imgs, W / 4, 180, type: typeTemp, align: Align.center, dw: nd.w, dh: nd.h, sample: 26))
+        let ws = Renderer.wordSet(Renderer.font(2, 120), (0..<24).map { String($0) }, green)
+        L.items.append(Renderer.Item(5, ws.imgs, W * 3 / 4 - ws.w / 2, 180, type: typeIcon, sample: 2))
+        return L
+    }
+
     /// Bağlantı simgesi için veri türü arama: her hücre bir türün değerini gösterir; telefon bağlıyken ve değilken karşılaştırılır
     static let linkTypes: [Int] = [3, 5, 6, 7, 8, 10, 11, 18, 19, 21] + Array(24...50) + [53] + Array(55...72) + [74, 75, 76, 77]
     /// İkinci tur: resim listesi (gösterge) türleri; liste değeri kaçsa o rakam görünür

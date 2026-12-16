@@ -317,12 +317,13 @@ final class Model: ObservableObject {
     /// Arka planda yalnız hava gittiyse uygulama açılınca kadranı da (ör. "Hava güncellendi" saati) yenile
     func refreshFaceIfStale() {
         let lastFace = UserDefaults.standard.object(forKey: "lastFace") as? Date ?? .distantPast
-        guard d.showWxTime, deviceId != nil, Date().timeIntervalSince(lastFace) > Model.syncGap else { return }
+        guard !codeTest, d.showWxTime, deviceId != nil, Date().timeIntervalSince(lastFace) > Model.syncGap else { return }
         DispatchQueue.main.asyncAfter(deadline: .now() + 4) { if !self.busy { self.send() } }
     }
 
     /// Uygulama açıldığında: saati ayarla ve hava durumunu gönder (KIE OS olmadan kullanım için)
     func autoSync() {
+        if codeTest { return }   // simge sırası denemesi sürerken kendiliğinden kadran gitmesin
         // son 30 dakika içinde güncelleme yapıldıysa (açılışta ya da arka planda) tekrar yapma
         // bir gönderim 4 dakikadan uzun sürdüyse takılmıştır: kilidi aç, sonraki denemeye izin ver
         if busy && Date().timeIntervalSince(busySince) > 240 { busy = false; up.busy = false; Model.keepLog("Önceki iş takıldı, sıfırlandı. Takıldığı yer: " + String(status.prefix(90)))
@@ -575,6 +576,52 @@ final class Model: ObservableObject {
         for k in list where !all.contains(k) { all.append(k) }
         if all.count > Kisi.max { status = "Saate en fazla \(Kisi.max) kişi gönderilebilir; fazlası eklenmedi." }
         kisiler = Array(all.prefix(Kisi.max))
+    }
+
+    // MARK: simge sırası denemesi (0–47 hava kodları sırayla gider, saat videoya çekilir)
+    @Published var codeTest = false
+    @Published var codeTestNow = ""
+    private var codeFails: [Int] = []
+
+    func codeTestFace() {
+        guard let id = deviceId, !busy else { status = deviceId == nil ? "Önce saati seç." : "Önceki iş sürüyor, biraz bekle."; codeTestNow = status; return }
+        codeTest = true; codeTestNow = "Deneme kadranı gidiyor, saatte KOD ve RESİM yazınca 2. düğmeye bas."
+        let data = Renderer.build(Weather.codeFace(d), d, kind: 1)
+        sendFace(id: id, file: data, label: "Deneme kadranı gönderiliyor…", weather: WeatherFetcher.codeTest(0))
+    }
+
+    func codeTestRun() {
+        guard let id = deviceId, !busy else { codeTestNow = "Önceki iş sürüyor, biraz bekle."; return }
+        codeTest = true; codeFails = []
+        UIApplication.shared.isIdleTimerDisabled = true
+        codeStep(id, 0, 0)
+    }
+
+    private func codeStep(_ id: UUID, _ n: Int, _ tries: Int) {
+        guard codeTest else { return }
+        guard n < 48 else {
+            busy = false
+            UIApplication.shared.isIdleTimerDisabled = false
+            codeTestNow = "Bitti, videoyu durdur." + (codeFails.isEmpty ? "" : " Gitmeyen kodlar: " + codeFails.map(String.init).joined(separator: ", ")) + " Şimdi 3. düğmeye bas."
+            Model.keepLog("Simge denemesi bitti" + (codeFails.isEmpty ? "" : ", gitmeyen: \(codeFails)"))
+            return
+        }
+        busy = true
+        codeTestNow = "Kod \(n) / 47 gidiyor…"
+        up.upload(id: id, file: nil, faceId: 0, weather: WeatherFetcher.codeTest(n)) { ok, _ in
+            if !ok && tries < 1 {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 2) { self.codeStep(id, n, tries + 1) }
+                return
+            }
+            if !ok { self.codeFails.append(n) }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 3) { self.codeStep(id, n + 1, 0) }
+        }
+    }
+
+    func codeTestEnd() {
+        codeTest = false; codeTestNow = ""; busy = false
+        UIApplication.shared.isIdleTimerDisabled = false
+        send()
     }
 
     func sendLinkProbe() {
@@ -1218,6 +1265,7 @@ struct ContentView: View {
                 if let st = UserDefaults.standard.string(forKey: "keepStuck") {
                     Text("Son takılma: " + st).font(.footnote).foregroundColor(Color(red: 1, green: 0.45, blue: 0.45))
                 }
+                CodeTestRow(m: m)
                 Toggle("Deneme: 2 dakikada bir gönder (1 saat)", isOn: Binding(get: { Model.testOn }, set: { on in
                     if on { UserDefaults.standard.set(Date().addingTimeInterval(3600), forKey: "testUntil") } else { UserDefaults.standard.removeObject(forKey: "testUntil") }
                     m.objectWillChange.send()
