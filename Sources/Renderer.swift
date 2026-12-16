@@ -832,13 +832,13 @@ enum Renderer {
             let wk = CGFloat(s.size("havasaat")), col = UIColor(white: 1, alpha: L.wxTimeSmall ? 0.55 : 0.75)
             var fs = (L.wxTimeSmall ? 16 : 20) * wk
             let maxW = advance(font(2, fs), "Hava güncellendi 00:00")
-            while fs > 11, advance(font(2, fs), "Hava güncellendi: saat 00") > maxW { fs -= 0.5 }
-            let lab = textImage(font(2, fs), "Hava güncellendi: saat", col)
-            let ws = wordSet(font(2, fs), WxStamp.labels, col)
+            while fs > 11, advance(font(2, fs), "Hava güncellendi 00:00") > maxW { fs -= 0.5 }
+            let lab = textImage(font(2, fs), "Hava güncellendi", col)
+            let ws = wordSet(font(2, fs), WxStamp.labels(WxStamp.layoutStart), col)
             let x0 = W / 2 - (lab.w + ws.w) / 2, y = L.wxTimeY ?? (H - 122)
             let at = UserDefaults.standard.object(forKey: "xAt") as? Date ?? Date()
             let a = Item(4, [lab], x0, y)
-            let b = Item(5, ws.imgs, x0 + lab.w, y + (lab.h - ws.h) / 2, type: Weather.typeIcon, sample: WxStamp.slotFor(hour: Calendar.current.component(.hour, from: at)))
+            let b = Item(5, ws.imgs, x0 + lab.w, y + (lab.h - ws.h) / 2, type: Weather.typeIcon, sample: WxStamp.slotAt(at, WxStamp.layoutStart))
             a.tag = "havasaat"; b.tag = "havasaat"
             L.items.append(a); L.items.append(b)
         } else if s.showWxTime, ![97, 98, 99].contains(s.template) {

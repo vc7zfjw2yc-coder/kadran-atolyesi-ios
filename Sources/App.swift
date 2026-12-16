@@ -357,14 +357,15 @@ final class Model: ObservableObject {
             }
         }
         let since = Date().timeIntervalSince(lastSync ?? .distantPast)
-        if since > Model.syncGap {
+        let due = WxStamp.onFace && !Model.testOn ? WxStamp.due(lastSync) : since > Model.syncGap
+        if due {
             let why = !auto ? "otomatik güncelleme kapalı" : busy ? "meşgul (önceki gönderim sürüyor)" : deviceId == nil ? "saat seçili değil" : Date().timeIntervalSince(lastAuto) <= Model.retryGap ? (Model.testOn ? "1 dk içinde denendi, bekliyor" : "10 dk içinde denendi, bekliyor") : nil
             // "10 dk içinde denendi" kaydı az önceki denemenin sonucunu (Tamam / hata) silmesin: o sonuç görünür kalsın
             let prev = UserDefaults.standard.string(forKey: "keepLog") ?? ""
             let quietSkip = why?.contains("dk içinde denendi") == true && !prev.isEmpty && !prev.contains("Atlandı")
             if let w = why, !quietSkip { Model.keepLog("Atlandı: " + w) }
         }
-        guard auto, !busy, deviceId != nil, since > Model.syncGap, Date().timeIntervalSince(lastAuto) > Model.retryGap else { return }
+        guard auto, !busy, deviceId != nil, due, Date().timeIntervalSince(lastAuto) > Model.retryGap else { return }
         Model.keepLog("Gönderim başladı" + (UIApplication.shared.applicationState == .background ? " (arka planda)" : ""))
         lastAuto = Date()
         // Hava kadranı ve Canlı bulut: arka plan/tahmin kadrana çizili; 3 saatten eskiyse kadranı da yenile
@@ -671,6 +672,9 @@ final class Model: ObservableObject {
         status = label.isEmpty ? "Kadran hazırlanıyor…" : label
         let s = d, ph = photo
         let line = FaceLine.key(d)
+        // güncelleme saatinin yarım saatleri bu andan başlar (hava alınmadıysa son havanın saatinden)
+        let wxStart = WxStamp.floorHalf(weather != nil ? Date() : UserDefaults.standard.object(forKey: "xAt") as? Date ?? Date())
+        WxStamp.building = wxStart
         DispatchQueue.global(qos: .userInitiated).async {
             // Meşhur yer kadranı: ilçe değiştiyse önce yeni yerin fotoğrafını getir
             if file == nil && (Gallery.name(s.template) ?? "").hasPrefix("Meşhur yer") {
@@ -683,7 +687,7 @@ final class Model: ObservableObject {
             let data = file ?? Renderer.buildFile(s, photo: ph)
             let stamped = file == nil && s.wxStamp && WxStamp.isStamped(Renderer.layout(s, photo: ph))
             let wxSlot = WxStamp.nowSlot
-            self.up.upload(id: id, file: data, faceId: FaceBuilder.crc16(data), weather: file == nil ? WxStamp.withFace(weather, stamped: stamped) : weather) { ok, m in
+            self.up.upload(id: id, file: data, faceId: FaceBuilder.crc16(data), weather: file == nil ? WxStamp.withFace(weather, stamped: stamped, start: wxStart) : weather) { ok, m in
                 self.busy = false
                 Model.keepLog((ok ? "Tamam: " : "") + m + (weather == nil && !self.faceInBg ? " (hava alınamadı)" : ""))
                 // yarıda kaldıysa (saat "Yükseltme başarısız" der, eski kadranda kalır) 2 dakika sonra yeniden dene
@@ -691,7 +695,8 @@ final class Model: ObservableObject {
                 // yarıda kalan kadran gönderiminde saat kendi hazır kadranına (renkli şeritler) düşüyor: işaretle, en kısa sürede yeniden gönder
                 UserDefaults.standard.set(!ok, forKey: "faceBroken")
                 // gönderim sürerken yeni cevapsız geldiyse kadran bir kez daha gitsin
-                if ok { WxStamp.onFace = stamped; UserDefaults.standard.set(wxSlot, forKey: "faceWxSlot") }
+                WxStamp.building = nil
+                if ok { WxStamp.onFace = stamped; WxStamp.faceStart = stamped ? wxStart : nil; UserDefaults.standard.set(wxSlot, forKey: "faceWxSlot") }
                 if ok { FaceLine.onFace = line; UserDefaults.standard.set(lm, forKey: "lmOnFace")
                     // kadran fotoğrafsız gitti ama gönderim sırasında fotoğraf bulunduysa bir kez daha gitsin
                     let lmLate = lm == "" && !Landmark.title.isEmpty

@@ -10,13 +10,24 @@ enum WxStamp {
     /// Saatte videoyla ölçüldü: 0–47 hava kodu → saatin seçtiği resmin sırası
     static let slot: [Int] = [21, 22, 8, 20, 20, 14, 14, 14, 5, 3, 5, 3, 3, 16, 17, 0, 15, 6, 9, 4, 4, 4, 4, 23,
                               23, 2, 2, 2, 2, 12, 11, 1, 18, 2, 2, 14, 7, 13, 13, 13, 3, 6, 17, 6, 11, 19, 17, 19]
-    /// 10. resmi seçen kod yok: 23 resim kalıyor, 03 ile 04 aynı resmi paylaşır
+    /// 10. resmi seçen kod yok: 23 resim kalıyor. Kadran her yüklendiğinde bunlara o andan başlayan 23 yarım saat yazılır
+    /// (14:30, 15:00 …, 11,5 saat). Sona yaklaşınca kadran bir kez yenilenir ve yeni yarım saatleri alır.
     static let used: [Int] = Array(0...9) + Array(11...23)
-    static func slotFor(hour h: Int) -> Int { used[h <= 3 ? h : h - 1] }
-    static func codeFor(hour h: Int) -> Int { slot.firstIndex(of: slotFor(hour: h)) ?? 26 }
-    static var labels: [String] {
-        var o = [String](repeating: "--", count: 24)
-        for h in 0..<24 where h != 4 { o[slotFor(hour: h)] = h == 3 ? "3-4" : String(format: "%02d", h) }
+    static func floorHalf(_ d: Date) -> Date { Date(timeIntervalSince1970: floor(d.timeIntervalSince1970 / 1800) * 1800) }
+    /// Gönderilmekte olan kadranın başlangıcı (önizlemede nil: şimdiden başlar)
+    static var building: Date? = nil
+    static var layoutStart: Date { building ?? floorHalf(ud.object(forKey: "xAt") as? Date ?? Date()) }
+    /// Saatteki kadranın başlangıcı
+    static var faceStart: Date? {
+        get { ud.object(forKey: "stampStart") as? Date }
+        set { if let v = newValue { ud.set(v, forKey: "stampStart") } else { ud.removeObject(forKey: "stampStart") } }
+    }
+    static func index(_ at: Date, _ start: Date) -> Int { Int(floor(floorHalf(at).timeIntervalSince(start) / 1800 + 0.5)) }
+    static func slotAt(_ at: Date, _ start: Date) -> Int { used[max(0, min(used.count - 1, index(at, start)))] }
+    static func labels(_ start: Date) -> [String] {
+        let f = DateFormatter(); f.dateFormat = "HH:mm"
+        var o = [String](repeating: "--:--", count: 24)
+        for (k, sl) in used.enumerated() { o[sl] = f.string(from: start.addingTimeInterval(Double(k) * 1800)) }
         return o
     }
 
@@ -30,12 +41,12 @@ enum WxStamp {
     static var onFace: Bool { get { ud.bool(forKey: "stampOnFace") } set { ud.set(newValue, forKey: "stampOnFace") } }
 
     /// Hava paketindeki kodun (alan 03) yerine güncelleme saatini koyar
-    static func stamp(_ p: [UInt8], _ at: Date) -> [UInt8] {
+    static func stamp(_ p: [UInt8], _ at: Date, _ start: Date) -> [UInt8] {
         var o = p, i = 0
         while i + 1 < o.count {
             let n = Int(o[i + 1])
             if o[i] == 0x03, n >= 1, i + 2 < o.count {
-                o[i + 2] = UInt8(codeFor(hour: Calendar.current.component(.hour, from: at)))
+                o[i + 2] = UInt8(slot.firstIndex(of: slotAt(at, start)) ?? 26)
                 return o
             }
             i += 2 + n
@@ -44,19 +55,25 @@ enum WxStamp {
     }
 
     /// Yalnız hava gönderilirken: saatteki kadrana uygun paket
-    static func outgoing(_ p: [UInt8]) -> [UInt8] { onFace ? stamp(p, Date()) : p }
-
-    /// Kadranla birlikte giden paket. Kadranın yöntemi değiştiyse hava alınmamış olsa da son paket gider, yoksa yanlış resim görünür.
-    static func withFace(_ weather: [UInt8]?, stamped: Bool) -> [UInt8]? {
-        if let w = weather { return stamped ? stamp(w, Date()) : w }
-        guard stamped != onFace, let last = ud.data(forKey: "lastWx") else { return nil }
-        let p = [UInt8](last)
-        return stamped ? stamp(p, ud.object(forKey: "xAt") as? Date ?? Date()) : p
+    static func outgoing(_ p: [UInt8]) -> [UInt8] {
+        guard onFace, let st = faceStart else { return p }
+        return stamp(p, Date(), st)
     }
+
+    /// Kadranla birlikte giden paket. Yarım saatler kadranla birlikte değiştiği için hava alınmamış olsa da son paket yeni sırayla gider.
+    static func withFace(_ weather: [UInt8]?, stamped: Bool, start: Date) -> [UInt8]? {
+        if let w = weather { return stamped ? stamp(w, Date(), start) : w }
+        guard stamped || onFace, let last = ud.data(forKey: "lastWx") else { return nil }
+        let p = [UInt8](last)
+        return stamped ? stamp(p, ud.object(forKey: "xAt") as? Date ?? Date(), start) : p
+    }
+
+    /// Yarım saatlik hava gönderimi tam :00 ve :30'da olsun ki yazan saat gerçek saat olsun
+    static func due(_ last: Date?) -> Bool { floorHalf(Date()) > floorHalf(last ?? .distantPast) }
 
     static func isStamped(_ L: Renderer.Layout) -> Bool { L.items.contains { $0.kind == 5 && ($0.tag == "havasaat" || $0.tag == "havakisa") } }
 
-    /// Hava durumunun altına küçük "↻ 20" koyar; kadranda hava yoksa bir şey eklemez
+    /// Hava durumunun altına küçük "↻ 20:30" koyar; kadranda hava yoksa bir şey eklemez
     static func addShort(_ L: inout Renderer.Layout, _ s: Design) -> Bool {
         guard s.wxShort, ![97, 98, 99].contains(s.template), let at = ud.object(forKey: "xAt") as? Date else { return false }
         let wx = L.items.filter { ($0.kind == 5 || $0.kind == 6) && $0.tag == nil && [Weather.typeTemp, Weather.typeUnit, Weather.typeIcon].contains($0.type) }
@@ -69,13 +86,13 @@ enum WxStamp {
         // ok yazı tipinde yok, küçük ve kesik çıkıyordu: simge olarak çiz
         let arrow = Bitmap(24, 24)
         Gallery.symAny(arrow, ["arrow.clockwise"], 18, .white, cx: 12, cy: 12)
-        let ws = Renderer.wordSet(f, labels, .white)
+        let ws = Renderer.wordSet(f, labels(layoutStart), .white)
         let w = arrow.w + 2 + ws.w, H = FaceBuilder.H, W = FaceBuilder.W
         let x = max(8, min(W - 8 - w, Int(r.midX) - w / 2))
         // altta yer yoksa üstüne
         let y = Int(r.maxY) + 2 + ws.h <= H - 8 ? Int(r.maxY) + 2 : max(8, Int(r.minY) - 2 - ws.h)
         let a = Renderer.Item(4, [arrow], x, y + (ws.h - arrow.h) / 2)
-        let b = Renderer.Item(5, ws.imgs, x + arrow.w + 2, y, type: Weather.typeIcon, sample: slotFor(hour: Calendar.current.component(.hour, from: at)))
+        let b = Renderer.Item(5, ws.imgs, x + arrow.w + 2, y, type: Weather.typeIcon, sample: slotAt(at, layoutStart))
         a.tag = "havakisa"; b.tag = "havakisa"
         L.items.append(a); L.items.append(b)
         return true
@@ -83,8 +100,11 @@ enum WxStamp {
 
     /// Dakikalık kontrol: kadrana çizili hava simgesi eskidiyse kadran bir kez yenilensin
     static func tick() {
-        guard onFace, !ud.bool(forKey: "facePending"), nowSlot != ud.integer(forKey: "faceWxSlot") else { return }
-        Model.keepLog("Hava değişti: kadrandaki simge yenilenecek")
+        guard onFace, !ud.bool(forKey: "facePending") else { return }
+        let last = ud.object(forKey: "xAt") as? Date ?? Date()
+        let ending = faceStart.map { index(last, $0) >= used.count - 1 } ?? true
+        guard ending || nowSlot != ud.integer(forKey: "faceWxSlot") else { return }
+        Model.keepLog(ending ? "Güncelleme saatleri bitiyor: kadran yenilenecek" : "Hava değişti: kadrandaki simge yenilenecek")
         ud.set(true, forKey: "facePending")
     }
 }
@@ -96,7 +116,7 @@ struct WxStampRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Toggle("Saati kadran yüklemeden yenile", isOn: $m.d.wxStamp).tint(acc)
-            Text("Açıkken yalnız saat başı yazar (\"saat 20\") ve her hava güncellemesinde \"Yükseltiliyor\" ekranı çıkmadan değişir. Kadrandaki hava simgesi hava değişince bir yüklemeyle yenilenir. Saatin kendi hava ekranındaki simge yanlış görünür. Değiştirince bir kez Saate gönder.").font(.footnote).foregroundColor(.gray)
+            Text("Açıkken güncelleme saati yarım saatlik yazar (20:00, 20:30) ve her hava güncellemesinde \"Yükseltiliyor\" ekranı çıkmadan değişir. Kadrandaki hava simgesi hava değişince bir yüklemeyle yenilenir. Saatin kendi hava ekranındaki simge yanlış görünür. Değiştirince bir kez Saate gönder.").font(.footnote).foregroundColor(.gray)
         }
     }
 }
@@ -110,7 +130,7 @@ struct WxShortRow: View {
         VStack(alignment: .leading, spacing: 8) {
             Toggle("Havanın altında güncelleme saati", isOn: $m.d.wxShort).tint(acc)
             if m.d.wxShort {
-                Text("Derecenin altında küçük \"↻ 20\" durur: hava en son saat 20'de güncellendi. \"Yükseltiliyor\" ekranı çıkmadan değişir. Yerini önizlemede parmağınla sürükleyebilirsin. Alttaki uzun yazıyı istemezsen \"Havanın güncellendiği saat\"i kapat. Saatin kendi hava ekranındaki simge yanlış görünür. Değiştirince bir kez Saate gönder.").font(.footnote).foregroundColor(.gray)
+                Text("Derecenin altında küçük \"↻ 20:30\" durur: hava en son o yarım saatte güncellendi. \"Yükseltiliyor\" ekranı çıkmadan değişir. Yerini önizlemede parmağınla sürükleyebilirsin. Alttaki uzun yazıyı istemezsen \"Havanın güncellendiği saat\"i kapat. Saatin kendi hava ekranındaki simge yanlış görünür. Değiştirince bir kez Saate gönder.").font(.footnote).foregroundColor(.gray)
             }
         }
     }
