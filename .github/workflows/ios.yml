@@ -3,10 +3,14 @@ name: iOS IPA olustur
 on:
   push:
   workflow_dispatch:
+    inputs:
+      mac:
+        description: Mac turu
+        default: macos-15-intel
 
 jobs:
   build:
-    runs-on: macos-15-intel
+    runs-on: ${{ inputs.mac || 'macos-15-intel' }}
     steps:
       - uses: actions/checkout@v4
       - name: XcodeGen
