@@ -858,13 +858,16 @@ extension Gallery {
     /// Tam halka (tepeden saat yönünde dolar), yuvarlak uç: 11 kare
     static func fullRingFrames(_ d: Int, _ lw: CGFloat, _ color: UIColor, _ track: UIColor) -> [Bitmap] {
         let cen = CGPoint(x: CGFloat(d) / 2, y: CGFloat(d) / 2), r = CGFloat(d) / 2 - lw / 2 - 1
-        return (0...10).map { f in
+        return (0...10).map { (f: Int) -> Bitmap in
             let b = Bitmap(d, d), c = b.ctx
             c.setLineWidth(lw); c.setLineCap(.round)
             c.setStrokeColor(track.cgColor); c.strokeEllipse(in: CGRect(x: cen.x - r, y: cen.y - r, width: 2 * r, height: 2 * r))
             if f > 0 {
                 c.setStrokeColor(color.cgColor)
-                c.addArc(center: cen, radius: r, startAngle: -.pi / 2, endAngle: -.pi / 2 + 2 * .pi * CGFloat(f) / 10 - (f == 10 ? 0.001 : 0), clockwise: false); c.strokePath()
+                let start: CGFloat = -CGFloat.pi / 2
+                let sweep: CGFloat = 2 * CGFloat.pi * CGFloat(f) / 10
+                let gap: CGFloat = f == 10 ? 0.001 : 0
+                c.addArc(center: cen, radius: r, startAngle: start, endAngle: start + sweep - gap, clockwise: false); c.strokePath()
             }
             return b
         }
