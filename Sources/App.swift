@@ -158,6 +158,7 @@ final class Model: ObservableObject {
         NotificationCenter.default.addObserver(forName: Notification.Name("wxSaved"), object: nil, queue: .main) { _ in Smart.reschedule() }
         NotificationCenter.default.addObserver(forName: UIDevice.batteryLevelDidChangeNotification, object: nil, queue: .main) { [weak self] _ in self?.smartTick(); self?.telPilCheck() }
         NotificationCenter.default.addObserver(forName: UIDevice.batteryStateDidChangeNotification, object: nil, queue: .main) { [weak self] _ in self?.telPilCheck() }
+        MissedCalls.shared.start()
         if d.showTelPil { UIDevice.current.isBatteryMonitoringEnabled = true }
         if Smart.phoneBatOn { UIDevice.current.isBatteryMonitoringEnabled = true }
         // pil geçmişi için 15 dakikada bir sessizce oku
@@ -252,6 +253,19 @@ final class Model: ObservableObject {
         ud.set(key, forKey: "telPilKey")
         ud.set(true, forKey: "facePending")
         Model.keepLog("Telefon " + (charging ? "şarja takıldı" : low ? "pili %20'nin altında" : "şarjdan çıkarıldı") + ": kadran yenilenecek")
+    }
+
+    /// Cevapsız arama sayısı değişti: önizlemeyi yenile, kadranı hemen göndermeyi dene.
+    /// Meşgulse ya da sinyal zayıfsa facePending işaretli kalır, dakikalık kontrolde gönderilir.
+    func missedChanged() {
+        render()
+        guard MissedCalls.count != MissedCalls.onFace, deviceId != nil else { return }
+        UserDefaults.standard.set(true, forKey: "facePending")
+        var bt = UIBackgroundTaskIdentifier.invalid
+        bt = UIApplication.shared.beginBackgroundTask { UIApplication.shared.endBackgroundTask(bt); bt = .invalid }
+        // arama bildirimi saate önce ulaşsın
+        DispatchQueue.main.asyncAfter(deadline: .now() + 5) { self.lastBrokenTry = .distantPast; self.autoSync() }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 28) { if bt != .invalid { UIApplication.shared.endBackgroundTask(bt); bt = .invalid } }
     }
 
     /// Kadranda yazan semt, son alınan konumdan farklı mı (konum yazısı açıksa)
@@ -656,6 +670,7 @@ final class Model: ObservableObject {
         busy = true; progress = 0; statusColor = Color(white: 0.6)
         status = label.isEmpty ? "Kadran hazırlanıyor…" : label
         let s = d, ph = photo
+        let missed = d.showMissed ? MissedCalls.count : 0
         DispatchQueue.global(qos: .userInitiated).async {
             // Meşhur yer kadranı: ilçe değiştiyse önce yeni yerin fotoğrafını getir
             if file == nil && (Gallery.name(s.template) ?? "").hasPrefix("Meşhur yer") {
@@ -671,7 +686,8 @@ final class Model: ObservableObject {
                 if !ok { self.retrySoon() } else { self.faceInBg = false }
                 // yarıda kalan kadran gönderiminde saat kendi hazır kadranına (renkli şeritler) düşüyor: işaretle, en kısa sürede yeniden gönder
                 UserDefaults.standard.set(!ok, forKey: "faceBroken")
-                if ok { UserDefaults.standard.set(false, forKey: "facePending"); UserDefaults.standard.set(UserDefaults.standard.string(forKey: "xCity") ?? "", forKey: "faceCity") }
+                // gönderim sürerken yeni cevapsız geldiyse kadran bir kez daha gitsin
+                if ok { MissedCalls.onFace = missed; UserDefaults.standard.set(self.d.showMissed && MissedCalls.count != missed, forKey: "facePending"); UserDefaults.standard.set(UserDefaults.standard.string(forKey: "xCity") ?? "", forKey: "faceCity") }
                 if ok { UserDefaults.standard.set(Date(), forKey: "lastFace"); if weather != nil { self.noteSync() }; UserDefaults.standard.set(Model.skyKey(), forKey: "faceSky") }
                 if ok {
                     var t: String = m + " (\(data.count / 1024) KB, \(FaceBuilder.lastImageCount) resim)"
@@ -1128,6 +1144,10 @@ struct ContentView: View {
             Toggle("Hava durumu", isOn: $m.d.showWeather).tint(acc)
             Toggle("Havanın güncellendiği saat", isOn: $m.d.showWxTime).tint(acc)
             if m.d.showWxTime { sizeRow("havasaat", "Yazı boyutu") }
+            Toggle("Cevapsız arama sayısı", isOn: Binding(get: { m.d.showMissed }, set: { v in MissedCalls.count = 0; m.d.showMissed = v; m.missedChanged() })).tint(acc)
+            if m.d.showMissed {
+                Text("Cevapsız arama gelince \"Hava güncellendi\" satırının yerinde sayısı yazar. Reddettiğin aramalar da sayılır, arayanın adı yazılamaz. Uygulamayı açınca sıfırlanır. Ayarlar'da otomatik güncelleme ve \"Hava durumunu arka planda canlı tut\" açık olmalı.").font(.footnote).foregroundColor(.gray)
+            }
             Toggle("Telefonun pili", isOn: Binding(get: { m.d.showTelPil }, set: { m.d.showTelPil = $0; UIDevice.current.isBatteryMonitoringEnabled = true })).tint(acc)
             Toggle("İlk yağış saati", isOn: $m.d.showRain).tint(acc)
             if m.d.showTelPil || m.d.showRain {

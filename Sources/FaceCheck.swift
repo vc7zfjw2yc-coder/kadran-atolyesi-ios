@@ -32,6 +32,14 @@ enum FaceCheck {
             if let png = UIImage(cgImage: img.cgImage).pngData() {
                 try? png.write(to: dir.appendingPathComponent(String(format: "%03d", t.template) + ".png"))
             }
+            // aynı kadran, cevapsız arama varken
+            MissedCalls.count = 2
+            let L2 = Renderer.layout(d, photo: nil)
+            lines.append("CEVAPSIZ|\(t.template)|\(t.name)|" + (L2.items.contains { $0.tag == "havasaat" } ? "var" : "YOK"))
+            if let png = UIImage(cgImage: Renderer.compose(L2).scaled(205, 251).cgImage).pngData() {
+                try? png.write(to: dir.appendingPathComponent(String(format: "%03d", t.template) + "-cevapsiz.png"))
+            }
+            MissedCalls.count = 0
         }
         let rep = lines.joined(separator: "\n")
         try? rep.write(to: dir.appendingPathComponent("rapor.txt"), atomically: true, encoding: .utf8)

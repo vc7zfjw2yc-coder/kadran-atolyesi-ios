@@ -112,6 +112,8 @@ struct Design: Codable {
     var telPilOn: Bool? = nil, rainOn: Bool? = nil   // kadranda telefonun pili, ilk yağış saati
     var showTelPil: Bool { get { telPilOn ?? false } set { telPilOn = newValue } }
     var showRain: Bool { get { rainOn ?? false } set { rainOn = newValue } }
+    var missedOn: Bool? = nil   // cevapsız arama gelince "Hava güncellendi" satırının yerinde sayısı yazar
+    var showMissed: Bool { get { missedOn ?? true } set { missedOn = newValue } }
     /// kadranın içine yazılı, zamanla değişen bilgiler: kadran 30 dakikada bir yeniden gönderilir
     var liveFace: Bool { showWxTime || showTelPil || showRain }
     var locOn: Bool? = nil      // her kadranda konum (semt) yazısı
@@ -809,7 +811,13 @@ enum Renderer {
             it.tag = "vardiya"
             L.items.append(it)
         }
-        if s.showWxTime, ![97, 98, 99].contains(s.template) {
+        if s.showMissed, MissedCalls.count > 0, ![97, 98, 99].contains(s.template) {
+            // cevapsız arama: "Hava güncellendi" satırının yerine geçer, sayı sıfırlanınca hava yazısı geri gelir
+            let img = textImage(font(2, 20 * CGFloat(s.size("havasaat"))), MissedCalls.text, UIColor(red: 1, green: 0.42, blue: 0.38, alpha: 1))
+            let it = Item(4, [img], W / 2 - img.w / 2, (L.wxTimeY ?? (H - 122)) - (L.wxTimeSmall ? 2 : 0))
+            it.tag = "havasaat"
+            L.items.append(it)
+        } else if s.showWxTime, ![97, 98, 99].contains(s.template) {
             let at = UserDefaults.standard.object(forKey: "xAt") as? Date
             let f = DateFormatter(); f.dateFormat = "HH:mm"
             let wk = CGFloat(s.size("havasaat"))   // kullanıcının seçtiği boyut: yazı bu büyüklükte çizilir (net kalsın)
