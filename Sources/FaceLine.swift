@@ -11,7 +11,7 @@ enum FaceLine {
     static func current(_ s: Design) -> (text: String, color: UIColor)? {
         if s.showMissed, MissedCalls.count > 0 { return (MissedCalls.text, UIColor(red: 1, green: 0.42, blue: 0.38, alpha: 1)) }
         if let n = note { return (n, UIColor(red: 1, green: 0.82, blue: 0.35, alpha: 1)) }
-        if Car.onFaceOn, let c = Car.text { return (c, UIColor(red: 0.5, green: 0.85, blue: 1, alpha: 1)) }
+        if Car.onFaceOn, Car.fresh, let c = Car.text { return (c, UIColor(red: 0.5, green: 0.85, blue: 1, alpha: 1)) }
         return nil
     }
     /// Şu an yazması gereken satır; boş: hava yazısı
@@ -53,6 +53,12 @@ enum FaceLine {
 enum Car {
     private static var ud: UserDefaults { .standard }
     static var onFaceOn: Bool { get { ud.object(forKey: "carFace") as? Bool ?? true } set { ud.set(newValue, forKey: "carFace") } }
+    /// Yazı park ettikten sonra kaç dakika kadranda kalsın (0: arabaya binene kadar). Yer uygulamada kayıtlı kalır.
+    static var faceMinutes: Int { get { ud.object(forKey: "carFaceMin") as? Int ?? 30 } set { ud.set(newValue, forKey: "carFaceMin") } }
+    static var fresh: Bool {
+        guard let t = at else { return false }
+        return faceMinutes == 0 || Date().timeIntervalSince(t) < Double(faceMinutes) * 60
+    }
     static var at: Date? { ud.object(forKey: "carAt") as? Date }
     static var place: String { ud.string(forKey: "carPlace") ?? "" }
     static var text: String? {
@@ -190,6 +196,7 @@ struct FaceLineSettings: View {
     let acc: Color
     @State private var text = ""
     @State private var carFace = Car.onFaceOn
+    @State private var carMin = Car.faceMinutes
     @State private var working = false
     @State private var msg = ""
     @State private var rev = 0
@@ -225,6 +232,14 @@ struct FaceLineSettings: View {
         Toggle("Arabanın yeri kadranda", isOn: Binding(get: { carFace }, set: { v in
             carFace = v; Car.onFaceOn = v; Model.shared.missedChanged(delay: 0)
         })).tint(acc)
+        if carFace {
+            Picker("Kadranda kalma süresi", selection: Binding(get: { carMin }, set: { v in
+                carMin = v; Car.faceMinutes = v; Model.shared.missedChanged(delay: 0)
+            })) {
+                Text("30 dk").tag(30); Text("1 saat").tag(60); Text("3 saat").tag(180); Text("Binene kadar").tag(0)
+            }.pickerStyle(.segmented)
+            Text("Süre dolunca yazı kadrandan kalkar, arabanın yeri burada kayıtlı kalır.").font(.footnote).foregroundColor(.gray)
+        }
         if let t = Car.text {
             Text(t).font(.footnote).foregroundColor(acc)
             HStack {
