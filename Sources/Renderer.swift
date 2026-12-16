@@ -116,6 +116,8 @@ struct Design: Codable {
     var showMissed: Bool { get { missedOn ?? true } set { missedOn = newValue } }
     /// kadranın içine yazılı, zamanla değişen bilgiler: kadran 30 dakikada bir yeniden gönderilir
     var liveFace: Bool { (showWxTime && !wxStamp) || showTelPil || showRain }
+    var wxShortOn: Bool? = nil   // güncelleme saati yalnız sayı olarak, hava durumunun altında
+    var wxShort: Bool { get { wxShortOn ?? false } set { wxShortOn = newValue } }
     var wxStampOn: Bool? = nil   // güncelleme saati kadran yüklenmeden, hava koduyla değişir (yalnız saat başı)
     var wxStamp: Bool { get { wxStampOn ?? false } set { wxStampOn = newValue } }
     var locOn: Bool? = nil      // her kadranda konum (semt) yazısı
@@ -813,6 +815,8 @@ enum Renderer {
             it.tag = "vardiya"
             L.items.append(it)
         }
+        // kısa güncelleme saati: hava durumunun altında yalnız sayı ("↻ 20"); alt satır cevapsız, yazı ve arabaya kalır
+        let short = WxStamp.addShort(&L, s)
         if let fl = FaceLine.current(s), ![97, 98, 99].contains(s.template) {
             // cevapsız, yazı ya da araba: "Hava güncellendi" satırının yerine geçer, bitince hava yazısı geri gelir
             let wk = CGFloat(s.size("havasaat"))
@@ -824,6 +828,8 @@ enum Renderer {
             let it = Item(4, [img], W / 2 - img.w / 2, (L.wxTimeY ?? (H - 122)) - (L.wxTimeSmall ? 2 : 0))
             it.tag = "havasaat"
             L.items.append(it)
+        } else if short {
+            // saat zaten havanın altında yazıyor
         } else if s.showWxTime, s.wxStamp, UserDefaults.standard.object(forKey: "xAt") != nil, ![97, 98, 99].contains(s.template) {
             let wk = CGFloat(s.size("havasaat")), col = UIColor(white: 1, alpha: L.wxTimeSmall ? 0.55 : 0.75)
             var fs = (L.wxTimeSmall ? 16 : 20) * wk
@@ -940,7 +946,7 @@ enum Renderer {
         // hava kodu güncelleme saatini taşıyorsa hava simgesi ve hava yazısı canlı olamaz: şu anki hava çizilir
         if WxStamp.isStamped(L) {
             L.items = L.items.map { it in
-                guard it.kind == 5, it.type == Weather.typeIcon, it.tag != "havasaat" else { return it }
+                guard it.kind == 5, it.type == Weather.typeIcon, it.tag != "havasaat", it.tag != "havakisa" else { return it }
                 let n = Item(4, [it.imgs[min(WxStamp.nowSlot, it.imgs.count - 1)]], it.x, it.y)
                 n.tag = it.tag
                 return n
@@ -952,6 +958,7 @@ enum Renderer {
         func cnt() -> Int { let b = Renderer.bakeSet(L); return L.items.filter { $0.kind != 8 && !b.contains(ObjectIdentifier($0)) }.count }
         if cnt() > 15, L.items.contains(where: { $0.kind == 5 && $0.type == typeLink }) { L.items.removeAll { $0.kind == 5 && $0.type == typeLink }; dropped.append("Bağlantı simgesi") }
         if cnt() > 15, L.items.contains(where: { $0.tag == "havasaat" }) { L.items.removeAll { $0.tag == "havasaat" }; dropped.append("Hava güncellendi") }
+        if cnt() > 15, L.items.contains(where: { $0.tag == "havakisa" }) { L.items.removeAll { $0.tag == "havakisa" }; dropped.append("Hava saati") }
         lastDropped = dropped
         // güvenlik: ekran dışına taşan öğe saatte siyah ekrana yol açar, içeri it
         // önce gruplar bütün olarak (parçaları birbirinden ayrılmasın), sonra tek kalan öğeler
@@ -1067,7 +1074,7 @@ enum Renderer {
             if gs[m.0] == nil { gs[m.0] = Group(key: m.0, name: m.1, rect: b, items: [it]); order.append(m.0) }
             else { gs[m.0]!.items.append(it); gs[m.0]!.rect = gs[m.0]!.rect.union(b) }
         }
-        let tagNames = ["sayac": "Sayaç", "not": "Not", "doviz": "Döviz ve altın", "harcama": "Market ve fatura", "namaz": "Namaz vakti", "vardiya": "Vardiya", "havasaat": "Hava saati", "konum": "Konum", "telpil": "Telefon pili", "yagmur": "Yağmur saati", "halka": "Halkalar", "dijital": "Dijital saat", "pil": "Pil", "kart": "Adım kartı", "sabit_hava": "Hava", "sabit_halka": "Halkalar", "sabit_pil": "Pil halkası"]
+        let tagNames = ["sayac": "Sayaç", "not": "Not", "doviz": "Döviz ve altın", "harcama": "Market ve fatura", "namaz": "Namaz vakti", "vardiya": "Vardiya", "havasaat": "Hava saati", "havakisa": "Hava saati (kısa)", "konum": "Konum", "telpil": "Telefon pili", "yagmur": "Yağmur saati", "halka": "Halkalar", "dijital": "Dijital saat", "pil": "Pil", "kart": "Adım kartı", "sabit_hava": "Hava", "sabit_halka": "Halkalar", "sabit_pil": "Pil halkası"]
         for it in L.items {
             guard let tg = it.tag else { continue }
             if gs[tg] != nil { gs[tg]!.items.append(it); gs[tg]!.rect = gs[tg]!.rect.union(box(it)); continue }
