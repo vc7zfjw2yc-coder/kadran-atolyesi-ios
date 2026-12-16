@@ -58,17 +58,34 @@ enum Landmark {
         if ud.string(forKey: "lmTryIlce") == cur, let t = ud.object(forKey: "lmTryAt") as? Date, Date().timeIntervalSince(t) < 600 { return false }
         ud.set(cur, forKey: "lmTryIlce"); ud.set(Date(), forKey: "lmTryAt")
         let la = ud.double(forKey: "lat"), lo = ud.double(forKey: "lon")
-        var found: (String, UIImage)? = nil
-        if !se.isEmpty { found = await find(la, lo, il, semt: se) }
-        if found == nil { found = await find(la, lo, il, semt: nil) }   // semtte bilinen yer yoksa ilçenin meşhur yeri
-        if found == nil { found = await commons(la, lo, il) }   // Vikipedi'de yoksa: Wikimedia Commons'taki yakın fotoğraflar
+        skipHits = 0
+        var found = await search(la, lo, il, se)
+        // bütün adaylar "Başka yer göster" ile atlanmışsa kadran boş kalmasın: yalnız en son atlanan hariç baştan başla
+        if found == nil, skipHits > 0, skipped.count > 1 {
+            ud.set(Array(skipped.suffix(1)), forKey: "lmSkip")
+            found = await search(la, lo, il, se)
+        }
         guard let (name, img) = found,
               let jpg = img.jpegData(compressionQuality: 0.85) else { return false }
         try? jpg.write(to: file)
         ud.set(name, forKey: "lmTitle"); ud.set(cur, forKey: "lmIlce")
         cacheKey = "-"
+        // saatteki kadran fotoğrafsız ("aranıyor…") gittiyse yeni fotoğrafla yeniden gitsin
+        if ud.string(forKey: "lmOnFace") == "" { ud.set(true, forKey: "facePending") }
         await MainActor.run { Model.keepLog("Meşhur yer: \(name) (\(cur.replacingOccurrences(of: "|", with: ", ")))") }
         return true
+    }
+
+    /// Aramada "atlandı" listesi yüzünden elenen aday sayısı
+    private static var skipHits = 0
+    /// Fotoğrafında insan çıkan Vikipedi yerleri: bir daha denenmez
+    private static var peoplePlaces: [String] { ud.stringArray(forKey: "lmPeople") ?? [] }
+
+    /// Sırayla: semtin yeri, ilçenin yeri, Wikimedia Commons'taki yakın fotoğraflar
+    private static func search(_ la: Double, _ lo: Double, _ il: String, _ se: String) async -> (String, UIImage)? {
+        if !se.isEmpty, let f = await find(la, lo, il, semt: se) { return f }
+        if let f = await find(la, lo, il, semt: nil) { return f }
+        return await commons(la, lo, il)
     }
 
     /// Vikipedi'de ilçede fotoğraflı bilinen yer yoksa: Commons'ta 5 km içinde çekilmiş, adı anlamlı, ilçeye ait bir fotoğraf
@@ -117,7 +134,7 @@ enum Landmark {
             if letters < 5 || low.hasPrefix("img") || low.hasPrefix("dsc") || bad.contains(where: { low.contains($0) }) { continue }
             if name.count > 40 { name = String(name.prefix(39)) + "…" }
             // kadranda kısaltılmış ad saklanıyor: atlama listesiyle kısaltılmış adı karşılaştır (önceden aynı fotoğraf tekrar geliyordu)
-            if skipped.contains(name) { continue }
+            if skipped.contains(name) { skipHits += 1; continue }
             list.append((name, url, la, lo, here.distance(from: CLLocation(latitude: la, longitude: lo))))
         }
         list.sort { $0.d < $1.d }
@@ -178,7 +195,7 @@ enum Landmark {
     private struct Cand { let title: String; let thumb: String; let lat: Double; let lon: Double; let score: Double; let desc: String }
 
     /// semt verilirse: 3 km içinde, o semtteki (ya da 1,5 km yakınındaki) yer; yoksa nil
-    static func find(_ lat: Double, _ lon: Double, _ ilce: String, semt: String?) async -> (String, UIImage)? {
+    static func find(_ lat: Double, _ lon: Double, _ ilce: String, semt: String?, tries: Int = 4) async -> (String, UIImage)? {
         func pagesFor(_ gen: [URLQueryItem]) async -> [String: Any] {
             var c = URLComponents(string: "https://tr.wikipedia.org/w/api.php")!
             c.queryItems = [.init(name: "action", value: "query"), .init(name: "format", value: "json")] + gen + [
@@ -217,7 +234,8 @@ enum Landmark {
             let low = t.lowercased(with: Locale(identifier: "tr_TR"))
             if skipWords.contains(where: { low.contains($0) || desc.contains($0) }) { continue }
             if skipImg.contains(where: { th.lowercased().contains($0) }) { continue }
-            if skipped.contains(t) { continue }
+            if peoplePlaces.contains(t) { continue }
+            if skipped.contains(t) { skipHits += 1; continue }
             let views = ((p["pageviews"] as? [String: Any]) ?? [:]).values.compactMap { $0 as? Int }.reduce(0, +)
             let d = here.distance(from: CLLocation(latitude: la, longitude: lo))
             if d > 20000 { continue }   // ilçe adıyla aramada çıkan uzak yerler
@@ -264,7 +282,11 @@ enum Landmark {
         var r2 = URLRequest(url: u, timeoutInterval: 20)
         r2.setValue("KadranAtolyesi/1.0 (iOS; kisisel kullanim)", forHTTPHeaderField: "User-Agent")
         guard let (img, _) = try? await URLSession.shared.data(for: r2), let ui = UIImage(data: img) else { return nil }
-        if hasPeople(ui) { return nil }   // Vikipedi fotoğrafında insanlar varsa Commons'ta mekân fotoğrafı aranır
+        if hasPeople(ui) {
+            // fotoğrafta insan var: bu yeri işaretle, sıradaki adayı dene (önceden arama burada bitiyordu)
+            ud.set(Array((peoplePlaces + [pick.title]).suffix(60)), forKey: "lmPeople")
+            return tries > 1 ? await find(lat, lon, ilce, semt: semt, tries: tries - 1) : nil
+        }
         var name = pick.title
         if let i = name.firstIndex(of: "(") { name = String(name[..<i]).trimmingCharacters(in: .whitespaces) }
         return (name, ui.downsized(maxSide: 1000))

@@ -678,6 +678,8 @@ final class Model: ObservableObject {
                 Task { _ = await Landmark.refreshIfNeeded(); sem.signal() }
                 _ = sem.wait(timeout: .now() + 30)
             }
+            // kadrana çizilen meşhur yer (boş: fotoğraf henüz bulunamadı)
+            let lm: String? = file == nil && (Gallery.name(s.template) ?? "").hasPrefix("Meşhur yer") ? Landmark.title : nil
             let data = file ?? Renderer.buildFile(s, photo: ph)
             self.up.upload(id: id, file: data, faceId: FaceBuilder.crc16(data), weather: weather) { ok, m in
                 self.busy = false
@@ -687,7 +689,10 @@ final class Model: ObservableObject {
                 // yarıda kalan kadran gönderiminde saat kendi hazır kadranına (renkli şeritler) düşüyor: işaretle, en kısa sürede yeniden gönder
                 UserDefaults.standard.set(!ok, forKey: "faceBroken")
                 // gönderim sürerken yeni cevapsız geldiyse kadran bir kez daha gitsin
-                if ok { MissedCalls.onFace = missed; UserDefaults.standard.set(self.d.showMissed && MissedCalls.count != missed, forKey: "facePending"); UserDefaults.standard.set(UserDefaults.standard.string(forKey: "xCity") ?? "", forKey: "faceCity") }
+                if ok { MissedCalls.onFace = missed; UserDefaults.standard.set(lm, forKey: "lmOnFace")
+                    // kadran fotoğrafsız gitti ama gönderim sırasında fotoğraf bulunduysa bir kez daha gitsin
+                    let lmLate = lm == "" && !Landmark.title.isEmpty
+                    UserDefaults.standard.set((self.d.showMissed && MissedCalls.count != missed) || lmLate, forKey: "facePending"); UserDefaults.standard.set(UserDefaults.standard.string(forKey: "xCity") ?? "", forKey: "faceCity") }
                 if ok { UserDefaults.standard.set(Date(), forKey: "lastFace"); if weather != nil { self.noteSync() }; UserDefaults.standard.set(Model.skyKey(), forKey: "faceSky") }
                 if ok {
                     var t: String = m + " (\(data.count / 1024) KB, \(FaceBuilder.lastImageCount) resim)"
