@@ -16,18 +16,19 @@ enum WxStamp {
     static func floorHalf(_ d: Date) -> Date { Date(timeIntervalSince1970: floor(d.timeIntervalSince1970 / 1800) * 1800) }
     /// Gönderilmekte olan kadranın başlangıcı (önizlemede nil: şimdiden başlar)
     static var building: Date? = nil
-    static var layoutStart: Date { building ?? floorHalf(ud.object(forKey: "xAt") as? Date ?? Date()) }
+    static var layoutStart: Date { building ?? (ud.object(forKey: "xAt") as? Date ?? Date()) }
     /// Saatteki kadranın başlangıcı
     static var faceStart: Date? {
         get { ud.object(forKey: "stampStart") as? Date }
         set { if let v = newValue { ud.set(v, forKey: "stampStart") } else { ud.removeObject(forKey: "stampStart") } }
     }
-    static func index(_ at: Date, _ start: Date) -> Int { Int(floor(floorHalf(at).timeIntervalSince(start) / 1800 + 0.5)) }
+    static func index(_ at: Date, _ start: Date) -> Int { Int(floor(floorHalf(at).timeIntervalSince(floorHalf(start)) / 1800 + 0.5)) }
     static func slotAt(_ at: Date, _ start: Date) -> Int { used[max(0, min(used.count - 1, index(at, start)))] }
+    /// İlk resim kadranın gittiği gerçek dakika (14:37), sonrakiler yarım saatler (15:00, 15:30 …): hava o saatlerde gönderiliyor
     static func labels(_ start: Date) -> [String] {
         let f = DateFormatter(); f.dateFormat = "HH:mm"
         var o = [String](repeating: "--:--", count: 24)
-        for (k, sl) in used.enumerated() { o[sl] = f.string(from: start.addingTimeInterval(Double(k) * 1800)) }
+        for (k, sl) in used.enumerated() { o[sl] = f.string(from: k == 0 ? start : floorHalf(start).addingTimeInterval(Double(k) * 1800)) }
         return o
     }
 

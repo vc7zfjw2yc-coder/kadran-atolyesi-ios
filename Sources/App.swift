@@ -672,8 +672,8 @@ final class Model: ObservableObject {
         status = label.isEmpty ? "Kadran hazırlanıyor…" : label
         let s = d, ph = photo
         let line = FaceLine.key(d)
-        // güncelleme saatinin yarım saatleri bu andan başlar (hava alınmadıysa son havanın saatinden)
-        let wxStart = WxStamp.floorHalf(weather != nil ? Date() : UserDefaults.standard.object(forKey: "xAt") as? Date ?? Date())
+        // güncelleme saati bu andan başlar (hava alınmadıysa son havanın saatinden)
+        let wxStart: Date = weather != nil ? Date() : (UserDefaults.standard.object(forKey: "xAt") as? Date ?? Date())
         WxStamp.building = wxStart
         DispatchQueue.global(qos: .userInitiated).async {
             // Meşhur yer kadranı: ilçe değiştiyse önce yeni yerin fotoğrafını getir
