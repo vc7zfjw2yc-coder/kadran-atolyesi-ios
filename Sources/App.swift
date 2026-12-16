@@ -1128,9 +1128,8 @@ struct ContentView: View {
             if (Gallery.name(m.d.template) ?? "").hasPrefix("Meşhur yer") {
                 Button {
                     Task {
-                        let ok = await Landmark.next()
+                        _ = await Landmark.next()
                         await MainActor.run {
-                            if !ok { Model.keepLog("Meşhur yer: ilçede fotoğraflı başka bilinen yer bulunamadı, 10 dk sonra yeniden aranacak") }
                             m.render(); m.send()
                         }
                     }

@@ -58,7 +58,7 @@ enum Landmark {
         if ud.string(forKey: "lmTryIlce") == cur, let t = ud.object(forKey: "lmTryAt") as? Date, Date().timeIntervalSince(t) < 600 { return false }
         ud.set(cur, forKey: "lmTryIlce"); ud.set(Date(), forKey: "lmTryAt")
         let la = ud.double(forKey: "lat"), lo = ud.double(forKey: "lon")
-        skipHits = 0
+        skipHits = 0; note = ""
         var found = await search(la, lo, il, se)
         // bütün adaylar "Başka yer göster" ile atlanmışsa kadran boş kalmasın: yalnız en son atlanan hariç baştan başla
         if found == nil, skipHits > 0, skipped.count > 1 {
@@ -66,7 +66,11 @@ enum Landmark {
             found = await search(la, lo, il, se)
         }
         guard let (name, img) = found,
-              let jpg = img.jpegData(compressionQuality: 0.85) else { return false }
+              let jpg = img.jpegData(compressionQuality: 0.85) else {
+            let why = "Meşhur yer bulunamadı (\(cur.replacingOccurrences(of: "|", with: ", "))):\(note) atlanan \(skipHits)"
+            await MainActor.run { Model.keepLog(why) }
+            return false
+        }
         try? jpg.write(to: file)
         ud.set(name, forKey: "lmTitle"); ud.set(cur, forKey: "lmIlce")
         cacheKey = "-"
@@ -76,6 +80,8 @@ enum Landmark {
         return true
     }
 
+    /// Son aramanın özeti: yer bulunamazsa "Son kayıtlar"da görünür
+    private static var note = ""
     /// Aramada "atlandı" listesi yüzünden elenen aday sayısı
     private static var skipHits = 0
     /// Fotoğrafında insan çıkan Vikipedi yerleri: bir daha denenmez
@@ -95,21 +101,25 @@ enum Landmark {
             .init(name: "action", value: "query"), .init(name: "format", value: "json"),
             .init(name: "generator", value: "geosearch"), .init(name: "ggsnamespace", value: "6"),
             .init(name: "ggscoord", value: String(format: "%.5f|%.5f", lat, lon)), .init(name: "ggsradius", value: "5000"), .init(name: "ggslimit", value: "50"),
-            .init(name: "prop", value: "imageinfo|coordinates"), .init(name: "iiprop", value: "url|mime|extmetadata"), .init(name: "iiurlwidth", value: "1000"),
+            .init(name: "prop", value: "imageinfo|coordinates"), .init(name: "colimit", value: "max"), .init(name: "iiprop", value: "url|mime|extmetadata"), .init(name: "iiurlwidth", value: "1000"),
             .init(name: "iiextmetadatafilter", value: "ObjectName|Categories|ImageDescription"), .init(name: "iiextmetadatalanguage", value: "tr"),
         ]
         var req = URLRequest(url: c.url!, timeoutInterval: 20)
         req.setValue("KadranAtolyesi/1.0 (iOS; kisisel kullanim)", forHTTPHeaderField: "User-Agent")
         guard let (data, _) = try? await URLSession.shared.data(for: req),
               let j = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-              let pages = (j["query"] as? [String: Any])?["pages"] as? [String: Any] else { return nil }
+              let pages = (j["query"] as? [String: Any])?["pages"] as? [String: Any] else { note += " Commons yanıtsız,"; return nil }
         let tr = Locale(identifier: "tr_TR")
         let here = CLLocation(latitude: lat, longitude: lon)
-        let bad = ["harita", "map", "locator", "flag", "logo", "bayrak", "konum", "plan", "diagram", "mezar", "hastane", "sanayi", "fabrika", "apartman", "otoyol", "kavşak",
-                   // insan fotoğrafları: kadranda mekân görünsün
-                   "öğrenci", "ogrenci", "okul", "sınıf", "sinif", "ilkokul", "lise", "mezun", "hatıra", "hatira", "toplu", "grup", "aile", "düğün", "dugun",
+        let bad = ["harita", "map", "locator", "flag", "logo", "bayrak", "konum", "plan", "diagram", "mezar", "hastane", "sanayi", "fabrika", "apartman", "otoyol", "kavşak"]
+        // insan fotoğrafları: kadranda mekân görünsün
+        let people = ["öğrenci", "ogrenci", "okul", "sınıf", "sinif", "ilkokul", "lise", "mezun", "hatıra", "hatira", "toplu", "grup", "aile", "düğün", "dugun",
                    "portre", "portrait", "people", "person", "student", "school", "class", "group", "family", "wedding", "kişi", "insan", "çocuk", "cocuk",
                    "asker", "öğretmen", "ogretmen", "teacher", "selfie", "miting", "protest", "eylem", "kalabalık", "crowd", "meeting", "toplantı"]
+        // kelime başına bakılır: "class" ya da "map" başka bir kelimenin ortasında geçince fotoğraf elenmesin
+        func has(_ t: String, _ words: [String]) -> Bool {
+            t.components(separatedBy: CharacterSet.letters.inverted).contains { w in words.contains { w.hasPrefix($0) } }
+        }
         var list: [(name: String, url: String, lat: Double, lon: Double, d: Double)] = []
         for case let p as [String: Any] in pages.values {
             guard let t = p["title"] as? String, let ii = (p["imageinfo"] as? [[String: Any]])?.first,
@@ -119,7 +129,8 @@ enum Landmark {
             func mv(_ k: String) -> String { ((meta?[k] as? [String: Any])?["value"] as? String) ?? "" }
             // kategoriler ya da açıklama insanlardan söz ediyorsa atla
             let about = (mv("Categories") + " " + mv("ImageDescription") + " " + t).lowercased(with: tr)
-            if bad.contains(where: { about.contains($0) }) { continue }
+            // yalnız insan kelimeleri: Commons'ın "Pages with maps" gibi bakım kategorileri fotoğrafları eliyordu
+            if has(about, people) { continue }
             var name = mv("ObjectName").isEmpty ? t : mv("ObjectName")
             name = name.replacingOccurrences(of: "<[^>]+>", with: "", options: .regularExpression)
             name = name.replacingOccurrences(of: "File:", with: "").replacingOccurrences(of: "Dosya:", with: "")
@@ -131,13 +142,14 @@ enum Landmark {
             // IMG_1234, DSC0012, 20190512_… gibi anlamsız adlar ve yer olmayan fotoğraflar atlanır
             let letters = name.unicodeScalars.filter { CharacterSet.letters.contains($0) }.count
             let low = name.lowercased(with: tr)
-            if letters < 5 || low.hasPrefix("img") || low.hasPrefix("dsc") || bad.contains(where: { low.contains($0) }) { continue }
+            if letters < 5 || low.hasPrefix("img") || low.hasPrefix("dsc") || has(low, bad + people) { continue }
             if name.count > 40 { name = String(name.prefix(39)) + "…" }
             // kadranda kısaltılmış ad saklanıyor: atlama listesiyle kısaltılmış adı karşılaştır (önceden aynı fotoğraf tekrar geliyordu)
             if skipped.contains(name) { skipHits += 1; continue }
             list.append((name, url, la, lo, here.distance(from: CLLocation(latitude: la, longitude: lo))))
         }
         list.sort { $0.d < $1.d }
+        note += " Commons \(pages.count) fotoğraf \(list.count) aday,"
         for cd in list.prefix(10) {
             let p = try? await CLGeocoder().reverseGeocodeLocation(CLLocation(latitude: cd.lat, longitude: cd.lon), preferredLocale: tr).first
             guard let p = p else { try? await Task.sleep(nanoseconds: 1_200_000_000); continue }
@@ -199,7 +211,8 @@ enum Landmark {
         func pagesFor(_ gen: [URLQueryItem]) async -> [String: Any] {
             var c = URLComponents(string: "https://tr.wikipedia.org/w/api.php")!
             c.queryItems = [.init(name: "action", value: "query"), .init(name: "format", value: "json")] + gen + [
-                .init(name: "prop", value: "pageimages|pageviews|description|coordinates"),
+                // colimit verilmezse yalnız ilk 10 sayfanın koordinatı geliyor, gerisi aday olamıyordu
+                .init(name: "prop", value: "pageimages|pageviews|description|coordinates"), .init(name: "colimit", value: "max"), .init(name: "pilimit", value: "max"),
                 .init(name: "piprop", value: "thumbnail"), .init(name: "pithumbsize", value: "1000"), .init(name: "pilicense", value: "any"),
                 .init(name: "pvipdays", value: "30"),
             ]
@@ -221,7 +234,7 @@ enum Landmark {
                                        .init(name: "gsrlimit", value: "50"), .init(name: "gsrnamespace", value: "0")])
             for (k, v) in more where pages[k] == nil { pages[k] = v; if let t = (v as? [String: Any])?["title"] as? String { searchHits.insert(t) } }
         }
-        guard !pages.isEmpty else { return nil }
+        guard !pages.isEmpty else { note += " Vikipedi yanıtsız,"; return nil }
         let here = CLLocation(latitude: lat, longitude: lon)
         let skipWords = ["mahalle", "köy", "ilçe", "belediye", "semt", "lisesi", "ilkokul", "ortaokul", "okulu", "seçim bölgesi", "istasyon", "durağı", "cadde", "sokak", "bulvar", "otoyol", "kavşak",
                          "mezar", "şehitli", "hastane", "cezaevi", "karakol", "kışla", "fabrika", "sanayi", "depo", "çöp", "katı atık", "arıtma", "trafo", "santral", "otogar", "terminal", "garaj", "kampüs", "fakülte", "yurdu", "apartman", "sitesi", "konutları", "toki", "tüneli"]
@@ -242,6 +255,7 @@ enum Landmark {
             cands.append(Cand(title: t, thumb: th, lat: la, lon: lo, score: Double(views + 20) / (1 + d / (semt == nil ? 2500 : 700)), desc: desc))
         }
         cands.sort { $0.score > $1.score }
+        note += " Vikipedi \(pages.count) sayfa \(cands.count) aday,"
         guard !cands.isEmpty else { return nil }
         // ilçeye (semt seçiliyse semte) ait olanı seç. Başka ilçedeki yer asla seçilmez: önceden adres
         // bulunamayınca en popüler yer (ör. Mamak'tayken Çankaya'daki Karum) seçiliyordu.
