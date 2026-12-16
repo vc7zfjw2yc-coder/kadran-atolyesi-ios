@@ -42,6 +42,14 @@ enum Landmark {
     }
 
     static func refreshIfNeeded() async -> Bool {
+        // bir kerelik: daha önce seçilmiş siyah-beyaz (insan/hatıra) fotoğraf varsa onu atla ve yeniden ara
+        if !ud.bool(forKey: "lmPeopleFix1") {
+            ud.set(true, forKey: "lmPeopleFix1")
+            if !title.isEmpty, let img = image, isMostlyGray(img) {
+                ud.set(Array((skipped + [title]).suffix(40)), forKey: "lmSkip")
+                ud.set("", forKey: "lmIlce"); ud.removeObject(forKey: "lmTryAt")
+            }
+        }
         let il = curIlce, se = semtMode ? curSemt : ""
         let cur = se.isEmpty ? il : "\(il)|\(se)"
         guard !il.isEmpty, cur != ilce, ud.object(forKey: "lat") != nil else { return false }
@@ -70,7 +78,7 @@ enum Landmark {
             .init(name: "generator", value: "geosearch"), .init(name: "ggsnamespace", value: "6"),
             .init(name: "ggscoord", value: String(format: "%.5f|%.5f", lat, lon)), .init(name: "ggsradius", value: "5000"), .init(name: "ggslimit", value: "50"),
             .init(name: "prop", value: "imageinfo|coordinates"), .init(name: "iiprop", value: "url|mime|extmetadata"), .init(name: "iiurlwidth", value: "1000"),
-            .init(name: "iiextmetadatafilter", value: "ObjectName"), .init(name: "iiextmetadatalanguage", value: "tr"),
+            .init(name: "iiextmetadatafilter", value: "ObjectName|Categories|ImageDescription"), .init(name: "iiextmetadatalanguage", value: "tr"),
         ]
         var req = URLRequest(url: c.url!, timeoutInterval: 20)
         req.setValue("KadranAtolyesi/1.0 (iOS; kisisel kullanim)", forHTTPHeaderField: "User-Agent")
@@ -79,13 +87,22 @@ enum Landmark {
               let pages = (j["query"] as? [String: Any])?["pages"] as? [String: Any] else { return nil }
         let tr = Locale(identifier: "tr_TR")
         let here = CLLocation(latitude: lat, longitude: lon)
-        let bad = ["harita", "map", "locator", "flag", "logo", "bayrak", "konum", "plan", "diagram", "mezar", "hastane", "sanayi", "fabrika", "apartman", "otoyol", "kavşak"]
+        let bad = ["harita", "map", "locator", "flag", "logo", "bayrak", "konum", "plan", "diagram", "mezar", "hastane", "sanayi", "fabrika", "apartman", "otoyol", "kavşak",
+                   // insan fotoğrafları: kadranda mekân görünsün
+                   "öğrenci", "ogrenci", "okul", "sınıf", "sinif", "ilkokul", "lise", "mezun", "hatıra", "hatira", "toplu", "grup", "aile", "düğün", "dugun",
+                   "portre", "portrait", "people", "person", "student", "school", "class", "group", "family", "wedding", "kişi", "insan", "çocuk", "cocuk",
+                   "asker", "öğretmen", "ogretmen", "teacher", "selfie", "miting", "protest", "eylem", "kalabalık", "crowd", "meeting", "toplantı"]
         var list: [(name: String, url: String, lat: Double, lon: Double, d: Double)] = []
         for case let p as [String: Any] in pages.values {
             guard let t = p["title"] as? String, let ii = (p["imageinfo"] as? [[String: Any]])?.first,
                   (ii["mime"] as? String) == "image/jpeg", let url = (ii["thumburl"] as? String) ?? (ii["url"] as? String),
                   let co = (p["coordinates"] as? [[String: Any]])?.first, let la = co["lat"] as? Double, let lo = co["lon"] as? Double else { continue }
-            var name = (((ii["extmetadata"] as? [String: Any])?["ObjectName"] as? [String: Any])?["value"] as? String) ?? t
+            let meta = ii["extmetadata"] as? [String: Any]
+            func mv(_ k: String) -> String { ((meta?[k] as? [String: Any])?["value"] as? String) ?? "" }
+            // kategoriler ya da açıklama insanlardan söz ediyorsa atla
+            let about = (mv("Categories") + " " + mv("ImageDescription") + " " + t).lowercased(with: tr)
+            if bad.contains(where: { about.contains($0) }) { continue }
+            var name = mv("ObjectName").isEmpty ? t : mv("ObjectName")
             name = name.replacingOccurrences(of: "<[^>]+>", with: "", options: .regularExpression)
             name = name.replacingOccurrences(of: "File:", with: "").replacingOccurrences(of: "Dosya:", with: "")
             if let dot = name.range(of: ".", options: .backwards), name[dot.upperBound...].count <= 4 { name = String(name[..<dot.lowerBound]) }
@@ -109,9 +126,27 @@ enum Landmark {
             var r2 = URLRequest(url: u, timeoutInterval: 20)
             r2.setValue("KadranAtolyesi/1.0 (iOS; kisisel kullanim)", forHTTPHeaderField: "User-Agent")
             guard let (img, _) = try? await URLSession.shared.data(for: r2), let ui = UIImage(data: img) else { continue }
+            if isMostlyGray(ui) { continue }   // siyah-beyaz eski fotoğraflar çoğu zaman insan/hatıra fotoğrafı
             return (cd.name, ui.downsized(maxSide: 1000))
         }
         return nil
+    }
+
+    /// Fotoğraf neredeyse renksiz mi (siyah-beyaz, sepya)? 32x32'e küçültüp ortalama doygunluğa bakar.
+    static func isMostlyGray(_ ui: UIImage) -> Bool {
+        guard let cg = ui.cgImage else { return false }
+        let n = 32
+        var px = [UInt8](repeating: 0, count: n * n * 4)
+        guard let ctx = CGContext(data: &px, width: n, height: n, bitsPerComponent: 8, bytesPerRow: n * 4,
+                                  space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return false }
+        ctx.draw(cg, in: CGRect(x: 0, y: 0, width: n, height: n))
+        var sat = 0.0
+        for i in 0..<(n * n) {
+            let r = Double(px[i * 4]), g = Double(px[i * 4 + 1]), b = Double(px[i * 4 + 2])
+            let mx = max(r, g, b), mn = min(r, g, b)
+            sat += mx > 0 ? (mx - mn) / mx : 0
+        }
+        return sat / Double(n * n) < 0.12
     }
 
     private struct Cand { let title: String; let thumb: String; let lat: Double; let lon: Double; let score: Double; let desc: String }
