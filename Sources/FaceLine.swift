@@ -1,0 +1,247 @@
+import AppIntents
+import CoreLocation
+import SwiftUI
+import UIKit
+
+/// Kadrandaki ortak satır ("Hava güncellendi"nin yeri). Öncelik: cevapsız arama, Kestirmeler'den gelen yazı, arabanın yeri.
+/// Hiçbiri yoksa hava yazısı görünür. Design: Ali Kıyak
+enum FaceLine {
+    private static var ud: UserDefaults { .standard }
+
+    static func current(_ s: Design) -> (text: String, color: UIColor)? {
+        if s.showMissed, MissedCalls.count > 0 { return (MissedCalls.text, UIColor(red: 1, green: 0.42, blue: 0.38, alpha: 1)) }
+        if let n = note { return (n, UIColor(red: 1, green: 0.82, blue: 0.35, alpha: 1)) }
+        if Car.onFaceOn, let c = Car.text { return (c, UIColor(red: 0.5, green: 0.85, blue: 1, alpha: 1)) }
+        return nil
+    }
+    /// Şu an yazması gereken satır; boş: hava yazısı
+    static func key(_ s: Design) -> String { current(s)?.text ?? "" }
+    /// Saate en son giden kadrandaki satır
+    static var onFace: String {
+        get { ud.string(forKey: "lineOnFace") ?? (ud.integer(forKey: "missedOnFace") > 0 ? "?" : "") }
+        set { ud.set(newValue, forKey: "lineOnFace") }
+    }
+
+    // MARK: Kestirmeler'den gelen yazı
+    static var note: String? {
+        guard let t = ud.string(forKey: "lineNote"), !t.isEmpty else { return nil }
+        if let u = ud.object(forKey: "lineNoteUntil") as? Date, u <= Date() { return nil }
+        return t
+    }
+    static var noteUntil: Date? { ud.object(forKey: "lineNoteUntil") as? Date }
+    static func setNote(_ t: String, minutes: Int) {
+        let one = t.components(separatedBy: .whitespacesAndNewlines).filter { !$0.isEmpty }.joined(separator: " ")
+        ud.set(String(one.prefix(24)), forKey: "lineNote")
+        if minutes > 0 { ud.set(Date().addingTimeInterval(Double(minutes) * 60), forKey: "lineNoteUntil") } else { ud.removeObject(forKey: "lineNoteUntil") }
+        Model.keepLog("Kadran yazısı: \(String(one.prefix(24)))")
+        Model.shared.missedChanged(delay: 0)
+    }
+    static func clearNote() {
+        ud.removeObject(forKey: "lineNote"); ud.removeObject(forKey: "lineNoteUntil")
+        Model.shared.missedChanged(delay: 0)
+    }
+
+    /// Dakikalık kontrol: yazının süresi dolduysa kadran yenilensin
+    static func tick() {
+        let m = Model.shared
+        guard key(m.d) != onFace, !UserDefaults.standard.bool(forKey: "facePending") else { return }
+        m.missedChanged(delay: 0)
+    }
+}
+
+/// Arabanın park edildiği yer
+enum Car {
+    private static var ud: UserDefaults { .standard }
+    static var onFaceOn: Bool { get { ud.object(forKey: "carFace") as? Bool ?? true } set { ud.set(newValue, forKey: "carFace") } }
+    static var at: Date? { ud.object(forKey: "carAt") as? Date }
+    static var place: String { ud.string(forKey: "carPlace") ?? "" }
+    static var text: String? {
+        guard let t = at else { return nil }
+        let f = DateFormatter(); f.dateFormat = "HH:mm"
+        return "Araba: " + (place.isEmpty ? "" : String(place.prefix(12)) + " ") + f.string(from: t)
+    }
+    static var mapURL: URL? {
+        guard at != nil else { return nil }
+        return URL(string: String(format: "https://maps.apple.com/?ll=%.6f,%.6f&q=Araba", locale: Locale(identifier: "en_US_POSIX"), ud.double(forKey: "carLat"), ud.double(forKey: "carLon")))
+    }
+
+    @MainActor static func park() async -> Bool {
+        var loc = await SpotFinder.shared.find()
+        if loc == nil, let l = KeepAwake.lastLoc, Date().timeIntervalSince(l.timestamp) < 180 { loc = l }
+        guard let l = loc else { Model.keepLog("Araba: konum alınamadı"); return false }
+        let p = try? await CLGeocoder().reverseGeocodeLocation(l, preferredLocale: Locale(identifier: "tr_TR")).first
+        let semt = p.map { WeatherFetcher.semtName($0) } ?? ""
+        ud.set(l.coordinate.latitude, forKey: "carLat"); ud.set(l.coordinate.longitude, forKey: "carLon")
+        ud.set(Int(l.horizontalAccuracy), forKey: "carAcc")
+        ud.set(semt.isEmpty ? (p?.subAdministrativeArea ?? p?.locality ?? "") : semt, forKey: "carPlace")
+        ud.set(Date(), forKey: "carAt")
+        Model.keepLog("Araba yeri kaydedildi: \(place) (±\(Int(l.horizontalAccuracy)) m)")
+        Model.shared.missedChanged(delay: 0)
+        return true
+    }
+    @MainActor static func clear() {
+        guard at != nil else { return }
+        for k in ["carAt", "carLat", "carLon", "carPlace", "carAcc"] { ud.removeObject(forKey: k) }
+        Model.keepLog("Araba yeri silindi")
+        Model.shared.missedChanged(delay: 0)
+    }
+}
+
+/// Tek seferlik tam konum: 30 m'den iyi gelince ya da 12 saniyede eldeki en iyisiyle biter
+@MainActor
+final class SpotFinder: NSObject, CLLocationManagerDelegate {
+    static let shared = SpotFinder()
+    private let lm = CLLocationManager()
+    private var best: CLLocation?
+    private var waiting: [CheckedContinuation<CLLocation?, Never>] = []
+
+    func find() async -> CLLocation? {
+        await withCheckedContinuation { (c: CheckedContinuation<CLLocation?, Never>) in
+            waiting.append(c)
+            guard waiting.count == 1 else { return }
+            best = nil
+            lm.delegate = self
+            lm.desiredAccuracy = kCLLocationAccuracyBest
+            if lm.authorizationStatus == .authorizedAlways { lm.allowsBackgroundLocationUpdates = true }
+            lm.startUpdatingLocation()
+            DispatchQueue.main.asyncAfter(deadline: .now() + 12) { [weak self] in self?.finish() }
+        }
+    }
+    private func finish() {
+        guard !waiting.isEmpty else { return }
+        lm.stopUpdatingLocation()
+        let w = waiting; waiting = []
+        w.forEach { $0.resume(returning: best) }
+    }
+    private func got(_ locs: [CLLocation]) {
+        for l in locs where l.horizontalAccuracy > 0 && Date().timeIntervalSince(l.timestamp) < 15 {
+            if best == nil || l.horizontalAccuracy <= best!.horizontalAccuracy { best = l }
+        }
+        if let b = best, b.horizontalAccuracy <= 30 { finish() }
+    }
+    nonisolated func locationManager(_ m: CLLocationManager, didUpdateLocations locs: [CLLocation]) {
+        Task { @MainActor in self.got(locs) }
+    }
+    nonisolated func locationManager(_ m: CLLocationManager, didFailWithError error: Error) {}
+}
+
+// MARK: - Kestirmeler eylemleri
+
+struct FaceNoteIntent: AppIntent {
+    static var title: LocalizedStringResource = "Kadrana yazı yaz"
+    static var description = IntentDescription("Saatteki kadrana kısa bir yazı yazar (en fazla 24 harf). Süre dolunca kendiliğinden silinir.")
+    static var openAppWhenRun = false
+
+    @Parameter(title: "Yazı")
+    var text: String
+    @Parameter(title: "Kaç dakika kalsın (0: silene kadar)", default: 60)
+    var minutes: Int
+
+    static var parameterSummary: some ParameterSummary {
+        Summary("Kadrana \(\.$text) yaz, \(\.$minutes) dakika kalsın")
+    }
+
+    @MainActor
+    func perform() async throws -> some IntentResult {
+        FaceLine.setNote(text, minutes: minutes)
+        return .result()
+    }
+}
+
+struct ClearFaceNoteIntent: AppIntent {
+    static var title: LocalizedStringResource = "Kadran yazısını sil"
+    static var description = IntentDescription("\"Kadrana yazı yaz\" ile yazılan yazıyı kaldırır.")
+    static var openAppWhenRun = false
+
+    @MainActor
+    func perform() async throws -> some IntentResult {
+        FaceLine.clearNote()
+        return .result()
+    }
+}
+
+struct CarParkedIntent: AppIntent {
+    static var title: LocalizedStringResource = "Arabayı park ettim"
+    static var description = IntentDescription("Bulunduğun yeri arabanın yeri olarak kaydeder ve kadrana yazar. Araba Bluetooth'u kopunca çalışan otomasyonda kullan.")
+    static var openAppWhenRun = false
+
+    @MainActor
+    func perform() async throws -> some IntentResult {
+        _ = await Car.park()
+        return .result()
+    }
+}
+
+struct CarStartedIntent: AppIntent {
+    static var title: LocalizedStringResource = "Arabaya bindim"
+    static var description = IntentDescription("Kadrandaki araba yazısını kaldırır. Araba Bluetooth'una bağlanınca çalışan otomasyonda kullan.")
+    static var openAppWhenRun = false
+
+    @MainActor
+    func perform() async throws -> some IntentResult {
+        Car.clear()
+        return .result()
+    }
+}
+
+// MARK: - Ayarlar
+
+struct FaceLineSettings: View {
+    let acc: Color
+    @State private var text = ""
+    @State private var carFace = Car.onFaceOn
+    @State private var working = false
+    @State private var msg = ""
+    @State private var rev = 0
+    @Environment(\.openURL) private var openURL
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            noteRow
+            carRow
+        }
+        .id(rev)
+    }
+
+    @ViewBuilder private var noteRow: some View {
+        Text("Kadrana yazı").foregroundColor(.white)
+        HStack {
+            TextField("Örn. Anahtarı al", text: $text).textFieldStyle(.roundedBorder)
+            Button("Yaz") {
+                FaceLine.setNote(text, minutes: 60); text = ""; rev += 1
+            }.disabled(text.trimmingCharacters(in: .whitespaces).isEmpty)
+        }
+        if let n = FaceLine.note {
+            HStack {
+                Text("Şu an: \(n)").font(.footnote).foregroundColor(acc)
+                Spacer()
+                Button("Sil") { FaceLine.clearNote(); rev += 1 }.font(.footnote)
+            }
+        }
+        Text("\"Hava güncellendi\" satırının yerinde 1 saat durur, en fazla 24 harf. Kestirmeler'de \"Kadrana yazı yaz\" eylemiyle otomasyondan da yazdırabilirsin.").font(.footnote).foregroundColor(.gray)
+    }
+
+    @ViewBuilder private var carRow: some View {
+        Toggle("Arabanın yeri kadranda", isOn: Binding(get: { carFace }, set: { v in
+            carFace = v; Car.onFaceOn = v; Model.shared.missedChanged(delay: 0)
+        })).tint(acc)
+        if let t = Car.text {
+            Text(t).font(.footnote).foregroundColor(acc)
+            HStack {
+                if let u = Car.mapURL { Button("Haritada aç") { openURL(u) } }
+                Spacer()
+                Button("Sil") { Car.clear(); rev += 1 }
+            }.font(.footnote)
+        }
+        Button(working ? "Konum alınıyor…" : "Arabayı buraya park ettim") {
+            working = true; msg = ""
+            Task { @MainActor in
+                let ok = await Car.park()
+                working = false; msg = ok ? "" : "Konum alınamadı, biraz sonra tekrar dene."
+                rev += 1
+            }
+        }.disabled(working).font(.footnote)
+        if !msg.isEmpty { Text(msg).font(.footnote).foregroundColor(.orange) }
+        Text("Kendiliğinden olması için Kestirmeler › Otomasyon › Bluetooth: araban bağlantısı kesilince \"Arabayı park ettim\", bağlanınca \"Arabaya bindim\" eylemini seç.").font(.footnote).foregroundColor(.gray)
+    }
+}

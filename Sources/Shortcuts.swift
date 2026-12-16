@@ -45,5 +45,8 @@ struct KadranShortcuts: AppShortcutsProvider {
         AppShortcut(intent: ClearMissedIntent(), phrases: [
             "\(.applicationName) cevapsızı sıfırla",
         ])
+        AppShortcut(intent: CarParkedIntent(), phrases: [
+            "\(.applicationName) arabayı park ettim",
+        ])
     }
 }

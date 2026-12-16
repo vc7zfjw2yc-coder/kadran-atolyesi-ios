@@ -16,11 +16,6 @@ final class MissedCalls: NSObject, CXCallObserverDelegate {
         get { UserDefaults.standard.integer(forKey: "missedCalls") }
         set { UserDefaults.standard.set(newValue, forKey: "missedCalls") }
     }
-    /// Saatteki kadranda şu an yazan sayı
-    static var onFace: Int {
-        get { UserDefaults.standard.integer(forKey: "missedOnFace") }
-        set { UserDefaults.standard.set(newValue, forKey: "missedOnFace") }
-    }
     static var text: String { "\u{260E}\u{FE0E} \(count) cevapsız" }
 
     func start() {
@@ -35,7 +30,6 @@ final class MissedCalls: NSObject, CXCallObserverDelegate {
 
     /// Cevapsızlara bakıldı: sayıyı sıfırla, kadranı beklemeden gönder
     static func clear(_ why: String) {
-        guard count > 0 || onFace > 0 else { return }
         if count > 0 { Model.keepLog("Cevapsız sıfırlandı (\(why))") }
         count = 0
         Model.shared.missedChanged(delay: 0)

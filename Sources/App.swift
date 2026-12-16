@@ -259,7 +259,7 @@ final class Model: ObservableObject {
     /// Meşgulse ya da sinyal zayıfsa facePending işaretli kalır, dakikalık kontrolde gönderilir.
     func missedChanged(delay: Double = 5) {
         render()
-        guard MissedCalls.count != MissedCalls.onFace, deviceId != nil else { return }
+        guard FaceLine.key(d) != FaceLine.onFace, deviceId != nil else { return }
         UserDefaults.standard.set(true, forKey: "facePending")
         var bt = UIBackgroundTaskIdentifier.invalid
         bt = UIApplication.shared.beginBackgroundTask { UIApplication.shared.endBackgroundTask(bt); bt = .invalid }
@@ -670,7 +670,7 @@ final class Model: ObservableObject {
         busy = true; progress = 0; statusColor = Color(white: 0.6)
         status = label.isEmpty ? "Kadran hazırlanıyor…" : label
         let s = d, ph = photo
-        let missed = d.showMissed ? MissedCalls.count : 0
+        let line = FaceLine.key(d)
         DispatchQueue.global(qos: .userInitiated).async {
             // Meşhur yer kadranı: ilçe değiştiyse önce yeni yerin fotoğrafını getir
             if file == nil && (Gallery.name(s.template) ?? "").hasPrefix("Meşhur yer") {
@@ -689,10 +689,10 @@ final class Model: ObservableObject {
                 // yarıda kalan kadran gönderiminde saat kendi hazır kadranına (renkli şeritler) düşüyor: işaretle, en kısa sürede yeniden gönder
                 UserDefaults.standard.set(!ok, forKey: "faceBroken")
                 // gönderim sürerken yeni cevapsız geldiyse kadran bir kez daha gitsin
-                if ok { MissedCalls.onFace = missed; UserDefaults.standard.set(lm, forKey: "lmOnFace")
+                if ok { FaceLine.onFace = line; UserDefaults.standard.set(lm, forKey: "lmOnFace")
                     // kadran fotoğrafsız gitti ama gönderim sırasında fotoğraf bulunduysa bir kez daha gitsin
                     let lmLate = lm == "" && !Landmark.title.isEmpty
-                    UserDefaults.standard.set((self.d.showMissed && MissedCalls.count != missed) || lmLate, forKey: "facePending"); UserDefaults.standard.set(UserDefaults.standard.string(forKey: "xCity") ?? "", forKey: "faceCity") }
+                    UserDefaults.standard.set(FaceLine.key(self.d) != line || lmLate, forKey: "facePending"); UserDefaults.standard.set(UserDefaults.standard.string(forKey: "xCity") ?? "", forKey: "faceCity") }
                 if ok { UserDefaults.standard.set(Date(), forKey: "lastFace"); if weather != nil { self.noteSync() }; UserDefaults.standard.set(Model.skyKey(), forKey: "faceSky") }
                 if ok {
                     var t: String = m + " (\(data.count / 1024) KB, \(FaceBuilder.lastImageCount) resim)"
@@ -1152,6 +1152,7 @@ struct ContentView: View {
             if m.d.showMissed {
                 Text("Cevapsız arama gelince \"Hava güncellendi\" satırının yerinde sayısı yazar. Reddettiğin aramalar da sayılır, arayanın adı yazılamaz. Uygulamayı açınca ya da birini arayınca sıfırlanır. Telefon uygulamasını açınca da sıfırlansın istersen: Kestirmeler › Otomasyon › + › Uygulama › Telefon, \"Açıldığında\" ve \"Hemen Çalıştır\"; eylem olarak \"Cevapsızı sıfırla\"yı seç. Ayarlar'da otomatik güncelleme ve \"Hava durumunu arka planda canlı tut\" açık olmalı.").font(.footnote).foregroundColor(.gray)
             }
+            FaceLineSettings(acc: acc)
             Toggle("Telefonun pili", isOn: Binding(get: { m.d.showTelPil }, set: { m.d.showTelPil = $0; UIDevice.current.isBatteryMonitoringEnabled = true })).tint(acc)
             Toggle("İlk yağış saati", isOn: $m.d.showRain).tint(acc)
             if m.d.showTelPil || m.d.showRain {

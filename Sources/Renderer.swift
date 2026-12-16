@@ -811,9 +811,14 @@ enum Renderer {
             it.tag = "vardiya"
             L.items.append(it)
         }
-        if s.showMissed, MissedCalls.count > 0, ![97, 98, 99].contains(s.template) {
-            // cevapsız arama: "Hava güncellendi" satırının yerine geçer, sayı sıfırlanınca hava yazısı geri gelir
-            let img = textImage(font(2, 20 * CGFloat(s.size("havasaat"))), MissedCalls.text, UIColor(red: 1, green: 0.42, blue: 0.38, alpha: 1))
+        if let fl = FaceLine.current(s), ![97, 98, 99].contains(s.template) {
+            // cevapsız, yazı ya da araba: "Hava güncellendi" satırının yerine geçer, bitince hava yazısı geri gelir
+            let wk = CGFloat(s.size("havasaat"))
+            // en fazla hava yazısı kadar geniş olsun: o genişlik her kadranda sığıyor
+            let maxW = advance(font(2, (L.wxTimeSmall ? 16 : 20) * wk), "Hava güncellendi 00:00")
+            var fs = 20 * wk
+            while fs > 11, advance(font(2, fs), fl.text) > maxW { fs -= 0.5 }
+            let img = textImage(font(2, fs), fl.text, fl.color)
             let it = Item(4, [img], W / 2 - img.w / 2, (L.wxTimeY ?? (H - 122)) - (L.wxTimeSmall ? 2 : 0))
             it.tag = "havasaat"
             L.items.append(it)
