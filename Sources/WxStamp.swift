@@ -65,8 +65,10 @@ enum WxStamp {
         for it in wx { r = r.union(Renderer.box(it)) }
         let o = s.offset("hava")   // kullanıcı havayı sürüklediyse saat de yanında gitsin
         r = r.offsetBy(dx: CGFloat(o.0), dy: CGFloat(o.1))
-        let f = Renderer.font(2, 22)
-        let arrow = Renderer.textImage(f, "\u{21BB}", UIColor(white: 1, alpha: 0.85))
+        let f = Renderer.font(2, 24)
+        // ok yazı tipinde yok, küçük ve kesik çıkıyordu: simge olarak çiz
+        let arrow = Bitmap(24, 24)
+        Gallery.symAny(arrow, ["arrow.clockwise"], 18, .white, cx: 12, cy: 12)
         let ws = Renderer.wordSet(f, labels, .white)
         let w = arrow.w + 2 + ws.w, H = FaceBuilder.H, W = FaceBuilder.W
         let x = max(8, min(W - 8 - w, Int(r.midX) - w / 2))
