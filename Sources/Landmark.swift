@@ -1,5 +1,6 @@
 import UIKit
 import CoreLocation
+import Vision
 
 /// Bulunduğun ilçenin meşhur yeri: Vikipedi'den yakındaki en çok okunan, fotoğraflı yer.
 /// İlçe değişince bir kez aranır, fotoğraf telefonda saklanır. Design: Ali Kıyak
@@ -43,9 +44,9 @@ enum Landmark {
 
     static func refreshIfNeeded() async -> Bool {
         // bir kerelik: daha önce seçilmiş siyah-beyaz (insan/hatıra) fotoğraf varsa onu atla ve yeniden ara
-        if !ud.bool(forKey: "lmPeopleFix1") {
-            ud.set(true, forKey: "lmPeopleFix1")
-            if !title.isEmpty, let img = image, isMostlyGray(img) {
+        if !ud.bool(forKey: "lmPeopleFix2") {
+            ud.set(true, forKey: "lmPeopleFix2")
+            if !title.isEmpty, let img = image, isMostlyGray(img) || hasPeople(img) {
                 ud.set(Array((skipped + [title]).suffix(40)), forKey: "lmSkip")
                 ud.set("", forKey: "lmIlce"); ud.removeObject(forKey: "lmTryAt")
             }
@@ -114,8 +115,9 @@ enum Landmark {
             let letters = name.unicodeScalars.filter { CharacterSet.letters.contains($0) }.count
             let low = name.lowercased(with: tr)
             if letters < 5 || low.hasPrefix("img") || low.hasPrefix("dsc") || bad.contains(where: { low.contains($0) }) { continue }
-            if skipped.contains(name) { continue }
             if name.count > 40 { name = String(name.prefix(39)) + "…" }
+            // kadranda kısaltılmış ad saklanıyor: atlama listesiyle kısaltılmış adı karşılaştır (önceden aynı fotoğraf tekrar geliyordu)
+            if skipped.contains(name) { continue }
             list.append((name, url, la, lo, here.distance(from: CLLocation(latitude: la, longitude: lo))))
         }
         list.sort { $0.d < $1.d }
@@ -126,10 +128,22 @@ enum Landmark {
             var r2 = URLRequest(url: u, timeoutInterval: 20)
             r2.setValue("KadranAtolyesi/1.0 (iOS; kisisel kullanim)", forHTTPHeaderField: "User-Agent")
             guard let (img, _) = try? await URLSession.shared.data(for: r2), let ui = UIImage(data: img) else { continue }
-            if isMostlyGray(ui) { continue }   // siyah-beyaz eski fotoğraflar çoğu zaman insan/hatıra fotoğrafı
+            if isMostlyGray(ui) || hasPeople(ui) { continue }   // siyah-beyaz/sepya ya da yüz ve insan olan fotoğraflar seçilmez
             return (cd.name, ui.downsized(maxSide: 1000))
         }
         return nil
+    }
+
+    /// Fotoğrafta insan var mı? iPhone'un yüz ve insan algılaması (cihazda, internetsiz)
+    static func hasPeople(_ ui: UIImage) -> Bool {
+        guard let cg = ui.downsized(maxSide: 1000).cgImage else { return false }
+        let faces = VNDetectFaceRectanglesRequest()
+        let humans = VNDetectHumanRectanglesRequest()
+        let h = VNImageRequestHandler(cgImage: cg, options: [:])
+        try? h.perform([faces, humans])
+        let nf = faces.results?.count ?? 0
+        let bigHumans = (humans.results ?? []).filter { $0.boundingBox.width * $0.boundingBox.height > 0.02 }.count
+        return nf >= 1 || bigHumans >= 2
     }
 
     /// Fotoğraf neredeyse renksiz mi (siyah-beyaz, sepya)? 32x32'e küçültüp ortalama doygunluğa bakar.
@@ -140,13 +154,25 @@ enum Landmark {
         guard let ctx = CGContext(data: &px, width: n, height: n, bitsPerComponent: 8, bytesPerRow: n * 4,
                                   space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return false }
         ctx.draw(cg, in: CGRect(x: 0, y: 0, width: n, height: n))
-        var sat = 0.0
+        // beyaz kenarlık ve siyah alanlar sayılmaz; sepya (kahverengimsi tek ton) da renksiz sayılır
+        var sat = 0.0, cnt = 0.0
+        var hues: [Double] = []
         for i in 0..<(n * n) {
             let r = Double(px[i * 4]), g = Double(px[i * 4 + 1]), b = Double(px[i * 4 + 2])
             let mx = max(r, g, b), mn = min(r, g, b)
-            sat += mx > 0 ? (mx - mn) / mx : 0
+            if mx > 235 || mx < 25 { continue }
+            sat += (mx - mn) / mx; cnt += 1
+            if mx - mn > 12 {
+                var h = 0.0
+                if mx == r { h = (g - b) / (mx - mn) } else if mx == g { h = 2 + (b - r) / (mx - mn) } else { h = 4 + (r - g) / (mx - mn) }
+                hues.append((h < 0 ? h + 6 : h) * 60)
+            }
         }
-        return sat / Double(n * n) < 0.12
+        guard cnt > 50 else { return true }
+        if sat / cnt < 0.14 { return true }
+        // renklerin neredeyse hepsi turuncu-kahve aralığında (15°–50°) ise sepya
+        let sepia = hues.filter { $0 >= 15 && $0 <= 50 }.count
+        return hues.count > 0 && Double(sepia) / Double(hues.count) > 0.85
     }
 
     private struct Cand { let title: String; let thumb: String; let lat: Double; let lon: Double; let score: Double; let desc: String }
@@ -238,6 +264,7 @@ enum Landmark {
         var r2 = URLRequest(url: u, timeoutInterval: 20)
         r2.setValue("KadranAtolyesi/1.0 (iOS; kisisel kullanim)", forHTTPHeaderField: "User-Agent")
         guard let (img, _) = try? await URLSession.shared.data(for: r2), let ui = UIImage(data: img) else { return nil }
+        if hasPeople(ui) { return nil }   // Vikipedi fotoğrafında insanlar varsa Commons'ta mekân fotoğrafı aranır
         var name = pick.title
         if let i = name.firstIndex(of: "(") { name = String(name[..<i]).trimmingCharacters(in: .whitespaces) }
         return (name, ui.downsized(maxSide: 1000))
