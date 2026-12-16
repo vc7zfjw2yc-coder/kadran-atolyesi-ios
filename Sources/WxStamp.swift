@@ -56,9 +56,9 @@ enum WxStamp {
 
     static func isStamped(_ L: Renderer.Layout) -> Bool { L.items.contains { $0.kind == 5 && ($0.tag == "havasaat" || $0.tag == "havakisa") } }
 
-    /// Hava durumunun altına küçük "↻ 20" koyar; kadranda hava yoksa false döner (uzun yazı kullanılır)
+    /// Hava durumunun altına küçük "↻ 20" koyar; kadranda hava yoksa bir şey eklemez
     static func addShort(_ L: inout Renderer.Layout, _ s: Design) -> Bool {
-        guard s.showWxTime, s.wxStamp, s.wxShort, ![97, 98, 99].contains(s.template), let at = ud.object(forKey: "xAt") as? Date else { return false }
+        guard s.wxShort, ![97, 98, 99].contains(s.template), let at = ud.object(forKey: "xAt") as? Date else { return false }
         let wx = L.items.filter { ($0.kind == 5 || $0.kind == 6) && $0.tag == nil && [Weather.typeTemp, Weather.typeUnit, Weather.typeIcon].contains($0.type) }
         guard wx.contains(where: { $0.type == Weather.typeTemp }) else { return false }
         var r = CGRect.null
@@ -94,11 +94,22 @@ struct WxStampRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Toggle("Saati kadran yüklemeden yenile", isOn: $m.d.wxStamp).tint(acc)
-            if m.d.wxStamp {
-                Toggle("Yalnız saat, havanın altında", isOn: $m.d.wxShort).tint(acc)
-                Text("Uzun yazı yerine derecenin altında küçük \"↻ 20\" durur. Yerini önizlemede parmağınla sürükleyebilirsin. Cevapsız ve araba yazısı alt satırda çıkmaya devam eder.").font(.footnote).foregroundColor(.gray)
-            }
             Text("Açıkken yalnız saat başı yazar (\"saat 20\") ve her hava güncellemesinde \"Yükseltiliyor\" ekranı çıkmadan değişir. Kadrandaki hava simgesi hava değişince bir yüklemeyle yenilenir. Saatin kendi hava ekranındaki simge yanlış görünür. Değiştirince bir kez Saate gönder.").font(.footnote).foregroundColor(.gray)
+        }
+    }
+}
+
+/// Ayrı ayar: derecenin altında küçük güncelleme saati
+struct WxShortRow: View {
+    @ObservedObject var m: Model
+    let acc: Color
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Toggle("Havanın altında güncelleme saati", isOn: $m.d.wxShort).tint(acc)
+            if m.d.wxShort {
+                Text("Derecenin altında küçük \"↻ 20\" durur: hava en son saat 20'de güncellendi. \"Yükseltiliyor\" ekranı çıkmadan değişir. Yerini önizlemede parmağınla sürükleyebilirsin. Alttaki uzun yazıyı istemezsen \"Havanın güncellendiği saat\"i kapat. Saatin kendi hava ekranındaki simge yanlış görünür. Değiştirince bir kez Saate gönder.").font(.footnote).foregroundColor(.gray)
+            }
         }
     }
 }

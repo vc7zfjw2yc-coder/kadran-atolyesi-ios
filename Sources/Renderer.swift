@@ -815,8 +815,8 @@ enum Renderer {
             it.tag = "vardiya"
             L.items.append(it)
         }
-        // kısa güncelleme saati: hava durumunun altında yalnız sayı ("↻ 20"); alt satır cevapsız, yazı ve arabaya kalır
-        let short = WxStamp.addShort(&L, s)
+        // kısa güncelleme saati: hava durumunun altında yalnız sayı ("↻ 20"). Uzun yazıdan bağımsız ayar
+        _ = WxStamp.addShort(&L, s)
         if let fl = FaceLine.current(s), ![97, 98, 99].contains(s.template) {
             // cevapsız, yazı ya da araba: "Hava güncellendi" satırının yerine geçer, bitince hava yazısı geri gelir
             let wk = CGFloat(s.size("havasaat"))
@@ -828,8 +828,6 @@ enum Renderer {
             let it = Item(4, [img], W / 2 - img.w / 2, (L.wxTimeY ?? (H - 122)) - (L.wxTimeSmall ? 2 : 0))
             it.tag = "havasaat"
             L.items.append(it)
-        } else if short {
-            // saat zaten havanın altında yazıyor
         } else if s.showWxTime, s.wxStamp, UserDefaults.standard.object(forKey: "xAt") != nil, ![97, 98, 99].contains(s.template) {
             let wk = CGFloat(s.size("havasaat")), col = UIColor(white: 1, alpha: L.wxTimeSmall ? 0.55 : 0.75)
             var fs = (L.wxTimeSmall ? 16 : 20) * wk

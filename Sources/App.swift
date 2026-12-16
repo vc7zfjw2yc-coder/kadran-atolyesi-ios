@@ -635,7 +635,7 @@ final class Model: ObservableObject {
             FX.fetch { self.busy = false; self.render(); self.send(label: label) }
             return
         }
-        if file == nil && (Gallery.needsWeather(d.template) || d.showWeather || d.showWxTime || d.showLoc || d.showRain) {
+        if file == nil && (Gallery.needsWeather(d.template) || d.showWeather || d.showWxTime || d.wxShort || d.showLoc || d.showRain) {
             // hava durumu kadranı: önce havayı al, kadranla birlikte gönder
             busy = true
             status = "Hava durumu alınıyor…"
@@ -1149,6 +1149,7 @@ struct ContentView: View {
             Toggle("Nabız", isOn: $m.d.heart).tint(acc)
             Toggle("Pil", isOn: $m.d.battery).tint(acc)
             Toggle("Hava durumu", isOn: $m.d.showWeather).tint(acc)
+            WxShortRow(m: m, acc: acc)
             Toggle("Havanın güncellendiği saat", isOn: $m.d.showWxTime).tint(acc)
             if m.d.showWxTime {
                 sizeRow("havasaat", "Yazı boyutu")
