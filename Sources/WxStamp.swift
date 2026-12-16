@@ -73,6 +73,26 @@ enum WxStamp {
 
     static func isStamped(_ L: Renderer.Layout) -> Bool { L.items.contains { $0.kind == 5 && ($0.tag == "havasaat" || $0.tag == "havakisa") } }
 
+    /// "14:30" yazısı iki ayrı canlı parça: saat (12 resim) ve dakika (2 resim). Tek parça 23 geniş resim dosyayı büyütüyor,
+    /// uygulama da arka planın renklerini azaltıp bantlı gösteriyordu. Kadran kalabalıksa tek parça kalır (öğe sınırı).
+    static func timeParts(_ f: UIFont, _ col: UIColor, split: Bool) -> (parts: [(imgs: [Bitmap], dx: Int)], w: Int, h: Int) {
+        let all = labels(layoutStart)
+        guard split else {
+            let ws = Renderer.wordSet(f, all, col)
+            return ([(ws.imgs, 0)], ws.w, ws.h)
+        }
+        func part(_ t: [String]) -> (imgs: [Bitmap], w: Int, h: Int) {
+            // aynı yazı aynı resim nesnesi olsun: dosyaya bir kez girer
+            let uniq = Array(Set(t)).sorted()
+            let ws = Renderer.wordSet(f, uniq, col)
+            return (t.map { ws.imgs[uniq.firstIndex(of: $0)!] }, ws.w, ws.h)
+        }
+        let h = part(all.map { String($0.prefix(2)) }), m = part(all.map { String($0.suffix(3)) })
+        // resimlerin iki yanında 3'er piksel boşluk var, araları açılmasın
+        return ([(h.imgs, 0), (m.imgs, h.w - 5)], h.w - 5 + m.w, h.h)
+    }
+    static func canSplit(_ L: Renderer.Layout) -> Bool { L.items.filter { $0.kind == 5 || $0.kind == 6 }.count <= 11 }
+
     /// Hava durumunun altına küçük "↻ 20:30" koyar; kadranda hava yoksa bir şey eklemez
     static func addShort(_ L: inout Renderer.Layout, _ s: Design) -> Bool {
         guard s.wxShort, ![97, 98, 99].contains(s.template), let at = ud.object(forKey: "xAt") as? Date else { return false }
@@ -86,15 +106,19 @@ enum WxStamp {
         // ok yazı tipinde yok, küçük ve kesik çıkıyordu: simge olarak çiz
         let arrow = Bitmap(24, 24)
         Gallery.symAny(arrow, ["arrow.clockwise"], 18, .white, cx: 12, cy: 12)
-        let ws = Renderer.wordSet(f, labels(layoutStart), .white)
+        let ws = timeParts(f, .white, split: canSplit(L))
         let w = arrow.w + 2 + ws.w, H = FaceBuilder.H, W = FaceBuilder.W
         let x = max(8, min(W - 8 - w, Int(r.midX) - w / 2))
         // altta yer yoksa üstüne
         let y = Int(r.maxY) + 2 + ws.h <= H - 8 ? Int(r.maxY) + 2 : max(8, Int(r.minY) - 2 - ws.h)
         let a = Renderer.Item(4, [arrow], x, y + (ws.h - arrow.h) / 2)
-        let b = Renderer.Item(5, ws.imgs, x + arrow.w + 2, y, type: Weather.typeIcon, sample: slotAt(at, layoutStart))
-        a.tag = "havakisa"; b.tag = "havakisa"
-        L.items.append(a); L.items.append(b)
+        a.tag = "havakisa"
+        L.items.append(a)
+        for p in ws.parts {
+            let b = Renderer.Item(5, p.imgs, x + arrow.w + 2 + p.dx, y, type: Weather.typeIcon, sample: slotAt(at, layoutStart))
+            b.tag = "havakisa"
+            L.items.append(b)
+        }
         return true
     }
 
