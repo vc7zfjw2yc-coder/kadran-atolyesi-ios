@@ -18,7 +18,7 @@ extension Gallery {
         L.items.append(Renderer.Item(6, nd.imgs, right, y, type: Weather.typeTemp, align: Align.right, dw: nd.w, dh: nd.h, sample: 24))
         let deg = Renderer.textImage(Renderer.font(2, size), "°", color)
         L.items.append(Renderer.Item(4, [deg], right + 1, y))
-        let words = Renderer.wordSet(Renderer.font(2, size), Weather.names, color)
+        let words = Renderer.wordSet(Renderer.font(2, size), Weather.liveNames, color)
         L.items.append(Renderer.Item(5, words.imgs, right + deg.w + 10, y + (nd.h - words.h) / 2, type: Weather.typeIcon, sample: 11))
         for it in L.items[n0...] { it.tag = "sabit_hava" }   // sıcaklık, ° ve yazı tek parça
     }

@@ -90,7 +90,7 @@ final class WeatherFetcher: NSObject, CLLocationManagerDelegate {
     static func toWatch(_ wmo: Int, day: Bool = true) -> Int {
         switch wmo {
         case 0: return day ? 32 : 31          // açık
-        case 1: return day ? 34 : 33          // çoğunlukla açık
+        case 1: return day ? 30 : 29          // çoğunlukla açık (33/34 saatte bulut resmini seçiyor)
         case 2: return day ? 30 : 29          // parçalı bulutlu
         case 3: return 26                     // kapalı
         case 45, 48: return 20                // sis
@@ -233,6 +233,7 @@ final class WeatherFetcher: NSObject, CLLocationManagerDelegate {
                     DispatchQueue.main.async { NotificationCenter.default.post(name: Notification.Name("wxSaved"), object: nil) }
                 }
                 let sum = "\(city): \(temp)°C, \(WeatherFetcher.name(code)) (\(Int((mn.first ?? 0).rounded()))° / \(Int((mx.first ?? 0).rounded()))°)"
+                UserDefaults.standard.set(Data(o), forKey: "lastWx")
                 finish(Result(payload: o, summary: sum), nil)
             } catch {
                 finish(nil, "internet bağlantısı yok ya da hava servisi yanıt vermedi")

@@ -81,11 +81,11 @@ extension Gallery {
     }
 
     static func liveIcon(_ L: inout Renderer.Layout, _ size: Int, _ x: Int, _ y: Int) {
-        L.items.append(Renderer.Item(5, (0..<24).map { Weather.icon($0, size) }, x, y, type: Weather.typeIcon, sample: 11))
+        L.items.append(Renderer.Item(5, (0..<24).map { Weather.liveIcon($0, size) }, x, y, type: Weather.typeIcon, sample: 11))
     }
 
     static func liveWords(_ L: inout Renderer.Layout, _ s: Design, _ size: CGFloat, cx: Int, y: Int, _ color: UIColor = .white) {
-        let words = Renderer.wordSet(Renderer.font(Templates.smallFont(s), size), Weather.names, color)
+        let words = Renderer.wordSet(Renderer.font(Templates.smallFont(s), size), Weather.liveNames, color)
         L.items.append(Renderer.Item(5, words.imgs, cx - words.w / 2, y, type: Weather.typeIcon, sample: 11))
     }
 

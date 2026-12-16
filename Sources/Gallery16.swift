@@ -196,7 +196,7 @@ extension Gallery {
         let n0 = L.items.count
         liveIcon(&L, 52, 96, 114)
         liveTempC(&L, font: 2, size: 26, unitSize: 28, color: .white, x: 160, cy: 128)   // alttaki sayılarla aynı rakamlar: resim sayısı düşük kalsın (fazlası saatte siyah ekran)
-        let words = sideWords(Renderer.font(2, 21), Weather.names, blue, left: true)
+        let words = sideWords(Renderer.font(2, 21), Weather.liveNames, blue, left: true)
         L.items.append(Renderer.Item(5, words.imgs, 156, 160 - words.h / 2, type: Weather.typeIcon, sample: 11))
         for it in L.items[n0...] { it.tag = "sabit_hava" }
         // büyük saat

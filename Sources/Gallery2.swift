@@ -595,7 +595,7 @@ extension Gallery {
     // MARK: Canlı hava (simge, sıcaklık ve durum yazısı saatin verisinden)
 
     static func wxParts(_ L: inout Renderer.Layout, _ s: Design, iconSize: Int, ix: Int, iy: Int, tempSize: CGFloat, tx: Int, ty: Int, wordSize: CGFloat, wx: Int?, wy: Int, color: UIColor = .white) {
-        L.items.append(Renderer.Item(5, (0..<24).map { Weather.icon($0, iconSize) }, ix, iy, type: Weather.typeIcon, sample: 11))
+        L.items.append(Renderer.Item(5, (0..<24).map { Weather.liveIcon($0, iconSize) }, ix, iy, type: Weather.typeIcon, sample: 11))
         let sf = Templates.smallFont(s)
         let td = Renderer.digitSet(Renderer.font(sf, tempSize), color, color)
         let units = Renderer.wordSet(Renderer.font(sf, tempSize * 0.5), ["°C", "°F"], color)
@@ -607,7 +607,7 @@ extension Gallery {
         L.items.append(temp)
         L.items.append(Renderer.Item(5, units.imgs, tx + 2, ty + 4, type: Weather.typeUnit, sample: 0))
         if let wxx = wx {
-            let words = Renderer.wordSet(Renderer.font(sf, wordSize), Weather.names, color)
+            let words = Renderer.wordSet(Renderer.font(sf, wordSize), Weather.liveNames, color)
             L.items.append(Renderer.Item(5, words.imgs, wxx - words.w / 2, wy, type: Weather.typeIcon, sample: 11))
         }
     }

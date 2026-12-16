@@ -163,7 +163,7 @@ enum Weather {
     static func layout(_ s: Design, photo: UIImage?) -> Renderer.Layout {
         var L = Renderer.Layout(bg: Renderer.background(s, photo: photo))
         let sf = Templates.smallFont(s)
-        L.items.append(Renderer.Item(5, (0..<24).map { icon($0, 104) }, 30, 30, type: typeIcon, sample: 11))
+        L.items.append(Renderer.Item(5, (0..<24).map { liveIcon($0, 104) }, 30, 30, type: typeIcon, sample: 11))
         let td = Renderer.digitSet(Renderer.font(s.font, 64), .white, .white)
         let units = Renderer.wordSet(Renderer.font(sf, 30), ["°C", "°F"], Renderer.ui(s))
         let minus = Bitmap(td.w, td.h)
@@ -204,6 +204,17 @@ enum Weather {
                         "Fırtına", "Sağanak", "Bilinmiyor", "Parçalı bulutlu", "Parçalı bulutlu", "Gök gürültülü",
                         "Yağmurlu", "Karlı", "Sağanak", "Karla karışık", "Güneşli", "Gök gürültülü",
                         "Şiddetli fırtına", "Tozlu", "Kasırga", "Rüzgarlı"]
+
+    /// Saatin canlı seçtiği 24 resim. Sıra videoyla ölçüldü; yağmur ve kar resimleri eskiden yanlış sıradaydı
+    /// (3: yağmur, 5: donan yağmur, 6: yoğun kar, 9 ve 14: karla karışık, 16: hafif kar, 17: kar)
+    static let art = [0, 1, 2, 14, 4, 5, 15, 7, 8, 17, 10, 11, 12, 13, 17, 15, 15, 15, 18, 19, 20, 21, 22, 23]
+    static func liveIcon(_ i: Int, _ size: Int) -> Bitmap { icon(art[i], size) }
+    static let liveNames: [String] = {
+        var n = names
+        n[3] = "Yağmurlu"; n[5] = "Donan yağmur"; n[6] = "Yoğun kar"; n[9] = "Karla karışık"
+        n[14] = "Karla karışık"; n[16] = "Hafif kar"; n[17] = "Karlı"
+        return n
+    }()
 
     /// Canlı kart renkleri: havaya göre (güneşli, parçalı, gece, bulutlu, yağmur, kar, fırtına, rüzgâr)
     static let wxPal: [[[CGFloat]]] = [
@@ -282,24 +293,6 @@ enum Weather {
         return L
     }
 
-    /// Simge sırası denemesi: solda gönderilen hava kodu (sıcaklık alanından), sağda saatin 24 resimden seçtiğinin sırası.
-    /// Amaç: "Hava güncellendi" saatini kadranı yeniden yüklemeden, hava koduyla değiştirebilmek.
-    static func codeFace(_ s: Design) -> Renderer.Layout {
-        let bg = Bitmap(W, H)
-        bg.ctx.setFillColor(UIColor.black.cgColor); bg.ctx.fill(CGRect(x: 0, y: 0, width: W, height: H))
-        var L = Renderer.Layout(bg: bg)
-        let orange = UIColor(red: 1, green: 0.6, blue: 0.2, alpha: 1), green = UIColor(red: 0.45, green: 1, blue: 0.55, alpha: 1)
-        let t1 = Renderer.textImage(Renderer.font(2, 34), "KOD", orange)
-        let t2 = Renderer.textImage(Renderer.font(2, 34), "RESİM", green)
-        L.items.append(Renderer.Item(4, [t1], W / 4 - t1.w / 2, 110))
-        L.items.append(Renderer.Item(4, [t2], W * 3 / 4 - t2.w / 2, 110))
-        let nd = Renderer.digitSet(Renderer.font(2, 120), orange, orange)
-        L.items.append(Renderer.Item(6, nd.imgs, W / 4, 180, type: typeTemp, align: Align.center, dw: nd.w, dh: nd.h, sample: 26))
-        let ws = Renderer.wordSet(Renderer.font(2, 120), (0..<24).map { String($0) }, green)
-        L.items.append(Renderer.Item(5, ws.imgs, W * 3 / 4 - ws.w / 2, 180, type: typeIcon, sample: 2))
-        return L
-    }
-
     /// Bağlantı simgesi için veri türü arama: her hücre bir türün değerini gösterir; telefon bağlıyken ve değilken karşılaştırılır
     static let linkTypes: [Int] = [3, 5, 6, 7, 8, 10, 11, 18, 19, 21] + Array(24...50) + [53] + Array(55...72) + [74, 75, 76, 77]
     /// İkinci tur: resim listesi (gösterge) türleri; liste değeri kaçsa o rakam görünür
@@ -342,7 +335,7 @@ enum Weather {
         var L = Renderer.Layout(bg: bg)
         let sf = Templates.smallFont(s)
         // canlı hava simgesi
-        L.items.append(Renderer.Item(5, (0..<24).map { icon($0, 124) }, 30, 34, type: typeIcon, sample: 11))
+        L.items.append(Renderer.Item(5, (0..<24).map { liveIcon($0, 124) }, 30, 34, type: typeIcon, sample: 11))
         // sıcaklık + birim
         let td = Renderer.digitSet(Renderer.font(s.font, 78), .white, .white)
         let units = Renderer.wordSet(Renderer.font(sf, 32), ["°C", "°F"], .white)
@@ -356,7 +349,7 @@ enum Weather {
         L.items.append(temp)
         L.items.append(Renderer.Item(5, units.imgs, right + 2, ty + 6, type: typeUnit, sample: 0))
         // canlı durum yazısı (simgeyle aynı veri)
-        let words = Renderer.wordSet(Renderer.font(sf, 27), names, .white)
+        let words = Renderer.wordSet(Renderer.font(sf, 27), liveNames, .white)
         let colCx = (170 + Int(card.maxX) - 20) / 2
         L.items.append(Renderer.Item(5, words.imgs, colCx - words.w / 2, ty + td.h + 10, type: typeIcon, sample: 11))
         // kartın altında tarih
@@ -402,7 +395,7 @@ enum Weather {
             Templates.pctNumber(&L, sd, pct, W / 2 + 24, 12, DataType.battery, 85)
         }
         // büyük hava resmi
-        L.items.append(Renderer.Item(5, (0..<24).map { icon($0, 140) }, (W - 140) / 2, 40, type: typeIcon, sample: 11))
+        L.items.append(Renderer.Item(5, (0..<24).map { liveIcon($0, 140) }, (W - 140) / 2, 40, type: typeIcon, sample: 11))
         // durum satırı: sıcaklık | durum | nabız
         let rowY = 192
         let td = Renderer.digitSet(Renderer.font(sf, 30), .white, .white)
@@ -415,7 +408,7 @@ enum Weather {
         temp.minus = minus
         L.items.append(temp)
         L.items.append(Renderer.Item(5, units.imgs, tRight + 2, rowY + 2, type: typeUnit, sample: 0))
-        let words = Renderer.wordSet(Renderer.font(sf, 24), names, .white)
+        let words = Renderer.wordSet(Renderer.font(sf, 24), liveNames, .white)
         L.items.append(Renderer.Item(5, words.imgs, W / 2 - words.w / 2, rowY + (td.h - words.h) / 2, type: typeIcon, sample: 11))
         if s.heart {
             L.items.append(Renderer.Item(4, [Renderer.icon(1, 22, UIColor(red: 1, green: 0.35, blue: 0.4, alpha: 1))], W - 96, rowY + (td.h - 22) / 2))
@@ -498,7 +491,7 @@ enum Weather {
         let ck = Templates.clock(s, s.font, 46, W - 80, 4, true)
         Templates.hhmm(&L, ck, (W - (4 * ck.dw + ck.cw)) / 2, 18)
         // ortada canlı simge, sıcaklık, durum
-        L.items.append(Renderer.Item(5, (0..<24).map { icon($0, 56) }, Int(cx) - 28, Int(cy) - 108, type: typeIcon, sample: 11))
+        L.items.append(Renderer.Item(5, (0..<24).map { liveIcon($0, 56) }, Int(cx) - 28, Int(cy) - 108, type: typeIcon, sample: 11))
         let td = Renderer.digitSet(Renderer.font(s.font, 66), .white, .white)
         let units = Renderer.wordSet(Renderer.font(sf, 26), ["°", "°F"], .white)
         let minus = Bitmap(td.w, td.h)
@@ -509,7 +502,7 @@ enum Weather {
         temp.minus = minus
         L.items.append(temp)
         L.items.append(Renderer.Item(5, units.imgs, tRight + 2, Int(cy) - 44, type: typeUnit, sample: 0))
-        let words = Renderer.wordSet(Renderer.font(sf, 24), names, .white)
+        let words = Renderer.wordSet(Renderer.font(sf, 24), liveNames, .white)
         L.items.append(Renderer.Item(5, words.imgs, Int(cx) - words.w / 2, Int(cy) + 82, type: typeIcon, sample: 11))
         // altta tarih
         if s.date { Templates.date(&L, s, sf, W / 2, H - 44, 24, center: true, dayColor: UIColor(white: 1, alpha: 0.85)) }
@@ -642,7 +635,7 @@ enum Weather {
         let minus = Bitmap(td.w, td.h)
         minus.ctx.setFillColor(UIColor.white.cgColor)
         minus.ctx.fill(CGRect(x: CGFloat(minus.w) * 0.15, y: CGFloat(td.h) * 0.46, width: CGFloat(minus.w) * 0.7, height: CGFloat(td.h) * 0.1))
-        L.items.append(Renderer.Item(5, (0..<24).map { icon($0, 52) }, W / 2 - 92, 22, type: typeIcon, sample: 11))
+        L.items.append(Renderer.Item(5, (0..<24).map { liveIcon($0, 52) }, W / 2 - 92, 22, type: typeIcon, sample: 11))
         let tRight = W / 2 + 2 * td.w - 10
         let temp = Renderer.Item(6, td.imgs, tRight, 22 + (52 - td.h) / 2, type: typeTemp, align: Align.right, dw: td.w, dh: td.h, sample: 24)
         temp.minus = minus
