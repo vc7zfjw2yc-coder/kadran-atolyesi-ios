@@ -53,7 +53,9 @@ enum AppBadge {
 
     // MARK: çizim
     private static func picture(_ a: BadgeApp) -> Bitmap {
-        let b = Bitmap(size, size), r = CGRect(x: 1, y: 1, width: size - 2, height: size - 2)
+        let b = Bitmap(size, size)
+        let side = CGFloat(size)
+        let r = CGRect(x: 1, y: 1, width: side - 2, height: side - 2)
         if let im = UIImage(data: a.icon)?.cgImage {
             b.ctx.saveGState()
             b.ctx.addPath(UIBezierPath(roundedRect: r, cornerRadius: r.width * 0.23).cgPath)
@@ -61,7 +63,7 @@ enum AppBadge {
             b.draw(im, r)
             b.ctx.restoreGState()
         } else {
-            Gallery.symAny(b, ["bell.fill"], CGFloat(size) * 0.72, UIColor(red: 1, green: 0.8, blue: 0.3, alpha: 1), cx: CGFloat(size) / 2, cy: CGFloat(size) / 2)
+            Gallery.symAny(b, ["bell.fill"], side * 0.72, UIColor(red: 1, green: 0.8, blue: 0.3, alpha: 1), cx: side / 2, cy: side / 2)
         }
         return b
     }
@@ -70,10 +72,15 @@ enum AppBadge {
         let list = Array(apps.prefix(max))
         guard LiveText.on, !list.isEmpty, ![97, 98, 99].contains(s.template) else { return }
         let empty = Bitmap(size, size), pics = list.map { picture($0) }
-        let imgs = (0..<10).map { i in i >= 2 && i - 2 < pics.count ? pics[i - 2] : empty }
+        var imgs = [Bitmap](repeating: empty, count: 10)
+        for (i, p) in pics.enumerated() { imgs[i + 2] = p }
         // önizlemede yeri belli olsun diye ilk simge görünür
-        let st = LiveText.building == nil ? Swift.max(1, state(list.map { $0.id })) : state(list.map { $0.id })
-        let it = Renderer.Item(6, imgs, FaceBuilder.W / 2 - size / 2, 40, type: LiveText.typeMissed, align: Align.left, dw: size, dh: size, sample: 10 * (1 + st))
+        let ids: [String] = list.map { $0.id }
+        var st: Int = state(ids)
+        if LiveText.building == nil && st == 0 { st = 1 }
+        let x: Int = FaceBuilder.W / 2 - size / 2
+        let v: Int = 10 * (1 + st)
+        let it = Renderer.Item(6, imgs, x, 40, type: LiveText.typeMissed, align: Align.left, dw: size, dh: size, sample: v)
         it.tag = "rozet"
         L.items.append(it)
     }
@@ -168,46 +175,65 @@ struct BadgeSettings: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text("Bildirim gelince uygulama simgesi").font(.subheadline.weight(.semibold))
-            ForEach(Array(apps.enumerated()), id: \.element.id) { i, a in
-                HStack(spacing: 10) {
-                    if let im = UIImage(data: a.icon) { Image(uiImage: im).resizable().frame(width: 30, height: 30).clipShape(RoundedRectangle(cornerRadius: 7)) }
-                    Text(a.name).lineLimit(1)
-                    Spacer()
-                    if i > 0 { Button { apps.swapAt(i, i - 1); save() } label: { Image(systemName: "arrow.up") } }
-                    Button("Dene") { AppBadge.arrived(a.id); msg = AppBadge.faceIds.contains(a.id) ? "\(a.name) simgesi saate gönderildi. Kadrana bak." : "Önce bir kez Saate gönder." }
-                    Button { AppBadge.unread.removeAll { $0 == a.id }; apps.remove(at: i); save() } label: { Image(systemName: "trash") }.foregroundColor(.red)
-                }
-                .buttonStyle(.borderless)
-            }
+            ForEach(apps) { a in row(a) }
             if !apps.isEmpty { Button("Simgeyi kadrandan kaldır") { AppBadge.clear(nil, "düğme") }.font(.footnote) }
             if apps.count < AppBadge.max {
                 HStack {
                     TextField("Uygulama ara (ör. WhatsApp)", text: $q).textFieldStyle(.roundedBorder).submitLabel(.search).onSubmit { find() }
                     Button("Ara") { find() }.disabled(working || q.trimmingCharacters(in: .whitespaces).isEmpty)
                 }
-                ForEach(hits) { h in
-                    Button {
-                        working = true
-                        Task { @MainActor in
-                            let ok = await AppBadge.add(h)
-                            working = false; apps = AppBadge.apps
-                            msg = ok ? "\(apps.last?.name ?? h.name) eklendi. Bitince bir kez Saate gönder." : "Eklenemedi."
-                            if ok { hits = []; q = ""; Model.shared.render() }
-                        }
-                    } label: {
-                        HStack {
-                            AsyncImage(url: h.url) { $0.resizable() } placeholder: { Color.gray.opacity(0.3) }.frame(width: 28, height: 28).clipShape(RoundedRectangle(cornerRadius: 7))
-                            Text(h.name).lineLimit(1).font(.footnote)
-                            Spacer()
-                            Image(systemName: "plus.circle.fill")
-                        }
-                    }.buttonStyle(.borderless).disabled(working)
-                }
+                ForEach(hits) { h in hitRow(h) }
             }
             if !msg.isEmpty { Text(msg).font(.footnote).foregroundColor(acc) }
             Text("En fazla 4 uygulama. Ekleyince bir kez Saate gönder; sonra simge \"Yükseltiliyor\" çıkmadan gelir. Birkaçından bildirim varsa listede en üstteki görünür. iOS 27 gerekir: Kestirmeler'de her uygulama için \"Bildirim aldığımda\" otomasyonu kur, eylem olarak \"Bildirim simgesini göster\" seç. Kaldırmak için \"Uygulama açıldığında\" otomasyonuna \"Bildirim simgesini kaldır\" ekle. Kadran Atölyesi'ni açınca da kalkar.")
                 .font(.footnote).foregroundColor(.gray)
         }
+    }
+
+    private func test(_ a: BadgeApp) {
+        AppBadge.arrived(a.id)
+        msg = AppBadge.faceIds.contains(a.id) ? a.name + " simgesi saate gönderildi. Kadrana bak." : "Önce bir kez Saate gönder."
+    }
+    private func up(_ a: BadgeApp) {
+        guard let i = apps.firstIndex(of: a), i > 0 else { return }
+        apps.swapAt(i, i - 1); save()
+    }
+    private func remove(_ a: BadgeApp) {
+        AppBadge.unread.removeAll { $0 == a.id }
+        apps.removeAll { $0.id == a.id }
+        save()
+    }
+    private func row(_ a: BadgeApp) -> some View {
+        HStack(spacing: 10) {
+            Image(uiImage: UIImage(data: a.icon) ?? UIImage()).resizable().frame(width: 30, height: 30).clipShape(RoundedRectangle(cornerRadius: 7))
+            Text(a.name).lineLimit(1)
+            Spacer()
+            Button { up(a) } label: { Image(systemName: "arrow.up") }
+            Button("Dene") { test(a) }
+            Button { remove(a) } label: { Image(systemName: "trash").foregroundColor(.red) }
+        }
+        .buttonStyle(.borderless)
+    }
+    private func pick(_ h: AppBadge.Hit) {
+        working = true
+        Task { @MainActor in
+            let ok = await AppBadge.add(h)
+            working = false; apps = AppBadge.apps
+            if ok { msg = (apps.last?.name ?? h.name) + " eklendi. Bitince bir kez Saate gönder."; hits = []; q = ""; Model.shared.render() }
+            else { msg = "Eklenemedi." }
+        }
+    }
+    private func hitRow(_ h: AppBadge.Hit) -> some View {
+        Button { pick(h) } label: {
+            HStack {
+                AsyncImage(url: h.url) { $0.resizable() } placeholder: { Color.gray }
+                    .frame(width: 28, height: 28).clipShape(RoundedRectangle(cornerRadius: 7))
+                Text(h.name).lineLimit(1).font(.footnote)
+                Spacer()
+                Image(systemName: "plus.circle.fill")
+            }
+        }
+        .buttonStyle(.borderless).disabled(working)
     }
 
     private func find() {
