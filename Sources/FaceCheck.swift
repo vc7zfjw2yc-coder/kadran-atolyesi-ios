@@ -12,6 +12,7 @@ enum FaceCheck {
         try? fm.removeItem(at: dir)
         try? fm.createDirectory(at: dir, withIntermediateDirectories: true)
         var lines: [String] = []
+        AppBadge.apps = (1...4).map { BadgeApp(id: "\($0)", name: "Deneme \($0)", icon: Data()) }
         for t in Gallery.all {
             var d = Design()
             d.template = t.template
@@ -33,13 +34,14 @@ enum FaceCheck {
                 try? png.write(to: dir.appendingPathComponent(String(format: "%03d", t.template) + ".png"))
             }
             // aynı kadran, kısa güncelleme saati + canlı cevapsız açıkken
-            var e = d; e.wxShort = true; e.showWxTime = false; e.showMissed = true; e.digiOn = true; e.setOffset("dijital", (0, -74))
+            var e = d; e.wxShort = true; e.showWxTime = false; e.showMissed = true; e.digiOn = false
             MissedCalls.count = 1
             let L3 = Renderer.layout(e, photo: nil)
             func where3(_ tag: String) -> String {
                 var r = CGRect.null
                 for it in L3.items where it.tag == tag {
                     var q = Renderer.box(it)
+                    if tag == "rozet" { q = CGRect(x: q.minX, y: q.minY, width: q.width / 2, height: q.height) }
                     if tag == "cevapsiz" { q = CGRect(x: q.midX, y: q.minY, width: q.width / 2, height: q.height) }
                     r = r.union(q)
                 }
@@ -47,7 +49,7 @@ enum FaceCheck {
                 let hits = L3.items.filter { it in it.tag != tag && it.kind != 8 && it.kind != 4 && it.imgs[0].w < 150 && Renderer.box(it).insetBy(dx: 2, dy: 2).intersects(r) }.map { "\($0.tag ?? "-")/\($0.type)" }
                 return "\(Int(r.minX)),\(Int(r.minY))-\(Int(r.maxX)),\(Int(r.maxY))" + (hits.isEmpty ? "" : " ÇAKIŞMA:" + Set(hits).sorted().joined(separator: ","))
             }
-            lines.append("KISACHECK|\(t.template)|\(t.name)|saat=\(where3("havakisa"))|cevapsiz=\(where3("cevapsiz"))|dusen=\(Renderer.lastDropped.joined(separator: ","))|resim=\(Set(L3.items.flatMap { $0.imgs.map { ObjectIdentifier($0) } }).count)|semt=\(L3.items.first { $0.tag == "konum" || $0.type == LiveText.typeCity }.map { $0.kind == 6 ? "canli" : "sabit" } ?? "yok")")
+            lines.append("KISACHECK|\(t.template)|\(t.name)|saat=\(where3("havakisa"))|cevapsiz=\(where3("cevapsiz"))|rozet=\(where3("rozet"))|dusen=\(Renderer.lastDropped.joined(separator: ","))|resim=\(Set(L3.items.flatMap { $0.imgs.map { ObjectIdentifier($0) } }).count)|semt=\(L3.items.first { $0.tag == "konum" || $0.type == LiveText.typeCity }.map { $0.kind == 6 ? "canli" : "sabit" } ?? "yok")")
             MissedCalls.count = 0
             // aynı kadran, cevapsız arama varken
             MissedCalls.count = 2

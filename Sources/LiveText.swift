@@ -40,22 +40,27 @@ enum LiveText {
         on && s.showMissed && !s.showWxTime && FaceLine.note == nil && !(Car.onFaceOn && Car.fresh && Car.text != nil)
             && ud.object(forKey: "missedNoRoom") as? Int != s.template && ![97, 98, 99].contains(s.template)
     }
-    /// 10: yok, 12…19: 1…8 cevapsız. Onlar basamağı (1) boş resimdir, birler basamağı yazıyı seçer.
-    static func missedValue(_ n: Int) -> Int { n <= 0 ? 10 : 11 + min(n, 8) }
+    /// Tek sayı iki bilgi taşır. Onlar basamağı bildirim simgesi (1: yok, 2…5: uygulamalar), birler basamağı cevapsız (0: yok, 6…9: 1…4+).
+    /// Rakamlar ayrı olduğu için her öğe ötekinin basamağında boş resim gösterir.
+    static func value(_ n: Int, _ badge: Int) -> Int { 10 * (1 + badge) + (n <= 0 ? 0 : 5 + min(n, 4)) }
+    /// Eski sürümün saatteki kadranı (10: yok, 12…19: 1…8 cevapsız)
+    static func oldValue(_ n: Int) -> Int { n <= 0 ? 10 : 11 + min(n, 8) }
+    /// Saate gitmesi gereken durum; gidenle (sent) karşılaştırılır
+    static var now: Int { MissedCalls.count * 10 + AppBadge.state(AppBadge.faceIds) }
 
     // MARK: saatteki kadranın durumu
-    struct State { var cities: [String] = []; var missed = false; var any: Bool { missed || !cities.isEmpty } }
+    struct State { var cities: [String] = []; var missed = false; var badge = false; var v2 = true; var any: Bool { missed || badge || !cities.isEmpty } }
     static var onFace: State {
-        get { State(cities: ud.stringArray(forKey: "liveCities") ?? [], missed: ud.bool(forKey: "liveMissed")) }
-        set { ud.set(newValue.cities, forKey: "liveCities"); ud.set(newValue.missed, forKey: "liveMissed") }
+        get { State(cities: ud.stringArray(forKey: "liveCities") ?? [], missed: ud.bool(forKey: "liveMissed"), badge: ud.bool(forKey: "liveBadge"), v2: ud.bool(forKey: "liveV2")) }
+        set { ud.set(newValue.cities, forKey: "liveCities"); ud.set(newValue.missed, forKey: "liveMissed"); ud.set(newValue.badge, forKey: "liveBadge"); ud.set(newValue.v2, forKey: "liveV2") }
     }
     static func state(_ L: Renderer.Layout) -> State {
-        State(cities: L.items.contains { $0.kind == 6 && $0.type == typeCity } ? cities : [], missed: L.items.contains { $0.tag == "cevapsiz" })
+        State(cities: L.items.contains { $0.kind == 6 && $0.type == typeCity } ? cities : [], missed: L.items.contains { $0.tag == "cevapsiz" }, badge: L.items.contains { $0.tag == "rozet" })
     }
     static var sent: Int { get { ud.integer(forKey: "missedSent") } set { ud.set(newValue, forKey: "missedSent") } }
 
     /// Hava paketindeki "bugün" tahminine semt sırasını ve cevapsız sayısını koyar
-    static func patch(_ p: [UInt8], _ st: State) -> [UInt8] {
+    static func patch(_ p: [UInt8], _ st: State, _ ids: [String] = AppBadge.faceIds) -> [UInt8] {
         guard st.any else { return p }
         var o = p, i = 0
         while i + 1 < o.count {
@@ -63,7 +68,7 @@ enum LiveText {
             if o[i] == 0x1d, n >= 5, i + 6 < o.count, o[i + 2] == 1 {
                 o[i + 3] = 0; o[i + 4] = 0
                 o[i + 5] = UInt8(index(st.cities))
-                o[i + 6] = UInt8(missedValue(MissedCalls.count))
+                o[i + 6] = UInt8(st.v2 ? value(MissedCalls.count, st.badge ? AppBadge.state(ids) : 0) : oldValue(MissedCalls.count))
                 return o
             }
             i += 2 + n
@@ -109,20 +114,20 @@ enum LiveText {
         guard missedOK(s) else { return }
         let W = FaceBuilder.W, f = Renderer.font(2, 20 * CGFloat(s.size("havasaat")))
         let red = UIColor(red: 1, green: 0.42, blue: 0.38, alpha: 1)
-        let a = Renderer.wordSet(f, (1...8).map { "\u{260E}\u{FE0E} \($0)" + ($0 == 8 ? "+" : "") }, red)
+        let a = Renderer.wordSet(f, (1...4).map { "\u{260E}\u{FE0E} \($0)" + ($0 == 4 ? "+" : "") }, red)
         let b = Renderer.wordSet(f, ["cevapsız"], red)
         let xa = W / 2 - (a.w + b.w - 2) / 2, xb = xa + a.w - 2
         // iki basamak yazılır (boş + yazı): soldaki boş resim de ekranın içinde kalmalı
         guard xa - a.w >= 0, xb - b.w >= 0 else { return }
-        let y = L.wxTimeY ?? (FaceBuilder.H - 122), v = missedValue(MissedCalls.count)
+        let y = L.wxTimeY ?? (FaceBuilder.H - 122), v = value(MissedCalls.count, 0)
         func add(_ words: [Bitmap], _ x: Int, _ w: Int, _ h: Int) {
             let empty = Bitmap(w, h)
-            let it = Renderer.Item(6, [empty, empty] + words, x - w, y, type: typeMissed, align: Align.left, dw: w, dh: h, sample: v)
+            let it = Renderer.Item(6, [Bitmap](repeating: empty, count: 6) + words, x - w, y, type: typeMissed, align: Align.left, dw: w, dh: h, sample: v)
             it.tag = "cevapsiz"
             L.items.append(it)
         }
         add(a.imgs, xa, a.w, a.h)
-        add([Bitmap](repeating: b.imgs[0], count: 8), xb, b.w, b.h)
+        add([Bitmap](repeating: b.imgs[0], count: 4), xb, b.w, b.h)
     }
 
     /// Kalabalık kadran: "☎ 1" ve "cevapsız" tek canlı öğe olur (öğe sınırı 15; dosya biraz büyür)
@@ -132,12 +137,12 @@ enum LiveText {
         let xa = a.x + a.dw, xb = b.x + b.dw, w = xb + b.dw - xa, h = max(a.dh, b.dh)
         guard w > 0, xa - w >= 0 else { return }
         let empty = Bitmap(w, h)
-        let words = (2..<10).map { i -> Bitmap in
+        let words = (6..<10).map { i -> Bitmap in
             let o = Bitmap(w, h)
             o.draw(a.imgs[i], 0, 0); o.draw(b.imgs[i], CGFloat(xb - xa), 0)
             return o
         }
-        let it = Renderer.Item(6, [empty, empty] + words, xa - w, a.y, type: typeMissed, align: Align.left, dw: w, dh: h, sample: a.sample)
+        let it = Renderer.Item(6, [Bitmap](repeating: empty, count: 6) + words, xa - w, a.y, type: typeMissed, align: Align.left, dw: w, dh: h, sample: a.sample)
         it.tag = "cevapsiz"
         L.items.removeAll { $0.tag == "cevapsiz" }
         L.items.append(it)
@@ -146,7 +151,8 @@ enum LiveText {
     /// Dakikalık kontrol: sayı gitmediyse yeniden dene
     static func tick() {
         let m = Model.shared
-        if onFace.missed, missedOK(m.d), MissedCalls.count != sent { m.sendLive() }
+        let st = onFace
+        if (st.missed && missedOK(m.d)) || st.badge, now != sent { m.sendLive() }
     }
 }
 

@@ -260,7 +260,7 @@ final class Model: ObservableObject {
     func missedChanged(delay: Double = 5) {
         render()
         // cevapsız sayısı canlıysa kadranı yükleme: küçük paket yeter
-        if LiveText.missedOK(d), MissedCalls.count != LiveText.sent || MissedCalls.count > 0 {
+        if LiveText.missedOK(d), LiveText.now != LiveText.sent || MissedCalls.count > 0 {
             if LiveText.onFace.missed { DispatchQueue.main.asyncAfter(deadline: .now() + delay) { LiveText.tick() } }
             else if MissedCalls.count > 0 { UserDefaults.standard.set(true, forKey: "facePending") }   // kadran eski: bir kez yüklenip canlıya geçer
         }
@@ -283,17 +283,23 @@ final class Model: ObservableObject {
         }
     }
 
-    /// Cevapsız sayısını son hava paketiyle gönderir (birkaç yüz bayt, yükleme ekranı çıkmaz)
+    private var liveWaiting = false
+    /// Cevapsız sayısını ve bildirim simgesini son hava paketiyle gönderir (birkaç yüz bayt, yükleme ekranı çıkmaz)
     func sendLive() {
-        guard let id = deviceId, !busy, let last = UserDefaults.standard.data(forKey: "lastWx") else { return }
-        let n = MissedCalls.count
+        guard let id = deviceId, let last = UserDefaults.standard.data(forKey: "lastWx") else { return }
+        // başka gönderim sürüyorsa dakikayı bekleme, az sonra yeniden bak
+        if busy {
+            if !liveWaiting { liveWaiting = true; DispatchQueue.main.asyncAfter(deadline: .now() + 6) { self.liveWaiting = false; LiveText.tick() } }
+            return
+        }
+        let n = LiveText.now
         busy = true
         let at = UserDefaults.standard.object(forKey: "xAt") as? Date ?? Date()
         up.upload(id: id, file: nil, faceId: 0, weather: WxStamp.outgoing([UInt8](last), at: at)) { ok, m in
             self.busy = false
             if ok { LiveText.sent = n }
-            Model.keepLog(ok ? "Tamam: Cevapsız sayısı gönderildi (\(n))" : "Cevapsız sayısı gitmedi: " + m)
-            if ok, MissedCalls.count != n { LiveText.tick() }
+            Model.keepLog(ok ? "Tamam: Cevapsız (\(n / 10)) ve bildirim simgesi (\(n % 10)) gönderildi" : "Cevapsız ve bildirim simgesi gitmedi: " + m)
+            if ok, LiveText.now != n { LiveText.tick() }
         }
     }
 
@@ -713,7 +719,8 @@ final class Model: ObservableObject {
         WxStamp.building = wxStart
         LiveText.visit(UserDefaults.standard.string(forKey: "xCity") ?? "")
         LiveText.building = LiveText.names()
-        let missedN = MissedCalls.count
+        let badgeIds = AppBadge.apps.prefix(AppBadge.max).map { $0.id }
+        let liveN = MissedCalls.count * 10 + AppBadge.state(badgeIds)
         DispatchQueue.global(qos: .userInitiated).async {
             // Meşhur yer kadranı: ilçe değiştiyse önce yeni yerin fotoğrafını getir
             if file == nil && (Gallery.name(s.template) ?? "").hasPrefix("Meşhur yer") {
@@ -728,7 +735,7 @@ final class Model: ObservableObject {
             let stamped = L0.map { WxStamp.isStamped($0) } ?? false
             let live = L0.map { LiveText.state($0) } ?? LiveText.State()
             let wxSlot = WxStamp.nowSlot
-            self.up.upload(id: id, file: data, faceId: FaceBuilder.crc16(data), weather: file == nil ? WxStamp.withFace(weather, stamped: stamped, start: wxStart, live: live) : weather) { ok, m in
+            self.up.upload(id: id, file: data, faceId: FaceBuilder.crc16(data), weather: file == nil ? WxStamp.withFace(weather, stamped: stamped, start: wxStart, live: live, badges: badgeIds) : weather) { ok, m in
                 self.busy = false
                 Model.keepLog((ok ? "Tamam: " : "") + m + (weather == nil && !self.faceInBg ? " (hava alınamadı)" : ""))
                 // yarıda kaldıysa (saat "Yükseltme başarısız" der, eski kadranda kalır) 2 dakika sonra yeniden dene
@@ -740,7 +747,8 @@ final class Model: ObservableObject {
                 LiveText.building = nil
                 if ok {
                     LiveText.onFace = live
-                    if live.missed { LiveText.sent = missedN }
+                    if file == nil { AppBadge.faceIds = live.badge ? badgeIds : [] }
+                    if live.missed || live.badge { LiveText.sent = liveN }
                     // bu kadranda canlı cevapsıza yer yoksa eski yönteme dön
                     if file == nil, !live.missed, LiveText.missedOK(s) { UserDefaults.standard.set(s.template, forKey: "missedNoRoom") }
                 }
@@ -1212,6 +1220,7 @@ struct ContentView: View {
             if m.d.showMissed {
                 Text("Cevapsız arama gelince \"Hava güncellendi\" satırının yerinde sayısı yazar. Reddettiğin aramalar da sayılır, arayanın adı yazılamaz. Uygulamayı açınca ya da birini arayınca sıfırlanır. Telefon uygulamasını açınca da sıfırlansın istersen: Kestirmeler › Otomasyon › + › Uygulama › Telefon, \"Açıldığında\" ve \"Hemen Çalıştır\"; eylem olarak \"Cevapsızı sıfırla\"yı seç. Ayarlar'da otomatik güncelleme ve \"Hava durumunu arka planda canlı tut\" açık olmalı.").font(.footnote).foregroundColor(.gray)
             }
+            BadgeSettings(acc: acc)
             FaceLineSettings(acc: acc)
             Toggle("Telefonun pili", isOn: Binding(get: { m.d.showTelPil }, set: { m.d.showTelPil = $0; UIDevice.current.isBatteryMonitoringEnabled = true })).tint(acc)
             Toggle("İlk yağış saati", isOn: $m.d.showRain).tint(acc)
