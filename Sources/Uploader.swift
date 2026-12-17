@@ -148,6 +148,10 @@ final class Uploader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
     // MARK: - gönderme
 
     /// file nil ise yalnız hava durumu gönderilir
+    /// Simge turu: aynı bildirim komutu, her seferinde başka uygulama numarasıyla (nil: tek mesaj, numara 14)
+    var noticeCodes: [UInt8]?
+    /// Saatin onaylamadığı numaralar
+    private(set) var noticeRefused: [UInt8] = []
     /// Bildirim izni maskesi (0x05). nil: KIE OS'un "hepsi açık" maskesi
     var notifyMask: [UInt8]? = nil
     /// Ayar bulucu: true iken bağlantıda saatin ayarları okunur (0x90 ve birkaç bilinmeyen komut), probeOut'a yazılır
@@ -315,13 +319,23 @@ final class Uploader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
                 return b
             }
             let f = DateFormatter(); f.locale = Locale(identifier: "en_US_POSIX"); f.dateFormat = "yyyyMMdd'T'HHmmss"
-            var rest: [UInt8] = [0, 0, 0, 0, 0]
-            rest += item(0x01, [0x0e])
-            rest += item(0x02, utf(n.0, 40))
-            rest += item(0x03, utf(n.1, 160))
-            rest += item(0x04, [UInt8](f.string(from: Date()).utf8))
-            try cmd(p, cw, 0x79, 0x71, [UInt8(rest.count & 0xff), UInt8(rest.count >> 8)] + rest)
-            _ = try waitCmd(0x01, 5)
+            func send(_ app: UInt8, _ title: String, _ body: String) throws {
+                var rest: [UInt8] = [0, 0, 0, 0, 0]
+                rest += item(0x01, [app])
+                rest += item(0x02, utf(title, 40))
+                rest += item(0x03, utf(body, 160))
+                rest += item(0x04, [UInt8](f.string(from: Date()).utf8))
+                try cmd(p, cw, 0x79, 0x71, [UInt8(rest.count & 0xff), UInt8(rest.count >> 8)] + rest)
+                _ = try waitCmd(0x01, 5)
+            }
+            if let codes = noticeCodes {
+                noticeRefused = []
+                for c in codes {
+                    log("Numara \(c) gönderiliyor…")
+                    do { try send(c, "Numara \(c)", n.1) } catch { noticeRefused.append(c); if noticeRefused.count > 2 { throw error } }
+                    Thread.sleep(forTimeInterval: 2)
+                }
+            } else { try send(0x0e, n.0, n.1) }
         }
         if let pr = profile {
             // KIE OS kaydından: 0x30 = profil [cinsiyet][yaş][boy cm][kilo x10, 2 bayt]
