@@ -1385,22 +1385,26 @@ enum Renderer {
         var a = f.argb
         for y in 0..<f.h {
             let row = y * f.w
+            // satırlar sırayla iki yönden ve farklı adımla işlenir: sınırlar alt alta gelip dikey çizgi yapmaz
+            let back = y % 2 == 1
+            func at(_ x: Int) -> Int { row + (back ? f.w - 1 - x : x) }
+            var lim = y % 4 < 2 ? t : t / 2
             var start = 0
             var lo = (256, 256, 256), hi = (-1, -1, -1)
             func close(_ end: Int) {
                 guard end > start else { return }
                 let r = UInt32((lo.0 + hi.0) / 2), g = UInt32((lo.1 + hi.1) / 2), b = UInt32((lo.2 + hi.2) / 2)
                 let v = (r << 16) | (g << 8) | b
-                for i in (row + start)..<(row + end) { a[i] = (a[i] & 0xFF000000) | v }
+                for x in start..<end { let i = at(x); a[i] = (a[i] & 0xFF000000) | v }
             }
             for x in 0..<f.w {
-                let p = f.argb[row + x]
+                let p = f.argb[at(x)]
                 let c = (Int((p >> 16) & 0xff), Int((p >> 8) & 0xff), Int(p & 0xff))
                 let l = (min(lo.0, c.0), min(lo.1, c.1), min(lo.2, c.2))
                 let h = (max(hi.0, c.0), max(hi.1, c.1), max(hi.2, c.2))
-                if h.0 - l.0 <= t && h.1 - l.1 <= t && h.2 - l.2 <= t { lo = l; hi = h; continue }
+                if h.0 - l.0 <= lim && h.1 - l.1 <= lim && h.2 - l.2 <= lim { lo = l; hi = h; continue }
                 close(x)
-                start = x; lo = c; hi = c
+                start = x; lo = c; hi = c; lim = t
             }
             close(f.w)
         }
@@ -1432,7 +1436,7 @@ enum Renderer {
         return o
     }
 
-    static let sizeLimit = 330_000
+    static let sizeLimit = 355_000
     static var lastSqueeze = ""   // son kadranda uygulanan küçültme (günlükte yazar)
     static let hardLimit = 370_000
     static let imageLimit = 110   // saat ~120 resimde siyah ekranda kalıyor; güvenli pay
@@ -1445,8 +1449,14 @@ enum Renderer {
     static var lastBreakdown = ""
 
     static func buildFile(_ s: Design, photo: UIImage?, kind: Int = 1) -> Data {
-        let L = layout(s, photo: photo)
+        var L = layout(s, photo: photo)
         var data = build(L, s, kind: kind)
+        // yer darsa önce önceden konan semt adlarını azalt (her biri birkaç KB): arka plan güzel kalsın
+        if data.count > sizeLimit, let c = LiveText.building, c.count > 5 {
+            LiveText.building = Array(c.prefix(5))
+            L = layout(s, photo: photo)
+            data = build(L, s, kind: kind)
+        }
         // büyükse önce arka planın renklerini azalt (halkalar küçülmesin); ancak hâlâ çok büyükse küçült
         var poster = false
         // önce yalnız nokta karıştırmayı (dither) kapat: dosya küçülür, renk geçişi yumuşak kalır; yetmezse renkleri azalt
