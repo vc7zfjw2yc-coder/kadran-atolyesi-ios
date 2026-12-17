@@ -858,7 +858,6 @@ enum Renderer {
         }
         // cevapsız sayısı canlı: yokken boş resim görünür
         LiveText.addMissed(&L, s)
-        AppBadge.add(&L, s)
         // telefon simgesi: saatin sağdaki alt tuşunun hizasında (dokunma yok, tuşun yerini gösterir)
         if s.showTel, ![97, 98, 99].contains(s.template) {
             let b = Bitmap(38, 38)
@@ -958,11 +957,10 @@ enum Renderer {
         }
         // cevapsız ve alt yazı satırı en son yerleşir: sürüklenmiş saat, pil gibi öğelerin üstüne binmesin
         let all = groups(L)
-        shift(all.filter { $0.key != "cevapsiz" && $0.key != "havasaat" && $0.key != "rozet" && $0.key != "telsimge" }, s)
-        shift(groups(L).filter { $0.key == "cevapsiz" || $0.key == "havasaat" || $0.key == "rozet" || $0.key == "telsimge" }, s)
+        shift(all.filter { $0.key != "cevapsiz" && $0.key != "havasaat" && $0.key != "telsimge" }, s)
+        shift(groups(L).filter { $0.key == "cevapsiz" || $0.key == "havasaat" || $0.key == "telsimge" }, s)
         unstack(L, "cevapsiz")
         unstack(L, "havasaat")
-        unstack(L, "rozet")
         unstack(L, "telsimge")
         // hava kodu güncelleme saatini taşıyorsa hava simgesi ve hava yazısı canlı olamaz: şu anki hava çizilir
         if WxStamp.isStamped(L) {
@@ -980,11 +978,6 @@ enum Renderer {
         // önce parçalı canlı yazıları tek öğeye indir, sonra semti sabit yap; yine sığmıyorsa canlı cevapsızdan vazgeç (eski yöntemle gelir)
         if cnt() > 15 { LiveText.mergeMissed(&L) }
         if cnt() > 15 { WxStamp.mergeShort(&L) }
-        if cnt() > 15, L.items.contains(where: { $0.tag == "rozet" }) {
-            LiveText.mergeBadge(&L)
-            unstack(L, "cevapsiz")   // simge soluna eklendi: yeri yeniden denetle
-        }
-        if cnt() > 15, L.items.contains(where: { $0.tag == "rozet" }) { L.items.removeAll { $0.tag == "rozet" }; dropped.append("Bildirim simgesi") }
         if cnt() > 15, L.items.contains(where: { $0.tag == "cevapsiz" }) {
             let full = L.items
             if let i = L.items.firstIndex(where: { $0.type == LiveText.typeCity && $0.kind == 6 }) {
@@ -994,7 +987,6 @@ enum Renderer {
                 L.items[i] = n
             }
             if cnt() > 15 {
-                if full.contains(where: { LiveText.hasBadge($0) }) { dropped.append("Bildirim simgesi") }
                 L.items = full.filter { $0.tag != "cevapsiz" }
             }
         }
@@ -1081,14 +1073,12 @@ enum Renderer {
     /// Cevapsız ya da alt yazı satırı başka bir öğenin (cevapsızda kadrandaki çizimin de) üstüne geliyorsa
     /// en yakın boş yere taşınır. Elle sürüklenmiş olsa da üst üste binmez.
     private static func unstack(_ L: Layout, _ tag: String) {
-        let mine = L.items.filter { $0.tag == tag }, live = tag == "cevapsiz", badge = tag == "rozet"
-        let extra = mine.contains { LiveText.hasBadge($0) } ? LiveText.badgeGap : 0
+        let mine = L.items.filter { $0.tag == tag }, live = tag == "cevapsiz"
         guard !mine.isEmpty else { return }
         var r = CGRect.null
         for it in mine {
             var b = box(it)
-            if live { b = CGRect(x: b.midX - CGFloat(extra), y: b.minY, width: b.width / 2 + CGFloat(extra), height: b.height) }   // sol yarısı hep boş resim
-            if badge { b = CGRect(x: b.minX, y: b.minY, width: b.width / 2, height: b.height) }   // simgede sağ yarı boş
+            if live { b = CGRect(x: b.midX, y: b.minY, width: b.width / 2, height: b.height) }   // sol yarısı hep boş resim
             r = r.union(b)
         }
         let bmp = L.bg.copy()
@@ -1117,7 +1107,7 @@ enum Renderer {
             guard x1 > x0, y1 > y0 else { return 1 }
             return Double(edge[y1 * sw + x1] - edge[y0 * sw + x1] - edge[y1 * sw + x0] + edge[y0 * sw + x0]) / Double((x1 - x0) * (y1 - y0))
         }
-        guard boxes.contains(where: { $0.intersects(r) }) || ((live || badge || tag == "telsimge") && busy(r) > 0.06) else { return }
+        guard boxes.contains(where: { $0.intersects(r) }) || ((live || tag == "telsimge") && busy(r) > 0.06) else { return }
         if L.items.contains(where: { $0.kind == 8 }) { boxes.append(CGRect(x: W / 2 - 24, y: H / 2 - 24, width: 48, height: 48)) }
         let w = Int(r.width), h = Int(r.height)
         var best: (Double, Int, Int)? = nil
@@ -1125,8 +1115,8 @@ enum Renderer {
         while y + h <= H - 12 {
             // yuvarlak köşelere girmesin; canlı yazının solunda boş basamak için de yer kalsın
             let e = min(y, H - y - h), side = e < 80 ? 12 + (80 - e) * 3 / 4 : 10
-            var x = live ? max(side, w - 2 * extra) : side
-            while x + w * (badge ? 2 : 1) <= W - side {
+            var x = live ? max(side, w) : side
+            while x + w <= W - side {
                 let q = CGRect(x: x, y: y, width: w, height: h)
                 // yana kaymak, aşağı yukarı kaymaktan biraz daha pahalı: yazı olabildiğince ortada kalsın
                 var c = Double(abs(q.midY - r.midY)) + 1.5 * Double(abs(q.midX - r.midX)) + busy(q) * 3000
@@ -1222,7 +1212,7 @@ enum Renderer {
             if gs[m.0] == nil { gs[m.0] = Group(key: m.0, name: m.1, rect: b, items: [it]); order.append(m.0) }
             else { gs[m.0]!.items.append(it); gs[m.0]!.rect = gs[m.0]!.rect.union(b) }
         }
-        let tagNames = ["sayac": "Sayaç", "not": "Not", "doviz": "Döviz ve altın", "harcama": "Market ve fatura", "namaz": "Namaz vakti", "vardiya": "Vardiya", "havasaat": "Hava saati", "havakisa": "Hava saati (kısa)", "konum": "Konum", "sabit_konum": "Konum", "cevapsiz": "Cevapsız", "rozet": "Bildirim simgesi", "telsimge": "Telefon simgesi", "telpil": "Telefon pili", "yagmur": "Yağmur saati", "halka": "Halkalar", "dijital": "Dijital saat", "pil": "Pil", "kart": "Adım kartı", "sabit_hava": "Hava", "sabit_halka": "Halkalar", "sabit_pil": "Pil halkası"]
+        let tagNames = ["sayac": "Sayaç", "not": "Not", "doviz": "Döviz ve altın", "harcama": "Market ve fatura", "namaz": "Namaz vakti", "vardiya": "Vardiya", "havasaat": "Hava saati", "havakisa": "Hava saati (kısa)", "konum": "Konum", "sabit_konum": "Konum", "cevapsiz": "Cevapsız", "telsimge": "Telefon simgesi", "telpil": "Telefon pili", "yagmur": "Yağmur saati", "halka": "Halkalar", "dijital": "Dijital saat", "pil": "Pil", "kart": "Adım kartı", "sabit_hava": "Hava", "sabit_halka": "Halkalar", "sabit_pil": "Pil halkası"]
         for it in L.items {
             guard let tg = it.tag else { continue }
             if gs[tg] != nil { gs[tg]!.items.append(it); gs[tg]!.rect = gs[tg]!.rect.union(box(it)); continue }

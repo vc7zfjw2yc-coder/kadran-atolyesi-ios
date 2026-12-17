@@ -286,7 +286,7 @@ final class Model: ObservableObject {
     }
 
     private var liveWaiting = false
-    /// Cevapsız sayısını ve bildirim simgesini son hava paketiyle gönderir (birkaç yüz bayt, yükleme ekranı çıkmaz)
+    /// Cevapsız sayısını son hava paketiyle gönderir (birkaç yüz bayt, yükleme ekranı çıkmaz)
     func sendLive() {
         guard let id = deviceId, let last = UserDefaults.standard.data(forKey: "lastWx") else { return }
         // başka gönderim sürüyorsa dakikayı bekleme, az sonra yeniden bak
@@ -300,7 +300,7 @@ final class Model: ObservableObject {
         up.upload(id: id, file: nil, faceId: 0, weather: WxStamp.outgoing([UInt8](last), at: at)) { ok, m in
             self.busy = false
             if ok { LiveText.sent = n }
-            Model.keepLog(ok ? "Tamam: Cevapsız (\(n / 10)) ve bildirim simgesi (\(n % 10)) gönderildi" : "Cevapsız ve bildirim simgesi gitmedi: " + m)
+            Model.keepLog(ok ? "Tamam: Cevapsız (\(n)) gönderildi" : "Cevapsız gitmedi: " + m)
             if ok, LiveText.now != n { LiveText.tick() }
         }
     }
@@ -721,8 +721,7 @@ final class Model: ObservableObject {
         WxStamp.building = wxStart
         LiveText.visit(UserDefaults.standard.string(forKey: "xCity") ?? "")
         LiveText.building = LiveText.names()
-        let badgeIds = AppBadge.apps.prefix(AppBadge.max).map { $0.id }
-        let liveN = MissedCalls.count * 10 + AppBadge.state(badgeIds)
+        let liveN = MissedCalls.count
         DispatchQueue.global(qos: .userInitiated).async {
             // Meşhur yer kadranı: ilçe değiştiyse önce yeni yerin fotoğrafını getir
             if file == nil && (Gallery.name(s.template) ?? "").hasPrefix("Meşhur yer") {
@@ -737,7 +736,7 @@ final class Model: ObservableObject {
             let stamped = L0.map { WxStamp.isStamped($0) } ?? false
             let live = L0.map { LiveText.state($0) } ?? LiveText.State()
             let wxSlot = WxStamp.nowSlot
-            self.up.upload(id: id, file: data, faceId: FaceBuilder.crc16(data), weather: file == nil ? WxStamp.withFace(weather, stamped: stamped, start: wxStart, live: live, badges: badgeIds) : weather) { ok, m in
+            self.up.upload(id: id, file: data, faceId: FaceBuilder.crc16(data), weather: file == nil ? WxStamp.withFace(weather, stamped: stamped, start: wxStart, live: live) : weather) { ok, m in
                 self.busy = false
                 Model.keepLog((ok ? "Tamam: " : "") + m + (file == nil ? " [\(data.count / 1024) KB\(Renderer.lastSqueeze.isEmpty ? "" : ", " + Renderer.lastSqueeze)]" : "") + (weather == nil && !self.faceInBg ? " (hava alınamadı)" : ""))
                 // yarıda kaldıysa (saat "Yükseltme başarısız" der, eski kadranda kalır) 2 dakika sonra yeniden dene
@@ -749,8 +748,7 @@ final class Model: ObservableObject {
                 LiveText.building = nil
                 if ok {
                     LiveText.onFace = live
-                    if file == nil { AppBadge.faceIds = live.badge ? badgeIds : [] }
-                    if live.missed || live.badge { LiveText.sent = liveN }
+                    if live.missed { LiveText.sent = liveN }
                     // bu kadranda canlı cevapsıza yer yoksa eski yönteme dön
                     if file == nil, !live.missed, LiveText.missedOK(s) { UserDefaults.standard.set(s.template, forKey: "missedNoRoom") }
                 }
@@ -1226,7 +1224,6 @@ struct ContentView: View {
             if m.d.showTel {
                 Text("Saat, kadrandaki simgelere dokunmayı desteklemiyor. Simge, sağdaki alt tuşun yanında durur: saatin ayarlarından alt tuşun işlevini Telefon yaparsan o tuşa basınca arama ekranı açılır. Değiştirince bir kez Saate gönder.").font(.footnote).foregroundColor(.gray)
             }
-            BadgeSettings(acc: acc)
             FaceLineSettings(acc: acc)
             Toggle("Telefonun pili", isOn: Binding(get: { m.d.showTelPil }, set: { m.d.showTelPil = $0; UIDevice.current.isBatteryMonitoringEnabled = true })).tint(acc)
             Toggle("İlk yağış saati", isOn: $m.d.showRain).tint(acc)
