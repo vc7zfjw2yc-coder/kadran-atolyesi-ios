@@ -156,6 +156,7 @@ struct BitFinderView: View {
         }
     }
     var name: String { NotifyApps.list[app].name }
+    var speaker: Bool { app == NotifyApps.list.count - 1 }
     var stepTitle: String { "Kalan aday: \(cand.count)" }
 
     var body: some View {
@@ -164,10 +165,10 @@ struct BitFinderView: View {
                 Picker("Uygulama", selection: $app) {
                     ForEach(NotifyApps.list.dropFirst()) { Text($0.name).tag($0.id) }
                 }.onChange(of: app) { _ in start() }
-            } footer: { Text("KIE OS kapalı olmalı. Her adımda \(name) mesajı attırman gerekecek.") }
+            } footer: { Text(speaker ? "Her adımda hoparlörle gelen bir bildirim gerekir, örneğin kameranın önünden geç." : "KIE OS kapalı olmalı. Her adımda \(name) mesajı attırman gerekecek.") }
             if let b = done {
                 Section {
-                    Label("\(name) bulundu (yer \(b)). Artık Bildirimler sayfasında kapatınca gelmemeli.", systemImage: "checkmark.seal.fill").foregroundColor(.green)
+                    Label("\(name) bulundu (yer \(b)). \(speaker ? "Hoparlörlüler artık saate gelmemeli." : "Artık Bildirimler sayfasında kapatınca gelmemeli.")", systemImage: "checkmark.seal.fill").foregroundColor(.green)
                     Button("Başka uygulama bul") { start() }
                 }
             } else if cand.isEmpty {
@@ -178,7 +179,7 @@ struct BitFinderView: View {
                         Button { send() } label: { Text(m.busy ? "Gönderiliyor…" : "Deneme ayarını saate gönder").bold().frame(maxWidth: .infinity) }.disabled(m.busy)
                         Text("Bu adımda başka bazı uygulamalar da geçici olarak kapanabilir; sonunda ayarların geri yüklenir.").font(.footnote).foregroundColor(.gray)
                     } else {
-                        Text("Şimdi kendine bir \(name) mesajı attır. Saate geldi mi?").font(.subheadline)
+                        Text(speaker ? "Şimdi kameranın önünden geç, 20 saniye bekle. Saate HOPARLÖR simgeli bildirim geldi mi?" : "Şimdi kendine bir \(name) mesajı attır. Saate geldi mi?").font(.subheadline)
                         HStack {
                             Button("Geldi") { answer(came: true) }.buttonStyle(.borderedProminent).tint(.green)
                             Spacer()

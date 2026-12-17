@@ -1382,6 +1382,8 @@ struct ContentView: View {
                 .font(.footnote).foregroundColor(.gray)
             section("Bildirimi başka simgeyle göster")
             IconNoticeRow(m: m)
+            section("Hoparlörlü bildirimi saatte kes (deneme)")
+            SpeakerMuteRow(m: m)
             section("Saate mesaj gönder")
             TextField("Başlık", text: $noticeTitle).textFieldStyle(.roundedBorder)
             TextField("Mesaj", text: $noticeBody).textFieldStyle(.roundedBorder)
