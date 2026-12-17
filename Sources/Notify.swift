@@ -162,7 +162,7 @@ struct BitFinderView: View {
         List {
             Section {
                 Picker("Uygulama", selection: $app) {
-                    ForEach(NotifyApps.list.dropFirst().dropLast()) { Text($0.name).tag($0.id) }
+                    ForEach(NotifyApps.list.dropFirst()) { Text($0.name).tag($0.id) }
                 }.onChange(of: app) { _ in start() }
             } footer: { Text("KIE OS kapalı olmalı. Her adımda \(name) mesajı attırman gerekecek.") }
             if let b = done {

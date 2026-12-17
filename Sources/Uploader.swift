@@ -160,7 +160,7 @@ final class Uploader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
     /// Ayar bulucu ile bulunan ayarı yazmak için: [anahtar, değer...] (0x90 set)
     var setting90: [UInt8]? = nil
 
-    func upload(id: UUID, file: Data?, faceId: Int, weather: [UInt8]? = nil, contacts: [[UInt8]]? = nil, aod: Bool? = nil, notice: (String, String)? = nil, notifyAll: Bool = false, health: Bool = false, profile: [UInt8]? = nil, done: @escaping (Bool, String) -> Void) {
+    func upload(id: UUID, file: Data?, faceId: Int, weather: [UInt8]? = nil, contacts: [[UInt8]]? = nil, aod: Bool? = nil, notice: (String, String)? = nil, noticeApp: UInt8 = 0x0e, notifyAll: Bool = false, health: Bool = false, profile: [UInt8]? = nil, done: @escaping (Bool, String) -> Void) {
         DispatchQueue.global().async {
             var ok = true
             var message = file != nil ? (weather != nil ? "Kadran ve hava durumu saate gönderildi." : "Kadran saate gönderildi.")
@@ -168,7 +168,7 @@ final class Uploader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
             self.busy = true
             do {
                 do {
-                    try self.run(id: id, file: file, faceId: faceId, weather: weather, contacts: contacts, aod: aod, notice: notice, notifyAll: notifyAll, health: health, profile: profile)
+                    try self.run(id: id, file: file, faceId: faceId, weather: weather, contacts: contacts, aod: aod, notice: notice, noticeApp: noticeApp, notifyAll: notifyAll, health: health, profile: profile)
                 } catch let e as Fail where e.m.contains("yanıtsız") || e.m.contains("yanıt vermedi") || e.m.contains("yazma zaman aşımı") || e.m.contains("bağlantı koptu") {
                     // Uzun süre açık kalan bağlantıda saat yanıt göndermeyi bırakabiliyor (bildirim aboneliği düşüyor).
                     // Bağlantıyı kapatıp baştan kur ve bir kez daha dene.
@@ -176,7 +176,7 @@ final class Uploader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
                     self.linkReady = false
                     if let p = self.peripheral { self.quietDrop = true; self.central.cancelPeripheralConnection(p) }
                     Thread.sleep(forTimeInterval: 3)
-                    try self.run(id: id, file: file, faceId: faceId, weather: weather, contacts: contacts, aod: aod, notice: notice, notifyAll: notifyAll, health: health, profile: profile)
+                    try self.run(id: id, file: file, faceId: faceId, weather: weather, contacts: contacts, aod: aod, notice: notice, noticeApp: noticeApp, notifyAll: notifyAll, health: health, profile: profile)
                 }
                 if health { message = "Sağlık verileri saatten alındı." }
                 if profile != nil { message = "Profil saate gönderildi." }
@@ -214,7 +214,7 @@ final class Uploader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
         if !connected { throw Fail("bağlantı koptu") }
     }
 
-    private func run(id: UUID, file: Data?, faceId: Int, weather: [UInt8]?, contacts: [[UInt8]]?, aod: Bool?, notice: (String, String)? = nil, notifyAll: Bool = false, health: Bool = false, profile: [UInt8]? = nil) throws {
+    private func run(id: UUID, file: Data?, faceId: Int, weather: [UInt8]?, contacts: [[UInt8]]?, aod: Bool?, notice: (String, String)? = nil, noticeApp: UInt8 = 0x0e, notifyAll: Bool = false, health: Bool = false, profile: [UInt8]? = nil) throws {
         // arka planda yeni açılmışsa Bluetooth'un hazır olmasını kısa süre bekle
         blind = false
         func waitReady(_ n: Int) { for _ in 0..<n where central.state == .unknown || central.state == .resetting { Thread.sleep(forTimeInterval: 0.1) } }
@@ -335,7 +335,7 @@ final class Uploader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
                     do { try send(c, "Numara \(c)", n.1) } catch { noticeRefused.append(c); if noticeRefused.count > 2 { throw error } }
                     Thread.sleep(forTimeInterval: 2)
                 }
-            } else { try send(0x0e, n.0, n.1) }
+            } else { try send(noticeApp, n.0, n.1) }
         }
         if let pr = profile {
             // KIE OS kaydından: 0x30 = profil [cinsiyet][yaş][boy cm][kilo x10, 2 bayt]
