@@ -2,6 +2,9 @@ import Foundation
 
 /// Kieslect KS Pro (KIE OS) mağaza kadranı dosya formatını üretir.
 /// Dosya: [başlık 20B][önizleme 200x244][resim tablosu][resimler][ayar (protobuf)][imza 62B]
+/// Ayarın haritası (17.12.2026, saatte tek tek denendi; n: sayı, m: mesaj): kadran {1 öğeler, 4 n, 5 tür, 6 n}. Öğe türleri:
+/// 3 {1 m, 2 m, 3-5 n}, 4 resim {1 no, 2 yer, 3 n}, 5 liste, 6 sayı, 8 ibre, 9 {1 n (0-255), 2 {x, y, en, boy}, 3 n} görünmez,
+/// 10 {1 n, 2 m, 3 m, 4-8 n}, 11 {1 m, 2 m, 3-7 n}. Dokununca uygulama açma arandı (9. tür 0-255, resmin 3. alanı 1-60): saat cevap vermiyor.
 /// Design: Ali Kıyak
 struct FaceImage {
     let w: Int
@@ -34,7 +37,6 @@ final class FaceBuilder {
         var dataType = 0, dw = 0, dh = 0, align = 0
         var px = 0, py = 0, radius = 0
         var minusId = 0
-        var inExtra: [UInt8] = [], wrapExtra: [UInt8] = []   // dokunma denemesi: bilinmeyen ek alanlar
     }
 
     private var images: [[UInt8]] = []
@@ -59,17 +61,8 @@ final class FaceBuilder {
         return images.count
     }
 
-    func addStatic(_ id: Int, _ x: Int, _ y: Int, inner: [UInt8] = [], wrap: [UInt8] = []) {
-        var e = Element(kind: 4, ids: [id], x: x, y: y)
-        e.inExtra = inner; e.wrapExtra = wrap
-        elements.append(e)
-    }
-    var cfgExtra: [UInt8] = []
-    /// Bilinmeyen öğe türü: içeriği olduğu gibi yazılır
-    func addRaw(_ b: [UInt8]) {
-        var e = Element(kind: 0, ids: [], x: 0, y: 0)
-        e.wrapExtra = b
-        elements.append(e)
+    func addStatic(_ id: Int, _ x: Int, _ y: Int) {
+        elements.append(Element(kind: 4, ids: [id], x: x, y: y))
     }
 
     /// Saatin döndürdüğü ibre: resim yukarı bakar, (px,py) resim içindeki dönme noktası, (cx,cy) ekran merkezi
@@ -178,7 +171,6 @@ final class FaceBuilder {
         for e in elements {
             var inner: [UInt8] = []
             switch e.kind {
-            case 0: break
             case 4:
                 FaceBuilder.pbVarint(&inner, 1, e.ids[0])
                 FaceBuilder.pbBytes(&inner, 2, FaceBuilder.pos(e.x, e.y))
@@ -209,13 +201,10 @@ final class FaceBuilder {
                 FaceBuilder.pbVarint(&inner, 23, 25)
             }
             var wrap: [UInt8] = []
-            inner += e.inExtra
-            if e.kind != 0 { FaceBuilder.pbBytes(&wrap, e.kind, inner) }
-            wrap += e.wrapExtra
+            FaceBuilder.pbBytes(&wrap, e.kind, inner)
             FaceBuilder.pbBytes(&cfg, 1, wrap)
         }
         FaceBuilder.pbVarint(&cfg, 5, kind)
-        cfg += cfgExtra
         return cfg
     }
 
