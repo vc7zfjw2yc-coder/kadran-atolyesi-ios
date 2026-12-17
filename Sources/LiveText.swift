@@ -55,7 +55,7 @@ enum LiveText {
         set { ud.set(newValue.cities, forKey: "liveCities"); ud.set(newValue.missed, forKey: "liveMissed"); ud.set(newValue.badge, forKey: "liveBadge"); ud.set(newValue.v2, forKey: "liveV2") }
     }
     static func state(_ L: Renderer.Layout) -> State {
-        State(cities: L.items.contains { $0.kind == 6 && $0.type == typeCity } ? cities : [], missed: L.items.contains { $0.tag == "cevapsiz" }, badge: L.items.contains { $0.tag == "rozet" })
+        State(cities: L.items.contains { $0.kind == 6 && $0.type == typeCity } ? cities : [], missed: L.items.contains { $0.tag == "cevapsiz" }, badge: L.items.contains { $0.tag == "rozet" || hasBadge($0) })
     }
     static var sent: Int { get { ud.integer(forKey: "missedSent") } set { ud.set(newValue, forKey: "missedSent") } }
 
@@ -145,6 +145,35 @@ enum LiveText {
         let it = Renderer.Item(6, [Bitmap](repeating: empty, count: 6) + words, xa - w, a.y, type: typeMissed, align: Align.left, dw: w, dh: h, sample: a.sample)
         it.tag = "cevapsiz"
         L.items.removeAll { $0.tag == "cevapsiz" }
+        L.items.append(it)
+    }
+
+    /// Bildirim simgesiyle birleşmiş cevapsız öğesi mi: onlar basamağının resmi boş değildir
+    static func hasBadge(_ it: Renderer.Item) -> Bool { it.tag == "cevapsiz" && it.imgs.count == 10 && it.imgs[2] !== it.imgs[0] }
+    static let badgeGap = AppBadge.size + 2
+
+    /// Kalabalık kadran: bildirim simgesi cevapsız yazısının hemen soluna, aynı öğenin onlar basamağına konur. Ek öğe harcamaz.
+    static func mergeBadge(_ L: inout Renderer.Layout) {
+        let a = L.items.filter { $0.tag == "cevapsiz" }
+        guard a.count == 1, let c = a.first, let b = L.items.first(where: { $0.tag == "rozet" }), c.imgs.count == 10, b.imgs.count == 10 else { return }
+        let w = c.dw, h = max(c.dh, b.dh)
+        guard w >= badgeGap else { return }
+        let empty = Bitmap(w, h)
+        var imgs = [Bitmap](repeating: empty, count: 10)
+        for i in 2..<6 where b.imgs[i] !== b.imgs[0] {
+            let o = Bitmap(w, h)
+            o.draw(b.imgs[i], CGFloat(w - b.dw), CGFloat((h - b.dh) / 2))
+            imgs[i] = o
+        }
+        for i in 6..<10 {
+            let o = Bitmap(w, h)
+            o.draw(c.imgs[i], 0, CGFloat((h - c.dh) / 2))
+            imgs[i] = o
+        }
+        let v = (b.sample / 10) * 10 + c.sample % 10
+        let it = Renderer.Item(6, imgs, c.x, max(0, c.y - (h - c.dh) / 2), type: typeMissed, align: Align.left, dw: w, dh: h, sample: v)
+        it.tag = "cevapsiz"
+        L.items.removeAll { $0.tag == "cevapsiz" || $0.tag == "rozet" }
         L.items.append(it)
     }
 

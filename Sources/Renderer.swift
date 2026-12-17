@@ -967,6 +967,10 @@ enum Renderer {
         // önce parçalı canlı yazıları tek öğeye indir, sonra semti sabit yap; yine sığmıyorsa canlı cevapsızdan vazgeç (eski yöntemle gelir)
         if cnt() > 15 { LiveText.mergeMissed(&L) }
         if cnt() > 15 { WxStamp.mergeShort(&L) }
+        if cnt() > 15, L.items.contains(where: { $0.tag == "rozet" }) {
+            LiveText.mergeBadge(&L)
+            unstack(L, "cevapsiz")   // simge soluna eklendi: yeri yeniden denetle
+        }
         if cnt() > 15, L.items.contains(where: { $0.tag == "rozet" }) { L.items.removeAll { $0.tag == "rozet" }; dropped.append("Bildirim simgesi") }
         if cnt() > 15, L.items.contains(where: { $0.tag == "cevapsiz" }) {
             let full = L.items
@@ -976,7 +980,10 @@ enum Renderer {
                 n.tag = k.tag
                 L.items[i] = n
             }
-            if cnt() > 15 { L.items = full.filter { $0.tag != "cevapsiz" } }
+            if cnt() > 15 {
+                if full.contains(where: { LiveText.hasBadge($0) }) { dropped.append("Bildirim simgesi") }
+                L.items = full.filter { $0.tag != "cevapsiz" }
+            }
         }
         if cnt() > 15, L.items.contains(where: { $0.kind == 5 && $0.type == typeLink }) { L.items.removeAll { $0.kind == 5 && $0.type == typeLink }; dropped.append("Bağlantı simgesi") }
         if cnt() > 15, L.items.contains(where: { $0.tag == "havasaat" }) { L.items.removeAll { $0.tag == "havasaat" }; dropped.append("Hava güncellendi") }
@@ -1030,11 +1037,12 @@ enum Renderer {
     /// en yakın boş yere taşınır. Elle sürüklenmiş olsa da üst üste binmez.
     private static func unstack(_ L: Layout, _ tag: String) {
         let mine = L.items.filter { $0.tag == tag }, live = tag == "cevapsiz", badge = tag == "rozet"
+        let extra = mine.contains { LiveText.hasBadge($0) } ? LiveText.badgeGap : 0
         guard !mine.isEmpty else { return }
         var r = CGRect.null
         for it in mine {
             var b = box(it)
-            if live { b = CGRect(x: b.midX, y: b.minY, width: b.width / 2, height: b.height) }   // sol yarısı hep boş resim
+            if live { b = CGRect(x: b.midX - CGFloat(extra), y: b.minY, width: b.width / 2 + CGFloat(extra), height: b.height) }   // sol yarısı hep boş resim
             if badge { b = CGRect(x: b.minX, y: b.minY, width: b.width / 2, height: b.height) }   // simgede sağ yarı boş
             r = r.union(b)
         }
@@ -1072,7 +1080,7 @@ enum Renderer {
         while y + h <= H - 12 {
             // yuvarlak köşelere girmesin; canlı yazının solunda boş basamak için de yer kalsın
             let e = min(y, H - y - h), side = e < 80 ? 12 + (80 - e) * 3 / 4 : 10
-            var x = live ? max(side, w) : side
+            var x = live ? max(side, w - 2 * extra) : side
             while x + w * (badge ? 2 : 1) <= W - side {
                 let q = CGRect(x: x, y: y, width: w, height: h)
                 // yana kaymak, aşağı yukarı kaymaktan biraz daha pahalı: yazı olabildiğince ortada kalsın

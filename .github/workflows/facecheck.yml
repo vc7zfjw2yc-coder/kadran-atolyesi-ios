@@ -34,7 +34,7 @@ jobs:
           ls out | wc -l
           grep -c KISACHECK out/rapor.txt || tail -50 launch.log
           # günlük uzun çıktıyı yarıda kesiyor: yalnız sorunlular
-          grep KISACHECK out/rapor.txt | grep -E "YOK|ÇAKIŞMA|Hava saati" | cut -c11- || true
+          grep KISACHECK out/rapor.txt | grep -E "YOK|ÇAKIŞMA|Hava saati|Modüler sade" | cut -c11- || true
           sleep 10
       - uses: actions/upload-artifact@v4
         with:
