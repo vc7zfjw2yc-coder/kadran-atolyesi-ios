@@ -943,13 +943,12 @@ enum Renderer {
                 it.y = Int(cy + (CGFloat(it.y) - cy) * CGFloat(k))
             }
         }
-        for g in groups(L) {
-            let o = s.offset(g.key)
-            guard o.0 != 0 || o.1 != 0 else { continue }
-            let r = g.rect
-            let dx = max(-Int(r.minX), min(W - Int(r.maxX), o.0)), dy = max(-Int(r.minY), min(H - Int(r.maxY), o.1))
-            for it in g.items { it.x += dx; it.y += dy }
-        }
+        // cevapsız ve alt yazı satırı en son yerleşir: sürüklenmiş saat, pil gibi öğelerin üstüne binmesin
+        let all = groups(L)
+        shift(all.filter { $0.key != "cevapsiz" && $0.key != "havasaat" }, s)
+        unstack(L, "cevapsiz", over: nil)
+        if s.offset("havasaat") == (0, 0) { unstack(L, "havasaat", over: "dijital") }
+        shift(groups(L).filter { $0.key == "cevapsiz" || $0.key == "havasaat" }, s)
         // hava kodu güncelleme saatini taşıyorsa hava simgesi ve hava yazısı canlı olamaz: şu anki hava çizilir
         if WxStamp.isStamped(L) {
             L.items = L.items.map { it in
@@ -999,6 +998,40 @@ enum Renderer {
         default:
             return CGRect(x: it.x, y: it.y, width: it.imgs[0].w, height: it.imgs[0].h)
         }
+    }
+
+    /// Kullanıcının sürüklediği kadar kaydır (ekranın dışına taşmadan)
+    private static func shift(_ gs: [Group], _ s: Design) {
+        for g in gs {
+            let o = s.offset(g.key)
+            guard o.0 != 0 || o.1 != 0 else { continue }
+            let r = g.rect
+            let dx = max(-Int(r.minX), min(W - Int(r.maxX), o.0)), dy = max(-Int(r.minY), min(H - Int(r.maxY), o.1))
+            for it in g.items { it.x += dx; it.y += dy }
+        }
+    }
+
+    /// Etiketli satır başka bir öğenin üstüne geliyorsa en yakın boş satıra taşınır.
+    /// over verilirse yalnız o etiketle çakışmaya bakılır.
+    private static func unstack(_ L: Layout, _ tag: String, over: String?) {
+        let mine = L.items.filter { $0.tag == tag }
+        guard !mine.isEmpty else { return }
+        var r = CGRect.null
+        for it in mine {
+            var b = box(it)
+            if tag == "cevapsiz" { b = CGRect(x: b.midX, y: b.minY, width: b.width / 2, height: b.height) }   // sol yarısı hep boş resim
+            r = r.union(b)
+        }
+        let others = L.items.filter { it in
+            guard it.tag != tag else { return false }
+            if let o = over { return it.tag == o }
+            return it.tag != nil || it.kind == 6
+        }
+        guard others.contains(where: { box($0).insetBy(dx: -2, dy: -2).intersects(r) }) else { return }
+        var rest = L
+        rest.items.removeAll { $0.tag == tag }
+        let dy = freeSpot(rest, Int(r.width), Int(r.height), prefY: Int(r.minY)).1 - Int(r.minY)
+        for it in mine { it.y += dy }
     }
 
     /// Sürüklenebilir öğe grupları: saat, tarih, adım, nabız, pil, kalori, hava, bağlantı
