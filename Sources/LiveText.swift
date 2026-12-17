@@ -50,7 +50,7 @@ enum LiveText {
         set { ud.set(newValue.cities, forKey: "liveCities"); ud.set(newValue.missed, forKey: "liveMissed") }
     }
     static func state(_ L: Renderer.Layout) -> State {
-        State(cities: L.items.contains { $0.kind == 6 && $0.tag == "konum" } ? cities : [], missed: L.items.contains { $0.tag == "cevapsiz" })
+        State(cities: L.items.contains { $0.kind == 6 && $0.type == typeCity } ? cities : [], missed: L.items.contains { $0.tag == "cevapsiz" })
     }
     static var sent: Int { get { ud.integer(forKey: "missedSent") } set { ud.set(newValue, forKey: "missedSent") } }
 
@@ -82,6 +82,20 @@ enum LiveText {
         let it = Renderer.Item(6, imgs, spot.0, spot.1, type: typeCity, align: Align.left, dw: ws.w, dh: ws.h, sample: index(list))
         it.tag = "konum"
         return it
+    }
+
+    /// Semti kendi çizen kadranlar için: aynı yerde, sola dayalı, canlı semt. Kapalıysa false döner, kadran yazıyı kendi çizer.
+    static func addCity(_ L: inout Renderer.Layout, _ size: CGFloat, _ col: UIColor, x: Int, cy: Int, maxW: Int) -> Bool {
+        let list = cities
+        guard on, !list.isEmpty else { return false }
+        var fs = size
+        var ws = Renderer.wordSet(Renderer.font(2, fs), list, col)
+        while ws.w > maxW, fs > 20 { fs -= 2; ws = Renderer.wordSet(Renderer.font(2, fs), list, col) }
+        guard ws.w <= maxW else { return false }
+        let it = Renderer.Item(6, (0..<10).map { ws.imgs[$0 < list.count ? $0 : 0] }, x, cy - ws.h / 2, type: typeCity, align: Align.left, dw: ws.w, dh: ws.h, sample: index(list))
+        it.tag = "sabit_konum"
+        L.items.append(it)
+        return true
     }
 
     static func addMissed(_ L: inout Renderer.Layout, _ s: Design) {

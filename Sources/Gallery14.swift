@@ -30,7 +30,6 @@ extension Gallery {
         let e = wxExtra()
         // konum satırı
         sym(bg, "location.fill", 26, blueSky, cx: 44, cy: 236)
-        leftText(bg, e.city, 2, 38, blueSky, x: 66, cy: 236)
         // alttaki üç simge
         let by: CGFloat = 420
         // nefes çiçeği
@@ -42,6 +41,7 @@ extension Gallery {
         sym(bg, "book.fill", 46, .white, cx: CGFloat(W) / 2, cy: by)
         sym(bg, "heart", 52, redDay, cx: CGFloat(W) - 78, cy: by)
         var L = Renderer.Layout(bg: bg)
+        if !LiveText.addCity(&L, 38, blueSky, x: 63, cy: 236, maxW: W - 63 - 8) { leftText(bg, e.city, 2, 38, blueSky, x: 66, cy: 236) }
         let dw = Renderer.wordSet(Renderer.font(2, 30), Renderer.days, redDay)
         L.items.append(Renderer.Item(5, dw.imgs, 34, 60, type: DataType.weekday, sample: Templates.now().dow))
         _ = numberItem(&L, 50, .white, 34, 96, DataType.day, Templates.now().day, Align.left, font: 3)

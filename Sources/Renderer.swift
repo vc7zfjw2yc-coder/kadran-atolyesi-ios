@@ -946,9 +946,9 @@ enum Renderer {
         // cevapsız ve alt yazı satırı en son yerleşir: sürüklenmiş saat, pil gibi öğelerin üstüne binmesin
         let all = groups(L)
         shift(all.filter { $0.key != "cevapsiz" && $0.key != "havasaat" }, s)
-        unstack(L, "cevapsiz", over: nil)
-        if s.offset("havasaat") == (0, 0) { unstack(L, "havasaat", over: "dijital") }
         shift(groups(L).filter { $0.key == "cevapsiz" || $0.key == "havasaat" }, s)
+        unstack(L, "cevapsiz")
+        unstack(L, "havasaat")
         // hava kodu güncelleme saatini taşıyorsa hava simgesi ve hava yazısı canlı olamaz: şu anki hava çizilir
         if WxStamp.isStamped(L) {
             L.items = L.items.map { it in
@@ -967,10 +967,10 @@ enum Renderer {
         if cnt() > 15 { WxStamp.mergeShort(&L) }
         if cnt() > 15, L.items.contains(where: { $0.tag == "cevapsiz" }) {
             let full = L.items
-            if let i = L.items.firstIndex(where: { $0.tag == "konum" && $0.kind == 6 }) {
+            if let i = L.items.firstIndex(where: { $0.type == LiveText.typeCity && $0.kind == 6 }) {
                 let k = L.items[i]
                 let n = Item(4, [k.imgs[max(0, min(9, k.sample))]], k.x, k.y)
-                n.tag = "konum"
+                n.tag = k.tag
                 L.items[i] = n
             }
             if cnt() > 15 { L.items = full.filter { $0.tag != "cevapsiz" } }
@@ -1023,28 +1023,65 @@ enum Renderer {
         }
     }
 
-    /// Etiketli satır başka bir öğenin üstüne geliyorsa en yakın boş satıra taşınır.
-    /// over verilirse yalnız o etiketle çakışmaya bakılır.
-    private static func unstack(_ L: Layout, _ tag: String, over: String?) {
-        let mine = L.items.filter { $0.tag == tag }
+    /// Cevapsız ya da alt yazı satırı başka bir öğenin (cevapsızda kadrandaki çizimin de) üstüne geliyorsa
+    /// en yakın boş yere taşınır. Elle sürüklenmiş olsa da üst üste binmez.
+    private static func unstack(_ L: Layout, _ tag: String) {
+        let mine = L.items.filter { $0.tag == tag }, live = tag == "cevapsiz"
         guard !mine.isEmpty else { return }
         var r = CGRect.null
         for it in mine {
             var b = box(it)
-            if tag == "cevapsiz" { b = CGRect(x: b.midX, y: b.minY, width: b.width / 2, height: b.height) }   // sol yarısı hep boş resim
+            if live { b = CGRect(x: b.midX, y: b.minY, width: b.width / 2, height: b.height) }   // sol yarısı hep boş resim
             r = r.union(b)
         }
-        let others = L.items.filter { it in
-            guard it.tag != tag else { return false }
-            if let o = over { return it.tag == o }
+        let bmp = L.bg.copy()
+        var boxes: [CGRect] = []
+        for it in L.items where it.tag != tag && it.kind != 8 {
             let b = box(it)
-            return it.kind == 6 || ((it.tag != nil || it.kind == 5) && it.kind != 8 && b.width * b.height < 20000)
+            if it.kind == 4 || it.kind == 5 { bmp.draw(it.imgs[it.kind == 5 ? max(0, min(it.imgs.count - 1, it.sample)) : 0], CGFloat(it.x), CGFloat(it.y)) }
+            if it.kind == 6 || ((it.tag != nil || it.kind == 5) && b.width * b.height < 20000) { boxes.append(b.insetBy(dx: -2, dy: -2)) }
         }
-        guard others.contains(where: { box($0).insetBy(dx: -2, dy: -2).intersects(r) }) else { return }
-        var rest = L
-        rest.items.removeAll { $0.tag == tag }
-        let dy = freeSpot(rest, Int(r.width), Int(r.height), prefY: Int(r.minY)).1 - Int(r.minY)
-        for it in mine { it.y += dy }
+        // keskin geçişler (yazı, çizgi, simge): 3 piksellik ızgara
+        let px = bmp.pixels(), st = 3, gw = W / st, gh = H / st, sw = gw + 1
+        var lum = [Int](repeating: 0, count: gw * gh), edge = [Int](repeating: 0, count: sw * (gh + 1))
+        for y in 0..<gh { for x in 0..<gw {
+            let v = px[y * st * W + x * st]
+            let cr = Int((v >> 16) & 0xff), cg = Int((v >> 8) & 0xff), cb = Int(v & 0xff)
+            lum[y * gw + x] = (cr * 30 + cg * 59 + cb * 11) / 100
+        } }
+        for y in 0..<gh { for x in 0..<gw {
+            let i = y * gw + x, l = lum[i]
+            let dx = x + 1 < gw ? abs(lum[i + 1] - l) : 0, dy = y + 1 < gh ? abs(lum[i + gw] - l) : 0
+            let k = (y + 1) * sw + x + 1
+            edge[k] = (max(dx, dy) > 28 ? 1 : 0) + edge[k - 1] + edge[k - sw] - edge[k - sw - 1]
+        } }
+        func busy(_ q: CGRect) -> Double {
+            let x0 = max(0, Int(q.minX) / st), y0 = max(0, Int(q.minY) / st), x1 = min(gw, Int(q.maxX) / st + 1), y1 = min(gh, Int(q.maxY) / st + 1)
+            guard x1 > x0, y1 > y0 else { return 1 }
+            return Double(edge[y1 * sw + x1] - edge[y0 * sw + x1] - edge[y1 * sw + x0] + edge[y0 * sw + x0]) / Double((x1 - x0) * (y1 - y0))
+        }
+        guard boxes.contains(where: { $0.intersects(r) }) || (live && busy(r) > 0.06) else { return }
+        if L.items.contains(where: { $0.kind == 8 }) { boxes.append(CGRect(x: W / 2 - 24, y: H / 2 - 24, width: 48, height: 48)) }
+        let w = Int(r.width), h = Int(r.height)
+        var best: (Double, Int, Int)? = nil
+        var y = 12
+        while y + h <= H - 12 {
+            // yuvarlak köşelere girmesin; canlı yazının solunda boş basamak için de yer kalsın
+            let e = min(y, H - y - h), side = e < 80 ? 12 + (80 - e) * 3 / 4 : 10
+            var x = live ? max(side, w) : side
+            while x + w <= W - side {
+                let q = CGRect(x: x, y: y, width: w, height: h)
+                // yana kaymak, aşağı yukarı kaymaktan biraz daha pahalı: yazı olabildiğince ortada kalsın
+                var c = Double(abs(q.midY - r.midY)) + 1.5 * Double(abs(q.midX - r.midX)) + busy(q) * 3000
+                for b in boxes { let i = b.intersection(q); if !i.isNull { c += 600 + Double(i.width * i.height) } }
+                if best == nil || c < best!.0 { best = (c, x, y) }
+                x += 4
+            }
+            y += 4
+        }
+        guard let p = best else { return }
+        let dx = p.1 - Int(r.minX), dy = p.2 - Int(r.minY)
+        for it in mine { it.x += dx; it.y += dy }
     }
 
     /// Sürüklenebilir öğe grupları: saat, tarih, adım, nabız, pil, kalori, hava, bağlantı
@@ -1128,7 +1165,7 @@ enum Renderer {
             if gs[m.0] == nil { gs[m.0] = Group(key: m.0, name: m.1, rect: b, items: [it]); order.append(m.0) }
             else { gs[m.0]!.items.append(it); gs[m.0]!.rect = gs[m.0]!.rect.union(b) }
         }
-        let tagNames = ["sayac": "Sayaç", "not": "Not", "doviz": "Döviz ve altın", "harcama": "Market ve fatura", "namaz": "Namaz vakti", "vardiya": "Vardiya", "havasaat": "Hava saati", "havakisa": "Hava saati (kısa)", "konum": "Konum", "cevapsiz": "Cevapsız", "telpil": "Telefon pili", "yagmur": "Yağmur saati", "halka": "Halkalar", "dijital": "Dijital saat", "pil": "Pil", "kart": "Adım kartı", "sabit_hava": "Hava", "sabit_halka": "Halkalar", "sabit_pil": "Pil halkası"]
+        let tagNames = ["sayac": "Sayaç", "not": "Not", "doviz": "Döviz ve altın", "harcama": "Market ve fatura", "namaz": "Namaz vakti", "vardiya": "Vardiya", "havasaat": "Hava saati", "havakisa": "Hava saati (kısa)", "konum": "Konum", "sabit_konum": "Konum", "cevapsiz": "Cevapsız", "telpil": "Telefon pili", "yagmur": "Yağmur saati", "halka": "Halkalar", "dijital": "Dijital saat", "pil": "Pil", "kart": "Adım kartı", "sabit_hava": "Hava", "sabit_halka": "Halkalar", "sabit_pil": "Pil halkası"]
         for it in L.items {
             guard let tg = it.tag else { continue }
             if gs[tg] != nil { gs[tg]!.items.append(it); gs[tg]!.rect = gs[tg]!.rect.union(box(it)); continue }

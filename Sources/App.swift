@@ -701,6 +701,12 @@ final class Model: ObservableObject {
         busy = true; progress = 0; statusColor = Color(white: 0.6)
         status = label.isEmpty ? "Kadran hazırlanıyor…" : label
         let s = d, ph = photo
+        // canlı cevapsıza yer var mı: her gönderimde yeniden bakılır (eski işaret kalırsa cevapsız hep yükleme ile geliyordu)
+        UserDefaults.standard.removeObject(forKey: "missedNoRoom")
+        if file == nil, LiveText.missedOK(s), !LiveText.state(Renderer.layout(s, photo: ph)).missed {
+            UserDefaults.standard.set(s.template, forKey: "missedNoRoom")
+            Model.keepLog("Bu kadranda canlı cevapsıza yer yok: cevapsız yükleme ile gelir")
+        }
         let line = FaceLine.key(d)
         // güncelleme saati bu andan başlar (hava alınmadıysa son havanın saatinden)
         let wxStart: Date = weather != nil ? Date() : (UserDefaults.standard.object(forKey: "xAt") as? Date ?? Date())
