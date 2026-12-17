@@ -1373,6 +1373,7 @@ struct ContentView: View {
                     .font(.caption2.monospaced()).foregroundColor(Color(white: 0.6)).textSelection(.enabled)
             }
             section("Dokunma denemesi")
+            TapRecipeRow(m: m)
             TapHuntRow(m: m)
             section("Saatimi bul")
             Button("Saati titret") { m.findWatch() }.buttonStyle(Pill(fill: Color(red: 0.48, green: 0.36, blue: 1))).disabled(m.busy)
