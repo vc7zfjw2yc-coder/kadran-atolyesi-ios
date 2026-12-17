@@ -1037,7 +1037,8 @@ enum Renderer {
         let others = L.items.filter { it in
             guard it.tag != tag else { return false }
             if let o = over { return it.tag == o }
-            return it.tag != nil || it.kind == 6
+            let b = box(it)
+            return it.kind == 6 || ((it.tag != nil || it.kind == 5) && it.kind != 8 && b.width * b.height < 20000)
         }
         guard others.contains(where: { box($0).insetBy(dx: -2, dy: -2).intersects(r) }) else { return }
         var rest = L
