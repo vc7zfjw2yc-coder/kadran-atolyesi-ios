@@ -314,7 +314,8 @@ final class Uploader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
             // KIE OS kaydından: 0x79 = saate bildirim; [uzunluk16][5 x 00] + öğeler [uzunluk16][tür][veri]: 01 uygulama, 02 başlık, 03 metin, 04 zaman
             func item(_ type: UInt8, _ d: [UInt8]) -> [UInt8] { let l = d.count + 1; return [UInt8(l & 0xff), UInt8(l >> 8), type] + d }
             func utf(_ t: String, _ max: Int) -> [UInt8] {
-                var b = [UInt8](t.utf8)
+                // Kestirmeler bazen "Ç"yi C + kuyruk diye iki parça veriyor, saat onu "C ocuk" yazıyor: tek harfe çevir
+                var b = [UInt8](t.precomposedStringWithCanonicalMapping.utf8)
                 if b.count > max { b = Array(b.prefix(max)); while let last = b.last, last & 0xc0 == 0x80 { b.removeLast() }; if let last = b.last, last >= 0xc0 { b.removeLast() } }
                 return b
             }

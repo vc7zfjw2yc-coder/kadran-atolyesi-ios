@@ -43,12 +43,20 @@ enum WatchIcon: String, AppEnum, CaseIterable, Identifiable {
     }
 }
 
+/// Kestirmeler aynı bildirim için arka arkaya iki kez çalışırsa saate bir kez gitsin (yalnız başarıyla gidenler sayılır)
+private enum LastNotice {
+    static var key = ""
+    static var at = Date.distantPast
+}
+
 extension Model {
     /// Bildirimi seçilen simgeyle saate gönderir. Başka gönderim sürüyorsa en çok 20 sn sırasını bekler.
     @MainActor
-    func sendIconNotice(_ icon: WatchIcon, _ title: String, _ body: String) async -> (Bool, String) {
+    func sendIconNotice(_ icon: WatchIcon, _ title: String, _ body: String, once: Bool = false) async -> (Bool, String) {
         guard let id = deviceId else { return (false, "Önce saati seç.") }
-        let end = Date().addingTimeInterval(20)
+        let came = Date()
+        let key = "\(icon.rawValue)|\(title)|\(body)".precomposedStringWithCanonicalMapping
+        let end = came.addingTimeInterval(20)
         while busy || up.busy {
             if Date() > end {
                 Model.keepLog("Simgeli bildirim gitmedi: başka gönderim sürüyordu")
@@ -56,12 +64,17 @@ extension Model {
             }
             try? await Task.sleep(nanoseconds: 300_000_000)
         }
+        if once, LastNotice.key == key, came.timeIntervalSince(LastNotice.at) < 8 {
+            Model.keepLog("Simgeli bildirim (\(icon.name)): aynısı az önce gitti, tekrar gönderilmedi")
+            return (true, "Aynı bildirim az önce gönderildi.")
+        }
         busy = true
         up.keep(id: id)
         let r: (Bool, String) = await withCheckedContinuation { c in
             up.upload(id: id, file: nil, faceId: 0, notice: (title, body), noticeApp: icon.code) { ok, t in c.resume(returning: (ok, t)) }
         }
         busy = false
+        if r.0 { LastNotice.key = key; LastNotice.at = came }
         // bildirimin içeriği günlüğe yazılmaz
         Model.keepLog("Simgeli bildirim (\(icon.name)): " + (r.0 ? "gönderildi" : r.1))
         return r
@@ -85,7 +98,7 @@ struct SendIconNoticeIntent: AppIntent {
     @MainActor
     func perform() async throws -> some IntentResult {
         let t = title.trimmingCharacters(in: .whitespacesAndNewlines), b = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        _ = await Model.shared.sendIconNotice(icon, t.isEmpty ? "Bildirim" : t, b.isEmpty ? "Yeni bildirim" : b)
+        _ = await Model.shared.sendIconNotice(icon, t.isEmpty ? "Bildirim" : t, b.isEmpty ? "Yeni bildirim" : b, once: true)
         return .result()
     }
 }
@@ -115,7 +128,7 @@ struct IconNoticeRow: View {
             if !msg.isEmpty { Text(msg).font(.footnote).foregroundColor(.orange) }
             Text("Kendiliğinden çalışması için iOS 27 gerekir. Kestirmeler'de \"bildirim alınca\" otomasyonu kur, uygulama olarak sahibinden'i seç. Eylem olarak \"Bildirimi simgeyle saate gönder\"i ekle; Başlık ve Metin kutularına bildirimin başlığını ve metnini bağla.")
                 .font(.footnote).foregroundColor(.gray)
-            Text("iPhone'un kendi bildirimi de hoparlör simgesiyle gelirse aynı bildirim iki kez görünür.")
+            Text("Aynı bildirim hoparlör simgesiyle de gelirse: iPhone'da Ayarlar › Bildirimler › o uygulama, Kilitli Ekran ve Bildirim Merkezi tiklerini kaldır, Başlıklar açık kalsın.")
                 .font(.footnote).foregroundColor(.gray)
             DisclosureGroup("Bütün simge numaralarını dene", isExpanded: $tour) { IconTourRow(m: m).padding(.top, 8) }.font(.subheadline)
         }
