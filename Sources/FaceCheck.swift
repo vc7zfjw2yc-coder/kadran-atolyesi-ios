@@ -55,7 +55,7 @@ enum FaceCheck {
             var over = Renderer.lastShrunk.map { "küçüldü " + $0 }
             for it in L.items + L3.items {
                 if it.kind == 8 {
-                    let r = it.imgs[0].h
+                    let r = max(it.py, it.imgs[0].h - it.py)   // dosyaya yazılan yarıçap
                     if it.x - r < 0 || it.y - r < 0 { over.append("ibre \(it.x),\(it.y) r=\(r)") }
                     continue
                 }
