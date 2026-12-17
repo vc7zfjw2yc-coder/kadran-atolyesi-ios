@@ -193,7 +193,7 @@ final class Model: ObservableObject {
                         // arka planda gönderim bitsin diye iOS'tan ek süre iste
                         var bt = UIBackgroundTaskIdentifier.invalid
                         bt = UIApplication.shared.beginBackgroundTask { UIApplication.shared.endBackgroundTask(bt) }
-                        self.send()
+                        self.cityPush(city)
                         DispatchQueue.main.asyncAfter(deadline: .now() + 28) { if bt != .invalid { UIApplication.shared.endBackgroundTask(bt) } }
                     }
                 }
@@ -259,7 +259,12 @@ final class Model: ObservableObject {
     /// Meşgulse ya da sinyal zayıfsa facePending işaretli kalır, dakikalık kontrolde gönderilir.
     func missedChanged(delay: Double = 5) {
         render()
-        guard FaceLine.key(d) != FaceLine.onFace, deviceId != nil else { return }
+        // cevapsız sayısı canlıysa kadranı yükleme: küçük paket yeter
+        if LiveText.missedOK(d), MissedCalls.count != LiveText.sent || MissedCalls.count > 0 {
+            if LiveText.onFace.missed { DispatchQueue.main.asyncAfter(deadline: .now() + delay) { LiveText.tick() } }
+            else if MissedCalls.count > 0 { UserDefaults.standard.set(true, forKey: "facePending") }   // kadran eski: bir kez yüklenip canlıya geçer
+        }
+        guard FaceLine.key(d) != FaceLine.onFace || UserDefaults.standard.bool(forKey: "facePending"), deviceId != nil else { return }
         UserDefaults.standard.set(true, forKey: "facePending")
         var bt = UIBackgroundTaskIdentifier.invalid
         bt = UIApplication.shared.beginBackgroundTask { UIApplication.shared.endBackgroundTask(bt); bt = .invalid }
@@ -268,10 +273,35 @@ final class Model: ObservableObject {
         DispatchQueue.main.asyncAfter(deadline: .now() + 28) { if bt != .invalid { UIApplication.shared.endBackgroundTask(bt); bt = .invalid } }
     }
 
+    /// Semt değişti: adı kadranda hazırsa yalnız hava paketi gider (yükleme ekranı çıkmaz), yoksa kadran yüklenir
+    func cityPush(_ city: String) {
+        guard LiveText.knows(city), !Gallery.baked(d.template) else { send(); return }
+        Model.keepLog("\(city) kadranda hazır: yalnız hava gönderiliyor")
+        sendWeather { [weak self] in
+            guard let self = self, self.cityStale, !self.busy else { return }
+            self.send()
+        }
+    }
+
+    /// Cevapsız sayısını son hava paketiyle gönderir (birkaç yüz bayt, yükleme ekranı çıkmaz)
+    func sendLive() {
+        guard let id = deviceId, !busy, !scanning, let last = UserDefaults.standard.data(forKey: "lastWx") else { return }
+        let n = MissedCalls.count
+        busy = true
+        let at = UserDefaults.standard.object(forKey: "xAt") as? Date ?? Date()
+        up.upload(id: id, file: nil, faceId: 0, weather: WxStamp.outgoing([UInt8](last), at: at)) { ok, m in
+            self.busy = false
+            if ok { LiveText.sent = n }
+            Model.keepLog(ok ? "Tamam: Cevapsız sayısı gönderildi (\(n))" : "Cevapsız sayısı gitmedi: " + m)
+            if ok, MissedCalls.count != n { LiveText.tick() }
+        }
+    }
+
     /// Kadranda yazan semt, son alınan konumdan farklı mı (konum yazısı açıksa)
     var cityStale: Bool {
         guard d.showLoc else { return false }
         let c = UserDefaults.standard.string(forKey: "xCity") ?? ""
+        if !LiveText.onFace.cities.isEmpty { return !c.isEmpty && !LiveText.knows(c) }
         return !c.isEmpty && c != (UserDefaults.standard.string(forKey: "faceCity") ?? "")
     }
 
@@ -352,7 +382,7 @@ final class Model: ObservableObject {
                 Model.keepLog("3 dk aynı semtte (\(pc)): kadran gönderiliyor" + (UIApplication.shared.applicationState == .background ? " · arka plan" : ""))
                 var bt = UIBackgroundTaskIdentifier.invalid
                 bt = UIApplication.shared.beginBackgroundTask { UIApplication.shared.endBackgroundTask(bt) }
-                send()
+                cityPush(pc)
                 DispatchQueue.main.asyncAfter(deadline: .now() + 28) { if bt != .invalid { UIApplication.shared.endBackgroundTask(bt) } }
                 return
             }
@@ -743,6 +773,9 @@ final class Model: ObservableObject {
         // güncelleme saati bu andan başlar (hava alınmadıysa son havanın saatinden)
         let wxStart: Date = weather != nil ? Date() : (UserDefaults.standard.object(forKey: "xAt") as? Date ?? Date())
         WxStamp.building = wxStart
+        LiveText.visit(UserDefaults.standard.string(forKey: "xCity") ?? "")
+        LiveText.building = LiveText.names()
+        let missedN = MissedCalls.count
         DispatchQueue.global(qos: .userInitiated).async {
             // Meşhur yer kadranı: ilçe değiştiyse önce yeni yerin fotoğrafını getir
             if file == nil && (Gallery.name(s.template) ?? "").hasPrefix("Meşhur yer") {
@@ -753,9 +786,11 @@ final class Model: ObservableObject {
             // kadrana çizilen meşhur yer (boş: fotoğraf henüz bulunamadı)
             let lm: String? = file == nil && (Gallery.name(s.template) ?? "").hasPrefix("Meşhur yer") ? Landmark.title : nil
             let data = file ?? Renderer.buildFile(s, photo: ph)
-            let stamped = file == nil && s.wxStamp && WxStamp.isStamped(Renderer.layout(s, photo: ph))
+            let L0: Renderer.Layout? = file == nil ? Renderer.layout(s, photo: ph) : nil
+            let stamped = L0.map { WxStamp.isStamped($0) } ?? false
+            let live = L0.map { LiveText.state($0) } ?? LiveText.State()
             let wxSlot = WxStamp.nowSlot
-            self.up.upload(id: id, file: data, faceId: FaceBuilder.crc16(data), weather: file == nil ? WxStamp.withFace(weather, stamped: stamped, start: wxStart) : weather) { ok, m in
+            self.up.upload(id: id, file: data, faceId: FaceBuilder.crc16(data), weather: file == nil ? WxStamp.withFace(weather, stamped: stamped, start: wxStart, live: live) : weather) { ok, m in
                 self.busy = false
                 Model.keepLog((ok ? "Tamam: " : "") + m + (weather == nil && !self.faceInBg ? " (hava alınamadı)" : ""))
                 // yarıda kaldıysa (saat "Yükseltme başarısız" der, eski kadranda kalır) 2 dakika sonra yeniden dene
@@ -764,6 +799,13 @@ final class Model: ObservableObject {
                 UserDefaults.standard.set(!ok, forKey: "faceBroken")
                 // gönderim sürerken yeni cevapsız geldiyse kadran bir kez daha gitsin
                 WxStamp.building = nil
+                LiveText.building = nil
+                if ok {
+                    LiveText.onFace = live
+                    if live.missed { LiveText.sent = missedN }
+                    // bu kadranda canlı cevapsıza yer yoksa eski yönteme dön
+                    if file == nil, !live.missed, LiveText.missedOK(s) { UserDefaults.standard.set(s.template, forKey: "missedNoRoom") }
+                }
                 if ok { WxStamp.onFace = stamped; WxStamp.faceStart = stamped ? wxStart : nil; UserDefaults.standard.set(wxSlot, forKey: "faceWxSlot") }
                 if ok { FaceLine.onFace = line; UserDefaults.standard.set(lm, forKey: "lmOnFace")
                     // kadran fotoğrafsız gitti ama gönderim sırasında fotoğraf bulunduysa bir kez daha gitsin
@@ -1241,6 +1283,7 @@ struct ContentView: View {
             Toggle("Konum (semt) tüm kadranlarda", isOn: $m.d.showLoc).tint(acc)
             if m.d.showLoc {
                 sizeRow("konum", "Yazı boyutu")
+                LiveTextRow(acc: acc)
                 Text("Semt adı her kadranın üst kısmına yazılır, parmağınla sürükleyip yerini değiştirebilirsin. Yer değiştirince yenilenmesi için Ayarlar'da \"Konum değişince kadranı hemen güncelle\" açık olmalı.").font(.footnote).foregroundColor(.gray)
             }
             Toggle("Döviz ve altın", isOn: Binding(get: { m.d.showFx }, set: { v in m.d.showFx = v; if v { FX.fetch { m.render() } } })).tint(acc)

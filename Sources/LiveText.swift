@@ -1,0 +1,126 @@
+import SwiftUI
+import UIKit
+
+/// Cevapsız sayısı ve semt adı, kadran yeniden yüklenmeden değişir. Saat iki sayıyı hava paketinden canlı okuyor:
+/// tür 21 = bugünün en düşüğü, tür 20 = bugünün en yükseği (o günün hava kodu 0 olmalı, yoksa saat üstüne 1-2 ekliyor; 17.12.2026'da videoyla ölçüldü).
+/// Bu sayıların rakam resimleri yerine semt adları ve cevapsız yazıları konur: sayı değişince saat başka resmi gösterir.
+/// Design: Ali Kıyak
+enum LiveText {
+    static let typeCity = 21, typeMissed = 20
+    private static var ud: UserDefaults { .standard }
+    static var on: Bool { get { ud.object(forKey: "liveText") as? Bool ?? true } set { ud.set(newValue, forKey: "liveText") } }
+
+    // MARK: semtler
+    /// Kadrana konacak semtler: şimdiki ve en sık gidilenler (en fazla 5; fazlası dosyayı büyütür)
+    static func names() -> [String] {
+        let cur = ud.string(forKey: "xCity") ?? ""
+        guard !cur.isEmpty else { return [] }
+        let h = (ud.dictionary(forKey: "cityHist") as? [String: Int]) ?? [:]
+        let others = h.filter { $0.key != cur }.sorted { $0.value != $1.value ? $0.value > $1.value : $0.key < $1.key }.map { $0.key }
+        return [cur] + others.prefix(4)
+    }
+    /// Yeni bir semte geçildiğinde bir kez sayılır
+    static func visit(_ city: String) {
+        guard !city.isEmpty, city != ud.string(forKey: "cityLast") else { return }
+        ud.set(city, forKey: "cityLast")
+        var h = (ud.dictionary(forKey: "cityHist") as? [String: Int]) ?? [:]
+        h[city, default: 0] += 1
+        if h.count > 40 { h = h.filter { $0.value > 1 || $0.key == city } }
+        ud.set(h, forKey: "cityHist")
+    }
+    /// Gönderilmekte olan kadranın semtleri (önizlemede nil)
+    static var building: [String]? = nil
+    static var cities: [String] { building ?? names() }
+    static func index(_ list: [String]) -> Int { list.firstIndex(of: ud.string(forKey: "xCity") ?? "") ?? 0 }
+    static func knows(_ city: String) -> Bool { onFace.cities.contains(city) }
+
+    // MARK: cevapsız
+    /// Canlı cevapsız yeri boş mu: aynı satırda uzun hava yazısı, not ya da araba yazısı varken eski yöntem kullanılır
+    static func missedOK(_ s: Design) -> Bool {
+        on && s.showMissed && !s.showWxTime && FaceLine.note == nil && !(Car.onFaceOn && Car.fresh && Car.text != nil)
+            && ud.object(forKey: "missedNoRoom") as? Int != s.template && ![97, 98, 99].contains(s.template)
+    }
+    /// 10: yok, 12…19: 1…8 cevapsız. Onlar basamağı (1) boş resimdir, birler basamağı yazıyı seçer.
+    static func missedValue(_ n: Int) -> Int { n <= 0 ? 10 : 11 + min(n, 8) }
+
+    // MARK: saatteki kadranın durumu
+    struct State { var cities: [String] = []; var missed = false; var any: Bool { missed || !cities.isEmpty } }
+    static var onFace: State {
+        get { State(cities: ud.stringArray(forKey: "liveCities") ?? [], missed: ud.bool(forKey: "liveMissed")) }
+        set { ud.set(newValue.cities, forKey: "liveCities"); ud.set(newValue.missed, forKey: "liveMissed") }
+    }
+    static func state(_ L: Renderer.Layout) -> State {
+        State(cities: L.items.contains { $0.kind == 6 && $0.tag == "konum" } ? cities : [], missed: L.items.contains { $0.tag == "cevapsiz" })
+    }
+    static var sent: Int { get { ud.integer(forKey: "missedSent") } set { ud.set(newValue, forKey: "missedSent") } }
+
+    /// Hava paketindeki "bugün" tahminine semt sırasını ve cevapsız sayısını koyar
+    static func patch(_ p: [UInt8], _ st: State) -> [UInt8] {
+        guard st.any else { return p }
+        var o = p, i = 0
+        while i + 1 < o.count {
+            let n = Int(o[i + 1])
+            if o[i] == 0x1d, n >= 5, i + 6 < o.count, o[i + 2] == 1 {
+                o[i + 3] = 0; o[i + 4] = 0
+                o[i + 5] = UInt8(index(st.cities))
+                o[i + 6] = UInt8(missedValue(MissedCalls.count))
+                return o
+            }
+            i += 2 + n
+        }
+        return o
+    }
+
+    // MARK: çizim
+    static func cityItem(_ L: Renderer.Layout, _ s: Design, _ f: UIFont, _ col: UIColor) -> Renderer.Item? {
+        let list = cities
+        guard on, !list.isEmpty else { return nil }
+        let ws = Renderer.wordSet(f, list.map { "➤ " + $0 }, col)
+        guard ws.w <= FaceBuilder.W - 16 else { return nil }
+        let imgs = (0..<10).map { ws.imgs[$0 < list.count ? $0 : 0] }
+        let spot = Renderer.freeSpot(L, ws.w, ws.h, prefY: s.showPrayer ? 104 : 80)
+        let it = Renderer.Item(6, imgs, spot.0, spot.1, type: typeCity, align: Align.left, dw: ws.w, dh: ws.h, sample: index(list))
+        it.tag = "konum"
+        return it
+    }
+
+    static func addMissed(_ L: inout Renderer.Layout, _ s: Design) {
+        guard missedOK(s) else { return }
+        let W = FaceBuilder.W, f = Renderer.font(2, 20 * CGFloat(s.size("havasaat")))
+        let red = UIColor(red: 1, green: 0.42, blue: 0.38, alpha: 1)
+        let a = Renderer.wordSet(f, (1...8).map { "\u{260E}\u{FE0E} \($0)" + ($0 == 8 ? "+" : "") }, red)
+        let b = Renderer.wordSet(f, ["cevapsız"], red)
+        let xa = W / 2 - (a.w + b.w - 2) / 2, xb = xa + a.w - 2
+        // iki basamak yazılır (boş + yazı): soldaki boş resim de ekranın içinde kalmalı
+        guard xa - a.w >= 0, xb - b.w >= 0 else { return }
+        let y = L.wxTimeY ?? (FaceBuilder.H - 122), v = missedValue(MissedCalls.count)
+        func add(_ words: [Bitmap], _ x: Int, _ w: Int, _ h: Int) {
+            let empty = Bitmap(w, h)
+            let it = Renderer.Item(6, [empty, empty] + words, x - w, y, type: typeMissed, align: Align.left, dw: w, dh: h, sample: v)
+            it.tag = "cevapsiz"
+            L.items.append(it)
+        }
+        add(a.imgs, xa, a.w, a.h)
+        add([Bitmap](repeating: b.imgs[0], count: 8), xb, b.w, b.h)
+    }
+
+    /// Dakikalık kontrol: sayı gitmediyse yeniden dene
+    static func tick() {
+        let m = Model.shared
+        if onFace.missed, missedOK(m.d), MissedCalls.count != sent { m.sendLive() }
+    }
+}
+
+struct LiveTextRow: View {
+    let acc: Color
+    @State private var on = LiveText.on
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Toggle("Cevapsız ve semt yüklemeden değişsin", isOn: Binding(get: { on }, set: { v in
+                on = v; LiveText.on = v; UserDefaults.standard.removeObject(forKey: "missedNoRoom"); Model.shared.render()
+            })).tint(acc)
+            Text("Şimdiki ve en sık gittiğin 4 semtin adı kadrana önceden konur, \"Yükseltiliyor\" ekranı çıkmadan değişir. Yeni bir semte ilk gidişte kadran bir kez yüklenir. Saatin kendi hava ekranında bugünün en düşük ve en yüksek sıcaklığı yanlış görünür. Değiştirince bir kez Saate gönder.").font(.footnote).foregroundColor(.gray)
+        }
+    }
+}

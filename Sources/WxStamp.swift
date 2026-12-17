@@ -56,16 +56,17 @@ enum WxStamp {
     }
 
     /// Yalnız hava gönderilirken: saatteki kadrana uygun paket
-    static func outgoing(_ p: [UInt8]) -> [UInt8] {
-        guard onFace, let st = faceStart else { return p }
-        return stamp(p, Date(), st)
+    static func outgoing(_ p: [UInt8], at: Date = Date()) -> [UInt8] {
+        let q = LiveText.patch(p, LiveText.onFace)
+        guard onFace, let st = faceStart else { return q }
+        return stamp(q, at, st)
     }
 
     /// Kadranla birlikte giden paket. Yarım saatler kadranla birlikte değiştiği için hava alınmamış olsa da son paket yeni sırayla gider.
-    static func withFace(_ weather: [UInt8]?, stamped: Bool, start: Date) -> [UInt8]? {
-        if let w = weather { return stamped ? stamp(w, Date(), start) : w }
-        guard stamped || onFace, let last = ud.data(forKey: "lastWx") else { return nil }
-        let p = [UInt8](last)
+    static func withFace(_ weather: [UInt8]?, stamped: Bool, start: Date, live: LiveText.State) -> [UInt8]? {
+        if let w0 = weather { let w = LiveText.patch(w0, live); return stamped ? stamp(w, Date(), start) : w }
+        guard stamped || onFace || live.any || LiveText.onFace.any, let last = ud.data(forKey: "lastWx") else { return nil }
+        let p = LiveText.patch([UInt8](last), live)
         return stamped ? stamp(p, ud.object(forKey: "xAt") as? Date ?? Date(), start) : p
     }
 

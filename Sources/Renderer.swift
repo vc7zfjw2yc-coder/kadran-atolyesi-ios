@@ -854,14 +854,19 @@ enum Renderer {
             it.tag = "havasaat"
             L.items.append(it)
         }
+        // cevapsız sayısı canlı: yokken boş resim görünür
+        LiveText.addMissed(&L, s)
         // konum (semt): her kadranda; zaten konum yazan kadranlarda iki kez yazılmaz
         if s.showLoc, ![97, 98, 99].contains(s.template), !Renderer.hasOwnCity(s.template) {
             let city = UserDefaults.standard.string(forKey: "xCity") ?? ""
-            let img = textImage(font(2, 20 * CGFloat(s.size("konum"))), city.isEmpty ? "Konum bekleniyor" : "➤ " + city, UIColor(red: 0.55, green: 0.8, blue: 1, alpha: 1))
+            let cf = font(2, 20 * CGFloat(s.size("konum"))), cc = UIColor(red: 0.55, green: 0.8, blue: 1, alpha: 1)
+            if let it = LiveText.cityItem(L, s, cf, cc) { L.items.append(it) } else {
+            let img = textImage(cf, city.isEmpty ? "Konum bekleniyor" : "➤ " + city, cc)
             let spot = Renderer.freeSpot(L, img.w, img.h, prefY: s.showPrayer ? 104 : 80)
             let it = Item(4, [img], spot.0, spot.1)
             it.tag = "konum"
             L.items.append(it)
+            }
         }
         // telefonun pili ve ilk yağış saati: boş bir satıra yerleşir
         if s.showTelPil, ![97, 98, 99].contains(s.template) {
@@ -958,6 +963,7 @@ enum Renderer {
         // "Hava güncellendi" yazısını, sonra bağlantı simgesini çıkar
         // arka plana gömülen sabit resimler sayılmaz
         func cnt() -> Int { let b = Renderer.bakeSet(L); return L.items.filter { $0.kind != 8 && !b.contains(ObjectIdentifier($0)) }.count }
+        if cnt() > 15, L.items.contains(where: { $0.tag == "cevapsiz" }) { L.items.removeAll { $0.tag == "cevapsiz" } }
         if cnt() > 15, L.items.contains(where: { $0.kind == 5 && $0.type == typeLink }) { L.items.removeAll { $0.kind == 5 && $0.type == typeLink }; dropped.append("Bağlantı simgesi") }
         if cnt() > 15, L.items.contains(where: { $0.tag == "havasaat" }) { L.items.removeAll { $0.tag == "havasaat" }; dropped.append("Hava güncellendi") }
         if cnt() > 15, L.items.contains(where: { $0.tag == "havakisa" }) { L.items.removeAll { $0.tag == "havakisa" }; dropped.append("Hava saati") }
@@ -986,7 +992,7 @@ enum Renderer {
     static func box(_ it: Item) -> CGRect {
         switch it.kind {
         case 6:
-            let n: Int = [DataType.steps: 5, DataType.kcal: 4, DataType.heart: 3, DataType.battery: 3, Weather.typeTemp: 2][it.type] ?? 2
+            let n: Int = [DataType.steps: 5, DataType.kcal: 4, DataType.heart: 3, DataType.battery: 3, Weather.typeTemp: 2, LiveText.typeCity: 1][it.type] ?? 2
             let w = n * it.dw
             let x = it.align == Align.right ? it.x - w : (it.align == Align.center ? it.x - w / 2 : it.x)
             return CGRect(x: x, y: it.y, width: w, height: it.dh)
@@ -1076,7 +1082,7 @@ enum Renderer {
             if gs[m.0] == nil { gs[m.0] = Group(key: m.0, name: m.1, rect: b, items: [it]); order.append(m.0) }
             else { gs[m.0]!.items.append(it); gs[m.0]!.rect = gs[m.0]!.rect.union(b) }
         }
-        let tagNames = ["sayac": "Sayaç", "not": "Not", "doviz": "Döviz ve altın", "harcama": "Market ve fatura", "namaz": "Namaz vakti", "vardiya": "Vardiya", "havasaat": "Hava saati", "havakisa": "Hava saati (kısa)", "konum": "Konum", "telpil": "Telefon pili", "yagmur": "Yağmur saati", "halka": "Halkalar", "dijital": "Dijital saat", "pil": "Pil", "kart": "Adım kartı", "sabit_hava": "Hava", "sabit_halka": "Halkalar", "sabit_pil": "Pil halkası"]
+        let tagNames = ["sayac": "Sayaç", "not": "Not", "doviz": "Döviz ve altın", "harcama": "Market ve fatura", "namaz": "Namaz vakti", "vardiya": "Vardiya", "havasaat": "Hava saati", "havakisa": "Hava saati (kısa)", "konum": "Konum", "cevapsiz": "Cevapsız", "telpil": "Telefon pili", "yagmur": "Yağmur saati", "halka": "Halkalar", "dijital": "Dijital saat", "pil": "Pil", "kart": "Adım kartı", "sabit_hava": "Hava", "sabit_halka": "Halkalar", "sabit_pil": "Pil halkası"]
         for it in L.items {
             guard let tg = it.tag else { continue }
             if gs[tg] != nil { gs[tg]!.items.append(it); gs[tg]!.rect = gs[tg]!.rect.union(box(it)); continue }
@@ -1304,6 +1310,9 @@ enum Renderer {
         var data = build(L, s, kind: kind)
         // büyükse önce arka planın renklerini azalt (halkalar küçülmesin); ancak hâlâ çok büyükse küçült
         var poster = false
+        // önce yalnız nokta karıştırmayı (dither) kapat: dosya küçülür, renk geçişi yumuşak kalır; yetmezse renkleri azalt
+        var soft = false
+        if data.count > sizeLimit { soft = true; data = build(L, s, kind: kind, soft: true) }
         if data.count > sizeLimit { poster = true; data = build(L, s, kind: kind, poster: true) }
         var total = 1.0
         var tries = 0
@@ -1324,7 +1333,7 @@ enum Renderer {
             }
             if !shrunk { break }
             total *= f
-            data = build(L, s, kind: kind, poster: poster)
+            data = build(L, s, kind: kind, poster: poster, soft: soft)
         }
         lastShrink = total
         // saat ~120'den fazla resimli kadranda siyah ekranda kalıyor: güvenli sınırın (imageLimit) altına inene kadar
@@ -1340,7 +1349,7 @@ enum Renderer {
                 it.imgs = (0...10).map { src[min(10, ($0 + 1) / 2 * 2)] }
                 changed = true
             }
-            if changed { data = build(L2, s, kind: kind, poster: poster) }
+            if changed { data = build(L2, s, kind: kind, poster: poster, soft: soft) }
         }
         // 2) hâlâ fazlaysa öğeleri önemsizden başlayarak çıkar
         let order: [(String, (Item) -> Bool)] = [
@@ -1358,7 +1367,7 @@ enum Renderer {
             guard L2.items.contains(where: match) else { continue }
             L2.items.removeAll(where: match)
             removed.append(name)
-            data = build(L2, s, kind: kind, poster: poster)
+            data = build(L2, s, kind: kind, poster: poster, soft: soft)
         }
         // fotoğraflı arka plan hâlâ büyükse (saat ~370 KB üstünü reddediyor) fotoğrafı adım adım yumuşat.
         // Renkler 4 bitte kalır (doğal görünür); 3 ve 2 bit sarı-pembe bozukluk yapıyordu.
@@ -1368,14 +1377,14 @@ enum Renderer {
         let steps: [(Int, Int, Int)?] = [nil, (2, 1, 4), (3, 1, 4), (4, 2, 4), (6, 2, 4), (8, 2, 4)]
         for r in steps where data.count > hardLimit {
             if r != nil { reducedStep += 1 }
-            data = build(L2, s, kind: kind, poster: poster, reduce: r, qItems: true)
+            data = build(L2, s, kind: kind, poster: poster, soft: soft, reduce: r, qItems: true)
         }
         lastPhotoReduced = reducedStep
         lastDropped += removed
         return data
     }
 
-    static func build(_ L: Layout, _ s: Design, kind: Int, poster: Bool = false, reduce: (Int, Int, Int)? = nil, qItems: Bool = false) -> Data {
+    static func build(_ L: Layout, _ s: Design, kind: Int, poster: Bool = false, soft: Bool = false, reduce: (Int, Int, Int)? = nil, qItems: Bool = false) -> Data {
         let fb = FaceBuilder()
         fb.faceNumber = 901
         fb.kind = kind
@@ -1391,6 +1400,7 @@ enum Renderer {
         for it in L.items where baked.contains(ObjectIdentifier(it)) { bgB.draw(it.imgs[0], CGFloat(it.x), CGFloat(it.y)) }
         var bgImg = bgB.faceImage(alpha: false)
         if ["Harita", "Galata gecesi", "Fiorino", "Meşhur yer", "Meşhur yer büyük"].contains(Gallery.name(s.template) ?? "") { bgImg.dither = 0 }
+        if soft { bgImg.dither = 0 }
         if poster && reduce == nil { bgImg = posterize(bgImg) }
         if reduce != nil { bgImg.dither = 0 }
         lastBgBytes = FaceBuilder.encode(bgImg).count

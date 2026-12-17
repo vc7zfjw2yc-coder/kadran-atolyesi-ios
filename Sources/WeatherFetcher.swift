@@ -211,6 +211,7 @@ final class WeatherFetcher: NSObject, CLLocationManagerDelegate {
                 do {
                     let d = UserDefaults.standard
                     d.set(city, forKey: "xCity")
+                    LiveText.visit(city)
                     d.set(hum, forKey: "xHum")
                     d.set(Int(wind.rounded()), forKey: "xWind")
                     let dirs = ["K", "KD", "D", "GD", "G", "GB", "B", "KB"]
