@@ -51,6 +51,18 @@ enum FaceCheck {
                 return "\(Int(r.minX)),\(Int(r.minY))-\(Int(r.maxX)),\(Int(r.maxY))" + (hits.isEmpty ? "" : " ÇAKIŞMA:" + Set(hits).sorted().joined(separator: ","))
             }
             lines.append("KISACHECK|\(t.template)|\(t.name)|saat=\(where3("havakisa"))|cevapsiz=\(where3("cevapsiz"))|rozet=\(L3.items.contains { LiveText.hasBadge($0) } ? "birlesik" : where3("rozet"))|dusen=\(Renderer.lastDropped.joined(separator: ","))|resim=\(Set(L3.items.flatMap { $0.imgs.map { ObjectIdentifier($0) } }).count)|semt=\(L3.items.first { $0.tag == "konum" || $0.type == LiveText.typeCity }.map { $0.kind == 6 ? "canli" : "sabit" } ?? "yok")")
+            // ekran sınırı: küçültülen ya da hâlâ taşan öğeler, ekrandan uzun ibreler (iki ayarla)
+            var over = Renderer.lastShrunk.map { "küçüldü " + $0 }
+            for it in L.items + L3.items {
+                if it.kind == 8 {
+                    let r = it.imgs[0].h
+                    if it.x - r < 0 || it.y - r < 0 { over.append("ibre \(it.x),\(it.y) r=\(r)") }
+                    continue
+                }
+                let b = Renderer.box(it)
+                if b.minX < 0 || b.minY < 0 || b.maxX > CGFloat(Renderer.W) || b.maxY > CGFloat(Renderer.H) { over.append("taşıyor \(Renderer.itemName(it)) \(Int(b.minX)),\(Int(b.minY))-\(Int(b.maxX)),\(Int(b.maxY))") }
+            }
+            if !over.isEmpty { lines.append("TASMA|\(t.template)|\(t.name)|" + Array(Set(over)).sorted().joined(separator: "; ")) }
             MissedCalls.count = 0
             // aynı kadran, cevapsız arama varken
             MissedCalls.count = 2

@@ -33,6 +33,7 @@ jobs:
           mkdir -p out && cp -R "$DATA/Documents/facecheck/." out/ || true
           ls out | wc -l
           grep -c KISACHECK out/rapor.txt || tail -50 launch.log
+          grep TASMA out/rapor.txt || echo TASMA-yok
           # günlük uzun çıktıyı yarıda kesiyor: yalnız sorunlular
           grep KISACHECK out/rapor.txt | grep -E "YOK|ÇAKIŞMA|Hava saati|Modüler sade" | cut -c11- || true
           sleep 10

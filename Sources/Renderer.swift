@@ -1002,6 +1002,8 @@ enum Renderer {
         if cnt() > 15, L.items.contains(where: { $0.tag == "havasaat" }) { L.items.removeAll { $0.tag == "havasaat" }; dropped.append("Hava güncellendi") }
         if cnt() > 15, L.items.contains(where: { $0.tag == "havakisa" }) { L.items.removeAll { $0.tag == "havakisa" }; dropped.append("Hava saati") }
         lastDropped = dropped
+        // ekranın kendisinden büyük öğe itmekle sığmaz (saat kadranı bırakıp hazır kadranına dönüyor): önce küçült
+        lastShrunk = fitScreen(L)
         // güvenlik: ekran dışına taşan öğe saatte siyah ekrana yol açar, içeri it
         // önce gruplar bütün olarak (parçaları birbirinden ayrılmasın), sonra tek kalan öğeler
         func push(_ r: CGRect) -> (Int, Int) {
@@ -1019,6 +1021,36 @@ enum Renderer {
         }
         return L
     }
+
+    /// Son çizimde ekrandan büyük olduğu için küçültülen öğeler (denetim için)
+    static var lastShrunk: [String] = []
+
+    /// Ekrandan geniş ya da yüksek öğeleri oranını bozmadan ekrana sığdırır
+    private static func fitScreen(_ L: Layout) -> [String] {
+        var out: [String] = []
+        var cache: [ObjectIdentifier: [Bitmap]] = [:]   // aynı rakamları paylaşan öğeler paylaşmayı sürdürsün
+        for it in L.items where it.kind != 8 {
+            let b = box(it)
+            let k = min(Double(W) / Double(max(1, b.width)), Double(H) / Double(max(1, b.height)))
+            guard k < 1 else { continue }
+            func small(_ m: Bitmap) -> Bitmap { m.scaled(max(1, Int(Double(m.w) * k)), max(1, Int(Double(m.h) * k))) }
+            out.append("\(itemName(it)) \(Int(b.width))x\(Int(b.height))")
+            let key = ObjectIdentifier(it.imgs[0])
+            if let c = cache[key] { it.imgs = c } else {
+                let old = it.imgs   // eski resimler anahtar olarak yaşasın
+                it.imgs = old.map(small)
+                cache[key] = it.imgs
+                keepAlive.append(contentsOf: old)
+            }
+            if let mn = it.minus { it.minus = small(mn) }
+            if it.kind == 6 { it.dw = max(1, Int(Double(it.dw) * k)); it.dh = max(1, Int(Double(it.dh) * k)) }
+            it.y = Int(b.midY - b.height * CGFloat(k) / 2)
+            it.x = it.align == Align.right ? W : (it.align == Align.center ? W / 2 : Int(b.midX - b.width * CGFloat(k) / 2))
+        }
+        keepAlive = []
+        return out
+    }
+    private static var keepAlive: [Bitmap] = []
 
     struct Group { let key: String; let name: String; var rect: CGRect; var items: [Item] }
 
