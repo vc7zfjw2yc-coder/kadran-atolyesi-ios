@@ -156,6 +156,8 @@ final class Uploader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
     var notifyMask: [UInt8]? = nil
     /// Ayar bulucu: true iken bağlantıda saatin ayarları okunur (0x90 ve birkaç bilinmeyen komut), probeOut'a yazılır
     var probeOn = false
+    /// Geniş okuma: 0x90 ayarlarının 64–255 arası da okunur (yalnız okuma)
+    var probeWide = false
     var probeOut: [(String, String)] = []
     /// Ayar bulucu ile bulunan ayarı yazmak için: [anahtar, değer...] (0x90 set)
     var setting90: [UInt8]? = nil
@@ -293,6 +295,14 @@ final class Uploader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
             for k in 0..<64 {
                 if (try? cmd(p, cw, 0x90, 0x70, [UInt8(k)])) == nil { continue }
                 if let r = try? waitCmd(0x90, 0.7) { out.append((String(format: "90:%02x", k), hex(r))) }
+            }
+            if probeWide {
+                for k in 64..<256 {
+                    // geciken yanıt bir sonrakine karışmasın
+                    lock.lock(); cmdQ.removeAll(); lock.unlock()
+                    if (try? cmd(p, cw, 0x90, 0x70, [UInt8(k)])) == nil { continue }
+                    if let r = try? waitCmd(0x90, 0.35) { out.append((String(format: "90:%02x", k), hex(r))) }
+                }
             }
             // KIE OS kaydında görülen diğer sorgular
             for (c, pl) in [(0x2e, [0]), (0x2e, [1]), (0x2d, [0]), (0x2a, [0]), (0x94, [0]), (0x40, [0]), (0x9e, [0]), (0x9e, [1]), (0x50, [0]), (0x66, [0]), (0x02, [0]), (0x03, [0]), (0x03, [7]), (0x03, [8])] as [(UInt8, [UInt8])] {

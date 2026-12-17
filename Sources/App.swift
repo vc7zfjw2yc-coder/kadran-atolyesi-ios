@@ -483,13 +483,13 @@ final class Model: ObservableObject {
     /// Ayar bulucu: saatin ayarlarını oku, öncekiyle karşılaştır
     @Published var probe: [(String, String)] = []
     @Published var probePrev: [String: String] = [:]
-    func probeSettings() {
+    func probeSettings(wide: Bool = false) {
         guard let id = deviceId else { status = "Önce saati seç."; return }
         probePrev = Dictionary(probe.map { ($0.0, $0.1) }, uniquingKeysWith: { a, _ in a })
-        up.probeOn = true
-        busy = true; statusColor = Color(white: 0.6); status = "Saatin ayarları okunuyor… (yaklaşık 1 dakika)"
+        up.probeOn = true; up.probeWide = wide
+        busy = true; statusColor = Color(white: 0.6); status = "Saatin ayarları okunuyor… (yaklaşık \(wide ? 2 : 1) dakika)"
         up.upload(id: id, file: nil, faceId: 0) { ok, m in
-            self.up.probeOn = false
+            self.up.probeOn = false; self.up.probeWide = false
             self.busy = false
             self.probe = self.up.probeOut
             self.status = ok ? "Ayarlar okundu: \(self.probe.count) değer." : m
@@ -1360,6 +1360,8 @@ struct ContentView: View {
             Text("Parlaklık, bileği uyandır, ekran zaman aşımı gibi ayarların saate nasıl gönderildiğini bulmak için: 1) Oku'ya bas. 2) Saatin kendi menüsünden TEK bir ayarı değiştir (ör. parlaklık). 3) Tekrar Oku'ya bas. Değişen satırlar turuncu olur; ekran görüntüsünü Claude'a gönder.")
                 .font(.footnote).foregroundColor(.gray)
             Button(m.busy ? "Okunuyor…" : "Oku") { m.probeSettings() }.buttonStyle(Pill()).disabled(m.busy)
+            Button(m.busy ? "Okunuyor…" : "Geniş oku (2 dakika)") { m.probeSettings(wide: true) }.buttonStyle(Pill(fill: Color(white: 0.25))).disabled(m.busy)
+            WatchListenRow(m: m)
             if !m.probe.isEmpty {
                 let changed = m.probe.filter { m.probePrev[$0.0] != nil && m.probePrev[$0.0] != $0.1 }
                 if !m.probePrev.isEmpty {
