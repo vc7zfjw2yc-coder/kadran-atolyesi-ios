@@ -32,6 +32,23 @@ enum FaceCheck {
             if let png = UIImage(cgImage: img.cgImage).pngData() {
                 try? png.write(to: dir.appendingPathComponent(String(format: "%03d", t.template) + ".png"))
             }
+            // aynı kadran, kısa güncelleme saati + canlı cevapsız açıkken
+            var e = d; e.wxShort = true; e.showWxTime = false; e.showMissed = true
+            MissedCalls.count = 1
+            let L3 = Renderer.layout(e, photo: nil)
+            func where3(_ tag: String) -> String {
+                var r = CGRect.null
+                for it in L3.items where it.tag == tag {
+                    var q = Renderer.box(it)
+                    if tag == "cevapsiz" { q = CGRect(x: q.midX, y: q.minY, width: q.width / 2, height: q.height) }
+                    r = r.union(q)
+                }
+                guard !r.isNull else { return "YOK" }
+                let hits = L3.items.filter { it in it.tag != tag && it.kind != 8 && it.kind != 4 && it.imgs[0].w < 150 && Renderer.box(it).insetBy(dx: 2, dy: 2).intersects(r) }.map { "\($0.tag ?? "-")/\($0.type)" }
+                return "\(Int(r.minX)),\(Int(r.minY))-\(Int(r.maxX)),\(Int(r.maxY))" + (hits.isEmpty ? "" : " ÇAKIŞMA:" + Set(hits).sorted().joined(separator: ","))
+            }
+            lines.append("KISACHECK|\(t.template)|\(t.name)|saat=\(where3("havakisa"))|cevapsiz=\(where3("cevapsiz"))|dusen=\(Renderer.lastDropped.joined(separator: ","))")
+            MissedCalls.count = 0
             // aynı kadran, cevapsız arama varken
             MissedCalls.count = 2
             let L2 = Renderer.layout(d, photo: nil)

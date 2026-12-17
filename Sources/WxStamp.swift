@@ -99,7 +99,7 @@ enum WxStamp {
     static func addShort(_ L: inout Renderer.Layout, _ s: Design) -> Bool {
         guard s.wxShort, ![97, 98, 99].contains(s.template), let at = ud.object(forKey: "xAt") as? Date else { return false }
         let wx = L.items.filter { ($0.kind == 5 || $0.kind == 6) && $0.tag == nil && [Weather.typeTemp, Weather.typeUnit, Weather.typeIcon].contains($0.type) }
-        guard wx.contains(where: { $0.type == Weather.typeTemp }) else { return false }
+        guard wx.contains(where: { $0.type == Weather.typeTemp }) else { return addShortFree(&L, s, at) }
         var r = CGRect.null
         for it in wx { r = r.union(Renderer.box(it)) }
         let o = s.offset("hava")   // kullanıcı havayı sürüklediyse saat de yanında gitsin
@@ -120,6 +120,88 @@ enum WxStamp {
             let b = Renderer.Item(5, p.imgs, x + arrow.w + 2 + p.dx, y, type: Weather.typeIcon, sample: slotAt(at, layoutStart))
             b.tag = "havakisa"
             L.items.append(b)
+        }
+        return true
+    }
+
+    /// Havası kadrana özel çizilmiş (ya da hiç olmayan) kadranlar: saat, derecenin yakınındaki en boş yere konur
+    private static func addShortFree(_ L: inout Renderer.Layout, _ s: Design, _ at: Date) -> Bool {
+        let W = FaceBuilder.W, H = FaceBuilder.H
+        // kullanıcının sürüklediği öğeler yeni yerleriyle hesaba katılır
+        var off: [ObjectIdentifier: (Int, Int)] = [:]
+        for g in Renderer.groups(L) {
+            let o = s.offset(g.key)
+            if o.0 != 0 || o.1 != 0 { for it in g.items { off[ObjectIdentifier(it)] = o } }
+        }
+        func rect(_ it: Renderer.Item) -> CGRect {
+            let o = off[ObjectIdentifier(it)] ?? (0, 0)
+            return Renderer.box(it).offsetBy(dx: CGFloat(o.0), dy: CGFloat(o.1))
+        }
+        let temp = L.items.first { $0.kind == 6 && $0.type == Weather.typeTemp }.map { rect($0) }
+        let b = L.bg.copy()
+        var boxes: [CGRect] = []
+        for it in L.items where it.kind != 8 {
+            let o = off[ObjectIdentifier(it)] ?? (0, 0), r = rect(it)
+            if it.kind == 4 || it.kind == 5 { b.draw(it.imgs[it.kind == 5 ? max(0, min(it.imgs.count - 1, it.sample)) : 0], CGFloat(it.x + o.0), CGFloat(it.y + o.1)) }
+            // büyük halkaların içi boş olabilir: onlarda yalnız çizilen yerlere bakılır
+            if it.kind == 6 || r.width * r.height < 20000 { boxes.append(r.insetBy(dx: -3, dy: -3)) }
+        }
+        // cevapsız / not / "Hava güncellendi" satırı boş kalsın
+        boxes.append(CGRect(x: W / 2 - 115, y: (L.wxTimeY ?? (H - 122)) - 2, width: 230, height: 30))
+        if L.items.contains(where: { $0.kind == 8 }) { boxes.append(CGRect(x: W / 2 - 24, y: H / 2 - 24, width: 48, height: 48)) }
+        // 3 piksellik ızgarada parlaklık; keskin geçiş olan yer doludur (yazı, çizgi), yumuşak geçiş boş sayılır
+        let px = b.pixels(), st = 3, gw = W / st, gh = H / st
+        var lum = [Int](repeating: 0, count: gw * gh)
+        for y in 0..<gh { for x in 0..<gw {
+            let v = px[y * st * W + x * st]
+            let r = Int((v >> 16) & 0xff), g = Int((v >> 8) & 0xff), bl = Int(v & 0xff)
+            lum[y * gw + x] = (r * 30 + g * 59 + bl * 11) / 100
+        } }
+        let sw = gw + 1
+        var edge = [Int](repeating: 0, count: sw * (gh + 1)), sum = edge
+        for y in 0..<gh { for x in 0..<gw {
+            let i = y * gw + x, l = lum[i]
+            let dx = x + 1 < gw ? abs(lum[i + 1] - l) : 0, dy = y + 1 < gh ? abs(lum[i + gw] - l) : 0
+            let k = (y + 1) * sw + x + 1
+            edge[k] = (max(dx, dy) > 28 ? 1 : 0) + edge[k - 1] + edge[k - sw] - edge[k - sw - 1]
+            sum[k] = l + sum[k - 1] + sum[k - sw] - sum[k - sw - 1]
+        } }
+        func total(_ t: [Int], _ r: CGRect) -> (Int, Int) {
+            let x0 = max(0, Int(r.minX) / st), y0 = max(0, Int(r.minY) / st), x1 = min(gw, Int(r.maxX) / st + 1), y1 = min(gh, Int(r.maxY) / st + 1)
+            return (t[y1 * sw + x1] - t[y0 * sw + x1] - t[y1 * sw + x0] + t[y0 * sw + x0], max(1, (x1 - x0) * (y1 - y0)))
+        }
+        let split = canSplit(L), f = Renderer.font(2, 20)
+        let m = timeParts(f, .white, split: split), aw = 20, w = aw + 2 + m.w, h = m.h
+        let want = temp.map { CGPoint(x: $0.midX, y: $0.maxY + 2 + CGFloat(h) / 2) } ?? CGPoint(x: CGFloat(W / 2), y: 70)
+        var best: (Double, Int, Int)? = nil
+        var y = 12
+        while y + h <= H - 12 {
+            // yuvarlak köşelere girmesin
+            let e = min(y, H - y - h), side = e < 80 ? 12 + (80 - e) * 3 / 4 : 10
+            var x = side
+            while x + w <= W - side {
+                let r = CGRect(x: x, y: y, width: w, height: h)
+                let d = Double(hypot(r.midX - want.x, r.midY - want.y))
+                let (n, all) = total(edge, r)
+                var c = d + Double(n) / Double(all) * 3000
+                for q in boxes { let i = q.intersection(r); if !i.isNull { c += 600 + Double(i.width * i.height) } }
+                if best == nil || c < best!.0 { best = (c, x, y) }
+                x += 4
+            }
+            y += 4
+        }
+        guard let p = best else { return false }
+        let (l, n) = total(sum, CGRect(x: p.1, y: p.2, width: w, height: h))
+        let col: UIColor = l / n > 150 ? .black : .white   // açık zeminde koyu yazı
+        let arrow = Bitmap(aw, aw)
+        Gallery.symAny(arrow, ["arrow.clockwise"], 15, col, cx: CGFloat(aw) / 2, cy: CGFloat(aw) / 2)
+        let a = Renderer.Item(4, [arrow], p.1, p.2 + (h - aw) / 2)
+        a.tag = "havakisa"
+        L.items.append(a)
+        for q in timeParts(f, col, split: split).parts {
+            let it = Renderer.Item(5, q.imgs, p.1 + aw + 2 + q.dx, p.2, type: Weather.typeIcon, sample: slotAt(at, layoutStart))
+            it.tag = "havakisa"
+            L.items.append(it)
         }
         return true
     }
@@ -156,7 +238,7 @@ struct WxShortRow: View {
         VStack(alignment: .leading, spacing: 8) {
             Toggle("Havanın altında güncelleme saati", isOn: $m.d.wxShort).tint(acc)
             if m.d.wxShort {
-                Text("Derecenin altında küçük \"↻ 20:30\" durur: hava en son o yarım saatte güncellendi. \"Yükseltiliyor\" ekranı çıkmadan değişir. Yerini önizlemede parmağınla sürükleyebilirsin. Alttaki uzun yazıyı istemezsen \"Havanın güncellendiği saat\"i kapat. Saatin kendi hava ekranındaki simge yanlış görünür. Değiştirince bir kez Saate gönder.").font(.footnote).foregroundColor(.gray)
+                Text("Derecenin altında, orası doluysa en yakın boş yerde küçük \"↻ 20:30\" durur: hava en son o yarım saatte güncellendi. \"Yükseltiliyor\" ekranı çıkmadan değişir. Yerini önizlemede parmağınla sürükleyebilirsin. Alttaki uzun yazıyı istemezsen \"Havanın güncellendiği saat\"i kapat. Saatin kendi hava ekranındaki simge yanlış görünür. Değiştirince bir kez Saate gönder.").font(.footnote).foregroundColor(.gray)
             }
         }
     }
