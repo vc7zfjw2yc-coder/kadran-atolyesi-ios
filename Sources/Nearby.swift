@@ -8,7 +8,7 @@ enum Nearby {
     private static var running = false
     static var names: [String] { ud.integer(forKey: "nearMode") == ud.integer(forKey: "cityMode") ? ud.stringArray(forKey: "nearNames") ?? [] : [] }
 
-    @MainActor
+    /// Ana iş parçacığından çağrılır
     static func refresh() {
         guard LiveText.on, !running, ud.object(forKey: "lat") != nil else { return }
         let here = CLLocation(latitude: ud.double(forKey: "lat"), longitude: ud.double(forKey: "lon"))
