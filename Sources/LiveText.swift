@@ -11,13 +11,33 @@ enum LiveText {
     static var on: Bool { get { ud.object(forKey: "liveText") as? Bool ?? true } set { ud.set(newValue, forKey: "liveText") } }
 
     // MARK: semtler
-    /// Kadrana konacak semtler: şimdiki ve en sık gidilenler (en fazla 5; fazlası dosyayı büyütür)
+    /// Kadrana konacak adlar (en fazla 8; fazlası dosyayı büyütür): şimdiki yer, ilçesi, sık gidilenler, çevredeki ilçe ve semtler.
+    /// Böylece semt adı bulunamayınca ya da yeni bir semte gidince de kadran yüklenmeden doğru ilçe yazılabilir.
+    static let maxNames = 8
     static func names() -> [String] {
         let cur = ud.string(forKey: "xCity") ?? ""
         guard !cur.isEmpty else { return [] }
         let h = (ud.dictionary(forKey: "cityHist") as? [String: Int]) ?? [:]
-        let others = h.filter { $0.key != cur }.sorted { $0.value != $1.value ? $0.value > $1.value : $0.key < $1.key }.map { $0.key }
-        return [cur] + others.prefix(4)
+        let hist: [String] = h.sorted { $0.value != $1.value ? $0.value > $1.value : $0.key < $1.key }.map { $0.key }
+        let near = Nearby.names
+        var out = [cur]
+        func add(_ n: String) {
+            // uzun adlar bütün yazıyı küçültür: onların yerine ilçe yazılır
+            if !n.isEmpty, n != "Konum", n.count <= 19, !out.contains(n), out.count < maxNames { out.append(n) }
+        }
+        add(district(cur))
+        for n in hist.prefix(3) { add(n) }
+        var ilce: [String] = []
+        for n in near + hist { let d = district(n); if !d.isEmpty, !out.contains(d), !ilce.contains(d) { ilce.append(d) } }
+        for d in ilce.prefix(2) { add(d) }
+        for n in hist.dropFirst(3).prefix(2) { add(n) }
+        for n in near { add(n) }
+        return out
+    }
+    /// "Mamak, Misket" → "Mamak". Yalnız semt yazılıyorsa ilçe bilinmez.
+    static func district(_ city: String) -> String {
+        if ud.integer(forKey: "cityMode") == 1 { return "" }
+        return city.components(separatedBy: ", ").first ?? city
     }
     /// Yeni bir semte geçildiğinde bir kez sayılır
     static func visit(_ city: String) {
@@ -31,8 +51,10 @@ enum LiveText {
     /// Gönderilmekte olan kadranın semtleri (önizlemede nil)
     static var building: [String]? = nil
     static var cities: [String] { building ?? names() }
-    static func index(_ list: [String]) -> Int { list.firstIndex(of: ud.string(forKey: "xCity") ?? "") ?? 0 }
-    static func knows(_ city: String) -> Bool { onFace.cities.contains(city) }
+    static func index(_ list: [String]) -> Int { find(ud.string(forKey: "xCity") ?? "", list) ?? 0 }
+    /// Adın kendisi, yoksa ilçesi
+    private static func find(_ city: String, _ list: [String]) -> Int? { list.firstIndex(of: city) ?? list.firstIndex(of: district(city)) }
+    static func knows(_ city: String) -> Bool { find(city, onFace.cities) != nil }
 
     // MARK: cevapsız
     /// Canlı cevapsız yeri boş mu: aynı satırda uzun hava yazısı, not ya da araba yazısı varken eski yöntem kullanılır
@@ -80,7 +102,9 @@ enum LiveText {
     static func cityItem(_ L: Renderer.Layout, _ s: Design, _ f: UIFont, _ col: UIColor) -> Renderer.Item? {
         let list = cities
         guard on, !list.isEmpty else { return nil }
-        let ws = Renderer.wordSet(f, list.map { "➤ " + $0 }, col)
+        let words = list.map { "➤ " + $0 }
+        var ws = Renderer.wordSet(f, words, col), fs = f.pointSize
+        while ws.w > FaceBuilder.W - 16, fs > 14 { fs -= 1; ws = Renderer.wordSet(Renderer.font(2, fs), words, col) }
         guard ws.w <= FaceBuilder.W - 16 else { return nil }
         let imgs = (0..<10).map { ws.imgs[$0 < list.count ? $0 : 0] }
         let spot = Renderer.freeSpot(L, ws.w, ws.h, prefY: s.showPrayer ? 104 : 80)
@@ -194,7 +218,7 @@ struct LiveTextRow: View {
             Toggle("Cevapsız ve semt yüklemeden değişsin", isOn: Binding(get: { on }, set: { v in
                 on = v; LiveText.on = v; UserDefaults.standard.removeObject(forKey: "missedNoRoom"); Model.shared.render()
             })).tint(acc)
-            Text("Şimdiki ve en sık gittiğin 4 semtin adı kadrana önceden konur, \"Yükseltiliyor\" ekranı çıkmadan değişir. Yeni bir semte ilk gidişte kadran bir kez yüklenir. Saatin kendi hava ekranında bugünün en düşük ve en yüksek sıcaklığı yanlış görünür. Değiştirince bir kez Saate gönder.").font(.footnote).foregroundColor(.gray)
+            Text("Bulunduğun yer, sık gittiğin ve çevredeki semtler kadrana önceden konur, \"Yükseltiliyor\" ekranı çıkmadan değişir. Listede olmayan bir semtte önce yalnız ilçe yazar. Kadran yalnız listede olmayan bir ilçeye gidince yüklenir. Saatin kendi hava ekranında bugünün en düşük ve en yüksek sıcaklığı yanlış görünür. Değiştirince bir kez Saate gönder.").font(.footnote).foregroundColor(.gray)
         }
     }
 }

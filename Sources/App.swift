@@ -186,7 +186,7 @@ final class Model: ObservableObject {
                             ud.set(l.coordinate.latitude, forKey: "pendLat"); ud.set(l.coordinate.longitude, forKey: "pendLon")
                             let stopped = l.speed >= 0 && l.speed < 2   // 7 km/s altı: durdu ya da yürüyor
                             guard stopped else { return }
-                            Model.keepLog("Durdun (\(city)): kadran gönderiliyor · arka plan")
+                            Model.keepLog("Durdun (\(city)): güncelleniyor · arka plan")
                             ud.set("", forKey: "pendCity")
                         }
                         UserDefaults.standard.set(l.coordinate.latitude, forKey: "lat"); UserDefaults.standard.set(l.coordinate.longitude, forKey: "lon")
@@ -208,6 +208,7 @@ final class Model: ObservableObject {
         }
         if followMap || followCity { follow.start() }
         render()
+        DispatchQueue.main.asyncAfter(deadline: .now() + 3) { Nearby.refresh() }
     }
 
     /// Kadrana çizilen gökyüzünün kimliği: hava grubu + gece/gündüz
@@ -273,11 +274,12 @@ final class Model: ObservableObject {
         DispatchQueue.main.asyncAfter(deadline: .now() + 28) { if bt != .invalid { UIApplication.shared.endBackgroundTask(bt); bt = .invalid } }
     }
 
-    /// Semt değişti: adı kadranda hazırsa yalnız hava paketi gider (yükleme ekranı çıkmaz), yoksa kadran yüklenir
+    /// Semt değişti: adı (ya da ilçesi) kadranda hazırsa yalnız hava paketi gider (yükleme ekranı çıkmaz), yoksa kadran yüklenir
     func cityPush(_ city: String) {
         guard LiveText.knows(city), !Gallery.baked(d.template) else { send(); return }
-        Model.keepLog("\(city) kadranda hazır: yalnız hava gönderiliyor")
+        Model.keepLog(LiveText.onFace.cities.contains(city) ? "\(city) kadranda hazır: yalnız hava gönderiliyor" : "\(city) listede yok, ilçesi yazılacak: yalnız hava gönderiliyor")
         sendWeather { [weak self] in
+            Nearby.refresh()
             guard let self = self, self.cityStale, !self.busy else { return }
             self.send()
         }
@@ -384,7 +386,7 @@ final class Model: ObservableObject {
             ud.set("", forKey: "pendCity")
             if pc != (ud.string(forKey: "xCity") ?? "") {
                 ud.set(ud.double(forKey: "pendLat"), forKey: "lat"); ud.set(ud.double(forKey: "pendLon"), forKey: "lon")
-                Model.keepLog("3 dk aynı semtte (\(pc)): kadran gönderiliyor" + (UIApplication.shared.applicationState == .background ? " · arka plan" : ""))
+                Model.keepLog("3 dk aynı semtte (\(pc)): güncelleniyor" + (UIApplication.shared.applicationState == .background ? " · arka plan" : ""))
                 var bt = UIBackgroundTaskIdentifier.invalid
                 bt = UIApplication.shared.beginBackgroundTask { UIApplication.shared.endBackgroundTask(bt) }
                 cityPush(pc)

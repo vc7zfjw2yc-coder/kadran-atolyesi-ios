@@ -159,7 +159,8 @@ final class WeatherFetcher: NSObject, CLLocationManagerDelegate {
                 guard let cur = j["current"] as? [String: Any], let daily = j["daily"] as? [String: Any],
                       let dc = daily["weather_code"] as? [Int], let mx = daily["temperature_2m_max"] as? [Double],
                       let mn = daily["temperature_2m_min"] as? [Double] else { finish(nil, "hava verisi okunamadı"); return }
-                var city = "Konum"
+                // adres servisi yanıt vermezse son bilinen yer kalsın ("Konum" yazıp kadranı boşuna yükletmesin)
+                var city = UserDefaults.standard.string(forKey: "xCity") ?? "Konum"
                 if let p = try? await CLGeocoder().reverseGeocodeLocation(l, preferredLocale: Locale(identifier: "tr_TR")).first {
                     city = WeatherFetcher.placeName(p)
                     UserDefaults.standard.set(p.subAdministrativeArea ?? p.locality ?? "", forKey: "xIlce")
