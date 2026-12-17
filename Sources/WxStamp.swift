@@ -113,6 +113,18 @@ enum WxStamp {
         let x = max(8, min(W - 8 - w, Int(r.midX) - w / 2))
         // altta yer yoksa üstüne
         let y = Int(r.maxY) + 2 + ws.h <= H - 8 ? Int(r.maxY) + 2 : max(8, Int(r.minY) - 2 - ws.h)
+        // altında tarih, adım gibi başka bir öğe varsa üstüne binme: en yakın boş yere geç
+        if s.offset("havakisa") == (0, 0) {
+            let mine = CGRect(x: x, y: y, width: w, height: ws.h).insetBy(dx: 3, dy: 4)
+            let skip = Set(wx.map { ObjectIdentifier($0) })
+            for g in Renderer.groups(L) {
+                let q = s.offset(g.key)
+                for it in g.items where (it.kind == 5 || it.kind == 6) && !skip.contains(ObjectIdentifier(it)) {
+                    let b = Renderer.box(it)
+                    if b.width * b.height < 20000, b.offsetBy(dx: CGFloat(q.0), dy: CGFloat(q.1)).intersects(mine) { return addShortFree(&L, s, at) }
+                }
+            }
+        }
         let a = Renderer.Item(4, [arrow], x, y + (ws.h - arrow.h) / 2)
         a.tag = "havakisa"
         L.items.append(a)
@@ -122,6 +134,27 @@ enum WxStamp {
             L.items.append(b)
         }
         return true
+    }
+
+    /// Kalabalık kadran: ok, saat ve dakika tek canlı öğe olur (öğe sınırı 15)
+    static func mergeShort(_ L: inout Renderer.Layout) {
+        let mine = L.items.filter { $0.tag == "havakisa" }
+        guard mine.count > 1, let live = mine.first(where: { $0.kind == 5 }) else { return }
+        var r = CGRect.null
+        for it in mine { r = r.union(Renderer.box(it)) }
+        var made: [String: Bitmap] = [:]
+        let imgs = (0..<live.imgs.count).map { i -> Bitmap in
+            let key = mine.map { it in String(UInt(bitPattern: ObjectIdentifier(it.imgs[it.kind == 5 ? i : 0]).hashValue)) }.joined(separator: "-")
+            if let b = made[key] { return b }
+            let b = Bitmap(Int(r.width), Int(r.height))
+            for it in mine { b.draw(it.imgs[it.kind == 5 ? i : 0], CGFloat(it.x) - r.minX, CGFloat(it.y) - r.minY) }
+            made[key] = b
+            return b
+        }
+        let n = Renderer.Item(5, imgs, Int(r.minX), Int(r.minY), type: live.type, sample: live.sample)
+        n.tag = "havakisa"
+        L.items.removeAll { $0.tag == "havakisa" }
+        L.items.append(n)
     }
 
     /// Havası kadrana özel çizilmiş (ya da hiç olmayan) kadranlar: saat, derecenin yakınındaki en boş yere konur

@@ -104,6 +104,24 @@ enum LiveText {
         add([Bitmap](repeating: b.imgs[0], count: 8), xb, b.w, b.h)
     }
 
+    /// Kalabalık kadran: "☎ 1" ve "cevapsız" tek canlı öğe olur (öğe sınırı 15; dosya biraz büyür)
+    static func mergeMissed(_ L: inout Renderer.Layout) {
+        let mine = L.items.filter { $0.tag == "cevapsiz" }
+        guard mine.count == 2, let a = mine.first, let b = mine.last, a.imgs.count == 10, b.imgs.count == 10 else { return }
+        let xa = a.x + a.dw, xb = b.x + b.dw, w = xb + b.dw - xa, h = max(a.dh, b.dh)
+        guard w > 0, xa - w >= 0 else { return }
+        let empty = Bitmap(w, h)
+        let words = (2..<10).map { i -> Bitmap in
+            let o = Bitmap(w, h)
+            o.draw(a.imgs[i], 0, 0); o.draw(b.imgs[i], CGFloat(xb - xa), 0)
+            return o
+        }
+        let it = Renderer.Item(6, [empty, empty] + words, xa - w, a.y, type: typeMissed, align: Align.left, dw: w, dh: h, sample: a.sample)
+        it.tag = "cevapsiz"
+        L.items.removeAll { $0.tag == "cevapsiz" }
+        L.items.append(it)
+    }
+
     /// Dakikalık kontrol: sayı gitmediyse yeniden dene
     static func tick() {
         let m = Model.shared

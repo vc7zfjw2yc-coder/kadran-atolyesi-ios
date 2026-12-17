@@ -962,7 +962,19 @@ enum Renderer {
         // "Hava güncellendi" yazısını, sonra bağlantı simgesini çıkar
         // arka plana gömülen sabit resimler sayılmaz
         func cnt() -> Int { let b = Renderer.bakeSet(L); return L.items.filter { $0.kind != 8 && !b.contains(ObjectIdentifier($0)) }.count }
-        if cnt() > 15, L.items.contains(where: { $0.tag == "cevapsiz" }) { L.items.removeAll { $0.tag == "cevapsiz" } }
+        // önce parçalı canlı yazıları tek öğeye indir, sonra semti sabit yap; yine sığmıyorsa canlı cevapsızdan vazgeç (eski yöntemle gelir)
+        if cnt() > 15 { LiveText.mergeMissed(&L) }
+        if cnt() > 15 { WxStamp.mergeShort(&L) }
+        if cnt() > 15, L.items.contains(where: { $0.tag == "cevapsiz" }) {
+            let full = L.items
+            if let i = L.items.firstIndex(where: { $0.tag == "konum" && $0.kind == 6 }) {
+                let k = L.items[i]
+                let n = Item(4, [k.imgs[max(0, min(9, k.sample))]], k.x, k.y)
+                n.tag = "konum"
+                L.items[i] = n
+            }
+            if cnt() > 15 { L.items = full.filter { $0.tag != "cevapsiz" } }
+        }
         if cnt() > 15, L.items.contains(where: { $0.kind == 5 && $0.type == typeLink }) { L.items.removeAll { $0.kind == 5 && $0.type == typeLink }; dropped.append("Bağlantı simgesi") }
         if cnt() > 15, L.items.contains(where: { $0.tag == "havasaat" }) { L.items.removeAll { $0.tag == "havasaat" }; dropped.append("Hava güncellendi") }
         if cnt() > 15, L.items.contains(where: { $0.tag == "havakisa" }) { L.items.removeAll { $0.tag == "havakisa" }; dropped.append("Hava saati") }
