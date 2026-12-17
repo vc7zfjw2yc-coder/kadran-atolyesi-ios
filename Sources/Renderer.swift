@@ -1379,6 +1379,36 @@ enum Renderer {
         return out
     }
 
+    /// Satırda yan yana duran, en çok t kadar farklı renkleri ortalarında birleştirir. Keskin kenarlar (yazı, çizgi) bozulmaz,
+    /// yumuşak geçişte fark saatin kendi renk adımından küçüktür; aynı renkli uzun parçalar çok iyi sıkışır.
+    static func holdRuns(_ f: FaceImage, _ t: Int) -> FaceImage {
+        var a = f.argb
+        for y in 0..<f.h {
+            let row = y * f.w
+            var start = 0
+            var lo = (256, 256, 256), hi = (-1, -1, -1)
+            func close(_ end: Int) {
+                guard end > start else { return }
+                let r = UInt32((lo.0 + hi.0) / 2), g = UInt32((lo.1 + hi.1) / 2), b = UInt32((lo.2 + hi.2) / 2)
+                let v = (r << 16) | (g << 8) | b
+                for i in (row + start)..<(row + end) { a[i] = (a[i] & 0xFF000000) | v }
+            }
+            for x in 0..<f.w {
+                let p = f.argb[row + x]
+                let c = (Int((p >> 16) & 0xff), Int((p >> 8) & 0xff), Int(p & 0xff))
+                let l = (min(lo.0, c.0), min(lo.1, c.1), min(lo.2, c.2))
+                let h = (max(hi.0, c.0), max(hi.1, c.1), max(hi.2, c.2))
+                if h.0 - l.0 <= t && h.1 - l.1 <= t && h.2 - l.2 <= t { lo = l; hi = h; continue }
+                close(x)
+                start = x; lo = c; hi = c
+            }
+            close(f.w)
+        }
+        var o = FaceImage(w: f.w, h: f.h, argb: a, alpha: f.alpha)
+        o.dither = 0
+        return o
+    }
+
     /// Arka planın renklerini biraz azaltır: dosya küçülür, gözle fark edilmez
     static func posterize(_ f: FaceImage) -> FaceImage {
         let a = f.argb.map { p -> UInt32 in
@@ -1419,8 +1449,9 @@ enum Renderer {
         // büyükse önce arka planın renklerini azalt (halkalar küçülmesin); ancak hâlâ çok büyükse küçült
         var poster = false
         // önce yalnız nokta karıştırmayı (dither) kapat: dosya küçülür, renk geçişi yumuşak kalır; yetmezse renkleri azalt
-        var soft = false
-        if data.count > sizeLimit { soft = true; data = build(L, s, kind: kind, soft: true) }
+        // sonra yan yana çok yakın renkleri birleştir (holdRuns): geçiş yumuşak kalır, dosya yarıya iner. Basamaklı görünen renk azaltma en son çare.
+        var soft = 0
+        for t in [1, 5, 6, 8, 10, 13] where data.count > sizeLimit { soft = t; data = build(L, s, kind: kind, soft: t) }
         if data.count > sizeLimit { poster = true; data = build(L, s, kind: kind, poster: true) }
         var total = 1.0
         var tries = 0
@@ -1492,7 +1523,7 @@ enum Renderer {
         return data
     }
 
-    static func build(_ L: Layout, _ s: Design, kind: Int, poster: Bool = false, soft: Bool = false, reduce: (Int, Int, Int)? = nil, qItems: Bool = false) -> Data {
+    static func build(_ L: Layout, _ s: Design, kind: Int, poster: Bool = false, soft: Int = 0, reduce: (Int, Int, Int)? = nil, qItems: Bool = false) -> Data {
         let fb = FaceBuilder()
         fb.faceNumber = 901
         fb.kind = kind
@@ -1500,6 +1531,7 @@ enum Renderer {
         let pvB = compose(L).scaled(FaceBuilder.PW, FaceBuilder.PH)
         var pv = (qItems ? pvB.reduced(blurX: 3, blurY: 2, bits: 4) : pvB).faceImage(alpha: false)
         pv.dither = 0
+        if soft > 0 || poster { pv = holdRuns(pv, 12) }   // saatin kadran listesindeki küçük resim
         fb.setPreview(pv)
         var sizes: [String: Int] = ["Önizleme": FaceBuilder.encode(pv).count]
         let baked = bakeSet(L)
@@ -1508,7 +1540,8 @@ enum Renderer {
         for it in L.items where baked.contains(ObjectIdentifier(it)) { bgB.draw(it.imgs[0], CGFloat(it.x), CGFloat(it.y)) }
         var bgImg = bgB.faceImage(alpha: false)
         if ["Harita", "Galata gecesi", "Fiorino", "Meşhur yer", "Meşhur yer büyük"].contains(Gallery.name(s.template) ?? "") { bgImg.dither = 0 }
-        if soft { bgImg.dither = 0 }
+        if soft > 0 { bgImg.dither = 0 }
+        if soft > 1 && !poster && reduce == nil { bgImg = holdRuns(bgImg, soft) }
         if poster && reduce == nil { bgImg = posterize(bgImg) }
         if reduce != nil { bgImg.dither = 0 }
         lastBgBytes = FaceBuilder.encode(bgImg).count
