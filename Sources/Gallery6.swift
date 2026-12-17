@@ -170,7 +170,8 @@ extension Gallery {
         let bg = black()
         var L = Renderer.Layout(bg: bg)
         let acc = Renderer.ui(s)
-        let hc = clk(s.font, 300, 2000, acc.withAlphaComponent(0.85), acc.withAlphaComponent(0.55))
+        // sınır dört rakam içindir; burada iki rakam var: iki katı verilince iki hane ekrana sığar
+        let hc = clk(s.font, 300, 2 * (W - 16), acc.withAlphaComponent(0.85), acc.withAlphaComponent(0.55))
         let t = Templates.now()
         L.items.append(Renderer.Item(6, hc.hd, CX - hc.dw, CY - hc.dh / 2, type: DataType.hour, dw: hc.dw, dh: hc.dh, sample: t.h, pad2: true))
         hands(&L, hour: baton(10, 100, 12, .white), hourLen: 100, minute: baton(6, 170, 16, .white), minuteLen: 170,
