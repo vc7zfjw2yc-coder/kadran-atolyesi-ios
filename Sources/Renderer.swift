@@ -1433,6 +1433,7 @@ enum Renderer {
     }
 
     static let sizeLimit = 330_000
+    static var lastSqueeze = ""   // son kadranda uygulanan küçültme (günlükte yazar)
     static let hardLimit = 370_000
     static let imageLimit = 110   // saat ~120 resimde siyah ekranda kalıyor; güvenli pay
     static var lastShrink = 1.0
@@ -1452,7 +1453,9 @@ enum Renderer {
         // sonra yan yana çok yakın renkleri birleştir (holdRuns): geçiş yumuşak kalır, dosya yarıya iner. Basamaklı görünen renk azaltma en son çare.
         var soft = 0
         for t in [1, 5, 6, 8, 10, 13] where data.count > sizeLimit { soft = t; data = build(L, s, kind: kind, soft: t) }
-        if data.count > sizeLimit { poster = true; data = build(L, s, kind: kind, poster: true) }
+        // basamaklı görünen renk azaltma yalnız dosya saate hiç sığmayacaksa (sizeLimit değil hardLimit)
+        if data.count > hardLimit { poster = true; data = build(L, s, kind: kind, poster: true) }
+        lastSqueeze = poster ? "renk azaltıldı" : soft > 0 ? "yumuşak küçültme \(soft)" : ""
         var total = 1.0
         var tries = 0
         while data.count > hardLimit && tries < 6 {
