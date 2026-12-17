@@ -92,7 +92,14 @@ enum LiveText {
         var ws = Renderer.wordSet(Renderer.font(2, fs), list, col)
         while ws.w > maxW, fs > 20 { fs -= 2; ws = Renderer.wordSet(Renderer.font(2, fs), list, col) }
         guard ws.w <= maxW else { return false }
-        let it = Renderer.Item(6, (0..<10).map { ws.imgs[$0 < list.count ? $0 : 0] }, x, cy - ws.h / 2, type: typeCity, align: Align.left, dw: ws.w, dh: ws.h, sample: index(list))
+        // kısa adlar da okun hemen yanında başlasın (hazır resimler ortalı çizilir)
+        let f = Renderer.font(2, fs)
+        let left = list.enumerated().map { i, n -> Bitmap in
+            let b = Bitmap(ws.w, ws.h)
+            b.draw(ws.imgs[i], 3 - (CGFloat(ws.w) - Renderer.advance(f, n)) / 2, 0)
+            return b
+        }
+        let it = Renderer.Item(6, (0..<10).map { left[$0 < list.count ? $0 : 0] }, x, cy - ws.h / 2, type: typeCity, align: Align.left, dw: ws.w, dh: ws.h, sample: index(list))
         it.tag = "sabit_konum"
         L.items.append(it)
         return true
