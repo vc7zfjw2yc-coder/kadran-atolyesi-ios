@@ -65,6 +65,12 @@ final class FaceBuilder {
         elements.append(e)
     }
     var cfgExtra: [UInt8] = []
+    /// Bilinmeyen öğe türü: içeriği olduğu gibi yazılır
+    func addRaw(_ b: [UInt8]) {
+        var e = Element(kind: 0, ids: [], x: 0, y: 0)
+        e.wrapExtra = b
+        elements.append(e)
+    }
 
     /// Saatin döndürdüğü ibre: resim yukarı bakar, (px,py) resim içindeki dönme noktası, (cx,cy) ekran merkezi
     func addHand(_ id: Int, _ cx: Int, _ cy: Int, _ px: Int, _ py: Int, _ imgH: Int, _ type: Int) {
@@ -172,6 +178,7 @@ final class FaceBuilder {
         for e in elements {
             var inner: [UInt8] = []
             switch e.kind {
+            case 0: break
             case 4:
                 FaceBuilder.pbVarint(&inner, 1, e.ids[0])
                 FaceBuilder.pbBytes(&inner, 2, FaceBuilder.pos(e.x, e.y))
@@ -203,7 +210,7 @@ final class FaceBuilder {
             }
             var wrap: [UInt8] = []
             inner += e.inExtra
-            FaceBuilder.pbBytes(&wrap, e.kind, inner)
+            if e.kind != 0 { FaceBuilder.pbBytes(&wrap, e.kind, inner) }
             wrap += e.wrapExtra
             FaceBuilder.pbBytes(&cfg, 1, wrap)
         }
