@@ -34,6 +34,7 @@ final class FaceBuilder {
         var dataType = 0, dw = 0, dh = 0, align = 0
         var px = 0, py = 0, radius = 0
         var minusId = 0
+        var inExtra: [UInt8] = [], wrapExtra: [UInt8] = []   // dokunma denemesi: bilinmeyen ek alanlar
     }
 
     private var images: [[UInt8]] = []
@@ -58,9 +59,12 @@ final class FaceBuilder {
         return images.count
     }
 
-    func addStatic(_ id: Int, _ x: Int, _ y: Int) {
-        elements.append(Element(kind: 4, ids: [id], x: x, y: y))
+    func addStatic(_ id: Int, _ x: Int, _ y: Int, inner: [UInt8] = [], wrap: [UInt8] = []) {
+        var e = Element(kind: 4, ids: [id], x: x, y: y)
+        e.inExtra = inner; e.wrapExtra = wrap
+        elements.append(e)
     }
+    var cfgExtra: [UInt8] = []
 
     /// Saatin döndürdüğü ibre: resim yukarı bakar, (px,py) resim içindeki dönme noktası, (cx,cy) ekran merkezi
     func addHand(_ id: Int, _ cx: Int, _ cy: Int, _ px: Int, _ py: Int, _ imgH: Int, _ type: Int) {
@@ -198,10 +202,13 @@ final class FaceBuilder {
                 FaceBuilder.pbVarint(&inner, 23, 25)
             }
             var wrap: [UInt8] = []
+            inner += e.inExtra
             FaceBuilder.pbBytes(&wrap, e.kind, inner)
+            wrap += e.wrapExtra
             FaceBuilder.pbBytes(&cfg, 1, wrap)
         }
         FaceBuilder.pbVarint(&cfg, 5, kind)
+        cfg += cfgExtra
         return cfg
     }
 
@@ -212,13 +219,13 @@ final class FaceBuilder {
         return p
     }
 
-    private static func varint(_ o: inout [UInt8], _ value: Int) {
+    static func varint(_ o: inout [UInt8], _ value: Int) {
         var v = UInt32(truncatingIfNeeded: value)
         while v & ~0x7f != 0 { o.append(UInt8((v & 0x7f) | 0x80)); v >>= 7 }
         o.append(UInt8(v))
     }
-    private static func pbVarint(_ o: inout [UInt8], _ field: Int, _ v: Int) { varint(&o, field << 3); varint(&o, v) }
-    private static func pbBytes(_ o: inout [UInt8], _ field: Int, _ b: [UInt8]) {
+    static func pbVarint(_ o: inout [UInt8], _ field: Int, _ v: Int) { varint(&o, field << 3); varint(&o, v) }
+    static func pbBytes(_ o: inout [UInt8], _ field: Int, _ b: [UInt8]) {
         varint(&o, (field << 3) | 2); varint(&o, b.count); o.append(contentsOf: b)
     }
 
