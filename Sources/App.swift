@@ -1373,6 +1373,7 @@ struct ContentView: View {
                     .font(.caption2.monospaced()).foregroundColor(Color(white: 0.6)).textSelection(.enabled)
             }
             section("Dokunma denemesi")
+            TapSweepRow(m: m)
             TapRecipeRow(m: m)
             TapHuntRow(m: m)
             section("Saatimi bul")
