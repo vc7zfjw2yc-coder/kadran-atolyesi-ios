@@ -1222,6 +1222,10 @@ struct ContentView: View {
             if m.d.showMissed {
                 Text("Cevapsız arama gelince \"Hava güncellendi\" satırının yerinde sayısı yazar. Reddettiğin aramalar da sayılır, arayanın adı yazılamaz. Uygulamayı açınca ya da birini arayınca sıfırlanır. Telefon uygulamasını açınca da sıfırlansın istersen: Kestirmeler › Otomasyon › + › Uygulama › Telefon, \"Açıldığında\" ve \"Hemen Çalıştır\"; eylem olarak \"Cevapsızı sıfırla\"yı seç. Ayarlar'da otomatik güncelleme ve \"Hava durumunu arka planda canlı tut\" açık olmalı.").font(.footnote).foregroundColor(.gray)
             }
+            Toggle("Telefon simgesi (alt tuşun yanında)", isOn: $m.d.showTel).tint(acc)
+            if m.d.showTel {
+                Text("Saat, kadrandaki simgelere dokunmayı desteklemiyor. Simge, sağdaki alt tuşun yanında durur: saatin ayarlarından alt tuşun işlevini Telefon yaparsan o tuşa basınca arama ekranı açılır. Değiştirince bir kez Saate gönder.").font(.footnote).foregroundColor(.gray)
+            }
             BadgeSettings(acc: acc)
             FaceLineSettings(acc: acc)
             Toggle("Telefonun pili", isOn: Binding(get: { m.d.showTelPil }, set: { m.d.showTelPil = $0; UIDevice.current.isBatteryMonitoringEnabled = true })).tint(acc)

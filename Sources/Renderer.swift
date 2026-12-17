@@ -113,6 +113,8 @@ struct Design: Codable {
     var showTelPil: Bool { get { telPilOn ?? false } set { telPilOn = newValue } }
     var showRain: Bool { get { rainOn ?? false } set { rainOn = newValue } }
     var missedOn: Bool? = nil   // cevapsız arama gelince "Hava güncellendi" satırının yerinde sayısı yazar
+    var telOn: Bool? = nil      // saatin alt tuşunun yanında telefon simgesi
+    var showTel: Bool { get { telOn ?? false } set { telOn = newValue } }
     var showMissed: Bool { get { missedOn ?? true } set { missedOn = newValue } }
     /// kadranın içine yazılı, zamanla değişen bilgiler: kadran 30 dakikada bir yeniden gönderilir
     var liveFace: Bool { (showWxTime && !wxStamp) || showTelPil || showRain }
@@ -857,6 +859,16 @@ enum Renderer {
         // cevapsız sayısı canlı: yokken boş resim görünür
         LiveText.addMissed(&L, s)
         AppBadge.add(&L, s)
+        // telefon simgesi: saatin sağdaki alt tuşunun hizasında (dokunma yok, tuşun yerini gösterir)
+        if s.showTel, ![97, 98, 99].contains(s.template) {
+            let b = Bitmap(38, 38)
+            b.ctx.setFillColor(UIColor(red: 0.19, green: 0.82, blue: 0.35, alpha: 1).cgColor)
+            b.ctx.fillEllipse(in: CGRect(x: 1, y: 1, width: 36, height: 36))
+            Gallery.symAny(b, ["phone.fill"], 20, .white, cx: 19, cy: 19)
+            let it = Item(4, [b], W - 50, 345)
+            it.tag = "telsimge"
+            L.items.append(it)
+        }
         // konum (semt): her kadranda; zaten konum yazan kadranlarda iki kez yazılmaz
         if s.showLoc, ![97, 98, 99].contains(s.template), !Renderer.hasOwnCity(s.template) {
             let city = UserDefaults.standard.string(forKey: "xCity") ?? ""
@@ -946,11 +958,12 @@ enum Renderer {
         }
         // cevapsız ve alt yazı satırı en son yerleşir: sürüklenmiş saat, pil gibi öğelerin üstüne binmesin
         let all = groups(L)
-        shift(all.filter { $0.key != "cevapsiz" && $0.key != "havasaat" && $0.key != "rozet" }, s)
-        shift(groups(L).filter { $0.key == "cevapsiz" || $0.key == "havasaat" || $0.key == "rozet" }, s)
+        shift(all.filter { $0.key != "cevapsiz" && $0.key != "havasaat" && $0.key != "rozet" && $0.key != "telsimge" }, s)
+        shift(groups(L).filter { $0.key == "cevapsiz" || $0.key == "havasaat" || $0.key == "rozet" || $0.key == "telsimge" }, s)
         unstack(L, "cevapsiz")
         unstack(L, "havasaat")
         unstack(L, "rozet")
+        unstack(L, "telsimge")
         // hava kodu güncelleme saatini taşıyorsa hava simgesi ve hava yazısı canlı olamaz: şu anki hava çizilir
         if WxStamp.isStamped(L) {
             L.items = L.items.map { it in
@@ -1072,7 +1085,7 @@ enum Renderer {
             guard x1 > x0, y1 > y0 else { return 1 }
             return Double(edge[y1 * sw + x1] - edge[y0 * sw + x1] - edge[y1 * sw + x0] + edge[y0 * sw + x0]) / Double((x1 - x0) * (y1 - y0))
         }
-        guard boxes.contains(where: { $0.intersects(r) }) || ((live || badge) && busy(r) > 0.06) else { return }
+        guard boxes.contains(where: { $0.intersects(r) }) || ((live || badge || tag == "telsimge") && busy(r) > 0.06) else { return }
         if L.items.contains(where: { $0.kind == 8 }) { boxes.append(CGRect(x: W / 2 - 24, y: H / 2 - 24, width: 48, height: 48)) }
         let w = Int(r.width), h = Int(r.height)
         var best: (Double, Int, Int)? = nil
@@ -1177,7 +1190,7 @@ enum Renderer {
             if gs[m.0] == nil { gs[m.0] = Group(key: m.0, name: m.1, rect: b, items: [it]); order.append(m.0) }
             else { gs[m.0]!.items.append(it); gs[m.0]!.rect = gs[m.0]!.rect.union(b) }
         }
-        let tagNames = ["sayac": "Sayaç", "not": "Not", "doviz": "Döviz ve altın", "harcama": "Market ve fatura", "namaz": "Namaz vakti", "vardiya": "Vardiya", "havasaat": "Hava saati", "havakisa": "Hava saati (kısa)", "konum": "Konum", "sabit_konum": "Konum", "cevapsiz": "Cevapsız", "rozet": "Bildirim simgesi", "telpil": "Telefon pili", "yagmur": "Yağmur saati", "halka": "Halkalar", "dijital": "Dijital saat", "pil": "Pil", "kart": "Adım kartı", "sabit_hava": "Hava", "sabit_halka": "Halkalar", "sabit_pil": "Pil halkası"]
+        let tagNames = ["sayac": "Sayaç", "not": "Not", "doviz": "Döviz ve altın", "harcama": "Market ve fatura", "namaz": "Namaz vakti", "vardiya": "Vardiya", "havasaat": "Hava saati", "havakisa": "Hava saati (kısa)", "konum": "Konum", "sabit_konum": "Konum", "cevapsiz": "Cevapsız", "rozet": "Bildirim simgesi", "telsimge": "Telefon simgesi", "telpil": "Telefon pili", "yagmur": "Yağmur saati", "halka": "Halkalar", "dijital": "Dijital saat", "pil": "Pil", "kart": "Adım kartı", "sabit_hava": "Hava", "sabit_halka": "Halkalar", "sabit_pil": "Pil halkası"]
         for it in L.items {
             guard let tg = it.tag else { continue }
             if gs[tg] != nil { gs[tg]!.items.append(it); gs[tg]!.rect = gs[tg]!.rect.union(box(it)); continue }

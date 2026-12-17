@@ -291,7 +291,7 @@ final class Uploader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
                 if let r = try? waitCmd(0x90, 0.7) { out.append((String(format: "90:%02x", k), hex(r))) }
             }
             // KIE OS kaydında görülen diğer sorgular
-            for (c, pl) in [(0x94, [0]), (0x40, [0]), (0x9e, [0]), (0x9e, [1]), (0x50, [0]), (0x66, [0]), (0x02, [0]), (0x03, [0]), (0x03, [7]), (0x03, [8])] as [(UInt8, [UInt8])] {
+            for (c, pl) in [(0x2e, [0]), (0x2e, [1]), (0x2d, [0]), (0x2a, [0]), (0x94, [0]), (0x40, [0]), (0x9e, [0]), (0x9e, [1]), (0x50, [0]), (0x66, [0]), (0x02, [0]), (0x03, [0]), (0x03, [7]), (0x03, [8])] as [(UInt8, [UInt8])] {
                 if (try? cmd(p, cw, c, 0x70, pl)) == nil { continue }
                 if let r = try? waitCmd(c, 1.0) { out.append((String(format: "%02x:", c) + hex(pl), hex(r))) }
             }
