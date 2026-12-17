@@ -323,6 +323,7 @@ final class Model: ObservableObject {
 
     /// Uygulama açıldığında: saati ayarla ve hava durumunu gönder (KIE OS olmadan kullanım için)
     func autoSync() {
+        if scanning { return }   // tarama sürerken kendiliğinden kadran gitmesin
         // son 30 dakika içinde güncelleme yapıldıysa (açılışta ya da arka planda) tekrar yapma
         // bir gönderim 4 dakikadan uzun sürdüyse takılmıştır: kilidi aç, sonraki denemeye izin ver
         if busy && Date().timeIntervalSince(busySince) > 240 { busy = false; up.busy = false; Model.keepLog("Önceki iş takıldı, sıfırlandı. Takıldığı yer: " + String(status.prefix(90)))
@@ -576,6 +577,73 @@ final class Model: ObservableObject {
         for k in list where !all.contains(k) { all.append(k) }
         if all.count > Kisi.max { status = "Saate en fazla \(Kisi.max) kişi gönderilebilir; fazlası eklenmedi." }
         kisiler = Array(all.prefix(Kisi.max))
+    }
+
+    // MARK: canlı alan taraması
+    @Published var scanning = false
+    @Published var scanNow = ""
+
+    func scanStart(full: Bool) {
+        guard let id = deviceId, !busy else { scanNow = deviceId == nil ? "Önce saati seç." : "Önceki iş sürüyor, biraz bekle."; return }
+        scanning = true; busy = true
+        UIApplication.shared.isIdleTimerDisabled = true
+        scanPage(id, 0, full)
+    }
+
+    /// A kadranları: önce 1. hava, tam taramada birkaç saniye sonra başka bir hava gider
+    private func scanPage(_ id: UUID, _ page: Int, _ full: Bool) {
+        guard scanning else { return }
+        guard page < FieldScan.pages else {
+            if full { scanNumbers(id) } else { scanEnd() }
+            return
+        }
+        scanNow = "A\(page + 1) / A\(FieldScan.pages) gidiyor…"
+        let data = Renderer.build(FieldScan.listFace(page), d, kind: 1)
+        scanSend(id, data, FieldScan.packet(1)) { _ in
+            DispatchQueue.main.asyncAfter(deadline: .now() + 5) {
+                guard self.scanning else { return }
+                guard full else { self.scanPage(id, page + 1, full); return }
+                self.scanSend(id, nil, FieldScan.packet(17)) { _ in
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 4) { self.scanPage(id, page + 1, full) }
+                }
+            }
+        }
+    }
+
+    private func scanNumbers(_ id: UUID) {
+        scanNow = "B kadranı gidiyor…"
+        let data = Renderer.build(FieldScan.numberFace(), d, kind: 1)
+        scanSend(id, data, FieldScan.packet(1)) { _ in
+            DispatchQueue.main.asyncAfter(deadline: .now() + 5) { self.scanStep(id, 2) }
+        }
+    }
+
+    private func scanStep(_ id: UUID, _ n: Int) {
+        guard scanning else { return }
+        guard n <= FieldScan.steps else { scanEnd(); return }
+        scanNow = "B: adım \(n) / \(FieldScan.steps)"
+        scanSend(id, nil, FieldScan.packet(n)) { _ in
+            DispatchQueue.main.asyncAfter(deadline: .now() + 3) { self.scanStep(id, n + 1) }
+        }
+    }
+
+    private func scanSend(_ id: UUID, _ file: Data?, _ wx: [UInt8], _ tries: Int = 0, _ done: @escaping (Bool) -> Void) {
+        guard scanning else { return }
+        up.upload(id: id, file: file, faceId: file.map { FaceBuilder.crc16($0) } ?? 0, weather: wx) { ok, msg in
+            if !ok, tries < 1 {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 3) { self.scanSend(id, file, wx, tries + 1, done) }
+                return
+            }
+            if !ok { Model.keepLog("Tarama: \(self.scanNow) gitmedi: \(msg)") }
+            done(ok)
+        }
+    }
+
+    func scanEnd() {
+        scanning = false; busy = false
+        UIApplication.shared.isIdleTimerDisabled = false
+        scanNow = "Tarama bitti, kendi kadranın gidiyor. Videoyu durdurabilirsin."
+        DispatchQueue.main.asyncAfter(deadline: .now() + 3) { self.send() }
     }
 
     func sendLinkProbe() {
@@ -1230,6 +1298,7 @@ struct ContentView: View {
                 if let st = UserDefaults.standard.string(forKey: "keepStuck") {
                     Text("Son takılma: " + st).font(.footnote).foregroundColor(Color(red: 1, green: 0.45, blue: 0.45))
                 }
+                FieldScanRow(m: m)
                 Toggle("Deneme: 2 dakikada bir gönder (1 saat)", isOn: Binding(get: { Model.testOn }, set: { on in
                     if on { UserDefaults.standard.set(Date().addingTimeInterval(3600), forKey: "testUntil") } else { UserDefaults.standard.removeObject(forKey: "testUntil") }
                     m.objectWillChange.send()
