@@ -107,7 +107,6 @@ struct IconNoticeRow: View {
     @ObservedObject var m: Model
     @AppStorage("iconNoticeTry") private var raw = WatchIcon.mesaj.rawValue
     @State private var msg = ""
-    @State private var tour = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -130,7 +129,6 @@ struct IconNoticeRow: View {
                 .font(.footnote).foregroundColor(.gray)
             Text("Aynı bildirim hoparlör simgesiyle de gelirse: iPhone'da Ayarlar › Bildirimler › o uygulama, Kilitli Ekran ve Bildirim Merkezi tiklerini kaldır, Başlıklar açık kalsın.")
                 .font(.footnote).foregroundColor(.gray)
-            DisclosureGroup("Bütün simge numaralarını dene", isExpanded: $tour) { IconTourRow(m: m).padding(.top, 8) }.font(.subheadline)
         }
     }
 }

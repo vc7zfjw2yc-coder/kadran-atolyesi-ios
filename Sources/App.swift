@@ -1360,8 +1360,6 @@ struct ContentView: View {
             Text("Parlaklık, bileği uyandır, ekran zaman aşımı gibi ayarların saate nasıl gönderildiğini bulmak için: 1) Oku'ya bas. 2) Saatin kendi menüsünden TEK bir ayarı değiştir (ör. parlaklık). 3) Tekrar Oku'ya bas. Değişen satırlar turuncu olur; ekran görüntüsünü Claude'a gönder.")
                 .font(.footnote).foregroundColor(.gray)
             Button(m.busy ? "Okunuyor…" : "Oku") { m.probeSettings() }.buttonStyle(Pill()).disabled(m.busy)
-            Button(m.busy ? "Okunuyor…" : "Geniş oku (2 dakika)") { m.probeSettings(wide: true) }.buttonStyle(Pill(fill: Color(white: 0.25))).disabled(m.busy)
-            WatchListenRow(m: m)
             if !m.probe.isEmpty {
                 let changed = m.probe.filter { m.probePrev[$0.0] != nil && m.probePrev[$0.0] != $0.1 }
                 if !m.probePrev.isEmpty {
@@ -1371,12 +1369,6 @@ struct ContentView: View {
                 Text(m.probe.map { "\($0.0)=\($0.1)" }.joined(separator: "  "))
                     .font(.caption2.monospaced()).foregroundColor(Color(white: 0.6)).textSelection(.enabled)
             }
-            section("Sessiz bildirim denemesi")
-            QuietNoticeRow(m: m)
-            section("Aramada saati titret")
-            Toggle("Arama gelince saat titresin", isOn: Binding(get: { MissedCalls.buzzOn }, set: { MissedCalls.buzzOn = $0; m.objectWillChange.send() })).tint(acc)
-            Button("Dene: saati şimdi titret") { m.buzzWatch { ok in m.status = ok ? "Saat titretildi." : "Saate ulaşılamadı." } }.buttonStyle(Pill()).disabled(m.busy)
-            Text("Saatte Titreşim kapalıyken de çalışır: bildirimler sessiz kalır, arama çalarken saat 4 saniyede bir titrer. Açınca ya da reddedince durur. Uygulama arka planda açık olmalı.").font(.footnote).foregroundColor(.gray)
             section("Saatimi bul")
             Button("Saati titret") { m.findWatch() }.buttonStyle(Pill(fill: Color(red: 0.48, green: 0.36, blue: 1))).disabled(m.busy)
             Text("Saat 3 kez titrer ve ekranında \"Buradayım!\" yazar. Saat menzil içinde olmalı.").font(.footnote).foregroundColor(.gray)
@@ -1390,8 +1382,6 @@ struct ContentView: View {
                 .font(.footnote).foregroundColor(.gray)
             section("Bildirimi başka simgeyle göster")
             IconNoticeRow(m: m)
-            section("Hoparlörlü bildirimi saatte kes (deneme)")
-            SpeakerMuteRow(m: m)
             section("Saate mesaj gönder")
             TextField("Başlık", text: $noticeTitle).textFieldStyle(.roundedBorder)
             TextField("Mesaj", text: $noticeBody).textFieldStyle(.roundedBorder)
