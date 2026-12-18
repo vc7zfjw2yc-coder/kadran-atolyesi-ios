@@ -157,7 +157,7 @@ final class Model: ObservableObject {
         }
         NotificationCenter.default.addObserver(forName: Notification.Name("wxSaved"), object: nil, queue: .main) { _ in Smart.reschedule() }
         NotificationCenter.default.addObserver(forName: UIDevice.batteryLevelDidChangeNotification, object: nil, queue: .main) { [weak self] _ in self?.smartTick(); self?.telPilCheck() }
-        NotificationCenter.default.addObserver(forName: UIDevice.batteryStateDidChangeNotification, object: nil, queue: .main) { [weak self] _ in self?.telPilCheck() }
+        NotificationCenter.default.addObserver(forName: UIDevice.batteryStateDidChangeNotification, object: nil, queue: .main) { [weak self] _ in self?.telPilCheck(); self?.newPlacesCheck() }
         MissedCalls.shared.start()
         if d.showTelPil { UIDevice.current.isBatteryMonitoringEnabled = true }
         if Smart.phoneBatOn { UIDevice.current.isBatteryMonitoringEnabled = true }
@@ -254,6 +254,28 @@ final class Model: ObservableObject {
         ud.set(key, forKey: "telPilKey")
         ud.set(true, forKey: "facePending")
         Model.keepLog("Telefon " + (charging ? "şarja takıldı" : low ? "pili %20'nin altında" : "şarjdan çıkarıldı") + ": kadran yenilenecek")
+    }
+
+    /// Öğrenilen yeni semtler kadranda yoksa: telefon şarjdayken ya da gece (02:00–05:59) kadranı bir kez yeniden gönder.
+    /// Yükleme ekranı saate bakılmayan bir anda çıkar, o semtlere sonra gidince kadran yüklenmeden semt adı yazar.
+    func newPlacesCheck() {
+        guard d.showLoc, LiveText.on, deviceId != nil else { return }
+        let ud = UserDefaults.standard
+        let onFace = LiveText.onFace.cities
+        guard !onFace.isEmpty else { return }
+        let fresh = LiveText.names().filter { !onFace.contains($0) }
+        guard !fresh.isEmpty else { return }
+        UIDevice.current.isBatteryMonitoringEnabled = true
+        let st = UIDevice.current.batteryState
+        let charging = st == .charging || st == .full
+        let h = Calendar.current.component(.hour, from: Date())
+        guard charging || (2...5).contains(h) else { return }
+        // aynı yeni adlar için tek deneme; başarısız olursa facePending dakikalık kontrolde yeniden dener
+        let key = fresh.sorted().joined(separator: "|")
+        guard ud.string(forKey: "newPlacesKey") != key, !ud.bool(forKey: "facePending") else { return }
+        ud.set(key, forKey: "newPlacesKey")
+        ud.set(true, forKey: "facePending")
+        Model.keepLog("Yeni semtler kadrana eklenecek (" + (charging ? "şarjda" : "gece") + "): " + fresh.prefix(4).joined(separator: " · "))
     }
 
     /// Cevapsız arama sayısı değişti: önizlemeyi yenile, kadranı hemen göndermeyi dene.
@@ -370,6 +392,7 @@ final class Model: ObservableObject {
         // kadran bekliyorsa (yarıda kaldı → saat hazır kadrana düştü, ya da sinyal zayıf olduğu için gönderilmedi):
         // dakikada bir sinyale bak, güçlüyse gönder (telefon saatin yanına gelince kendiliğinden)
         let ud = UserDefaults.standard
+        newPlacesCheck()
         if ud.bool(forKey: "faceBroken") || ud.bool(forKey: "facePending"), auto, !busy, deviceId != nil, Date().timeIntervalSince(lastBrokenTry) > 60 {
             lastBrokenTry = Date()
             up.rssi { [weak self] v in
