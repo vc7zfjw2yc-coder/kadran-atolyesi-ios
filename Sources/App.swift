@@ -256,7 +256,7 @@ final class Model: ObservableObject {
         Model.keepLog("Telefon " + (charging ? "şarja takıldı" : low ? "pili %20'nin altında" : "şarjdan çıkarıldı") + ": kadran yenilenecek")
     }
 
-    /// Öğrenilen yeni semtler kadranda yoksa: gece (02:00–05:59) telefon şarjdayken kadranı bir kez yeniden gönder.
+    /// Öğrenilen yeni semtler kadranda yoksa: telefon şarjdayken ya da gece (02:00–05:59) kadranı bir kez yeniden gönder.
     /// Yükleme ekranı saate bakılmayan bir anda çıkar, o semtlere sonra gidince kadran yüklenmeden semt adı yazar.
     func newPlacesCheck() {
         guard d.showLoc, LiveText.on, deviceId != nil else { return }
@@ -269,13 +269,13 @@ final class Model: ObservableObject {
         let st = UIDevice.current.batteryState
         let charging = st == .charging || st == .full
         let h = Calendar.current.component(.hour, from: Date())
-        guard charging && (2...5).contains(h) else { return }
+        guard charging || (2...5).contains(h) else { return }
         // aynı yeni adlar için tek deneme; başarısız olursa facePending dakikalık kontrolde yeniden dener
         let key = fresh.sorted().joined(separator: "|")
         guard ud.string(forKey: "newPlacesKey") != key, !ud.bool(forKey: "facePending") else { return }
         ud.set(key, forKey: "newPlacesKey")
         ud.set(true, forKey: "facePending")
-        Model.keepLog("Yeni semtler kadrana eklenecek (gece, şarjda): " + fresh.prefix(4).joined(separator: " · "))
+        Model.keepLog("Yeni semtler kadrana eklenecek (" + (charging ? "şarjda" : "gece") + "): " + fresh.prefix(4).joined(separator: " · "))
     }
 
     /// Cevapsız arama sayısı değişti: önizlemeyi yenile, kadranı hemen göndermeyi dene.
