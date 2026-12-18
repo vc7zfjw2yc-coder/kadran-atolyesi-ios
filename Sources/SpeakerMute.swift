@@ -7,13 +7,14 @@ import SwiftUI
 struct QuietNoticeRow: View {
     @ObservedObject var m: Model
     @State private var msg = ""
-    static let heads: [[UInt8]] = [[0,0,0,0,0], [1,0,0,0,0], [0,1,0,0,0], [0,0,1,0,0], [0,0,0,1,0], [0,0,0,0,1], [2,0,0,0,0], [0,2,0,0,0]]
+    // 2. tur: F (5. bayt 1) görünmemişti; 5. baytın diğer bitleri ve 3.-4. baytın 2/4 değerleri
+    static let heads: [[UInt8]] = [[0,0,0,0,2], [0,0,0,0,4], [0,0,0,0,8], [0,0,0,0,0x10], [0,0,0,0,0x20], [0,0,0,0,0x40], [0,0,0,0,0x80], [0,0,2,0,0], [0,0,4,0,0], [0,0,0,2,0], [0,0,0,4,0], [0,0,0,0,0]]
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             Button("Sessiz bildirim denemesini başlat") {
                 guard let id = m.deviceId else { msg = "Önce saati seç."; return }
-                m.busy = true; msg = "Gönderiliyor, yaklaşık 1 dakika. Saati bileğinde tut…"
+                m.busy = true; msg = "Gönderiliyor, yaklaşık 1,5 dakika. Saati bileğinde tut…"
                 m.up.noticeHeads = Self.heads
                 m.up.upload(id: id, file: nil, faceId: 0, notice: ("", ""), noticeApp: 1) { ok, t in
                     m.up.noticeHeads = nil; m.busy = false
@@ -23,7 +24,7 @@ struct QuietNoticeRow: View {
                 }
             }.buttonStyle(Pill(fill: Color(red: 0.48, green: 0.36, blue: 1))).disabled(m.busy)
             if !msg.isEmpty { Text(msg).font(.footnote).foregroundColor(.orange) }
-            Text("Önce saatte Ses ve Titreşim › Titreşim'i AÇ. Saate 6 saniye arayla \"Deneme A\"… \"Deneme H\" diye 8 mesaj gelir. Her birinde saat titredi mi, not al.").font(.footnote).foregroundColor(.gray)
+            Text("Önce saatte Ses ve Titreşim › Titreşim'i AÇ. Saate 6 saniye arayla \"Deneme A\"… \"Deneme L\" diye 12 mesaj gelir. Her birinde saat titredi mi, not al.").font(.footnote).foregroundColor(.gray)
         }
     }
 }
