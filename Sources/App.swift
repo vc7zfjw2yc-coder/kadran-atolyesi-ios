@@ -462,7 +462,7 @@ final class Model: ObservableObject {
                 DispatchQueue.main.asyncAfter(deadline: .now() + TimeInterval(minutes * 60)) {
                     if let e = self.timerEnd, e <= Date().addingTimeInterval(1) {
                         self.timerEnd = nil
-                        self.sendNotice("Zamanlayıcı", "\(minutes) dakika doldu.", quiet: true)
+                        Task { @MainActor in _ = await self.sendIconNotice(.takvim, "Süre doldu", "\(minutes) dakikalık sayaç bitti.") }
                     }
                 }
             }

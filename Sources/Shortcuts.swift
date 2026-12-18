@@ -42,6 +42,13 @@ struct KadranShortcuts: AppShortcutsProvider {
         AppShortcut(intent: SendWatchMessageIntent(), phrases: [
             "\(.applicationName) saate mesaj gönder",
         ])
+        AppShortcut(intent: WatchTimerIntent(), phrases: [
+            "\(.applicationName) sayaç kur",
+            "\(.applicationName) ile saate sayaç kur",
+        ])
+        AppShortcut(intent: StopWatchTimerIntent(), phrases: [
+            "\(.applicationName) sayacı durdur",
+        ])
         AppShortcut(intent: ClearMissedIntent(), phrases: [
             "\(.applicationName) cevapsızı sıfırla",
         ])
