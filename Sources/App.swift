@@ -1371,6 +1371,8 @@ struct ContentView: View {
                 Text(m.probe.map { "\($0.0)=\($0.1)" }.joined(separator: "  "))
                     .font(.caption2.monospaced()).foregroundColor(Color(white: 0.6)).textSelection(.enabled)
             }
+            section("Sessiz bildirim denemesi")
+            QuietNoticeRow(m: m)
             section("Aramada saati titret")
             Toggle("Arama gelince saat titresin", isOn: Binding(get: { MissedCalls.buzzOn }, set: { MissedCalls.buzzOn = $0; m.objectWillChange.send() })).tint(acc)
             Button("Dene: saati şimdi titret") { m.buzzWatch { ok in m.status = ok ? "Saat titretildi." : "Saate ulaşılamadı." } }.buttonStyle(Pill()).disabled(m.busy)

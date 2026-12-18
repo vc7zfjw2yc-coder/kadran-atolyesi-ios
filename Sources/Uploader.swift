@@ -150,6 +150,8 @@ final class Uploader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
     /// file nil ise yalnız hava durumu gönderilir
     /// Simge turu: aynı bildirim komutu, her seferinde başka uygulama numarasıyla (nil: tek mesaj, numara 14)
     var noticeCodes: [UInt8]?
+    /// Sessiz bildirim denemesi: her mesajın başındaki 5 baytlık alan (KIE OS hep 00 gönderiyor)
+    var noticeHeads: [[UInt8]]?
     /// Saatin onaylamadığı numaralar
     private(set) var noticeRefused: [UInt8] = []
     /// Bildirim izni maskesi (0x05). nil: KIE OS'un "hepsi açık" maskesi
@@ -336,8 +338,8 @@ final class Uploader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
                 return b
             }
             let f = DateFormatter(); f.locale = Locale(identifier: "en_US_POSIX"); f.dateFormat = "yyyyMMdd'T'HHmmss"
-            func send(_ app: UInt8, _ title: String, _ body: String) throws {
-                var rest: [UInt8] = [0, 0, 0, 0, 0]
+            func send(_ app: UInt8, _ title: String, _ body: String, head: [UInt8] = [0, 0, 0, 0, 0]) throws {
+                var rest: [UInt8] = head
                 rest += item(0x01, [app])
                 rest += item(0x02, utf(title, 40))
                 rest += item(0x03, utf(body, 160))
@@ -345,7 +347,15 @@ final class Uploader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
                 try cmd(p, cw, 0x79, 0x71, [UInt8(rest.count & 0xff), UInt8(rest.count >> 8)] + rest)
                 _ = try waitCmd(0x01, 5)
             }
-            if let codes = noticeCodes {
+            if let heads = noticeHeads {
+                noticeRefused = []
+                for (i, h) in heads.enumerated() {
+                    let name = String(UnicodeScalar(UInt8(65 + i)))
+                    log("Deneme \(name) gönderiliyor…")
+                    do { try send(0x01, "Deneme \(name)", "Bunu titreşimsiz mi aldın?", head: h) } catch { noticeRefused.append(UInt8(i)); if noticeRefused.count > 2 { throw error } }
+                    Thread.sleep(forTimeInterval: 6)
+                }
+            } else if let codes = noticeCodes {
                 noticeRefused = []
                 for c in codes {
                     log("Numara \(c) gönderiliyor…")

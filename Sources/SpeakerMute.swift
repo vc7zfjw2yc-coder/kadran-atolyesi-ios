@@ -3,6 +3,31 @@ import SwiftUI
 /// Saatin tanımadığı uygulamaların (hoparlör simgeli) bildirimini yalnız saatte keser; telefonda hiçbir şey değişmez.
 /// Saatin 0x05 izin maskesi kullanılır. 10.12.2026'da KIE OS kuruluyken SMS için işlememişti; KIE OS silindikten sonra yeniden deneniyor.
 /// Design: Ali Kıyak
+/// Saatte Titreşim AÇIKKEN, hangi işaretle gelen bildirimin titreşimsiz geldiğini bulur
+struct QuietNoticeRow: View {
+    @ObservedObject var m: Model
+    @State private var msg = ""
+    static let heads: [[UInt8]] = [[0,0,0,0,0], [1,0,0,0,0], [0,1,0,0,0], [0,0,1,0,0], [0,0,0,1,0], [0,0,0,0,1], [2,0,0,0,0], [0,2,0,0,0]]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Button("Sessiz bildirim denemesini başlat") {
+                guard let id = m.deviceId else { msg = "Önce saati seç."; return }
+                m.busy = true; msg = "Gönderiliyor, yaklaşık 1 dakika. Saati bileğinde tut…"
+                m.up.noticeHeads = Self.heads
+                m.up.upload(id: id, file: nil, faceId: 0, notice: ("", ""), noticeApp: 1) { ok, t in
+                    m.up.noticeHeads = nil; m.busy = false
+                    let r = m.up.noticeRefused.map { String(UnicodeScalar(UInt8(65 + Int($0)))) }.joined(separator: ", ")
+                    msg = ok ? "Bitti. Hangileri titremeden geldi? (A, B, C…)" + (r.isEmpty ? "" : " Saat kabul etmedi: " + r) : t
+                    Model.keepLog("Sessiz bildirim denemesi: " + msg)
+                }
+            }.buttonStyle(Pill(fill: Color(red: 0.48, green: 0.36, blue: 1))).disabled(m.busy)
+            if !msg.isEmpty { Text(msg).font(.footnote).foregroundColor(.orange) }
+            Text("Önce saatte Ses ve Titreşim › Titreşim'i AÇ. Saate 6 saniye arayla \"Deneme A\"… \"Deneme H\" diye 8 mesaj gelir. Her birinde saat titredi mi, not al.").font(.footnote).foregroundColor(.gray)
+        }
+    }
+}
+
 struct SpeakerMuteRow: View {
     @ObservedObject var m: Model
     @AppStorage("spkState") private var state = 0   // 0 açık, 1 hoparlör kesik, 2 hepsi kesik (deneme)
