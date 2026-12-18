@@ -269,13 +269,16 @@ final class Model: ObservableObject {
         let st = UIDevice.current.batteryState
         let charging = st == .charging || st == .full
         let h = Calendar.current.component(.hour, from: Date())
-        guard charging || (2...5).contains(h) else { return }
+        let byCharge = ud.object(forKey: "placesOnCharge") as? Bool ?? true
+        let byNight = ud.object(forKey: "placesAtNight") as? Bool ?? true
+        let night = (2...5).contains(h)
+        guard (byCharge && charging) || (byNight && night) else { return }
         // aynı yeni adlar için tek deneme; başarısız olursa facePending dakikalık kontrolde yeniden dener
         let key = fresh.sorted().joined(separator: "|")
         guard ud.string(forKey: "newPlacesKey") != key, !ud.bool(forKey: "facePending") else { return }
         ud.set(key, forKey: "newPlacesKey")
         ud.set(true, forKey: "facePending")
-        Model.keepLog("Yeni semtler kadrana eklenecek (" + (charging ? "şarjda" : "gece") + "): " + fresh.prefix(4).joined(separator: " · "))
+        Model.keepLog("Yeni semtler kadrana eklenecek (" + (byCharge && charging ? "şarjda" : "gece") + "): " + fresh.prefix(4).joined(separator: " · "))
     }
 
     /// Cevapsız arama sayısı değişti: önizlemeyi yenile, kadranı hemen göndermeyi dene.
@@ -1298,6 +1301,10 @@ struct ContentView: View {
                 Text("İlçe").tag(0); Text("Semt").tag(1); Text("İlçe, semt").tag(2)
             }.pickerStyle(.segmented)
             Text("Örnek: İlçe → Mamak · Semt → Kayaş · İlçe, semt → Mamak, Kayaş. Semt adı iPhone haritasından gelir; bulunamazsa ilçe yazar.").font(.footnote).foregroundColor(.gray)
+            Text("Yeni semtleri kadrana kendiliğinden ekle").font(.subheadline)
+            Toggle("Telefon şarjdayken", isOn: Binding(get: { UserDefaults.standard.object(forKey: "placesOnCharge") as? Bool ?? true }, set: { UserDefaults.standard.set($0, forKey: "placesOnCharge"); m.objectWillChange.send() })).tint(acc)
+            Toggle("Gece (02:00–06:00)", isOn: Binding(get: { UserDefaults.standard.object(forKey: "placesAtNight") as? Bool ?? true }, set: { UserDefaults.standard.set($0, forKey: "placesAtNight"); m.objectWillChange.send() })).tint(acc)
+            Text("Açtığın durumda, öğrenilen yeni semtler varsa kadran bir kez yeniden gönderilir (yükleme ekranı bir kez çıkar). İkisi de kapalıysa yalnız Saate gönder'e basınca eklenir.").font(.footnote).foregroundColor(.gray)
             Toggle("Hava durumunu arka planda canlı tut", isOn: Binding(get: { KeepAwake.on }, set: { KeepAwake.shared.set($0); m.objectWillChange.send() })).tint(acc)
             if KeepAwake.on {
                 let f: (String) -> String = { k in (UserDefaults.standard.object(forKey: k) as? Date).map { $0.formatted(date: .omitted, time: .shortened) } ?? "—" }
