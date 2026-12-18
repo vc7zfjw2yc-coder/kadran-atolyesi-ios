@@ -17,7 +17,7 @@ final class MissedCalls: NSObject, CXCallObserverDelegate {
 
     private func buzzLoop(_ id: UUID, _ n: Int) {
         guard ringing.contains(id), n < 8 else { ringing.remove(id); return }
-        Model.shared.buzzWatch { _ in
+        Model.shared.buzzWatch(log: n < 3) { _ in
             DispatchQueue.main.asyncAfter(deadline: .now() + 4) { self.buzzLoop(id, n + 1) }
         }
     }

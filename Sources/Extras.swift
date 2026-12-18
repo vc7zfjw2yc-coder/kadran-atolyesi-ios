@@ -155,14 +155,25 @@ extension Model {
     }
 
     /// "Saati bul" komutu: saat titreşim ayarı kapalıyken de titrer. Başka gönderim sürüyorsa atlanır
-    func buzzWatch(_ done: @escaping (Bool) -> Void = { _ in }) {
-        guard let id = deviceId, !up.busy else { done(false); return }
-        up.findBuzz = true
-        up.keep(id: id)
-        up.upload(id: id, file: nil, faceId: 0) { ok, _ in
-            self.up.findBuzz = false
-            done(ok)
+    func buzzWatch(log: Bool = false, _ done: @escaping (Bool) -> Void = { _ in }) {
+        guard let id = deviceId else { done(false); return }
+        // başka gönderim sürüyorsa 3 saniyeye kadar bekle
+        func go(_ wait: Int) {
+            if up.busy {
+                if wait < 10 { DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { go(wait + 1) } }
+                else { if log { Model.keepLog("Saat titretme atlandı: saat meşguldü") }; done(false) }
+                return
+            }
+            up.findBuzz = true
+            up.keep(id: id)
+            let t0 = Date()
+            up.upload(id: id, file: nil, faceId: 0) { ok, m in
+                self.up.findBuzz = false
+                if log { Model.keepLog(ok ? String(format: "Saat titretme gönderildi (%.1f sn)", Date().timeIntervalSince(t0)) : "Saat titretme gitmedi: " + m) }
+                done(ok)
+            }
         }
+        go(0)
     }
 
     /// Saatimi bul: saate arka arkaya mesaj gönderir; her biri saati titretir
