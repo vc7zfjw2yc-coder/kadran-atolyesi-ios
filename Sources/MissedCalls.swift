@@ -34,7 +34,6 @@ final class MissedCalls: NSObject, CXCallObserverDelegate {
         observer.setDelegate(self, queue: .main)
         // yalnız arka plandan öne gelince (ya da ilk açılışta) çalışır; arama ekranı gelip gidince sıfırlanmaz
         NotificationCenter.default.addObserver(forName: UIScene.willEnterForegroundNotification, object: nil, queue: .main) { _ in
-            AppBadge.clear(nil, "uygulama açıldı")
             MissedCalls.clear("uygulama açıldı")
         }
     }
