@@ -11,6 +11,16 @@ final class MissedCalls: NSObject, CXCallObserverDelegate {
     private var connected = Set<UUID>()
     private var ended = Set<UUID>()
     private var started = false
+    private var ringing = Set<UUID>()
+    /// Arama çalarken saati "Saati bul" komutuyla titret (saatte titreşim kapalı olsa da)
+    static var buzzOn: Bool { get { UserDefaults.standard.object(forKey: "callBuzz") as? Bool ?? true } set { UserDefaults.standard.set(newValue, forKey: "callBuzz") } }
+
+    private func buzzLoop(_ id: UUID, _ n: Int) {
+        guard ringing.contains(id), n < 8 else { ringing.remove(id); return }
+        Model.shared.buzzWatch { _ in
+            DispatchQueue.main.asyncAfter(deadline: .now() + 4) { self.buzzLoop(id, n + 1) }
+        }
+    }
 
     static var count: Int {
         get { UserDefaults.standard.integer(forKey: "missedCalls") }
@@ -39,6 +49,11 @@ final class MissedCalls: NSObject, CXCallObserverDelegate {
         // telefondan birini aradın: cevapsızlara bakılmış sayılır
         if call.isOutgoing, !call.hasEnded { MissedCalls.clear("arama yaptın") }
         if call.hasConnected { connected.insert(call.uuid) }
+        if call.hasConnected || call.hasEnded || call.isOutgoing { ringing.remove(call.uuid) }
+        else if MissedCalls.buzzOn, ringing.insert(call.uuid).inserted {
+            Model.keepLog("Arama geliyor: saat titretiliyor")
+            buzzLoop(call.uuid, 0)
+        }
         guard call.hasEnded, ended.insert(call.uuid).inserted else { return }
         let answered = connected.remove(call.uuid) != nil
         guard !call.isOutgoing, !answered, Model.shared.d.showMissed else { return }

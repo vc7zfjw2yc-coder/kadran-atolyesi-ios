@@ -156,6 +156,8 @@ final class Uploader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
     var notifyMask: [UInt8]? = nil
     /// Ayar bulucu: true iken bağlantıda saatin ayarları okunur (0x90 ve birkaç bilinmeyen komut), probeOut'a yazılır
     var probeOn = false
+    /// KIE OS "Saati bul" komutu (kayıt 18.12.2026: 6f 1a 71 01 00 22 8f). Saat titreşim kapalıyken de titrer
+    var findBuzz = false
     /// Geniş okuma: 0x90 ayarlarının 64–255 arası da okunur (yalnız okuma)
     var probeWide = false
     var probeOut: [(String, String)] = []
@@ -310,6 +312,10 @@ final class Uploader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
                 if let r = try? waitCmd(c, 1.0) { out.append((String(format: "%02x:", c) + hex(pl), hex(r))) }
             }
             probeOut = out
+        }
+        if findBuzz {
+            try cmd(p, cw, 0x1a, 0x71, [0x22])
+            _ = try? waitCmd(0x01, 3)
         }
         if let st = setting90 {
             try cmd(p, cw, 0x90, 0x71, [1] + st)

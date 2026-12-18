@@ -154,6 +154,17 @@ extension Model {
         }
     }
 
+    /// "Saati bul" komutu: saat titreşim ayarı kapalıyken de titrer. Başka gönderim sürüyorsa atlanır
+    func buzzWatch(_ done: @escaping (Bool) -> Void = { _ in }) {
+        guard let id = deviceId, !up.busy else { done(false); return }
+        up.findBuzz = true
+        up.keep(id: id)
+        up.upload(id: id, file: nil, faceId: 0) { ok, _ in
+            self.up.findBuzz = false
+            done(ok)
+        }
+    }
+
     /// Saatimi bul: saate arka arkaya mesaj gönderir; her biri saati titretir
     func findWatch() {
         guard let id = deviceId else { status = "Önce saati seç."; return }

@@ -1371,6 +1371,10 @@ struct ContentView: View {
                 Text(m.probe.map { "\($0.0)=\($0.1)" }.joined(separator: "  "))
                     .font(.caption2.monospaced()).foregroundColor(Color(white: 0.6)).textSelection(.enabled)
             }
+            section("Aramada saati titret")
+            Toggle("Arama gelince saat titresin", isOn: Binding(get: { MissedCalls.buzzOn }, set: { MissedCalls.buzzOn = $0; m.objectWillChange.send() })).tint(acc)
+            Button("Dene: saati şimdi titret") { m.buzzWatch { ok in m.status = ok ? "Saat titretildi." : "Saate ulaşılamadı." } }.buttonStyle(Pill()).disabled(m.busy)
+            Text("Saatte Titreşim kapalıyken de çalışır: bildirimler sessiz kalır, arama çalarken saat 4 saniyede bir titrer. Açınca ya da reddedince durur. Uygulama arka planda açık olmalı.").font(.footnote).foregroundColor(.gray)
             section("Saatimi bul")
             Button("Saati titret") { m.findWatch() }.buttonStyle(Pill(fill: Color(red: 0.48, green: 0.36, blue: 1))).disabled(m.busy)
             Text("Saat 3 kez titrer ve ekranında \"Buradayım!\" yazar. Saat menzil içinde olmalı.").font(.footnote).foregroundColor(.gray)
