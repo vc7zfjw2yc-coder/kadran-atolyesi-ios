@@ -32,7 +32,7 @@ extension Gallery {
         if d.object(forKey: "xUV") != nil { e.uv = d.integer(forKey: "xUV") }
         if d.object(forKey: "dLo") != nil { e.lo = d.integer(forKey: "dLo"); e.hi = d.integer(forKey: "dHi"); e.hasLoHi = true }
         e.code = d.object(forKey: "cCode") as? Int ?? 2
-        e.day = d.object(forKey: "cDay") as? Bool ?? true
+        e.day = WeatherFetcher.dayNow
         var fc = (d.array(forKey: "xFc") as? [[Int]]) ?? []
         // tahmin bugün alınmadıysa ilk günü atla
         let cal = Calendar(identifier: .gregorian)

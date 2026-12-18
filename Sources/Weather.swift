@@ -321,7 +321,7 @@ enum Weather {
         // kart: o anki gerçek hava (gerçekçi bulutlar, yağmur, kar, gece …); kadran gönderildiği anki hali çizilir
         let dd = UserDefaults.standard
         let cb = Bitmap(Int(card.width), Int(card.height))
-        scene(cb.ctx, dd.object(forKey: "cCode") as? Int ?? 2, dd.object(forKey: "cDay") as? Bool ?? true)
+        scene(cb.ctx, dd.object(forKey: "cCode") as? Int ?? 2, WeatherFetcher.dayNow)
         // yazılar okunsun diye kartın üst kısmına hafif gölge
         for y in 0..<cb.h {
             let a = max(0, 0.28 * (1 - CGFloat(y) / CGFloat(cb.h)))
@@ -455,7 +455,7 @@ enum Weather {
         let c = bg.ctx
         // arka plan: kadran gönderildiği andaki gerçek hava (açık, bulutlu, yağmurlu, karlı, gece …)
         let dd = UserDefaults.standard
-        scene(c, dd.object(forKey: "cCode") as? Int ?? 2, dd.object(forKey: "cDay") as? Bool ?? true)
+        scene(c, dd.object(forKey: "cCode") as? Int ?? 2, WeatherFetcher.dayNow)
         let cx: CGFloat = 205, cy: CGFloat = 268
         // saat rakamları ve saatlik tahmin
         let d = UserDefaults.standard
@@ -616,7 +616,7 @@ enum Weather {
         let bg = Bitmap(W, H)
         let c = bg.ctx
         let dd = UserDefaults.standard
-        scene(c, dd.object(forKey: "cCode") as? Int ?? 3, dd.object(forKey: "cDay") as? Bool ?? true)
+        scene(c, dd.object(forKey: "cCode") as? Int ?? 3, WeatherFetcher.dayNow)
         var L = Renderer.Layout(bg: bg)
         let sf = Templates.smallFont(s)
         let ck = Templates.clock(s, s.font, max(110, min(190, s.size + 30)), W - 30, 4, true)

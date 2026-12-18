@@ -87,6 +87,20 @@ final class WeatherFetcher: NSObject, CLLocationManagerDelegate {
     }
 
     /// Open-Meteo (WMO) kodunu saatin kullandığı Yahoo hava koduna çevirir (saatte simge testiyle doğrulandı)
+    /// Şu an gündüz mü: son alınan güneş doğuş/batış saatine göre (hava geç alınsa da sabah olunca gündüze döner)
+    static var dayNow: Bool {
+        let d = UserDefaults.standard
+        func mins(_ k: String) -> Int? {
+            guard let t = (d.stringArray(forKey: k) ?? []).first else { return nil }
+            let p = t.split(separator: ":").compactMap { Int($0) }
+            return p.count == 2 ? p[0] * 60 + p[1] : nil
+        }
+        guard let r = mins("xRise"), let s = mins("xSet") else { return d.object(forKey: "cDay") as? Bool ?? true }
+        let c = Calendar.current, now = Date()
+        let m = c.component(.hour, from: now) * 60 + c.component(.minute, from: now)
+        return m >= r && m < s
+    }
+
     static func toWatch(_ wmo: Int, day: Bool = true) -> Int {
         switch wmo {
         case 0: return day ? 32 : 31          // açık

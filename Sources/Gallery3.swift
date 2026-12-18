@@ -313,7 +313,7 @@ extension Gallery {
     static func wxWindow(_ s: Design) -> Renderer.Layout {
         let bg = Bitmap(W, H)
         let dd = UserDefaults.standard
-        Weather.scene(bg.ctx, dd.object(forKey: "cCode") as? Int ?? 2, dd.object(forKey: "cDay") as? Bool ?? true)
+        Weather.scene(bg.ctx, dd.object(forKey: "cCode") as? Int ?? 2, WeatherFetcher.dayNow)
         let c = bg.ctx
         let glass = CGRect(x: 16, y: H - 236, width: W - 32, height: 220)
         c.setFillColor(UIColor(white: 1, alpha: 0.16).cgColor); c.addPath(UIBezierPath(roundedRect: glass, cornerRadius: 34).cgPath); c.fillPath()
