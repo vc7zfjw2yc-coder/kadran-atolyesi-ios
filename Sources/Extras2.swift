@@ -162,8 +162,8 @@ enum Commute {
         let cal = Calendar.current, now = Date()
         let m = cal.component(.hour, from: now) * 60 + cal.component(.minute, from: now)
         let day = cal.ordinality(of: .day, in: .era, for: now) ?? 0
-        guard m >= minute, m <= minute + 45, ud.integer(forKey: "cDay") != day, !cal.isDateInWeekend(now) else { return }
-        ud.set(day, forKey: "cDay")
+        guard m >= minute, m <= minute + 45, ud.integer(forKey: "cmDay") != day, !cal.isDateInWeekend(now) else { return }
+        ud.set(day, forKey: "cmDay")
         CLGeocoder().geocodeAddressString(address) { pl, _ in
             guard let dst = pl?.first?.location?.coordinate else { return }
             let r = MKDirections.Request()

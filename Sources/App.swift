@@ -217,7 +217,7 @@ final class Model: ObservableObject {
         let c = d.integer(forKey: "cCode")
         let g: Int
         switch c { case 0: g = 0; case 1, 2: g = 1; case 3: g = 3; case 45, 48: g = 45; case 51...67, 80...82: g = 61; case 71...77, 85, 86: g = 71; default: g = 95 }
-        return "\(g)-\(d.bool(forKey: "cDay"))"
+        return "\(g)-\(WeatherFetcher.dayNow)"
     }
 
     func save() {

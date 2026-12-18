@@ -34,7 +34,7 @@ enum WxStamp {
 
     /// Şu anki havanın resim sırası
     static var nowSlot: Int {
-        let c = ud.object(forKey: "cCode") as? Int ?? 3, day = uWeatherFetcher.dayNow
+        let c = ud.object(forKey: "cCode") as? Int ?? 3, day = WeatherFetcher.dayNow
         return slot[max(0, min(47, WeatherFetcher.toWatch(c, day: day)))]
     }
 
