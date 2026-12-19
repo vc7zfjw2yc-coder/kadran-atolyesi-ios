@@ -235,7 +235,11 @@ enum Gallery {
         case 14: return snowPeak(s)
         case 15: return moon(s)
         case 16: return galaxy(s)
-        default: let e = extra + extra2 + extra3 + extra4 + extra5 + extra6 + extra7 + extra8 + extra9 + extra10 + extra11 + extra12 + extra13 + extra14 + extra15 + extra16 + extra17 + extra18 + extra19 + extra20 + extra21 + extra22 + extra23 + extra24 + extra25 + extra26 + extra27; return e[min(k - 17, e.count - 1)].2(s)
+        default: let e = extra + extra2 + extra3 + extra4 + extra5 + extra6 + extra7 + extra8 + extra9 + extra10 + extra11 + extra12 + extra13 + extra14 + extra15 + extra16 + extra17 + extra18 + extra19 + extra20 + extra21 + extra22 + extra23 + extra24 + extra25 + extra26 + extra27
+            let entry = e[min(k - 17, e.count - 1)]
+            Renderer.appleFonts = entry.1 == catNewApple || entry.1 == catNewApple2
+            defer { Renderer.appleFonts = false }
+            return entry.2(s)
         }
     }
 

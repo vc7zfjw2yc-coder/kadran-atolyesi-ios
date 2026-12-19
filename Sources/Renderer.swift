@@ -224,7 +224,18 @@ enum Renderer {
                        blue: (c[2] + (90 - c[2]) * t) / 255, alpha: a)
     }
 
+    /// Apple tarzı kadranlar çizilirken iPhone'un kendi yazı tipi (SF) kullanılır: tasarımdaki yazının aynısı
+    static var appleFonts = false
+
     static func font(_ f: Int, _ size: CGFloat) -> UIFont {
+        if appleFonts {
+            switch f {
+            case 1: return UIFont.systemFont(ofSize: size, weight: .bold)
+            case 2: return UIFont.systemFont(ofSize: size, weight: .semibold)
+            case 3: return UIFont.systemFont(ofSize: size, weight: .light)
+            default: break
+            }
+        }
         let i = max(0, min(f, fontNames.count - 1))
         return UIFont(name: fontNames[i], size: size) ?? UIFont.systemFont(ofSize: size, weight: .bold)
     }
