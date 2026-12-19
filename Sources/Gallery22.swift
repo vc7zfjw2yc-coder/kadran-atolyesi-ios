@@ -72,7 +72,7 @@ extension Gallery {
         rightLabel(bg, "bpm", 24, hGray, right: CGFloat(CX) + 120, cy: 262)
         sym(bg, "arrow.up", 18, hBlue, cx: 54, cy: 448)
         sym(bg, "arrow.down", 18, hBlue, cx: 130, cy: 448)
-        label(bg, "Stres", 22, hOrange, x: W - 48 - 104, cy: 448)
+        label(bg, "Stres", 22, hOrange, x: CGFloat(W - 48 - 104), cy: 448)
         var L = Renderer.Layout(bg: bg)
         let ck = clk(2, 52, 200, .white, .white)
         putClock(&L, ck, 30)
