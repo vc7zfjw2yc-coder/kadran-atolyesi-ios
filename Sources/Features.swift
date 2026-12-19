@@ -202,7 +202,7 @@ extension Model {
                 UserDefaults.standard.set(day, forKey: "sRotDay")
                 if let img = UIImage(contentsOfFile: Model.rotationURL(day % n).path) {
                     photo = img
-                    if d.style == Renderer.stylePhoto || Gallery.name(d.template) == "Fotoğraflı hava" { send(); return }
+                    if d.style == Renderer.stylePhoto || Gallery.usesPhoto(d.template) { send(); return }
                 }
             }
         }

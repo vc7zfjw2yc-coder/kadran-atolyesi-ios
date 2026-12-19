@@ -1173,7 +1173,7 @@ struct ContentView: View {
     @ViewBuilder var arkaContent: some View {
         section("Arka plan")
         chips(Renderer.styles, m.d.style) { m.d.style = $0 }
-        if m.d.style == Renderer.stylePhoto || Gallery.name(m.d.template) == "Fotoğraflı hava" {
+        if m.d.style == Renderer.stylePhoto || Gallery.usesPhoto(m.d.template) {
             PhotosPicker(selection: $pick, matching: .images) {
                 Label(m.photo == nil ? "Fotoğraf seç" : "Fotoğrafı değiştir", systemImage: "photo")
             }

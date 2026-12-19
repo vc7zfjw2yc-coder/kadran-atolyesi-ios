@@ -1190,7 +1190,7 @@ enum Renderer {
     /// Semt adını kendi tasarımında zaten yazan kadranlar
     static func hasOwnCity(_ t: Int) -> Bool {
         let n = Gallery.name(t) ?? ""
-        return n.hasPrefix("Harita") || ["Hava şeridi", "Etkinlik paneli", "İnfograf ajanda", "Hava paneli", "Modüler sade", "Mavi halka hava", "Halka sayaçları", "Turuncu pusula", "Meşhur yer", "Meşhur yer büyük"].contains(n)
+        return n.hasPrefix("Harita") || ["Hava şeridi", "Etkinlik paneli", "İnfograf ajanda", "Hava paneli", "Modüler sade", "Mavi halka hava", "Halka sayaçları", "Turuncu pusula", "Meşhur yer", "Meşhur yer büyük", "Modüler kutular", "Hava odaklı"].contains(n)
     }
 
     static func groups(_ L: Layout) -> [Group] {

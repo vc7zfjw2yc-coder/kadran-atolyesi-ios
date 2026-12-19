@@ -134,7 +134,7 @@ enum LiveText {
     }
 
     static func addMissed(_ L: inout Renderer.Layout, _ s: Design) {
-        guard missedOK(s) else { return }
+        guard missedOK(s), !L.items.contains(where: { $0.tag == "cevapsiz" }) else { return }
         let W = FaceBuilder.W, f = Renderer.font(2, 20 * CGFloat(s.size("havasaat")))
         let red = UIColor(red: 1, green: 0.42, blue: 0.38, alpha: 1)
         let a = Renderer.wordSet(f, (1...4).map { "\u{260E}\u{FE0E} \($0)" + ($0 == 4 ? "+" : "") }, red)
