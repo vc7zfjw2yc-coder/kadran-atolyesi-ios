@@ -282,7 +282,7 @@ extension Gallery {
     static func ncWhiteModular(_ s: Design) -> Renderer.Layout {
         let bg = solid(col(250, 250, 250))
         var L = Renderer.Layout(bg: bg)
-        modular4(bg, &L, tile: col(229, 229, 234), ink: col(17, 17, 17), dateColor: aRed, clockColor: col(17, 17, 17), labels: [aBlue, aRed, aGreen, aOrange], top: 248)
+        modular4(bg, &L, tile: col(206, 206, 213), ink: col(17, 17, 17), dateColor: aRed, clockColor: col(17, 17, 17), labels: [aBlue, aRed, aGreen, aOrange], top: 248)
         return L
     }
 
