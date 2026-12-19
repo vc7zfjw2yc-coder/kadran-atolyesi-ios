@@ -932,7 +932,7 @@ enum Renderer {
             it.minus = minusFor(it.imgs[8], it.dw, it.dh)
         }
         // öğe renkleri
-        if let tints = s.cv?.tints, !tints.isEmpty {
+        if let tints = s.cv?.tints, !tints.isEmpty, !Renderer.bare(s.template) {   // birebir kadranlarda tasarım renkleri kalır
             for g in groups(L) {
                 guard let t = tints[g.key] else { continue }
                 let c = UIColor(rgb: t)
@@ -943,7 +943,7 @@ enum Renderer {
             }
         }
         // boyut: grubun ortasına göre büyüt/küçült
-        for g in groups(L) where g.key != "saat" && g.key != "havasaat" && g.key != "dijital" && g.key != "kart" && !g.key.hasPrefix("sabit") {
+        for g in groups(L) where g.key != "saat" && g.key != "havasaat" && g.key != "dijital" && g.key != "kart" && !g.key.hasPrefix("sabit") && !Renderer.bare(s.template) {
             let k = s.size(g.key)
             guard abs(k - 1) > 0.01 else { continue }
             let cx = g.rect.midX, cy = g.rect.midY

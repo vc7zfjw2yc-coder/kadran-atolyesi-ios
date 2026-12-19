@@ -81,7 +81,7 @@ extension Gallery {
             leftText(bg, labels[k].0, 2, 19, labels[k].1, x: r.minX + 20, cy: r.minY + 26)
         }
         var L = Renderer.Layout(bg: bg)
-        dayDate(&L, 28, 44, 26, red)
+        dayDate(&L, 28, 44, 26, red, red)
         let ck = clk(2, 58, 230, .white, .white)
         putClock(&L, ck, 30, x: W - 26 - (4 * ck.dw + ck.cw))
         // hava kartı: semt (canlı), sıcaklık, simge
