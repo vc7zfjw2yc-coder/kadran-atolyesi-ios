@@ -9,19 +9,21 @@ extension Gallery {
         ("Hava odaklı", "Canlı hava", { weatherFocus($0) }),
         ("Aktivite halkaları", "Spor", { activityRings($0) }),
         ("Fotoğraf ve saat", "Dijital", { photoClock($0) }),
-        ("Veri bulucu (deneme)", "Dijital", { dataProbe($0) }),
+        ("Veri bulucu (deneme)", "Dijital", { dataProbe($0, probeTypes) }),
+        ("Veri bulucu 2 (deneme)", "Dijital", { dataProbe($0, [22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33]) }),
+        ("Veri bulucu 3 (deneme)", "Dijital", { dataProbe($0, [34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45]) }),
     ]
 
     /// SpO2 ve stres gibi verilerin saatteki numarasını bulmak için: her kutuda başka bir numaralı canlı veri
     static let probeTypes = [3, 5, 6, 7, 8, 10, 11, 14, 15, 16, 18, 19]
 
-    static func dataProbe(_ s: Design) -> Renderer.Layout {
+    static func dataProbe(_ s: Design, _ types: [Int]) -> Renderer.Layout {
         let bg = black(), c = bg.ctx
         text(bg, "Veri bulucu: kutudaki sayıyı", 2, 18, col(160, 160, 170), cx: CGFloat(CX), cy: 30)
         text(bg, "SpO2 ve stres ile karşılaştır", 2, 18, col(160, 160, 170), cx: CGFloat(CX), cy: 54)
         let cw = (W - 40 - 20) / 3, ch = 88
         var L = Renderer.Layout(bg: bg)
-        for (k, t) in probeTypes.enumerated() {
+        for (k, t) in types.enumerated() {
             let r = CGRect(x: 20 + (k % 3) * (cw + 10), y: 76 + (k / 3) * (ch + 10), width: cw, height: ch)
             card(c, r, col(30, 30, 36), 16)
             text(bg, "N\(t)", 2, 18, col(255, 190, 60), cx: r.midX, cy: r.minY + 20)
@@ -31,7 +33,7 @@ extension Gallery {
     }
 
     /// Önerilerden birebir yapılan kadranlar: üstüne ek öğe konmaz
-    static let pureFaces: Set<String> = ["Takvim yaprağı", "Modüler kutular", "Klasik analog", "Hava odaklı", "Aktivite halkaları", "Fotoğraf ve saat", "Veri bulucu (deneme)"]
+    static let pureFaces: Set<String> = ["Takvim yaprağı", "Modüler kutular", "Klasik analog", "Hava odaklı", "Aktivite halkaları", "Fotoğraf ve saat", "Veri bulucu (deneme)", "Veri bulucu 2 (deneme)", "Veri bulucu 3 (deneme)"]
 
     /// Kullanıcının seçtiği fotoğrafı kullanan kadranlar ("Fotoğraf seç" düğmesi bunlarda çıkar)
     static func usesPhoto(_ t: Int) -> Bool { ["Fotoğraflı hava", "Fotoğraf ve saat"].contains(name(t) ?? "") }
