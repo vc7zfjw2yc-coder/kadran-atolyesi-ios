@@ -35,7 +35,7 @@ extension Gallery {
     }
 
     /// Önerilerden birebir yapılan kadranlar: üstüne ek öğe konmaz
-    static let pureFaces: Set<String> = Set(extra24Names + extra25Names).union(["Takvim yaprağı", "Modüler kutular", "Klasik analog", "Hava odaklı", "Aktivite halkaları", "Fotoğraf ve saat", "Veri bulucu (deneme)", "Veri bulucu 2 (deneme)", "Veri bulucu 3 (deneme)", "Veri bulucu 4 (deneme)", "Veri bulucu 5 (deneme)", "Sağlık panosu", "Kalp ritmi", "Dört halka", "Sağlık şeridi", "Analog sağlık", "Stres ölçer", "İnce çizgi", "Pil halkası", "Büyük tarih", "Dört köşe", "Dikey bilgiler", "Turuncu analog", "Hava ve 3 halka", "Güneş saati"])
+    static let pureFaces: Set<String> = Set(extra24Names + extra25Names + extra26Names).union(["Takvim yaprağı", "Modüler kutular", "Klasik analog", "Hava odaklı", "Aktivite halkaları", "Fotoğraf ve saat", "Veri bulucu (deneme)", "Veri bulucu 2 (deneme)", "Veri bulucu 3 (deneme)", "Veri bulucu 4 (deneme)", "Veri bulucu 5 (deneme)", "Sağlık panosu", "Kalp ritmi", "Dört halka", "Sağlık şeridi", "Analog sağlık", "Stres ölçer", "İnce çizgi", "Pil halkası", "Büyük tarih", "Dört köşe", "Dikey bilgiler", "Turuncu analog", "Hava ve 3 halka", "Güneş saati"])
 
     /// Kullanıcının seçtiği fotoğrafı kullanan kadranlar ("Fotoğraf seç" düğmesi bunlarda çıkar)
     static func usesPhoto(_ t: Int) -> Bool { ["Fotoğraflı hava", "Fotoğraf ve saat"].contains(name(t) ?? "") }
