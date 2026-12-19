@@ -3,7 +3,7 @@ import UIKit
 /// Tema galerisi, yirminci paket: Ks Pro kadran önerilerinden "Takvim yaprağı" (öneri 13). Design: Ali Kıyak
 extension Gallery {
     static let extra20: [(String, String, Build)] = [
-        ("Takvim yaprağı", "Sade", { calendarLeaf($0) }),
+        ("Takvim yaprağı", "Dijital", { calendarLeaf($0) }),
     ]
 
     static let trDaysFull = ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"]
