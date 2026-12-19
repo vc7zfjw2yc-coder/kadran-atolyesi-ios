@@ -6,18 +6,18 @@ extension Gallery {
     static let catWxTime = "Hava saatli"
 
     static let extra24: [(String, String, Build)] = [
-        ("Hava merkezi", catWxTime, { wxCenter($0) }),
-        ("Saat ve hava yarım", catWxTime, { wxHalf($0) }),
-        ("Analog hava", catWxTime, { wxAnalog($0) }),
-        ("Sıcaklık dev", catWxTime, { wxBigTemp($0) }),
-        ("Hava ve gün kartı", catWxTime, { wxDayCards($0) }),
-        ("Gece havası", catWxTime, { wxNight($0) }),
-        ("Hava şeritli dijital", catWxTime, { wxStripDigital($0) }),
-        ("Yağmurlu gün", catWxTime, { wxRainy($0) }),
-        ("Hava pusulası", catWxTime, { wxCompass($0) }),
-        ("Pastel hava", catWxTime, { wxPastel($0) }),
-        ("Sıcaklık halkası", catWxTime, { wxTempRing($0) }),
-        ("Hava ve sağlık", catWxTime, { wxHealth($0) }),
+        ("Hava merkezi", catWxTime, { htCenter($0) }),
+        ("Saat ve hava yarım", catWxTime, { htHalf($0) }),
+        ("Analog hava", catWxTime, { htAnalog($0) }),
+        ("Sıcaklık dev", catWxTime, { htBigTemp($0) }),
+        ("Hava ve gün kartı", catWxTime, { htDayCards($0) }),
+        ("Gece havası", catWxTime, { htNight($0) }),
+        ("Hava şeritli dijital", catWxTime, { htStripDigital($0) }),
+        ("Yağmurlu gün", catWxTime, { htRainy($0) }),
+        ("Hava pusulası", catWxTime, { htCompass($0) }),
+        ("Pastel hava", catWxTime, { htPastel($0) }),
+        ("Sıcaklık halkası", catWxTime, { htTempRing($0) }),
+        ("Hava ve sağlık", catWxTime, { htHealth($0) }),
     ]
     static let extra24Names = extra24.map { $0.0 }
     static let monthsTitle = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"]
@@ -106,7 +106,7 @@ extension Gallery {
 
     // MARK: 85 · Hava merkezi
 
-    static func wxCenter(_ s: Design) -> Renderer.Layout {
+    static func htCenter(_ s: Design) -> Renderer.Layout {
         let bg = Bitmap(W, H)
         vgrad(bg, CGRect(x: 0, y: 0, width: W, height: H), [15, 42, 77], [8, 26, 51])
         let blue = col(147, 197, 253), gray = col(148, 163, 184)
@@ -124,7 +124,7 @@ extension Gallery {
 
     // MARK: 86 · Saat ve hava yarım
 
-    static func wxHalf(_ s: Design) -> Renderer.Layout {
+    static func htHalf(_ s: Design) -> Renderer.Layout {
         let bg = black()
         vgrad(bg, CGRect(x: 0, y: 244, width: W, height: H - 244), [2, 132, 199], [79, 70, 229])
         let light = col(224, 242, 254)
@@ -142,7 +142,7 @@ extension Gallery {
 
     // MARK: 87 · Analog hava
 
-    static func wxAnalog(_ s: Design) -> Renderer.Layout {
+    static func htAnalog(_ s: Design) -> Renderer.Layout {
         let bg = black(), c = bg.ctx
         let r: CGFloat = 128
         // ibreler ekranın ortasında döner, kadran da orada
@@ -169,7 +169,7 @@ extension Gallery {
 
     // MARK: 88 · Sıcaklık dev
 
-    static func wxBigTemp(_ s: Design) -> Renderer.Layout {
+    static func htBigTemp(_ s: Design) -> Renderer.Layout {
         let bg = black()
         let amber = col(253, 230, 138)
         var L = Renderer.Layout(bg: bg)
@@ -195,7 +195,7 @@ extension Gallery {
 
     // MARK: 89 · Hava ve gün kartı
 
-    static func wxDayCards(_ s: Design) -> Renderer.Layout {
+    static func htDayCards(_ s: Design) -> Renderer.Layout {
         let bg = black(), c = bg.ctx
         let left = CGRect(x: 30, y: 196, width: 165, height: 207), right = CGRect(x: W - 30 - 165, y: 196, width: 165, height: 207)
         card(c, left, col(39, 39, 42), 40)
@@ -219,7 +219,7 @@ extension Gallery {
 
     // MARK: 90 · Gece havası
 
-    static func wxNight(_ s: Design) -> Renderer.Layout {
+    static func htNight(_ s: Design) -> Renderer.Layout {
         let bg = Bitmap(W, H), c = bg.ctx
         c.setFillColor(col(11, 20, 55).cgColor); c.fill(CGRect(x: 0, y: 0, width: W, height: H))
         c.setFillColor(UIColor.white.cgColor)
@@ -242,7 +242,7 @@ extension Gallery {
 
     // MARK: 91 · Hava şeritli dijital
 
-    static func wxStripDigital(_ s: Design) -> Renderer.Layout {
+    static func htStripDigital(_ s: Design) -> Renderer.Layout {
         let bg = black(), c = bg.ctx
         let pill = CGRect(x: 30, y: 34, width: W - 60, height: 82)
         card(c, pill, col(14, 116, 144), 41)
@@ -265,7 +265,7 @@ extension Gallery {
 
     // MARK: 92 · Yağmurlu gün
 
-    static func wxRainy(_ s: Design) -> Renderer.Layout {
+    static func htRainy(_ s: Design) -> Renderer.Layout {
         let bg = Bitmap(W, H), c = bg.ctx
         c.setFillColor(col(30, 41, 59).cgColor); c.fill(CGRect(x: 0, y: 0, width: W, height: H))
         c.setFillColor(col(100, 116, 139).cgColor); c.fillEllipse(in: CGRect(x: 150 - 94, y: 113 - 41, width: 188, height: 82))
@@ -289,7 +289,7 @@ extension Gallery {
 
     // MARK: 93 · Hava pusulası
 
-    static func wxCompass(_ s: Design) -> Renderer.Layout {
+    static func htCompass(_ s: Design) -> Renderer.Layout {
         let bg = black(), c = bg.ctx
         let orange = col(249, 115, 22)
         let r: CGFloat = 180
@@ -308,7 +308,7 @@ extension Gallery {
 
     // MARK: 94 · Pastel hava
 
-    static func wxPastel(_ s: Design) -> Renderer.Layout {
+    static func htPastel(_ s: Design) -> Renderer.Layout {
         let bg = Bitmap(W, H), c = bg.ctx
         c.setFillColor(col(219, 234, 254).cgColor); c.fill(CGRect(x: 0, y: 0, width: W, height: H))
         let cardR = CGRect(x: 34, y: 233, width: W - 68, height: 180)
@@ -328,7 +328,7 @@ extension Gallery {
 
     // MARK: 95 · Sıcaklık halkası
 
-    static func wxTempRing(_ s: Design) -> Renderer.Layout {
+    static func htTempRing(_ s: Design) -> Renderer.Layout {
         let bg = black(), c = bg.ctx
         let cen = CGPoint(x: CGFloat(CX), y: 282), rr: CGFloat = 132
         let n = 90
@@ -354,7 +354,7 @@ extension Gallery {
 
     // MARK: 96 · Hava ve sağlık
 
-    static func wxHealth(_ s: Design) -> Renderer.Layout {
+    static func htHealth(_ s: Design) -> Renderer.Layout {
         let bg = black(), c = bg.ctx
         let wxR = CGRect(x: 30, y: 162, width: W - 60, height: 135)
         card(c, wxR, col(23, 37, 84), 38)
