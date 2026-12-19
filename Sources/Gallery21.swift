@@ -12,6 +12,8 @@ extension Gallery {
         ("Veri bulucu (deneme)", "Dijital", { dataProbe($0, probeTypes) }),
         ("Veri bulucu 2 (deneme)", "Dijital", { dataProbe($0, [22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33]) }),
         ("Veri bulucu 3 (deneme)", "Dijital", { dataProbe($0, [34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45]) }),
+        ("Veri bulucu 4 (deneme)", "Dijital", { dataProbe($0, [46, 47, 48, 49, 50, 53, 54, 55, 56, 57, 58, 59]) }),
+        ("Veri bulucu 5 (deneme)", "Dijital", { dataProbe($0, [60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71]) }),
     ]
 
     /// SpO2 ve stres gibi verilerin saatteki numarasını bulmak için: her kutuda başka bir numaralı canlı veri
@@ -33,7 +35,7 @@ extension Gallery {
     }
 
     /// Önerilerden birebir yapılan kadranlar: üstüne ek öğe konmaz
-    static let pureFaces: Set<String> = ["Takvim yaprağı", "Modüler kutular", "Klasik analog", "Hava odaklı", "Aktivite halkaları", "Fotoğraf ve saat", "Veri bulucu (deneme)", "Veri bulucu 2 (deneme)", "Veri bulucu 3 (deneme)"]
+    static let pureFaces: Set<String> = ["Takvim yaprağı", "Modüler kutular", "Klasik analog", "Hava odaklı", "Aktivite halkaları", "Fotoğraf ve saat", "Veri bulucu (deneme)", "Veri bulucu 2 (deneme)", "Veri bulucu 3 (deneme)", "Veri bulucu 4 (deneme)", "Veri bulucu 5 (deneme)"]
 
     /// Kullanıcının seçtiği fotoğrafı kullanan kadranlar ("Fotoğraf seç" düğmesi bunlarda çıkar)
     static func usesPhoto(_ t: Int) -> Bool { ["Fotoğraflı hava", "Fotoğraf ve saat"].contains(name(t) ?? "") }
