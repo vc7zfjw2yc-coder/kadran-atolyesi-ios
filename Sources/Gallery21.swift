@@ -11,6 +11,9 @@ extension Gallery {
         ("Fotoğraf ve saat", "Dijital", { photoClock($0) }),
     ]
 
+    /// Önerilerden birebir yapılan kadranlar: üstüne ek öğe konmaz
+    static let pureFaces: Set<String> = ["Takvim yaprağı", "Modüler kutular", "Klasik analog", "Hava odaklı", "Aktivite halkaları", "Fotoğraf ve saat"]
+
     /// Kullanıcının seçtiği fotoğrafı kullanan kadranlar ("Fotoğraf seç" düğmesi bunlarda çıkar)
     static func usesPhoto(_ t: Int) -> Bool { ["Fotoğraflı hava", "Fotoğraf ve saat"].contains(name(t) ?? "") }
 
@@ -154,7 +157,7 @@ extension Gallery {
             leftText(bg, e.city, 2, 24, light, x: 58, cy: 56)
         }
         liveIcon(&L, 130, 28, 150)
-        liveTemp(&L, 140, .white, x: 172, y: 216, align: Align.left)
+        liveTemp(&L, 130, .white, x: 176, y: 216, align: Align.left, degSize: 80)
         let wf = Renderer.font(2, 34)
         let words = Renderer.wordSet(wf, Weather.liveNames, .white)
         // sola dayalı (hazır resimler ortalı çizilir)
@@ -186,7 +189,14 @@ extension Gallery {
         }
         let ck = clk(2, 76, W - 110, .white, .white)
         putClock(&L, ck, 348)
-        info(&L, s, 460, col(163, 163, 173))
+        // "6248 adım · %86"
+        let gray = col(163, 163, 173)
+        let unit = Renderer.textImage(Renderer.font(2, 22), "adım ·", gray)
+        bg.draw(unit, CX - unit.w / 2 + 6, 458)
+        _ = numberItem(&L, 22, gray, CX - unit.w / 2, 458, DataType.steps, 6240, Align.right)
+        let nd = Renderer.digitSet(Renderer.font(2, 22), gray, gray)
+        let pctImg = Renderer.textImage(Renderer.font(2, 15), "%", gray)
+        Templates.pctNumber(&L, nd, pctImg, CX + unit.w / 2 + 12 + 3 * nd.w, 458, DataType.battery, 85)
         return L
     }
 

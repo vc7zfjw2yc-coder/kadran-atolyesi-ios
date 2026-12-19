@@ -97,7 +97,7 @@ enum WxStamp {
 
     /// Hava durumunun altına küçük "↻ 20:30" koyar; kadranda hava yoksa bir şey eklemez
     static func addShort(_ L: inout Renderer.Layout, _ s: Design) -> Bool {
-        guard s.wxShort, ![97, 98, 99].contains(s.template), let at = ud.object(forKey: "xAt") as? Date else { return false }
+        guard s.wxShort, !Renderer.bare(s.template), let at = ud.object(forKey: "xAt") as? Date else { return false }
         let wx = L.items.filter { ($0.kind == 5 || $0.kind == 6) && $0.tag == nil && [Weather.typeTemp, Weather.typeUnit, Weather.typeIcon].contains($0.type) }
         guard wx.contains(where: { $0.type == Weather.typeTemp }) else { return addShortFree(&L, s, at) }
         var r = CGRect.null

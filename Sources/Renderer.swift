@@ -732,7 +732,7 @@ enum Renderer {
         var dropped: [String] = []
         var L = baseLayout(s, photo: photo)
         // pil açık ama kadranda pil yüzdesi yoksa: simge + sayı ekle (diğer eklerden önce, öncelikli)
-        if s.battery && ![97, 98, 99].contains(s.template) && !L.items.contains(where: { $0.kind == 6 && $0.type == DataType.battery }) {
+        if s.battery && !Renderer.bare(s.template) && !L.items.contains(where: { $0.kind == 6 && $0.type == DataType.battery }) {
             let sp = L.batSpot ?? (right: W / 2 + 40, y: H - 48)
             let firstBat = L.items.count
             let nd = digitSet(font(2, 26), .white, .white)
@@ -757,7 +757,7 @@ enum Renderer {
             for it in L.items[firstBat...] { it.tag = "pil" }
         }
         // isteğe bağlı dijital saat: her kadrana (özellikle analoglara), sürüklenebilir, kendi boyutunda çizilir
-        if s.digiOn == true && ![97, 98, 99].contains(s.template) && L.items.count + 3 <= 16 {
+        if s.digiOn == true && !Renderer.bare(s.template) && L.items.count + 3 <= 16 {
             let col = s.digiColor.map { pal($0) } ?? .white
             let k = s.size("dijital")
             let ck = Gallery.clk(s.digiFont ?? 2, Int(44 * k), W - 40, col, col)
@@ -767,34 +767,34 @@ enum Renderer {
             Templates.hhmm(&L, ck, x0, y0)
             for it in L.items[before...] { it.tag = "dijital" }
         }
-        if s.showWeather && ![97, 98, 99].contains(s.template) && !Gallery.hasWeather(L) && L.items.count + 3 <= 16 {
+        if s.showWeather && !Renderer.bare(s.template) && !Gallery.hasWeather(L) && L.items.count + 3 <= 16 {
             Gallery.weatherChip(&L, right: W - 40, y: 18, size: 26)
         }
-        if s.showLink && ![97, 98, 99].contains(s.template) && !L.items.contains(where: { $0.type == typeLink }) {
+        if s.showLink && !Renderer.bare(s.template) && !L.items.contains(where: { $0.type == typeLink }) {
             let ic = linkIcons()
             L.items.append(Item(5, ic, 56, 30, type: typeLink, sample: 1))
         }
-        if s.showCounter && ![97, 98, 99].contains(s.template) {
+        if s.showCounter && !Renderer.bare(s.template) {
             let f = font(2, 24)
             let img = textImage(f, s.counterText, ui(s))
             let it = Item(4, [img], W / 2 - img.w / 2, 14)
             it.tag = "sayac"
             L.items.append(it)
         }
-        if s.showNote, let t = s.noteText?.trimmingCharacters(in: .whitespaces), !t.isEmpty, ![97, 98, 99].contains(s.template) {
+        if s.showNote, let t = s.noteText?.trimmingCharacters(in: .whitespaces), !t.isEmpty, !Renderer.bare(s.template) {
             let img = textImage(font(2, 22), t, .white)
             let it = Item(4, [img], W / 2 - img.w / 2, 46)
             it.tag = "not"
             L.items.append(it)
         }
-        if s.showFx, ![97, 98, 99].contains(s.template) {
+        if s.showFx, !Renderer.bare(s.template) {
             let t = UserDefaults.standard.string(forKey: "fxText") ?? "Kurlar alınamadı"
             let img = textImage(font(2, 20), t, UIColor(red: 1, green: 0.85, blue: 0.4, alpha: 1))
             let it = Item(4, [img], W / 2 - img.w / 2, H - 96)
             it.tag = "doviz"
             L.items.append(it)
         }
-        if s.showMoney, ![97, 98, 99].contains(s.template) {
+        if s.showMoney, !Renderer.bare(s.template) {
             let lines = Money.faceLines()
             var y = H - (s.showFx ? 126 : 96) - max(0, lines.count - 1) * 26
             for (t, c) in lines {
@@ -805,13 +805,13 @@ enum Renderer {
                 y += 26
             }
         }
-        if s.showPrayer, ![97, 98, 99].contains(s.template) {
+        if s.showPrayer, !Renderer.bare(s.template) {
             let img = textImage(font(2, 22), Prayer.nextText(), UIColor(red: 0.55, green: 0.9, blue: 0.75, alpha: 1))
             let it = Item(4, [img], W / 2 - img.w / 2, 76)
             it.tag = "namaz"
             L.items.append(it)
         }
-        if s.showShift, ![97, 98, 99].contains(s.template) {
+        if s.showShift, !Renderer.bare(s.template) {
             let img = textImage(font(2, 20), s.shiftText, UIColor(red: 0.75, green: 0.8, blue: 1, alpha: 1))
             let it = Item(4, [img], W / 2 - img.w / 2, H - 124)
             it.tag = "vardiya"
@@ -819,7 +819,7 @@ enum Renderer {
         }
         // kısa güncelleme saati: hava durumunun altında yalnız sayı ("↻ 20"). Uzun yazıdan bağımsız ayar
         _ = WxStamp.addShort(&L, s)
-        if let fl = FaceLine.current(s), ![97, 98, 99].contains(s.template) {
+        if let fl = FaceLine.current(s), !Renderer.bare(s.template) {
             // cevapsız, yazı ya da araba: "Hava güncellendi" satırının yerine geçer, bitince hava yazısı geri gelir
             let wk = CGFloat(s.size("havasaat"))
             // en fazla hava yazısı kadar geniş olsun: o genişlik her kadranda sığıyor
@@ -830,7 +830,7 @@ enum Renderer {
             let it = Item(4, [img], W / 2 - img.w / 2, (L.wxTimeY ?? (H - 122)) - (L.wxTimeSmall ? 2 : 0))
             it.tag = "havasaat"
             L.items.append(it)
-        } else if s.showWxTime, s.wxStamp, UserDefaults.standard.object(forKey: "xAt") != nil, ![97, 98, 99].contains(s.template) {
+        } else if s.showWxTime, s.wxStamp, UserDefaults.standard.object(forKey: "xAt") != nil, !Renderer.bare(s.template) {
             let wk = CGFloat(s.size("havasaat")), col = UIColor(white: 1, alpha: L.wxTimeSmall ? 0.55 : 0.75)
             var fs = (L.wxTimeSmall ? 16 : 20) * wk
             let maxW = advance(font(2, fs), "Hava güncellendi 00:00")
@@ -847,7 +847,7 @@ enum Renderer {
                 b.tag = "havasaat"
                 L.items.append(b)
             }
-        } else if s.showWxTime, ![97, 98, 99].contains(s.template) {
+        } else if s.showWxTime, !Renderer.bare(s.template) {
             let at = UserDefaults.standard.object(forKey: "xAt") as? Date
             let f = DateFormatter(); f.dateFormat = "HH:mm"
             let wk = CGFloat(s.size("havasaat"))   // kullanıcının seçtiği boyut: yazı bu büyüklükte çizilir (net kalsın)
@@ -859,7 +859,7 @@ enum Renderer {
         // cevapsız sayısı canlı: yokken boş resim görünür
         LiveText.addMissed(&L, s)
         // telefon simgesi: saatin sağdaki alt tuşunun hizasında (dokunma yok, tuşun yerini gösterir)
-        if s.showTel, ![97, 98, 99].contains(s.template) {
+        if s.showTel, !Renderer.bare(s.template) {
             let b = Bitmap(38, 38)
             b.ctx.setFillColor(UIColor(red: 0.19, green: 0.82, blue: 0.35, alpha: 1).cgColor)
             b.ctx.fillEllipse(in: CGRect(x: 1, y: 1, width: 36, height: 36))
@@ -869,7 +869,7 @@ enum Renderer {
             L.items.append(it)
         }
         // konum (semt): her kadranda; zaten konum yazan kadranlarda iki kez yazılmaz
-        if s.showLoc, ![97, 98, 99].contains(s.template), !Renderer.hasOwnCity(s.template) {
+        if s.showLoc, !Renderer.bare(s.template), !Renderer.hasOwnCity(s.template) {
             let city = UserDefaults.standard.string(forKey: "xCity") ?? ""
             let cf = font(2, 20 * CGFloat(s.size("konum"))), cc = UIColor(red: 0.55, green: 0.8, blue: 1, alpha: 1)
             if let it = LiveText.cityItem(L, s, cf, cc) { L.items.append(it) } else {
@@ -881,7 +881,7 @@ enum Renderer {
             }
         }
         // telefonun pili ve ilk yağış saati: boş bir satıra yerleşir
-        if s.showTelPil, ![97, 98, 99].contains(s.template) {
+        if s.showTelPil, !Renderer.bare(s.template) {
             UIDevice.current.isBatteryMonitoringEnabled = true
             let lv = Int((UIDevice.current.batteryLevel * 100).rounded())
             let st = UIDevice.current.batteryState
@@ -893,7 +893,7 @@ enum Renderer {
             it.tag = "telpil"
             L.items.append(it)
         }
-        if s.showRain, ![97, 98, 99].contains(s.template) {
+        if s.showRain, !Renderer.bare(s.template) {
             let r = Renderer.rainText()
             let img = textImage(font(2, 18 * CGFloat(s.size("yagmur"))), r.0, r.1 ? UIColor(red: 0.55, green: 0.8, blue: 1, alpha: 1) : UIColor(white: 1, alpha: 0.55))
             let spot = Renderer.freeSpot(L, img.w, img.h, prefY: H - 100)
@@ -902,7 +902,7 @@ enum Renderer {
             L.items.append(it)
         }
         // kendi katmanların (yazı, şekil): ortada başlar, sürüklenir
-        if let cv = s.cv, ![97, 98, 99].contains(s.template) {
+        if let cv = s.cv, !Renderer.bare(s.template) {
             for l in cv.layers {
                 let img = Gallery.layerImage(l)
                 let it = Item(4, [img], W / 2 - img.w / 2, H / 2 - img.h / 2)
@@ -1188,6 +1188,9 @@ enum Renderer {
     }
 
     /// Semt adını kendi tasarımında zaten yazan kadranlar
+    /// Tasarımı birebir gösterilen kadranlar: ayarlardaki ek öğeler (konum, pil satırı, ikinci saat, hava saati, bağlantı…) eklenmez
+    static func bare(_ t: Int) -> Bool { [97, 98, 99].contains(t) || Gallery.pureFaces.contains(Gallery.name(t) ?? "") }
+
     static func hasOwnCity(_ t: Int) -> Bool {
         let n = Gallery.name(t) ?? ""
         return n.hasPrefix("Harita") || ["Hava şeridi", "Etkinlik paneli", "İnfograf ajanda", "Hava paneli", "Modüler sade", "Mavi halka hava", "Halka sayaçları", "Turuncu pusula", "Meşhur yer", "Meşhur yer büyük", "Modüler kutular", "Hava odaklı"].contains(n)
