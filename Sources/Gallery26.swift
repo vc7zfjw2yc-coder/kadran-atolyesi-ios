@@ -168,8 +168,7 @@ extension Gallery {
         sym(bg, "figure.walk", 20, aGreen, cx: CGFloat(CX - 74), cy: CGFloat(CY))
         aComp(&L, bg, cx: CX + 74, cy: CY, r: 33, color: aOrange, gauge: Templates.gaugeBattery)
         aPct(&L, size: 18, color: .white, cx: CX + 74, cy: CY)
-        aComp(&L, bg, cx: CX, cy: CY + 84, r: 33, color: aRed, gauge: Templates.gaugeHeart)
-        aNum(&L, DataType.heart, size: 21, color: .white, x: CX, cy: CY + 84, align: Align.center)
+        // alttaki nabız halkasının yerinde cevapsız çağrı (AppleMissed.manual)
         aHands(&L, cap: .white)
         return L
     }
@@ -301,7 +300,7 @@ extension Gallery {
         for p in subs { c.strokeEllipse(in: CGRect(x: p.0 - 38, y: p.1 - 38, width: 76, height: 76)) }
         var L = Renderer.Layout(bg: bg)
         aNum(&L, DataType.steps, size: 18, color: aGreen, x: subs[0].0, cy: subs[0].1, align: Align.center, sample: 6248)
-        aNum(&L, DataType.heart, size: 19, color: aRed, x: subs[1].0, cy: subs[1].1, align: Align.center)
+        // soldaki dairede nabız yerine cevapsız çağrı (AppleMissed.manual)
         aPct(&L, size: 18, color: aOrange, cx: subs[2].0, cy: subs[2].1)
         aHands(&L)
         return L

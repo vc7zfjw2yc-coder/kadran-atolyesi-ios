@@ -13,6 +13,14 @@ enum AppleMissed {
 
     static let red = UIColor(red: 1, green: 0.27, blue: 0.23, alpha: 1)   // Apple kırmızısı
 
+    /// Kullanıcının seçtiği yerler (bir şeyi çıkarıp yerine): yazının ortası x, ortası y, kısa yazı ("☎ 2"), boyut
+    static let manual: [String: (cx: Int, cy: Int, short: Bool, size: CGFloat)] = [
+        "Meridyen ak": (Renderer.W / 2, Renderer.H / 2 + 84, false, 20),
+        "Kronograf pro": (Renderer.W / 2 - 73, Renderer.H / 2 + 9, true, 21),
+        "Tam daire halka": (Renderer.W / 2, 352, false, 20),
+        "Siyah beyaz": (Renderer.W / 2, Renderer.H / 2 + 150, false, 20),
+    ]
+
     /// Canlı öğe sayısı (güncelleme saati parçaları tek öğe sayılır: kalabalıkta birleşiyorlar)
     static func liveCount(_ L: Renderer.Layout) -> Int {
         let b = Renderer.bakeSet(L)
@@ -32,26 +40,39 @@ enum AppleMissed {
         let old = Renderer.appleFonts
         Renderer.appleFonts = true
         defer { Renderer.appleFonts = old }
+        if let m = manual[Gallery.name(s.template) ?? ""] {
+            let ws = Renderer.wordSet(Renderer.font(2, m.size), (1...4).map { "\u{260E}\u{FE0E} \($0)" + ($0 == 4 ? "+" : "") + (m.short ? "" : " cevapsız") }, red)
+            place(&L, ws, x: m.cx - ws.w / 2, y: m.cy - ws.h / 2)
+            return
+        }
         let words = (1...4).map { "\u{260E}\u{FE0E} \($0)" + ($0 == 4 ? "+" : "") + " cevapsız" }
         var fs: CGFloat = 20
         var ws = Renderer.wordSet(Renderer.font(2, fs), words, red)
         guard let spot = findSpot(L, w: ws.w, h: ws.h) ?? {
-            fs = 17
-            ws = Renderer.wordSet(Renderer.font(2, fs), words, red)
-            return findSpot(L, w: ws.w, h: ws.h)
+            for f: CGFloat in [17, 15] {
+                fs = f
+                ws = Renderer.wordSet(Renderer.font(2, fs), words, red)
+                if let sp = findSpot(L, w: ws.w, h: ws.h) { return sp }
+            }
+            return nil
         }() else { lastResult = "boş yer yok"; return }
         // kırmızı zeminde okunmuyorsa (pembe, mor, mavi…) beyaz ya da koyu yazı
         let col = readable(on: spot.bg)
         if col != red { ws = Renderer.wordSet(Renderer.font(2, fs), words, col) }
 
-        // sayı öğesi iki basamak yazar: soldaki hep boş, sağdaki yazı (0: yok, 6…9: 1…4+)
+        place(&L, ws, x: spot.x, y: spot.y)
+    }
+
+    /// Sayı öğesi iki basamak yazar: soldaki hep boş, sağdaki yazı (0: yok, 6…9: 1…4+)
+    static func place(_ L: inout Renderer.Layout, _ ws: (imgs: [Bitmap], w: Int, h: Int), x: Int, y: Int) {
         let w = ws.w, h = ws.h
+        guard x - w >= 0 else { lastResult = "sol taşma"; return }
         let empty = Bitmap(w, h)
-        let it = Renderer.Item(6, [Bitmap](repeating: empty, count: 6) + ws.imgs, spot.x - w, spot.y,
+        let it = Renderer.Item(6, [Bitmap](repeating: empty, count: 6) + ws.imgs, x - w, y,
                                type: LiveText.typeMissed, align: Align.left, dw: w, dh: h, sample: LiveText.value(MissedCalls.count))
         it.tag = "cevapsiz"
         L.items.append(it)
-        lastResult = "yer \(spot.x),\(spot.y)"
+        lastResult = "yer \(x),\(y)"
     }
 
     static func lum(_ r: CGFloat, _ g: CGFloat, _ b: CGFloat) -> CGFloat {
