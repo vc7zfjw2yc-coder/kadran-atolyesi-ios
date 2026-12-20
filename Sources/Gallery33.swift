@@ -265,7 +265,9 @@ extension Gallery {
         }
         let e = wxExtra()
         let glass = UIColor(white: 1, alpha: 0.18)
-        roundIcon(bg, cx: 46, cy: 44, r: 26, fill: glass, symbols: ["list.bullet"], symColor: .white, symSize: 22)
+        // sol üst: pil (canlı halka ve yüzde)
+        bg.ctx.setFillColor(glass.cgColor)
+        bg.ctx.fillEllipse(in: CGRect(x: 20, y: 18, width: 52, height: 52))
         bg.ctx.setFillColor(glass.cgColor)
         bg.ctx.fillEllipse(in: CGRect(x: CGFloat(W) - 72, y: 18, width: 52, height: 52))
         if e.hasLoHi { text(bg, "Y:\(e.hi)° D:\(e.lo)°", 2, 24, .white, cx: CGFloat(CX), cy: 298) }
@@ -306,6 +308,10 @@ extension Gallery {
         let ck = clk(2, 30, 120, .white, .white)
         putClock(&L, ck, 30)
         liveIcon(&L, 34, W - 46 - 17, 44 - 17)
+        let pr = Renderer.Item(5, fullRing(52, 4, aGreen, UIColor(white: 1, alpha: 0.25)), 20, 18, type: Templates.gaugeBattery, sample: 8)
+        pr.tag = "halka"
+        L.items.append(pr)
+        aPct(&L, size: 15, color: .white, cx: 46, cy: 44)
         cityLive(&L, bg, size: 30, color: .white, x: CX, cy: 112, align: Align.center, maxW: 320)
         liveTemp(&L, 104, .white, x: CX - 6, y: 192, align: Align.center, degSize: 80)
         wxWords(&L, x: CX, cy: 266, size: 24, color: UIColor(white: 1, alpha: 0.85), align: Align.center)
