@@ -13,6 +13,7 @@ struct KadranApp: App {
     init() {
         if ProcessInfo.processInfo.arguments.contains("-faceCheck") { FaceCheck.run(); exit(0) }
         BackgroundSync.shared.register()
+        Gallery.EarthPhoto.fetch()   // İnfograf kadranlarındaki gerçek dünya fotoğrafı
         // iOS konum değişince uygulamayı arka planda yeniden başlatırsa ekran açılmaz; konum takibini yeniden kurmak için modeli hemen oluştur
         let d = UserDefaults.standard
         if d.bool(forKey: "followCity") || d.bool(forKey: "followMap") { _ = Model.shared }

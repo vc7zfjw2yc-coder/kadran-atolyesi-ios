@@ -11,8 +11,18 @@ extension Gallery {
     ]
     static let extra31Names = extra31.map { $0.0 }
 
-    /// Sol üstteki dünya: yeşil kara, mavi okyanus (SF dünya simgesi), hafif parlaklık
+    /// Sol üstteki dünya: gerçek fotoğraf (NASA, Apollo 17 "Mavi Bilye", kamu malı). İnmemişse çizim kullanılır.
     static func earth(_ b: Bitmap, cx: CGFloat, cy: CGFloat, r: CGFloat) {
+        if let img = EarthPhoto.cached {
+            let c = b.ctx
+            c.saveGState()
+            c.addEllipse(in: CGRect(x: cx - r, y: cy - r, width: 2 * r, height: 2 * r)); c.clip()
+            let s = r * 2 * 1.06   // fotoğrafın kenarındaki siyah payı kesmek için biraz büyük
+            b.draw(img, CGRect(x: cx - s / 2, y: cy - s / 2, width: s, height: s))
+            c.restoreGState()
+            return
+        }
+        EarthPhoto.fetch()
         let c = b.ctx
         c.setFillColor(col(76, 160, 70).cgColor)
         c.fillEllipse(in: CGRect(x: cx - r + 2, y: cy - r + 2, width: 2 * r - 4, height: 2 * r - 4))
@@ -24,6 +34,32 @@ extension Gallery {
             c.drawRadialGradient(g, startCenter: CGPoint(x: cx - r * 0.4, y: cy - r * 0.4), startRadius: 0, endCenter: CGPoint(x: cx, y: cy), endRadius: r * 1.05, options: [])
         }
         c.restoreGState()
+    }
+
+    /// Dünya fotoğrafı: bir kez internetten indirilir, telefonda saklanır
+    enum EarthPhoto {
+        static let url = URL(string: "https://upload.wikimedia.org/wikipedia/commons/thumb/9/97/The_Earth_seen_from_Apollo_17.jpg/640px-The_Earth_seen_from_Apollo_17.jpg")!
+        static var file: URL { FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("earth.jpg") }
+        private static var memo: CGImage?
+        private static var busy = false
+        static var cached: CGImage? {
+            if let m = memo { return m }
+            guard let d = try? Data(contentsOf: file), let im = UIImage(data: d)?.cgImage else { return nil }
+            memo = im
+            return im
+        }
+        static func fetch() {
+            guard cached == nil, !busy else { return }
+            busy = true
+            var req = URLRequest(url: url)
+            req.setValue("KadranAtolyesi/1.0 (iOS)", forHTTPHeaderField: "User-Agent")
+            URLSession.shared.dataTask(with: req) { data, _, _ in
+                defer { busy = false }
+                guard let data, UIImage(data: data) != nil else { return }
+                try? FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+                try? data.write(to: file)
+            }.resume()
+        }
     }
 
     /// Alt yuvarlak gösterge: koyu daire, açık alt kısımlı renk geçişli yay (sabit)
