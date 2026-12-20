@@ -298,8 +298,8 @@ extension Gallery {
             }
         }
         var L = Renderer.Layout(bg: bg)
-        let ck = clk(2, 30, 120, .white, .white)
-        putClock(&L, ck, 30)
+        let ck = clk(2, 44, 196, .white, .white)
+        putClock(&L, ck, 32)
         liveIcon(&L, 42, W - 64 - 21, 58 - 21)
         // sol üst pil: köşenin yuvarlağına girmesin diye içeride ve büyük
         let pr = Renderer.Item(5, fullRing(64, 5, aGreen, UIColor(white: 1, alpha: 0.25)), 32, 26, type: Templates.gaugeBattery, sample: 8)
