@@ -25,7 +25,7 @@ enum AppleMissed {
         "Pusulalı modüler": (Renderer.W / 2, 440, false, 20),
         "Köşe yazılı analog": (Renderer.W / 2, Renderer.H / 2 + 120, false, 20),
         "Rakamlı yardımcı": (Renderer.W / 2, Renderer.H - 44, false, 17),
-        "Bulutlu hava": (Renderer.W / 2, 360, false, 19),
+        "Gerçek hava": (Renderer.W / 2, 360, false, 19),
         "Sade yardımcı": (Renderer.W / 2, Renderer.H - 44, false, 17),
         "Siyah beyaz": (Renderer.W / 2, Renderer.H / 2 + 150, false, 20),
     ]

@@ -10,7 +10,7 @@ extension Gallery {
         ("Pusulalı modüler", catNewApple7, { ngCompass($0) }),
         ("Köşe yazılı analog", catNewApple7, { ngCorners($0) }),
         ("Rakamlı yardımcı", catNewApple7, { ngUtility($0, numbers: true) }),
-        ("Bulutlu hava", catNewApple7, { ngCloudy($0) }),
+        ("Gerçek hava", catNewApple7, { ngCloudy($0) }),
         ("Sade yardımcı", catNewApple7, { ngUtility($0, numbers: false) }),
     ]
     static let extra33Names = extra33.map { $0.0 }
@@ -222,19 +222,51 @@ extension Gallery {
         return L
     }
 
-    // MARK: 5 · Bulutlu hava
+    // MARK: 5 · Gerçek hava: arka planda havaya göre gerçek fotoğraf (Commons, kamu malı / CC0)
+
+    /// Şu anki havanın fotoğraf adı (wx_<ad>.jpg, derlemede uygulamaya konur)
+    static func skyPhotoName() -> String {
+        let d = UserDefaults.standard
+        let c = d.object(forKey: "cCode") as? Int ?? 2, day = WeatherFetcher.dayNow
+        switch c {
+        case 0: return day ? "acik_gunduz" : "acik_gece"
+        case 1, 2: return day ? "parcali_gunduz" : "parcali_gece"
+        case 3: return "bulutlu"
+        case 45, 48: return "sisli"
+        case 51...67, 80...82: return "yagmurlu"
+        case 71...77, 85, 86: return "karli"
+        default: return "firtina"
+        }
+    }
+    static func skyPhoto() -> CGImage? {
+        guard let u = Bundle.main.url(forResource: "wx_" + skyPhotoName(), withExtension: "jpg"),
+              let d = try? Data(contentsOf: u), let im = UIImage(data: d)?.cgImage else { return nil }
+        return im
+    }
 
     static func ngCloudy(_ s: Design) -> Renderer.Layout {
         let bg = black(), c = bg.ctx
-        vgrad(bg, CGRect(x: 0, y: 0, width: W, height: H), [96, 92, 128], [128, 118, 150])
-        // yumuşak bulutlar
-        c.saveGState()
-        for (x, y, rw, rh, a) in [(60.0, 150.0, 160.0, 60.0, 0.16), (300.0, 120.0, 190.0, 70.0, 0.14), (180.0, 300.0, 240.0, 80.0, 0.12), (80.0, 420.0, 200.0, 70.0, 0.10), (340.0, 400.0, 180.0, 60.0, 0.12)] as [(CGFloat, CGFloat, CGFloat, CGFloat, CGFloat)] {
-            c.setShadow(offset: .zero, blur: 40, color: UIColor(white: 1, alpha: a).cgColor)
-            c.setFillColor(UIColor(white: 1, alpha: a).cgColor)
-            c.fillEllipse(in: CGRect(x: x - rw / 2, y: y - rh / 2, width: rw, height: rh))
+        if let img = skyPhoto() {
+            bg.draw(img, CGRect(x: 0, y: 0, width: W, height: H))
+            // yazılar okunsun: üstte ve altta koyulaşma, gece ayrıca biraz daha koyu
+            let cs = CGColorSpaceCreateDeviceRGB()
+            let night = !WeatherFetcher.dayNow
+            c.setFillColor(UIColor(white: 0, alpha: night ? 0.22 : 0.12).cgColor); c.fill(CGRect(x: 0, y: 0, width: W, height: H))
+            if let g = CGGradient(colorsSpace: cs, colors: [UIColor(white: 0, alpha: 0.55).cgColor, UIColor(white: 0, alpha: 0).cgColor] as CFArray, locations: [0, 1]) {
+                c.drawLinearGradient(g, start: CGPoint(x: 0, y: 0), end: CGPoint(x: 0, y: 170), options: [])
+            }
+            if let g = CGGradient(colorsSpace: cs, colors: [UIColor(white: 0, alpha: 0).cgColor, UIColor(white: 0, alpha: 0.6).cgColor] as CFArray, locations: [0, 1]) {
+                c.drawLinearGradient(g, start: CGPoint(x: 0, y: 280), end: CGPoint(x: 0, y: CGFloat(H)), options: [])
+            }
+            // ortadaki büyük yazının arkası hafif koyu
+            c.saveGState()
+            c.setShadow(offset: .zero, blur: 60, color: UIColor(white: 0, alpha: 0.35).cgColor)
+            c.setFillColor(UIColor(white: 0, alpha: 0.18).cgColor)
+            c.fillEllipse(in: CGRect(x: 60, y: 90, width: CGFloat(W) - 120, height: 230))
+            c.restoreGState()
+        } else {
+            vgrad(bg, CGRect(x: 0, y: 0, width: W, height: H), [96, 92, 128], [128, 118, 150])
         }
-        c.restoreGState()
         let e = wxExtra()
         let glass = UIColor(white: 1, alpha: 0.18)
         roundIcon(bg, cx: 46, cy: 44, r: 26, fill: glass, symbols: ["list.bullet"], symColor: .white, symSize: 22)
@@ -242,7 +274,7 @@ extension Gallery {
         bg.ctx.fillEllipse(in: CGRect(x: CGFloat(W) - 72, y: 18, width: 52, height: 52))
         if e.hasLoHi { text(bg, "Y:\(e.hi)° D:\(e.lo)°", 2, 24, .white, cx: CGFloat(CX), cy: 298) }
         // alttaki üç gösterge: UV, rüzgâr, nem (gönderildiği andaki değerler)
-        let soft = UIColor(white: 0.1, alpha: 0.35)
+        let soft = UIColor(white: 0, alpha: 0.45)
         for (i, cx) in [85, CX, W - 85].enumerated() {
             let r: CGFloat = 40
             c.setFillColor(soft.cgColor); c.fillEllipse(in: CGRect(x: CGFloat(cx) - r, y: 430 - r, width: 2 * r, height: 2 * r))

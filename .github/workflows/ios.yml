@@ -18,6 +18,8 @@ jobs:
           curl -fSL --retry 3 -A "KadranAtolyesi/1.0 (github actions; vc7zfjw2yc-coder)" -o /tmp/earth_src.jpg "https://upload.wikimedia.org/wikipedia/commons/9/97/The_Earth_seen_from_Apollo_17.jpg" || { curl -fSL --retry 3 -o /tmp/earth_src.jpg "https://images-assets.nasa.gov/image/as17-148-22727/as17-148-22727~medium.jpg" && sips -r 180 /tmp/earth_src.jpg >/dev/null; } || echo "dunya fotografi inmedi"
           test -f /tmp/earth_src.jpg && sips -Z 420 -s format jpeg /tmp/earth_src.jpg --out Resources/earth.jpg >/dev/null || true
           ls -la Resources/earth.jpg || true
+      - name: Hava fotograflari (Commons, kamu mali / CC0)
+        run: bash tools/wx_fetch.sh || true
       - name: XcodeGen
         run: |
           which xcodegen || brew install xcodegen
