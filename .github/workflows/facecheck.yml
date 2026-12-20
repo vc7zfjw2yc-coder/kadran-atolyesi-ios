@@ -3,6 +3,9 @@ name: Kadran denetimi
 on:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   check:
     runs-on: macos-15-intel
@@ -36,7 +39,16 @@ jobs:
           grep TASMA out/rapor.txt || echo TASMA-yok
           # günlük uzun çıktıyı yarıda kesiyor: yalnız sorunlular
           grep KISACHECK out/rapor.txt | grep -E "YOK|ÇAKIŞMA|Hava saati|Modüler sade" | cut -c11- || true
+          grep APPLECEV out/rapor.txt || true
           sleep 10
+      - name: Apple kadran resimlerini dala koy
+        run: |
+          mkdir -p /tmp/pub && cd /tmp/pub
+          for t in $(grep APPLECEV $GITHUB_WORKSPACE/out/rapor.txt | cut -d'|' -f2); do f=$(printf "%03d" $t); cp $GITHUB_WORKSPACE/out/$f-cevapsiz.png . 2>/dev/null || true; done
+          cp $GITHUB_WORKSPACE/out/rapor.txt .
+          git init -q && git checkout -q -b facecheck-out
+          git add -A && git -c user.name=ci -c user.email=ci@x commit -qm out
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" facecheck-out
       - uses: actions/upload-artifact@v4
         with:
           name: kadran-denetimi
