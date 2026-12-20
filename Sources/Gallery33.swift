@@ -267,9 +267,9 @@ extension Gallery {
         let glass = UIColor(white: 1, alpha: 0.18)
         // sol üst: pil (canlı halka ve yüzde)
         bg.ctx.setFillColor(glass.cgColor)
-        bg.ctx.fillEllipse(in: CGRect(x: 32, y: 26, width: 64, height: 64))
+        bg.ctx.fillEllipse(in: CGRect(x: 26, y: 20, width: 76, height: 76))
         bg.ctx.setFillColor(glass.cgColor)
-        bg.ctx.fillEllipse(in: CGRect(x: CGFloat(W) - 96, y: 26, width: 64, height: 64))
+        bg.ctx.fillEllipse(in: CGRect(x: CGFloat(W) - 102, y: 20, width: 76, height: 76))
         if e.hasLoHi { text(bg, "Y:\(e.hi)° D:\(e.lo)°", 2, 24, .white, cx: CGFloat(CX), cy: 298) }
         // alttaki üç gösterge: UV, rüzgâr, nem (gönderildiği andaki değerler)
         let soft = UIColor(white: 0, alpha: 0.45)
@@ -300,12 +300,12 @@ extension Gallery {
         var L = Renderer.Layout(bg: bg)
         let ck = clk(2, 44, 196, .white, .white)
         putClock(&L, ck, 32)
-        liveIcon(&L, 42, W - 64 - 21, 58 - 21)
+        liveIcon(&L, 48, W - 64 - 24, 58 - 24)
         // sol üst pil: köşenin yuvarlağına girmesin diye içeride ve büyük
-        let pr = Renderer.Item(5, fullRing(64, 5, aGreen, UIColor(white: 1, alpha: 0.25)), 32, 26, type: Templates.gaugeBattery, sample: 8)
+        let pr = Renderer.Item(5, fullRing(76, 5, aGreen, UIColor(white: 1, alpha: 0.25)), 26, 20, type: Templates.gaugeBattery, sample: 8)
         pr.tag = "halka"
         L.items.append(pr)
-        aPct(&L, size: 18, color: .white, cx: 64, cy: 58)
+        aPct(&L, size: 23, color: .white, cx: 64, cy: 58)
         var li = Renderer.linkIcons(20)
         if li[0].w > 70 { li = Renderer.linkIcons(Int(20 * 70 / CGFloat(li[0].w))) }   // geniş simge stili dairenin içine sığsın
         L.items.append(Renderer.Item(5, li, CX - li[0].w / 2, 430 - li[0].h / 2, type: Renderer.typeLink, sample: 1))
