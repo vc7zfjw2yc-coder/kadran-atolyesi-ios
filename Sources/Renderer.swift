@@ -869,6 +869,7 @@ enum Renderer {
         }
         // cevapsız sayısı canlı: yokken boş resim görünür
         LiveText.addMissed(&L, s)
+        AppleMissed.add(&L, s)   // Apple tarzı kadranlar: boş bir yer bulunursa
         // telefon simgesi: saatin sağdaki alt tuşunun hizasında (dokunma yok, tuşun yerini gösterir)
         if s.showTel, !Renderer.bare(s.template) {
             let b = Bitmap(38, 38)

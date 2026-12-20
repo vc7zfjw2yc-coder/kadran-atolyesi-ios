@@ -63,7 +63,14 @@ enum FaceCheck {
             MissedCalls.count = 0
             // aynı kadran, cevapsız arama varken
             MissedCalls.count = 2
-            let L2 = Renderer.layout(d, photo: nil)
+            var d2 = d; d2.showMissed = true
+            let L2 = Renderer.layout(d2, photo: nil)
+            if AppleMissed.isApple(t.template) {
+                let b2 = Renderer.bakeSet(L2)
+                let live = L2.items.filter { $0.kind != 8 && !b2.contains(ObjectIdentifier($0)) }
+                let placed = L2.items.contains { $0.tag == "cevapsiz" }
+                lines.append("APPLECEV|\(t.template)|\(t.name)|" + (placed ? "VAR" : "YOK") + "|\(AppleMissed.lastResult)|canli=\(live.count)|" + live.map { Renderer.itemName($0) }.joined(separator: ","))
+            }
             lines.append("CEVAPSIZ|\(t.template)|\(t.name)|" + (L2.items.contains { $0.tag == "havasaat" } ? "var" : "YOK"))
             if let png = UIImage(cgImage: Renderer.compose(L2).scaled(205, 251).cgImage).pngData() {
                 try? png.write(to: dir.appendingPathComponent(String(format: "%03d", t.template) + "-cevapsiz.png"))
