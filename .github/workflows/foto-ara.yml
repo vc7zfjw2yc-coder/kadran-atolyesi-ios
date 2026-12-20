@@ -1,0 +1,24 @@
+name: Hava fotografi adaylari
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  ara:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ara ve indir
+        run: |
+          mkdir -p /tmp/pub && cd /tmp/pub
+          python3 $GITHUB_WORKSPACE/tools/foto_ara.py
+          ls aday | wc -l
+      - name: Dala koy
+        run: |
+          cd /tmp/pub/aday
+          git init -q && git checkout -q -b foto-aday
+          git add -A && git -c user.name=ci -c user.email=ci@x commit -qm aday
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" foto-aday
