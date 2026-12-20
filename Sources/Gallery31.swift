@@ -11,19 +11,17 @@ extension Gallery {
     ]
     static let extra31Names = extra31.map { $0.0 }
 
-    /// Sol üstteki dünya (sabit çizim)
+    /// Sol üstteki dünya: yeşil kara, mavi okyanus (SF dünya simgesi), hafif parlaklık
     static func earth(_ b: Bitmap, cx: CGFloat, cy: CGFloat, r: CGFloat) {
         let c = b.ctx
+        c.setFillColor(col(76, 160, 70).cgColor)
+        c.fillEllipse(in: CGRect(x: cx - r + 2, y: cy - r + 2, width: 2 * r - 4, height: 2 * r - 4))
+        symAny(b, ["globe.europe.africa.fill", "globe"], r * 1.62, col(28, 92, 200), cx: cx, cy: cy)
         c.saveGState()
         c.addEllipse(in: CGRect(x: cx - r, y: cy - r, width: 2 * r, height: 2 * r)); c.clip()
         let cs = CGColorSpaceCreateDeviceRGB()
-        if let g = CGGradient(colorsSpace: cs, colors: [col(70, 140, 230).cgColor, col(10, 40, 120).cgColor] as CFArray, locations: [0, 1]) {
-            c.drawRadialGradient(g, startCenter: CGPoint(x: cx - r * 0.3, y: cy - r * 0.3), startRadius: 0, endCenter: CGPoint(x: cx, y: cy), endRadius: r * 1.1, options: [.drawsAfterEndLocation])
-        }
-        c.setFillColor(col(70, 150, 80).cgColor)
-        for blob in [(-0.2, -0.25, 0.32), (0.25, 0.05, 0.28), (-0.05, 0.35, 0.22), (0.35, -0.4, 0.15)] {
-            let br = r * CGFloat(blob.2)
-            c.fillEllipse(in: CGRect(x: cx + r * CGFloat(blob.0) - br, y: cy + r * CGFloat(blob.1) - br * 0.8, width: 2 * br, height: 1.6 * br))
+        if let g = CGGradient(colorsSpace: cs, colors: [UIColor(white: 1, alpha: 0.28).cgColor, UIColor(white: 0, alpha: 0.0).cgColor, UIColor(white: 0, alpha: 0.45).cgColor] as CFArray, locations: [0, 0.5, 1]) {
+            c.drawRadialGradient(g, startCenter: CGPoint(x: cx - r * 0.4, y: cy - r * 0.4), startRadius: 0, endCenter: CGPoint(x: cx, y: cy), endRadius: r * 1.05, options: [])
         }
         c.restoreGState()
     }
@@ -52,7 +50,7 @@ extension Gallery {
         L.items.append(Renderer.Item(6, nd.imgs, right, dayCy - nd.h / 2, type: DataType.day, align: Align.right, dw: nd.w, dh: nd.h, sample: t.day))
         let dw = sideWords(f, Renderer.days, aRed, left: false)
         L.items.append(Renderer.Item(5, dw.imgs, right - 2 * nd.w - 8 - dw.w, dayCy - dw.h / 2, type: DataType.weekday, sample: t.dow))
-        let ck = clk(2, clockH, 250, .white, .white)
+        let ck = clk(2, clockH, 212, .white, .white)
         putClock(&L, ck, clockTop, x: right - (4 * ck.dw + ck.cw))
     }
 
@@ -96,6 +94,7 @@ extension Gallery {
         var L = Renderer.Layout(bg: bg)
         infoTopRight(&L, right: 352, dayCy: 60, clockTop: 88, clockH: 68)
         liveTemp(&L, 24, aCyan, x: 40, y: 207, align: Align.left)
+        updStamp(&L, x: 372, cy: 207, size: 18, color: aGray, align: Align.right)
         // aktivite halkaları
         let rings: [(Int, UIColor, Int)] = [(42, col(250, 17, 79), Templates.gaugeSteps), (32, col(166, 255, 0), Templates.gaugeHeart), (22, col(0, 216, 255), Templates.gaugeBattery)]
         for rg in rings {
@@ -139,11 +138,19 @@ extension Gallery {
         L.items.append(Renderer.Item(6, nd.imgs, 58 + dw.w + 8, 220 - nd.h / 2, type: DataType.day, align: Align.left, dw: nd.w, dh: nd.h, sample: t.day))
         let mw = sideWords(f, ["OCA", "ŞUB", "MAR", "NİS", "MAY", "HAZ", "TEM", "AĞU", "EYL", "EKİ", "KAS", "ARA"], .white, left: true)
         L.items.append(Renderer.Item(5, mw.imgs, 58 + dw.w + 8 + 2 * nd.w + 10, 220 - mw.h / 2, type: DataType.month, sample: t.month))
-        cityLive(&L, bg, size: 27, color: .white, x: 58, cy: 253, align: Align.left, maxW: 300)
+        cityLive(&L, bg, size: 27, color: .white, x: 58, cy: 253, align: Align.left, maxW: 190)
+        updStamp(&L, x: 372, cy: 253, size: 18, color: aGray, align: Align.right)
         wxWords(&L, x: 58, cy: 289, size: 27, color: col(100, 170, 255), align: Align.left)
         aNum(&L, DataType.heart, size: 22, color: .white, x: 113, cy: 377, align: Align.center)
         aNum(&L, DataType.steps, size: 17, color: .white, x: Int(mc.x), cy: Int(mc.y) - 6, align: Align.center, sample: 6248)
-        liveTemp(&L, 20, .white, x: Int(rc.x), y: Int(rc.y) - 6, align: Align.center)
+        let td = Renderer.digitSet(Renderer.font(2, 20), .white, .white)
+        let minus = Bitmap(td.w, td.h)
+        minus.ctx.setFillColor(UIColor.white.cgColor)
+        minus.ctx.fill(CGRect(x: CGFloat(td.w) * 0.2, y: CGFloat(td.h) * 0.46, width: CGFloat(td.w) * 0.6, height: max(2, CGFloat(td.h) * 0.09)))
+        let tt = Renderer.Item(6, td.imgs, Int(rc.x), Int(rc.y) - 6 - td.h / 2, type: Weather.typeTemp, align: Align.center, dw: td.w, dh: td.h, sample: 4)
+        tt.minus = minus; tt.tag = "sabit_hava"
+        L.items.append(tt)
+        text(bg, "°", 2, 16, .white, cx: rc.x + CGFloat(td.w) + 5, cy: rc.y - 12)
         return L
     }
 }
