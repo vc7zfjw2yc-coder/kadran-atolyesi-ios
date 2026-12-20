@@ -4,7 +4,7 @@ import UIKit
 /// Yer yoksa ya da kadran öğe sınırındaysa (15) eklenmez; FaceCheck bunu raporlar.
 enum AppleMissed {
     static var faceNames: Set<String> {
-        Set(Gallery.extra26Names + Gallery.extra27Names + Gallery.extra28Names + Gallery.extra29Names + Gallery.extra30Names + Gallery.extra31Names + Gallery.extra32Names)
+        Set(Gallery.extra26Names + Gallery.extra27Names + Gallery.extra28Names + Gallery.extra29Names + Gallery.extra30Names + Gallery.extra31Names + Gallery.extra32Names + Gallery.extra33Names)
     }
     static func isApple(_ t: Int) -> Bool { faceNames.contains(Gallery.name(t) ?? "") }
 
@@ -21,6 +21,12 @@ enum AppleMissed {
         "Dijital ince mavi": (Renderer.W / 2 + 62, 452, false, 18),
         "Çelik sade": (Renderer.W / 2, Renderer.H / 2 + 122, false, 20),
         "Çelik bilgi": (Renderer.W / 2, 458, false, 19),
+        "Lacivert kronograf": (Renderer.W / 2, Renderer.H - 40, false, 18),
+        "Pusulalı modüler": (Renderer.W / 2, 440, false, 20),
+        "Köşe yazılı analog": (Renderer.W / 2, Renderer.H / 2 + 120, false, 20),
+        "Rakamlı yardımcı": (Renderer.W / 2, Renderer.H - 44, false, 17),
+        "Bulutlu hava": (Renderer.W / 2, 360, false, 19),
+        "Sade yardımcı": (Renderer.W / 2, Renderer.H - 44, false, 17),
         "Siyah beyaz": (Renderer.W / 2, Renderer.H / 2 + 150, false, 20),
     ]
 
