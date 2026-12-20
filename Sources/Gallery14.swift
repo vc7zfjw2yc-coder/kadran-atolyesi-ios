@@ -44,8 +44,8 @@ extension Gallery {
         if !LiveText.addCity(&L, 38, blueSky, x: 63, cy: 236, maxW: W - 63 - 8) { leftText(bg, e.city, 2, 38, blueSky, x: 66, cy: 236) }
         let dw = Renderer.wordSet(Renderer.font(2, 30), Renderer.days, redDay)
         L.items.append(Renderer.Item(5, dw.imgs, 34, 60, type: DataType.weekday, sample: Templates.now().dow))
-        _ = numberItem(&L, 50, .white, 34, 96, DataType.day, Templates.now().day, Align.left, font: 3)
-        let ck = clk(3, 118, W - 170, .white, .white)
+        _ = numberItem(&L, 50, .white, 34, 96, DataType.day, Templates.now().day, Align.left, font: 2)
+        let ck = clk(2, 118, W - 170, .white, .white)
         putClock(&L, ck, 58, x: W - 24 - (4 * ck.dw + ck.cw))
         tempAndWords(&L, s, x: 30, y: 266, size: 38)
         L.batSpot = (right: W / 2 + 30, y: 16)
