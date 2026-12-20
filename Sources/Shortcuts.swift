@@ -49,11 +49,47 @@ struct KadranShortcuts: AppShortcutsProvider {
         AppShortcut(intent: StopWatchTimerIntent(), phrases: [
             "\(.applicationName) sayacı durdur",
         ])
+        AppShortcut(intent: NextFaceIntent(), phrases: [
+            "\(.applicationName) sonraki kadran",
+            "\(.applicationName) kadranı değiştir",
+            "\(.applicationName) sıradaki kadran",
+        ])
         AppShortcut(intent: ClearMissedIntent(), phrases: [
             "\(.applicationName) cevapsızı sıfırla",
         ])
         AppShortcut(intent: CarParkedIntent(), phrases: [
             "\(.applicationName) arabayı park ettim",
         ])
+    }
+}
+
+
+/// Favori kadranlardan sıradakini saate gönderir. Saat bizim kadranlardan yalnız birini tutuyor;
+/// kadranın tamamı arka planda yarıda kalabildiği için uygulama öne açılır, gönderim bitince kapatılabilir.
+struct NextFaceIntent: AppIntent {
+    static var title: LocalizedStringResource = "Sıradaki favori kadran"
+    static var description = IntentDescription("Kadran Atölyesi'nde favorilere (♥) eklediğin kadranlardan sıradakini saate gönderir. Ana ekrana ya da Siri'ye eklenebilir.")
+    static var openAppWhenRun = true
+
+    @MainActor
+    func perform() async throws -> some IntentResult & ProvidesDialog {
+        let r = Model.shared.nextFavorite()
+        return .result(dialog: IntentDialog(stringLiteral: r))
+    }
+}
+
+extension Model {
+    /// Favorilerde şu anki kadrandan sonrakini seçip gönderir; ne olduğunu anlatan yazıyı döner
+    @discardableResult
+    func nextFavorite() -> String {
+        let favs = (UserDefaults.standard.array(forKey: "favs") as? [Int] ?? []).filter { t in Gallery.all.contains { $0.template == t } }
+        guard !favs.isEmpty else { return "Önce galeride kadranların ♥ işaretine basıp favorilere ekle." }
+        guard deviceId != nil else { return "Önce Kadran Atölyesi'nde saati seç." }
+        guard !busy else { return "Saate gönderim sürüyor, bitince yeniden dene." }
+        let next = favs[((favs.firstIndex(of: d.template) ?? -1) + 1) % favs.count]
+        d.template = next
+        send(label: "Sıradaki favori")
+        let name = Gallery.name(next) ?? "kadran"
+        return Smart.autoFaceOn ? "\(name) gönderiliyor. Gündüz/gece kadranı açık olduğu için saat geçişinde o kadrana döner." : "\(name) gönderiliyor."
     }
 }

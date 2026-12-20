@@ -902,6 +902,16 @@ struct ContentView: View {
                     .foregroundColor(.white)
             }
             .disabled(m.busy)
+            // favoriler arasında sırayla gezinme (saat bizim kadranlardan yalnız birini tutuyor)
+            if !(UserDefaults.standard.array(forKey: "favs") as? [Int] ?? []).isEmpty {
+                Button { _ = m.nextFavorite() } label: {
+                    Label("Sıradaki favori kadran", systemImage: "forward.fill").font(.footnote.weight(.semibold))
+                        .frame(maxWidth: .infinity).frame(height: 34)
+                        .background(Capsule().stroke(Color(red: 0.48, green: 0.36, blue: 1), lineWidth: 1.5))
+                        .foregroundColor(Color(red: 0.62, green: 0.52, blue: 1))
+                }
+                .disabled(m.busy)
+            }
             statusLine
         }
         .padding(10)
