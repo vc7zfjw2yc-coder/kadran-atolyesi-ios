@@ -305,7 +305,9 @@ extension Gallery {
         let pr = Renderer.Item(5, fullRing(76, 5, aGreen, UIColor(white: 1, alpha: 0.25)), 26, 20, type: Templates.gaugeBattery, sample: 8)
         pr.tag = "halka"
         L.items.append(pr)
-        aPct(&L, size: 23, color: .white, cx: 64, cy: 58)
+        // pil: rakam ortada, "%" altında küçük (yüzde işareti halkadan taşmasın)
+        aNum(&L, DataType.battery, size: 24, color: .white, x: 64, cy: 53, align: Align.center, sample: 85)
+        text(bg, "%", 2, 13, .white, cx: 64, cy: 76)
         var li = Renderer.linkIcons(20)
         if li[0].w > 70 { li = Renderer.linkIcons(Int(20 * 70 / CGFloat(li[0].w))) }   // geniş simge stili dairenin içine sığsın
         L.items.append(Renderer.Item(5, li, CX - li[0].w / 2, 430 - li[0].h / 2, type: Renderer.typeLink, sample: 1))
