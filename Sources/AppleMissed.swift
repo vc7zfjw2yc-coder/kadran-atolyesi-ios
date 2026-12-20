@@ -50,7 +50,11 @@ enum AppleMissed {
         Renderer.appleFonts = true
         defer { Renderer.appleFonts = old }
         if let m = manual[Gallery.name(s.template) ?? ""] {
-            let ws = Renderer.wordSet(Renderer.font(2, m.size), (1...4).map { "\u{260E}\u{FE0E} \($0)" + ($0 == 4 ? "+" : "") + (m.short ? "" : " cevapsız") }, red)
+            let words = (1...4).map { "\u{260E}\u{FE0E} \($0)" + ($0 == 4 ? "+" : "") + (m.short ? "" : " cevapsız") }
+            var ws = Renderer.wordSet(Renderer.font(2, m.size), words, red)
+            // zeminde kırmızı okunmuyorsa (mor, pembe…) okunur renk
+            let col = readable(on: bgColor(L.bg, CGRect(x: m.cx - ws.w / 2, y: m.cy - ws.h / 2, width: ws.w, height: ws.h)))
+            if col != red { ws = Renderer.wordSet(Renderer.font(2, m.size), words, col) }
             place(&L, ws, x: m.cx - ws.w / 2, y: m.cy - ws.h / 2)
             return
         }
@@ -82,6 +86,18 @@ enum AppleMissed {
         it.tag = "cevapsiz"
         L.items.append(it)
         lastResult = "yer \(x),\(y)"
+    }
+
+    /// Zeminin bir bölgesinin ortalama rengi (r, g, b; 0…1)
+    static func bgColor(_ b: Bitmap, _ r: CGRect) -> (CGFloat, CGFloat, CGFloat) {
+        guard let data = b.ctx.data else { return (0, 0, 0) }
+        let px = data.assumingMemoryBound(to: UInt8.self), bpr = b.ctx.bytesPerRow
+        var s = (0, 0, 0), n = 0
+        let x0 = max(0, Int(r.minX)), x1 = min(b.w - 1, Int(r.maxX)), y0 = max(0, Int(r.minY)), y1 = min(b.h - 1, Int(r.maxY))
+        guard x1 > x0, y1 > y0 else { return (0, 0, 0) }
+        for y in stride(from: y0, to: y1, by: 2) { for x in stride(from: x0, to: x1, by: 2) { let o = y * bpr + x * 4; s.0 += Int(px[o + 2]); s.1 += Int(px[o + 1]); s.2 += Int(px[o]); n += 1 } }
+        n = max(1, n)
+        return (CGFloat(s.0) / CGFloat(n) / 255, CGFloat(s.1) / CGFloat(n) / 255, CGFloat(s.2) / CGFloat(n) / 255)
     }
 
     static func lum(_ r: CGFloat, _ g: CGFloat, _ b: CGFloat) -> CGFloat {
