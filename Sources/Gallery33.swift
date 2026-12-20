@@ -225,7 +225,9 @@ extension Gallery {
     // MARK: 5 · Gerçek hava: arka planda havaya göre gerçek fotoğraf (Commons, kamu malı / CC0)
 
     /// Şu anki havanın fotoğraf adı (wx_<ad>.jpg, derlemede uygulamaya konur)
+    static var skyOverride: String? = nil   // denetim: belli bir havanın görünümü
     static func skyPhotoName() -> String {
+        if let o = skyOverride { return o }
         let d = UserDefaults.standard
         let c = d.object(forKey: "cCode") as? Int ?? 2, day = WeatherFetcher.dayNow
         switch c {
@@ -250,7 +252,7 @@ extension Gallery {
             bg.draw(img, CGRect(x: 0, y: 0, width: W, height: H))
             // yazılar okunsun: üstte ve altta koyulaşma, gece ayrıca biraz daha koyu
             let cs = CGColorSpaceCreateDeviceRGB()
-            let night = !WeatherFetcher.dayNow
+            let night = skyOverride.map { $0.hasSuffix("gece") } ?? !WeatherFetcher.dayNow
             c.setFillColor(UIColor(white: 0, alpha: night ? 0.22 : 0.12).cgColor); c.fill(CGRect(x: 0, y: 0, width: W, height: H))
             if let g = CGGradient(colorsSpace: cs, colors: [UIColor(white: 0, alpha: 0.55).cgColor, UIColor(white: 0, alpha: 0).cgColor] as CFArray, locations: [0, 1]) {
                 c.drawLinearGradient(g, start: CGPoint(x: 0, y: 0), end: CGPoint(x: 0, y: 170), options: [])

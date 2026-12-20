@@ -77,6 +77,18 @@ enum FaceCheck {
             }
             MissedCalls.count = 0
         }
+        // Gerçek hava: her havanın fotoğraflı görünümü
+        if let t = Gallery.all.first(where: { $0.name == "Gerçek hava" })?.template {
+            for n in ["acik_gunduz", "acik_gece", "parcali_gunduz", "parcali_gece", "bulutlu", "sisli", "yagmurlu", "karli", "firtina"] {
+                Gallery.skyOverride = n
+                var d = Design(); d.template = t
+                let L = Renderer.layout(d, photo: nil)
+                if let png = UIImage(cgImage: Renderer.compose(L).scaled(205, 251).cgImage).pngData() {
+                    try? png.write(to: dir.appendingPathComponent("zz-gercek-\(n).png"))
+                }
+            }
+            Gallery.skyOverride = nil
+        }
         let rep = lines.joined(separator: "\n")
         try? rep.write(to: dir.appendingPathComponent("rapor.txt"), atomically: true, encoding: .utf8)
         print(rep)
