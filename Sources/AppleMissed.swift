@@ -18,6 +18,7 @@ enum AppleMissed {
         "Meridyen ak": (Renderer.W / 2, Renderer.H / 2 + 84, false, 20),
         "Kronograf pro": (Renderer.W / 2 - 73, Renderer.H / 2 + 9, true, 21),
         "Tam daire halka": (Renderer.W / 2, 352, false, 20),
+        "Dijital ince mavi": (Renderer.W / 2 + 62, 452, false, 18),
         "Siyah beyaz": (Renderer.W / 2, Renderer.H / 2 + 150, false, 20),
     ]
 

@@ -159,14 +159,13 @@ extension Gallery {
 
     static func ncThinBlue(_ s: Design) -> Renderer.Layout {
         let bg = black()
-        sym(bg, "heart.fill", 18, aGray, cx: CGFloat(CX) + 24, cy: 452)
         var L = Renderer.Layout(bg: bg)
         dayNumCentered(&L, trDaysFull.map { $0.uppercased(with: Locale(identifier: "tr")) }, size: 20, color: aBlue, cy: 66, gap: 8)
         let ck = twoTone(3, 150, aCyan, aCyan, .white, .white)
         hourMinute(&L, ck, hx: CX - ck.dw, hy: 100, mx: CX - ck.dw, my: 100 + ck.dh + 10)
         liveIcon(&L, 28, CX - 96, 452 - 14)
         liveTemp(&L, 20, aGray, x: CX - 64, y: 452, align: Align.left)
-        aNum(&L, DataType.heart, size: 20, color: aGray, x: CX + 38, cy: 452, align: Align.left)
+        // nabzın yerinde cevapsız çağrı (AppleMissed.manual)
         return L
     }
 
