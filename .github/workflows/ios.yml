@@ -15,7 +15,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: Dunya fotografi (NASA Apollo 17, kamu mali)
         run: |
-          curl -fsSL --retry 3 -A "KadranAtolyesi/1.0 (github actions)" -o Resources/earth.jpg "https://upload.wikimedia.org/wikipedia/commons/thumb/9/97/The_Earth_seen_from_Apollo_17.jpg/480px-The_Earth_seen_from_Apollo_17.jpg" || echo "::warning::dunya fotografi inmedi"
+          curl -fSL --retry 3 -A "KadranAtolyesi/1.0 (github actions; vc7zfjw2yc-coder)" -o /tmp/earth_src.jpg "https://upload.wikimedia.org/wikipedia/commons/9/97/The_Earth_seen_from_Apollo_17.jpg" || { curl -fSL --retry 3 -o /tmp/earth_src.jpg "https://images-assets.nasa.gov/image/as17-148-22727/as17-148-22727~medium.jpg" && sips -r 180 /tmp/earth_src.jpg >/dev/null; } || echo "dunya fotografi inmedi"
+          test -f /tmp/earth_src.jpg && sips -Z 420 -s format jpeg /tmp/earth_src.jpg --out Resources/earth.jpg >/dev/null || true
           ls -la Resources/earth.jpg || true
       - name: XcodeGen
         run: |

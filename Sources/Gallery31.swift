@@ -38,7 +38,7 @@ extension Gallery {
 
     /// Dünya fotoğrafı: bir kez internetten indirilir, telefonda saklanır
     enum EarthPhoto {
-        static let url = URL(string: "https://upload.wikimedia.org/wikipedia/commons/thumb/9/97/The_Earth_seen_from_Apollo_17.jpg/640px-The_Earth_seen_from_Apollo_17.jpg")!
+        static let url = URL(string: "https://upload.wikimedia.org/wikipedia/commons/thumb/9/97/The_Earth_seen_from_Apollo_17.jpg/500px-The_Earth_seen_from_Apollo_17.jpg")!
         static var file: URL { FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("earth.jpg") }
         private static var memo: CGImage?
         private static var busy = false
