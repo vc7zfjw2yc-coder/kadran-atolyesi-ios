@@ -2,6 +2,10 @@ name: Hava fotografi adaylari
 
 on:
   workflow_dispatch:
+    inputs:
+      cats:
+        description: Kategoriler (virgüllü, boş = hepsi)
+        default: ""
 
 permissions:
   contents: write
@@ -14,7 +18,7 @@ jobs:
       - name: Ara ve indir
         run: |
           mkdir -p /tmp/pub && cd /tmp/pub
-          python3 $GITHUB_WORKSPACE/tools/foto_ara.py
+          CATS="${{ inputs.cats }}" python3 $GITHUB_WORKSPACE/tools/foto_ara.py
           ls aday | wc -l
       - name: Dala koy
         run: |

@@ -1,21 +1,31 @@
 # Wikimedia Commons'ta kamu malı / CC0 hava fotoğrafı adayları arar, küçük hallerini indirir (yalnız seçim için)
-import json, urllib.request, urllib.parse, os, sys, time
+import json, urllib.request, urllib.error, urllib.parse, os, sys, time
 UA = {"User-Agent": "KadranAtolyesi/1.0 (github actions; vc7zfjw2yc-coder)"}
 Q = {
   "acik_gunduz": ["clear blue sky landscape", "blue sky sunny day field"],
-  "acik_gece": ["starry night sky", "milky way night sky landscape"],
+  "acik_gece": ["starry night sky national park", "night sky stars NPS", "milky way over mountains", "stars night sky public domain"],
   "parcali_gunduz": ["cumulus clouds blue sky", "partly cloudy sky"],
   "parcali_gece": ["moon clouds night sky", "night clouds moonlight"],
   "bulutlu": ["overcast sky", "grey clouds overcast"],
   "sisli": ["fog landscape", "foggy forest morning"],
-  "yagmurlu": ["rain drops window", "rainy street"],
-  "karli": ["snowfall winter", "snow falling trees"],
-  "firtina": ["lightning storm", "thunderstorm lightning night"],
+  "yagmurlu": ["rain drops window", "rainy street", "rain on glass", "heavy rain"],
+  "karli": ["snowfall winter", "snow falling trees", "snowstorm", "snowy forest"],
+  "firtina": ["lightning NOAA", "lightning storm", "thunderstorm lightning night", "lightning strike"],
 }
 OK = ("public domain", "cc0", "pd")
+def get(u):
+    for k in range(6):
+        try:
+            return urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=30).read()
+        except urllib.error.HTTPError as e:
+            if e.code != 429: raise
+            time.sleep(10 * (k + 1))
+    raise Exception("429")
 def api(p):
-    u = "https://commons.wikimedia.org/w/api.php?" + urllib.parse.urlencode(p)
-    return json.load(urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=30))
+    time.sleep(2)
+    return json.loads(get("https://commons.wikimedia.org/w/api.php?" + urllib.parse.urlencode(p)))
+CATS = [c for c in os.environ.get("CATS", "").split(",") if c]
+if CATS: Q = {k: v for k, v in Q.items() if k in CATS}
 out = {}
 os.makedirs("aday", exist_ok=True)
 for cat, qs in Q.items():
@@ -38,11 +48,11 @@ for cat, qs in Q.items():
         if len(got) >= 8: break
     for i, g in enumerate(got):
         try:
-            data = urllib.request.urlopen(urllib.request.Request(g["thumb"], headers=UA), timeout=30).read()
+            data = get(g["thumb"])
             open(f"aday/{cat}_{i}.jpg", "wb").write(data)
         except Exception as e:
             print("indirilemedi", g["title"], e)
-        time.sleep(0.3)
+        time.sleep(1.5)
     out[cat] = got
     print(cat, len(got))
 json.dump(out, open("aday/liste.json", "w"), ensure_ascii=False, indent=1)
