@@ -253,19 +253,13 @@ extension Gallery {
             // yazılar okunsun: üstte ve altta koyulaşma, gece ayrıca biraz daha koyu
             let cs = CGColorSpaceCreateDeviceRGB()
             let night = skyOverride.map { $0.hasSuffix("gece") } ?? !WeatherFetcher.dayNow
-            c.setFillColor(UIColor(white: 0, alpha: night ? 0.22 : 0.12).cgColor); c.fill(CGRect(x: 0, y: 0, width: W, height: H))
+            c.setFillColor(UIColor(white: 0, alpha: night ? 0.28 : 0.2).cgColor); c.fill(CGRect(x: 0, y: 0, width: W, height: H))
             if let g = CGGradient(colorsSpace: cs, colors: [UIColor(white: 0, alpha: 0.55).cgColor, UIColor(white: 0, alpha: 0).cgColor] as CFArray, locations: [0, 1]) {
                 c.drawLinearGradient(g, start: CGPoint(x: 0, y: 0), end: CGPoint(x: 0, y: 170), options: [])
             }
             if let g = CGGradient(colorsSpace: cs, colors: [UIColor(white: 0, alpha: 0).cgColor, UIColor(white: 0, alpha: 0.6).cgColor] as CFArray, locations: [0, 1]) {
                 c.drawLinearGradient(g, start: CGPoint(x: 0, y: 280), end: CGPoint(x: 0, y: CGFloat(H)), options: [])
             }
-            // ortadaki büyük yazının arkası hafif koyu
-            c.saveGState()
-            c.setShadow(offset: .zero, blur: 60, color: UIColor(white: 0, alpha: 0.35).cgColor)
-            c.setFillColor(UIColor(white: 0, alpha: 0.18).cgColor)
-            c.fillEllipse(in: CGRect(x: 60, y: 90, width: CGFloat(W) - 120, height: 230))
-            c.restoreGState()
         } else {
             vgrad(bg, CGRect(x: 0, y: 0, width: W, height: H), [96, 92, 128], [128, 118, 150])
         }
