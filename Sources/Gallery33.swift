@@ -287,14 +287,7 @@ extension Gallery {
                 text(bg, "\(uv)", 2, 28, .white, cx: CGFloat(cx), cy: 426)
                 text(bg, "UV", 2, 12, .white, cx: CGFloat(cx), cy: 452)
             case 1:
-                c.setStrokeColor(UIColor(white: 1, alpha: 0.45).cgColor); c.setLineWidth(1.5)
-                for k in 0..<24 {
-                    let (dx, dy) = ang(CGFloat(k) * 15)
-                    c.move(to: CGPoint(x: CGFloat(cx) + dx * (r - 4), y: 430 + dy * (r - 4)))
-                    c.addLine(to: CGPoint(x: CGFloat(cx) + dx * (r - 9), y: 430 + dy * (r - 9))); c.strokePath()
-                }
-                text(bg, "\(max(0, e.wind))", 2, 26, .white, cx: CGFloat(cx), cy: 424)
-                text(bg, "km/s", 2, 12, .white, cx: CGFloat(cx), cy: 450)
+                break   // ortada telefon bağlantı simgesi (canlı)
             default:
                 let hum = max(0, e.hum)
                 c.setStrokeColor(UIColor(white: 1, alpha: 0.3).cgColor); c.setLineWidth(5)
@@ -312,6 +305,8 @@ extension Gallery {
         pr.tag = "halka"
         L.items.append(pr)
         aPct(&L, size: 13, color: .white, cx: 46, cy: 44)
+        let li = Renderer.linkIcons(30)
+        L.items.append(Renderer.Item(5, li, CX - li[0].w / 2, 430 - li[0].h / 2, type: Renderer.typeLink, sample: 1))
         cityLive(&L, bg, size: 30, color: .white, x: CX, cy: 112, align: Align.center, maxW: 320)
         liveTemp(&L, 104, .white, x: CX - 6, y: 192, align: Align.center, degSize: 80)
         wxWords(&L, x: CX, cy: 266, size: 24, color: UIColor(white: 1, alpha: 0.85), align: Align.center)
