@@ -294,7 +294,8 @@ extension Gallery {
                 c.strokeEllipse(in: CGRect(x: CGFloat(cx) - r + 7, y: 430 - r + 7, width: 2 * r - 14, height: 2 * r - 14))
                 c.setStrokeColor(aCyan.cgColor)
                 c.addArc(center: CGPoint(x: cx, y: 430), radius: r - 7, startAngle: -.pi / 2, endAngle: -.pi / 2 + 2 * .pi * CGFloat(hum) / 100 + 0.01, clockwise: false); c.strokePath()
-                text(bg, "%\(hum)", 2, 22, .white, cx: CGFloat(cx), cy: 430)
+                text(bg, "%\(hum)", 2, 22, .white, cx: CGFloat(cx), cy: 425)
+                text(bg, "NEM", 2, 12, .white, cx: CGFloat(cx), cy: 452)
             }
         }
         var L = Renderer.Layout(bg: bg)
