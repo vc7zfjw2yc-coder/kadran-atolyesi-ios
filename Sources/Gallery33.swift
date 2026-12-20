@@ -311,7 +311,7 @@ extension Gallery {
         let pr = Renderer.Item(5, fullRing(52, 4, aGreen, UIColor(white: 1, alpha: 0.25)), 20, 18, type: Templates.gaugeBattery, sample: 8)
         pr.tag = "halka"
         L.items.append(pr)
-        aPct(&L, size: 15, color: .white, cx: 46, cy: 44)
+        aPct(&L, size: 13, color: .white, cx: 46, cy: 44)
         cityLive(&L, bg, size: 30, color: .white, x: CX, cy: 112, align: Align.center, maxW: 320)
         liveTemp(&L, 104, .white, x: CX - 6, y: 192, align: Align.center, degSize: 80)
         wxWords(&L, x: CX, cy: 266, size: 24, color: UIColor(white: 1, alpha: 0.85), align: Align.center)
