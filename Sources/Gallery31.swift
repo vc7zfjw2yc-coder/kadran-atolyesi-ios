@@ -44,6 +44,9 @@ extension Gallery {
         private static var busy = false
         static var cached: CGImage? {
             if let m = memo { return m }
+            // önce uygulamanın içine derlemede konan fotoğraf
+            if let p = Bundle.main.url(forResource: "earth", withExtension: "jpg"),
+               let d = try? Data(contentsOf: p), let im = UIImage(data: d)?.cgImage { memo = im; return im }
             guard let d = try? Data(contentsOf: file), let im = UIImage(data: d)?.cgImage else { return nil }
             memo = im
             return im

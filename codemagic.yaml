@@ -9,6 +9,7 @@ workflows:
       - name: XcodeGen
         script: |
           set -e
+          curl -fsSL --retry 3 -A "KadranAtolyesi/1.0 (codemagic)" -o Resources/earth.jpg "https://upload.wikimedia.org/wikipedia/commons/thumb/9/97/The_Earth_seen_from_Apollo_17.jpg/480px-The_Earth_seen_from_Apollo_17.jpg" || echo "dunya fotografi inmedi"
           which xcodegen || brew install xcodegen
           xcodegen generate
       - name: Imzasiz derle
