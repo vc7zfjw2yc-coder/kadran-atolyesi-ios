@@ -305,7 +305,8 @@ extension Gallery {
         pr.tag = "halka"
         L.items.append(pr)
         aPct(&L, size: 13, color: .white, cx: 46, cy: 44)
-        let li = Renderer.linkIcons(30)
+        var li = Renderer.linkIcons(20)
+        if li[0].w > 70 { li = Renderer.linkIcons(Int(20 * 70 / CGFloat(li[0].w))) }   // geniş simge stili dairenin içine sığsın
         L.items.append(Renderer.Item(5, li, CX - li[0].w / 2, 430 - li[0].h / 2, type: Renderer.typeLink, sample: 1))
         cityLive(&L, bg, size: 30, color: .white, x: CX, cy: 112, align: Align.center, maxW: 320)
         liveTemp(&L, 104, .white, x: CX - 6, y: 192, align: Align.center, degSize: 80)
