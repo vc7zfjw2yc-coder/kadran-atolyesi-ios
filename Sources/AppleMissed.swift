@@ -32,13 +32,17 @@ enum AppleMissed {
         let old = Renderer.appleFonts
         Renderer.appleFonts = true
         defer { Renderer.appleFonts = old }
+        let words = (1...4).map { "\u{260E}\u{FE0E} \($0)" + ($0 == 4 ? "+" : "") + " cevapsız" }
         var fs: CGFloat = 20
-        var ws = Renderer.wordSet(Renderer.font(2, fs), (1...4).map { "\u{260E}\u{FE0E} \($0)" + ($0 == 4 ? "+" : "") + " cevapsız" }, red)
+        var ws = Renderer.wordSet(Renderer.font(2, fs), words, red)
         guard let spot = findSpot(L, w: ws.w, h: ws.h) ?? {
             fs = 17
-            ws = Renderer.wordSet(Renderer.font(2, fs), (1...4).map { "\u{260E}\u{FE0E} \($0)" + ($0 == 4 ? "+" : "") + " cevapsız" }, red)
+            ws = Renderer.wordSet(Renderer.font(2, fs), words, red)
             return findSpot(L, w: ws.w, h: ws.h)
         }() else { lastResult = "boş yer yok"; return }
+        // kırmızı zeminde okunmuyorsa (pembe, mor, mavi…) beyaz ya da koyu yazı
+        let col = readable(on: spot.bg)
+        if col != red { ws = Renderer.wordSet(Renderer.font(2, fs), words, col) }
 
         // sayı öğesi iki basamak yazar: soldaki hep boş, sağdaki yazı (0: yok, 6…9: 1…4+)
         let w = ws.w, h = ws.h
@@ -50,8 +54,20 @@ enum AppleMissed {
         lastResult = "yer \(spot.x),\(spot.y)"
     }
 
-    /// Yazının sol üst köşesi için boş bir yer: kenarı, çizgisi, yazısı olmayan düz bir alan
-    static func findSpot(_ L: Renderer.Layout, w: Int, h: Int) -> (x: Int, y: Int)? {
+    static func lum(_ r: CGFloat, _ g: CGFloat, _ b: CGFloat) -> CGFloat {
+        func c(_ v: CGFloat) -> CGFloat { v <= 0.03928 ? v / 12.92 : pow((v + 0.055) / 1.055, 2.4) }
+        return 0.2126 * c(r) + 0.7152 * c(g) + 0.0722 * c(b)
+    }
+    static func readable(on bg: (CGFloat, CGFloat, CGFloat)) -> UIColor {
+        let lb = lum(bg.0, bg.1, bg.2), lr = lum(1, 0.27, 0.23)
+        func ratio(_ a: CGFloat, _ b: CGFloat) -> CGFloat { (max(a, b) + 0.05) / (min(a, b) + 0.05) }
+        if ratio(lr, lb) >= 3 { return red }
+        return lb < 0.4 ? .white : UIColor(white: 0.12, alpha: 1)
+    }
+
+    /// Yazının sol üst köşesi için boş bir yer: kenarı, çizgisi, yazısı olmayan düz bir alan.
+    /// Kadranın ana zemin rengi belirginse yalnız o renkteki alanlar sayılır (kartların içine konmaz).
+    static func findSpot(_ L: Renderer.Layout, w: Int, h: Int) -> (x: Int, y: Int, bg: (CGFloat, CGFloat, CGFloat))? {
         let W = Renderer.W, H = Renderer.H
         // ibreler hariç kadranın görüntüsü
         var noHands = L
@@ -71,6 +87,18 @@ enum AppleMissed {
                 let d = max(abs(a.0 - b.0), abs(a.1 - b.1), abs(a.2 - b.2), abs(a.0 - c.0), abs(a.1 - c.1), abs(a.2 - c.2))
                 if d > 10 { edge[y * W + x] = true }
             }
+        }
+        // ana zemin rengi (kaba renk sayımı); payı küçükse (geçişli zemin) renk şartı yok
+        var hist = [Int: Int]()
+        for y in stride(from: 0, to: H, by: 3) { for x in stride(from: 0, to: W, by: 3) { let c = p(x, y); hist[(c.2 >> 4) << 8 | (c.1 >> 4) << 4 | (c.0 >> 4), default: 0] += 1 } }
+        let total = hist.values.reduce(0, +)
+        let top = hist.max { $0.value < $1.value }
+        let domKey: Int? = (top.map { Double($0.value) / Double(max(1, total)) } ?? 0) >= 0.35 ? top?.key : nil
+        func avg(_ r: CGRect) -> (Int, Int, Int) {
+            var s = (0, 0, 0), n = 0
+            for yy in stride(from: Int(r.minY), to: Int(r.maxY), by: 2) { for xx in stride(from: Int(r.minX), to: Int(r.maxX), by: 2) { let c = p(xx, yy); s.0 += c.0; s.1 += c.1; s.2 += c.2; n += 1 } }
+            n = max(1, n)
+            return (s.0 / n, s.1 / n, s.2 / n)   // b, g, r sırası
         }
         // canlı öğelerin kutuları (şu an boş görünen değerler de dahil) ve ibrelerin döndüğü daire
         var blocked: [CGRect] = L.items.filter { $0.kind != 8 }.map { Renderer.box($0).insetBy(dx: -4, dy: -4) }
@@ -92,14 +120,23 @@ enum AppleMissed {
                 let row = yy * W
                 for xx in Int(r.minX)..<Int(r.maxX) where edge[row + xx] { return false }
             }
+            if let k = domKey {
+                let a = avg(r)
+                let dr = (k & 15) * 16 + 8, dg = ((k >> 4) & 15) * 16 + 8, db = (k >> 8) * 16 + 8
+                if max(abs(a.0 - dr), abs(a.1 - dg), abs(a.2 - db)) > 22 { return false }
+            }
             return true
+        }
+        func found(_ x: Int, _ y: Int) -> (x: Int, y: Int, bg: (CGFloat, CGFloat, CGFloat)) {
+            let a = avg(CGRect(x: x, y: y, width: w, height: h))
+            return (x, y, (CGFloat(a.2) / 255, CGFloat(a.1) / 255, CGFloat(a.0) / 255))
         }
         // sayı öğesinin boş sol basamağı ekranın içinde kalmalı: yazı en az w kadar sağda başlar
         let xs = [W / 2 - w / 2, W - 30 - w, W / 2 - w / 2 + 40, W / 2 - w / 2 - 30].filter { $0 >= w }
         // önce alt yarı (aşağıdan yukarı), sonra üst yarı (yukarıdan aşağı)
         let lower = stride(from: H - 24 - h, through: H / 2, by: -2), upper = stride(from: 24, to: H / 2, by: 2)
-        for y in lower { for x in xs where free(x, y) { return (x, y) } }
-        for y in upper { for x in xs where free(x, y) { return (x, y) } }
+        for y in lower { for x in xs where free(x, y) { return found(x, y) } }
+        for y in upper { for x in xs where free(x, y) { return found(x, y) } }
         blocked.removeAll()
         return nil
     }
