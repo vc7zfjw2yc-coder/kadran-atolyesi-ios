@@ -78,7 +78,7 @@ enum FaceCheck {
             MissedCalls.count = 0
         }
         // Gerçek hava: her havanın fotoğraflı görünümü
-        if let t = Gallery.all.first(where: { $0.name == "Gerçek hava" })?.template {
+        if let t = Gallery.all.first(where: { $0.name == "Hareketli hava" })?.template {
             for n in ["acik_gunduz", "acik_gece", "parcali_gunduz", "parcali_gece", "bulutlu", "sisli", "yagmurlu", "karli", "firtina"] {
                 Gallery.skyOverride = n
                 var d = Design(); d.template = t

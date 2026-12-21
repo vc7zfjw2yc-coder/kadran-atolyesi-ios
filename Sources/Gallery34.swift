@@ -5,6 +5,7 @@ import UIKit
 extension Gallery {
     static let extra34: [(String, String, Build)] = [
         ("Hareket denemesi", "Dijital", { motionProbe($0) }),
+        ("Hareketli hava", catNewApple7, { ngCloudy($0, moving: true) }),
     ]
     static let extra34Names = extra34.map { $0.0 }
 

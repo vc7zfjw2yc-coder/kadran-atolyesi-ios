@@ -246,7 +246,7 @@ extension Gallery {
         return im
     }
 
-    static func ngCloudy(_ s: Design) -> Renderer.Layout {
+    static func ngCloudy(_ s: Design, moving: Bool = false) -> Renderer.Layout {
         let bg = black(), c = bg.ctx
         if let img = skyPhoto() {
             bg.draw(img, CGRect(x: 0, y: 0, width: W, height: H))
@@ -316,8 +316,8 @@ extension Gallery {
         liveTemp(&L, 104, .white, x: CX - 6, y: 192, align: Align.center, degSize: 80)
         wxWords(&L, x: CX, cy: 266, size: 24, color: UIColor(white: 1, alpha: 0.85), align: Align.center)
         updStamp(&L, x: CX, cy: 328, size: 18, color: UIColor(white: 1, alpha: 0.8), align: Align.center)
-        // bulutlu havalarda derecenin arkasında saniyeyle kayan bulutlar
-        if ["parcali_gunduz", "parcali_gece", "bulutlu", "yagmurlu", "firtina", "sisli"].contains(skyPhotoName()) {
+        // "Hareketli hava": bulutlu havalarda derecenin arkasında saniyeyle kayan bulutlar
+        if moving, ["parcali_gunduz", "parcali_gece", "bulutlu", "yagmurlu", "firtina", "sisli"].contains(skyPhotoName()) {
             movingClouds(&L, y: 150, h: 96, alpha: 0.28)
         }
         return L
