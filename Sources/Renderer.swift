@@ -1033,7 +1033,8 @@ enum Renderer {
     private static func fitScreen(_ L: Layout) -> [String] {
         var out: [String] = []
         var cache: [ObjectIdentifier: [Bitmap]] = [:]   // aynı rakamları paylaşan öğeler paylaşmayı sürdürsün
-        for it in L.items where it.kind != 8 {
+        // kayan bulut şeridi bilerek ekranın soluna taşar (onlar basamağı görünmesin): küçültülmez
+        for it in L.items where it.kind != 8 && it.tag != "bulut" {
             let b = box(it)
             let k = min(Double(W) / Double(max(1, b.width)), Double(H) / Double(max(1, b.height)))
             guard k < 1 else { continue }
