@@ -41,10 +41,50 @@ extension Gallery {
     /// En başa konur ki öteki yazılar bulutların üstünde kalsın.
     static func movingClouds(_ L: inout Renderer.Layout, y: Int, h: Int, alpha: CGFloat) {
         let frames = 10, period = CGFloat(W)
-        let imgs = (0..<frames).map { cloudStrip(w: W, h: h, period: period, shift: CGFloat($0) * period / CGFloat(frames), alpha: alpha) }
+        _ = period
+        let imgs = (0..<frames).map { softClouds(w: W, h: h, shift: $0 * W / frames, alpha: alpha) }
         let it = Renderer.Item(6, imgs, W, y, type: 14, align: Align.right, dw: W, dh: h, sample: 3)
         it.tag = "bulut"
         L.items.insert(it, at: 0)
+    }
+
+    /// Gerçeğe yakın yumuşak bulut / sis tülü: yatayda kendini tekrar eden gürültü, birkaç saydamlık basamağı
+    /// (dosya küçük kalsın), üstü ve altı yavaşça kaybolur (şerit kenarı görünmesin).
+    static func softClouds(w: Int, h: Int, shift: Int, alpha: CGFloat) -> Bitmap {
+        let b = Bitmap(w, h)
+        guard let data = b.ctx.data else { return b }
+        let px = data.assumingMemoryBound(to: UInt8.self), bpr = b.ctx.bytesPerRow
+        // yatayda sarmalanan değer gürültüsü
+        func lattice(_ cx: Int, _ cy: Int, _ seed: Int) -> Double {
+            var x = UInt64(bitPattern: Int64(cx &* 374761393 &+ cy &* 668265263 &+ seed &* 2147483647))
+            x = (x ^ (x >> 13)) &* 1274126177
+            return Double((x ^ (x >> 16)) % 10000) / 10000
+        }
+        func noise(_ fx: Double, _ fy: Double, cellsX: Int, seed: Int) -> Double {
+            let x0 = Int(floor(fx)), y0 = Int(floor(fy))
+            let tx = fx - Double(x0), ty = fy - Double(y0)
+            let sx = tx * tx * (3 - 2 * tx), sy = ty * ty * (3 - 2 * ty)
+            func v(_ i: Int, _ j: Int) -> Double { lattice(((i % cellsX) + cellsX) % cellsX, j, seed) }
+            let a = v(x0, y0) + (v(x0 + 1, y0) - v(x0, y0)) * sx
+            let c = v(x0, y0 + 1) + (v(x0 + 1, y0 + 1) - v(x0, y0 + 1)) * sx
+            return a + (c - a) * sy
+        }
+        let levels: Double = 6
+        for y in 0..<h {
+            let fade = sin(Double(y) / Double(h - 1) * .pi)   // kenarlarda 0, ortada 1
+            for x in 0..<w {
+                let u = Double((x - shift + w * 4) % w) / Double(w)
+                var n = noise(u * 5, Double(y) / Double(h) * 2.2, cellsX: 5, seed: 11) * 0.62
+                n += noise(u * 11, Double(y) / Double(h) * 4.4, cellsX: 11, seed: 29) * 0.38
+                var a = max(0, (n - 0.42) * 2.6) * fade
+                a = min(1, a)
+                a = (a * levels).rounded() / levels   // basamaklı saydamlık: aynı renk yan yana uzar, dosya küçük
+                let al = UInt8(min(255, a * Double(alpha) * 255))
+                let o = y * bpr + x * 4
+                px[o] = al; px[o + 1] = al; px[o + 2] = al; px[o + 3] = al   // önceden çarpılmış beyaz
+            }
+        }
+        return b
     }
 
     /// Saniyeyle düşen yağmur ya da kar (bulut şeridiyle aynı yol: N14 sayı öğesi, onlar basamağı ekran dışında)
