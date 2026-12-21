@@ -324,7 +324,7 @@ extension Gallery {
             if sky == "karli" { fallingLayer(&L, snow: true) }
             // yağmur ve karda yalnız düşen damla / tane (bulutla birlikte dosya saate sığmıyor)
             if ["parcali_gunduz", "parcali_gece", "bulutlu", "sisli"].contains(sky) {
-                movingClouds(&L, y: 104, h: 140, alpha: 0.7)
+                movingClouds(&L, y: 110, h: 124, alpha: 0.6)
             }
         }
         return L

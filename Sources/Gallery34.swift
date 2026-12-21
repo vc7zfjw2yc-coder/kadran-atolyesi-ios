@@ -44,10 +44,12 @@ extension Gallery {
         let frames = 5, period = CGFloat(W)   // 5 kare (dosya sınırı): her saniye 1/5 tur
         _ = period
         let key = "\(h)-\(alpha)"
-        let uniq = cloudCache[key] ?? (0..<frames).map { softClouds(w: W, h: h, shift: $0 * W / frames, alpha: alpha) }
+        let uniq = cloudCache[key] ?? (0..<frames).map { softClouds(w: W - 1, h: h, shift: $0 * (W - 1) / frames, alpha: alpha) }
         cloudCache[key] = uniq   // her çizimde yeniden hesaplanmasın (piksel piksel gürültü yavaş)
         let imgs = (0..<10).map { uniq[$0 % frames] }
-        let it = Renderer.Item(6, imgs, W, y, type: 14, align: Align.right, dw: W, dh: h, sample: 3)
+        // basamak eni 1 px: iki basamak (onlar ve birler) üst üste çizilir, kutu ekranın içinde kalır
+        // (ekran dışına taşan öğe saati siyah ekranda bırakabiliyor). Onlar katmanı 10 sn'de, birler her saniye kayar.
+        let it = Renderer.Item(6, imgs, 2, y, type: 14, align: Align.right, dw: 1, dh: h, sample: 3)
         it.tag = "bulut"
         L.items.insert(it, at: 0)
     }
@@ -73,7 +75,7 @@ extension Gallery {
             let c = v(x0, y0 + 1) + (v(x0 + 1, y0 + 1) - v(x0, y0 + 1)) * sx
             return a + (c - a) * sy
         }
-        let levels: Double = 32   // basamak görünmesin (az basamak harita çizgisi gibi duruyordu)
+        let levels: Double = 16   // basamak görünmesin (az basamak harita çizgisi gibi duruyordu)
         for y in 0..<h {
             let fade = sin(Double(y) / Double(h - 1) * .pi)   // kenarlarda 0, ortada 1
             for x in 0..<w {
@@ -101,7 +103,7 @@ extension Gallery {
         func rnd() -> CGFloat { rng = rng &* 6364136223846793005 &+ 1442695040888963407; return CGFloat((rng >> 33) % 10000) / 10000 }
         let drops = (0..<(snow ? 30 : 30)).map { _ in (x: rnd() * CGFloat(W), y: rnd() * period, s: 0.6 + rnd() * 0.7) }
         let imgs: [Bitmap] = (0..<frames).map { f in
-            let b = Bitmap(W, h), c = b.ctx
+            let b = Bitmap(W - 1, h), c = b.ctx
             c.setShouldAntialias(false)
             let dy = CGFloat(f) * period / CGFloat(frames)
             for d in drops {
@@ -124,7 +126,7 @@ extension Gallery {
             return b
         }
         let all10 = (0..<10).map { imgs[$0 % frames] }
-        let it = Renderer.Item(6, all10, W, top, type: 14, align: Align.right, dw: W, dh: h, sample: 4)
+        let it = Renderer.Item(6, all10, 2, top, type: 14, align: Align.right, dw: 1, dh: h, sample: 4)
         it.tag = "bulut"
         L.items.insert(it, at: 0)
     }
