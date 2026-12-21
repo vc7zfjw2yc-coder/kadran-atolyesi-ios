@@ -128,14 +128,40 @@ struct Provider: AppIntentTimelineProvider {
         }
     }
 
+    /// Sıcaklık: altı hava modelinin ortalaması (tek model sabahları Apple'dan 2–3° soğuk kalıyordu). Olmazsa ilk yanıt kalır.
+    static let blendModels = ["ecmwf_ifs025", "icon_seamless", "gfs_seamless", "meteofrance_seamless", "ukmo_seamless", "jma_seamless"]
+    static func blend(_ j: [String: Any], _ lat: Double, _ lon: Double) async -> [String: Any] {
+        let url = String(format: "https://api.open-meteo.com/v1/forecast?latitude=%.4f&longitude=%.4f&current=temperature_2m,apparent_temperature&daily=temperature_2m_max,temperature_2m_min&forecast_days=5&timezone=auto&models=", lat, lon) + blendModels.joined(separator: ",")
+        guard let u = URL(string: url), let (data, _) = try? await URLSession.shared.data(from: u),
+              let b = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else { return j }
+        var out = j
+        func avg(_ vals: [Double?]) -> Double? { let v = vals.compactMap { $0 }; return v.count >= 2 ? v.reduce(0, +) / Double(v.count) : nil }
+        if var cur = out["current"] as? [String: Any], let bc = b["current"] as? [String: Any] {
+            for k in ["temperature_2m", "apparent_temperature"] {
+                if let a = avg(blendModels.map { bc["\(k)_\($0)"] as? Double }) { cur[k] = a }
+            }
+            out["current"] = cur
+        }
+        if var d = out["daily"] as? [String: Any], let bd = b["daily"] as? [String: Any] {
+            for k in ["temperature_2m_max", "temperature_2m_min"] {
+                let arrs = blendModels.map { bd["\(k)_\($0)"] as? [Any] ?? [] }
+                guard let base = d[k] as? [Double] else { continue }
+                d[k] = base.indices.map { i in avg(arrs.map { i < $0.count ? $0[i] as? Double : nil }) ?? base[i] }
+            }
+            out["daily"] = d
+        }
+        return out
+    }
+
     static func load(_ mode: PlaceMode = .ilce) async -> WxEntry {
         let fail = WxEntry(date: Date(), city: "Konum yok", temp: 0, code: 3, day: true, lo: 0, hi: 0, days: [], ok: false)
         guard let l = await WidgetLocation().get() else { return fail }
         let url = String(format: "https://api.open-meteo.com/v1/forecast?latitude=%.4f&longitude=%.4f&current=temperature_2m,weather_code,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min&forecast_days=4&timezone=auto",
                          l.coordinate.latitude, l.coordinate.longitude)
         guard let (data, _) = try? await URLSession.shared.data(from: URL(string: url)!),
-              let j = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-              let cur = j["current"] as? [String: Any], let daily = j["daily"] as? [String: Any] else { return fail }
+              let j0 = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return fail }
+        let j = await blend(j0, l.coordinate.latitude, l.coordinate.longitude)
+        guard let cur = j["current"] as? [String: Any], let daily = j["daily"] as? [String: Any] else { return fail }
         var city = "Konum"
         if let p = try? await CLGeocoder().reverseGeocodeLocation(l, preferredLocale: Locale(identifier: "tr_TR")).first {
             city = Provider.placeName(p, mode)

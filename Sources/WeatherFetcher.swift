@@ -151,6 +151,31 @@ final class WeatherFetcher: NSObject, CLLocationManagerDelegate {
         return (try JSONSerialization.jsonObject(with: data)) as? [String: Any] ?? [:]
     }
 
+    /// Sıcaklık: altı hava modelinin ortalaması (tek model sabahları Apple'dan 2–3° soğuk kalıyordu). Olmazsa ilk yanıt kalır.
+    static let blendModels = ["ecmwf_ifs025", "icon_seamless", "gfs_seamless", "meteofrance_seamless", "ukmo_seamless", "jma_seamless"]
+    static func blend(_ j: [String: Any], _ lat: Double, _ lon: Double) async -> [String: Any] {
+        let url = String(format: "https://api.open-meteo.com/v1/forecast?latitude=%.4f&longitude=%.4f&current=temperature_2m,apparent_temperature&daily=temperature_2m_max,temperature_2m_min&forecast_days=5&timezone=auto&models=", lat, lon) + blendModels.joined(separator: ",")
+        guard let u = URL(string: url), let (data, _) = try? await URLSession.shared.data(from: u),
+              let b = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else { return j }
+        var out = j
+        func avg(_ vals: [Double?]) -> Double? { let v = vals.compactMap { $0 }; return v.count >= 2 ? v.reduce(0, +) / Double(v.count) : nil }
+        if var cur = out["current"] as? [String: Any], let bc = b["current"] as? [String: Any] {
+            for k in ["temperature_2m", "apparent_temperature"] {
+                if let a = avg(blendModels.map { bc["\(k)_\($0)"] as? Double }) { cur[k] = a }
+            }
+            out["current"] = cur
+        }
+        if var d = out["daily"] as? [String: Any], let bd = b["daily"] as? [String: Any] {
+            for k in ["temperature_2m_max", "temperature_2m_min"] {
+                let arrs = blendModels.map { bd["\(k)_\($0)"] as? [Any] ?? [] }
+                guard let base = d[k] as? [Double] else { continue }
+                d[k] = base.indices.map { i in avg(arrs.map { i < $0.count ? $0[i] as? Double : nil }) ?? base[i] }
+            }
+            out["daily"] = d
+        }
+        return out
+    }
+
     /// Arka planda konum istenemez: son bilinen konumla hava durumunu alır (yoksa normal yoldan)
     func fetchSaved(_ cb: @escaping (Result?, String?) -> Void) {
         let d = UserDefaults.standard
@@ -169,7 +194,7 @@ final class WeatherFetcher: NSObject, CLLocationManagerDelegate {
         Task {
             do {
                 let url = String(format: "https://api.open-meteo.com/v1/forecast?latitude=%.4f&longitude=%.4f&current=temperature_2m,apparent_temperature,is_day,relative_humidity_2m,weather_code,pressure_msl,wind_speed_10m,wind_direction_10m,visibility,uv_index&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,precipitation_probability_max,uv_index_max&hourly=weather_code,is_day,precipitation_probability&forecast_hours=12&forecast_days=5&timezone=auto", lat, lon)
-                let j = try await json(url)
+                let j = await WeatherFetcher.blend(try await json(url), lat, lon)
                 guard let cur = j["current"] as? [String: Any], let daily = j["daily"] as? [String: Any],
                       let dc = daily["weather_code"] as? [Int], let mx = daily["temperature_2m_max"] as? [Double],
                       let mn = daily["temperature_2m_min"] as? [Double] else { finish(nil, "hava verisi okunamadı"); return }
