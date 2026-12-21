@@ -15,7 +15,7 @@ jobs:
       - name: Open-Meteo
         run: |
           curl -s "https://api.open-meteo.com/v1/forecast?latitude=${{ inputs.lat }}&longitude=${{ inputs.lon }}&current=temperature_2m,weather_code,is_day&hourly=temperature_2m&past_hours=16&forecast_hours=3&timezone=auto" | python3 -c "import json,sys; j=json.load(sys.stdin); print('ELEV', j.get('elevation')); print('CUR', j['current']); [print('H', t, v) for t,v in zip(j['hourly']['time'], j['hourly']['temperature_2m'])]"
-          for m in best_match ecmwf_ifs025 icon_seamless gfs_seamless meteofrance_seamless; do curl -s "https://api.open-meteo.com/v1/forecast?latitude=${{ inputs.lat }}&longitude=${{ inputs.lon }}&current=temperature_2m&models=$m&timezone=auto" | python3 -c "import json,sys; j=json.load(sys.stdin); print('MODEL $m', j.get('current'))"; done
+          for m in best_match ecmwf_ifs025 icon_seamless gfs_seamless meteofrance_seamless ukmo_seamless jma_seamless; do curl -s "https://api.open-meteo.com/v1/forecast?latitude=${{ inputs.lat }}&longitude=${{ inputs.lon }}&minutely_15=temperature_2m&past_minutely_15=6&forecast_minutely_15=2&models=$m&timezone=auto" | python3 -c "import json,sys; j=json.load(sys.stdin); m=j.get('minutely_15',{}); print('MODEL $m', list(zip([t[11:] for t in m.get('time',[])], m.get('temperature_2m',[]))))"; done
       - name: met.no
         run: |
           curl -s -A "KadranAtolyesi/1.0 github.com/vc7zfjw2yc-coder" "https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=${{ inputs.lat }}&lon=${{ inputs.lon }}" | python3 -c "import json,sys; j=json.load(sys.stdin); ts=j['properties']['timeseries'][:3]; [print('METNO', t['time'], t['data']['instant']['details']['air_temperature']) for t in ts]"
