@@ -41,22 +41,20 @@ extension Gallery {
     /// En başa konur ki öteki yazılar bulutların üstünde kalsın.
     static var cloudCache: [String: [Bitmap]] = [:]
     static func movingClouds(_ L: inout Renderer.Layout, y: Int, h: Int, alpha: CGFloat) {
-        let frames = 5, period = CGFloat(W)   // 5 kare (dosya sınırı): her saniye 1/5 tur
-        _ = period
+        // Saat her rakamı kendi eninde keser ve iki rakam yan yana ekrana sığmalı: her rakam yarım ekran (205 px).
+        // Sağ yarı (birler) her saniye, sol yarı (onlar) 10 saniyede bir kayar. 10 kare, her biri 40 px kaymış 400 px'lik desen.
+        let half = W / 2
         let key = "\(h)-\(alpha)"
-        let uniq = cloudCache[key] ?? (0..<frames).map { softClouds(w: W - 1, h: h, shift: $0 * (W - 1) / frames, alpha: alpha) }
-        cloudCache[key] = uniq   // her çizimde yeniden hesaplanmasın (piksel piksel gürültü yavaş)
-        let imgs = (0..<10).map { uniq[$0 % frames] }
-        // basamak eni 1 px: iki basamak (onlar ve birler) üst üste çizilir, kutu ekranın içinde kalır
-        // (ekran dışına taşan öğe saati siyah ekranda bırakabiliyor). Onlar katmanı 10 sn'de, birler her saniye kayar.
-        let it = Renderer.Item(6, imgs, 2, y, type: 14, align: Align.right, dw: 1, dh: h, sample: 3)
+        let imgs = cloudCache[key] ?? (0..<10).map { softClouds(w: half, h: h, shift: $0 * 40, alpha: alpha, period: 400) }
+        cloudCache[key] = imgs   // her çizimde yeniden hesaplanmasın (piksel piksel gürültü yavaş)
+        let it = Renderer.Item(6, imgs, W, y, type: 14, align: Align.right, dw: half, dh: h, sample: 13)
         it.tag = "bulut"
         L.items.insert(it, at: 0)
     }
 
     /// Gerçeğe yakın yumuşak bulut / sis tülü: yatayda kendini tekrar eden gürültü, birkaç saydamlık basamağı
     /// (dosya küçük kalsın), üstü ve altı yavaşça kaybolur (şerit kenarı görünmesin).
-    static func softClouds(w: Int, h: Int, shift: Int, alpha: CGFloat) -> Bitmap {
+    static func softClouds(w: Int, h: Int, shift: Int, alpha: CGFloat, period: Int) -> Bitmap {
         let b = Bitmap(w, h)
         guard let data = b.ctx.data else { return b }
         let px = data.assumingMemoryBound(to: UInt8.self), bpr = b.ctx.bytesPerRow
@@ -77,19 +75,21 @@ extension Gallery {
         }
         let levels: Double = 16   // basamak görünmesin (az basamak harita çizgisi gibi duruyordu)
         for y in 0..<h {
-            let fade = sin(Double(y) / Double(h - 1) * .pi)   // kenarlarda 0, ortada 1
+            let fade = pow(sin(Double(y) / Double(h - 1) * .pi), 0.7)   // kenarlarda 0, ortada 1
             for x in 0..<w {
-                let u = Double((x - shift + w * 4) % w) / Double(w)
+                let u = Double((x + shift) % period) / Double(period)
                 let v = Double(y) / Double(h)
                 var n = noise(u * 4, v * 1.8, cellsX: 4, seed: 11) * 0.5
                 n += noise(u * 9, v * 3.6, cellsX: 9, seed: 29) * 0.3
                 n += noise(u * 19, v * 7.2, cellsX: 19, seed: 47) * 0.2
-                var a = max(0, (n - 0.38) * 2.2) * fade
+                var a = max(0, (n - 0.34) * 2.0) * fade
                 a = min(1, a)
                 a = (a * levels).rounded() / levels   // basamaklı saydamlık: aynı renk yan yana uzar, dosya küçük
                 let al = UInt8(min(255, a * Double(alpha) * 255))
                 let o = y * bpr + x * 4
-                px[o] = al; px[o + 1] = al; px[o + 2] = al; px[o + 3] = al   // önceden çarpılmış beyaz
+                // gri-beyaz (parlamasın), önceden çarpılmış BGRA
+                let f = Double(al) / 255
+                px[o] = UInt8(212 * f); px[o + 1] = UInt8(204 * f); px[o + 2] = UInt8(200 * f); px[o + 3] = al
             }
         }
         return b
@@ -98,12 +98,12 @@ extension Gallery {
     /// Saniyeyle düşen yağmur ya da kar (bulut şeridiyle aynı yol: N14 sayı öğesi, onlar basamağı ekran dışında)
     static func fallingLayer(_ L: inout Renderer.Layout, snow: Bool) {
         // dosya küçük kalsın: kenar yumuşatma yok (tek renk), az damla, alçak şerit
-        let frames = 5, h = 220, period: CGFloat = 220, top = 110   // 5 kare (dosya sınırı)
+        let frames = 10, h = 220, period: CGFloat = 220, top = 110, half = W / 2
         var rng: UInt64 = snow ? 7 : 3
         func rnd() -> CGFloat { rng = rng &* 6364136223846793005 &+ 1442695040888963407; return CGFloat((rng >> 33) % 10000) / 10000 }
-        let drops = (0..<(snow ? 30 : 30)).map { _ in (x: rnd() * CGFloat(W), y: rnd() * period, s: 0.6 + rnd() * 0.7) }
+        let drops = (0..<(snow ? 16 : 16)).map { _ in (x: 8 + rnd() * CGFloat(half - 16), y: rnd() * period, s: 0.6 + rnd() * 0.7) }
         let imgs: [Bitmap] = (0..<frames).map { f in
-            let b = Bitmap(W - 1, h), c = b.ctx
+            let b = Bitmap(half, h), c = b.ctx
             c.setShouldAntialias(false)
             let dy = CGFloat(f) * period / CGFloat(frames)
             for d in drops {
@@ -125,8 +125,7 @@ extension Gallery {
             }
             return b
         }
-        let all10 = (0..<10).map { imgs[$0 % frames] }
-        let it = Renderer.Item(6, all10, 2, top, type: 14, align: Align.right, dw: 1, dh: h, sample: 4)
+        let it = Renderer.Item(6, imgs, W, top, type: 14, align: Align.right, dw: half, dh: h, sample: 14)
         it.tag = "bulut"
         L.items.insert(it, at: 0)
     }
