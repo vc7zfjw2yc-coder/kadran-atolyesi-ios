@@ -84,6 +84,15 @@ enum FaceCheck {
                 var d = Design(); d.template = t
                 let L = Renderer.layout(d, photo: nil)
                 lines.append("BOYUT|\(n)|\(Renderer.buildFile(d, photo: nil).count)|\(Renderer.lastSqueeze)")
+                for c in L.items where c.tag == "bulut" {
+                    let m = c.imgs[min(3, c.imgs.count - 1)]
+                    var sum = 0, nz = 0
+                    if let dp = m.ctx.data {
+                        let px = dp.assumingMemoryBound(to: UInt8.self)
+                        for i in stride(from: 3, to: m.h * m.ctx.bytesPerRow, by: 4) { sum += Int(px[i]); if px[i] > 0 { nz += 1 } }
+                    }
+                    lines.append("BULUT|\(n)|kind=\(c.kind) x=\(c.x) y=\(c.y) dw=\(c.dw) n=\(c.imgs.count) w=\(m.w) h=\(m.h) sample=\(c.sample) ortAlfa=\(sum / max(1, m.w * m.h)) dolu=\(nz)")
+                }
                 if let png = UIImage(cgImage: Renderer.compose(L).scaled(205, 251).cgImage).pngData() {
                     try? png.write(to: dir.appendingPathComponent("zz-gercek-\(n).png"))
                 }

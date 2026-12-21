@@ -41,7 +41,7 @@ jobs:
           grep TASMA out/rapor.txt || echo TASMA-yok
           # günlük uzun çıktıyı yarıda kesiyor: yalnız sorunlular
           grep KISACHECK out/rapor.txt | grep -E "YOK|ÇAKIŞMA|Hava saati|Modüler sade" | cut -c11- || true
-          grep APPLECEV out/rapor.txt || true
+          grep -E 'APPLECEV|BULUT|BOYUT' out/rapor.txt || true
           sleep 10
       - name: Apple kadran resimlerini dala koy
         run: |
