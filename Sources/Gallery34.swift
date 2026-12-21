@@ -39,10 +39,13 @@ extension Gallery {
 
     /// Saniyeyle kayan bulut şeridi (N14 = saniye, sayı öğesi; onlar basamağı ekranın soluna, görünmeyen yere düşer).
     /// En başa konur ki öteki yazılar bulutların üstünde kalsın.
+    static var cloudCache: [String: [Bitmap]] = [:]
     static func movingClouds(_ L: inout Renderer.Layout, y: Int, h: Int, alpha: CGFloat) {
         let frames = 10, period = CGFloat(W)
         _ = period
-        let imgs = (0..<frames).map { softClouds(w: W, h: h, shift: $0 * W / frames, alpha: alpha) }
+        let key = "\(h)-\(alpha)"
+        let imgs = cloudCache[key] ?? (0..<frames).map { softClouds(w: W, h: h, shift: $0 * W / frames, alpha: alpha) }
+        cloudCache[key] = imgs   // her çizimde yeniden hesaplanmasın (piksel piksel gürültü yavaş)
         let it = Renderer.Item(6, imgs, W, y, type: 14, align: Align.right, dw: W, dh: h, sample: 3)
         it.tag = "bulut"
         L.items.insert(it, at: 0)
