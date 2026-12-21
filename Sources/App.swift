@@ -302,7 +302,9 @@ final class Model: ObservableObject {
 
     /// Semt değişti: adı (ya da ilçesi) kadranda hazırsa yalnız hava paketi gider (yükleme ekranı çıkmaz), yoksa kadran yüklenir
     func cityPush(_ city: String) {
-        guard LiveText.knows(city), !Gallery.baked(d.template) else { send(); return }
+        // havası kadrana çizili kadranlar (ör. Gerçek hava fotoğrafı) yalnız gökyüzü değiştiyse yeniden yüklenir; semt canlı yazıdır
+        let skySame = UserDefaults.standard.string(forKey: "faceSky") == Model.skyKey()
+        guard LiveText.knows(city), !Gallery.baked(d.template) || skySame else { send(); return }
         Model.keepLog(LiveText.onFace.cities.contains(city) ? "\(city) kadranda hazır: yalnız hava gönderiliyor" : "\(city) listede yok, ilçesi yazılacak: yalnız hava gönderiliyor")
         sendWeather { [weak self] in
             Nearby.refresh()
