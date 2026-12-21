@@ -34,7 +34,7 @@ extension Gallery {
         let bg = black(), c = bg.ctx
         vgrad(bg, CGRect(x: 0, y: 0, width: W, height: H), [30, 80, 170], [90, 150, 220])
         text(bg, "Hareket denemesi", 2, 22, .white, cx: CGFloat(CX), cy: 30)
-        text(bg, "Hangi şerit saniyede bir kayıyor?", 2, 16, UIColor(white: 1, alpha: 0.85), cx: CGFloat(CX), cy: 56)
+        text(bg, "Bulut şeritleri saniyede bir kayıyor mu?", 2, 16, UIColor(white: 1, alpha: 0.85), cx: CGFloat(CX), cy: 56)
         var L = Renderer.Layout(bg: bg)
         // üstte altı değer: hangisi 0–59 arası saniye gibi sayıyor
         let types = [14, 15, 16, 4, 20, 21]
@@ -45,14 +45,14 @@ extension Gallery {
             text(bg, "N\(t)", 2, 16, col(255, 210, 90), cx: r.midX, cy: r.minY + 16)
             _ = numberItem(&L, 28, .white, Int(r.midX), Int(r.minY) + 30, t, 37, Align.center)
         }
-        // üç bulut şeridi: 8 kare, değer arttıkça bir kare kayar (60 değer, kareler tekrar eder)
-        let period: CGFloat = 240, frames = 8
-        for (k, t) in [14, 15, 16].enumerated() {
-            let y = 250 + k * 78
-            text(bg, "N\(t)", 2, 16, col(255, 210, 90), cx: 34, cy: CGFloat(y) + 30)
-            let imgs = (0..<frames).map { cloudStrip(w: 330, h: 60, period: period, shift: CGFloat($0) * period / CGFloat(frames)) }
-            let list = (0..<60).map { imgs[$0 % frames] }
-            L.items.append(Renderer.Item(5, list, 62, y, type: t, sample: 3))
+        // bulut şeridi saniyeye (N14) bağlı bir SAYI öğesi: her basamak bir bulut karesi. Sağa dayalı ve basamak eni
+        // şerit eni kadar olduğu için birler basamağı şeridin yerine, onlar basamağı ekranın soluna, görünmeyen yere düşer.
+        let period: CGFloat = 330, frames = 10, sw = 330
+        for (k, sh) in [(0, 60), (1, 80)].enumerated() {
+            let y = 262 + k * 100
+            text(bg, k == 0 ? "1" : "2", 2, 18, col(255, 210, 90), cx: 34, cy: CGFloat(y + sh.1 / 2))
+            let imgs = (0..<frames).map { cloudStrip(w: sw, h: sh.1, period: period, shift: CGFloat($0) * period / CGFloat(frames)) }
+            L.items.append(Renderer.Item(6, imgs, 62 + sw, y, type: 14, align: Align.right, dw: sw, dh: sh.1, sample: 7))
         }
         return L
     }
