@@ -154,14 +154,15 @@ final class WeatherFetcher: NSObject, CLLocationManagerDelegate {
     /// Sıcaklık: altı hava modelinin ortalaması (tek model sabahları Apple'dan 2–3° soğuk kalıyordu). Olmazsa ilk yanıt kalır.
     static let blendModels = ["ecmwf_ifs025", "icon_seamless", "gfs_seamless", "meteofrance_seamless", "ukmo_seamless", "jma_seamless"]
     static func blend(_ j: [String: Any], _ lat: Double, _ lon: Double) async -> [String: Any] {
-        let url = String(format: "https://api.open-meteo.com/v1/forecast?latitude=%.4f&longitude=%.4f&current=temperature_2m,apparent_temperature&daily=temperature_2m_max,temperature_2m_min&forecast_days=5&timezone=auto&models=", lat, lon) + blendModels.joined(separator: ",")
+        let url = String(format: "https://api.open-meteo.com/v1/forecast?latitude=%.4f&longitude=%.4f&minutely_15=temperature_2m,apparent_temperature&past_minutely_15=1&forecast_minutely_15=1&daily=temperature_2m_max,temperature_2m_min&forecast_days=5&timezone=auto&models=", lat, lon) + blendModels.joined(separator: ",")
         guard let u = URL(string: url), let (data, _) = try? await URLSession.shared.data(from: u),
               let b = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else { return j }
         var out = j
         func avg(_ vals: [Double?]) -> Double? { let v = vals.compactMap { $0 }; return v.count >= 2 ? v.reduce(0, +) / Double(v.count) : nil }
-        if var cur = out["current"] as? [String: Any], let bc = b["current"] as? [String: Any] {
+        // çok modelli istekte "current" tek değer döndürüyor; modellerin ayrı değerleri 15 dakikalıkta (son eleman = şimdiki çeyrek)
+        if var cur = out["current"] as? [String: Any], let bc = b["minutely_15"] as? [String: Any] {
             for k in ["temperature_2m", "apparent_temperature"] {
-                if let a = avg(blendModels.map { bc["\(k)_\($0)"] as? Double }) { cur[k] = a }
+                if let a = avg(blendModels.map { (bc["\(k)_\($0)"] as? [Any])?.last as? Double }) { cur[k] = a }
             }
             out["current"] = cur
         }
