@@ -72,14 +72,16 @@ extension Gallery {
             let c = v(x0, y0 + 1) + (v(x0 + 1, y0 + 1) - v(x0, y0 + 1)) * sx
             return a + (c - a) * sy
         }
-        let levels: Double = 6
+        let levels: Double = 32   // basamak görünmesin (az basamak harita çizgisi gibi duruyordu)
         for y in 0..<h {
             let fade = sin(Double(y) / Double(h - 1) * .pi)   // kenarlarda 0, ortada 1
             for x in 0..<w {
                 let u = Double((x - shift + w * 4) % w) / Double(w)
-                var n = noise(u * 5, Double(y) / Double(h) * 2.2, cellsX: 5, seed: 11) * 0.62
-                n += noise(u * 11, Double(y) / Double(h) * 4.4, cellsX: 11, seed: 29) * 0.38
-                var a = max(0, (n - 0.42) * 2.6) * fade
+                let v = Double(y) / Double(h)
+                var n = noise(u * 4, v * 1.8, cellsX: 4, seed: 11) * 0.5
+                n += noise(u * 9, v * 3.6, cellsX: 9, seed: 29) * 0.3
+                n += noise(u * 19, v * 7.2, cellsX: 19, seed: 47) * 0.2
+                var a = max(0, (n - 0.38) * 2.2) * fade
                 a = min(1, a)
                 a = (a * levels).rounded() / levels   // basamaklı saydamlık: aynı renk yan yana uzar, dosya küçük
                 let al = UInt8(min(255, a * Double(alpha) * 255))
