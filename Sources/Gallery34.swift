@@ -41,11 +41,12 @@ extension Gallery {
     /// En başa konur ki öteki yazılar bulutların üstünde kalsın.
     static var cloudCache: [String: [Bitmap]] = [:]
     static func movingClouds(_ L: inout Renderer.Layout, y: Int, h: Int, alpha: CGFloat) {
-        let frames = 10, period = CGFloat(W)
+        let frames = 5, period = CGFloat(W)   // 5 kare (dosya sınırı): her saniye 1/5 tur
         _ = period
         let key = "\(h)-\(alpha)"
-        let imgs = cloudCache[key] ?? (0..<frames).map { softClouds(w: W, h: h, shift: $0 * W / frames, alpha: alpha) }
-        cloudCache[key] = imgs   // her çizimde yeniden hesaplanmasın (piksel piksel gürültü yavaş)
+        let uniq = cloudCache[key] ?? (0..<frames).map { softClouds(w: W, h: h, shift: $0 * W / frames, alpha: alpha) }
+        cloudCache[key] = uniq   // her çizimde yeniden hesaplanmasın (piksel piksel gürültü yavaş)
+        let imgs = (0..<10).map { uniq[$0 % frames] }
         let it = Renderer.Item(6, imgs, W, y, type: 14, align: Align.right, dw: W, dh: h, sample: 3)
         it.tag = "bulut"
         L.items.insert(it, at: 0)
@@ -95,7 +96,7 @@ extension Gallery {
     /// Saniyeyle düşen yağmur ya da kar (bulut şeridiyle aynı yol: N14 sayı öğesi, onlar basamağı ekran dışında)
     static func fallingLayer(_ L: inout Renderer.Layout, snow: Bool) {
         // dosya küçük kalsın: kenar yumuşatma yok (tek renk), az damla, alçak şerit
-        let frames = 10, h = 240, period: CGFloat = 240, top = 110
+        let frames = 5, h = 220, period: CGFloat = 220, top = 110   // 5 kare (dosya sınırı)
         var rng: UInt64 = snow ? 7 : 3
         func rnd() -> CGFloat { rng = rng &* 6364136223846793005 &+ 1442695040888963407; return CGFloat((rng >> 33) % 10000) / 10000 }
         let drops = (0..<(snow ? 30 : 30)).map { _ in (x: rnd() * CGFloat(W), y: rnd() * period, s: 0.6 + rnd() * 0.7) }
@@ -122,7 +123,8 @@ extension Gallery {
             }
             return b
         }
-        let it = Renderer.Item(6, imgs, W, top, type: 14, align: Align.right, dw: W, dh: h, sample: 4)
+        let all10 = (0..<10).map { imgs[$0 % frames] }
+        let it = Renderer.Item(6, all10, W, top, type: 14, align: Align.right, dw: W, dh: h, sample: 4)
         it.tag = "bulut"
         L.items.insert(it, at: 0)
     }

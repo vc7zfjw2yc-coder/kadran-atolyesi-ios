@@ -322,8 +322,9 @@ extension Gallery {
             // yağmur / kar en arkada değil bulutların önünde düşsün: önce o eklenir, bulut en başa geçer
             if ["yagmurlu", "firtina"].contains(sky) { fallingLayer(&L, snow: false) }
             if sky == "karli" { fallingLayer(&L, snow: true) }
-            if ["parcali_gunduz", "parcali_gece", "bulutlu", "yagmurlu", "firtina", "sisli", "karli"].contains(sky) {
-                movingClouds(&L, y: 100, h: 170, alpha: 0.7)
+            // yağmur ve karda yalnız düşen damla / tane (bulutla birlikte dosya saate sığmıyor)
+            if ["parcali_gunduz", "parcali_gece", "bulutlu", "sisli"].contains(sky) {
+                movingClouds(&L, y: 104, h: 140, alpha: 0.7)
             }
         }
         return L
