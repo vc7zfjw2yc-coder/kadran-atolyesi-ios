@@ -317,8 +317,14 @@ extension Gallery {
         wxWords(&L, x: CX, cy: 266, size: 24, color: UIColor(white: 1, alpha: 0.85), align: Align.center)
         updStamp(&L, x: CX, cy: 328, size: 18, color: UIColor(white: 1, alpha: 0.8), align: Align.center)
         // "Hareketli hava": bulutlu havalarda derecenin arkasında saniyeyle kayan bulutlar
-        if moving, ["parcali_gunduz", "parcali_gece", "bulutlu", "yagmurlu", "firtina", "sisli"].contains(skyPhotoName()) {
-            movingClouds(&L, y: 150, h: 96, alpha: 0.28)
+        if moving {
+            let sky = skyPhotoName()
+            // yağmur / kar en arkada değil bulutların önünde düşsün: önce o eklenir, bulut en başa geçer
+            if ["yagmurlu", "firtina"].contains(sky) { fallingLayer(&L, snow: false) }
+            if sky == "karli" { fallingLayer(&L, snow: true) }
+            if ["parcali_gunduz", "parcali_gece", "bulutlu", "yagmurlu", "firtina", "sisli", "karli"].contains(sky) {
+                movingClouds(&L, y: 118, h: 132, alpha: 0.45)
+            }
         }
         return L
     }

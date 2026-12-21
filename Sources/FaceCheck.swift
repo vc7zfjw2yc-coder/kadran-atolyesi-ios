@@ -83,6 +83,7 @@ enum FaceCheck {
                 Gallery.skyOverride = n
                 var d = Design(); d.template = t
                 let L = Renderer.layout(d, photo: nil)
+                lines.append("BOYUT|\(n)|\(Renderer.buildFile(d, photo: nil).count)|\(Renderer.lastSqueeze)")
                 if let png = UIImage(cgImage: Renderer.compose(L).scaled(205, 251).cgImage).pngData() {
                     try? png.write(to: dir.appendingPathComponent("zz-gercek-\(n).png"))
                 }

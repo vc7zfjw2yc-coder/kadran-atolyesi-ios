@@ -47,6 +47,39 @@ extension Gallery {
         L.items.insert(it, at: 0)
     }
 
+    /// Saniyeyle düşen yağmur ya da kar (bulut şeridiyle aynı yol: N14 sayı öğesi, onlar basamağı ekran dışında)
+    static func fallingLayer(_ L: inout Renderer.Layout, snow: Bool) {
+        let frames = 10, h = 300, period: CGFloat = 300, top = 100
+        var rng: UInt64 = snow ? 7 : 3
+        func rnd() -> CGFloat { rng = rng &* 6364136223846793005 &+ 1442695040888963407; return CGFloat((rng >> 33) % 10000) / 10000 }
+        let drops = (0..<(snow ? 46 : 54)).map { _ in (x: rnd() * CGFloat(W), y: rnd() * period, s: 0.6 + rnd() * 0.7) }
+        let imgs: [Bitmap] = (0..<frames).map { f in
+            let b = Bitmap(W, h), c = b.ctx
+            let dy = CGFloat(f) * period / CGFloat(frames)
+            for d in drops {
+                for rep in [-1, 0] {   // dikeyde kendini tekrar eden desen
+                    let y = (d.y + dy).truncatingRemainder(dividingBy: period) + CGFloat(rep) * period + period
+                    let yy = y.truncatingRemainder(dividingBy: period * 2) - (period - CGFloat(h)) / 2
+                    guard yy > -30, yy < CGFloat(h) + 30 else { continue }
+                    if snow {
+                        let sway = sin((d.y + dy) / 40 + d.x) * 6
+                        let r = 2.2 * d.s + 1
+                        c.setFillColor(UIColor(white: 1, alpha: 0.85).cgColor)
+                        c.fillEllipse(in: CGRect(x: d.x + sway - r, y: yy - r, width: 2 * r, height: 2 * r))
+                    } else {
+                        c.setStrokeColor(UIColor(white: 1, alpha: 0.55).cgColor); c.setLineWidth(2); c.setLineCap(.round)
+                        let len = 14 * d.s + 8
+                        c.move(to: CGPoint(x: d.x, y: yy)); c.addLine(to: CGPoint(x: d.x - len * 0.25, y: yy + len)); c.strokePath()
+                    }
+                }
+            }
+            return b
+        }
+        let it = Renderer.Item(6, imgs, W, top, type: 14, align: Align.right, dw: W, dh: h, sample: 4)
+        it.tag = "bulut"
+        L.items.insert(it, at: 0)
+    }
+
     static func motionProbe(_ s: Design) -> Renderer.Layout {
         let bg = black(), c = bg.ctx
         vgrad(bg, CGRect(x: 0, y: 0, width: W, height: H), [30, 80, 170], [90, 150, 220])
