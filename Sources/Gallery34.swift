@@ -49,12 +49,14 @@ extension Gallery {
 
     /// Saniyeyle düşen yağmur ya da kar (bulut şeridiyle aynı yol: N14 sayı öğesi, onlar basamağı ekran dışında)
     static func fallingLayer(_ L: inout Renderer.Layout, snow: Bool) {
-        let frames = 10, h = 300, period: CGFloat = 300, top = 100
+        // dosya küçük kalsın: kenar yumuşatma yok (tek renk), az damla, alçak şerit
+        let frames = 10, h = 240, period: CGFloat = 240, top = 110
         var rng: UInt64 = snow ? 7 : 3
         func rnd() -> CGFloat { rng = rng &* 6364136223846793005 &+ 1442695040888963407; return CGFloat((rng >> 33) % 10000) / 10000 }
-        let drops = (0..<(snow ? 46 : 54)).map { _ in (x: rnd() * CGFloat(W), y: rnd() * period, s: 0.6 + rnd() * 0.7) }
+        let drops = (0..<(snow ? 30 : 30)).map { _ in (x: rnd() * CGFloat(W), y: rnd() * period, s: 0.6 + rnd() * 0.7) }
         let imgs: [Bitmap] = (0..<frames).map { f in
             let b = Bitmap(W, h), c = b.ctx
+            c.setShouldAntialias(false)
             let dy = CGFloat(f) * period / CGFloat(frames)
             for d in drops {
                 for rep in [-1, 0] {   // dikeyde kendini tekrar eden desen
