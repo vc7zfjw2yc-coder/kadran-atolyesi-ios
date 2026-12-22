@@ -259,11 +259,13 @@ extension Gallery {
             // yazılar okunsun: üstte ve altta koyulaşma, gece ayrıca biraz daha koyu
             let cs = CGColorSpaceCreateDeviceRGB()
             let night = skyOverride.map { $0.hasSuffix("gece") } ?? !WeatherFetcher.dayNow
-            c.setFillColor(UIColor(white: 0, alpha: night ? 0.28 : 0.2).cgColor); c.fill(CGRect(x: 0, y: 0, width: W, height: H))
+            // Gökyüzü hava / güneşli: güneş altta; koyulaşma az olsun ki güneş parlak görünsün
+            let sunny = skyOnly && (skyOverride == "gunesli" || (skyOverride == nil && skyPhotoName() == "acik_gunduz" && WeatherFetcher.sunnyNow))
+            c.setFillColor(UIColor(white: 0, alpha: sunny ? 0.08 : (night ? 0.28 : 0.2)).cgColor); c.fill(CGRect(x: 0, y: 0, width: W, height: H))
             if let g = CGGradient(colorsSpace: cs, colors: [UIColor(white: 0, alpha: 0.55).cgColor, UIColor(white: 0, alpha: 0).cgColor] as CFArray, locations: [0, 1]) {
                 c.drawLinearGradient(g, start: CGPoint(x: 0, y: 0), end: CGPoint(x: 0, y: 170), options: [])
             }
-            if let g = CGGradient(colorsSpace: cs, colors: [UIColor(white: 0, alpha: 0).cgColor, UIColor(white: 0, alpha: 0.6).cgColor] as CFArray, locations: [0, 1]) {
+            if let g = CGGradient(colorsSpace: cs, colors: [UIColor(white: 0, alpha: 0).cgColor, UIColor(white: 0, alpha: sunny ? 0.15 : 0.6).cgColor] as CFArray, locations: [0, 1]) {
                 c.drawLinearGradient(g, start: CGPoint(x: 0, y: 280), end: CGPoint(x: 0, y: CGFloat(H)), options: [])
             }
         } else {
@@ -319,7 +321,14 @@ extension Gallery {
         if li[0].w > 70 { li = Renderer.linkIcons(Int(20 * 70 / CGFloat(li[0].w))) }   // geniş simge stili dairenin içine sığsın
         L.items.append(Renderer.Item(5, li, CX - li[0].w / 2, 430 - li[0].h / 2, type: Renderer.typeLink, sample: 1))
         cityLive(&L, bg, size: 30, color: .white, x: CX, cy: 112, align: Align.center, maxW: 320)
-        liveTemp(&L, 104, .white, x: CX - 6, y: 192, align: Align.center, degSize: 80)
+        if skyOnly {
+            // derece işareti rakamın hemen yanında dursun (tek haneli derecede uzakta kalıyordu): rakamlar sağa yaslı, ° hemen sağında
+            let dw = Renderer.digitSet(Renderer.font(2, 104), .white, .white).w
+            let degW = Renderer.textImage(Renderer.font(2, 80), "°", .white).w
+            liveTemp(&L, 104, .white, x: CX + dw - degW / 2, y: 192, align: Align.right, degSize: 80)
+        } else {
+            liveTemp(&L, 104, .white, x: CX - 6, y: 192, align: Align.center, degSize: 80)
+        }
         wxWords(&L, x: CX, cy: 266, size: 24, color: UIColor(white: 1, alpha: 0.85), align: Align.center)
         updStamp(&L, x: CX, cy: 328, size: 18, color: UIColor(white: 1, alpha: 0.8), align: Align.center)
         // "Hareketli hava": bulutlu havalarda derecenin arkasında saniyeyle kayan bulutlar
