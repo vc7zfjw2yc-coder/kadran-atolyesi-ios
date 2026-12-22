@@ -1,0 +1,22 @@
+name: Gokyuzu fotograflarini kaydet
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  kaydet:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Indir ve kirp
+        run: |
+          pip install -q pillow
+          python3 tools/wx2_save.py
+      - name: Depoya koy
+        run: |
+          git add Resources/wx2_*.jpg
+          git -c user.name=ci -c user.email=ci@x commit -qm "Gökyüzü hava fotoğrafları (wx2) depoya kondu [skip ci]" || exit 0
+          git pull -q --rebase && git push -q

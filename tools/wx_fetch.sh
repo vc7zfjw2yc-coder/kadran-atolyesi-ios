@@ -6,6 +6,7 @@ pre=$1
 while IFS='|' read -r cat url; do
   [ -z "$cat" ] && continue
   out="Resources/${pre}_$cat.jpg"
+  [ -s "$out" ] && { echo "var: $pre $cat"; continue; }
   ok=0
   for k in 1 2 3 4 5 6; do
     if curl -fsSL -A "KadranAtolyesi/1.0 (build; vc7zfjw2yc-coder)" -o /tmp/wx_src.jpg "$url"; then ok=1; break; fi
