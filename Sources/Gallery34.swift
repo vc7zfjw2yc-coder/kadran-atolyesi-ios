@@ -104,7 +104,8 @@ extension Gallery {
         let frames = 10, h = 220, period: CGFloat = 220, top = 110, half = W / 2
         var rng: UInt64 = snow ? 7 : 3
         func rnd() -> CGFloat { rng = rng &* 6364136223846793005 &+ 1442695040888963407; return CGFloat((rng >> 33) % 10000) / 10000 }
-        let drops = (0..<(snow ? 16 : 16)).map { _ in (x: 8 + rnd() * CGFloat(half - 16), y: rnd() * period, s: 0.6 + rnd() * 0.7) }
+        // kar: az ve farklı boylarda, yumuşak kenarlı taneler (çok küçük sert noktalar çizik film gibi duruyordu)
+        let drops = (0..<(snow ? 9 : 16)).map { _ in (x: 12 + rnd() * CGFloat(half - 24), y: rnd() * period, s: snow ? 0.5 + rnd() * 1.0 : 0.6 + rnd() * 0.7) }
         let imgs: [Bitmap] = (0..<frames).map { f in
             let b = Bitmap(half, h), c = b.ctx
             c.setShouldAntialias(false)
@@ -116,9 +117,14 @@ extension Gallery {
                     guard yy > -30, yy < CGFloat(h) + 30 else { continue }
                     if snow {
                         let sway = sin((d.y + dy) / 40 + d.x) * 6
-                        let r = 2.2 * d.s + 1
-                        c.setFillColor(UIColor(white: 1, alpha: 0.85).cgColor)
-                        c.fillEllipse(in: CGRect(x: d.x + sway - r, y: yy - r, width: 2 * r, height: 2 * r))
+                        let r = 4.5 * d.s + 1.5   // 3,7 … 8 piksel
+                        c.setShouldAntialias(true)
+                        for (k, al) in [(1.0, 0.18), (0.75, 0.38), (0.5, 0.95)] as [(CGFloat, CGFloat)] {   // dışı saydam, ortası beyaz: yumuşak tane
+                            let rr = r * k
+                            c.setFillColor(UIColor(white: 1, alpha: al).cgColor)
+                            c.fillEllipse(in: CGRect(x: d.x + sway - rr, y: yy - rr, width: 2 * rr, height: 2 * rr))
+                        }
+                        c.setShouldAntialias(false)
                     } else {
                         c.setStrokeColor(UIColor(white: 1, alpha: 0.55).cgColor); c.setLineWidth(2); c.setLineCap(.round)
                         let len = 14 * d.s + 8

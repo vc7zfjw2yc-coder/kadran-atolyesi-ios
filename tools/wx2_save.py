@@ -5,7 +5,9 @@ W, H = 410, 502
 for line in open("tools/wx_photos2.txt"):
     line = line.strip()
     if not line: continue
-    cat, url = line.split("|", 1)
+    parts = line.split("|"); cat, url = parts[0], parts[1]
+    zoom, ay, ax = (float(parts[2]), float(parts[3]), float(parts[4])) if len(parts) >= 5 else (1.0, 0.5, 0.5)
+    if len(sys.argv) > 1 and sys.argv[1].strip() and cat not in sys.argv[1].split(","): continue
     data = None
     for k in range(8):
         try:
@@ -15,9 +17,9 @@ for line in open("tools/wx_photos2.txt"):
             print("tekrar", cat, e); time.sleep(20 * (k + 1))
     if not data: print("inmedi", cat); continue
     im = Image.open(io.BytesIO(data)).convert("RGB")
-    s = max(W / im.width, H / im.height)
+    s = max(W / im.width, H / im.height) * zoom   # zoom/ay/ax: yer (bina, ağaç) görünmesin diye gökyüzünden kesim
     im = im.resize((round(im.width * s), round(im.height * s)), Image.LANCZOS)
-    l, t = (im.width - W) // 2, (im.height - H) // 2
+    l, t = int((im.width - W) * ax), int((im.height - H) * ay)
     im = im.crop((l, t, l + W, t + H))
     im = im.resize((256, 313), Image.LANCZOS).resize((W, H), Image.LANCZOS)   # ince ayrıntı yumuşasın (saat dosyası sığsın)
     im.save(f"Resources/wx2_{cat}.jpg", quality=88)
