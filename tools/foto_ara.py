@@ -9,7 +9,7 @@ Q = {
   "bulutlu": ["overcast sky clouds", "grey cloudy sky", "stratocumulus"],
   "sisli": ["fog mist", "dense fog", "mist haze"],
   "yagmurlu": ["raindrops falling", "rain drops close up", "heavy rain falling", "rain shower"],
-  "karli": ["falling snowflakes", "snowfall close up", "snowflakes falling sky"],
+  "karli": ["snowflakes falling", "snowing", "snow flurries", "falling snow night", "snowfall sky", "snow falling street"],
   "firtina": ["lightning bolt sky", "lightning strike night", "thunderstorm lightning"],
 }
 OK = ("public domain", "cc0", "pd")
