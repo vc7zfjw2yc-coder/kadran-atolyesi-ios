@@ -12,6 +12,7 @@ extension Gallery {
         ("Gökyüzü hava sabit", catNewApple7, { ngCloudy($0, moving: false, sky: true) }),
         ("Gökyüzü hava 2", catNewApple7, { ngCloudy($0, moving: true, sky: true, night2: true) }),
         ("Gökyüzü hava 2 sabit", catNewApple7, { ngCloudy($0, moving: false, sky: true, night2: true) }),
+        ("Modüler tahmin", catNewApple7, { modularForecast($0) }),
     ]
     static let extra34Names = extra34.map { $0.0 }
 
@@ -250,6 +251,87 @@ extension Gallery {
         liveTemp(&L, 30, .white, x: 110, y: 274, align: Align.right)
         wxWords(&L, x: 124, cy: 274, size: 30, color: .white, align: Align.left)
         updStamp(&L, x: 34, cy: 312, size: 17, color: aGray, align: Align.left)
+        return L
+    }
+
+    /// Modüler tahmin (Apple Modüler kadranının aynısı): sol üstte etkinlik halkaları, sağ üstte gün ve büyük saat,
+    /// konum ve derece, 5 saatlik tahmin, altta nabız, ortada kendi fotoğrafın, sağda rüzgâr. Hava güncelleme saati eklendi.
+    static func modularForecast(_ s: Design) -> Renderer.Layout {
+        let bg = black()
+        let c = bg.ctx
+        let red = col(255, 55, 95), blue = col(64, 156, 255), clockC = col(176, 184, 255), gray = col(142, 142, 150)
+        let d = UserDefaults.standard
+
+        // saatlik tahmin: 5 sütun (sıcaklık, simge, saat), aralarında ince çizgi
+        let codes = d.array(forKey: "hCodes") as? [Int] ?? []
+        let days = d.array(forKey: "hDay") as? [Int] ?? []
+        let temps = d.array(forKey: "hTemp") as? [Int] ?? []
+        let start = d.integer(forKey: "hStart")
+        let gx = 30, gw = W - 60, colW = gw / 5, gTop = 214
+        c.setFillColor(col(58, 58, 64).cgColor)
+        for k in 1..<5 { c.fill(CGRect(x: gx + colW * k, y: gTop, width: 2, height: 118)) }
+        for k in 0..<5 {
+            let cx = CGFloat(gx + colW * k + colW / 2)
+            let t = k < temps.count ? "\(temps[k])°" : "--"
+            text(bg, t, 2, 21, gray, cx: cx, cy: CGFloat(gTop + 14))
+            if k < codes.count {
+                let ic = Weather.icon(Weather.iconFor(codes[k], k < days.count ? days[k] == 1 : true), 44)
+                bg.draw(ic, Int(cx) - 22, gTop + 36)
+            }
+            let lab = k == 0 ? "ŞİMDİ" : String(format: "%02d", (start + k) % 24)
+            text(bg, lab, 2, 19, gray, cx: cx, cy: CGFloat(gTop + 104))
+        }
+
+        // altta: nabız (sol), kendi fotoğrafın (orta), rüzgâr (sağ)
+        let by: CGFloat = 418, br: CGFloat = 44
+        c.setFillColor(col(58, 10, 18).cgColor)
+        c.fillEllipse(in: CGRect(x: 88 - br, y: by - br, width: 2 * br, height: 2 * br))
+        symAny(bg, ["heart"], 40, red, cx: 88, cy: by)
+        c.saveGState()
+        c.addEllipse(in: CGRect(x: CGFloat(CX) - br, y: by - br, width: 2 * br, height: 2 * br)); c.clip()
+        photoInto(bg, CGRect(x: CGFloat(CX) - br, y: by - br, width: 2 * br, height: 2 * br))
+        c.restoreGState()
+        c.setStrokeColor(UIColor(white: 1, alpha: 0.85).cgColor); c.setLineWidth(3)
+        c.strokeEllipse(in: CGRect(x: CGFloat(CX) - br, y: by - br, width: 2 * br, height: 2 * br))
+        // rüzgâr pusulası: çevrede mavi çentikler, ortada hız, altında yön
+        let wx = CGFloat(W - 88)
+        c.setStrokeColor(blue.cgColor)
+        for k in 0..<24 {
+            let a = CGFloat(k) * .pi / 12
+            let r1: CGFloat = k % 6 == 0 ? br - 10 : br - 6
+            c.setLineWidth(k % 6 == 0 ? 3 : 1.5)
+            c.move(to: CGPoint(x: wx + sin(a) * r1, y: by - cos(a) * r1)); c.addLine(to: CGPoint(x: wx + sin(a) * br, y: by - cos(a) * br)); c.strokePath()
+        }
+        text(bg, "\(d.integer(forKey: "xWind"))", 2, 28, .white, cx: wx, cy: by - 4)
+        text(bg, d.string(forKey: "xWdir") ?? "K", 2, 15, blue, cx: wx, cy: by + 20)
+
+        symAny(bg, ["location.fill"], 20, blue, cx: 42, cy: 176)
+        var L = Renderer.Layout(bg: bg)
+
+        // sol üst: etkinlik halkaları
+        let rings: [(Int, UIColor, UIColor, Int, Int)] = [
+            (36, col(250, 17, 79), col(58, 13, 22), Templates.gaugeSteps, 7),
+            (24, col(166, 255, 0), col(29, 58, 10), Templates.gaugeHeart, 6),
+            (12, col(0, 216, 255), col(10, 42, 51), Templates.gaugeBattery, 8),
+        ]
+        for rg in rings {
+            let size = 2 * rg.0 + 11
+            let it = Renderer.Item(5, fullRing(size, 10, rg.1, rg.2), 74 - size / 2, 84 - size / 2, type: rg.3, sample: rg.4)
+            it.tag = "halka"
+            L.items.append(it)
+        }
+        // sağ üst: gün adı ve gün (kırmızı), büyük saat
+        let t = Templates.now()
+        let dayW = Renderer.wordSet(Renderer.font(2, 26), Renderer.days, red)
+        let dn = Renderer.digitSet(Renderer.font(2, 26), red, red)
+        L.items.append(Renderer.Item(6, dn.imgs, W - 30, 30, type: DataType.day, align: Align.right, dw: dn.w, dh: dn.h, sample: t.day))
+        L.items.append(Renderer.Item(5, dayW.imgs, W - 30 - 2 * dn.w - 8 - (dayW.imgs.map { $0.w }.max() ?? 60), 30, type: DataType.weekday, sample: t.dow))
+        let ck = clk(2, 84, 250, clockC, clockC)
+        putClock(&L, ck, 66, x: W - 30 - (4 * ck.dw + ck.cw))
+        // konum (mavi), derece, güncelleme saati
+        cityLive(&L, bg, size: 26, color: blue, x: 60, cy: 176, align: Align.left, maxW: 240)
+        liveTemp(&L, 26, blue, x: W - 46, y: 176, align: Align.right)
+        updStamp(&L, x: W - 30, cy: 201, size: 15, color: gray, align: Align.right)
         return L
     }
 }

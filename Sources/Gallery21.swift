@@ -38,7 +38,7 @@ extension Gallery {
     static let pureFaces: Set<String> = Set(extra24Names + extra25Names + extra26Names + extra27Names + extra28Names + extra29Names + extra30Names + extra31Names + extra32Names + extra33Names + extra34Names).union(["Takvim yaprağı", "Modüler kutular", "Klasik analog", "Hava odaklı", "Aktivite halkaları", "Fotoğraf ve saat", "Veri bulucu (deneme)", "Veri bulucu 2 (deneme)", "Veri bulucu 3 (deneme)", "Veri bulucu 4 (deneme)", "Veri bulucu 5 (deneme)", "Sağlık panosu", "Kalp ritmi", "Dört halka", "Sağlık şeridi", "Analog sağlık", "Stres ölçer", "İnce çizgi", "Pil halkası", "Büyük tarih", "Dört köşe", "Dikey bilgiler", "Turuncu analog", "Hava ve 3 halka", "Güneş saati"])
 
     /// Kullanıcının seçtiği fotoğrafı kullanan kadranlar ("Fotoğraf seç" düğmesi bunlarda çıkar)
-    static func usesPhoto(_ t: Int) -> Bool { ["Fotoğraflı hava", "Fotoğraf ve saat"].contains(name(t) ?? "") }
+    static func usesPhoto(_ t: Int) -> Bool { ["Fotoğraflı hava", "Fotoğraf ve saat", "Modüler tahmin"].contains(name(t) ?? "") }
 
     /// Canlı cevapsız sayısı: "0", 1, 2, 3, "4+" (sola dayalı). Canlı olamıyorsa gönderildiği andaki sayı yazılır.
     static func missedNumber(_ L: inout Renderer.Layout, _ s: Design, _ size: CGFloat, _ color: UIColor, x: Int, y: Int) {

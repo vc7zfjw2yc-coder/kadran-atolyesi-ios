@@ -220,7 +220,7 @@ final class Model: ObservableObject {
         switch c { case 0: g = 0; case 1, 2: g = 1; case 3: g = 3; case 45, 48: g = 45; case 51...67, 80...82: g = 61; case 71...77, 85, 86: g = 71; default: g = 95 }
         // Güneş yolu: güneşin yeri kadrana çizili; 2 saatte bir kadran yenilensin
         if let data = d.data(forKey: "design"), let des = try? JSONDecoder().decode(Design.self, from: data),
-           Gallery.name(des.template) == "Güneş yolu" {
+           Gallery.name(des.template) == "Güneş yolu" || Gallery.name(des.template) == "Modüler tahmin" {
             return "\(g)-\(WeatherFetcher.dayNow)-s\(Calendar.current.component(.hour, from: Date()) / 2)"
         }
         // Gökyüzü hava: açık gündüzde güneşli ↔ açık geçişinde de kadran yenilensin
