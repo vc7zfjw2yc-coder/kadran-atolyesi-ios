@@ -2,13 +2,17 @@ name: Kadran denetimi
 
 on:
   workflow_dispatch:
+    inputs:
+      mac:
+        description: Mac turu
+        default: macos-15-intel
 
 permissions:
   contents: write
 
 jobs:
   check:
-    runs-on: macos-15-intel
+    runs-on: ${{ inputs.mac || 'macos-15-intel' }}
     steps:
       - uses: actions/checkout@v4
       - name: Hava fotograflari (Commons, kamu mali / CC0)
