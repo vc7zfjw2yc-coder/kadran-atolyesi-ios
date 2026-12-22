@@ -79,11 +79,15 @@ enum FaceCheck {
         }
         // Gerçek hava: her havanın fotoğraflı görünümü
         for (fn, pre) in [("Hareketli hava", "gercek"), ("Gökyüzü hava", "gok")] { if let t = Gallery.all.first(where: { $0.name == fn })?.template {
-            for n in ["acik_gunduz", "acik_gece", "parcali_gunduz", "parcali_gece", "bulutlu", "sisli", "yagmurlu", "karli", "firtina"] {
+            for n in ["acik_gunduz", "acik_gece", "parcali_gunduz", "parcali_gece", "bulutlu", "sisli", "yagmurlu", "karli", "firtina"] + (pre == "gok" ? ["bulutlu_gece"] : []) {
                 Gallery.skyOverride = n
                 var d = Design(); d.template = t
                 let L = Renderer.layout(d, photo: nil)
+                // saatteki gibi: semt adları ve cevapsız da dosyada
+                LiveText.building = ["Mamak, Misket", "Mamak, Ege", "Mamak, Boğaziçi", "Mamak, Kutlu", "Çankaya, Kızılay", "Mamak, Şahintepe", "Mamak, Abidinpaşa", "Keçiören, Etlik"]
+                MissedCalls.count = 3
                 lines.append("BOYUT|\(pre)|\(n)|\(Renderer.buildFile(d, photo: nil).count)|\(Renderer.lastSqueeze)")
+                LiveText.building = nil; MissedCalls.count = 0
                 for c in L.items where c.tag == "bulut" {
                     let m = c.imgs[min(3, c.imgs.count - 1)]
                     var sum = 0, nz = 0

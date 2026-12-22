@@ -241,7 +241,10 @@ extension Gallery {
         }
     }
     static func skyPhoto(_ set: String = "wx") -> CGImage? {
-        guard let u = Bundle.main.url(forResource: set + "_" + skyPhotoName(), withExtension: "jpg"),
+        var n = skyPhotoName()
+        // Gökyüzü hava: bulutlu gecenin kendi fotoğrafı var
+        if set == "wx2", n == "bulutlu", skyOverride == nil, !WeatherFetcher.dayNow { n = "bulutlu_gece" }
+        guard let u = Bundle.main.url(forResource: set + "_" + n, withExtension: "jpg"),
               let d = try? Data(contentsOf: u), let im = UIImage(data: d)?.cgImage else { return nil }
         return im
     }

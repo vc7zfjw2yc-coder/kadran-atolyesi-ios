@@ -1,9 +1,10 @@
 acik_gunduz|https://upload.wikimedia.org/wikipedia/commons/6/6b/Sky_Forest_Clouds.jpg|1.3|0|0.5
 parcali_gunduz|https://upload.wikimedia.org/wikipedia/commons/1/11/Sun_Behind_Clouds_Canada_%28Unsplash%29.jpg|1|0.5|0.5
 parcali_gece|https://upload.wikimedia.org/wikipedia/commons/3/3c/Moonlit_Moments_%28Unsplash%29.jpg
-bulutlu|https://upload.wikimedia.org/wikipedia/commons/2/23/Overcast_sky_with_trees%2C_sep_9_2026.jpg
-sisli|https://upload.wikimedia.org/wikipedia/commons/c/c9/Desna_river_Vinn_meadow_2016_G9.jpg
+bulutlu|https://upload.wikimedia.org/wikipedia/commons/c/ca/Sky_Clouds_and_Atmosphere.jpg|1|0.5|0.5
+sisli|https://upload.wikimedia.org/wikipedia/commons/0/0a/Desna_river_Vinn_meadow_2016_G2.jpg|1.5|0.15|0.6
 acik_gece|https://upload.wikimedia.org/wikipedia/commons/3/3e/Night_Sky_Stars_Silverthorne_%28Unsplash%29.jpg
 yagmurlu|https://upload.wikimedia.org/wikipedia/commons/2/23/Overcast_sky_with_trees%2C_sep_9_2026.jpg|1.25|0|0.7
 karli|https://upload.wikimedia.org/wikipedia/commons/4/43/BelgiumGreySkies.JPG|2.0|0|0.5
 firtina|https://upload.wikimedia.org/wikipedia/commons/c/c2/Ligtning_square_NPS_%286e73a105-7735-4428-9352-8f5aec8df3cc%29.jpg|1.35|0|0.4
+bulutlu_gece|https://upload.wikimedia.org/wikipedia/commons/3/3c/Moonlit_Moments_%28Unsplash%29.jpg|1.15|0|0.62
