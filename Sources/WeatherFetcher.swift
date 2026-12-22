@@ -93,6 +93,19 @@ final class WeatherFetcher: NSObject, CLLocationManagerDelegate {
         let r = UserDefaults.standard.object(forKey: "cSun") as? Double ?? -1
         return r < 0 || r >= 120
     }
+    /// Gün batımından sonraki ya da gün doğumundan önceki bir saat (alacakaranlık)
+    static var twilightNow: Bool {
+        let d = UserDefaults.standard
+        func mins(_ k: String) -> Int? {
+            guard let t = (d.stringArray(forKey: k) ?? []).first else { return nil }
+            let p = t.split(separator: ":").compactMap { Int($0) }
+            return p.count == 2 ? p[0] * 60 + p[1] : nil
+        }
+        guard let r = mins("xRise"), let s = mins("xSet") else { return false }
+        let c = Calendar.current, now = Date()
+        let m = c.component(.hour, from: now) * 60 + c.component(.minute, from: now)
+        return (m >= s && m < s + 60) || (m >= r - 60 && m < r)
+    }
     static var dayNow: Bool {
         let d = UserDefaults.standard
         func mins(_ k: String) -> Int? {

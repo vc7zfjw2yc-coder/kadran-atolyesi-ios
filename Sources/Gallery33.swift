@@ -246,6 +246,8 @@ extension Gallery {
         if set == "wx2", n == "bulutlu", skyOverride == nil, !WeatherFetcher.dayNow { n = "bulutlu_gece" }
         // Gökyüzü hava: açık gündüz güneş parlıyorsa güneşli fotoğraf, parlamıyorsa (sabah, pus) mavi gökyüzü
         if set == "wx2", n == "acik_gunduz", skyOverride == nil, WeatherFetcher.sunnyNow { n = "gunesli" }
+        // Gökyüzü hava: gün batımından sonraki / doğumundan önceki bir saat, açık ve parçalı gecede alacakaranlık gökyüzü
+        if set == "wx2", ["acik_gece", "parcali_gece"].contains(n), skyOverride == nil, WeatherFetcher.twilightNow { n = "alacakaranlik" }
         guard let u = Bundle.main.url(forResource: set + "_" + n, withExtension: "jpg"),
               let d = try? Data(contentsOf: u), let im = UIImage(data: d)?.cgImage else { return nil }
         return im
@@ -261,11 +263,13 @@ extension Gallery {
             let night = skyOverride.map { $0.hasSuffix("gece") } ?? !WeatherFetcher.dayNow
             // Gökyüzü hava / güneşli: güneş altta; koyulaşma az olsun ki güneş parlak görünsün
             let sunny = skyOnly && (skyOverride == "gunesli" || (skyOverride == nil && skyPhotoName() == "acik_gunduz" && WeatherFetcher.sunnyNow))
-            c.setFillColor(UIColor(white: 0, alpha: sunny ? 0.08 : (night ? 0.28 : 0.2)).cgColor); c.fill(CGRect(x: 0, y: 0, width: W, height: H))
+            // alacakaranlık: ufuktaki turuncu kararmasın
+            let twi = skyOnly && (skyOverride == "alacakaranlik" || (skyOverride == nil && ["acik_gece", "parcali_gece"].contains(skyPhotoName()) && WeatherFetcher.twilightNow))
+            c.setFillColor(UIColor(white: 0, alpha: sunny ? 0.08 : (twi ? 0.12 : (night ? 0.28 : 0.2))).cgColor); c.fill(CGRect(x: 0, y: 0, width: W, height: H))
             if let g = CGGradient(colorsSpace: cs, colors: [UIColor(white: 0, alpha: 0.55).cgColor, UIColor(white: 0, alpha: 0).cgColor] as CFArray, locations: [0, 1]) {
                 c.drawLinearGradient(g, start: CGPoint(x: 0, y: 0), end: CGPoint(x: 0, y: 170), options: [])
             }
-            if let g = CGGradient(colorsSpace: cs, colors: [UIColor(white: 0, alpha: 0).cgColor, UIColor(white: 0, alpha: sunny ? 0.15 : 0.6).cgColor] as CFArray, locations: [0, 1]) {
+            if let g = CGGradient(colorsSpace: cs, colors: [UIColor(white: 0, alpha: 0).cgColor, UIColor(white: 0, alpha: sunny ? 0.15 : (twi ? 0.3 : 0.6)).cgColor] as CFArray, locations: [0, 1]) {
                 c.drawLinearGradient(g, start: CGPoint(x: 0, y: 280), end: CGPoint(x: 0, y: CGFloat(H)), options: [])
             }
         } else {

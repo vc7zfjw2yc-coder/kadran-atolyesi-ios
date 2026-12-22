@@ -224,9 +224,10 @@ final class Model: ObservableObject {
             return "\(g)-\(WeatherFetcher.dayNow)-s\(Calendar.current.component(.hour, from: Date()) / 2)"
         }
         // Gökyüzü hava: açık gündüzde güneşli ↔ açık geçişinde de kadran yenilensin
-        if g == 0, let data = d.data(forKey: "design"), let des = try? JSONDecoder().decode(Design.self, from: data),
+        // ve alacakaranlığa girip çıkınca
+        if let data = d.data(forKey: "design"), let des = try? JSONDecoder().decode(Design.self, from: data),
            (Gallery.name(des.template) ?? "").hasPrefix("Gökyüzü hava") {
-            return "\(g)-\(WeatherFetcher.dayNow)-g\(WeatherFetcher.sunnyNow)"
+            return "\(g)-\(WeatherFetcher.dayNow)-g\(g == 0 && WeatherFetcher.sunnyNow)-t\(WeatherFetcher.twilightNow)"
         }
         return "\(g)-\(WeatherFetcher.dayNow)"
     }
