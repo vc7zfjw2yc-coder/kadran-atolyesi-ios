@@ -78,7 +78,7 @@ enum FaceCheck {
             MissedCalls.count = 0
         }
         // Gerçek hava: her havanın fotoğraflı görünümü
-        for (fn, pre) in [("Hareketli hava", "gercek"), ("Gökyüzü hava", "gok"), ("Gökyüzü hava sabit", "goks")] { if let t = Gallery.all.first(where: { $0.name == fn })?.template {
+        for (fn, pre) in [("Hareketli hava", "gercek"), ("Gökyüzü hava", "gok"), ("Gökyüzü hava sabit", "goks"), ("Gökyüzü hava 2", "gok2")] { if let t = Gallery.all.first(where: { $0.name == fn })?.template {
             for n in ["acik_gunduz", "acik_gece", "parcali_gunduz", "parcali_gece", "bulutlu", "sisli", "yagmurlu", "karli", "firtina"] + (pre != "gercek" ? ["bulutlu_gece", "gunesli", "alacakaranlik"] : []) {
                 Gallery.skyOverride = n
                 var d = Design(); d.template = t

@@ -240,7 +240,7 @@ extension Gallery {
         default: return "firtina"
         }
     }
-    static func skyPhoto(_ set: String = "wx") -> CGImage? {
+    static func skyPhoto(_ set: String = "wx", alt: Bool = false) -> CGImage? {
         var n = skyPhotoName()
         // Gökyüzü hava: bulutlu gecenin kendi fotoğrafı var
         if set == "wx2", n == "bulutlu", skyOverride == nil, !WeatherFetcher.dayNow { n = "bulutlu_gece" }
@@ -248,15 +248,17 @@ extension Gallery {
         if set == "wx2", n == "acik_gunduz", skyOverride == nil, WeatherFetcher.sunnyNow { n = "gunesli" }
         // Gökyüzü hava: gün batımından sonraki / doğumundan önceki bir saat, açık ve parçalı gecede alacakaranlık gökyüzü
         if set == "wx2", ["acik_gece", "parcali_gece"].contains(n), skyOverride == nil, WeatherFetcher.twilightNow { n = "alacakaranlik" }
+        // Gökyüzü hava 2: parçalı ve bulutlu gecede ay yerine lacivert bulutlu gece gökyüzü
+        if set == "wx2", alt, ["parcali_gece", "bulutlu_gece"].contains(n) { n += "2" }
         guard let u = Bundle.main.url(forResource: set + "_" + n, withExtension: "jpg"),
               let d = try? Data(contentsOf: u), let im = UIImage(data: d)?.cgImage else { return nil }
         return im
     }
 
     /// sky: true → "Gökyüzü hava": manzara değil doğrudan gökyüzü / hava fotoğrafları (wx2_)
-    static func ngCloudy(_ s: Design, moving: Bool = false, sky skyOnly: Bool = false) -> Renderer.Layout {
+    static func ngCloudy(_ s: Design, moving: Bool = false, sky skyOnly: Bool = false, night2: Bool = false) -> Renderer.Layout {
         let bg = black(), c = bg.ctx
-        if let img = skyPhoto(skyOnly ? "wx2" : "wx") {
+        if let img = skyPhoto(skyOnly ? "wx2" : "wx", alt: night2) {
             bg.draw(img, CGRect(x: 0, y: 0, width: W, height: H))
             // yazılar okunsun: üstte ve altta koyulaşma, gece ayrıca biraz daha koyu
             let cs = CGColorSpaceCreateDeviceRGB()
