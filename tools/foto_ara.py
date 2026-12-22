@@ -2,7 +2,7 @@
 import json, urllib.request, urllib.error, urllib.parse, os, sys, time
 UA = {"User-Agent": "KadranAtolyesi/1.0 (github actions; vc7zfjw2yc-coder)"}
 Q = {
-  "acik_gunduz": ["clear blue sky sun", "sun blue sky", "blue sky", "sun halo sky"],
+  "acik_gunduz": ["sun blue sky", "sun in the sky", "sunshine blue sky", "sun flare sky", "midday sun sky", "sun with clouds blue sky", "sunny sky", "sun glare"],
   "acik_gece": ["starry sky", "night sky stars", "full moon night sky"],
   "parcali_gunduz": ["cumulus clouds blue sky", "clouds blue sky", "sun behind cumulus", "fair weather cumulus"],
   "parcali_gece": ["moon behind clouds", "moon clouds night", "moonlit clouds"],
