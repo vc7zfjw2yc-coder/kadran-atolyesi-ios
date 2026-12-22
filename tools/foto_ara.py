@@ -2,15 +2,15 @@
 import json, urllib.request, urllib.error, urllib.parse, os, sys, time
 UA = {"User-Agent": "KadranAtolyesi/1.0 (github actions; vc7zfjw2yc-coder)"}
 Q = {
-  "acik_gunduz": ["sun in blue sky", "bright sun clear sky", "sun rays blue sky"],
+  "acik_gunduz": ["clear blue sky sun", "sun blue sky", "blue sky", "sun halo sky"],
   "acik_gece": ["starry sky", "night sky stars", "full moon night sky"],
-  "parcali_gunduz": ["sun behind clouds", "cumulus clouds sun", "sun and clouds sky"],
+  "parcali_gunduz": ["cumulus clouds blue sky", "clouds blue sky", "sun behind cumulus", "fair weather cumulus"],
   "parcali_gece": ["moon behind clouds", "moon clouds night", "moonlit clouds"],
   "bulutlu": ["overcast sky clouds", "grey cloudy sky", "stratocumulus"],
   "sisli": ["fog mist", "dense fog", "mist haze"],
-  "yagmurlu": ["raindrops falling", "rain drops close up", "heavy rain falling", "rain shower"],
-  "karli": ["snowflakes falling", "snowing", "snow flurries", "falling snow night", "snowfall sky", "snow falling street"],
-  "firtina": ["lightning bolt sky", "lightning strike night", "thunderstorm lightning"],
+  "yagmurlu": ["rain clouds", "nimbostratus", "dark rain clouds sky", "rain shaft clouds", "rainy sky"],
+  "karli": ["snow clouds sky", "grey winter sky", "snowstorm sky", "snow falling sky", "nimbostratus winter"],
+  "firtina": ["cloud to cloud lightning", "lightning in clouds", "anvil crawler lightning", "lightning cumulonimbus", "intracloud lightning"],
 }
 OK = ("public domain", "cc0", "pd")
 def get(u):
@@ -44,8 +44,8 @@ for cat, qs in Q.items():
             if ii.get("width", 0) < 1200 or ii.get("height", 0) < 900: continue
             if any(g["title"] == p["title"] for g in got): continue
             got.append({"title": p["title"], "lic": lic, "url": ii.get("url"), "thumb": ii.get("thumburl"), "w": ii["width"], "h": ii["height"]})
-            if len(got) >= 8: break
-        if len(got) >= 8: break
+            if len(got) >= 12: break
+        if len(got) >= 12: break
     for i, g in enumerate(got):
         try:
             data = get(g["thumb"])
