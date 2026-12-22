@@ -2,15 +2,7 @@
 import json, urllib.request, urllib.error, urllib.parse, os, sys, time
 UA = {"User-Agent": "KadranAtolyesi/1.0 (github actions; vc7zfjw2yc-coder)"}
 Q = {
-  "acik_gunduz": ["sun blue sky", "sun in the sky", "sunshine blue sky", "sun flare sky", "midday sun sky", "sun with clouds blue sky", "sunny sky", "sun glare"],
-  "acik_gece": ["starry sky", "night sky stars", "full moon night sky"],
-  "parcali_gunduz": ["cumulus clouds blue sky", "clouds blue sky", "sun behind cumulus", "fair weather cumulus"],
-  "parcali_gece": ["moon behind clouds", "moon clouds night", "moonlit clouds"],
-  "bulutlu": ["overcast sky clouds", "grey cloudy sky", "stratocumulus"],
-  "sisli": ["fog", "Nebel", "brouillard", "niebla", "haze", "mist over", "foggy morning", "fog bank", "white fog", "Nebel Sonne"],
-  "yagmurlu": ["rain clouds", "nimbostratus", "dark rain clouds sky", "rain shaft clouds", "rainy sky"],
-  "karli": ["snow clouds sky", "grey winter sky", "snowstorm sky", "snow falling sky", "nimbostratus winter"],
-  "firtina": ["cloud to cloud lightning", "lightning in clouds", "anvil crawler lightning", "lightning cumulonimbus", "intracloud lightning"],
+  "alacakaranlik": ["blue hour sky", "twilight sky", "dusk sky", "afterglow sky", "civil twilight", "evening sky after sunset", "sunset afterglow clouds", "dawn sky", "Abendrot", "crepuscule"],
 }
 OK = ("public domain", "cc0", "pd")
 def get(u):
