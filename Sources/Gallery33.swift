@@ -289,7 +289,8 @@ extension Gallery {
             case 0:
                 c.setStrokeColor(UIColor(white: 1, alpha: 0.3).cgColor); c.setLineWidth(5)
                 c.addArc(center: CGPoint(x: cx, y: 430), radius: r - 7, startAngle: .pi * 0.75, endAngle: .pi * 2.25, clockwise: false); c.strokePath()
-                let uv = max(0, e.uv)
+                // Gökyüzü hava: o anki UV (gece 0); diğerlerinde günün en yükseği
+                let uv = skyOnly ? (!WeatherFetcher.dayNow && skyOverride == nil ? 0 : max(0, UserDefaults.standard.object(forKey: "cUV") as? Int ?? e.uv)) : max(0, e.uv)
                 c.setStrokeColor(aGreen.cgColor)
                 c.addArc(center: CGPoint(x: cx, y: 430), radius: r - 7, startAngle: .pi * 0.75, endAngle: .pi * (0.75 + 1.5 * min(1, CGFloat(uv) / 11)) + 0.01, clockwise: false); c.strokePath()
                 text(bg, "\(uv)", 2, 28, .white, cx: CGFloat(cx), cy: 426)

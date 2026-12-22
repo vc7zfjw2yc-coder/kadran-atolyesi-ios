@@ -270,6 +270,7 @@ final class WeatherFetcher: NSObject, CLLocationManagerDelegate {
                     func nums(_ k: String) -> [Int] { ((daily[k] as? [Any]) ?? []).map { (($0 as? NSNumber)?.doubleValue ?? 0).rounded() }.map { Int($0) } }
                     d.set(nums("precipitation_probability_max").first ?? 0, forKey: "xPop")
                     d.set(nums("uv_index_max").first ?? uv, forKey: "xUV")
+                    d.set(uv, forKey: "cUV")   // şu anki UV (Gökyüzü hava: günün en yükseği değil, o anki değer)
                     let times = (daily["time"] as? [String]) ?? []
                     let f = DateFormatter(); f.dateFormat = "yyyy-MM-dd"; f.locale = Locale(identifier: "en_US_POSIX")
                     var fc: [[Int]] = []
