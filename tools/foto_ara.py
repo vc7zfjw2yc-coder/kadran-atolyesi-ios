@@ -2,15 +2,15 @@
 import json, urllib.request, urllib.error, urllib.parse, os, sys, time
 UA = {"User-Agent": "KadranAtolyesi/1.0 (github actions; vc7zfjw2yc-coder)"}
 Q = {
-  "acik_gunduz": ["clear blue sky landscape", "blue sky sunny day field"],
-  "acik_gece": ["starry night sky national park", "night sky stars NPS", "milky way over mountains", "stars night sky public domain"],
-  "parcali_gunduz": ["cumulus clouds blue sky", "partly cloudy sky"],
-  "parcali_gece": ["moon clouds night sky", "night clouds moonlight"],
-  "bulutlu": ["overcast sky", "grey clouds overcast"],
-  "sisli": ["fog landscape", "foggy forest morning"],
-  "yagmurlu": ["rain drops window", "rainy street", "rain on glass", "heavy rain"],
-  "karli": ["snowfall winter", "snow falling trees", "snowstorm", "snowy forest"],
-  "firtina": ["lightning NOAA", "lightning storm", "thunderstorm lightning night", "lightning strike"],
+  "acik_gunduz": ["sun in blue sky", "bright sun clear sky", "sun rays blue sky"],
+  "acik_gece": ["starry sky", "night sky stars", "full moon night sky"],
+  "parcali_gunduz": ["sun behind clouds", "cumulus clouds sun", "sun and clouds sky"],
+  "parcali_gece": ["moon behind clouds", "moon clouds night", "moonlit clouds"],
+  "bulutlu": ["overcast sky clouds", "grey cloudy sky", "stratocumulus"],
+  "sisli": ["fog mist", "dense fog", "mist haze"],
+  "yagmurlu": ["raindrops falling", "rain drops close up", "heavy rain falling", "rain shower"],
+  "karli": ["falling snowflakes", "snowfall close up", "snowflakes falling sky"],
+  "firtina": ["lightning bolt sky", "lightning strike night", "thunderstorm lightning"],
 }
 OK = ("public domain", "cc0", "pd")
 def get(u):
