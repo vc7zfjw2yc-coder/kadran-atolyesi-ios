@@ -7,7 +7,7 @@ Q = {
   "parcali_gunduz": ["cumulus clouds blue sky", "clouds blue sky", "sun behind cumulus", "fair weather cumulus"],
   "parcali_gece": ["moon behind clouds", "moon clouds night", "moonlit clouds"],
   "bulutlu": ["overcast sky clouds", "grey cloudy sky", "stratocumulus"],
-  "sisli": ["fog mist", "dense fog", "mist haze"],
+  "sisli": ["sun through fog", "foggy sky", "fog sun", "misty morning sun", "haze sun", "fog clouds", "mist", "foggy"],
   "yagmurlu": ["rain clouds", "nimbostratus", "dark rain clouds sky", "rain shaft clouds", "rainy sky"],
   "karli": ["snow clouds sky", "grey winter sky", "snowstorm sky", "snow falling sky", "nimbostratus winter"],
   "firtina": ["cloud to cloud lightning", "lightning in clouds", "anvil crawler lightning", "lightning cumulonimbus", "intracloud lightning"],
