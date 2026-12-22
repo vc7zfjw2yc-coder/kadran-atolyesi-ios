@@ -1,9 +1,9 @@
-acik_gunduz|https://upload.wikimedia.org/wikipedia/commons/4/44/Sunbeams_in_the_sky.jpg
-parcali_gunduz|https://upload.wikimedia.org/wikipedia/commons/6/6b/Sky_Forest_Clouds.jpg
-parcali_gece|https://upload.wikimedia.org/wikipedia/commons/3/3c/Moonlit_Moments_%28Unsplash%29.jpg
+acik_gunduz|https://upload.wikimedia.org/wikipedia/commons/9/91/Norwegian_fiords_on_a_sunny_day_%28Unsplash%29.jpg
+parcali_gunduz|https://upload.wikimedia.org/wikipedia/commons/e/ea/Bright_blue_sky_with_scenic_white_cloud_patterns.jpg
+parcali_gece|https://upload.wikimedia.org/wikipedia/commons/2/20/Moon_in_clouds_over_Koller%C3%B6d.jpg
 bulutlu|https://upload.wikimedia.org/wikipedia/commons/2/23/Overcast_sky_with_trees%2C_sep_9_2026.jpg
-sisli|https://upload.wikimedia.org/wikipedia/commons/c/c9/Desna_river_Vinn_meadow_2016_G9.jpg
-acik_gece|https://upload.wikimedia.org/wikipedia/commons/3/3e/Night_Sky_Stars_Silverthorne_%28Unsplash%29.jpg
-yagmurlu|https://upload.wikimedia.org/wikipedia/commons/8/80/Regenschauer_mit_Bindfadenregen.jpg
-karli|https://upload.wikimedia.org/wikipedia/commons/2/29/Fallender_Schnee_Leuchtpunkte.jpg
-firtina|https://upload.wikimedia.org/wikipedia/commons/7/7d/Lightning_NOAA.jpg
+sisli|https://upload.wikimedia.org/wikipedia/commons/0/01/Sailboat_on_the_Huon_River_in_the_fog_%28landscape%29.jpg
+acik_gece|https://upload.wikimedia.org/wikipedia/commons/8/8f/Milky_Way_and_starry_night_sky_%2826972689115%29.jpg
+yagmurlu|https://upload.wikimedia.org/wikipedia/commons/5/5b/Rainy_street_-_Vizag_city.jpg
+karli|https://upload.wikimedia.org/wikipedia/commons/2/25/Snow_falling_over_Joshua_trees_at_Covington_Flats_%2851095461258%29.jpg
+firtina|https://upload.wikimedia.org/wikipedia/commons/8/83/Lightning_in_Dallas_2015.jpg

@@ -8,6 +8,7 @@ extension Gallery {
         ("Hareketli hava", catNewApple7, { ngCloudy($0, moving: true) }),
         ("Güneş yolu", catNewApple7, { solarPath($0) }),
         ("Modüler sade hava", catNewApple7, { modularWeather($0) }),
+        ("Gökyüzü hava", catNewApple7, { ngCloudy($0, moving: true, sky: true) }),
     ]
     static let extra34Names = extra34.map { $0.0 }
 

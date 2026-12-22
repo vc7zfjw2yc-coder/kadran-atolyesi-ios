@@ -240,15 +240,16 @@ extension Gallery {
         default: return "firtina"
         }
     }
-    static func skyPhoto() -> CGImage? {
-        guard let u = Bundle.main.url(forResource: "wx_" + skyPhotoName(), withExtension: "jpg"),
+    static func skyPhoto(_ set: String = "wx") -> CGImage? {
+        guard let u = Bundle.main.url(forResource: set + "_" + skyPhotoName(), withExtension: "jpg"),
               let d = try? Data(contentsOf: u), let im = UIImage(data: d)?.cgImage else { return nil }
         return im
     }
 
-    static func ngCloudy(_ s: Design, moving: Bool = false) -> Renderer.Layout {
+    /// sky: true → "Gökyüzü hava": manzara değil doğrudan gökyüzü / hava fotoğrafları (wx2_)
+    static func ngCloudy(_ s: Design, moving: Bool = false, sky skyOnly: Bool = false) -> Renderer.Layout {
         let bg = black(), c = bg.ctx
-        if let img = skyPhoto() {
+        if let img = skyPhoto(skyOnly ? "wx2" : "wx") {
             bg.draw(img, CGRect(x: 0, y: 0, width: W, height: H))
             // yazılar okunsun: üstte ve altta koyulaşma, gece ayrıca biraz daha koyu
             let cs = CGColorSpaceCreateDeviceRGB()
@@ -324,7 +325,7 @@ extension Gallery {
             if sky == "karli" { fallingLayer(&L, snow: true) }
             // yağmur ve karda yalnız düşen damla / tane (bulutla birlikte dosya saate sığmıyor)
             if ["parcali_gunduz", "parcali_gece", "bulutlu", "sisli"].contains(sky) {
-                movingClouds(&L, y: 104, h: 140, alpha: 0.6)
+                movingClouds(&L, y: skyOnly ? 118 : 104, h: skyOnly ? 112 : 140, alpha: 0.6)
             }
         }
         return L

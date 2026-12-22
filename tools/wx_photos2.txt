@@ -1,0 +1,9 @@
+acik_gunduz|https://upload.wikimedia.org/wikipedia/commons/4/44/Sunbeams_in_the_sky.jpg
+parcali_gunduz|https://upload.wikimedia.org/wikipedia/commons/6/6b/Sky_Forest_Clouds.jpg
+parcali_gece|https://upload.wikimedia.org/wikipedia/commons/3/3c/Moonlit_Moments_%28Unsplash%29.jpg
+bulutlu|https://upload.wikimedia.org/wikipedia/commons/2/23/Overcast_sky_with_trees%2C_sep_9_2026.jpg
+sisli|https://upload.wikimedia.org/wikipedia/commons/c/c9/Desna_river_Vinn_meadow_2016_G9.jpg
+acik_gece|https://upload.wikimedia.org/wikipedia/commons/3/3e/Night_Sky_Stars_Silverthorne_%28Unsplash%29.jpg
+yagmurlu|https://upload.wikimedia.org/wikipedia/commons/8/80/Regenschauer_mit_Bindfadenregen.jpg
+karli|https://upload.wikimedia.org/wikipedia/commons/2/29/Fallender_Schnee_Leuchtpunkte.jpg
+firtina|https://upload.wikimedia.org/wikipedia/commons/7/7d/Lightning_NOAA.jpg
