@@ -2,7 +2,7 @@
 import json, urllib.request, urllib.error, urllib.parse, os, sys, time
 UA = {"User-Agent": "KadranAtolyesi/1.0 (github actions; vc7zfjw2yc-coder)"}
 Q = {
-  "alacakaranlik": ["blue hour sky", "twilight sky", "dusk sky", "afterglow sky", "civil twilight", "evening sky after sunset", "sunset afterglow clouds", "dawn sky", "Abendrot", "crepuscule"],
+  "parcali_gece": ["night sky clouds", "clouds at night", "evening clouds dark blue sky", "stars and clouds night", "night clouds stars", "cloudy night sky", "Nachthimmel Wolken", "moonlit clouds", "night sky"],
 }
 OK = ("public domain", "cc0", "pd")
 def get(u):
