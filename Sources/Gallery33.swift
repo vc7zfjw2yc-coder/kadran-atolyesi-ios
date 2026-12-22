@@ -244,6 +244,8 @@ extension Gallery {
         var n = skyPhotoName()
         // Gökyüzü hava: bulutlu gecenin kendi fotoğrafı var
         if set == "wx2", n == "bulutlu", skyOverride == nil, !WeatherFetcher.dayNow { n = "bulutlu_gece" }
+        // Gökyüzü hava: açık gündüz güneş parlıyorsa güneşli fotoğraf, parlamıyorsa (sabah, pus) mavi gökyüzü
+        if set == "wx2", n == "acik_gunduz", skyOverride == nil, WeatherFetcher.sunnyNow { n = "gunesli" }
         guard let u = Bundle.main.url(forResource: set + "_" + n, withExtension: "jpg"),
               let d = try? Data(contentsOf: u), let im = UIImage(data: d)?.cgImage else { return nil }
         return im

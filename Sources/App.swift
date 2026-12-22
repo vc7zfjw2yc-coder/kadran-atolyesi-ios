@@ -223,6 +223,11 @@ final class Model: ObservableObject {
            Gallery.name(des.template) == "Güneş yolu" {
             return "\(g)-\(WeatherFetcher.dayNow)-s\(Calendar.current.component(.hour, from: Date()) / 2)"
         }
+        // Gökyüzü hava: açık gündüzde güneşli ↔ açık geçişinde de kadran yenilensin
+        if g == 0, let data = d.data(forKey: "design"), let des = try? JSONDecoder().decode(Design.self, from: data),
+           (Gallery.name(des.template) ?? "").hasPrefix("Gökyüzü hava") {
+            return "\(g)-\(WeatherFetcher.dayNow)-g\(WeatherFetcher.sunnyNow)"
+        }
         return "\(g)-\(WeatherFetcher.dayNow)"
     }
 

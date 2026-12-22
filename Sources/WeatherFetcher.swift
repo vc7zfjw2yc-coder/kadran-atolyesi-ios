@@ -88,6 +88,11 @@ final class WeatherFetcher: NSObject, CLLocationManagerDelegate {
 
     /// Open-Meteo (WMO) kodunu saatin kullandığı Yahoo hava koduna çevirir (saatte simge testiyle doğrulandı)
     /// Şu an gündüz mü: son alınan güneş doğuş/batış saatine göre (hava geç alınsa da sabah olunca gündüze döner)
+    /// Açık havada güneş parlıyor mu (doğrudan ışık 120 W/m² üstü; bilinmiyorsa evet)
+    static var sunnyNow: Bool {
+        let r = UserDefaults.standard.object(forKey: "cSun") as? Double ?? -1
+        return r < 0 || r >= 120
+    }
     static var dayNow: Bool {
         let d = UserDefaults.standard
         func mins(_ k: String) -> Int? {
@@ -194,7 +199,7 @@ final class WeatherFetcher: NSObject, CLLocationManagerDelegate {
         UserDefaults.standard.set(lat, forKey: "lat"); UserDefaults.standard.set(lon, forKey: "lon")
         Task {
             do {
-                let url = String(format: "https://api.open-meteo.com/v1/forecast?latitude=%.4f&longitude=%.4f&current=temperature_2m,apparent_temperature,is_day,relative_humidity_2m,weather_code,pressure_msl,wind_speed_10m,wind_direction_10m,visibility,uv_index&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,precipitation_probability_max,uv_index_max&hourly=weather_code,is_day,precipitation_probability&forecast_hours=12&forecast_days=5&timezone=auto", lat, lon)
+                let url = String(format: "https://api.open-meteo.com/v1/forecast?latitude=%.4f&longitude=%.4f&current=temperature_2m,apparent_temperature,is_day,relative_humidity_2m,weather_code,pressure_msl,wind_speed_10m,wind_direction_10m,visibility,uv_index,direct_radiation&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,precipitation_probability_max,uv_index_max&hourly=weather_code,is_day,precipitation_probability&forecast_hours=12&forecast_days=5&timezone=auto", lat, lon)
                 let j = await WeatherFetcher.blend(try await json(url), lat, lon)
                 guard let cur = j["current"] as? [String: Any], let daily = j["daily"] as? [String: Any],
                       let dc = daily["weather_code"] as? [Int], let mx = daily["temperature_2m_max"] as? [Double],
@@ -247,6 +252,8 @@ final class WeatherFetcher: NSObject, CLLocationManagerDelegate {
                     d.set(Int(first.dropFirst(11).prefix(2)) ?? 0, forKey: "hStart")
                     d.set(Int((mn.first ?? 0).rounded()), forKey: "dLo"); d.set(Int((mx.first ?? 0).rounded()), forKey: "dHi")
                     d.set(code, forKey: "cCode"); d.set(((cur["is_day"] as? Int) ?? 1) == 1, forKey: "cDay")
+                    // güneş gerçekten parlıyor mu (doğrudan güneş ışığı, W/m²): Gökyüzü hava'da "güneşli" ile "açık" ayrımı
+                    d.set((cur["direct_radiation"] as? Double) ?? Double((cur["direct_radiation"] as? Int) ?? -1), forKey: "cSun")
                 }
                 // Sabit çizilen ayrıntılar (Hava paneli, Çayır kadranları)
                 do {
