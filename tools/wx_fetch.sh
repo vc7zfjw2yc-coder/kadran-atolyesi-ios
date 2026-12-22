@@ -5,7 +5,7 @@ while IFS='|' read -r cat url; do
   [ -z "$cat" ] && continue
   out="Resources/wx_$cat.jpg"
   ok=0
-  for k in 1 2 3 4; do
+  for k in 1 2 3 4 5 6; do
     if curl -fsSL -A "KadranAtolyesi/1.0 (build; vc7zfjw2yc-coder)" -o /tmp/wx_src.jpg "$url"; then ok=1; break; fi
     sleep $((k * 8))
   done
@@ -13,6 +13,9 @@ while IFS='|' read -r cat url; do
   w=$(sips -g pixelWidth /tmp/wx_src.jpg | awk '/pixelWidth/{print $2}'); h=$(sips -g pixelHeight /tmp/wx_src.jpg | awk '/pixelHeight/{print $2}')
   # kısa kenar ekranı doldursun, sonra ortadan kırp
   if [ $((w * 502)) -gt $((h * 410)) ]; then sips --resampleHeight 502 /tmp/wx_src.jpg >/dev/null; else sips --resampleWidth 410 /tmp/wx_src.jpg >/dev/null; fi
+  sips --cropToHeightWidth 502 410 /tmp/wx_src.jpg >/dev/null
+  # ince ayrıntıyı biraz yumuşat (saatte fark edilmez, dosya küçülür; renk azaltma gerekmesin)
+  sips --resampleWidth 256 /tmp/wx_src.jpg >/dev/null; sips --resampleWidth 410 /tmp/wx_src.jpg >/dev/null
   sips --cropToHeightWidth 502 410 -s format jpeg -s formatOptions 85 /tmp/wx_src.jpg --out "$out" >/dev/null && echo "tamam: $cat $(ls -la $out | awk '{print $5}')"
-  sleep 3
+  sleep 10
 done < tools/wx_photos.txt
