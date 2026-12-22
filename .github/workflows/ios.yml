@@ -6,11 +6,11 @@ on:
     inputs:
       mac:
         description: Mac turu
-        default: macos-15-intel
+        default: macos-26
 
 jobs:
   build:
-    runs-on: ${{ inputs.mac || 'macos-15-intel' }}
+    runs-on: ${{ inputs.mac || 'macos-26' }}
     steps:
       - uses: actions/checkout@v4
       - name: Dunya fotografi (NASA Apollo 17, kamu mali)

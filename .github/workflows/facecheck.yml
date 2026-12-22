@@ -5,14 +5,14 @@ on:
     inputs:
       mac:
         description: Mac turu
-        default: macos-15-intel
+        default: macos-26
 
 permissions:
   contents: write
 
 jobs:
   check:
-    runs-on: ${{ inputs.mac || 'macos-15-intel' }}
+    runs-on: ${{ inputs.mac || 'macos-26' }}
     steps:
       - uses: actions/checkout@v4
       - name: Hava fotograflari (Commons, kamu mali / CC0)
