@@ -325,7 +325,7 @@ extension Gallery {
             if sky == "karli" { fallingLayer(&L, snow: true) }
             // yağmur ve karda yalnız düşen damla / tane (bulutla birlikte dosya saate sığmıyor)
             // Gökyüzü hava / parçalı gündüz: fotoğrafın kendisi bulut dolu; kayan şerit eklenince dosya saate sığmıyor (renkler basamaklanıyordu)
-            if ["parcali_gunduz", "parcali_gece", "bulutlu", "sisli"].contains(sky) && !(skyOnly && sky == "parcali_gunduz") {
+            if ["parcali_gunduz", "parcali_gece", "bulutlu", "sisli"].contains(sky) && !skyOnly {   // Gökyüzü hava: fotoğraf zaten gökyüzü; kayan şeritle saatte dosya sığmıyor, renkler lekeleniyordu
                 movingClouds(&L, y: skyOnly ? 118 : 104, h: skyOnly ? 112 : 140, alpha: 0.6)
             }
         }
