@@ -148,7 +148,7 @@ final class Model: ObservableObject {
         // kalıcı bağlantı: saatte bağlantı simgesi dolu kalır; bağlantı her kurulduğunda (arka planda da) eskiyse güncelle
         up.onLinked = { [weak self] in self?.linked() }
         up.onLinkUp = { UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: ["kopma"]) }
-        up.onBattery = { [weak self] v in BatteryLog.add(v); self?.battery = v; self?.shareBattery(v); self?.watchBatteryCheck(v); self?.watchChargeCheck(v) }
+        up.onBattery = { [weak self] v in BatteryLog.add(v); self?.battery = v; self?.shareBattery(v); self?.watchBatteryCheck(v); self?.watchChargeCheck(v); self?.watchHealthCheck() }
         up.onHealth = { [weak self] a, b in HealthLog.merge(a, b); self?.objectWillChange.send() }
         // bağlantı koptu uyarısı: 1 dakika içinde geri bağlanmazsa telefona bildirim
         up.onDisconnect = {

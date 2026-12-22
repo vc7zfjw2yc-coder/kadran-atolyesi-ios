@@ -123,6 +123,24 @@ extension Model {
         Smart.notify("saat-pil", "Saatin pili azaldı", "Kieslect saatin pili %\(v). Şarja takmayı unutma.", at: nil)
     }
 
+    /// Pil sağlığı mesajı: yeni bir kullanım tamamlanınca (yani saat tekrar şarja takılınca) saate kısa özet gider.
+    func watchHealthCheck() {
+        let ud = UserDefaults.standard
+        let cyc = BatteryHealth.all()
+        guard let last = cyc.last else { return }
+        let sent = ud.object(forKey: "healthNoticeAt") as? Date
+        if let s = sent, s >= last.s { return }   // bu kullanım için zaten gönderildi
+        ud.set(last.s, forKey: "healthNoticeAt")
+        guard sent != nil else { return }        // ilk açılışta eski kayıtlar için mesaj atma
+        guard let body = BatteryHealth.summary() else { return }
+        // şarj mesajlarıyla çakışmasın
+        DispatchQueue.main.asyncAfter(deadline: .now() + 25) { [weak self] in
+            guard let self = self else { return }
+            if self.up.busy { DispatchQueue.main.asyncAfter(deadline: .now() + 15) { self.sendNotice("Saat pili", body, quiet: true) } }
+            else { self.sendNotice("Saat pili", body, quiet: true) }
+        }
+    }
+
     /// Şarj olurken saate mesaj: şarj başlayınca/ilerleyince dolacağı saat, dolunca "doldu".
     /// Her şarjda en fazla: bir başlangıç, %50 ve %80 eşiklerinde birer güncelleme ve bir "doldu" mesajı.
     func watchChargeCheck(_ v: Int) {

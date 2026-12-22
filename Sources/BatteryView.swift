@@ -54,6 +54,20 @@ enum BatteryHealth {
         if list.count > 400 { list.removeFirst(list.count - 400) }
         if let d = try? JSONEncoder().encode(list) { UserDefaults.standard.set(d, forKey: key) }
     }
+    /// Saate gidecek kısa özet
+    static func summary() -> String? {
+        let cyc = all()
+        guard let last = cyc.last else { return nil }
+        func days(_ d: Double) -> String { d >= 10 ? String(format: "%.0f", d) : String(format: "%.1f", d).replacingOccurrences(of: ".", with: ",") }
+        var body = "Son şarj \(days(last.e.timeIntervalSince(last.s) / 86400)) gün kullanıldı, tam şarj ~\(days(last.fullDays)) gün."
+        if cyc.count >= 6, let f = avgDays(cyc.prefix(3)), let l = avgDays(cyc.suffix(3)) {
+            let ch = (l - f) / f * 100
+            body += ch <= -10 ? String(format: " İlk kayıtlara göre %%%.0f kısa: pil zayıflıyor olabilir.", -ch) : " Pil iyi durumda."
+        } else {
+            body += " Karşılaştırma için \(6 - cyc.count) şarj daha gerekiyor."
+        }
+        return body
+    }
     static func avgDays(_ c: ArraySlice<BatteryCycle>) -> Double? {
         c.isEmpty ? nil : c.map { $0.fullDays }.reduce(0, +) / Double(c.count)
     }
@@ -271,7 +285,13 @@ struct BatteryView: View {
             if let first = cyc.first {
                 row("calendar.badge.clock", "Karşılaştırma başlangıcı", stamp(first.s))
             }
-            Text("Saat pil sağlığını bildirmiyor; bu, kayıtlı şarjların kaç gün dayandığından yapılan bir tahmindir. Kullanım (bildirim, ekran, nabız ölçümü) arttıkça da süre kısalır. Şarj kayıtları silinmeden saklanır, zamanla daha doğru olur.")
+            if let s = BatteryHealth.summary() {
+                Button { m.sendNotice("Saat pili", s) } label: {
+                    Label("Saate gönder", systemImage: "applewatch").font(.subheadline.bold()).frame(maxWidth: .infinity).frame(height: 40)
+                        .background(Capsule().fill(acc.opacity(0.25))).foregroundColor(.white)
+                }.padding(.horizontal, 14).padding(.top, 8).disabled(m.busy)
+            }
+            Text("Saat pil sağlığını bildirmiyor; bu, kayıtlı şarjların kaç gün dayandığından yapılan bir tahmindir. Kullanım (bildirim, ekran, nabız ölçümü) arttıkça da süre kısalır. Şarj kayıtları silinmeden saklanır, zamanla daha doğru olur. Saat her şarja takıldığında önceki şarjın özeti saate mesaj olarak da gelir.")
                 .font(.caption).foregroundColor(.gray).padding(14)
         }
         .background(RoundedRectangle(cornerRadius: 18).fill(Color(white: 0.11)))
