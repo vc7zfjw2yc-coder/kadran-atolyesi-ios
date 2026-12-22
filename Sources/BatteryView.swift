@@ -8,6 +8,57 @@ struct BatterySample: Codable, Identifiable {
     var id: Date { t }
 }
 
+/// Bir şarjdan sonraki şarja kadar olan kullanım (pil sağlığı tahmini için kalıcı saklanır)
+struct BatteryCycle: Codable {
+    var s: Date, e: Date, from: Int, to: Int
+    /// günde yüzde kaç düştü
+    var perDay: Double { Double(from - to) / max(e.timeIntervalSince(s) / 86400, 0.01) }
+    /// bu hızla %100 kaç gün dayanır
+    var fullDays: Double { 100 / max(perDay, 0.1) }
+}
+
+/// Pil sağlığı tahmini: saat pil sağlığını bildirmiyor; tam şarjın kaç gün dayandığının zamanla değişiminden çıkarılır
+enum BatteryHealth {
+    private static let key = "batteryCycles"
+    static func all() -> [BatteryCycle] {
+        guard let d = UserDefaults.standard.data(forKey: key), let a = try? JSONDecoder().decode([BatteryCycle].self, from: d) else { return [] }
+        return a
+    }
+    /// Şarj dizileri: en az %10 artan, araları 3 saatten kısa okumalar (başlangıç ve bitiş dizinleri)
+    static func charges(_ a: [BatterySample]) -> [(Int, Int)] {
+        var runs: [(Int, Int)] = []
+        var i = 1
+        while i < a.count {
+            if a[i].v > a[i - 1].v {
+                var j = i
+                while j + 1 < a.count && a[j + 1].v >= a[j].v && a[j + 1].t.timeIntervalSince(a[j].t) < 3 * 3600 { j += 1 }
+                if a[j].v - a[i - 1].v >= 10 { runs.append((i - 1, j)) }
+                i = j + 1
+            } else { i += 1 }
+        }
+        return runs
+    }
+    /// 30 günlük okumalardaki tamamlanmış kullanımları kalıcı listeye ekler (eskiler silinmez)
+    static func update() {
+        let a = BatteryLog.all()
+        let runs = charges(a)
+        guard runs.count >= 2 else { return }
+        var list = all()
+        for k in 0..<(runs.count - 1) {
+            let p = a[runs[k].1], q = a[runs[k + 1].0]
+            guard p.v - q.v >= 15, q.t.timeIntervalSince(p.t) >= 6 * 3600 else { continue }
+            if list.contains(where: { abs($0.s.timeIntervalSince(p.t)) < 1800 }) { continue }
+            list.append(BatteryCycle(s: p.t, e: q.t, from: p.v, to: q.v))
+        }
+        list.sort { $0.s < $1.s }
+        if list.count > 400 { list.removeFirst(list.count - 400) }
+        if let d = try? JSONEncoder().encode(list) { UserDefaults.standard.set(d, forKey: key) }
+    }
+    static func avgDays(_ c: ArraySlice<BatteryCycle>) -> Double? {
+        c.isEmpty ? nil : c.map { $0.fullDays }.reduce(0, +) / Double(c.count)
+    }
+}
+
 enum BatteryLog {
     private static let key = "batteryLog"
 
@@ -25,6 +76,7 @@ enum BatteryLog {
         a = a.filter { $0.t > cutoff }
         if a.count > 2000 { a.removeFirst(a.count - 2000) }
         if let d = try? JSONEncoder().encode(a) { UserDefaults.standard.set(d, forKey: key) }
+        BatteryHealth.update()
     }
 
     /// Şarj oluyor mu: son iki okuma artıyorsa ve son okuma yeniyse
@@ -147,6 +199,9 @@ struct BatteryView: View {
                     }
                     .background(RoundedRectangle(cornerRadius: 18).fill(Color(white: 0.11)))
 
+                    // pil sağlığı tahmini
+                    healthCard(a, drain: drain)
+
                     // grafik
                     VStack(alignment: .leading, spacing: 10) {
                         Picker("", selection: $range) {
@@ -183,11 +238,43 @@ struct BatteryView: View {
             .navigationBarTitleDisplayMode(.inline)
         }
         .preferredColorScheme(.dark)
-        .onAppear { m.readBattery() }
+        .onAppear { BatteryHealth.update(); m.readBattery() }
         // şarj olurken ekran açıkken dakikada bir oku: dolum hızı ve kalan süre güncel kalsın
         .onReceive(Timer.publish(every: 60, on: .main, in: .common).autoconnect()) { _ in
             if BatteryLog.charging(BatteryLog.all()) { m.readBattery() }
         }
+    }
+
+    func days(_ d: Double) -> String { d >= 10 ? String(format: "%.0f gün", d) : String(format: "%.1f gün", d).replacingOccurrences(of: ".", with: ",") }
+
+    @ViewBuilder func healthCard(_ a: [BatterySample], drain: Double?) -> some View {
+        let cyc = BatteryHealth.all()
+        let now: Double? = BatteryHealth.avgDays(cyc.suffix(3)) ?? drain.flatMap { $0 > 0 ? 100 / ($0 * 24) : nil }
+        let month = BatteryHealth.charges(a.filter { Date().timeIntervalSince($0.t) <= 30 * 86400 }).count
+        VStack(alignment: .leading, spacing: 0) {
+            HStack {
+                Image(systemName: "heart.text.square").foregroundColor(acc)
+                Text("Pil sağlığı tahmini").font(.headline)
+                Spacer()
+            }.padding(.horizontal, 14).padding(.top, 12).padding(.bottom, 4)
+            row("battery.100", "Tam şarj şu an", now.map { "yaklaşık " + days($0) } ?? "Biraz daha veri gerekiyor")
+            row("bolt.circle", "Son 30 günde şarj", "\(month) kez")
+            row("arrow.left.arrow.right", "İlk kayıtlara göre", {
+                guard cyc.count >= 6, let f = BatteryHealth.avgDays(cyc.prefix(3)), let l = BatteryHealth.avgDays(cyc.suffix(3)) else {
+                    return "Karşılaştırma için en az 6 şarj gerekiyor (şu an \(cyc.count))"
+                }
+                let ch = (l - f) / f * 100
+                if ch <= -10 { return String(format: "Tam şarj %%%.0f daha kısa sürüyor: pil zayıflıyor olabilir", -ch) }
+                if ch >= 10 { return String(format: "Tam şarj %%%.0f daha uzun sürüyor", ch) }
+                return "Belirgin değişim yok: pil iyi durumda"
+            }())
+            if let first = cyc.first {
+                row("calendar.badge.clock", "Karşılaştırma başlangıcı", stamp(first.s))
+            }
+            Text("Saat pil sağlığını bildirmiyor; bu, kayıtlı şarjların kaç gün dayandığından yapılan bir tahmindir. Kullanım (bildirim, ekran, nabız ölçümü) arttıkça da süre kısalır. Şarj kayıtları silinmeden saklanır, zamanla daha doğru olur.")
+                .font(.caption).foregroundColor(.gray).padding(14)
+        }
+        .background(RoundedRectangle(cornerRadius: 18).fill(Color(white: 0.11)))
     }
 
     func row(_ icon: String, _ t: String, _ v: String) -> some View {
