@@ -259,7 +259,8 @@ extension Gallery {
     static func modularForecast(_ s: Design) -> Renderer.Layout {
         let bg = black()
         let c = bg.ctx
-        let red = col(255, 55, 95), blue = col(64, 156, 255), clockC = col(176, 184, 255), gray = col(142, 142, 150)
+        // saat beyaz; kırmızılar saat ekranında koyu kalıyordu, açıldı
+        let red = col(255, 96, 118), blue = col(64, 156, 255), clockC = UIColor.white, gray = col(142, 142, 150)
         let d = UserDefaults.standard
 
         // saatlik tahmin: 5 sütun (sıcaklık, simge, saat), aralarında ince çizgi
@@ -284,7 +285,7 @@ extension Gallery {
 
         // altta: nabız (sol), kendi fotoğrafın (orta), rüzgâr (sağ)
         let by: CGFloat = 418, br: CGFloat = 44
-        c.setFillColor(col(58, 10, 18).cgColor)
+        c.setFillColor(col(96, 20, 34).cgColor)
         c.fillEllipse(in: CGRect(x: 88 - br, y: by - br, width: 2 * br, height: 2 * br))
         symAny(bg, ["heart"], 40, red, cx: 88, cy: by)
         c.saveGState()
