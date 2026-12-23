@@ -193,10 +193,10 @@ extension Gallery {
     }
     // MARK: Harita (son bilinen konumun haritası; kadran her gönderildiğinde yenilenir)
 
-    static func mapFace(_ s: Design, useMap: Bool = true, extras: Bool = true) -> Renderer.Layout {
-        let bg = Bitmap(W, H)
+    /// Haritayı (8-14 renge indirip) zemine tam ekran çizer; harita yoksa false
+    static func mapInto(_ bg: Bitmap) -> Bool {
+        guard let img = MapSnap.image() else { return false }
         let c = bg.ctx
-        if useMap, let img = MapSnap.image() {
             // yarım çözünürlükte çiz, renkleri azalt, iki kat büyüt: saatin çözebileceği kadar sade kalsın
             let hw = W, hh = H
             let small = Bitmap(hw, hh)
@@ -236,6 +236,13 @@ extension Gallery {
                     p[o] = px[q]; p[o + 1] = px[q + 1]; p[o + 2] = px[q + 2]; p[o + 3] = 255
                 } }
             }
+        return true
+    }
+
+    static func mapFace(_ s: Design, useMap: Bool = true, extras: Bool = true) -> Renderer.Layout {
+        let bg = Bitmap(W, H)
+        let c = bg.ctx
+        if useMap, mapInto(bg) {
         } else {
             c.setFillColor(col(30, 34, 40).cgColor); c.fill(CGRect(x: 0, y: 0, width: W, height: H))
             c.setStrokeColor(col(60, 66, 76).cgColor); c.setLineWidth(6)

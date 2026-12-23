@@ -13,6 +13,7 @@ extension Gallery {
         ("Gökyüzü hava 2", catNewApple7, { ngCloudy($0, moving: true, sky: true, night2: true) }),
         ("Gökyüzü hava 2 sabit", catNewApple7, { ngCloudy($0, moving: false, sky: true, night2: true) }),
         ("Modüler tahmin", catNewApple7, { modularForecast($0) }),
+        ("Harita Pro", "Canlı hava", { mapPro($0) }),
     ]
     static let extra34Names = extra34.map { $0.0 }
 
@@ -333,6 +334,58 @@ extension Gallery {
         cityLive(&L, bg, size: 26, color: blue, x: 60, cy: 176, align: Align.left, maxW: 240)
         liveTemp(&L, 26, blue, x: W - 46, y: 176, align: Align.right)
         updStamp(&L, x: W - 30, cy: 201, size: 15, color: gray, align: Align.right)
+        return L
+    }
+
+    /// Harita Pro: tam ekran harita, ortada yön oklu mavi konum noktası, üstte büyük saat, köşelerde hava ve pil,
+    /// altta cadde ve semt adı. Yakınlaştırma ayarlardan (mahalle / ilçe / şehir). Design: Ali Kıyak
+    static func mapPro(_ s: Design) -> Renderer.Layout {
+        let bg = Bitmap(W, H)
+        let c = bg.ctx
+        let d = UserDefaults.standard
+        if !mapInto(bg) {
+            c.setFillColor(col(30, 34, 40).cgColor); c.fill(CGRect(x: 0, y: 0, width: W, height: H))
+            text(bg, "Harita için kadranı gönder", 2, 17, .white, cx: CGFloat(CX), cy: CGFloat(CY) + 60)
+        }
+        // üst ve altta yazılar okunsun diye koyulaşma
+        let sp = CGColorSpaceCreateDeviceRGB()
+        if let g = CGGradient(colorsSpace: sp, colors: [UIColor(white: 0, alpha: 0.8).cgColor, UIColor(white: 0, alpha: 0).cgColor] as CFArray, locations: [0, 1]) {
+            c.drawLinearGradient(g, start: CGPoint(x: 0, y: 0), end: CGPoint(x: 0, y: 170), options: [])
+        }
+        if let g = CGGradient(colorsSpace: sp, colors: [UIColor(white: 0, alpha: 0).cgColor, UIColor(white: 0, alpha: 0.85).cgColor] as CFArray, locations: [0, 1]) {
+            c.drawLinearGradient(g, start: CGPoint(x: 0, y: 360), end: CGPoint(x: 0, y: H), options: [])
+        }
+        // konum noktası ve gidiş yönü (son 5 dakikada hareket varsa)
+        let blue = col(10, 132, 255)
+        let cx = CGFloat(CX), cy = CGFloat(CY) + 10
+        let course = d.object(forKey: "mapCourse") as? Double ?? -1
+        let fresh = (d.object(forKey: "mapCourseAt") as? Date).map { Date().timeIntervalSince($0) < 300 } ?? false
+        if course >= 0 && fresh {
+            let a = CGFloat(course) * .pi / 180
+            c.saveGState(); c.translateBy(x: cx, y: cy); c.rotate(by: a)
+            if let g = CGGradient(colorsSpace: sp, colors: [blue.withAlphaComponent(0.7).cgColor, blue.withAlphaComponent(0).cgColor] as CFArray, locations: [0, 1]) {
+                c.move(to: .zero); c.addArc(center: .zero, radius: 70, startAngle: -.pi / 2 - 0.5, endAngle: -.pi / 2 + 0.5, clockwise: false); c.closePath()
+                c.clip(); c.drawRadialGradient(g, startCenter: .zero, startRadius: 0, endCenter: .zero, endRadius: 70, options: [])
+            }
+            c.restoreGState()
+        }
+        c.setFillColor(blue.withAlphaComponent(0.22).cgColor); c.fillEllipse(in: CGRect(x: cx - 30, y: cy - 30, width: 60, height: 60))
+        c.setFillColor(UIColor.white.cgColor); c.fillEllipse(in: CGRect(x: cx - 13, y: cy - 13, width: 26, height: 26))
+        c.setFillColor(blue.cgColor); c.fillEllipse(in: CGRect(x: cx - 9, y: cy - 9, width: 18, height: 18))
+        // altta cadde ve semt
+        let street = d.string(forKey: "mapStreet") ?? ""
+        if !street.isEmpty { text(bg, street, 2, 24, .white, cx: cx, cy: 420) }
+        var L = Renderer.Layout(bg: bg)
+        // üstte büyük saat
+        let ck = clk(2, 80, W - 70, .white, .white)
+        putClock(&L, ck, 18)
+        // köşeler: sol hava, sağ pil
+        liveIcon(&L, 34, 26, 112)
+        liveTemp(&L, 26, .white, x: 66, y: 129, align: Align.left)
+        var t = s; t.date = false; t.steps = false; t.heart = false
+        battery(&L, t, W - 150, 116)
+        cityLive(&L, bg, size: 18, color: col(200, 210, 225), x: CX, cy: 452, align: Align.center, maxW: 340)
+        updStamp(&L, x: CX, cy: 478, size: 14, color: col(150, 156, 166), align: Align.center)
         return L
     }
 }

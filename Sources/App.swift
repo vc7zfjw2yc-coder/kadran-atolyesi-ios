@@ -169,6 +169,9 @@ final class Model: ObservableObject {
         defer { KeepAwake.shared.onMove = { [weak self] l in self?.follow.onMove?(l) } }
         follow.onMove = { [weak self] l in
             guard let self = self else { return }
+            // konum geçmişi ve Harita Pro yön oku
+            RouteLog.add(l)
+            if l.speed > 1.5, l.course >= 0 { UserDefaults.standard.set(l.course, forKey: "mapCourse"); UserDefaults.standard.set(Date(), forKey: "mapCourseAt") }
             // semt değiştiyse (uygulama kapalıyken de iOS uyandırır) kadranı yeni konumla gönder
             if self.followCity, !(Gallery.name(self.d.template) ?? "").hasPrefix("Harita") {
                 Task {
@@ -819,6 +822,8 @@ final class Model: ObservableObject {
 }
 
 struct ContentView: View {
+    @State private var showRoute = false
+    @AppStorage("mapSpan") private var mapSpan = 900
     @StateObject var m = Model.shared
     @Environment(\.scenePhase) var phase
     @State var showDevices = false
@@ -1377,6 +1382,11 @@ struct ContentView: View {
             Toggle("Harita beni takip etsin", isOn: $m.followMap).tint(acc).padding(.top, 8)
             Text("Harita kadranı seçiliyken yaklaşık her 300–500 m'de bir haritayı yeni konumla saate gönderir. Konum izninde \"Her Zaman\" seçilmeli.")
                 .font(.footnote).foregroundColor(.gray)
+            Picker("Harita ölçeği", selection: $mapSpan) {
+                Text("Mahalle").tag(400); Text("Semt").tag(900); Text("İlçe").tag(2500); Text("Şehir").tag(8000)
+            }.pickerStyle(.segmented).padding(.top, 4)
+            Button("Konum geçmişi") { showRoute = true }.buttonStyle(Pill())
+                .sheet(isPresented: $showRoute) { RouteView() }
         case .ayar:
             section("Uygulama arka planı")
             ScrollView(.horizontal, showsIndicators: false) {
