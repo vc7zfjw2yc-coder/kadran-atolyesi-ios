@@ -36,7 +36,10 @@ extension Gallery {
         let cs = CGColorSpaceCreateDeviceRGB()
         let cols = [c.withAlphaComponent(a).cgColor, c.withAlphaComponent(a * 0.45).cgColor, c.withAlphaComponent(a * 0.12).cgColor, c.withAlphaComponent(0).cgColor]
         guard let g = CGGradient(colorsSpace: cs, colors: cols as CFArray, locations: [0, 0.22, 0.55, 1]) else { return }
-        b.ctx.drawRadialGradient(g, startCenter: CGPoint(x: x, y: y), startRadius: 0, endCenter: CGPoint(x: x, y: y), endRadius: r, options: [])
+        let layer = Bitmap(W, H)
+        layer.ctx.drawRadialGradient(g, startCenter: CGPoint(x: x, y: y), startRadius: 0, endCenter: CGPoint(x: x, y: y), endRadius: r, options: [])
+        hwQuant(layer, c, levels: 12)
+        b.draw(layer, 0, 0)
     }
 
     /// Yumuşak kenarlı bulutlar: küçük bir katmana dolu daireler çizilir, büyütülünce kenarlar bulanıklaşır
@@ -53,9 +56,31 @@ extension Gallery {
         }
         // iki adımda büyüt: daha yumuşak kenar
         let mid = small.scaled(W / 4, H / 4)
+        let layer = Bitmap(W, H)
+        layer.draw(mid.cgImage, CGRect(x: 0, y: 0, width: W, height: H))
+        hwQuant(layer, c, levels: 8)
         b.ctx.saveGState(); b.ctx.setAlpha(a)
-        b.draw(mid.cgImage, CGRect(x: 0, y: 0, width: W, height: H))
+        b.draw(layer, 0, 0)
         b.ctx.restoreGState()
+    }
+
+    /// Katmanın saydamlığını birkaç kademeye indirir: saatin dosyası küçük kalır (yumuşak geçişler her pikselde
+    /// renk değiştirip dosyayı büyütüyor, saat de büyük dosyada renkleri bozuyor). Kademeler gözle seçilmez.
+    static func hwQuant(_ b: Bitmap, _ c: UIColor, levels: Int) {
+        guard let data = b.ctx.data else { return }
+        var r: CGFloat = 1, g: CGFloat = 1, bl: CGFloat = 1, aa: CGFloat = 1
+        c.getRed(&r, green: &g, blue: &bl, alpha: &aa)
+        let px = data.assumingMemoryBound(to: UInt8.self)
+        let n = b.ctx.bytesPerRow * b.h
+        let step = 255.0 / Double(levels)
+        var i = 0
+        while i < n {
+            let a0 = Double(px[i + 3])
+            let q = a0 < step * 0.5 ? 0 : min(255, (a0 / step).rounded() * step)
+            let a = CGFloat(q) / 255
+            px[i] = UInt8(bl * a * 255); px[i + 1] = UInt8(g * a * 255); px[i + 2] = UInt8(r * a * 255); px[i + 3] = UInt8(q)
+            i += 4
+        }
     }
 
     static func hwStars(_ b: Bitmap, _ n: Int) {
