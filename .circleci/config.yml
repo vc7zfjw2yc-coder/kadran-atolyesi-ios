@@ -1,0 +1,41 @@
+version: 2.1
+
+jobs:
+  ipa:
+    macos:
+      xcode: "27.3.0"
+    resource_class: m4pro.medium
+    environment:
+      HOMEBREW_NO_AUTO_UPDATE: 1
+      HOMEBREW_NO_INSTALL_CLEANUP: 1
+    steps:
+      - checkout
+      - run:
+          name: Fotograflar ve XcodeGen
+          command: |
+            curl -fSL --retry 3 -A "KadranAtolyesi/1.0 (circleci; vc7zfjw2yc-coder)" -o /tmp/earth_src.jpg "https://upload.wikimedia.org/wikipedia/commons/9/97/The_Earth_seen_from_Apollo_17.jpg" || { curl -fSL --retry 3 -o /tmp/earth_src.jpg "https://images-assets.nasa.gov/image/as17-148-22727/as17-148-22727~medium.jpg" && sips -r 180 /tmp/earth_src.jpg >/dev/null; } || echo "dunya fotografi inmedi"
+            test -f /tmp/earth_src.jpg && sips -Z 420 -s format jpeg /tmp/earth_src.jpg --out Resources/earth.jpg >/dev/null || true
+            bash tools/wx_fetch.sh || true
+            which xcodegen || brew install xcodegen
+            xcodegen generate
+      - run:
+          name: Imzasiz derle ve IPA paketle
+          command: |
+            set -o pipefail
+            xcodebuild -project KadranAtolyesi.xcodeproj -scheme KadranAtolyesi -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" CURRENT_PROJECT_VERSION=$(date +%s) build 2>&1 | tee build.log | tail -40 || { grep -E "error:" build.log | sort -u | head -40; exit 1; }
+            APP=$(find build -type d -name "KadranAtolyesi.app" -path "*Release-iphoneos*" | head -1)
+            test -n "$APP" || { echo "HATA: uygulama uretilmedi"; exit 1; }
+            rm -rf Payload && mkdir -p Payload out && cp -R "$APP" Payload/
+            zip -qr out/Kadran-Atolyesi.ipa Payload
+            ls -la out
+      - store_artifacts:
+          path: out
+          destination: ipa
+
+workflows:
+  derle:
+    jobs:
+      - ipa:
+          filters:
+            branches:
+              only: main
