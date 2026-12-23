@@ -1206,7 +1206,7 @@ enum Renderer {
 
     static func hasOwnCity(_ t: Int) -> Bool {
         let n = Gallery.name(t) ?? ""
-        return n.hasPrefix("Harita") || ["Hava şeridi", "Etkinlik paneli", "İnfograf ajanda", "Hava paneli", "Modüler sade", "Mavi halka hava", "Halka sayaçları", "Turuncu pusula", "Meşhur yer", "Meşhur yer büyük", "Modüler kutular", "Hava odaklı", "Hava ve 3 halka"].contains(n) || Gallery.extra24Names.contains(n) || ["Kompakt modüler", "Modüler ikili yeni", "Saat odası", "Ufuk", "Modüler büyük saat", "Hava modüler", "Sade modüler", "Sabah kahvesi", "Hava dev simge", "Sıcak tonlu modüler", "Saat ve hava kartları", "Sakin gece", "Hava ve halkalar", "İnfograf gün özeti", "Çelik bilgi", "Gerçek hava", "Hareketli hava", "Modüler sade hava", "Gökyüzü hava", "Gökyüzü hava sabit", "Gökyüzü hava 2", "Gökyüzü hava 2 sabit", "Modüler tahmin", "Hava ekranı"].contains(n)
+        return n.hasPrefix("Harita") || ["Hava şeridi", "Etkinlik paneli", "İnfograf ajanda", "Hava paneli", "Modüler sade", "Mavi halka hava", "Halka sayaçları", "Turuncu pusula", "Meşhur yer", "Meşhur yer büyük", "Modüler kutular", "Hava odaklı", "Hava ve 3 halka"].contains(n) || Gallery.extra24Names.contains(n) || Gallery.extra35Names.contains(n) || ["Kompakt modüler", "Modüler ikili yeni", "Saat odası", "Ufuk", "Modüler büyük saat", "Hava modüler", "Sade modüler", "Sabah kahvesi", "Hava dev simge", "Sıcak tonlu modüler", "Saat ve hava kartları", "Sakin gece", "Hava ve halkalar", "İnfograf gün özeti", "Çelik bilgi", "Gerçek hava", "Hareketli hava", "Modüler sade hava", "Gökyüzü hava", "Gökyüzü hava sabit", "Gökyüzü hava 2", "Gökyüzü hava 2 sabit", "Modüler tahmin", "Hava ekranı"].contains(n)
     }
 
     static func groups(_ L: Layout) -> [Group] {

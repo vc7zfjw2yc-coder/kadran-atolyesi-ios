@@ -125,9 +125,9 @@ extension Gallery {
     }
 
     /// Zemin: gönderildiği andaki gökyüzü. Dönüş: kartların saydamlığı ve sönük yazı rengi
-    static func hwSky(_ bg: Bitmap) -> (card: CGFloat, dim: UIColor) {
-        let code = UserDefaults.standard.object(forKey: "cCode") as? Int ?? 2
-        let day = WeatherFetcher.dayNow, twi = WeatherFetcher.twilightNow
+    static func hwSky(_ bg: Bitmap, demo: HwDemo? = nil) -> (card: CGFloat, dim: UIColor) {
+        let code = demo?.code ?? (UserDefaults.standard.object(forKey: "cCode") as? Int ?? 2)
+        let day = demo?.day ?? WeatherFetcher.dayNow, twi = demo?.twi ?? WeatherFetcher.twilightNow
         let clear = code == 0, partly = code == 1 || code == 2
         let rain = (51...67).contains(code) || (80...82).contains(code) || code >= 95
         let dim = col(215, 225, 240)
@@ -192,10 +192,10 @@ extension Gallery {
 
     // MARK: Hava ekranı
 
-    static func hwScreen(_ s: Design) -> Renderer.Layout {
+    static func hwScreen(_ s: Design, demo: HwDemo? = nil) -> Renderer.Layout {
         let bg = Bitmap(W, H), c = bg.ctx
         let d = UserDefaults.standard
-        let sky = hwSky(bg)
+        let sky = hwSky(bg, demo: demo)
         let white = UIColor.white, dim = sky.dim
         let day = WeatherFetcher.dayNow
 
@@ -345,10 +345,14 @@ extension Gallery {
         L.items.append(dg)
 
         // hava durumu yazısı (canlı)
-        let ww = Renderer.wordSet(hwSys(29, .semibold), Weather.liveNames, white)
-        let wi = Renderer.Item(5, ww.imgs, CX - ww.w / 2, 206 - ww.h / 2, type: Weather.typeIcon, sample: 11)
-        wi.tag = "sabit_hava"
-        L.items.append(wi)
+        if let demo = demo {
+            hwText(bg, demo.text, hwSys(29, .semibold), CGFloat(CX), 206, white)   // deneme: yazı gökyüzüyle aynı, sabit
+        } else {
+            let ww = Renderer.wordSet(hwSys(29, .semibold), Weather.liveNames, white)
+            let wi = Renderer.Item(5, ww.imgs, CX - ww.w / 2, 206 - ww.h / 2, type: Weather.typeIcon, sample: 11)
+            wi.tag = "sabit_hava"
+            L.items.append(wi)
+        }
 
         // güncelleme saati: saatlik kartın sağ üstü
         updStamp(&L, x: W - 32, cy: 281, size: 18, color: dim, align: Align.right)
