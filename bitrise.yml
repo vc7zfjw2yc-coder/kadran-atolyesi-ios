@@ -1,8 +1,7 @@
-format_version: "13"
+---
+format_version: '13'
 default_step_lib_source: https://github.com/bitrise-io/bitrise-steplib.git
 project_type: ios
-
-# Kadran Atolyesi: imzasiz IPA (GitHub Actions Mac bulamayinca yedek yol). Design: Ali Kiyak
 workflows:
   ipa:
     steps:
@@ -31,3 +30,7 @@ workflows:
             zip -qr "$BITRISE_DEPLOY_DIR/Kadran-Atolyesi.ipa" Payload
             ls -la "$BITRISE_DEPLOY_DIR"
     - deploy-to-bitrise-io@2: {}
+meta:
+  bitrise.io:
+    stack: osx-xcode-27.3.x
+    machine_type_id: g2.mac.large
