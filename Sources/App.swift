@@ -789,6 +789,7 @@ final class Model: ObservableObject {
                 // gönderim sürerken yeni cevapsız geldiyse kadran bir kez daha gitsin
                 WxStamp.building = nil
                 LiveText.building = nil
+                if ok, file == nil { FaceUse.mark(Gallery.name(self.d.template) ?? "Kadran") }
                 if ok {
                     LiveText.onFace = live
                     if live.missed { LiveText.sent = liveN }

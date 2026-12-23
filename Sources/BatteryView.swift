@@ -73,6 +73,42 @@ enum BatteryHealth {
     }
 }
 
+/// Hangi kadran ne zaman saate gönderildi: pil harcamasını kadranlara paylaştırmak için
+struct FaceMark: Codable { var t: Date; var n: String }
+
+enum FaceUse {
+    private static let key = "faceMarks"
+    static func all() -> [FaceMark] {
+        guard let d = UserDefaults.standard.data(forKey: key), let a = try? JSONDecoder().decode([FaceMark].self, from: d) else { return [] }
+        return a
+    }
+    static func mark(_ n: String) {
+        var a = all()
+        if a.last?.n == n { return }
+        a.append(FaceMark(t: Date(), n: n))
+        let cut = Date().addingTimeInterval(-60 * 86400)
+        a.removeAll { $0.t < cut }
+        if a.count > 500 { a.removeFirst(a.count - 500) }
+        if let d = try? JSONEncoder().encode(a) { UserDefaults.standard.set(d, forKey: key) }
+    }
+    /// Her kadran için: kaç saat saatte durdu, pil yüzde kaç düştü, saatte yüzde kaç
+    static func stats(_ s: [BatterySample]) -> [(name: String, hours: Double, drop: Int, perHour: Double)] {
+        let marks = all()
+        guard !marks.isEmpty, s.count > 1 else { return [] }
+        var h: [String: Double] = [:], dr: [String: Int] = [:]
+        for i in 1..<s.count {
+            let a = s[i - 1], b = s[i]
+            let dt = b.t.timeIntervalSince(a.t) / 3600
+            // yalnız boşalma aralıkları (şarj ve uzun boşluklar sayılmaz)
+            guard dt > 0, dt <= 2, b.v <= a.v else { continue }
+            guard let m = marks.last(where: { $0.t <= a.t }) else { continue }
+            h[m.n, default: 0] += dt; dr[m.n, default: 0] += a.v - b.v
+        }
+        return h.keys.filter { h[$0]! >= 1 }.map { (name: $0, hours: h[$0]!, drop: dr[$0] ?? 0, perHour: Double(dr[$0] ?? 0) / h[$0]!) }
+            .sorted { $0.perHour > $1.perHour }
+    }
+}
+
 enum BatteryLog {
     private static let key = "batteryLog"
 
@@ -215,6 +251,7 @@ struct BatteryView: View {
 
                     // pil sağlığı tahmini
                     healthCard(a, drain: drain)
+                    faceCard(a)
 
                     // grafik
                     VStack(alignment: .leading, spacing: 10) {
@@ -292,6 +329,30 @@ struct BatteryView: View {
                 }.padding(.horizontal, 14).padding(.top, 8).disabled(m.busy)
             }
             Text("Saat pil sağlığını bildirmiyor; bu, kayıtlı şarjların kaç gün dayandığından yapılan bir tahmindir. Kullanım (bildirim, ekran, nabız ölçümü) arttıkça da süre kısalır. Şarj kayıtları silinmeden saklanır, zamanla daha doğru olur. Saat her şarja takıldığında önceki şarjın özeti saate mesaj olarak da gelir.")
+                .font(.caption).foregroundColor(.gray).padding(14)
+        }
+        .background(RoundedRectangle(cornerRadius: 18).fill(Color(white: 0.11)))
+    }
+
+    @ViewBuilder func faceCard(_ a: [BatterySample]) -> some View {
+        let st = FaceUse.stats(a)
+        VStack(alignment: .leading, spacing: 0) {
+            HStack {
+                Image(systemName: "applewatch.watchface").foregroundColor(acc)
+                Text("Kadranlara göre pil").font(.headline)
+                Spacer()
+            }.padding(.horizontal, 14).padding(.top, 12).padding(.bottom, 4)
+            if st.isEmpty {
+                Text("Henüz yeterli kayıt yok. Bir kadran en az 1 saat saatte durunca burada görünür.")
+                    .font(.footnote).foregroundColor(.gray).padding(14)
+            } else {
+                ForEach(st, id: \.name) { r in
+                    let pd = String(format: "%.1f", r.perHour).replacingOccurrences(of: ".", with: ",")
+                    let full = r.perHour > 0 ? 100 / (r.perHour * 24) : 0
+                    row("circle.grid.2x2", r.name, "%\(pd)/saat · \(Int(r.hours.rounded())) saat" + (full > 0 ? " · tam şarj ~" + days(full) : ""))
+                }
+            }
+            Text("Saatte hangi kadran durduysa o sürede düşen pil ona yazılır. Saatin kendi kadranlarına geçtiğinde uygulama bunu bilemez; o süre son gönderilen kadrana sayılır. Hareketli ve fotoğraflı kadranlar genelde daha çok harcar, ama kullanım (bildirim, ekran açma) da etkiler: ne kadar uzun kullanılırsa sonuç o kadar doğru.")
                 .font(.caption).foregroundColor(.gray).padding(14)
         }
         .background(RoundedRectangle(cornerRadius: 18).fill(Color(white: 0.11)))
