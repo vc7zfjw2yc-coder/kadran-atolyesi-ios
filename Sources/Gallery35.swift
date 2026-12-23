@@ -133,7 +133,7 @@ extension Gallery {
         if (clear || partly) && twi {
             // akşam / sabah alacakaranlığı: mor → şeftali
             hwGrad(bg, [(0, col(84, 86, 140)), (0.45, col(150, 120, 150)), (1, col(200, 140, 110))])
-            hwMoon(bg, 338, 146, 18)
+            hwMoon(bg, 338, 134, 18)
             if partly { hwClouds(bg, [(70, 80, 160, 40, 10), (260, 150, 180, 40, 10), (120, 230, 140, 30, 6)], col(230, 170, 150), 0.43, seed: 1) }
             return (0.12, dim)
         }
@@ -151,7 +151,7 @@ extension Gallery {
         if !day && (clear || partly) {
             hwGrad(bg, [(0, col(16, 24, 52)), (1, col(44, 56, 92))])
             hwStars(bg, 80)
-            hwMoon(bg, 338, 146, 24)
+            hwMoon(bg, 338, 134, 24)
             if partly { hwClouds(bg, [(40, 60, 130, 60, 12), (300, 110, 170, 60, 14), (90, 200, 120, 40, 6)], col(120, 130, 150), 0.35, seed: 1) }
             return (0.10, dim)
         }
@@ -199,8 +199,8 @@ extension Gallery {
         let day = WeatherFetcher.dayNow
 
         // kartlar
-        hwCard(bg, 264, 372, sky.card)
-        hwCard(bg, 380, 492, sky.card)
+        hwCard(bg, 240, 362, sky.card)
+        hwCard(bg, 369, 494, sky.card)
 
         // pil çerçevesi (dolgu ve yüzde canlı)
         let light = col(225, 230, 240)
@@ -212,10 +212,10 @@ extension Gallery {
         // en düşük / en yüksek
         let lo = d.object(forKey: "dLo") != nil ? d.integer(forKey: "dLo") : 0
         let hi = d.object(forKey: "dHi") != nil ? d.integer(forKey: "dHi") : 0
-        hwText(bg, "D:\(lo)°  Y:\(hi)°", hwSys(24, .medium), CGFloat(CX), 240, white)
+        hwText(bg, "D:\(lo)°  Y:\(hi)°", hwSys(28, .medium), CGFloat(CX), 220, white)
 
         // saatlik tahmin kartı
-        hwText(bg, "Hava Koşulları", hwSys(18, .medium), 32, 281, dim, align: Align.left)
+        hwText(bg, "Hava Koşulları", hwSys(21, .medium), 32, 258, dim, align: Align.left)
         let codes = d.array(forKey: "hCodes") as? [Int] ?? []
         let hdays = d.array(forKey: "hDay") as? [Int] ?? []
         let temps = d.array(forKey: "hTemp") as? [Int] ?? []
@@ -223,16 +223,16 @@ extension Gallery {
         let nowH = Calendar.current.component(.hour, from: Date())
         var off = (nowH - start + 24) % 24
         if off > 11 { off = 0 }
-        let hf = hwSys(18, .medium), tf = hwSys(19, .medium)
+        let hf = hwSys(23, .medium), tf = hwSys(24, .medium)
         for k in 0..<6 {
             let i = off + 1 + k
             let x = CGFloat(45 + k * 64)
-            hwText(bg, String(format: "%02d", (start + i) % 24), hf, x, 306, white)
+            hwText(bg, String(format: "%02d", (start + i) % 24), hf, x, 285, white)
             if i < codes.count {
-                let ic = Weather.icon(Weather.iconFor(codes[i], i < hdays.count ? hdays[i] == 1 : day), 32)
-                bg.draw(ic, x - 16, 316)
+                let ic = Weather.icon(Weather.iconFor(codes[i], i < hdays.count ? hdays[i] == 1 : day), 34)
+                bg.draw(ic, x - 17, 296)
             }
-            hwText(bg, i < temps.count ? "\(temps[i])°" : "--", tf, x, 356, white)
+            hwText(bg, i < temps.count ? "\(temps[i])°" : "--", tf, x, 344, white)
         }
 
         // günlük tahmin kartı: bugün ve sonraki iki gün
@@ -247,18 +247,18 @@ extension Gallery {
         let rows = Array(fc.prefix(3))
         if !rows.isEmpty {
             let wlo = fc.map { $0[2] }.min() ?? 0, whi = fc.map { $0[1] }.max() ?? 1
-            let nf = hwSys(20, .medium)
-            let x0: CGFloat = 214, x1: CGFloat = 330
+            let nf = hwSys(25, .medium)
+            let x0: CGFloat = 220, x1: CGFloat = 314
             func px(_ t: Int) -> CGFloat { x0 + (x1 - x0) * CGFloat(t - wlo) / CGFloat(max(1, whi - wlo)) }
             for (k, r) in rows.enumerated() {
-                let y = CGFloat(398 + k * 36)
-                hwText(bg, k == 0 ? "Bugün" : names[r[3] % 7], nf, 32, y, white, align: Align.left)
+                let y = CGFloat(388 + k * 40)
+                hwText(bg, k == 0 ? "Bugün" : names[r[3] % 7], nf, 38, y, white, align: Align.left)
                 let pop = k < pops.count ? pops[k] : 0
                 let wet = (51...67).contains(r[0]) || (71...86).contains(r[0]) || r[0] >= 95
                 let showPop = wet && pop >= 30
-                bg.draw(Weather.icon(Weather.iconFor(r[0], true), 28), 114, y - 14 - (showPop ? 4 : 0))
-                if showPop { hwText(bg, "%\(pop)", hwSys(14, .semibold), 128, y + 14, col(90, 200, 250)) }
-                hwText(bg, "\(r[2])°", nf, 186, y, dim)
+                bg.draw(Weather.icon(Weather.iconFor(r[0], true), 30), 127, y - 15 - (showPop ? 5 : 0))
+                if showPop { hwText(bg, "%\(pop)", hwSys(17, .semibold), 142, y + 15, col(90, 200, 250)) }
+                hwText(bg, "\(r[2])°", nf, 192, y, dim)
                 // çubuk: haftanın en soğuğundan en sıcağına, bu günün aralığı renkli
                 c.setFillColor(UIColor(white: 0, alpha: 0.22).cgColor)
                 c.addPath(UIBezierPath(roundedRect: CGRect(x: x0, y: y - 2.5, width: x1 - x0, height: 5), cornerRadius: 2.5).cgPath); c.fillPath()
@@ -274,7 +274,7 @@ extension Gallery {
                     let nx = min(max(px(temps[off]), a), b)
                     c.setFillColor(UIColor.white.cgColor); c.fillEllipse(in: CGRect(x: nx - 4, y: y - 4, width: 8, height: 8))
                 }
-                hwText(bg, "\(r[1])°", nf, 378, y, white, align: Align.right)
+                hwText(bg, "\(r[1])°", nf, 374, y, white, align: Align.right)
             }
         }
 
@@ -319,42 +319,42 @@ extension Gallery {
             var ws = Renderer.wordSet(hwSys(fs, .regular), list, white)
             while ws.w > 340, fs > 18 { fs -= 1; ws = Renderer.wordSet(hwSys(fs, .regular), list, white) }
             if ws.w <= 340 {
-                let it = Renderer.Item(6, (0..<10).map { ws.imgs[$0 < list.count ? $0 : 0] }, CX - ws.w / 2, 77 - ws.h / 2, type: LiveText.typeCity,
+                let it = Renderer.Item(6, (0..<10).map { ws.imgs[$0 < list.count ? $0 : 0] }, CX - ws.w / 2, 74 - ws.h / 2, type: LiveText.typeCity,
                                        align: Align.left, dw: ws.w, dh: ws.h, sample: LiveText.index(list))
                 it.tag = "sabit_konum"
                 L.items.append(it)
                 placed = true
             }
         }
-        if !placed { hwText(bg, wxExtra().city, hwSys(34, .regular), CGFloat(CX), 77, white) }
+        if !placed { hwText(bg, wxExtra().city, hwSys(34, .regular), CGFloat(CX), 74, white) }
 
         // büyük derece (ince yazı); derece işareti sayının hemen sağında
-        let td = Renderer.digitSet(hwSys(112, .thin), white, white)
+        let td = Renderer.digitSet(hwSys(95, .thin), white, white)
         let minus = Bitmap(td.w, td.h)
         minus.ctx.setFillColor(white.cgColor)
         minus.ctx.fill(CGRect(x: CGFloat(td.w) * 0.2, y: CGFloat(td.h) * 0.47, width: CGFloat(td.w) * 0.6, height: max(3, CGFloat(td.h) * 0.05)))
-        let degImg = Renderer.textImage(hwSys(112, .thin), "°", white)
+        let degImg = Renderer.textImage(hwSys(95, .thin), "°", white)
         let right = CX + Int(CGFloat(td.w) * 0.75) - degImg.w / 2
-        let t = Renderer.Item(6, td.imgs, right, 139 - td.h / 2, type: Weather.typeTemp, align: Align.right, dw: td.w, dh: td.h, sample: 21)
+        let t = Renderer.Item(6, td.imgs, right, 132 - td.h / 2, type: Weather.typeTemp, align: Align.right, dw: td.w, dh: td.h, sample: 21)
         t.minus = minus
         t.tag = "sabit_hava"
         L.items.append(t)
-        let dg = Renderer.Item(4, [degImg], right + 1, 139 - td.h / 2)
+        let dg = Renderer.Item(4, [degImg], right + 1, 132 - td.h / 2)
         dg.tag = "sabit_hava"
         L.items.append(dg)
 
         // hava durumu yazısı (canlı)
         if let demo = demo {
-            hwText(bg, demo.text, hwSys(29, .semibold), CGFloat(CX), 206, white)   // deneme: yazı gökyüzüyle aynı, sabit
+            hwText(bg, demo.text, hwSys(33, .semibold), CGFloat(CX), 187, white)   // deneme: yazı gökyüzüyle aynı, sabit
         } else {
-            let ww = Renderer.wordSet(hwSys(29, .semibold), Weather.liveNames, white)
-            let wi = Renderer.Item(5, ww.imgs, CX - ww.w / 2, 206 - ww.h / 2, type: Weather.typeIcon, sample: 11)
+            let ww = Renderer.wordSet(hwSys(33, .semibold), Weather.liveNames, white)
+            let wi = Renderer.Item(5, ww.imgs, CX - ww.w / 2, 187 - ww.h / 2, type: Weather.typeIcon, sample: 11)
             wi.tag = "sabit_hava"
             L.items.append(wi)
         }
 
         // güncelleme saati: saatlik kartın sağ üstü
-        updStamp(&L, x: W - 32, cy: 281, size: 18, color: dim, align: Align.right)
+        updStamp(&L, x: W - 32, cy: 258, size: 21, color: dim, align: Align.right)
         return L
     }
 }
