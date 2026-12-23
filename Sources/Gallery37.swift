@@ -1,7 +1,7 @@
 import UIKit
 
 /// Sade gökyüzü kadranları: Hava ekranı'nın gökyüzü ve derecesi durur; durum yazısı ve tahmin kartları yoktur,
-/// yerlerinde büyük saat ve tarih vardır. "Sade gökyüzü" gerçek havaya ve saate göre değişir,
+/// yerlerinde büyük saat, tarih ve "Hava güncellendi" satırı vardır. "Sade gökyüzü" gerçek havaya ve saate göre değişir,
 /// "Sade: ..." kadranlarının gökyüzü sabittir. Design: Ali Kıyak
 extension Gallery {
     static let catSade = "Sade gökyüzü"
@@ -61,6 +61,15 @@ extension Gallery {
             L.items.append(Renderer.Item(6, nd.imgs, x + dw.w + 6, cy - nd.h / 2, type: DataType.day, align: Align.left, dw: nd.w, dh: nd.h, sample: t.day))
             L.items.append(Renderer.Item(5, mw.imgs, x + dw.w + 6 + 2 * nd.w + 6, cy - mw.h / 2, type: DataType.month, sample: t.month))
         }
+
+        // "Hava güncellendi ↻ 23:56": yazı sabit, saat canlı (kadran yeniden yüklenmeden değişir)
+        let uf = hwSys(22, .medium), ut = "Hava güncellendi", uc = col(225, 232, 245)
+        var probe = Renderer.Layout(bg: Bitmap(4, 4))
+        let sw = updStamp(&probe, x: 0, cy: 0, size: 22, color: uc, align: Align.left)
+        let tw = Int(ceil(Renderer.advance(uf, ut)))
+        let ux = CX - (tw + 8 + sw) / 2
+        hwText(bg, ut, uf, CGFloat(ux), 410, uc, align: Align.left)
+        updStamp(&L, x: ux + tw + 8, cy: 410, size: 22, color: uc, align: Align.left)
         return L
     }
 }
