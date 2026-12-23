@@ -1,7 +1,7 @@
 import UIKit
 
-/// Hava bilgisi olmayan gökyüzü kadranları: Hava ekranı'nın gökyüzü aynen durur; derece, durum yazısı ve tahmin
-/// kartları yoktur, yerlerinde büyük saat ve tarih vardır. "Sade gökyüzü" gerçek havaya ve saate göre değişir,
+/// Sade gökyüzü kadranları: Hava ekranı'nın gökyüzü ve derecesi durur; durum yazısı ve tahmin kartları yoktur,
+/// yerlerinde büyük saat ve tarih vardır. "Sade gökyüzü" gerçek havaya ve saate göre değişir,
 /// "Sade: ..." kadranlarının gökyüzü sabittir. Design: Ali Kıyak
 extension Gallery {
     static let catSade = "Sade gökyüzü"
@@ -48,6 +48,7 @@ extension Gallery {
         putClock(&L, ck, 256 - ck.dh / 2)
 
         hwTop(&L, bg, s)
+        hwTemp(&L, size: 82, cy: 138, weight: .light)   // derece canlı
 
         // tarih: "PER, 24 ARA"
         if s.date {

@@ -244,6 +244,25 @@ extension Gallery {
         if !placed { hwText(bg, wxExtra().city, hwSys(34, .regular), CGFloat(CX), 74, white) }
     }
 
+    /// Büyük canlı derece, ortada (eksi işareti ve derece simgesiyle)
+    static func hwTemp(_ L: inout Renderer.Layout, size: CGFloat, cy: Int, weight: UIFont.Weight = .thin) {
+        let white = UIColor.white
+        // büyük derece (ince yazı); derece işareti sayının hemen sağında
+        let td = Renderer.digitSet(hwSys(size, weight), white, white)
+        let minus = Bitmap(td.w, td.h)
+        minus.ctx.setFillColor(white.cgColor)
+        minus.ctx.fill(CGRect(x: CGFloat(td.w) * 0.2, y: CGFloat(td.h) * 0.47, width: CGFloat(td.w) * 0.6, height: max(3, CGFloat(td.h) * 0.05)))
+        let degImg = Renderer.textImage(hwSys(size, weight), "°", white)
+        let right = CX + Int(CGFloat(td.w) * 0.75) - degImg.w / 2
+        let t = Renderer.Item(6, td.imgs, right, cy - td.h / 2, type: Weather.typeTemp, align: Align.right, dw: td.w, dh: td.h, sample: 21)
+        t.minus = minus
+        t.tag = "sabit_hava"
+        L.items.append(t)
+        let dg = Renderer.Item(4, [degImg], right + 1, cy - td.h / 2)
+        dg.tag = "sabit_hava"
+        L.items.append(dg)
+    }
+
     // MARK: Hava ekranı
 
     static func hwScreen(_ s: Design, demo: HwDemo? = nil) -> Renderer.Layout {
@@ -334,20 +353,7 @@ extension Gallery {
 
         hwTop(&L, bg, s)
 
-        // büyük derece (ince yazı); derece işareti sayının hemen sağında
-        let td = Renderer.digitSet(hwSys(95, .thin), white, white)
-        let minus = Bitmap(td.w, td.h)
-        minus.ctx.setFillColor(white.cgColor)
-        minus.ctx.fill(CGRect(x: CGFloat(td.w) * 0.2, y: CGFloat(td.h) * 0.47, width: CGFloat(td.w) * 0.6, height: max(3, CGFloat(td.h) * 0.05)))
-        let degImg = Renderer.textImage(hwSys(95, .thin), "°", white)
-        let right = CX + Int(CGFloat(td.w) * 0.75) - degImg.w / 2
-        let t = Renderer.Item(6, td.imgs, right, 132 - td.h / 2, type: Weather.typeTemp, align: Align.right, dw: td.w, dh: td.h, sample: 21)
-        t.minus = minus
-        t.tag = "sabit_hava"
-        L.items.append(t)
-        let dg = Renderer.Item(4, [degImg], right + 1, 132 - td.h / 2)
-        dg.tag = "sabit_hava"
-        L.items.append(dg)
+        hwTemp(&L, size: 95, cy: 132)
 
         // hava durumu yazısı (canlı)
         if let demo = demo {
