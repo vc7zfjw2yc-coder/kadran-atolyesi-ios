@@ -189,6 +189,61 @@ extension Gallery {
         return (imgs, maxW, d)
     }
 
+    /// Ortak üst bölüm: pil, cevapsız arama, bağlantı simgesi ve konum
+    static func hwTop(_ L: inout Renderer.Layout, _ bg: Bitmap, _ s: Design) {
+        let c = bg.ctx, white = UIColor.white
+        // pil çerçevesi (dolgu ve yüzde canlı)
+        let light = col(225, 230, 240)
+        let bx: CGFloat = CGFloat(W) - 104
+        c.setStrokeColor(light.cgColor); c.setLineWidth(2)
+        c.addPath(UIBezierPath(roundedRect: CGRect(x: bx, y: 19, width: 56, height: 30), cornerRadius: 8).cgPath); c.strokePath()
+        c.setFillColor(light.cgColor); c.fill(CGRect(x: bx + 58, y: 29, width: 4, height: 10))
+
+        // pil: dolgu (11 kare) ve ortasında yüzde
+        let green = col(76, 205, 96)
+        let fills = (0...10).map { (f: Int) -> Bitmap in
+            let b = Bitmap(48, 22)
+            if f > 0 {
+                b.ctx.setFillColor((f <= 2 ? col(255, 69, 58) : green).cgColor)
+                b.ctx.addPath(UIBezierPath(roundedRect: CGRect(x: 0, y: 0, width: max(6, 48 * CGFloat(f) / 10), height: 22), cornerRadius: 5).cgPath)
+                b.ctx.fillPath()
+            }
+            return b
+        }
+        L.items.append(Renderer.Item(5, fills, Int(bx) + 4, 23, type: Templates.gaugeBattery, sample: 8))
+        let bd = Renderer.digitSet(hwSys(19, .semibold), white, white)
+        L.items.append(Renderer.Item(6, bd.imgs, Int(bx) + 28, 34 - bd.h / 2, type: DataType.battery, align: Align.center, dw: bd.w, dh: bd.h, sample: 84))
+
+        // cevapsız arama: pilin solunda kırmızı rozet
+        if LiveText.missedOK(s) {
+            let mb = hwMissedBadges()
+            AppleMissed.place(&L, mb, x: Int(bx) - 79, y: 34 - mb.h / 2)
+        }
+
+        // saatle telefonun bağlantı simgesi: cevapsız rozetinin solunda
+        if s.showLink {
+            let li = Renderer.linkIcons(22)
+            L.items.append(Renderer.Item(5, li, Int(bx) - 99 - li[0].w / 2, 34 - li[0].h / 2, type: Renderer.typeLink, sample: 1))
+        }
+
+        // konum (canlı)
+        let list = LiveText.cities
+        var placed = false
+        if LiveText.on, !list.isEmpty {
+            var fs: CGFloat = 34
+            var ws = Renderer.wordSet(hwSys(fs, .regular), list, white)
+            while ws.w > 340, fs > 18 { fs -= 1; ws = Renderer.wordSet(hwSys(fs, .regular), list, white) }
+            if ws.w <= 340 {
+                let it = Renderer.Item(6, (0..<10).map { ws.imgs[$0 < list.count ? $0 : 0] }, CX - ws.w / 2, 74 - ws.h / 2, type: LiveText.typeCity,
+                                       align: Align.left, dw: ws.w, dh: ws.h, sample: LiveText.index(list))
+                it.tag = "sabit_konum"
+                L.items.append(it)
+                placed = true
+            }
+        }
+        if !placed { hwText(bg, wxExtra().city, hwSys(34, .regular), CGFloat(CX), 74, white) }
+    }
+
     // MARK: Hava ekranı
 
     static func hwScreen(_ s: Design, demo: HwDemo? = nil) -> Renderer.Layout {
@@ -201,13 +256,6 @@ extension Gallery {
         // kartlar
         hwCard(bg, 240, 362, sky.card)
         hwCard(bg, 369, 494, sky.card)
-
-        // pil çerçevesi (dolgu ve yüzde canlı)
-        let light = col(225, 230, 240)
-        let bx: CGFloat = CGFloat(W) - 104
-        c.setStrokeColor(light.cgColor); c.setLineWidth(2)
-        c.addPath(UIBezierPath(roundedRect: CGRect(x: bx, y: 19, width: 56, height: 30), cornerRadius: 8).cgPath); c.strokePath()
-        c.setFillColor(light.cgColor); c.fill(CGRect(x: bx + 58, y: 29, width: 4, height: 10))
 
         // en düşük / en yüksek
         let lo = d.object(forKey: "dLo") != nil ? d.integer(forKey: "dLo") : 0
@@ -284,49 +332,7 @@ extension Gallery {
         let ck = clk(2, 25, 140, white, white)
         putClock(&L, ck, 34 - ck.dh / 2, x: 40)
 
-        // pil: dolgu (11 kare) ve ortasında yüzde
-        let green = col(76, 205, 96)
-        let fills = (0...10).map { (f: Int) -> Bitmap in
-            let b = Bitmap(48, 22)
-            if f > 0 {
-                b.ctx.setFillColor((f <= 2 ? col(255, 69, 58) : green).cgColor)
-                b.ctx.addPath(UIBezierPath(roundedRect: CGRect(x: 0, y: 0, width: max(6, 48 * CGFloat(f) / 10), height: 22), cornerRadius: 5).cgPath)
-                b.ctx.fillPath()
-            }
-            return b
-        }
-        L.items.append(Renderer.Item(5, fills, Int(bx) + 4, 23, type: Templates.gaugeBattery, sample: 8))
-        let bd = Renderer.digitSet(hwSys(19, .semibold), white, white)
-        L.items.append(Renderer.Item(6, bd.imgs, Int(bx) + 28, 34 - bd.h / 2, type: DataType.battery, align: Align.center, dw: bd.w, dh: bd.h, sample: 84))
-
-        // cevapsız arama: pilin solunda kırmızı rozet
-        if LiveText.missedOK(s) {
-            let mb = hwMissedBadges()
-            AppleMissed.place(&L, mb, x: Int(bx) - 79, y: 34 - mb.h / 2)
-        }
-
-        // saatle telefonun bağlantı simgesi: cevapsız rozetinin solunda
-        if s.showLink {
-            let li = Renderer.linkIcons(22)
-            L.items.append(Renderer.Item(5, li, Int(bx) - 99 - li[0].w / 2, 34 - li[0].h / 2, type: Renderer.typeLink, sample: 1))
-        }
-
-        // konum (canlı)
-        let list = LiveText.cities
-        var placed = false
-        if LiveText.on, !list.isEmpty {
-            var fs: CGFloat = 34
-            var ws = Renderer.wordSet(hwSys(fs, .regular), list, white)
-            while ws.w > 340, fs > 18 { fs -= 1; ws = Renderer.wordSet(hwSys(fs, .regular), list, white) }
-            if ws.w <= 340 {
-                let it = Renderer.Item(6, (0..<10).map { ws.imgs[$0 < list.count ? $0 : 0] }, CX - ws.w / 2, 74 - ws.h / 2, type: LiveText.typeCity,
-                                       align: Align.left, dw: ws.w, dh: ws.h, sample: LiveText.index(list))
-                it.tag = "sabit_konum"
-                L.items.append(it)
-                placed = true
-            }
-        }
-        if !placed { hwText(bg, wxExtra().city, hwSys(34, .regular), CGFloat(CX), 74, white) }
+        hwTop(&L, bg, s)
 
         // büyük derece (ince yazı); derece işareti sayının hemen sağında
         let td = Renderer.digitSet(hwSys(95, .thin), white, white)
