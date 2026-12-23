@@ -134,7 +134,7 @@ extension Gallery {
         if (clear || partly) && twi {
             // akşam / sabah alacakaranlığı: mor → şeftali
             hwGrad(bg, [(0, col(84, 86, 140)), (0.45, col(150, 120, 150)), (1, col(200, 140, 110))])
-            hwMoon(bg, 330, 64, 18)
+            hwMoon(bg, 338, 146, 18)
             if partly { hwClouds(bg, [(70, 80, 160, 40, 10), (260, 150, 180, 40, 10), (120, 230, 140, 30, 6)], col(230, 170, 150), 0.43, seed: 1) }
             return (0.12, dim)
         }
@@ -152,7 +152,7 @@ extension Gallery {
         if !day && (clear || partly) {
             hwGrad(bg, [(0, col(16, 24, 52)), (1, col(44, 56, 92))])
             hwStars(bg, 80)
-            hwMoon(bg, 330, 70, 24)
+            hwMoon(bg, 338, 146, 24)
             if partly { hwClouds(bg, [(40, 60, 130, 60, 12), (300, 110, 170, 60, 14), (90, 200, 120, 40, 6)], col(120, 130, 150), 0.35, seed: 1) }
             return (0.10, dim)
         }
