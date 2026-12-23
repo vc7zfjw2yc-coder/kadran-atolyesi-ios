@@ -14,6 +14,7 @@ extension Gallery {
         ("Gökyüzü hava 2 sabit", catNewApple7, { ngCloudy($0, moving: false, sky: true, night2: true) }),
         ("Modüler tahmin", catNewApple7, { modularForecast($0) }),
         ("Harita Pro", "Canlı hava", { mapPro($0) }),
+        ("Hava ekranı", catHava, { hwScreen($0) }),
     ]
     static let extra34Names = extra34.map { $0.0 }
 

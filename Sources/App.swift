@@ -226,6 +226,11 @@ final class Model: ObservableObject {
            Gallery.name(des.template) == "Güneş yolu" || Gallery.name(des.template) == "Modüler tahmin" {
             return "\(g)-\(WeatherFetcher.dayNow)-s\(Calendar.current.component(.hour, from: Date()) / 2)"
         }
+        // Hava ekranı: saatlik tahmin kayar (her saat), akşam gökyüzü alacakaranlıkta değişir
+        if let data = d.data(forKey: "design"), let des = try? JSONDecoder().decode(Design.self, from: data),
+           Gallery.name(des.template) == "Hava ekranı" {
+            return "\(g)-\(WeatherFetcher.dayNow)-t\(WeatherFetcher.twilightNow)-h\(Calendar.current.component(.hour, from: Date()))"
+        }
         // Gökyüzü hava: açık gündüzde güneşli ↔ açık geçişinde de kadran yenilensin
         // ve alacakaranlığa girip çıkınca
         if let data = d.data(forKey: "design"), let des = try? JSONDecoder().decode(Design.self, from: data),
@@ -414,7 +419,7 @@ final class Model: ObservableObject {
         let c = UNUserNotificationCenter.current()
         c.removePendingNotificationRequests(withIdentifiers: ["alaca-aksam", "alaca-sabah"])
         let ud = UserDefaults.standard
-        guard (Gallery.name(d.template) ?? "").hasPrefix("Gökyüzü hava"), deviceId != nil, (0...2).contains(ud.integer(forKey: "cCode")) else { return }
+        guard (Gallery.name(d.template) ?? "").hasPrefix("Gökyüzü hava") || Gallery.name(d.template) == "Hava ekranı", deviceId != nil, (0...2).contains(ud.integer(forKey: "cCode")) else { return }
         func mins(_ k: String) -> Int? {
             guard let t = (ud.stringArray(forKey: k) ?? []).first else { return nil }
             let p = t.split(separator: ":").compactMap { Int($0) }

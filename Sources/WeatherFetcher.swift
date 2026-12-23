@@ -293,6 +293,7 @@ final class WeatherFetcher: NSObject, CLLocationManagerDelegate {
                         fc.append([dc[i], Int(mx[i].rounded()), Int(mn[i].rounded()), wdIdx])
                     }
                     d.set(fc, forKey: "xFc")
+                    d.set(nums("precipitation_probability_max"), forKey: "xFcPop")   // Hava ekranı: günlük yağış ihtimali
                     d.set(Date(), forKey: "xAt")
                     DispatchQueue.main.async { NotificationCenter.default.post(name: Notification.Name("wxSaved"), object: nil) }
                 }
