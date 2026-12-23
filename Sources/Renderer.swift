@@ -1608,7 +1608,7 @@ enum Renderer {
                     if qItems && it.kind != 8 { im = quantItem(im) }
                     if it.kind == 8 { im.raw = true; im.dither = 0 }
                     // Gökyüzü hava 4: dokuz tam ekran gökyüzü; yan yana yakın renkler birleşir ki hepsi sığsın
-                    if it.tag == LiveSky.tag { im = holdRuns(im, soft >= 13 ? 22 : soft >= 10 ? 16 : 13) }
+                    if it.tag == LiveSky.tag { if soft >= 6 { im = holdRuns(im, soft >= 13 ? 22 : 16) } else { im.dither = 0 } }
                     sizes[itemName(it), default: 0] += FaceBuilder.encode(im).count
                     return fb.addImage(im)
                 }

@@ -33,11 +33,21 @@ enum LiveSky {
         var o: [Bitmap] = states.prefix(9).map { st in
             let b = Bitmap(Renderer.W, Renderer.H)
             _ = Gallery.hwSky(b, demo: st, real: true, moon: CGPoint(x: 352, y: 236), soft: true)
-            return b
+            return held(b, 13)
         }
         o.append(o[8])
         return o
     }()
+
+    /// Yan yana yakın renkleri birleştirir (dosya küçülür). Parçalara bölünmeden önce yapılır ki ortada birleşme çizgisi görünmesin.
+    static func held(_ b: Bitmap, _ t: Int) -> Bitmap {
+        let f = Renderer.holdRuns(b.faceImage(alpha: false), t)
+        let o = Bitmap(b.w, b.h)
+        guard let data = o.ctx.data else { return b }
+        let p = data.bindMemory(to: UInt32.self, capacity: b.w * b.h)
+        for i in 0..<(b.w * b.h) { p[i] = f.argb[i] | 0xFF000000 }
+        return o
+    }
 
     static func has(_ L: Renderer.Layout) -> Bool { L.items.contains { $0.tag == tag } }
 }
