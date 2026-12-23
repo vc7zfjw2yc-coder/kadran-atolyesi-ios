@@ -1,4 +1,5 @@
 import UIKit
+import CoreImage
 
 /// "Hava tarzı" sayfası: iPhone Hava uygulamasının ekranı gibi kadran. Gökyüzü havaya göre değişir
 /// (gündüz güneşli, gündüz parçalı bulutlu, gece, gece bulutlu, akşam alacakaranlığı); üstte saat, cevapsız arama
@@ -44,7 +45,7 @@ extension Gallery {
 
     /// Yumuşak kenarlı bulutlar: küçük bir katmana dolu daireler çizilir, büyütülünce kenarlar bulanıklaşır
     static func hwClouds(_ b: Bitmap, _ blobs: [(CGFloat, CGFloat, CGFloat, CGFloat, Int)], _ c: UIColor, _ a: CGFloat, seed: UInt64) {
-        let k: CGFloat = 8
+        let k: CGFloat = 2
         let small = Bitmap(Int(CGFloat(W) / k), Int(CGFloat(H) / k))
         small.ctx.setFillColor(c.cgColor)
         var rnd = HwRand(s: seed)
@@ -54,11 +55,16 @@ extension Gallery {
                 small.ctx.fillEllipse(in: CGRect(x: (x - r) / k, y: (y - r * 0.8) / k, width: 2 * r / k, height: 1.6 * r / k))
             }
         }
-        // iki adımda büyüt: daha yumuşak kenar
-        let mid = small.scaled(W / 4, H / 4)
+        // gerçek bulanıklaştırma (Gauss): yumuşak kenar, köşeli leke olmasın
         let layer = Bitmap(W, H)
-        layer.draw(mid.cgImage, CGRect(x: 0, y: 0, width: W, height: H))
-        hwQuant(layer, c, levels: 8)
+        let ci = CIImage(cgImage: small.cgImage).clampedToExtent().applyingGaussianBlur(sigma: 5)
+        let ctx = CIContext(options: [.useSoftwareRenderer: false])
+        if let out = ctx.createCGImage(ci, from: CGRect(x: 0, y: 0, width: small.w, height: small.h)) {
+            layer.draw(out, CGRect(x: 0, y: 0, width: W, height: H))
+        } else {
+            layer.draw(small.cgImage, CGRect(x: 0, y: 0, width: W, height: H))
+        }
+        hwQuant(layer, c, levels: 10)
         b.ctx.saveGState(); b.ctx.setAlpha(a)
         b.draw(layer, 0, 0)
         b.ctx.restoreGState()
