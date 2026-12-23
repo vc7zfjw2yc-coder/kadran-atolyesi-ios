@@ -29,7 +29,8 @@ workflows:
             APP=$(find build -type d -name "KadranAtolyesi.app" -path "*Release-iphoneos*" | head -1)
             test -n "$APP" || { echo "HATA: uygulama uretilmedi"; exit 1; }
             rm -rf Payload && mkdir Payload && cp -R "$APP" Payload/
-            zip -qr "$BITRISE_DEPLOY_DIR/Kadran-Atolyesi.ipa" Payload
+            zip -qr Kadran-Atolyesi.ipa Payload
+            zip -q "$BITRISE_DEPLOY_DIR/Kadran-Atolyesi-ipa.zip" Kadran-Atolyesi.ipa
             ls -la "$BITRISE_DEPLOY_DIR"
     - deploy-to-bitrise-io@3: {}
 meta:
