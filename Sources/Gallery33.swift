@@ -288,7 +288,7 @@ extension Gallery {
         bg.ctx.setFillColor(glass.cgColor)
         bg.ctx.fillEllipse(in: CGRect(x: 26, y: 20, width: 76, height: 76))
         bg.ctx.setFillColor(glass.cgColor)
-        bg.ctx.fillEllipse(in: CGRect(x: CGFloat(W) - 102, y: 20, width: 76, height: 76))
+        if !live { bg.ctx.fillEllipse(in: CGRect(x: CGFloat(W) - 102, y: 20, width: 76, height: 76)) }
         if e.hasLoHi { text(bg, "Y:\(e.hi)° D:\(e.lo)°", 2, 24, .white, cx: CGFloat(CX), cy: 298) }
         // alttaki üç gösterge: UV, rüzgâr, nem (gönderildiği andaki değerler)
         let soft = UIColor(white: 0, alpha: 0.45)

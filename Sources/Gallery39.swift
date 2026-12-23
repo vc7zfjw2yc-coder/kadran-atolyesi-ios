@@ -5,7 +5,7 @@ import UIKit
 /// Hava yazısı ve simgesi de aynı sayıya bağlıdır. Karşılığında semt adı bu kadranda sabittir. Design: Ali Kıyak
 enum LiveSky {
     static let faceName = "Gökyüzü hava 4"
-    static let tag = "sabit_gok", overlayTag = "sabit_gokust", wordTag = "sabit_gokyazi"
+    static let tag = "sabit_gok", overlayTag = "sabit_gokust"
 
     /// Sayının 10 değeri: hava kodu, gündüz mü, alacakaranlık mı, yazı
     static let states: [Gallery.HwDemo] = [
@@ -46,30 +46,49 @@ extension Gallery {
     static let extra38: [(String, String, Build)] = [(LiveSky.faceName, catNewApple7, { ngLiveSky($0) })]
     static let extra38Names = extra38.map { $0.0 }
 
+    /// Bir resmin bir bölgesi
+    static func crop(_ b: Bitmap, _ r: CGRect) -> Bitmap {
+        let o = Bitmap(Int(r.width), Int(r.height))
+        o.draw(b, -r.minX, -r.minY)
+        return o
+    }
+
     static func ngLiveSky(_ s: Design) -> Renderer.Layout {
         // düzen Gökyüzü hava 3 ile aynı; zemini saydam çizilir
         let src = ngCloudy(s, sky: true, sky3: true, live: true)
         let n = LiveSky.index()
         var L = Renderer.Layout(bg: black())
-        let sky = Renderer.Item(6, LiveSky.images, 0, 0, type: LiveText.typeCity, align: Align.left, dw: W, dh: H, sample: n)
-        sky.tag = LiveSky.tag
-        L.items.append(sky)
-        // değişmeyen bütün parçalar tek saydam resimde, gökyüzünün üstünde
+        // Saat tam ekran canlı resimleri açamadı (kendi kadranına döndü): gökyüzü dört parça. Aynı sayıya bağlı oldukları için
+        // hava yazısı, simgesi ve ° da parçaların içinde (ayrı öğe olsalar 15 öğe sınırı aşılırdı).
+        let isDeg: (Renderer.Item) -> Bool = { $0.kind == 4 && $0.tag == "sabit_hava" }
+        let degs = src.items.filter(isDeg)
+        let wf = Renderer.font(2, 24)
+        let full: [Bitmap] = LiveSky.states.enumerated().map { i, st in
+            let b = LiveSky.images[i].copy()
+            b.ctx.setFillColor(UIColor(white: 1, alpha: 0.18).cgColor)
+            b.ctx.fillEllipse(in: CGRect(x: CGFloat(W) - 102, y: 20, width: 76, height: 76))
+            b.draw(Weather.icon(Weather.iconFor(st.code, st.day), 48), CGFloat(W - 64 - 24), CGFloat(58 - 24))
+            hwText(b, st.text, wf, CGFloat(CX), 266, .white)
+            for d in degs { b.draw(d.imgs[0], CGFloat(d.x), CGFloat(d.y)) }
+            return b
+        }
+        let tw = W / 2, th = H / 2
+        for (x, y) in [(0, 0), (tw, 0), (0, th), (tw, th)] {
+            let r = CGRect(x: x, y: y, width: tw, height: th)
+            let it = Renderer.Item(6, full.map { crop($0, r) }, x, y, type: LiveText.typeCity, align: Align.left, dw: tw, dh: th, sample: n)
+            it.tag = LiveSky.tag
+            L.items.append(it)
+        }
+        // değişmeyen parçalar gökyüzünün üstünde üç küçük saydam resim: üst satır, D/Y satırı, alttaki göstergeler
         let over = src.bg
-        for it in src.items where it.kind == 4 { over.draw(it.imgs[0], CGFloat(it.x), CGFloat(it.y)) }
-        let ov = Renderer.Item(4, [over], 0, 0)
-        ov.tag = LiveSky.overlayTag
-        L.items.append(ov)
-        L.items += src.items.filter { $0.kind != 4 }
-        // hava yazısı ve simgesi: gökyüzüyle aynı sayı
-        let ws = Renderer.wordSet(Renderer.font(2, 24), LiveSky.states.map { $0.text }, UIColor(white: 1, alpha: 0.9))
-        let w = Renderer.Item(6, ws.imgs, CX - ws.w / 2, 266 - ws.h / 2, type: LiveText.typeCity, align: Align.left, dw: ws.w, dh: ws.h, sample: n)
-        w.tag = LiveSky.wordTag
-        L.items.append(w)
-        let icons = LiveSky.states.map { Weather.icon(Weather.iconFor($0.code, $0.day), 48) }
-        let ic = Renderer.Item(6, icons, W - 64 - icons[0].w / 2, 58 - icons[0].h / 2, type: LiveText.typeCity, align: Align.left, dw: icons[0].w, dh: icons[0].h, sample: n)
-        ic.tag = LiveSky.wordTag
-        L.items.append(ic)
+        for it in src.items where it.kind == 4 && !isDeg(it) { over.draw(it.imgs[0], CGFloat(it.x), CGFloat(it.y)) }
+        for r in [CGRect(x: 24, y: 16, width: W - 48, height: 114), CGRect(x: 110, y: 284, width: 190, height: 56), CGRect(x: 40, y: 386, width: W - 80, height: 88)] {
+            let ov = Renderer.Item(4, [crop(over, r)], Int(r.minX), Int(r.minY))
+            ov.tag = LiveSky.overlayTag
+            L.items.append(ov)
+        }
+        // pil halkası yok (öğe ve resim sınırı): pil yüzdesi canlı sayı olarak duruyor
+        L.items += src.items.filter { $0.kind != 4 && $0.tag != "halka" }
         return L
     }
 }
