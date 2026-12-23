@@ -40,7 +40,7 @@ extension Gallery {
 
     static func hwPlain(_ s: Design, demo: HwDemo? = nil) -> Renderer.Layout {
         let bg = Bitmap(W, H)
-        _ = hwSky(bg, demo: demo)
+        _ = hwSky(bg, demo: demo, real: true)
         var L = Renderer.Layout(bg: bg)
 
         // büyük saat
