@@ -213,10 +213,10 @@ extension Gallery {
         // en düşük / en yüksek
         let lo = d.object(forKey: "dLo") != nil ? d.integer(forKey: "dLo") : 0
         let hi = d.object(forKey: "dHi") != nil ? d.integer(forKey: "dHi") : 0
-        hwText(bg, "D:\(lo)°  Y:\(hi)°", hwSys(20, .medium), CGFloat(CX), 242, white)
+        hwText(bg, "D:\(lo)°  Y:\(hi)°", hwSys(24, .medium), CGFloat(CX), 240, white)
 
         // saatlik tahmin kartı
-        hwText(bg, "Hava Koşulları", hwSys(14, .medium), 32, 282, dim, align: Align.left)
+        hwText(bg, "Hava Koşulları", hwSys(18, .medium), 32, 281, dim, align: Align.left)
         let codes = d.array(forKey: "hCodes") as? [Int] ?? []
         let hdays = d.array(forKey: "hDay") as? [Int] ?? []
         let temps = d.array(forKey: "hTemp") as? [Int] ?? []
@@ -258,7 +258,7 @@ extension Gallery {
                 let wet = (51...67).contains(r[0]) || (71...86).contains(r[0]) || r[0] >= 95
                 let showPop = wet && pop >= 30
                 bg.draw(Weather.icon(Weather.iconFor(r[0], true), 28), 114, y - 14 - (showPop ? 4 : 0))
-                if showPop { hwText(bg, "%\(pop)", hwSys(11, .semibold), 128, y + 14, col(90, 200, 250)) }
+                if showPop { hwText(bg, "%\(pop)", hwSys(14, .semibold), 128, y + 14, col(90, 200, 250)) }
                 hwText(bg, "\(r[2])°", nf, 186, y, dim)
                 // çubuk: haftanın en soğuğundan en sıcağına, bu günün aralığı renkli
                 c.setFillColor(UIColor(white: 0, alpha: 0.22).cgColor)
@@ -320,14 +320,14 @@ extension Gallery {
             var ws = Renderer.wordSet(hwSys(fs, .regular), list, white)
             while ws.w > 340, fs > 18 { fs -= 1; ws = Renderer.wordSet(hwSys(fs, .regular), list, white) }
             if ws.w <= 340 {
-                let it = Renderer.Item(6, (0..<10).map { ws.imgs[$0 < list.count ? $0 : 0] }, CX - ws.w / 2, 80 - ws.h / 2, type: LiveText.typeCity,
+                let it = Renderer.Item(6, (0..<10).map { ws.imgs[$0 < list.count ? $0 : 0] }, CX - ws.w / 2, 77 - ws.h / 2, type: LiveText.typeCity,
                                        align: Align.left, dw: ws.w, dh: ws.h, sample: LiveText.index(list))
                 it.tag = "sabit_konum"
                 L.items.append(it)
                 placed = true
             }
         }
-        if !placed { hwText(bg, wxExtra().city, hwSys(34, .regular), CGFloat(CX), 80, white) }
+        if !placed { hwText(bg, wxExtra().city, hwSys(34, .regular), CGFloat(CX), 77, white) }
 
         // büyük derece (ince yazı); derece işareti sayının hemen sağında
         let td = Renderer.digitSet(hwSys(112, .thin), white, white)
@@ -336,22 +336,22 @@ extension Gallery {
         minus.ctx.fill(CGRect(x: CGFloat(td.w) * 0.2, y: CGFloat(td.h) * 0.47, width: CGFloat(td.w) * 0.6, height: max(3, CGFloat(td.h) * 0.05)))
         let degImg = Renderer.textImage(hwSys(112, .thin), "°", white)
         let right = CX + Int(CGFloat(td.w) * 0.75) - degImg.w / 2
-        let t = Renderer.Item(6, td.imgs, right, 146 - td.h / 2, type: Weather.typeTemp, align: Align.right, dw: td.w, dh: td.h, sample: 21)
+        let t = Renderer.Item(6, td.imgs, right, 139 - td.h / 2, type: Weather.typeTemp, align: Align.right, dw: td.w, dh: td.h, sample: 21)
         t.minus = minus
         t.tag = "sabit_hava"
         L.items.append(t)
-        let dg = Renderer.Item(4, [degImg], right + 1, 146 - td.h / 2)
+        let dg = Renderer.Item(4, [degImg], right + 1, 139 - td.h / 2)
         dg.tag = "sabit_hava"
         L.items.append(dg)
 
         // hava durumu yazısı (canlı)
-        let ww = Renderer.wordSet(hwSys(22, .medium), Weather.liveNames, white)
-        let wi = Renderer.Item(5, ww.imgs, CX - ww.w / 2, 215 - ww.h / 2, type: Weather.typeIcon, sample: 11)
+        let ww = Renderer.wordSet(hwSys(29, .semibold), Weather.liveNames, white)
+        let wi = Renderer.Item(5, ww.imgs, CX - ww.w / 2, 206 - ww.h / 2, type: Weather.typeIcon, sample: 11)
         wi.tag = "sabit_hava"
         L.items.append(wi)
 
         // güncelleme saati: saatlik kartın sağ üstü
-        updStamp(&L, x: W - 32, cy: 282, size: 14, color: dim, align: Align.right)
+        updStamp(&L, x: W - 32, cy: 281, size: 18, color: dim, align: Align.right)
         return L
     }
 }
