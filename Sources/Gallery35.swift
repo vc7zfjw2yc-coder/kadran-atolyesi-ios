@@ -275,6 +275,12 @@ extension Gallery {
             AppleMissed.place(&L, mb, x: Int(bx) - 79, y: 34 - mb.h / 2)
         }
 
+        // saatle telefonun bağlantı simgesi: cevapsız rozetinin solunda
+        if s.showLink {
+            let li = Renderer.linkIcons(22)
+            L.items.append(Renderer.Item(5, li, Int(bx) - 99 - li[0].w / 2, 34 - li[0].h / 2, type: Renderer.typeLink, sample: 1))
+        }
+
         // konum (canlı)
         let list = LiveText.cities
         var placed = false
