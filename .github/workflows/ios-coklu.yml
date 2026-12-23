@@ -1,0 +1,46 @@
+name: iOS IPA coklu Mac (ilk bulunan)
+
+# Mac makinesi bulunamayinca: ayni derleme dort Mac turunde birden siraya girer, hangisi bulunursa IPA onda cikar
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-26-intel, macos-15-intel, macos-26, macos-15]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Dunya fotografi (NASA Apollo 17, kamu mali)
+        run: |
+          curl -fSL --retry 3 -A "KadranAtolyesi/1.0 (github actions; vc7zfjw2yc-coder)" -o /tmp/earth_src.jpg "https://upload.wikimedia.org/wikipedia/commons/9/97/The_Earth_seen_from_Apollo_17.jpg" || { curl -fSL --retry 3 -o /tmp/earth_src.jpg "https://images-assets.nasa.gov/image/as17-148-22727/as17-148-22727~medium.jpg" && sips -r 180 /tmp/earth_src.jpg >/dev/null; } || echo "dunya fotografi inmedi"
+          test -f /tmp/earth_src.jpg && sips -Z 420 -s format jpeg /tmp/earth_src.jpg --out Resources/earth.jpg >/dev/null || true
+          ls -la Resources/earth.jpg || true
+      - name: Hava fotograflari (Commons, kamu mali / CC0)
+        run: bash tools/wx_fetch.sh || true
+      - name: XcodeGen
+        run: |
+          which xcodegen || brew install xcodegen
+          xcodegen generate
+      - name: Imzasiz derle
+        run: |
+          set -o pipefail
+          xcodebuild -project KadranAtolyesi.xcodeproj -scheme KadranAtolyesi -configuration Release -sdk iphoneos CURRENT_PROJECT_VERSION=$(date +%s) \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" clean build 2>&1 | tee build.log | tail -40
+      - name: Hatalari goster
+        if: failure()
+        run: |
+          grep -E "error:" build.log | sort -u | head -40 | while IFS= read -r l; do echo "::error::$l"; done
+      - name: IPA paketle
+        run: |
+          APP=$(find build -type d -name "KadranAtolyesi.app" -path "*Release-iphoneos*" | head -1)
+          test -n "$APP" || { echo "::error::uygulama uretilmedi"; exit 1; }
+          rm -rf Payload && mkdir Payload && cp -R "$APP" Payload/
+          zip -qr Kadran-Atolyesi.ipa Payload
+          ls -la *.ipa
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Kadran-Atolyesi-ipa-${{ matrix.os }}
+          path: Kadran-Atolyesi.ipa
