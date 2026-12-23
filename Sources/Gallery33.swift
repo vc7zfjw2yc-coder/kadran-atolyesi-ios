@@ -256,9 +256,12 @@ extension Gallery {
     }
 
     /// sky: true → "Gökyüzü hava": manzara değil doğrudan gökyüzü / hava fotoğrafları (wx2_)
-    static func ngCloudy(_ s: Design, moving: Bool = false, sky skyOnly: Bool = false, night2: Bool = false) -> Renderer.Layout {
+    static func ngCloudy(_ s: Design, moving: Bool = false, sky skyOnly: Bool = false, night2: Bool = false, sky3: Bool = false) -> Renderer.Layout {
         let bg = black(), c = bg.ctx
-        if let img = skyPhoto(skyOnly ? "wx2" : "wx", alt: night2) {
+        if sky3 {
+            // Gökyüzü hava 3: Sade gökyüzü'nün gökyüzü resimleri (gündüz, akşam, gece); ay derecenin sağında, yazılara binmez
+            _ = hwSky(bg, real: true, moon: CGPoint(x: 352, y: 236))
+        } else if let img = skyPhoto(skyOnly ? "wx2" : "wx", alt: night2) {
             bg.draw(img, CGRect(x: 0, y: 0, width: W, height: H))
             // yazılar okunsun: üstte ve altta koyulaşma, gece ayrıca biraz daha koyu
             let cs = CGColorSpaceCreateDeviceRGB()

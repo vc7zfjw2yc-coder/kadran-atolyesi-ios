@@ -124,7 +124,7 @@ extension Gallery {
     }
 
     /// Zemin: gönderildiği andaki gökyüzü. Dönüş: kartların saydamlığı ve sönük yazı rengi
-    static func hwSky(_ bg: Bitmap, demo: HwDemo? = nil, real: Bool = false) -> (card: CGFloat, dim: UIColor) {
+    static func hwSky(_ bg: Bitmap, demo: HwDemo? = nil, real: Bool = false, moon: CGPoint = CGPoint(x: 338, y: 134)) -> (card: CGFloat, dim: UIColor) {
         let code = demo?.code ?? (UserDefaults.standard.object(forKey: "cCode") as? Int ?? 2)
         let day = demo?.day ?? WeatherFetcher.dayNow, twi = demo?.twi ?? WeatherFetcher.twilightNow
         let clear = code == 0, partly = code == 1 || code == 2
@@ -140,14 +140,14 @@ extension Gallery {
             if let n = n, let u = Bundle.main.url(forResource: "hw_" + n, withExtension: "jpg"),
                let data = try? Data(contentsOf: u), let im = UIImage(data: data)?.cgImage {
                 bg.draw(im, CGRect(x: 0, y: 0, width: W, height: H))
-                if partly && !day { hwMoon(bg, 338, 134, evening ? 18 : 24) }
+                if partly && !day { hwMoon(bg, moon.x, moon.y, evening ? 18 : 24) }
                 return (0.12, dim)
             }
         }
         if (clear || partly) && twi {
             // akşam / sabah alacakaranlığı: mor → şeftali
             hwGrad(bg, [(0, col(84, 86, 140)), (0.45, col(150, 120, 150)), (1, col(200, 140, 110))])
-            hwMoon(bg, 338, 134, 18)
+            hwMoon(bg, moon.x, moon.y, 18)
             if partly { hwClouds(bg, [(70, 80, 160, 40, 10), (260, 150, 180, 40, 10), (120, 230, 140, 30, 6)], col(230, 170, 150), 0.43, seed: 1) }
             return (0.12, dim)
         }
@@ -165,7 +165,7 @@ extension Gallery {
         if !day && (clear || partly) {
             hwGrad(bg, [(0, col(16, 24, 52)), (1, col(44, 56, 92))])
             hwStars(bg, 80)
-            hwMoon(bg, 338, 134, 24)
+            hwMoon(bg, moon.x, moon.y, 24)
             if partly { hwClouds(bg, [(40, 60, 130, 60, 12), (300, 110, 170, 60, 14), (90, 200, 120, 40, 6)], col(120, 130, 150), 0.35, seed: 1) }
             return (0.10, dim)
         }
