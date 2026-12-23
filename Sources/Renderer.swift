@@ -1604,11 +1604,12 @@ enum Renderer {
             var ids = done[key]
             if ids == nil {
                 ids = it.imgs.map { bm -> Int in
-                    var im = bm.faceImage(alpha: true)
-                    if qItems && it.kind != 8 { im = quantItem(im) }
+                    // Gökyüzü hava 4 parçaları saydam değil: zemin resmi gibi 16 bit yazılır (her renk 3 yerine 2 bayt), renklere dokunulmaz
+                    let skyTile = it.tag == LiveSky.tag
+                    var im = bm.faceImage(alpha: !skyTile)
+                    if qItems && it.kind != 8 && !skyTile { im = quantItem(im) }
                     if it.kind == 8 { im.raw = true; im.dither = 0 }
-                    // Gökyüzü hava 4: dokuz tam ekran gökyüzü; yan yana yakın renkler birleşir ki hepsi sığsın
-                    if it.tag == LiveSky.tag { if soft >= 6 { im = holdRuns(im, soft >= 13 ? 22 : 16) } else { im.dither = 0 } }
+                    if skyTile { im.dither = 0 }
                     sizes[itemName(it), default: 0] += FaceBuilder.encode(im).count
                     return fb.addImage(im)
                 }

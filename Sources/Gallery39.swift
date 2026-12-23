@@ -28,15 +28,25 @@ enum LiveSky {
         return day ? (rain ? 3 : 2) : (rain ? 9 : 8)
     }
 
-    /// Gökyüzü resimleri değişmez: bir kez çizilir. Son iki durum (gece bulutlu, gece yağmurlu) aynı resim.
+    /// Durumların resimleri: yedi hazır resim (saatin 16 bit renkleriyle, tools/hw_kademe.py). Yağmurlu gündüz bulutlunun,
+    /// parçalı akşam açık akşamın resmini kullanır: az resim → her birine daha çok yer → bulutta çizgi / leke az.
+    static let files = ["gunduz_gunesli", "gunduz_parcali", "gunduz_bulutlu", "gunduz_bulutlu", "aksam_acik", "aksam_acik",
+                        "gece_acik", "gece_parcali", "gece_bulutlu", "gece_bulutlu"]
     static let images: [Bitmap] = {
-        var o: [Bitmap] = states.prefix(9).map { st in
-            let b = Bitmap(Renderer.W, Renderer.H)
-            _ = Gallery.hwSky(b, demo: st, real: true, moon: CGPoint(x: 352, y: 236), soft: true)
-            return held(b, 13)
+        var made: [String: Bitmap] = [:]
+        return files.enumerated().map { i, n in
+            if let b = made[n] { return b }
+            var b = Bitmap(Renderer.W, Renderer.H)
+            if let u = Bundle.main.url(forResource: "gk_" + n, withExtension: "png"), let im = UIImage(contentsOfFile: u.path)?.cgImage {
+                b.ctx.interpolationQuality = .none
+                b.draw(im, CGRect(x: 0, y: 0, width: Renderer.W, height: Renderer.H))
+            } else {
+                _ = Gallery.hwSky(b, demo: states[i], real: true, moon: CGPoint(x: 352, y: 236), soft: true)
+                b = held(b, 13)
+            }
+            made[n] = b
+            return b
         }
-        o.append(o[8])
-        return o
     }()
 
     /// Yan yana yakın renkleri birleştirir (dosya küçülür). Parçalara bölünmeden önce yapılır ki ortada birleşme çizgisi görünmesin.
@@ -59,6 +69,7 @@ extension Gallery {
     /// Bir resmin bir bölgesi
     static func crop(_ b: Bitmap, _ r: CGRect) -> Bitmap {
         let o = Bitmap(Int(r.width), Int(r.height))
+        o.ctx.interpolationQuality = .none   // renkler birebir kalsın
         o.draw(b, -r.minX, -r.minY)
         return o
     }
