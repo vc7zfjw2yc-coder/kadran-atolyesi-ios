@@ -1,6 +1,6 @@
 import UIKit
 
-/// Sade gökyüzü kadranları: Hava ekranı'nın gökyüzü ve derecesi durur; durum yazısı ve tahmin kartları yoktur,
+/// Sade gökyüzü kadranları: Hava ekranı'nın gökyüzü, derecesi ve en düşük / en yükseği durur; durum yazısı ve tahmin kartları yoktur,
 /// yerlerinde büyük saat, tarih ve "Hava güncellendi" satırı vardır. "Sade gökyüzü" gerçek havaya ve saate göre değişir,
 /// "Sade: ..." kadranlarının gökyüzü sabittir. Design: Ali Kıyak
 extension Gallery {
@@ -45,14 +45,18 @@ extension Gallery {
 
         // büyük saat
         let ck = hwBigClock(124, maxW: 362)
-        putClock(&L, ck, 256 - ck.dh / 2)
+        putClock(&L, ck, 266 - ck.dh / 2)
 
         hwTop(&L, bg, s)
-        hwTemp(&L, size: 82, cy: 138, weight: .light)   // derece canlı
+        hwTemp(&L, size: 82, cy: 135, weight: .light)   // derece canlı
+
+        // günün en düşüğü ve en yükseği (kadran gönderildiği andaki tahmin)
+        let ud = UserDefaults.standard
+        hwText(bg, "D:\(ud.integer(forKey: "dLo"))°  Y:\(ud.integer(forKey: "dHi"))°", hwSys(28, .medium), CGFloat(CX), 190, .white)
 
         // tarih: "PER, 24 ARA"
         if s.date {
-            let f = hwSys(30, .medium), t = Templates.now(), cy = 350
+            let f = hwSys(30, .medium), t = Templates.now(), cy = 358
             let dw = sideWords(f, Renderer.days.map { $0 + "," }, .white, left: false)
             let nd = Renderer.digitSet(f, .white, .white)
             let mw = sideWords(f, Renderer.months, .white, left: true)
@@ -68,8 +72,8 @@ extension Gallery {
         let sw = updStamp(&probe, x: 0, cy: 0, size: 22, color: uc, align: Align.left)
         let tw = Int(ceil(Renderer.advance(uf, ut)))
         let ux = CX - (tw + 8 + sw) / 2
-        hwText(bg, ut, uf, CGFloat(ux), 410, uc, align: Align.left)
-        updStamp(&L, x: ux + tw + 8, cy: 410, size: 22, color: uc, align: Align.left)
+        hwText(bg, ut, uf, CGFloat(ux), 414, uc, align: Align.left)
+        updStamp(&L, x: ux + tw + 8, cy: 414, size: 22, color: uc, align: Align.left)
         return L
     }
 }
