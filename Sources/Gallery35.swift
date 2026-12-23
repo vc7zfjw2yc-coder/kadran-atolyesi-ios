@@ -98,9 +98,8 @@ extension Gallery {
         }
     }
 
-    /// Hilal ve çevresinde hafif ışık
+    /// Hilal (çevresinde ışıma yok: saatte halka halka gölge gibi görünüyordu)
     static func hwMoon(_ b: Bitmap, _ x: CGFloat, _ y: CGFloat, _ r: CGFloat) {
-        hwGlow(b, x, y, r * 2.6, UIColor(red: 0.86, green: 0.88, blue: 1, alpha: 1), 0.28)
         let m = Bitmap(Int(4 * r), Int(4 * r)), c = m.ctx
         let o = 2 * r
         c.setFillColor(UIColor(red: 0.96, green: 0.96, blue: 0.94, alpha: 1).cgColor)
