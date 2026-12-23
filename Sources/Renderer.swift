@@ -1099,7 +1099,7 @@ enum Renderer {
         for it in L.items where it.tag != tag && it.kind != 8 {
             let b = box(it)
             if it.kind == 4 || it.kind == 5 { bmp.draw(it.imgs[it.kind == 5 ? max(0, min(it.imgs.count - 1, it.sample)) : 0], CGFloat(it.x), CGFloat(it.y)) }
-            if it.kind == 6 || ((it.tag != nil || it.kind == 5) && b.width * b.height < 20000) { boxes.append(b.insetBy(dx: -2, dy: -2)) }
+            if (it.kind == 6 && it.tag != LiveSky.tag) || ((it.tag != nil || it.kind == 5) && b.width * b.height < 20000) { boxes.append(b.insetBy(dx: -2, dy: -2)) }
         }
         // keskin geçişler (yazı, çizgi, simge): 3 piksellik ızgara
         let px = bmp.pixels(), st = 3, gw = W / st, gh = H / st, sw = gw + 1
@@ -1206,7 +1206,7 @@ enum Renderer {
 
     static func hasOwnCity(_ t: Int) -> Bool {
         let n = Gallery.name(t) ?? ""
-        return n.hasPrefix("Harita") || ["Hava şeridi", "Etkinlik paneli", "İnfograf ajanda", "Hava paneli", "Modüler sade", "Mavi halka hava", "Halka sayaçları", "Turuncu pusula", "Meşhur yer", "Meşhur yer büyük", "Modüler kutular", "Hava odaklı", "Hava ve 3 halka"].contains(n) || Gallery.extra24Names.contains(n) || Gallery.extra35Names.contains(n) || Gallery.extra36Names.contains(n) || Gallery.extra37Names.contains(n) || ["Kompakt modüler", "Modüler ikili yeni", "Saat odası", "Ufuk", "Modüler büyük saat", "Hava modüler", "Sade modüler", "Sabah kahvesi", "Hava dev simge", "Sıcak tonlu modüler", "Saat ve hava kartları", "Sakin gece", "Hava ve halkalar", "İnfograf gün özeti", "Çelik bilgi", "Gerçek hava", "Hareketli hava", "Modüler sade hava", "Gökyüzü hava", "Gökyüzü hava sabit", "Gökyüzü hava 2", "Gökyüzü hava 2 sabit", "Modüler tahmin", "Hava ekranı"].contains(n)
+        return n.hasPrefix("Harita") || ["Hava şeridi", "Etkinlik paneli", "İnfograf ajanda", "Hava paneli", "Modüler sade", "Mavi halka hava", "Halka sayaçları", "Turuncu pusula", "Meşhur yer", "Meşhur yer büyük", "Modüler kutular", "Hava odaklı", "Hava ve 3 halka"].contains(n) || Gallery.extra24Names.contains(n) || Gallery.extra35Names.contains(n) || Gallery.extra36Names.contains(n) || Gallery.extra37Names.contains(n) || Gallery.extra38Names.contains(n) || ["Kompakt modüler", "Modüler ikili yeni", "Saat odası", "Ufuk", "Modüler büyük saat", "Hava modüler", "Sade modüler", "Sabah kahvesi", "Hava dev simge", "Sıcak tonlu modüler", "Saat ve hava kartları", "Sakin gece", "Hava ve halkalar", "İnfograf gün özeti", "Çelik bilgi", "Gerçek hava", "Hareketli hava", "Modüler sade hava", "Gökyüzü hava", "Gökyüzü hava sabit", "Gökyüzü hava 2", "Gökyüzü hava 2 sabit", "Modüler tahmin", "Hava ekranı"].contains(n)
     }
 
     static func groups(_ L: Layout) -> [Group] {
@@ -1607,6 +1607,8 @@ enum Renderer {
                     var im = bm.faceImage(alpha: true)
                     if qItems && it.kind != 8 { im = quantItem(im) }
                     if it.kind == 8 { im.raw = true; im.dither = 0 }
+                    // Gökyüzü hava 4: dokuz tam ekran gökyüzü; yan yana yakın renkler birleşir ki hepsi sığsın
+                    if it.tag == LiveSky.tag { im = holdRuns(im, soft >= 13 ? 22 : soft >= 10 ? 16 : 13) }
                     sizes[itemName(it), default: 0] += FaceBuilder.encode(im).count
                     return fb.addImage(im)
                 }

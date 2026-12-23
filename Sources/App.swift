@@ -221,6 +221,9 @@ final class Model: ObservableObject {
         let c = d.integer(forKey: "cCode")
         let g: Int
         switch c { case 0: g = 0; case 1, 2: g = 1; case 3: g = 3; case 45, 48: g = 45; case 51...67, 80...82: g = 61; case 71...77, 85, 86: g = 71; default: g = 95 }
+        // Gökyüzü hava 4: gökyüzü hava paketiyle değişir, kadranın yeniden yüklenmesi (ve bildirimi) gerekmez
+        if let data = d.data(forKey: "design"), let des = try? JSONDecoder().decode(Design.self, from: data),
+           Gallery.name(des.template) == LiveSky.faceName { return "canli" }
         // Güneş yolu: güneşin yeri kadrana çizili; 2 saatte bir kadran yenilensin
         if let data = d.data(forKey: "design"), let des = try? JSONDecoder().decode(Design.self, from: data),
            Gallery.name(des.template) == "Güneş yolu" || Gallery.name(des.template) == "Modüler tahmin" {
@@ -424,7 +427,7 @@ final class Model: ObservableObject {
         let c = UNUserNotificationCenter.current()
         c.removePendingNotificationRequests(withIdentifiers: ["alaca-aksam", "alaca-sabah"])
         let ud = UserDefaults.standard
-        guard (Gallery.name(d.template) ?? "").hasPrefix("Gökyüzü hava") || ["Hava ekranı", "Sade gökyüzü"].contains(Gallery.name(d.template) ?? ""), deviceId != nil, (0...2).contains(ud.integer(forKey: "cCode")) else { return }
+        guard Gallery.name(d.template) != LiveSky.faceName, (Gallery.name(d.template) ?? "").hasPrefix("Gökyüzü hava") || ["Hava ekranı", "Sade gökyüzü"].contains(Gallery.name(d.template) ?? ""), deviceId != nil, (0...2).contains(ud.integer(forKey: "cCode")) else { return }
         func mins(_ k: String) -> Int? {
             guard let t = (ud.stringArray(forKey: k) ?? []).first else { return nil }
             let p = t.split(separator: ":").compactMap { Int($0) }

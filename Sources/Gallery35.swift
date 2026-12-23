@@ -124,7 +124,7 @@ extension Gallery {
     }
 
     /// Zemin: gönderildiği andaki gökyüzü. Dönüş: kartların saydamlığı ve sönük yazı rengi
-    static func hwSky(_ bg: Bitmap, demo: HwDemo? = nil, real: Bool = false, moon: CGPoint = CGPoint(x: 338, y: 134)) -> (card: CGFloat, dim: UIColor) {
+    static func hwSky(_ bg: Bitmap, demo: HwDemo? = nil, real: Bool = false, moon: CGPoint = CGPoint(x: 338, y: 134), soft: Bool = false) -> (card: CGFloat, dim: UIColor) {
         let code = demo?.code ?? (UserDefaults.standard.object(forKey: "cCode") as? Int ?? 2)
         let day = demo?.day ?? WeatherFetcher.dayNow, twi = demo?.twi ?? WeatherFetcher.twilightNow
         let clear = code == 0, partly = code == 1 || code == 2
@@ -140,6 +140,7 @@ extension Gallery {
             if let n = n, let u = Bundle.main.url(forResource: "hw_" + n, withExtension: "jpg"),
                let data = try? Data(contentsOf: u), let im = UIImage(data: data)?.cgImage {
                 bg.draw(im, CGRect(x: 0, y: 0, width: W, height: H))
+                if soft { bg.draw(bg.scaled(W / 2, H / 2).scaled(W, H), 0, 0) }   // çok gökyüzü tek dosyada: ince ayrıntı biraz yumuşar
                 if partly && !day { hwMoon(bg, moon.x, moon.y, evening ? 18 : 24) }
                 return (0.12, dim)
             }

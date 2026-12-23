@@ -256,9 +256,11 @@ extension Gallery {
     }
 
     /// sky: true → "Gökyüzü hava": manzara değil doğrudan gökyüzü / hava fotoğrafları (wx2_)
-    static func ngCloudy(_ s: Design, moving: Bool = false, sky skyOnly: Bool = false, night2: Bool = false, sky3: Bool = false) -> Renderer.Layout {
-        let bg = black(), c = bg.ctx
-        if sky3 {
+    static func ngCloudy(_ s: Design, moving: Bool = false, sky skyOnly: Bool = false, night2: Bool = false, sky3: Bool = false, live: Bool = false) -> Renderer.Layout {
+        let bg = live ? Bitmap(W, H) : black(), c = bg.ctx
+        if live {
+            // Gökyüzü hava 4: zemin saydam kalır, gökyüzü ayrı canlı öğedir
+        } else if sky3 {
             // Gökyüzü hava 3: Sade gökyüzü'nün gökyüzü resimleri (gündüz, akşam, gece); ay derecenin sağında, yazılara binmez
             _ = hwSky(bg, real: true, moon: CGPoint(x: 352, y: 236))
         } else if let img = skyPhoto(skyOnly ? "wx2" : "wx", alt: night2) {
@@ -319,7 +321,7 @@ extension Gallery {
         var L = Renderer.Layout(bg: bg)
         let ck = clk(2, 44, 196, .white, .white)
         putClock(&L, ck, 32)
-        liveIcon(&L, 48, W - 64 - 24, 58 - 24)
+        if !live { liveIcon(&L, 48, W - 64 - 24, 58 - 24) }
         // sol üst pil: köşenin yuvarlağına girmesin diye içeride ve büyük
         let pr = Renderer.Item(5, fullRing(76, 5, aGreen, UIColor(white: 1, alpha: 0.25)), 26, 20, type: Templates.gaugeBattery, sample: 8)
         pr.tag = "halka"
@@ -330,7 +332,11 @@ extension Gallery {
         var li = Renderer.linkIcons(20)
         if li[0].w > 70 { li = Renderer.linkIcons(Int(20 * 70 / CGFloat(li[0].w))) }   // geniş simge stili dairenin içine sığsın
         L.items.append(Renderer.Item(5, li, CX - li[0].w / 2, 430 - li[0].h / 2, type: Renderer.typeLink, sample: 1))
-        cityLive(&L, bg, size: 30, color: .white, x: CX, cy: 112, align: Align.center, maxW: 320)
+        if live {
+            var fs: CGFloat = 30
+            while Renderer.advance(Renderer.font(2, fs), e.city) > 300, fs > 16 { fs -= 1 }
+            hwText(bg, e.city, Renderer.font(2, fs), CGFloat(CX), 112, .white)
+        } else { cityLive(&L, bg, size: 30, color: .white, x: CX, cy: 112, align: Align.center, maxW: 320) }
         if skyOnly {
             // derece işareti rakamın hemen yanında dursun (tek haneli derecede uzakta kalıyordu): rakamlar sağa yaslı, ° hemen sağında
             let dw = Renderer.digitSet(Renderer.font(2, 104), .white, .white).w
@@ -339,7 +345,7 @@ extension Gallery {
         } else {
             liveTemp(&L, 104, .white, x: CX - 6, y: 192, align: Align.center, degSize: 80)
         }
-        wxWords(&L, x: CX, cy: 266, size: 24, color: UIColor(white: 1, alpha: 0.85), align: Align.center)
+        if !live { wxWords(&L, x: CX, cy: 266, size: 24, color: UIColor(white: 1, alpha: 0.85), align: Align.center) }
         updStamp(&L, x: CX, cy: 328, size: 18, color: UIColor(white: 1, alpha: 0.8), align: Align.center)
         // "Hareketli hava": bulutlu havalarda derecenin arkasında saniyeyle kayan bulutlar
         if moving {

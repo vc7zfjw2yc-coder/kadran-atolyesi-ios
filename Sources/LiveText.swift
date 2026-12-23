@@ -70,13 +70,15 @@ enum LiveText {
     static var now: Int { MissedCalls.count }
 
     // MARK: saatteki kadranın durumu
-    struct State { var cities: [String] = []; var missed = false; var v2 = true; var any: Bool { missed || !cities.isEmpty } }
+    struct State { var cities: [String] = []; var missed = false; var v2 = true; var sky = false; var any: Bool { missed || sky || !cities.isEmpty } }
     static var onFace: State {
-        get { State(cities: ud.stringArray(forKey: "liveCities") ?? [], missed: ud.bool(forKey: "liveMissed"), v2: ud.bool(forKey: "liveV2")) }
-        set { ud.set(newValue.cities, forKey: "liveCities"); ud.set(newValue.missed, forKey: "liveMissed"); ud.set(newValue.v2, forKey: "liveV2") }
+        get { State(cities: ud.stringArray(forKey: "liveCities") ?? [], missed: ud.bool(forKey: "liveMissed"), v2: ud.bool(forKey: "liveV2"), sky: ud.bool(forKey: "liveSky")) }
+        set { ud.set(newValue.cities, forKey: "liveCities"); ud.set(newValue.missed, forKey: "liveMissed"); ud.set(newValue.v2, forKey: "liveV2"); ud.set(newValue.sky, forKey: "liveSky") }
     }
     static func state(_ L: Renderer.Layout) -> State {
-        State(cities: L.items.contains { $0.kind == 6 && $0.type == typeCity } ? cities : [], missed: L.items.contains { $0.tag == "cevapsiz" })
+        // Gökyüzü hava 4: aynı kanal gökyüzünü seçer, semt canlı değildir
+        if LiveSky.has(L) { return State(cities: [], missed: L.items.contains { $0.tag == "cevapsiz" }, sky: true) }
+        return State(cities: L.items.contains { $0.kind == 6 && $0.type == typeCity } ? cities : [], missed: L.items.contains { $0.tag == "cevapsiz" })
     }
     static var sent: Int { get { ud.integer(forKey: "missedSent") } set { ud.set(newValue, forKey: "missedSent") } }
 
@@ -88,7 +90,7 @@ enum LiveText {
             let n = Int(o[i + 1])
             if o[i] == 0x1d, n >= 5, i + 6 < o.count, o[i + 2] == 1 {
                 o[i + 3] = 0; o[i + 4] = 0
-                o[i + 5] = UInt8(index(st.cities))
+                o[i + 5] = UInt8(st.sky ? LiveSky.index() : index(st.cities))
                 o[i + 6] = UInt8(st.v2 ? value(MissedCalls.count) : oldValue(MissedCalls.count))
                 return o
             }

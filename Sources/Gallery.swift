@@ -12,7 +12,7 @@ enum Gallery {
                            "Hız göstergesi", "Devir saati", "Yarış", "Gece sürüşü", "Yakıt",
                            "Okyanus", "Orman", "Çöl", "Karlı dağ", "Ay", "Galaksi"]
 
-    static let all: [T] = base + (extra + extra2 + extra3 + extra4 + extra5 + extra6 + extra7 + extra8 + extra9 + extra10 + extra11 + extra12 + extra13 + extra14 + extra15 + extra16 + extra17 + extra18 + extra19 + extra20 + extra21 + extra22 + extra23 + extra24 + extra25 + extra26 + extra27 + extra28 + extra29 + extra30 + extra31 + extra32 + extra33 + extra34 + extra35 + extra36 + extra37).enumerated().map { T(name: $0.element.0, cat: $0.element.1, template: 117 + $0.offset) }
+    static let all: [T] = base + (extra + extra2 + extra3 + extra4 + extra5 + extra6 + extra7 + extra8 + extra9 + extra10 + extra11 + extra12 + extra13 + extra14 + extra15 + extra16 + extra17 + extra18 + extra19 + extra20 + extra21 + extra22 + extra23 + extra24 + extra25 + extra26 + extra27 + extra28 + extra29 + extra30 + extra31 + extra32 + extra33 + extra34 + extra35 + extra36 + extra37 + extra38).enumerated().map { T(name: $0.element.0, cat: $0.element.1, template: 117 + $0.offset) }
     static let base: [T] = [
         T(name: "Neon tabela", cat: "Dijital", template: 100), T(name: "Terminal", cat: "Dijital", template: 101),
         T(name: "Retro LCD", cat: "Dijital", template: 102), T(name: "Mermer", cat: "Dijital", template: 16),
@@ -235,7 +235,7 @@ enum Gallery {
         case 14: return snowPeak(s)
         case 15: return moon(s)
         case 16: return galaxy(s)
-        default: let e = extra + extra2 + extra3 + extra4 + extra5 + extra6 + extra7 + extra8 + extra9 + extra10 + extra11 + extra12 + extra13 + extra14 + extra15 + extra16 + extra17 + extra18 + extra19 + extra20 + extra21 + extra22 + extra23 + extra24 + extra25 + extra26 + extra27 + extra28 + extra29 + extra30 + extra31 + extra32 + extra33 + extra34 + extra35 + extra36 + extra37
+        default: let e = extra + extra2 + extra3 + extra4 + extra5 + extra6 + extra7 + extra8 + extra9 + extra10 + extra11 + extra12 + extra13 + extra14 + extra15 + extra16 + extra17 + extra18 + extra19 + extra20 + extra21 + extra22 + extra23 + extra24 + extra25 + extra26 + extra27 + extra28 + extra29 + extra30 + extra31 + extra32 + extra33 + extra34 + extra35 + extra36 + extra37 + extra38
             let entry = e[min(k - 17, e.count - 1)]
             Renderer.appleFonts = entry.1 == catNewApple || entry.1 == catNewApple2 || entry.1 == catNewApple3 || entry.1 == catNewApple4 || entry.1 == catNewApple5 || entry.1 == catNewApple6 || entry.1 == catSteel || entry.1 == catNewApple7 || entry.1 == catHava || entry.1 == catHavaDeneme || entry.1 == catSade
             defer { Renderer.appleFonts = false }

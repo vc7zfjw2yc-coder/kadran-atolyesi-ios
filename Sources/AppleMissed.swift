@@ -4,7 +4,7 @@ import UIKit
 /// Yer yoksa ya da kadran öğe sınırındaysa (15) eklenmez; FaceCheck bunu raporlar.
 enum AppleMissed {
     static var faceNames: Set<String> {
-        Set(Gallery.extra26Names + Gallery.extra27Names + Gallery.extra28Names + Gallery.extra29Names + Gallery.extra30Names + Gallery.extra31Names + Gallery.extra32Names + Gallery.extra33Names + Gallery.extra35Names + Gallery.extra36Names + Gallery.extra37Names + ["Hareketli hava", "Güneş yolu", "Modüler sade hava", "Gökyüzü hava", "Gökyüzü hava sabit", "Gökyüzü hava 2", "Gökyüzü hava 2 sabit", "Modüler tahmin", "Harita Pro", "Hava ekranı"])
+        Set(Gallery.extra26Names + Gallery.extra27Names + Gallery.extra28Names + Gallery.extra29Names + Gallery.extra30Names + Gallery.extra31Names + Gallery.extra32Names + Gallery.extra33Names + Gallery.extra35Names + Gallery.extra36Names + Gallery.extra37Names + Gallery.extra38Names + ["Hareketli hava", "Güneş yolu", "Modüler sade hava", "Gökyüzü hava", "Gökyüzü hava sabit", "Gökyüzü hava 2", "Gökyüzü hava 2 sabit", "Modüler tahmin", "Harita Pro", "Hava ekranı"])
     }
     static func isApple(_ t: Int) -> Bool { faceNames.contains(Gallery.name(t) ?? "") }
 
@@ -30,6 +30,7 @@ enum AppleMissed {
         "Gökyüzü hava": (Renderer.W / 2, 360, false, 19),
         "Gökyüzü hava sabit": (Renderer.W / 2, 360, false, 19),
         "Gökyüzü hava 2": (Renderer.W / 2, 360, false, 19),
+        "Gökyüzü hava 4": (Renderer.W / 2, 360, false, 19),
         "Gökyüzü hava 3": (Renderer.W / 2, 360, false, 19),
         "Gökyüzü hava 3 sabit": (Renderer.W / 2, 360, false, 19),
         "Gökyüzü hava 2 sabit": (Renderer.W / 2, 360, false, 19),
@@ -64,7 +65,7 @@ enum AppleMissed {
             let words = (1...4).map { "\u{260E}\u{FE0E} \($0)" + ($0 == 4 ? "+" : "") + (m.short ? "" : " cevapsız") }
             var ws = Renderer.wordSet(Renderer.font(2, m.size), words, red)
             // zeminde kırmızı okunmuyorsa (mor, pembe…) okunur renk
-            let col = readable(on: bgColor(L.bg, CGRect(x: m.cx - ws.w / 2, y: m.cy - ws.h / 2, width: ws.w, height: ws.h)))
+            let col: UIColor = LiveSky.has(L) ? .white : readable(on: bgColor(L.bg, CGRect(x: m.cx - ws.w / 2, y: m.cy - ws.h / 2, width: ws.w, height: ws.h)))
             if col != red { ws = Renderer.wordSet(Renderer.font(2, m.size), words, col) }
             place(&L, ws, x: m.cx - ws.w / 2, y: m.cy - ws.h / 2)
             return
