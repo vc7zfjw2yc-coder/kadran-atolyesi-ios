@@ -41,6 +41,7 @@ enum RouteLog {
     }
 }
 
+@available(iOS 17.0, *)
 struct RouteView: View {
     @Environment(\.dismiss) var dismiss
     @State private var days = RouteLog.days()

@@ -1387,7 +1387,9 @@ struct ContentView: View {
                 Text("Mahalle").tag(400); Text("Semt").tag(900); Text("İlçe").tag(2500); Text("Şehir").tag(8000)
             }.pickerStyle(.segmented).padding(.top, 4)
             Button("Konum geçmişi") { showRoute = true }.buttonStyle(Pill())
-                .sheet(isPresented: $showRoute) { RouteView() }
+                .sheet(isPresented: $showRoute) {
+                    if #available(iOS 17.0, *) { RouteView() } else { Text("Konum geçmişi iOS 17 ve üstünde açılır.").padding() }
+                }
         case .ayar:
             section("Uygulama arka planı")
             ScrollView(.horizontal, showsIndicators: false) {
