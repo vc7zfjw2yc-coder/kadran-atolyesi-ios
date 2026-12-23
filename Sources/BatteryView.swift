@@ -109,6 +109,75 @@ enum FaceUse {
     }
 }
 
+/// Saat saat pil düşüşü (son 24 saat ve günün saatlerine göre ortalama)
+enum HourDrain {
+    /// boşalma aralıklarını saat dilimlerine paylaştırır: [saat başlangıcı: düşen yüzde]
+    static func buckets(_ s: [BatterySample], since: Date) -> [Date: Double] {
+        var out: [Date: Double] = [:]
+        let cal = Calendar.current
+        guard s.count > 1 else { return out }
+        for i in 1..<s.count {
+            let a = s[i - 1], b = s[i]
+            let dt = b.t.timeIntervalSince(a.t)
+            guard b.t > since, dt > 0, dt <= 2 * 3600, b.v <= a.v else { continue }
+            let drop = Double(a.v - b.v)
+            // aralığı saat sınırlarında böl, düşüşü süreyle orantılı dağıt
+            var t = max(a.t, since)
+            let total = b.t.timeIntervalSince(t)
+            guard total > 0 else { continue }
+            while t < b.t {
+                let h = cal.dateInterval(of: .hour, for: t)!
+                let e = min(h.end, b.t)
+                out[h.start, default: 0] += drop * e.timeIntervalSince(t) / total
+                t = e
+            }
+        }
+        return out
+    }
+    /// günün her saati için ortalama düşüş (son 7 gün)
+    static func byHourOfDay(_ s: [BatterySample]) -> [Int: Double] {
+        let b = buckets(s, since: Date().addingTimeInterval(-7 * 86400))
+        var sum: [Int: Double] = [:], n: [Int: Int] = [:]
+        for (k, v) in b { let h = Calendar.current.component(.hour, from: k); sum[h, default: 0] += v; n[h, default: 0] += 1 }
+        var out: [Int: Double] = [:]
+        for (h, v) in sum { out[h] = v / Double(n[h]!) }
+        return out
+    }
+}
+
+/// Bildirim deneyi: kullanıcı bildirimleri açtığı/kapattığı anı işaretler; iki dönemin pil harcaması karşılaştırılır
+struct NotifMark: Codable { var t: Date; var off: Bool }
+enum NotifTest {
+    private static let key = "notifMarks"
+    static func all() -> [NotifMark] {
+        guard let d = UserDefaults.standard.data(forKey: key), let a = try? JSONDecoder().decode([NotifMark].self, from: d) else { return [] }
+        return a
+    }
+    static var offNow: Bool { all().last?.off ?? false }
+    static func set(off: Bool) {
+        var a = all()
+        guard a.last?.off != off || a.isEmpty else { return }
+        a.append(NotifMark(t: Date(), off: off))
+        a = a.filter { $0.t > Date().addingTimeInterval(-60 * 86400) }
+        if let d = try? JSONEncoder().encode(a) { UserDefaults.standard.set(d, forKey: key) }
+    }
+    static func clear() { UserDefaults.standard.removeObject(forKey: key) }
+    /// (açıkken saat, düşüş) ve (kapalıyken saat, düşüş); işaretten önceki süre "açık" sayılmaz
+    static func stats(_ s: [BatterySample]) -> (onH: Double, onDrop: Int, offH: Double, offDrop: Int)? {
+        let marks = all()
+        guard let first = marks.first, s.count > 1 else { return nil }
+        var onH = 0.0, offH = 0.0, onD = 0, offD = 0
+        for i in 1..<s.count {
+            let a = s[i - 1], b = s[i]
+            let dt = b.t.timeIntervalSince(a.t) / 3600
+            guard a.t >= first.t, dt > 0, dt <= 2, b.v <= a.v else { continue }
+            guard let m = marks.last(where: { $0.t <= a.t }) else { continue }
+            if m.off { offH += dt; offD += a.v - b.v } else { onH += dt; onD += a.v - b.v }
+        }
+        return (onH, onD, offH, offD)
+    }
+}
+
 enum BatteryLog {
     private static let key = "batteryLog"
 
@@ -177,6 +246,7 @@ enum BatteryLog {
 struct BatteryView: View {
     @ObservedObject var m: Model
     @State var range = 0   // 0: 24 saat, 1: 7 gün, 2: 30 gün
+    @State var notifOff = NotifTest.offNow
     let acc = Color(red: 0.49, green: 0.4, blue: 1)
 
     var samples: [BatterySample] { BatteryLog.all() }
@@ -252,6 +322,8 @@ struct BatteryView: View {
                     // pil sağlığı tahmini
                     healthCard(a, drain: drain)
                     faceCard(a)
+                    hourCard(a)
+                    notifCard(a)
 
                     // grafik
                     VStack(alignment: .leading, spacing: 10) {
@@ -353,6 +425,87 @@ struct BatteryView: View {
                 }
             }
             Text("Saatte hangi kadran durduysa o sürede düşen pil ona yazılır. Saatin kendi kadranlarına geçtiğinde uygulama bunu bilemez; o süre son gönderilen kadrana sayılır. Hareketli ve fotoğraflı kadranlar genelde daha çok harcar, ama kullanım (bildirim, ekran açma) da etkiler: ne kadar uzun kullanılırsa sonuç o kadar doğru.")
+                .font(.caption).foregroundColor(.gray).padding(14)
+        }
+        .background(RoundedRectangle(cornerRadius: 18).fill(Color(white: 0.11)))
+    }
+
+    @ViewBuilder func hourCard(_ a: [BatterySample]) -> some View {
+        let cal = Calendar.current
+        let start = cal.dateInterval(of: .hour, for: Date().addingTimeInterval(-23 * 3600))!.start
+        let b = HourDrain.buckets(a, since: start)
+        let hours = (0..<24).map { start.addingTimeInterval(Double($0) * 3600) }
+        let mx = b.values.max() ?? 0
+        let byH = HourDrain.byHourOfDay(a)
+        let top = byH.sorted { $0.value > $1.value }.prefix(3).filter { $0.value > 0 }
+        let f: DateFormatter = { let f = DateFormatter(); f.dateFormat = "HH:mm"; return f }()
+        VStack(alignment: .leading, spacing: 0) {
+            HStack {
+                Image(systemName: "chart.bar.xaxis").foregroundColor(acc)
+                Text("Saat saat pil harcaması").font(.headline)
+                Spacer()
+            }.padding(.horizontal, 14).padding(.top, 12).padding(.bottom, 8)
+            if b.isEmpty {
+                Text("Henüz yeterli kayıt yok. Pil 15 dakikada bir okunur; birkaç saat sonra burada çubuklar görünür.")
+                    .font(.footnote).foregroundColor(.gray).padding(14)
+            } else {
+                Chart(hours, id: \.self) { h in
+                    let v = b[h] ?? 0
+                    BarMark(x: .value("Saat", h, unit: .hour), y: .value("Düşüş", v))
+                        .foregroundStyle(v >= mx * 0.75 && v >= 2 ? Color(red: 1, green: 0.45, blue: 0.4) : acc)
+                }
+                .chartXAxis { AxisMarks(values: .stride(by: .hour, count: 6)) { _ in
+                    AxisValueLabel(format: .dateTime.hour())
+                    AxisGridLine()
+                } }
+                .chartYAxis { AxisMarks { v in
+                    AxisValueLabel { if let d = v.as(Double.self) { Text("%\(Int(d))") } }
+                    AxisGridLine()
+                } }
+                .frame(height: 150).padding(.horizontal, 14)
+                if let peak = b.max(by: { $0.value < $1.value }), peak.value > 0 {
+                    row("flame", "Son 24 saatte en çok", "\(f.string(from: peak.key))–\(f.string(from: peak.key.addingTimeInterval(3600))) · %" + String(format: "%.1f", peak.value).replacingOccurrences(of: ".", with: ","))
+                }
+                if !top.isEmpty {
+                    row("clock.arrow.circlepath", "7 günde çok harcayan saatler", top.map { String(format: "%02d:00", $0.key) }.joined(separator: ", "))
+                }
+            }
+            Text("Her çubuk o saatte düşen pil yüzdesidir; kırmızılar en çok harcanan saatler. Mesajların yoğun geldiği, ekrana sık baktığın ya da antrenman yaptığın saatlerde çubuklar uzar. iPhone, bildirimlerin sayısını uygulamalara göstermediği için bildirimler ayrıca sayılamaz.")
+                .font(.caption).foregroundColor(.gray).padding(14)
+        }
+        .background(RoundedRectangle(cornerRadius: 18).fill(Color(white: 0.11)))
+    }
+
+    @ViewBuilder func notifCard(_ a: [BatterySample]) -> some View {
+        let st = NotifTest.stats(a)
+        let off = notifOff
+        VStack(alignment: .leading, spacing: 0) {
+            HStack {
+                Image(systemName: "bell.badge").foregroundColor(acc)
+                Text("Bildirim deneyi").font(.headline)
+                Spacer()
+            }.padding(.horizontal, 14).padding(.top, 12).padding(.bottom, 8)
+            Text("Saatte bildirimler şu an:").font(.subheadline).padding(.horizontal, 14)
+            Picker("", selection: Binding(get: { off ? 1 : 0 }, set: { NotifTest.set(off: $0 == 1); notifOff = $0 == 1 })) {
+                Text("Açık").tag(0); Text("Kapalı").tag(1)
+            }.pickerStyle(.segmented).padding(.horizontal, 14).padding(.vertical, 8)
+            if let st = st {
+                let on = st.onH >= 3 ? Double(st.onDrop) / st.onH : nil
+                let of = st.offH >= 3 ? Double(st.offDrop) / st.offH : nil
+                let pct: (Double) -> String = { String(format: "%.1f", $0).replacingOccurrences(of: ".", with: ",") }
+                row("bell", "Bildirimler açıkken", on.map { "%\(pct($0))/saat · \(Int(st.onH.rounded())) saat" } ?? "En az 3 saat gerekiyor (\(Int(st.onH.rounded())) saat)")
+                row("bell.slash", "Bildirimler kapalıyken", of.map { "%\(pct($0))/saat · \(Int(st.offH.rounded())) saat" } ?? "En az 3 saat gerekiyor (\(Int(st.offH.rounded())) saat)")
+                if let on = on, let of = of {
+                    let diff = on - of
+                    row("equal.circle", "Bildirimlerin payı", diff > 0.05
+                        ? "saatte %\(pct(diff)) · günde ~%\(Int((diff * 24).rounded()))" + (on > 0 ? " (harcamanın %\(Int((diff / on * 100).rounded()))'i)" : "")
+                        : "Belirgin fark yok")
+                }
+                Button { NotifTest.clear(); notifOff = false } label: {
+                    Text("Deneyi sıfırla").font(.footnote).foregroundColor(.gray)
+                }.padding(.horizontal, 14).padding(.top, 6)
+            }
+            Text("Kieslect uygulamasından saatin bildirimlerini kapattığında burayı da Kapalı yap, açınca Açık yap. Uygulama iki dönemde saatte ne kadar pil düştüğünü karşılaştırır; aradaki fark kabaca bildirimlerin payıdır. En doğru sonuç için her iki durumu da benzer bir günde (ör. birer tam gün) dene; antrenman ve uzun ekran kullanımı sonucu etkiler.")
                 .font(.caption).foregroundColor(.gray).padding(14)
         }
         .background(RoundedRectangle(cornerRadius: 18).fill(Color(white: 0.11)))
