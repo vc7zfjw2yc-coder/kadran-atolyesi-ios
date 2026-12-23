@@ -395,6 +395,45 @@ final class Model: ObservableObject {
     }
 
     /// Arka planda yalnız hava gittiyse uygulama açılınca kadranı da (ör. "Hava güncellendi" saati) yenile
+    /// Gökyüzü fotoğrafı değişmeli ama uygulama arka planda: kullanıcıya dokunarak güncelleme bildirimi gönder (her değişimde bir kez)
+    func skyNotice() {
+        let ud = UserDefaults.standard
+        guard Gallery.baked(d.template), deviceId != nil, UIApplication.shared.applicationState == .background else { return }
+        let key = Model.skyKey()
+        guard ud.string(forKey: "faceSky") != nil, ud.string(forKey: "faceSky") != key, ud.string(forKey: "skyNoticeKey") != key else { return }
+        ud.set(key, forKey: "skyNoticeKey")
+        let n = UNMutableNotificationContent()
+        n.title = "Kadranı güncellemek için dokun"
+        n.body = WeatherFetcher.twilightNow ? "Alacakaranlık başladı; gökyüzü fotoğrafı değişecek." : "Hava değişti; gökyüzü fotoğrafı yenilenecek."
+        n.sound = .default
+        UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: "gokyuzu", content: n, trigger: nil))
+    }
+
+    /// Gökyüzü hava kadranlarında hava açık/parçalıysa akşam ve sabah alacakaranlığının başına bildirim kur
+    func scheduleTwilightNotice() {
+        let c = UNUserNotificationCenter.current()
+        c.removePendingNotificationRequests(withIdentifiers: ["alaca-aksam", "alaca-sabah"])
+        let ud = UserDefaults.standard
+        guard (Gallery.name(d.template) ?? "").hasPrefix("Gökyüzü hava"), deviceId != nil, (0...2).contains(ud.integer(forKey: "cCode")) else { return }
+        func mins(_ k: String) -> Int? {
+            guard let t = (ud.stringArray(forKey: k) ?? []).first else { return nil }
+            let p = t.split(separator: ":").compactMap { Int($0) }
+            return p.count == 2 ? p[0] * 60 + p[1] : nil
+        }
+        guard let r = mins("xRise"), let st = mins("xSet") else { return }
+        let cal = Calendar.current, now = Date()
+        func next(_ m: Int) -> DateComponents {
+            var d = cal.date(bySettingHour: m / 60, minute: m % 60, second: 30, of: now)!
+            if d <= now { d = cal.date(byAdding: .day, value: 1, to: d)! }
+            return cal.dateComponents([.year, .month, .day, .hour, .minute, .second], from: d)
+        }
+        for (id, m, body) in [("alaca-aksam", st, "Akşam alacakaranlığı başladı."), ("alaca-sabah", max(r - 60, 0), "Sabah alacakaranlığı başladı.")] {
+            let n = UNMutableNotificationContent()
+            n.title = "Kadranı güncellemek için dokun"; n.body = body + " Gökyüzü fotoğrafı değişecek."; n.sound = .default
+            c.add(UNNotificationRequest(identifier: id, content: n, trigger: UNCalendarNotificationTrigger(dateMatching: next(m), repeats: false)))
+        }
+    }
+
     func refreshFaceIfStale() {
         let lastFace = UserDefaults.standard.object(forKey: "lastFace") as? Date ?? .distantPast
         guard d.showWxTime, !d.wxStamp, deviceId != nil, Date().timeIntervalSince(lastFace) > Model.syncGap else { return }
@@ -648,6 +687,9 @@ final class Model: ObservableObject {
                    ud.string(forKey: "faceSky") != Model.skyKey() {
                     DispatchQueue.main.asyncAfter(deadline: .now() + 2) { self.send() }
                 }
+                // arka plandaysa fotoğraflı kadran gönderilemez: değişmesi gerekiyorsa "dokun" bildirimi, alacakaranlık için zamanlı bildirim
+                self.skyNotice()
+                self.scheduleTwilightNotice()
             }
         }
     }
@@ -1075,6 +1117,11 @@ struct ContentView: View {
             if p == .active {
                 m.lastSync = UserDefaults.standard.object(forKey: "lastSync") as? Date; m.autoSync()
                 m.refreshFaceIfStale()
+                // gökyüzü fotoğrafı değişmesi gerekiyorsa (alacakaranlık, güneş, hava) kadranı şimdi gönder
+                UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: ["gokyuzu", "alaca-aksam", "alaca-sabah"])
+                if Gallery.baked(m.d.template), m.deviceId != nil, UserDefaults.standard.string(forKey: "faceSky") != Model.skyKey() {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 5) { if !m.busy { m.send() } }
+                }
                 if let v = m.battery { m.shareBattery(v) }   // kilit ekranı pili süresi dolduysa yeniden başlar
                 if widgetOnOpen { WidgetCenter.shared.reloadAllTimelines() }
             }
