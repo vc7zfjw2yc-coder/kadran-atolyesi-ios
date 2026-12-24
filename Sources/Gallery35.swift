@@ -292,12 +292,14 @@ extension Gallery {
         let degImg = Renderer.textImage(hwSys(size, weight), "°", white)
         var right = CX + Int(CGFloat(td.w) * 0.75) - degImg.w / 2, now = 21
         if centered {
-            // gönderildiği andaki rakam tam ortada (derece işareti sayılmaz): ilk ve son basamağın görünen kenarları ölçülür
+            // gönderildiği andaki rakam ortalanır: ilk ve son basamağın görünen kenarları ölçülür
             let ud = UserDefaults.standard
             now = ud.object(forKey: "cTemp") as? Int ?? (ud.array(forKey: "hTemp") as? [Int])?.first ?? 21
             let ds = String(abs(now)).compactMap { $0.wholeNumberValue }, n = ds.count + (now < 0 ? 1 : 0)
             let l = now < 0 ? hwInk(minus).0 : hwInk(td.imgs[ds.first ?? 0]).0, r = hwInk(td.imgs[ds.last ?? 0]).1
-            right = CX + ((n + 1) * td.w - l - r) / 2
+            // derece işareti sağda ağırlık yaptığı için rakam onun payının %60'ı kadar sola alınır (Ali'nin seçtiği 3 numara)
+            let over = td.w + 1 + hwInk(degImg).1 - r
+            right = CX + ((n + 1) * td.w - l - r) / 2 - Int((Double(over) * 0.3).rounded())
         }
         let t = Renderer.Item(6, td.imgs, right, cy - td.h / 2, type: Weather.typeTemp, align: Align.right, dw: td.w, dh: td.h, sample: now)
         t.minus = minus
