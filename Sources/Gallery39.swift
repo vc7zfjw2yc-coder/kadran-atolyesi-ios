@@ -18,13 +18,13 @@ enum LiveSky {
 
     /// Şu an görünmesi gereken gökyüzü (her hava paketinde yeniden hesaplanır)
     static func index() -> Int {
-        let p = WxPreview.now
-        let code = p?.code ?? (UserDefaults.standard.object(forKey: "cCode") as? Int ?? 2)
-        let day = p?.day ?? WeatherFetcher.dayNow
+        let demo = WxPreview.now
+        let code = demo?.code ?? (UserDefaults.standard.object(forKey: "cCode") as? Int ?? 2)
+        let day = demo?.day ?? WeatherFetcher.dayNow
         let rain = (51...67).contains(code) || (80...82).contains(code) || code >= 95
         if code <= 2 {
             let p = code == 0 ? 0 : 1
-            return ((p?.twi ?? WeatherFetcher.twilightNow) ? 4 : day ? 0 : 6) + p
+            return ((demo?.twi ?? WeatherFetcher.twilightNow) ? 4 : day ? 0 : 6) + p
         }
         return day ? (rain ? 3 : 2) : (rain ? 9 : 8)
     }
