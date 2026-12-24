@@ -27,7 +27,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Xcode surumu
-        run: xcodebuild -version; xcodebuild -showsdks | grep iphoneos || true
+        run: |
+          # macos-15'te varsayilan Xcode 16; gorunum ayni olsun diye oradaki en yeni Xcode 26 secilir
+          ls -d /Applications/Xcode*.app || true
+          if ! xcodebuild -version | grep -qE "Xcode (2[6-9]|[3-9][0-9])"; then
+            X=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | grep -viE "beta|_rc" | sort -V | tail -1)
+            if [ -n "$X" ]; then sudo xcode-select -s "$X"; fi
+          fi
+          xcodebuild -version; xcodebuild -showsdks | grep iphoneos || true
       - name: Dunya fotografi (NASA Apollo 17, kamu mali)
         run: |
           curl -fSL --retry 3 -A "KadranAtolyesi/1.0 (github actions; vc7zfjw2yc-coder)" -o /tmp/earth_src.jpg "https://upload.wikimedia.org/wikipedia/commons/9/97/The_Earth_seen_from_Apollo_17.jpg" || { curl -fSL --retry 3 -o /tmp/earth_src.jpg "https://images-assets.nasa.gov/image/as17-148-22727/as17-148-22727~medium.jpg" && sips -r 180 /tmp/earth_src.jpg >/dev/null; } || echo "dunya fotografi inmedi"
