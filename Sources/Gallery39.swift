@@ -99,15 +99,27 @@ extension Gallery {
             it.tag = LiveSky.tag
             L.items.append(it)
         }
-        // değişmeyen parçalar gökyüzünün üstünde iki küçük saydam resim: üst satır ve alttaki göstergeler
+        // değişmeyen parçalar gökyüzünün üstünde küçük saydam resim: üst satır
         let over = src.bg
         for it in src.items where it.kind == 4 && !isDeg(it) { over.draw(it.imgs[0], CGFloat(it.x), CGFloat(it.y)) }
         over.ctx.setStrokeColor(UIColor(white: 1, alpha: 0.25).cgColor); over.ctx.setLineWidth(5)
         over.ctx.strokeEllipse(in: CGRect(x: 29.5, y: 23.5, width: 69, height: 69))
-        for r in [CGRect(x: 24, y: 16, width: W - 48, height: 114), CGRect(x: 40, y: 386, width: W - 80, height: 88)] {
-            let ov = Renderer.Item(4, [crop(over, r)], Int(r.minX), Int(r.minY))
-            ov.tag = LiveSky.overlayTag
-            L.items.append(ov)
+        let tr = CGRect(x: 24, y: 16, width: W - 48, height: 114)
+        let ov = Renderer.Item(4, [crop(over, tr)], Int(tr.minX), Int(tr.minY))
+        ov.tag = LiveSky.overlayTag
+        L.items.append(ov)
+        // alttaki üç daire (UV, bağlantı, nem) tek canlı öğe: bağlantı simgesinin iki resminde sıra da var. Böylece bir öğe
+        // boşalır ve cevapsız arama sığar.
+        let br = CGRect(x: 40, y: 386, width: W - 80, height: 88)
+        let links = src.items.filter { $0.kind == 5 && $0.type == Renderer.typeLink }
+        if let li = links.first {
+            let row = Renderer.Item(5, li.imgs.map { (im: Bitmap) -> Bitmap in
+                let b = crop(over, br)
+                b.draw(im, CGFloat(li.x) - br.minX, CGFloat(li.y) - br.minY)
+                return b
+            }, Int(br.minX), Int(br.minY), type: Renderer.typeLink, sample: li.sample)
+            row.tag = "sabit_gokalt"
+            L.items.append(row)
         }
         // hava yazısı (5 farklı söz) ve altındaki sabit D/Y satırı: aynı sayıya bağlı tek öğe
         let wr = CGRect(x: 110, y: 246, width: 190, height: 94)
@@ -124,12 +136,19 @@ extension Gallery {
         wi.tag = "sabit_gokyazi"
         L.items.append(wi)
         // pil halkası: soluk iz üst satırın içinde, canlı olan yalnız yeşil yay ve 6 farklı kare (dosya küçük kalsın).
-        // Halkaya yer açmak için bu kadranda cevapsız arama yok (15 öğe sınırı).
         let fr = fullRing(76, 5, aGreen, UIColor(white: 1, alpha: 0))
         let ring = Renderer.Item(5, (0...10).map { fr[$0 / 2 * 2] }, 26, 20, type: Templates.gaugeBattery, sample: 8)
         ring.tag = "halka"
         L.items.append(ring)
-        L.items += src.items.filter { $0.kind != 4 && $0.tag != "halka" }
+        L.items += src.items.filter { $0.kind != 4 && $0.tag != "halka" && !($0.kind == 5 && $0.type == Renderer.typeLink) }
+        // cevapsız arama: güncelleme saatinin altında, yokken boş. Soldaki boş basamak da ekranda kalmalı: yazı ekranın üçte birini geçmez
+        if LiveText.missedOK(s) {
+            let t = (1...4).map { "\u{260E}\u{FE0E} \($0)" + ($0 == 4 ? "+" : "") + " cevapsız" }
+            var fs: CGFloat = 20
+            var ms = Renderer.wordSet(Renderer.font(2, fs), t, .white)
+            while CX - ms.w / 2 - ms.w < 0, fs > 12 { fs -= 0.5; ms = Renderer.wordSet(Renderer.font(2, fs), t, .white) }
+            AppleMissed.place(&L, ms, x: CX - ms.w / 2, y: 362 - ms.h / 2)
+        }
         return L
     }
 }

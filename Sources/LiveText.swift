@@ -59,7 +59,7 @@ enum LiveText {
     // MARK: cevapsız
     /// Canlı cevapsız yeri boş mu: aynı satırda uzun hava yazısı, not ya da araba yazısı varken eski yöntem kullanılır
     static func missedOK(_ s: Design) -> Bool {
-        on && s.showMissed && Gallery.name(s.template) != LiveSky.faceName && !s.showWxTime && FaceLine.note == nil && !(Car.onFaceOn && Car.fresh && Car.text != nil)
+        on && s.showMissed && !s.showWxTime && FaceLine.note == nil && !(Car.onFaceOn && Car.fresh && Car.text != nil)
             && ud.object(forKey: "missedNoRoom") as? Int != s.template && ![97, 98, 99].contains(s.template)
     }
     /// Onlar basamağı hep 1 (boş resim), birler basamağı cevapsız (0: yok, 6…9: 1…4+).

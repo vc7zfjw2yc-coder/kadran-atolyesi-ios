@@ -992,7 +992,7 @@ enum Renderer {
         if cnt() > 15 { WxStamp.mergeShort(&L) }
         if cnt() > 15, L.items.contains(where: { $0.tag == "cevapsiz" }) {
             let full = L.items
-            if let i = L.items.firstIndex(where: { $0.type == LiveText.typeCity && $0.kind == 6 }) {
+            if !LiveSky.has(L), let i = L.items.firstIndex(where: { $0.type == LiveText.typeCity && $0.kind == 6 }) {
                 let k = L.items[i]
                 let n = Item(4, [k.imgs[max(0, min(9, k.sample))]], k.x, k.y)
                 n.tag = k.tag
@@ -1586,7 +1586,7 @@ enum Renderer {
         if LiveSky.has(L) { pv = holdRuns(pv, 24) }   // yer gökyüzüne kalsın
         fb.setPreview(pv)
         var sizes: [String: Int] = ["Önizleme": FaceBuilder.encode(pv).count]
-        let baked = bakeSet(L)
+        let baked = bakeSet(L), liveSky = LiveSky.has(L)
         // yazılar arka plana sonradan gömülür, böylece küçültmede bulanıklaşmaz
         let bgB = reduce.map { L.bg.reduced(blurX: $0.0, blurY: $0.1, bits: $0.2) } ?? L.bg.copy()
         for it in L.items where baked.contains(ObjectIdentifier(it)) { bgB.draw(it.imgs[0], CGFloat(it.x), CGFloat(it.y)) }
@@ -1608,7 +1608,7 @@ enum Renderer {
                     // Gökyüzü hava 4 parçaları hazır renklerle gelir, dokunulmaz. Saydamlıklı biçim şart: saat 16 bitlik canlı resmi göstermedi
                     let skyTile = it.tag == LiveSky.tag
                     var im = bm.faceImage(alpha: true)
-                    if qItems && it.kind != 8 && !skyTile { im = quantItem(im) }
+                    if (qItems || liveSky) && it.kind != 8 && !skyTile { im = quantItem(im) }
                     if it.kind == 8 { im.raw = true; im.dither = 0 }
                     if skyTile { im.dither = 0 }
                     sizes[itemName(it), default: 0] += FaceBuilder.encode(im).count
