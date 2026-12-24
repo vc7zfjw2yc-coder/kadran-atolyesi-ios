@@ -104,7 +104,7 @@ enum FaceAlert {
         let m = Model.shared
         guard let id = m.deviceId else { done(false, "Önce saati seç."); return }
         // kadranın içinde gizli uyarı varsa yükleme gerekmez
-        if LiveText.onFace.alert { beginLive(end: end, kind: kind, test: test, done); return }
+        if !hosts.isEmpty, LiveText.onFace.alert { beginLive(end: end, kind: kind, test: test, done); return }
         guard !m.busy, !m.up.busy else { done(false, "Saate başka bir şey gönderiliyor, biraz sonra yeniden dene."); return }
         let level = BatteryLog.all().last?.v ?? m.battery ?? 20
         guard level > 5 else { done(false, "Pil çok az, kadran yüklenmedi."); return }
@@ -298,7 +298,7 @@ struct FaceAlertView: View {
                         Button("Saatteki uyarıyı kapat") { FaceAlert.dismiss(); shown = false; msg = "Uyarı kapatılıyor." }.buttonStyle(Pill())
                     }
                     if !msg.isEmpty { Text(msg).font(.footnote).foregroundColor(.orange) }
-                    Text("Saate kısa süreliğine uyarı kadranı yüklenir ve saat titrer, 3. dakikada bir kez daha haber verir. Süre dolunca ya da saat şarja takılınca kadranın kendiliğinden geri gelir. Telefon saate yakın, \"Hava durumunu arka planda canlı tut\" açık olmalı; yoksa yalnız bildirim gelir.\n\nHava ekranı kadranında uyarı yükleme ekranı çıkmadan gelir ve gider. Yazı stilini, rengini ya da bu ayarları değiştirince kadranı bir kez Saate gönder.")
+                    Text("Saate kısa süreliğine uyarı kadranı yüklenir ve saat titrer, 3. dakikada bir kez daha haber verir. Süre dolunca ya da saat şarja takılınca kadranın kendiliğinden geri gelir. Telefon saate yakın, \"Hava durumunu arka planda canlı tut\" açık olmalı; yoksa yalnız bildirim gelir.\n\n\"Saatteki uyarıyı kapat\" düğmesi uyarı saatteyken burada, 3. dakikadaki telefon bildiriminde de basılı tutunca çıkar; kadranın yeniden yüklenir. Yazı stilini, rengini ya da bu ayarları değiştirince kadranı bir kez Saate gönder.")
                         .font(.footnote).foregroundColor(.gray).padding(.horizontal, 6)
                 }
                 .padding(18)

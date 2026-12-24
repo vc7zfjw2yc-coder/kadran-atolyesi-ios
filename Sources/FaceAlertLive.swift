@@ -7,8 +7,9 @@ import UserNotifications
 extension FaceAlert {
     private static var ud: UserDefaults { .standard }
     static let tag = "sabit_uyari"
-    /// Uyarının içine konduğu kadranlar
-    static let hosts: Set<String> = ["Hava ekranı"]
+    /// Uyarının içine konduğu kadranlar. Boş: saatte denendi (24.12.2026), Hava ekranı'nda saat kendi hazır kadranına düştü;
+    /// uyarı her kadranda yükleme ile gelir (FaceAlert.begin).
+    static let hosts: Set<String> = []
 
     /// Uyarı yüklemesiz yolla mı gösteriliyor
     static var live: Bool { ud.bool(forKey: "faLiveMode") }
