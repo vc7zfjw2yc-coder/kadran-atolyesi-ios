@@ -38,9 +38,9 @@ enum SkyAuto {
     }
 
     /// Hava ekranı: saatlik tahmin kadrana çizili (6 saat). 3 saatte bir kadran yenilenir ki en az 3'ü güncel kalsın.
-    /// Gece 00–06 arası bakılmadığı için yüklenmez, 06:00'da bir kez yenilenir.
-    private static var hoursOld: Bool {
-        guard Gallery.name(Model.shared.d.template) == "Hava ekranı", Calendar.current.component(.hour, from: Date()) >= 6,
+    /// Uygulamaya girince de aynı kural: 3 saat dolmadıysa yeniden yüklenmez.
+    static var hoursOld: Bool {
+        guard Gallery.name(Model.shared.d.template) == "Hava ekranı",
               let last = ud.object(forKey: "lastFace") as? Date else { return false }
         return Date().timeIntervalSince(last) >= 3 * 3600
     }
@@ -48,7 +48,8 @@ enum SkyAuto {
     /// Dakikalık kontrol
     static func tick() {
         guard on, !FaceAlert.active, !FaceAlert.restoring else { return }
-        if hoursOld, !ud.bool(forKey: "facePending") {
+        // gece 00–06 arası saate bakılmadığı için arka planda yüklenmez, 06:00'da bir kez yenilenir
+        if hoursOld, Calendar.current.component(.hour, from: Date()) >= 6, !ud.bool(forKey: "facePending") {
             Model.keepLog("Saatlik tahmin eskidi: kadran kendiliğinden yenilenecek")
             ud.set(true, forKey: "facePending")
             return

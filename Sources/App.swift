@@ -233,10 +233,10 @@ final class Model: ObservableObject {
            Gallery.name(des.template) == "Güneş yolu" || Gallery.name(des.template) == "Modüler tahmin" {
             return "\(g)-\(WeatherFetcher.dayNow)-s\(Calendar.current.component(.hour, from: Date()) / 2)"
         }
-        // Hava ekranı: saatlik tahmin kayar (her saat), akşam gökyüzü alacakaranlıkta değişir
+        // Hava ekranı: akşam gökyüzü alacakaranlıkta değişir. Saatlik tahmin 3 saatte bir yenilenir (SkyAuto.hoursOld)
         if let data = d.data(forKey: "design"), let des = try? JSONDecoder().decode(Design.self, from: data),
            Gallery.name(des.template) == "Hava ekranı" {
-            return "\(g)-\(WeatherFetcher.dayNow)-t\(WeatherFetcher.twilightNow)-h\(Calendar.current.component(.hour, from: Date()))"
+            return "\(g)-\(WeatherFetcher.dayNow)-t\(WeatherFetcher.twilightNow)"
         }
         // Sade gökyüzü: tahmin yok; yalnız hava grubu, gece/gündüz ve alacakaranlık değişince yenilenir
         if let data = d.data(forKey: "design"), let des = try? JSONDecoder().decode(Design.self, from: data),
@@ -728,7 +728,7 @@ final class Model: ObservableObject {
                 // arka planı havaya göre çizilen kadranlarda hava değiştiyse (bulut → yağmur, gündüz → gece) kadranı da yenile
                 let ud = UserDefaults.standard
                 if ok && Gallery.baked(self.d.template) && UIApplication.shared.applicationState != .background,
-                   ud.string(forKey: "faceSky") != Model.skyKey() {
+                   ud.string(forKey: "faceSky") != Model.skyKey() || SkyAuto.hoursOld {
                     DispatchQueue.main.asyncAfter(deadline: .now() + 2) { self.send() }
                 }
                 // arka plandaysa fotoğraflı kadran gönderilemez: değişmesi gerekiyorsa "dokun" bildirimi, alacakaranlık için zamanlı bildirim
@@ -1250,7 +1250,7 @@ struct ContentView: View {
                 m.refreshFaceIfStale()
                 // gökyüzü fotoğrafı değişmesi gerekiyorsa (alacakaranlık, güneş, hava) kadranı şimdi gönder
                 UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: ["gokyuzu", "alaca-aksam", "alaca-sabah"])
-                if Gallery.baked(m.d.template), m.deviceId != nil, UserDefaults.standard.string(forKey: "faceSky") != Model.skyKey() {
+                if Gallery.baked(m.d.template), m.deviceId != nil, UserDefaults.standard.string(forKey: "faceSky") != Model.skyKey() || SkyAuto.hoursOld {
                     DispatchQueue.main.asyncAfter(deadline: .now() + 5) { if !m.busy { m.send() } }
                 }
                 if let v = m.battery { m.shareBattery(v) }   // kilit ekranı pili süresi dolduysa yeniden başlar
