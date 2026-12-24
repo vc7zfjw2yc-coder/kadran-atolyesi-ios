@@ -158,9 +158,9 @@ extension Gallery {
         }, Int(wr.minX), Int(wr.minY), type: LiveText.typeCity, align: Align.left, dw: Int(wr.width), dh: Int(wr.height), sample: n)
         wi.tag = "sabit_gokyazi"
         L.items.append(wi)
-        // pil halkası: soluk iz üst satırın içinde, canlı olan yalnız yeşil yay ve 6 farklı kare (dosya küçük kalsın).
+        // pil halkası: soluk iz üst satırın içinde, canlı olan yalnız yeşil yay ve 8 farklı kare (dosya küçük kalsın; ilk üçü BatteryRed ile kırmızı).
         let fr = fullRing(76, 5, aGreen, UIColor(white: 1, alpha: 0))
-        let ring = Renderer.Item(5, (0...10).map { fr[$0 / 2 * 2] }, 26, 20, type: Templates.gaugeBattery, sample: 8)
+        let ring = Renderer.Item(5, [0, 1, 2, 3, 4, 4, 6, 6, 8, 8, 10].map { fr[$0] }, 26, 20, type: Templates.gaugeBattery, sample: 8)
         ring.tag = "halka"
         L.items.append(ring)
         L.items += src.items.filter { $0.kind != 4 && $0.tag != "halka" && !($0.kind == 5 && $0.type == Renderer.typeLink) }

@@ -930,6 +930,7 @@ enum Renderer {
             L.items[i] = g
         }
         batteryIcons = [:]
+        BatteryRed.apply(L, s)   // hava kadranlarında pil azalınca halka kırmızı
         // silinen öğeler (kadran başına, geri yüklenebilir)
         lastGroups = groups(L).map { ($0.key, $0.name) } + (L.items.contains { $0.kind == 8 } ? [("ibre", "İbreler")] : [])
         let hid = s.hidden
