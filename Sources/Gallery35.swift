@@ -273,7 +273,7 @@ extension Gallery {
     }
 
     /// Büyük canlı derece, ortada (eksi işareti ve derece simgesiyle)
-    static func hwTemp(_ L: inout Renderer.Layout, size: CGFloat, cy: Int, weight: UIFont.Weight = .thin) {
+    static func hwTemp(_ L: inout Renderer.Layout, size: CGFloat, cy: Int, weight: UIFont.Weight = .thin, centered: Bool = false) {
         let white = UIColor.white
         // büyük derece (ince yazı); derece işareti sayının hemen sağında
         let td = Renderer.digitSet(hwSys(size, weight), white, white)
@@ -281,8 +281,16 @@ extension Gallery {
         minus.ctx.setFillColor(white.cgColor)
         minus.ctx.fill(CGRect(x: CGFloat(td.w) * 0.2, y: CGFloat(td.h) * 0.47, width: CGFloat(td.w) * 0.6, height: max(3, CGFloat(td.h) * 0.05)))
         let degImg = Renderer.textImage(hwSys(size, weight), "°", white)
-        let right = CX + Int(CGFloat(td.w) * 0.75) - degImg.w / 2
-        let t = Renderer.Item(6, td.imgs, right, cy - td.h / 2, type: Weather.typeTemp, align: Align.right, dw: td.w, dh: td.h, sample: 21)
+        var right = CX + Int(CGFloat(td.w) * 0.75) - degImg.w / 2, now = 21
+        if centered {
+            // gönderildiği andaki derece tam ortada: basamak sayısı bilinir. "1" ile başlayan sayının solu boş olduğu için biraz sola
+            let ud = UserDefaults.standard
+            now = ud.object(forKey: "cTemp") as? Int ?? (ud.array(forKey: "hTemp") as? [Int])?.first ?? 21
+            let n = String(now).count
+            right = CX + (n * td.w - degImg.w) / 2
+            if (10...19).contains(now) { right -= td.w / 10 }
+        }
+        let t = Renderer.Item(6, td.imgs, right, cy - td.h / 2, type: Weather.typeTemp, align: Align.right, dw: td.w, dh: td.h, sample: now)
         t.minus = minus
         t.tag = "sabit_hava"
         L.items.append(t)
@@ -381,7 +389,7 @@ extension Gallery {
 
         hwTop(&L, bg, s)
 
-        hwTemp(&L, size: 95, cy: 132)
+        hwTemp(&L, size: 86, cy: 129, centered: true)
 
         // hava durumu yazısı (canlı)
         if let demo = demo {
