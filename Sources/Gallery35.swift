@@ -217,15 +217,20 @@ extension Gallery {
         return (imgs, maxW, d)
     }
 
+    /// Pilin çerçevesi (pil uyarısı resminde de aynı yerde)
+    static func hwBatteryFrame(_ c: CGContext) {
+        let light = col(225, 230, 240), bx: CGFloat = CGFloat(W) - 104
+        c.setStrokeColor(light.cgColor); c.setLineWidth(2)
+        c.addPath(UIBezierPath(roundedRect: CGRect(x: bx, y: 19, width: 56, height: 30), cornerRadius: 8).cgPath); c.strokePath()
+        c.setFillColor(light.cgColor); c.fill(CGRect(x: bx + 58, y: 29, width: 4, height: 10))
+    }
+
     /// Ortak üst bölüm: pil, cevapsız arama, bağlantı simgesi ve konum
     static func hwTop(_ L: inout Renderer.Layout, _ bg: Bitmap, _ s: Design) {
         let c = bg.ctx, white = UIColor.white
         // pil çerçevesi (dolgu ve yüzde canlı)
-        let light = col(225, 230, 240)
         let bx: CGFloat = CGFloat(W) - 104
-        c.setStrokeColor(light.cgColor); c.setLineWidth(2)
-        c.addPath(UIBezierPath(roundedRect: CGRect(x: bx, y: 19, width: 56, height: 30), cornerRadius: 8).cgPath); c.strokePath()
-        c.setFillColor(light.cgColor); c.fill(CGRect(x: bx + 58, y: 29, width: 4, height: 10))
+        hwBatteryFrame(c)
 
         // pil: dolgu (11 kare) ve ortasında yüzde
         let green = col(76, 205, 96)

@@ -13,6 +13,7 @@ struct KadranApp: App {
     init() {
         if ProcessInfo.processInfo.arguments.contains("-faceCheck") { FaceCheck.run(); exit(0) }
         BackgroundSync.shared.register()
+        AlertActions.setUp()   // bildirimdeki "Saatteki uyarıyı kapat"
         Gallery.EarthPhoto.fetch()   // İnfograf kadranlarındaki gerçek dünya fotoğrafı
         // iOS konum değişince uygulamayı arka planda yeniden başlatırsa ekran açılmaz; konum takibini yeniden kurmak için modeli hemen oluştur
         let d = UserDefaults.standard
@@ -395,7 +396,7 @@ final class Model: ObservableObject {
         DispatchQueue.main.asyncAfter(deadline: .now() + 25) { self.smartTick() }
         DispatchQueue.main.asyncAfter(deadline: .now() + 50) { self.dailyTick() }
         let age = Date().timeIntervalSince(lastSync ?? .distantPast)
-        guard auto, !busy, age > Model.syncGap, !FaceAlert.active else { return }
+        guard auto, !busy, age > Model.syncGap, !FaceAlert.blocking else { return }
         if d.liveFace { send(); return }
         sendWeather()
     }
@@ -489,7 +490,7 @@ final class Model: ObservableObject {
         // dakikada bir sinyale bak, güçlüyse gönder (telefon saatin yanına gelince kendiliğinden)
         let ud = UserDefaults.standard
         // pil uyarısı kadranı duruyorsa saate başka bir şey yükleme; süresi dolduysa seçili kadranı geri yükle
-        let alerting = FaceAlert.active
+        let alerting = FaceAlert.blocking
         if FaceAlert.holding() { return }
         if alerting { lastBrokenTry = .distantPast }
         let restore = FaceAlert.restoring
@@ -877,7 +878,7 @@ final class Model: ObservableObject {
                 // gönderim sürerken yeni cevapsız geldiyse kadran bir kez daha gitsin
                 WxStamp.building = nil
                 LiveText.building = nil
-                if ok, file == nil { FaceAlert.restored(); FaceUse.mark(Gallery.name(self.d.template) ?? "Kadran") }
+                if ok, file == nil { FaceAlert.restored(hidden: live.alert); FaceUse.mark(Gallery.name(self.d.template) ?? "Kadran") }
                 if ok {
                     LiveText.onFace = live
                     if live.missed { LiveText.sent = liveN }

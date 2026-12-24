@@ -47,7 +47,7 @@ enum SkyAuto {
 
     /// Dakikalık kontrol
     static func tick() {
-        guard on, !FaceAlert.active, !FaceAlert.restoring else { return }
+        guard on, !FaceAlert.blocking, !FaceAlert.restoring else { return }
         // gece 00–06 arası saate bakılmadığı için arka planda yüklenmez, 06:00'da bir kez yenilenir
         if hoursOld, Calendar.current.component(.hour, from: Date()) >= 6, !ud.bool(forKey: "facePending") {
             Model.keepLog("Saatlik tahmin eskidi: kadran kendiliğinden yenilenecek")

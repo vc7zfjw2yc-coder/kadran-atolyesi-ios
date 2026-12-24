@@ -103,6 +103,8 @@ enum FaceAlert {
     static func begin(end: Date, kind: BatteryForecast.Kind = .night, test: Bool, _ done: @escaping (Bool, String) -> Void) {
         let m = Model.shared
         guard let id = m.deviceId else { done(false, "Önce saati seç."); return }
+        // kadranın içinde gizli uyarı varsa yükleme gerekmez
+        if LiveText.onFace.alert { beginLive(end: end, kind: kind, test: test, done); return }
         guard !m.busy, !m.up.busy else { done(false, "Saate başka bir şey gönderiliyor, biraz sonra yeniden dene."); return }
         let level = BatteryLog.all().last?.v ?? m.battery ?? 20
         guard level > 5 else { done(false, "Pil çok az, kadran yüklenmedi."); return }
@@ -121,17 +123,14 @@ enum FaceAlert {
                         done(false, "Uyarı kadranı gitmedi: " + t)
                         return
                     }
-                    let sec = test ? 60 : minutes > 0 ? Double(minutes) * 60 : max(3600, kind.deadline.timeIntervalSinceNow)
-                    ud.set(Date().addingTimeInterval(sec), forKey: "faUntil")
-                    ud.set(test, forKey: "faTest")
-                    ud.set(false, forKey: "faRestore")
-                    ud.set(true, forKey: "faActive")
+                    ud.set(false, forKey: "faLiveMode")
+                    let sec = started(kind: kind, test: test)
                     let title = kind.title, body = kind.body(end)
                     DispatchQueue.main.asyncAfter(deadline: .now() + 2) { m.sendNotice(title, body, quiet: true) }
                     if !test {
                         // 3. dakikada bir kez daha: telefona bildirim (saate de düşer); uygulama açıksa doğrudan saate
-                        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [kind.id])
-                        Smart.notify(kind.id, title, body, at: Date().addingTimeInterval(180))
+                        clearNotices()
+                        notice(kind, end, after: 180)
                         DispatchQueue.main.asyncAfter(deadline: .now() + 180) {
                             if active, !charging, UIApplication.shared.applicationState == .active { m.sendNotice(title, body, quiet: true) }
                         }
@@ -149,22 +148,39 @@ enum FaceAlert {
     }
 
     private static var charging: Bool { BatteryLog.charging(BatteryLog.all()) }
+    /// Süre doldu ya da saat şarja takıldı
+    static var expired: Bool {
+        Date() >= (ud.object(forKey: "faUntil") as? Date ?? .distantPast) || (!ud.bool(forKey: "faTest") && charging)
+    }
+    /// Uyarı saatte göründü: süresini başlatır
+    static func started(kind: BatteryForecast.Kind, test: Bool) -> TimeInterval {
+        let sec: TimeInterval = test ? 60 : minutes > 0 ? Double(minutes) * 60 : max(3600, kind.deadline.timeIntervalSinceNow)
+        ud.set(Date().addingTimeInterval(sec), forKey: "faUntil")
+        ud.set(test, forKey: "faTest")
+        ud.set(false, forKey: "faRestore")
+        ud.set(true, forKey: "faActive")
+        return sec
+    }
 
     /// Uyarı kadranı dursun mu? Süre dolduysa ya da saat şarja takıldıysa geri yüklemeyi başlatır ve false döner
     static func holding() -> Bool {
-        guard active else { return false }
-        let until = ud.object(forKey: "faUntil") as? Date ?? .distantPast
-        if Date() < until, ud.bool(forKey: "faTest") || !charging { return true }
+        if live || LiveText.onFace.alert { liveTick() }
+        guard blocking else { return false }
+        if !expired { return true }
         ud.set(false, forKey: "faActive")
         ud.set(true, forKey: "faRestore")
         ud.set(Date(), forKey: "faReleased")
-        if !ud.bool(forKey: "faTest"), charging { UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: BatteryForecast.Kind.allCases.map { $0.id }) }
+        if !ud.bool(forKey: "faTest"), charging { clearNotices() }
         return false
     }
-    /// Seçili kadran saate gitti
-    static func restored() {
+    /// Seçili kadran saate gitti. hidden: yeni kadranın içinde gizli uyarı var
+    static func restored(hidden: Bool) {
+        if live, hidden { return }   // yüklemesiz uyarı sürüyor, yeni kadranda da görünür
         ud.set(false, forKey: "faActive")
         ud.set(false, forKey: "faRestore")
+        ud.set(false, forKey: "faLiveMode")
+        ud.set(0, forKey: "faLive")
+        ud.set(0, forKey: "faLiveSent")
     }
 
     /// Dakikalık kontrol: bakılacak saatte pil yetmeyecekse uyarı kadranını gönderir. true: bu dakikayı kullandı
@@ -242,6 +258,7 @@ struct FaceAlertView: View {
     @AppStorage("faColor") private var color = 0
     @State private var msg = ""
     @State private var working = false
+    @State private var shown = FaceAlert.active
     @StateObject private var thumbs = FaceAlertThumbs()
     @Environment(\.dismiss) private var dismiss
     init() {}
@@ -277,8 +294,11 @@ struct FaceAlertView: View {
                     .background(RoundedRectangle(cornerRadius: 20).fill(ContentView.cardFill))
                     settings
                     tryButton
+                    if shown {
+                        Button("Saatteki uyarıyı kapat") { FaceAlert.dismiss(); shown = false; msg = "Uyarı kapatılıyor." }.buttonStyle(Pill())
+                    }
                     if !msg.isEmpty { Text(msg).font(.footnote).foregroundColor(.orange) }
-                    Text("Saate kısa süreliğine uyarı kadranı yüklenir ve saat titrer, 3. dakikada bir kez daha haber verir. Süre dolunca ya da saat şarja takılınca kadranın kendiliğinden geri gelir. Telefon saate yakın, \"Hava durumunu arka planda canlı tut\" açık olmalı; yoksa yalnız bildirim gelir.")
+                    Text("Saate kısa süreliğine uyarı kadranı yüklenir ve saat titrer, 3. dakikada bir kez daha haber verir. Süre dolunca ya da saat şarja takılınca kadranın kendiliğinden geri gelir. Telefon saate yakın, \"Hava durumunu arka planda canlı tut\" açık olmalı; yoksa yalnız bildirim gelir.\n\nHava ekranı kadranında uyarı yükleme ekranı çıkmadan gelir ve gider. Yazı stilini, rengini ya da bu ayarları değiştirince kadranı bir kez Saate gönder.")
                         .font(.footnote).foregroundColor(.gray).padding(.horizontal, 6)
                 }
                 .padding(18)
@@ -334,7 +354,8 @@ struct FaceAlertView: View {
         Button(working ? "Gönderiliyor…" : "Dene: uyarıyı saatte 1 dakika göster") {
             working = true; msg = "Uyarı kadranı gönderiliyor, saat ve telefon yakın dursun."
             FaceAlert.begin(end: BatteryForecast.end(BatteryLog.all()) ?? Date().addingTimeInterval(3 * 3600), test: true) { _, t in
-                working = false; msg = t
+                working = false; msg = t; shown = FaceAlert.active
+                DispatchQueue.main.asyncAfter(deadline: .now() + 63) { shown = FaceAlert.active }
             }
         }
         .buttonStyle(Pill(fill: ContentView.violet)).disabled(working)

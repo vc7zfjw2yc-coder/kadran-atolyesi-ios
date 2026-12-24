@@ -1006,6 +1006,7 @@ enum Renderer {
         if cnt() > 15, L.items.contains(where: { $0.kind == 5 && $0.type == typeLink }) { L.items.removeAll { $0.kind == 5 && $0.type == typeLink }; dropped.append("Bağlantı simgesi") }
         if cnt() > 15, L.items.contains(where: { $0.tag == "havasaat" }) { L.items.removeAll { $0.tag == "havasaat" }; dropped.append("Hava güncellendi") }
         if cnt() > 15, L.items.contains(where: { $0.tag == "havakisa" }) { L.items.removeAll { $0.tag == "havakisa" }; dropped.append("Hava saati") }
+        FaceAlert.embed(&L, s)   // pil uyarısı kadranın içinde gizli bekler (yer varsa)
         lastDropped = dropped
         // ekranın kendisinden büyük öğe itmekle sığmaz (saat kadranı bırakıp hazır kadranına dönüyor): önce küçült
         lastShrunk = fitScreen(L)
@@ -1231,7 +1232,7 @@ enum Renderer {
         }
         let tagNames = ["sayac": "Sayaç", "not": "Not", "doviz": "Döviz ve altın", "harcama": "Market ve fatura", "namaz": "Namaz vakti", "vardiya": "Vardiya", "havasaat": "Hava saati", "havakisa": "Hava saati (kısa)", "konum": "Konum", "sabit_konum": "Konum", "cevapsiz": "Cevapsız", "telsimge": "Telefon simgesi", "telpil": "Telefon pili", "yagmur": "Yağmur saati", "halka": "Halkalar", "dijital": "Dijital saat", "pil": "Pil", "kart": "Adım kartı", "sabit_hava": "Hava", "sabit_halka": "Halkalar", "sabit_pil": "Pil halkası"]
         for it in L.items {
-            guard let tg = it.tag else { continue }
+            guard let tg = it.tag, tg != FaceAlert.tag else { continue }
             if gs[tg] != nil { gs[tg]!.items.append(it); gs[tg]!.rect = gs[tg]!.rect.union(box(it)); continue }
             gs[tg] = Group(key: tg, name: tagNames[tg] ?? (tg.hasPrefix("L") ? "Katman" : tg), rect: box(it), items: [it]); order.append(tg)
         }

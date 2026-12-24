@@ -8,6 +8,25 @@ enum FaceCheck {
         let AL = FaceAlert.layout("23:50", level: 18)
         lines.append("BOYUT|uyari|pil|\(Renderer.build(AL, Design(), kind: 1).count)|\(AL.items.count) öğe")
         if let png = UIImage(cgImage: Renderer.compose(FaceAlert.layout("16:30", level: 34, kind: .day)).cgImage).pngData() { try? png.write(to: dir.appendingPathComponent("zz-uyari-gun.png")) }
+        // Hava ekranı: gizli uyarı kapalı ve açıkken; öğe, resim sayısı ve dosya boyu
+        if let t = Gallery.all.first(where: { $0.name == "Hava ekranı" })?.template {
+            var d = Design(); d.template = t; d.showMissed = true; d.showWxTime = false
+            LiveText.building = ["Mamak, Misket", "Mamak", "Mamak, Ege", "Mamak, Kutlu", "Çankaya, Kızılay", "Çankaya", "Mamak, Şahintepe", "Keçiören"]
+            for stamp in [false, true] {
+                d.wxStamp = stamp
+                let L = Renderer.layout(d, photo: nil), b = Renderer.bakeSet(L)
+                let n = L.items.filter { $0.kind != 8 && !b.contains(ObjectIdentifier($0)) }.count
+                let size = Renderer.buildFile(d, photo: nil).count
+                lines.append("GIZLI|uyari|damga=\(stamp)|öğe=\(n)|var=\(L.items.contains { $0.tag == FaceAlert.tag })|resim=\(FaceBuilder.lastImageCount)|bayt=\(size)|düşen=\(Renderer.lastDropped.joined(separator: ","))|" + L.items.filter { !b.contains(ObjectIdentifier($0)) }.map { "\($0.kind)/\($0.type)/\($0.tag ?? "-")" }.joined(separator: " "))
+                if let png = UIImage(cgImage: Renderer.compose(L).cgImage).pngData() { try? png.write(to: dir.appendingPathComponent("zz-gizli-\(stamp).png")) }
+                let A = Renderer.Layout(bg: L.bg, items: L.items.map { (it: Renderer.Item) -> Renderer.Item in
+                    guard it.tag == FaceAlert.tag else { return it }
+                    return Renderer.Item(6, it.imgs, it.x, it.y, type: it.type, align: it.align, dw: it.dw, dh: it.dh, sample: 9)
+                })
+                if let png = UIImage(cgImage: Renderer.compose(A).cgImage).pngData() { try? png.write(to: dir.appendingPathComponent("zz-acik-\(stamp).png")) }
+            }
+            LiveText.building = nil
+        }
         for i in FaceAlert.styles.indices {
             if let png = FaceAlert.sample(i, i == 2 ? 1 : 0).pngData() { try? png.write(to: dir.appendingPathComponent("zz-uyari\(i).png")) }
         }

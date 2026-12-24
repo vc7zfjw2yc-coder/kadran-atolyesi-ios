@@ -193,7 +193,7 @@ extension Model {
                 return
             }
         }
-        guard !busy, deviceId != nil, !FaceAlert.active else { return }
+        guard !busy, deviceId != nil, !FaceAlert.blocking else { return }
         // günün fotoğrafı
         if Smart.rotateOn {
             let n = Model.rotationCount()
