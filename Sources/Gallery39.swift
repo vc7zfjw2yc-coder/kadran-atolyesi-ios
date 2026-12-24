@@ -28,10 +28,10 @@ enum LiveSky {
         return day ? (rain ? 3 : 2) : (rain ? 9 : 8)
     }
 
-    /// Durumların resimleri: yedi hazır resim (saatin 16 bit renkleriyle, tools/hw_kademe.py). Yağmurlu gündüz bulutlunun,
-    /// parçalı akşam açık akşamın resmini kullanır: az resim → her birine daha çok yer → bulutta çizgi / leke az.
-    static let files = ["gunduz_gunesli", "gunduz_parcali", "gunduz_bulutlu", "gunduz_bulutlu", "aksam_acik", "aksam_acik",
-                        "gece_acik", "gece_parcali", "gece_bulutlu", "gece_bulutlu"]
+    /// Durumların resimleri: dört hazır resim (saatin 16 bit renkleriyle, tools/hw_kademe.py): gündüz açık / bulutlu, gece açık / bulutlu.
+    /// Parçalı bulutlu ve alacakaranlık açık olanı, yağmur bulutlu olanı kullanır: az resim → bulutta çizgi / leke az.
+    static let files = ["gunduz_gunesli", "gunduz_gunesli", "gunduz_bulutlu", "gunduz_bulutlu", "gece_acik", "gece_acik",
+                        "gece_acik", "gece_acik", "gece_bulutlu", "gece_bulutlu"]
     static let images: [Bitmap] = {
         var made: [String: Bitmap] = [:]
         return files.enumerated().map { i, n in
@@ -103,12 +103,19 @@ extension Gallery {
         // değişmeyen parçalar gökyüzünün üstünde üç küçük saydam resim: üst satır, D/Y satırı, alttaki göstergeler
         let over = src.bg
         for it in src.items where it.kind == 4 && !isDeg(it) { over.draw(it.imgs[0], CGFloat(it.x), CGFloat(it.y)) }
+        over.ctx.setStrokeColor(UIColor(white: 1, alpha: 0.25).cgColor); over.ctx.setLineWidth(5)
+        over.ctx.strokeEllipse(in: CGRect(x: 29.5, y: 23.5, width: 69, height: 69))
         for r in [CGRect(x: 24, y: 16, width: W - 48, height: 114), CGRect(x: 110, y: 284, width: 190, height: 56), CGRect(x: 40, y: 386, width: W - 80, height: 88)] {
             let ov = Renderer.Item(4, [crop(over, r)], Int(r.minX), Int(r.minY))
             ov.tag = LiveSky.overlayTag
             L.items.append(ov)
         }
-        // pil halkası yok (öğe ve resim sınırı): pil yüzdesi canlı sayı olarak duruyor
+        // pil halkası: soluk iz üst satırın içinde, canlı olan yalnız yeşil yay ve 6 farklı kare (dosya küçük kalsın).
+        // Halkaya yer açmak için bu kadranda cevapsız arama yok (15 öğe sınırı).
+        let fr = fullRing(76, 5, aGreen, UIColor(white: 1, alpha: 0))
+        let ring = Renderer.Item(5, (0...10).map { fr[($0 + 1) / 2 * 2] }, 26, 20, type: Templates.gaugeBattery, sample: 8)
+        ring.tag = "halka"
+        L.items.append(ring)
         L.items += src.items.filter { $0.kind != 4 && $0.tag != "halka" }
         return L
     }

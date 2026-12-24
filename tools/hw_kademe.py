@@ -17,7 +17,7 @@ def make(K,r,Kc=None,rc=None):
     o={}
     s0=grad([(0,(44,102,186)),(1,(116,168,226))]);s1=grad([(0,(70,72,128)),(.45,(142,108,146)),(1,(200,138,108))]);s2=grad([(0,(14,21,48)),(1,(40,52,88))])
     d=np.hypot(xx*W-395,yy*H-10)/300
-    o['gunduz_gunesli']=mix(s0,flat((255,253,240)),lv(np.interp(d,[0,.08,.22,.55,1],[1,.8,.38,.1,0]),20))
+    o['gunduz_gunesli']=mix(s0,flat((255,253,240)),lv(np.interp(d,[0,.08,.2,.4,.62],[1,.8,.36,.1,0]),56))
     c=lv(B(cs*ct,rc),Kc); f=.8-.55*ss(.2,.65,yy)
     o['gunduz_parcali']=mix(s0,flat((222,233,248)),c*f)
     g=lv(B(norm(lum('yagmurlu',blur=.6)),r),K); o['gunduz_bulutlu']=ramp(g*(1-.3*ss(.4,1,yy))+.1*ss(.4,1,yy),[(76,91,113),(116,132,153),(180,192,207)])

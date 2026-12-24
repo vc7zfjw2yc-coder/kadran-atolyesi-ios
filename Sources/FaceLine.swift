@@ -10,7 +10,8 @@ enum FaceLine {
 
     static func current(_ s: Design) -> (text: String, color: UIColor)? {
         // canlı cevapsız kadranda hazır bekler, bu satıra yazılmaz
-        if s.showMissed, MissedCalls.count > 0, !LiveText.missedOK(s) { return (MissedCalls.text, UIColor(red: 1, green: 0.42, blue: 0.38, alpha: 1)) }
+        // Gökyüzü hava 4'te cevapsız yok: sayı değişince kadran boşuna yeniden gitmesin
+        if s.showMissed, MissedCalls.count > 0, !LiveText.missedOK(s), Gallery.name(s.template) != LiveSky.faceName { return (MissedCalls.text, UIColor(red: 1, green: 0.42, blue: 0.38, alpha: 1)) }
         if let n = note { return (n, UIColor(red: 1, green: 0.82, blue: 0.35, alpha: 1)) }
         if Car.onFaceOn, Car.fresh, let c = Car.text { return (c, UIColor(red: 0.5, green: 0.85, blue: 1, alpha: 1)) }
         return nil

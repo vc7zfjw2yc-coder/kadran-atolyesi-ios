@@ -1583,6 +1583,7 @@ enum Renderer {
         var pv = (qItems ? pvB.reduced(blurX: 3, blurY: 2, bits: 4) : pvB).faceImage(alpha: false)
         pv.dither = 0
         if soft > 0 || poster { pv = holdRuns(pv, 12) }   // saatin kadran listesindeki küçük resim
+        if LiveSky.has(L) { pv = holdRuns(pv, 24) }   // yer gökyüzüne kalsın
         fb.setPreview(pv)
         var sizes: [String: Int] = ["Önizleme": FaceBuilder.encode(pv).count]
         let baked = bakeSet(L)
@@ -1604,9 +1605,9 @@ enum Renderer {
             var ids = done[key]
             if ids == nil {
                 ids = it.imgs.map { bm -> Int in
-                    // Gökyüzü hava 4 parçaları saydam değil: zemin resmi gibi 16 bit yazılır (her renk 3 yerine 2 bayt), renklere dokunulmaz
+                    // Gökyüzü hava 4 parçaları hazır renklerle gelir, dokunulmaz. Saydamlıklı biçim şart: saat 16 bitlik canlı resmi göstermedi
                     let skyTile = it.tag == LiveSky.tag
-                    var im = bm.faceImage(alpha: !skyTile)
+                    var im = bm.faceImage(alpha: true)
                     if qItems && it.kind != 8 && !skyTile { im = quantItem(im) }
                     if it.kind == 8 { im.raw = true; im.dither = 0 }
                     if skyTile { im.dither = 0 }

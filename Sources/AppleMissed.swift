@@ -53,7 +53,7 @@ enum AppleMissed {
     static func add(_ L: inout Renderer.Layout, _ s: Design) {
         lastResult = ""
         guard isApple(s.template), LiveText.on, s.showMissed, FaceLine.note == nil,
-              !L.items.contains(where: { $0.tag == "cevapsiz" }) else { return }
+              !L.items.contains(where: { $0.tag == "cevapsiz" }), !LiveSky.has(L) else { return }
         let n = liveCount(L)
         guard n <= 14 else { lastResult = "dolu \(n)"; return }
 
