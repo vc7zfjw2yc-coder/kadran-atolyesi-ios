@@ -28,10 +28,10 @@ enum LiveSky {
         return day ? (rain ? 3 : 2) : (rain ? 9 : 8)
     }
 
-    /// Durumların resimleri: dört hazır resim (saatin 16 bit renkleriyle, tools/hw_kademe.py): gündüz açık / bulutlu, gece açık / bulutlu.
-    /// Parçalı bulutlu ve alacakaranlık açık olanı, yağmur bulutlu olanı kullanır: az resim → bulutta çizgi / leke az.
-    static let files = ["gunduz_gunesli", "gunduz_gunesli", "gunduz_bulutlu", "gunduz_bulutlu", "gece_acik", "gece_acik",
-                        "gece_acik", "gece_acik", "gece_bulutlu", "gece_bulutlu"]
+    /// Durumların resimleri: sekiz hazır resim (saatin 16 bit renkleriyle, tools/hw_sekiz.py). Bulutlar yalnız üst yarıda olduğu için
+    /// hepsi sığar. Yağmur, bulutlu olanı kullanır (yazısı ve simgesi ayrıdır).
+    static let files = ["gunduz_acik", "gunduz_parcali", "gunduz_bulutlu", "gunduz_bulutlu", "aksam_acik", "aksam_parcali",
+                        "gece_acik", "gece_parcali", "gece_bulutlu", "gece_bulutlu"]
     static let images: [Bitmap] = {
         var made: [String: Bitmap] = [:]
         return files.enumerated().map { i, n in
@@ -80,7 +80,7 @@ extension Gallery {
         let n = LiveSky.index()
         var L = Renderer.Layout(bg: black())
         // Saat tam ekran canlı resimleri açamadı (kendi kadranına döndü): gökyüzü dört parça. Aynı sayıya bağlı oldukları için
-        // hava yazısı, simgesi ve ° da parçaların içinde (ayrı öğe olsalar 15 öğe sınırı aşılırdı).
+        // simge ve ° da parçaların içinde (ayrı öğe olsalar 15 öğe sınırı aşılırdı). Hava yazısı D/Y satırıyla birlikte ayrı öğedir.
         let isDeg: (Renderer.Item) -> Bool = { $0.kind == 4 && $0.tag == "sabit_hava" }
         let degs = src.items.filter(isDeg)
         let wf = Renderer.font(2, 24)
@@ -89,7 +89,6 @@ extension Gallery {
             b.ctx.setFillColor(UIColor(white: 1, alpha: 0.18).cgColor)
             b.ctx.fillEllipse(in: CGRect(x: CGFloat(W) - 102, y: 20, width: 76, height: 76))
             b.draw(Weather.icon(Weather.iconFor(st.code, st.day), 48), CGFloat(W - 64 - 24), CGFloat(58 - 24))
-            hwText(b, st.text, wf, CGFloat(CX), 266, .white)
             for d in degs { b.draw(d.imgs[0], CGFloat(d.x), CGFloat(d.y)) }
             return b
         }
@@ -100,16 +99,30 @@ extension Gallery {
             it.tag = LiveSky.tag
             L.items.append(it)
         }
-        // değişmeyen parçalar gökyüzünün üstünde üç küçük saydam resim: üst satır, D/Y satırı, alttaki göstergeler
+        // değişmeyen parçalar gökyüzünün üstünde iki küçük saydam resim: üst satır ve alttaki göstergeler
         let over = src.bg
         for it in src.items where it.kind == 4 && !isDeg(it) { over.draw(it.imgs[0], CGFloat(it.x), CGFloat(it.y)) }
         over.ctx.setStrokeColor(UIColor(white: 1, alpha: 0.25).cgColor); over.ctx.setLineWidth(5)
         over.ctx.strokeEllipse(in: CGRect(x: 29.5, y: 23.5, width: 69, height: 69))
-        for r in [CGRect(x: 24, y: 16, width: W - 48, height: 114), CGRect(x: 110, y: 284, width: 190, height: 56), CGRect(x: 40, y: 386, width: W - 80, height: 88)] {
+        for r in [CGRect(x: 24, y: 16, width: W - 48, height: 114), CGRect(x: 40, y: 386, width: W - 80, height: 88)] {
             let ov = Renderer.Item(4, [crop(over, r)], Int(r.minX), Int(r.minY))
             ov.tag = LiveSky.overlayTag
             L.items.append(ov)
         }
+        // hava yazısı (5 farklı söz) ve altındaki sabit D/Y satırı: aynı sayıya bağlı tek öğe
+        let wr = CGRect(x: 110, y: 246, width: 190, height: 94)
+        var words: [String: Bitmap] = [:]
+        let wi = Renderer.Item(6, LiveSky.states.map { (st: HwDemo) -> Bitmap in
+            if let b = words[st.text] { return b }
+            let b = Bitmap(W, H)
+            b.draw(crop(over, CGRect(x: 110, y: 284, width: 190, height: 56)), 110, 284)
+            hwText(b, st.text, wf, CGFloat(CX), 266, .white)
+            let c = crop(b, wr)
+            words[st.text] = c
+            return c
+        }, Int(wr.minX), Int(wr.minY), type: LiveText.typeCity, align: Align.left, dw: Int(wr.width), dh: Int(wr.height), sample: n)
+        wi.tag = "sabit_gokyazi"
+        L.items.append(wi)
         // pil halkası: soluk iz üst satırın içinde, canlı olan yalnız yeşil yay ve 6 farklı kare (dosya küçük kalsın).
         // Halkaya yer açmak için bu kadranda cevapsız arama yok (15 öğe sınırı).
         let fr = fullRing(76, 5, aGreen, UIColor(white: 1, alpha: 0))
