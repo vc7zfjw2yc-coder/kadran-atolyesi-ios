@@ -3,6 +3,13 @@ import UIKit
 /// Geliştirme denetimi: tüm kadranları konum + "Hava güncellendi" + bağlantı açıkken çizer,
 /// düşen öğeleri ve konum yazısının çakıştığı öğeleri raporlar. Yalnız "-faceCheck" ile açılınca çalışır.
 enum FaceCheck {
+    /// Pil uyarısı kadranı: resmi ve dosya boyu
+    private static func alert(_ lines: inout [String], _ dir: URL) {
+        let AL = FaceAlert.layout("23:50", level: 18)
+        lines.append("BOYUT|uyari|pil|\(Renderer.build(AL, Design(), kind: 1).count)|\(AL.items.count) öğe")
+        if let png = UIImage(cgImage: Renderer.compose(AL).cgImage).pngData() { try? png.write(to: dir.appendingPathComponent("zz-uyari.png")) }
+    }
+
     static func run() {
         let ud = UserDefaults.standard
         ud.set("Mamak, Misket", forKey: "xCity")
@@ -12,6 +19,11 @@ enum FaceCheck {
         try? fm.removeItem(at: dir)
         try? fm.createDirectory(at: dir, withIntermediateDirectories: true)
         var lines: [String] = []
+        if CommandLine.arguments.contains("-yalnizUyari") {   // hızlı: yalnız uyarı kadranı
+            alert(&lines, dir)
+            try? lines.joined(separator: "\n").write(to: dir.appendingPathComponent("rapor.txt"), atomically: true, encoding: .utf8)
+            return
+        }
         for t in Gallery.all {
             var d = Design()
             d.template = t.template
@@ -103,10 +115,7 @@ enum FaceCheck {
             }
             Gallery.skyOverride = nil
         } }
-        // pil uyarısı kadranı
-        let AL = FaceAlert.layout("23:50", level: 18)
-        lines.append("BOYUT|uyari|pil|\(Renderer.build(AL, Design(), kind: 1).count)|\(AL.items.count) öğe")
-        if let png = UIImage(cgImage: Renderer.compose(AL).cgImage).pngData() { try? png.write(to: dir.appendingPathComponent("zz-uyari.png")) }
+        alert(&lines, dir)
         let rep = lines.joined(separator: "\n")
         try? rep.write(to: dir.appendingPathComponent("rapor.txt"), atomically: true, encoding: .utf8)
         print(rep)

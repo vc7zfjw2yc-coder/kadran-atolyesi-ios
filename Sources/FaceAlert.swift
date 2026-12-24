@@ -29,27 +29,29 @@ enum FaceAlert {
         c.setLineWidth(5.5); c.setLineCap(.round); c.setLineJoin(.round)
         c.move(to: CGPoint(x: mid, y: 148)); c.addLine(to: CGPoint(x: mid, y: 161)); c.addLine(to: CGPoint(x: mid + 8, y: 166)); c.strokePath()
         // yazılar kenara taşmasın
-        func line(_ t: String, _ font: Int, _ size: CGFloat, _ col: UIColor, _ cy: CGFloat) {
-            var s = size
-            while s > 18, Renderer.advance(Renderer.font(font, s), t) > 350 { s -= 1 }
-            Gallery.text(bg, t, font, s, col, cx: mid, cy: cy)
+        func line(_ t: String, _ size: CGFloat, _ w: UIFont.Weight, _ col: UIColor, _ cy: CGFloat) {
+            var z = size
+            while z > 18, Renderer.advance(Gallery.hwSys(z, w), t) > 350 { z -= 1 }
+            Gallery.hwText(bg, t, Gallery.hwSys(z, w), mid, cy, col)
         }
-        let soft = UIColor(white: 0.88, alpha: 1)
-        line("Pil sabaha yetmez", 1, 37, .white, 254)
-        line("Pil \(end) gibi biter.", 2, 31, soft, 314)
-        line("Yatmadan şarj et.", 2, 31, soft, 355)
+        let soft = UIColor(white: 0.88, alpha: 1), gray = UIColor(white: 0.75, alpha: 1)
+        line("Pil sabaha yetmez", 37, .bold, .white, 254)
+        line("Pil \(end) gibi biter.", 31, .medium, soft, 314)
+        line("Yatmadan şarj et.", 31, .medium, soft, 355)
         // pil çerçevesi ve "%"
         let red = UIColor(red: 1, green: 0.4, blue: 0.35, alpha: 1)
         c.setStrokeColor(UIColor(white: 0.6, alpha: 1).cgColor); c.setLineWidth(3)
         c.addPath(UIBezierPath(roundedRect: CGRect(x: 136, y: 410, width: 58, height: 29), cornerRadius: 8).cgPath); c.strokePath()
         c.setFillColor(UIColor(white: 0.6, alpha: 1).cgColor); c.fill(CGRect(x: 198, y: 419, width: 4, height: 11))
-        let pct = Renderer.textImage(Renderer.font(2, 30), "%", red)
+        let pct = Renderer.textImage(Gallery.hwSys(32, .semibold), "%", red)
         bg.draw(pct, 212, CGFloat(424 - pct.h / 2))
 
         var L = Renderer.Layout(bg: bg)
-        let gray = UIColor(white: 0.78, alpha: 1)
-        let ck = Gallery.clk(2, 34, 200, gray, gray)
-        Templates.hhmm(&L, ck, Renderer.W / 2 - (4 * ck.dw + ck.cw) / 2, 64 - ck.dh / 2)
+        // saat: canlı rakamlar, ortada sabit iki nokta
+        let cd = Renderer.digitSet(Gallery.hwSys(40, .medium), gray, gray), now = Templates.now(), cy = 64
+        Gallery.hwText(bg, ":", Gallery.hwSys(40, .medium), mid, CGFloat(cy) - 3, gray)
+        L.items.append(Renderer.Item(6, cd.imgs, Int(mid) - 6 - 2 * cd.w, cy - cd.h / 2, type: DataType.hour, dw: cd.w, dh: cd.h, sample: now.h, pad2: true))
+        L.items.append(Renderer.Item(6, cd.imgs, Int(mid) + 6, cy - cd.h / 2, type: DataType.minute, dw: cd.w, dh: cd.h, sample: now.m, pad2: true))
         let fills = (0...10).map { (f: Int) -> Bitmap in
             let b = Bitmap(48, 19)
             b.ctx.setFillColor((f <= 2 ? UIColor(red: 1, green: 0.27, blue: 0.23, alpha: 1) : UIColor(red: 0.3, green: 0.8, blue: 0.38, alpha: 1)).cgColor)
@@ -58,7 +60,7 @@ enum FaceAlert {
             return b
         }
         L.items.append(Renderer.Item(5, fills, 141, 415, type: Templates.gaugeBattery, sample: (level + 5) / 10))
-        let nd = Renderer.digitSet(Renderer.font(2, 30), red, red)
+        let nd = Renderer.digitSet(Gallery.hwSys(32, .semibold), red, red)
         L.items.append(Renderer.Item(6, nd.imgs, 212 + pct.w, 424 - nd.h / 2, type: DataType.battery, align: Align.left, dw: nd.w, dh: nd.h, sample: level))
         return L
     }

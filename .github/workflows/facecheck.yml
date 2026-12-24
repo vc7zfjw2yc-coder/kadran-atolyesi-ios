@@ -6,6 +6,9 @@ on:
       mac:
         description: Mac turu
         default: macos-26-intel
+      ek:
+        description: Ek secenek (hizli denetim icin -yalnizUyari)
+        default: ''
 
 permissions:
   contents: write
@@ -36,7 +39,7 @@ jobs:
           xcrun simctl boot "$UDID" || true
           xcrun simctl bootstatus "$UDID" -b
           xcrun simctl install "$UDID" "$APP"
-          xcrun simctl launch --console-pty --terminate-running-process "$UDID" com.alikiyak.kadranatolyesi -faceCheck > launch.log 2>&1 || true
+          xcrun simctl launch --console-pty --terminate-running-process "$UDID" com.alikiyak.kadranatolyesi -faceCheck ${{ inputs.ek }} > launch.log 2>&1 || true
           sleep 5
           DATA=$(xcrun simctl get_app_container "$UDID" com.alikiyak.kadranatolyesi data)
           mkdir -p out && cp -R "$DATA/Documents/facecheck/." out/ || true
