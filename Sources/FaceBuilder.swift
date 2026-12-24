@@ -227,7 +227,11 @@ final class FaceBuilder {
 
     // MARK: - dosya
 
+    /// Kontrol için: dosyaya yazılan sayı öğelerinin resim numaraları (tür, x, y, numaralar)
+    static var lastNumbers: [(type: Int, x: Int, y: Int, ids: [Int])] = []
+
     func build() -> Data {
+        FaceBuilder.lastNumbers = elements.filter { $0.kind == 6 }.map { (type: $0.dataType, x: $0.x, y: $0.y, ids: $0.ids) }
         let prev = preview ?? []
         let n = images.count
         let A = 20 + prev.count, B = 4 * n

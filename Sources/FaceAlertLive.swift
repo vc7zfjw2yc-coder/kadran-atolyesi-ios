@@ -43,10 +43,14 @@ extension FaceAlert {
 
     private static func tiles(_ colon: Renderer.Item?) -> [Renderer.Item] {
         let tw = Renderer.W / 2, th = Renderer.H / 2
-        let empty = Bitmap(tw, th)
         let night = picture(.night, colon), day = picture(.day, colon)
         return [(0, 0), (tw, 0), (0, th), (tw, th)].map { (x: Int, y: Int) -> Renderer.Item in
             let r = CGRect(x: x, y: y, width: tw, height: th)
+            // her parçanın boş resmi dosyada da ayrı olsun (Gökyüzü hava 4'teki gibi hiçbir parça ortak resim kullanmasın):
+            // gözle görülmeyen tek nokta, yeri parçaya göre değişir
+            let empty = Bitmap(tw, th)
+            empty.ctx.setFillColor(UIColor(white: 0, alpha: 0.03).cgColor)
+            empty.ctx.fill(CGRect(x: 40 + (x > 0 ? 8 : 0) + (y > 0 ? 16 : 0), y: 100, width: 1, height: 1))
             let imgs = [Bitmap](repeating: empty, count: 8) + [Gallery.crop(day, r), Gallery.crop(night, r)]
             let it = Renderer.Item(6, imgs, x, y, type: LiveText.typeCity, align: Align.left, dw: tw, dh: th, sample: 0)
             it.tag = tag

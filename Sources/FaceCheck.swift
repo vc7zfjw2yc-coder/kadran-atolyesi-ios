@@ -18,6 +18,7 @@ enum FaceCheck {
                 let n = L.items.filter { $0.kind != 8 && !b.contains(ObjectIdentifier($0)) }.count
                 let size = Renderer.buildFile(d, photo: nil).count
                 lines.append("GIZLI|uyari|damga=\(stamp)|öğe=\(n)|var=\(L.items.contains { $0.tag == FaceAlert.tag })|resim=\(FaceBuilder.lastImageCount)|bayt=\(size)|düşen=\(Renderer.lastDropped.joined(separator: ","))|" + L.items.filter { !b.contains(ObjectIdentifier($0)) }.map { "\($0.kind)/\($0.type)/\($0.tag ?? "-")" }.joined(separator: " "))
+                for e in FaceBuilder.lastNumbers where e.type == LiveText.typeCity { lines.append("PARCA|\(stamp)|\(e.x),\(e.y)|\(e.ids)") }
                 if let png = UIImage(cgImage: Renderer.compose(L).cgImage).pngData() { try? png.write(to: dir.appendingPathComponent("zz-gizli-\(stamp).png")) }
                 let A = Renderer.Layout(bg: L.bg, items: L.items.map { (it: Renderer.Item) -> Renderer.Item in
                     guard it.tag == FaceAlert.tag else { return it }

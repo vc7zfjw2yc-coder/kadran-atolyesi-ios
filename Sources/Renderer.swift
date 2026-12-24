@@ -1601,9 +1601,10 @@ enum Renderer {
         lastBgBytes = FaceBuilder.encode(bgImg).count
         let bgId = fb.addImage(bgImg)
         fb.addStatic(bgId, 0, 0)
-        var done: [ObjectIdentifier: [Int]] = [:]
+        // anahtar bütün resimlerdir: yalnız ilk resme bakınca, ilk resmi ortak olan öğeler (gizli uyarının boş parçaları) aynı sanılıyordu
+        var done: [[ObjectIdentifier]: [Int]] = [:]
         for it in L.items where !baked.contains(ObjectIdentifier(it)) {
-            let key = ObjectIdentifier(it.imgs[0])
+            let key = it.imgs.map { ObjectIdentifier($0) }
             var ids = done[key]
             if ids == nil {
                 ids = it.imgs.map { bm -> Int in
