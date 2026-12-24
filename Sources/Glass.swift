@@ -101,7 +101,7 @@ enum Glass {
             // açık renkli arka planda beyaz yazı okunsun: kart parlaksa koyulaşır
             let m = AppleMissed.bgColor(b, r.insetBy(dx: r.width * 0.12, dy: r.height * 0.12))
             let v = 0.299 * m.0 + 0.587 * m.1 + 0.114 * m.2
-            let shade = max(0.05, min(0.6, 1 - 0.40 / max(0.01, v)))
+            let shade = max(0.05, min(0.6, 1 - 0.44 / max(0.01, v)))
             c.setFillColor(UIColor(white: 0, alpha: shade).cgColor); c.fill(r)
             if let g = grad(tint) { c.drawLinearGradient(g, start: a, end: z, options: [.drawsBeforeStartLocation, .drawsAfterEndLocation]) }
             // kenarın içindeki ışıma
@@ -137,10 +137,36 @@ enum Glass {
         }
     }
 
+    /// Rakamlar: hücre yazının kendi genişliğinde (hazır setler 4 piksel açık durur)
+    private static func digits(_ f: UIFont) -> (imgs: [Bitmap], w: Int, h: Int) {
+        let mw = (0..<10).map { Renderer.advance(f, String($0)) }.max() ?? 10
+        let w = Int(ceil(mw)) + 1, h = Int(ceil(Renderer.glyphHeight(f, "0"))) + 8
+        return ((0..<10).map { (i: Int) -> Bitmap in
+            let b = Bitmap(w, h)
+            Gallery.hwText(b, String(i), f, CGFloat(w) / 2, CGFloat(h) / 2, .white)
+            return b
+        }, w, h)
+    }
+
     static func layout(_ s: Design, dark: Bool) -> Renderer.Layout {
         let bg = backdrop(s, dark: dark), white = UIColor.white, ud = UserDefaults.standard
         panes(bg, [(city, 23), (link, 23), (clockCard, 44), (wxCard, 38), (circle(0), 48), (circle(1), 48), (circle(2), 48)], dark: dark)
         var L = Renderer.Layout(bg: bg)
+
+        // Hava simgesi, yazısı ve ok önce gelir: altlarında canlı öğe olmazsa zemine gömülür, 15 öğe sınırına sayılmaz.
+        // Derece sağa dayalıdır, simge sayının soluna yaklaşır; -10 ve altında eksi işaretine yer açmak için küçülür
+        let now = ud.object(forKey: "cTemp") as? Int ?? (ud.array(forKey: "hTemp") as? [Int])?.first ?? 21
+        let one = now >= 0 && now < 10, right = 210, ty = Int(wxCard.midY)
+        let low = now <= -10, iz = low ? 46 : 66, icons = (0..<24).map { Weather.liveIcon($0, iz) }
+        let ic = Renderer.Item(5, icons, (low ? 62 : one ? 94 : 80) - iz / 2, ty - iz / 2, type: Weather.typeIcon, sample: WxStamp.nowSlot)
+        ic.tag = "sabit_hava"
+        L.items.append(ic)
+        let edge = Int(wxCard.maxX) - 22, words = names24(25, 128)
+        let wi = Renderer.Item(5, words, edge - words[0].w + 2, 289 - words[0].h / 2, type: Weather.typeIcon, sample: WxStamp.nowSlot)
+        wi.tag = "sabit_hava"
+        L.items.append(wi)
+        Gallery.hwText(bg, "D:\(ud.integer(forKey: "dLo"))°  Y:\(ud.integer(forKey: "dHi"))°", Gallery.hwSys(20, .medium), CGFloat(edge), 317, white, align: Align.right)
+        _ = Gallery.updStamp(&L, x: edge + 3, cy: 345, size: 21, color: white, align: Align.right)
 
         // semt
         let list = LiveText.cities, maxW = Int(city.width) - 18
@@ -163,20 +189,34 @@ enum Glass {
             Gallery.hwText(bg, t, Gallery.hwSys(fs, .semibold), city.midX, city.midY, white)
         }
 
-        // bağlantı
-        let li = Renderer.linkIcons(19)
+        // bağlantı (geniş simge biçimi dairenin içine sığacak kadar küçülür)
+        var li = Renderer.linkIcons(19)
+        let lk = min(1, 34 / CGFloat(max(1, li[0].w)))
+        if lk < 1 { li = li.map { $0.scaled(max(1, Int(CGFloat($0.w) * lk)), max(1, Int(CGFloat($0.h) * lk))) } }
         L.items.append(Renderer.Item(5, li, Int(link.midX) - li[0].w / 2, Int(link.midY) - li[0].h / 2, type: Renderer.typeLink, sample: 1))
 
         // tarih ve saat
-        Gallery.dateLine(&L, days: ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"], months: Gallery.monthsTitle,
-                         font: 2, size: 26, color: white, cy: 106)
-        let ck = Gallery.clk(2, 92, 340, white, white)
-        Gallery.putClock(&L, ck, 184 - ck.dh / 2)
+        let tm = Templates.now(), df = Gallery.hwSys(26, .semibold), days = ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"]
+        let dn = digits(df), dw = Gallery.sideWords(df, days, white, left: false), mw = Gallery.sideWords(df, Gallery.monthsTitle, white, left: true)
+        let gap = 8, dayW = Int(Renderer.advance(df, days[tm.dow])), monW = Int(Renderer.advance(df, Gallery.monthsTitle[tm.month]))
+        let numCx = Renderer.W / 2 + (dayW - monW) / 2   // bugünkü tarih ortalanır
+        L.items.append(Renderer.Item(5, dw.imgs, numCx - dn.w - gap - dw.w + 2, 106 - dw.h / 2, type: DataType.weekday, sample: tm.dow))
+        L.items.append(Renderer.Item(6, dn.imgs, numCx, 106 - dn.h / 2, type: DataType.day, align: Align.center, dw: dn.w, dh: dn.h, sample: tm.day))
+        L.items.append(Renderer.Item(5, mw.imgs, numCx + dn.w + gap - 2, 106 - mw.h / 2, type: DataType.month, sample: tm.month))
+        var cs: CGFloat = 118
+        var cd = digits(Gallery.hwSys(cs, .semibold)), cw = 0
+        while true {
+            cw = Int(Renderer.advance(Gallery.hwSys(cs, .semibold), ":")) - 2
+            if 4 * cd.w + cw <= 336 || cs < 60 { break }
+            cs -= 2; cd = digits(Gallery.hwSys(cs, .semibold))
+        }
+        let cx0 = (Renderer.W - 4 * cd.w - cw) / 2, cy = 184
+        Gallery.hwText(bg, ":", Gallery.hwSys(cs, .semibold), CGFloat(cx0 + 2 * cd.w) + CGFloat(cw) / 2, CGFloat(cy) - cs * 0.07, white)
+        L.items.append(Renderer.Item(6, cd.imgs, cx0, cy - cd.h / 2, type: DataType.hour, dw: cd.w, dh: cd.h, sample: tm.h, pad2: true))
+        L.items.append(Renderer.Item(6, cd.imgs, cx0 + 2 * cd.w + cw, cy - cd.h / 2, type: DataType.minute, dw: cd.w, dh: cd.h, sample: tm.m, pad2: true))
 
-        // hava: derece sağa dayalı, simge sayının soluna yaklaşır
-        let now = ud.object(forKey: "cTemp") as? Int ?? (ud.array(forKey: "hTemp") as? [Int])?.first ?? 21
-        let one = now >= 0 && now < 10, right = 210, ty = Int(wxCard.midY)
-        let td = Renderer.digitSet(Gallery.hwSys(60, .semibold), white, white)
+        // derece
+        let td = digits(Gallery.hwSys(62, .semibold))
         let minus = Bitmap(td.w, td.h)
         minus.ctx.setFillColor(white.cgColor)
         minus.ctx.addPath(UIBezierPath(roundedRect: CGRect(x: CGFloat(td.w) * 0.24, y: CGFloat(td.h) * 0.46, width: CGFloat(td.w) * 0.62, height: 7), cornerRadius: 3.5).cgPath)
@@ -184,27 +224,17 @@ enum Glass {
         let t = Renderer.Item(6, td.imgs, right, ty - td.h / 2, type: Weather.typeTemp, align: Align.right, dw: td.w, dh: td.h, sample: now)
         t.minus = minus; t.tag = "sabit_hava"
         L.items.append(t)
-        let deg = Renderer.textImage(Gallery.hwSys(60, .semibold), "°", white)
-        bg.draw(deg, CGFloat(right - 1), CGFloat(ty - td.h / 2 + 3))
-        let iz = 66, icons = (0..<24).map { Weather.liveIcon($0, iz) }
-        let ic = Renderer.Item(5, icons, (one ? 94 : 80) - iz / 2, ty - iz / 2, type: Weather.typeIcon, sample: WxStamp.nowSlot)
-        ic.tag = "sabit_hava"
-        L.items.append(ic)
-        let edge = Int(wxCard.maxX) - 22, words = names24(25, 128)
-        let wi = Renderer.Item(5, words, edge - words[0].w + 2, 289 - words[0].h / 2, type: Weather.typeIcon, sample: WxStamp.nowSlot)
-        wi.tag = "sabit_hava"
-        L.items.append(wi)
-        Gallery.hwText(bg, "D:\(ud.integer(forKey: "dLo"))°  Y:\(ud.integer(forKey: "dHi"))°", Gallery.hwSys(20, .medium), CGFloat(edge), 317, white, align: Align.right)
-        _ = Gallery.updStamp(&L, x: edge + 3, cy: 345, size: 21, color: white, align: Align.right)
+        let deg = Renderer.textImage(Gallery.hwSys(62, .semibold), "°", white)
+        bg.draw(deg, CGFloat(right - 2), CGFloat(ty - td.h / 2 + 3))
 
         // pil halkası, adım, cevapsız
-        let nd = Renderer.digitSet(Gallery.hwSys(24, .semibold), white, white)
+        let nd = dn   // tarihle aynı rakamlar: dosyaya bir kez girer
         let p = circle(0), rs = 84
         L.items.append(Renderer.Item(5, Gallery.fullRing(rs, 7, UIColor(red: 0.29, green: 0.89, blue: 0.48, alpha: 1), UIColor(white: 1, alpha: 0.25)),
                                      Int(p.midX) - rs / 2, Int(p.midY) - rs / 2, type: Templates.gaugeBattery, sample: 8))
         L.items.append(Renderer.Item(6, nd.imgs, Int(p.midX), Int(p.midY) - nd.h / 2, type: DataType.battery, align: Align.center, dw: nd.w, dh: nd.h, sample: 80))
 
-        let q = circle(1), sd = Renderer.digitSet(Gallery.hwSys(21, .semibold), white, white)
+        let q = circle(1), sd = digits(Gallery.hwSys(24, .semibold))
         Gallery.symAny(bg, ["shoe.fill", "figure.walk"], 24, color(0xFFD166), cx: q.midX, cy: q.minY + 32)
         L.items.append(Renderer.Item(6, sd.imgs, Int(q.midX), Int(q.minY) + 62 - sd.h / 2, type: DataType.steps, align: Align.center, dw: sd.w, dh: sd.h, sample: 7998))
 
@@ -306,7 +336,7 @@ extension FaceCheck {
         for (k, n) in Glass.names.enumerated() {
             guard let t = Gallery.all.first(where: { $0.name == n })?.template else { lines.append("CAM|\(n)|YOK"); continue }
             for g in Array(0...Glass.pals.count) + [Glass.photoId] {
-                var d = Design(); d.template = t; d.showMissed = true; d.showWxTime = false; d.glass = g == 0 ? nil : g
+                var d = Design(); d.template = t; d.showMissed = true; d.showWxTime = false; d.glass = g == 0 ? nil : g; d.linkStyle = g % 2
                 ud.set(g == 2 ? -12 : g == 3 ? 24 : 5, forKey: "cTemp")
                 MissedCalls.count = g % 3 == 0 ? 0 : 5
                 let L = Renderer.layout(d, photo: photo), b = Renderer.bakeSet(L)
