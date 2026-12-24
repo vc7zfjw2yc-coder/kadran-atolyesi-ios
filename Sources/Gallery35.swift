@@ -125,6 +125,7 @@ extension Gallery {
 
     /// Zemin: gönderildiği andaki gökyüzü. Dönüş: kartların saydamlığı ve sönük yazı rengi
     static func hwSky(_ bg: Bitmap, demo: HwDemo? = nil, real: Bool = false, moon: CGPoint = CGPoint(x: 338, y: 134), soft: Bool = false) -> (card: CGFloat, dim: UIColor) {
+        let demo = demo ?? WxPreview.now
         let code = demo?.code ?? (UserDefaults.standard.object(forKey: "cCode") as? Int ?? 2)
         let day = demo?.day ?? WeatherFetcher.dayNow, twi = demo?.twi ?? WeatherFetcher.twilightNow
         let clear = code == 0, partly = code == 1 || code == 2

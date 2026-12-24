@@ -1,0 +1,489 @@
+import SwiftUI
+import UIKit
+
+/// Tema galerisinin bölümleri: 8 düğme ve altlarındaki küçük bölümler. Bütün hava kadranları "Hava"da toplanır.
+/// Kadranların şablon numaraları ve kategorileri değişmez, yalnız galerideki yerleri değişir. Design: Ali Kıyak
+enum GalleryGroup: String, CaseIterable, Identifiable {
+    case fav = "Favoriler", wx = "Hava", apple = "Apple", digital = "Dijital"
+    case analog = "Analog", sport = "Spor", brand = "Markalar", other = "Diğer"
+    var id: String { rawValue }
+
+    var icon: String {
+        switch self {
+        case .fav: return "heart.fill"
+        case .wx: return "cloud.sun.fill"
+        case .apple: return "applewatch"
+        case .digital: return "textformat.123"
+        case .analog: return "clock"
+        case .sport: return "figure.run"
+        case .brand: return "tag"
+        case .other: return "square.grid.2x2"
+        }
+    }
+
+    /// Alt bölümler (boşsa bölüm tek liste)
+    var subs: [String] {
+        switch self {
+        case .wx: return ["Gökyüzü", "Tahminli", "Bilgili", "Harita", "Deneme"]
+        case .apple: return ["Modüler", "Analog", "Dijital", "Çelik kordon"]
+        case .brand: return ["Huawei", "Samsung", "Garmin", "Amazfit", "Xiaomi", "Fitbit"]
+        case .other: return ["Araba", "Doğa", "Uzay", "Deneme"]
+        default: return []
+        }
+    }
+
+    private static let sky: Set<String> = ["Gökyüzü hava 4", "Gökyüzü hava 3", "Gökyüzü hava 3 sabit", "Gökyüzü hava 2", "Gökyüzü hava 2 sabit",
+        "Gökyüzü hava", "Gökyüzü hava sabit", "Sade gökyüzü", "Gerçek hava", "Hareketli hava", "Canlı bulut", "Gökyüzü", "Cam pencere",
+        "Fotoğraflı hava", "Çayır", "Hava gece", "Gece havası", "Yağmurlu gün", "Güneş yolu"]
+    static let forecast: Set<String> = ["Hava ekranı", "Modüler tahmin", "Modüler sade hava", "Hava paneli", "Renkli tahmin", "Hava şeridi",
+        "Modüler hava grafiği", "Modüler ajanda", "Haftalık ajanda", "İnfograf canlı", "Tek kart hava", "Hava ve 3 gün", "İnfograf saatlik hava",
+        "Hava ve gün kartı", "Hava şeritli dijital", "Dişli hava", "Güneşli hava", "Turuncu çift pil", "Mavi halka hava",
+        "Analog ve saatlik yağış", "Hava kartı ve halkalar", "Süper Hava", "Etkinlik paneli"]
+    private static let map: Set<String> = ["Harita", "Harita Pro", "Meşhur yer", "Meşhur yer büyük"]
+    private static let info: Set<String> = ["Hava modüler", "Hava dev simge", "Saat ve hava kartları", "Hava ve halkalar", "Hava kartı ve değerler"]
+    private static let tests: Set<String> = ["Hareket denemesi", "Veri bulucu (deneme)", "Veri bulucu 2 (deneme)", "Veri bulucu 3 (deneme)",
+        "Veri bulucu 4 (deneme)", "Veri bulucu 5 (deneme)"]
+    private static let hands: Set<String> = ["Analog takvim", "Birlik ışıkları", "Siyah altın rakamlı", "Krem analog", "Mor gradyan analog", "İkili analog dijital", "Okyanus mavisi analog",
+        "Turuncu analog rakam", "Gri analog", "Analog halkalar köşe", "Yeşil analog rakam", "İnfograf", "Meridyen", "Metropol",
+        "Tipograf", "Sayılar tek", "Basit", "Çizgiler", "Gradyan", "Köşeli klasik", "Yol bulucu",
+        "Kaşif", "Kaliforniya", "Yardımcı", "Altın kronograf", "Kutup mavisi", "Lavanta analog", "Kırmızı ultra analog",
+        "Beyaz zarif analog", "Turuncu pusula", "İnfograf ajanda", "İnfograf analog", "Lacivert kronograf", "Pusulalı modüler", "Köşe yazılı analog",
+        "Rakamlı yardımcı", "Sade yardımcı", "İnfograf köşe", "Kaliforniya krem", "Faydalı", "Meridyen ak", "Tipografi",
+        "Kronograf pro", "Basit siyah", "Renk paleti", "Kontur", "Metropol krem", "Aktivite analog yeni", "Kronograf siyah",
+        "Saat odası", "Zümrüt", "Nokta kadran", "Su altı", "Siyah beyaz", "Mavi ve turuncu", "Gece modu analog",
+        "Gök mavisi analog", "Şampanya", "Gül altın", "Beyaz rakamlı siyah", "Tam daire halka", "Rüzgâr pusulası", "Analog ve saatlik yağış"]
+
+    /// Kadranın galerideki yeri
+    static func place(_ t: Gallery.T) -> (group: GalleryGroup, sub: String) {
+        let n = t.name
+        if fixedSky(n) { return (.wx, "Deneme") }
+        if tests.contains(n) { return (.other, "Deneme") }
+        if sky.contains(n) { return (.wx, "Gökyüzü") }
+        if forecast.contains(n) { return (.wx, "Tahminli") }
+        if map.contains(n) { return (.wx, "Harita") }
+        if info.contains(n) || t.cat == "Canlı hava" || t.cat == "Hava saatli" { return (.wx, "Bilgili") }
+        if t.cat == "Çelik kordon" { return (.apple, "Çelik kordon") }
+        if t.cat.contains("Apple") {
+            if hands.contains(n) { return (.apple, "Analog") }
+            return (.apple, n.contains("odüler") || n.contains("nfograf") || n.contains("yığın") ? "Modüler" : "Dijital")
+        }
+        switch t.cat {
+        case "Dijital": return (.digital, "")
+        case "Analog": return (.analog, "")
+        case "Spor": return (.sport, "")
+        case "Araba", "Doğa", "Uzay": return (.other, t.cat)
+        default:
+            let b = t.cat.replacingOccurrences(of: " tarzı", with: "")
+            return GalleryGroup.brand.subs.contains(b) ? (.brand, b) : (.other, "Deneme")
+        }
+    }
+
+    static func faces(_ g: GalleryGroup, _ sub: String, favs: [Int]) -> [Gallery.T] {
+        if g == .fav { return favs.compactMap { f in Gallery.all.first { $0.template == f } } }
+        return Gallery.all.filter { let p = place($0); return p.group == g && (g.subs.isEmpty || p.sub == sub) }.sorted { $0.template > $1.template }
+    }
+
+    static func search(_ q: String) -> [Gallery.T] {
+        let tr = Locale(identifier: "tr_TR")
+        return Gallery.all.filter { $0.name.range(of: q, options: [.caseInsensitive, .diacriticInsensitive], range: nil, locale: tr) != nil }
+    }
+
+    /// Gökyüzü hep aynı kalan örnek kadranlar
+    static func fixedSky(_ n: String) -> Bool { n.hasPrefix("Deneme: ") || n.hasPrefix("Sade: ") }
+}
+
+/// Hava kadranının özelliği: yeşil uygulama açılmadan, turuncu kadran yüklenince değişir, gri hep aynı
+struct FaceFeature: Identifiable {
+    enum Kind { case live, load, fixed }
+    let kind: Kind, text: String
+    var id: String { text }
+    var color: Color {
+        switch kind {
+        case .live: return Color(red: 0.19, green: 0.82, blue: 0.35)
+        case .load: return Color(red: 1, green: 0.62, blue: 0.04)
+        case .fixed: return Color(white: 0.55)
+        }
+    }
+
+    /// Özellikler kadranın kendisine bakılarak yazılır
+    static func of(_ t: Int, _ L: Renderer.Layout) -> [FaceFeature] {
+        guard let n = Gallery.name(t) else { return [] }
+        var o: [FaceFeature] = []
+        let liveSky = LiveSky.has(L)
+        if liveSky { o.append(.init(kind: .load, text: "Semt yükleyince")) }
+        else if L.items.contains(where: { $0.kind == 6 && $0.type == LiveText.typeCity }) { o.append(.init(kind: .live, text: "Semt kendiliğinden")) }
+        else if Renderer.hasOwnCity(t) { o.append(.init(kind: .load, text: "Semt yükleyince")) }
+        let skies = SkyHours.kind(n) != nil, fc = GalleryGroup.forecast.contains(n)
+        if GalleryGroup.fixedSky(n) { o.append(.init(kind: .fixed, text: "Gökyüzü hep aynı")) }
+        else if liveSky { o.append(.init(kind: .live, text: "Gökyüzü kendiliğinden")) }
+        else if skies { o.append(.init(kind: .load, text: fc ? "Gökyüzü, tahmin yükleyince" : "Gökyüzü yükleyince")) }
+        else if fc { o.append(.init(kind: .load, text: "Tahmin yükleyince")) }
+        else if Gallery.baked(t) { o.append(.init(kind: .load, text: "Arka plan yükleyince")) }
+        if o.count < 2, L.items.contains(where: { $0.kind == 6 && $0.type == Weather.typeTemp }) { o.insert(.init(kind: .live, text: "Derece kendiliğinden"), at: 0) }
+        return o
+    }
+}
+
+/// Galeri için örnek hava: yalnız o iş parçacığında geçerlidir, saate giden kadranı etkilemez
+enum WxPreview {
+    private static let key = "kadran.wxPreview"
+    static var now: Gallery.HwDemo? {
+        get { Thread.current.threadDictionary[key] as? Gallery.HwDemo }
+        set { if let v = newValue { Thread.current.threadDictionary[key] = v } else { Thread.current.threadDictionary.removeObject(forKey: key) } }
+    }
+}
+
+/// Hangi saatte hangi gökyüzü: gün doğumu ve batımına göre
+enum SkyHours {
+    enum Kind { case drawn, photo, dayNight }
+    static func kind(_ n: String) -> Kind? {
+        switch n {
+        case "Gökyüzü hava 4", "Gökyüzü hava 3", "Gökyüzü hava 3 sabit", "Sade gökyüzü", "Hava ekranı": return .drawn
+        case "Gökyüzü hava", "Gökyüzü hava sabit", "Gökyüzü hava 2", "Gökyüzü hava 2 sabit": return .photo
+        case "Gerçek hava", "Hareketli hava": return .dayNight
+        default: return nil
+        }
+    }
+
+    struct Look: Identifiable { let id: String; let label: String; let demo: Gallery.HwDemo }
+    struct Part: Identifiable { let id: String; let from: Int?; let to: Int?; let now: Bool; let looks: [Look]
+        var hours: String { guard let a = from, let b = to else { return "" }; return SkyHours.hm(a) + " – " + SkyHours.hm(b) } }
+
+    static func hm(_ m: Int) -> String { let v = (m + 1440) % 1440; return String(format: "%02d:%02d", v / 60, v % 60) }
+    private static func mins(_ k: String) -> Int? {
+        guard let t = (UserDefaults.standard.stringArray(forKey: k) ?? []).first else { return nil }
+        let p = t.split(separator: ":").compactMap { Int($0) }
+        return p.count == 2 ? p[0] * 60 + p[1] : nil
+    }
+
+    private static func look(_ code: Int, _ day: Bool, _ twi: Bool, _ label: String) -> Look {
+        let text = code == 0 ? (day ? "Güneşli" : "Açık") : code == 2 ? "Parçalı bulutlu" : code == 3 ? "Bulutlu" : "Yağmurlu"
+        return Look(id: "\(code)-\(day)-\(twi)", label: label, demo: .init(code: code, day: day, twi: twi, text: text))
+    }
+
+    static func parts(_ k: Kind) -> [Part] {
+        let r = mins("xRise"), s = mins("xSet")
+        let day = WeatherFetcher.dayNow, twi = WeatherFetcher.twilightNow, am = Calendar.current.component(.hour, from: Date()) < 12
+        let dayLooks = [look(0, true, false, "Güneşli"), look(2, true, false, "Parçalı"), look(3, true, false, "Bulutlu"), look(63, true, false, "Yağmurlu")]
+        let nightLooks = [look(0, false, false, "Açık"), look(2, false, false, "Parçalı"), look(3, false, false, "Bulutlu")]
+        if k == .dayNight {
+            return [Part(id: "Gündüz", from: r, to: s, now: day, looks: dayLooks), Part(id: "Gece", from: s, to: r, now: !day, looks: nightLooks)]
+        }
+        // fotoğraflı gökyüzlerinde açık ve parçalı akşam aynı fotoğraf
+        let twiLooks = k == .photo ? [look(0, false, true, "Açık, parçalı"), look(3, false, true, "Bulutlu")]
+            : [look(0, false, true, "Açık"), look(2, false, true, "Parçalı"), look(3, false, true, "Bulutlu")]
+        return [Part(id: "Sabah", from: r.map { $0 - 60 }, to: r, now: twi && am, looks: twiLooks),
+                Part(id: "Gündüz", from: r, to: s, now: day, looks: dayLooks),
+                Part(id: "Akşam", from: s, to: s.map { $0 + 60 }, now: twi && !am, looks: twiLooks),
+                Part(id: "Gece", from: s.map { $0 + 60 }, to: r.map { $0 - 60 }, now: !day && !twi, looks: nightLooks)]
+    }
+}
+
+/// Bir kadranın bütün gökyüzlerinin küçük resimleri
+final class SkyThumbs: ObservableObject {
+    @Published var images: [String: UIImage] = [:]
+    private let q = DispatchQueue(label: "kadran.skythumbs", qos: .userInitiated)
+    private var started = false
+
+    func load(_ t: Int, _ base: Design, _ parts: [SkyHours.Part]) {
+        guard !started else { return }
+        started = true
+        var d = base; d.template = t
+        var seen = Set<String>()
+        for l in parts.flatMap({ $0.looks }) where seen.insert(l.id).inserted {
+            q.async { [weak self] in
+                guard self != nil else { return }
+                WxPreview.now = l.demo
+                let img = Renderer.compose(Renderer.layout(d, photo: nil)).scaled(164, 200)
+                WxPreview.now = nil
+                let ui = UIImage(cgImage: img.cgImage)
+                DispatchQueue.main.async { self?.images[l.id] = ui }
+            }
+        }
+    }
+}
+
+/// "Saatleri gör" sayfası
+struct SkyHoursView: View {
+    let face: Gallery.T
+    let design: Design
+    let features: [FaceFeature]
+    let choose: (Int) -> Void
+    @Environment(\.dismiss) private var dismiss
+    @StateObject private var thumbs = SkyThumbs()
+    private let accent = Color(red: 0.48, green: 0.36, blue: 1)
+    private let cols = [GridItem](repeating: GridItem(.flexible(), spacing: 8), count: 4)
+
+    var body: some View {
+        let kind = SkyHours.kind(face.name) ?? .drawn
+        let parts = SkyHours.parts(kind)
+        NavigationView {
+            VStack(spacing: 0) {
+                ScrollView {
+                    VStack(spacing: 10) {
+                        HStack(spacing: 16) { ForEach(features) { FeatureLine(f: $0) } }.padding(.bottom, 4)
+                        ForEach(parts) { p in partCard(p) }
+                        Text(note).font(.footnote).foregroundColor(.gray).multilineTextAlignment(.center).padding(.vertical, 6)
+                    }
+                    .padding(16)
+                }
+                Button { dismiss(); choose(face.template) } label: {
+                    Text("Bu kadranı seç").font(.headline).foregroundColor(.white).frame(maxWidth: .infinity).frame(height: 50)
+                        .background(RoundedRectangle(cornerRadius: 16).fill(accent))
+                }
+                .buttonStyle(.plain).padding(.horizontal, 16).padding(.bottom, 10)
+            }
+            .navigationTitle(face.name)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .navigationBarTrailing) { Button("Kapat") { dismiss() } } }
+        }
+        .preferredColorScheme(.dark)
+        .onAppear { thumbs.load(face.template, design, parts) }
+    }
+
+    private var note: String {
+        "Saatler bugünün güneşine göre. " + (face.name == LiveSky.faceName ? "Saatte değişmesi yarım saati bulabilir."
+            : "Gökyüzünün değişmesi için kadranın yeniden yüklenmesi gerekir.")
+    }
+
+    private func partCard(_ p: SkyHours.Part) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 9) {
+                Text(p.id).font(.system(size: 16, weight: .bold))
+                Text(p.hours).font(.system(size: 15)).foregroundColor(Color(white: 0.77))
+                Spacer()
+                if p.now {
+                    Text("Şimdi").font(.system(size: 12, weight: .semibold)).padding(.horizontal, 9).padding(.vertical, 3).background(Capsule().fill(accent))
+                }
+            }
+            LazyVGrid(columns: cols, spacing: 8) {
+                ForEach(p.looks) { l in
+                    VStack(spacing: 4) {
+                        ZStack {
+                            RoundedRectangle(cornerRadius: 14).fill(Color.black)
+                            if let i = thumbs.images[l.id] {
+                                Image(uiImage: i).resizable().aspectRatio(410.0 / 502.0, contentMode: .fit).clipShape(RoundedRectangle(cornerRadius: 14))
+                            } else { ProgressView() }
+                        }
+                        .aspectRatio(410.0 / 502.0, contentMode: .fit)
+                        Text(l.label).font(.system(size: 12)).foregroundColor(Color(white: 0.77)).lineLimit(1).minimumScaleFactor(0.7)
+                    }
+                }
+            }
+        }
+        .padding(12)
+        .background(RoundedRectangle(cornerRadius: 18).fill(Color(white: 0.15)))
+        .overlay(RoundedRectangle(cornerRadius: 18).stroke(p.now ? accent : Color.clear, lineWidth: 2))
+    }
+}
+
+/// Renkli nokta ve yazı
+struct FeatureLine: View {
+    let f: FaceFeature
+    var body: some View {
+        HStack(spacing: 6) {
+            Circle().fill(f.color).frame(width: 8, height: 8)
+            Text(f.text).font(.system(size: 12.5)).foregroundColor(Color(white: 0.77)).lineLimit(1).minimumScaleFactor(0.75)
+        }
+    }
+}
+
+/// Kadranların küçük resimleri ve özellikleri
+final class ThumbCache: ObservableObject {
+    @Published var images: [Int: UIImage] = [:]
+    @Published var features: [Int: [FaceFeature]] = [:]
+    private let q = DispatchQueue(label: "kadran.thumbs", qos: .userInitiated)
+    private var pending = Set<Int>()
+
+    func load(_ t: Int, _ base: Design) {
+        guard images[t] == nil, !pending.contains(t) else { return }
+        pending.insert(t)
+        var d = base; d.template = t
+        q.async {
+            let L = Renderer.layout(d, photo: nil)
+            let img = Renderer.compose(L).scaled(164, 200)
+            let ui = UIImage(cgImage: img.cgImage), fs = FaceFeature.of(t, L)
+            DispatchQueue.main.async { self.images[t] = ui; self.features[t] = fs; self.pending.remove(t) }
+        }
+    }
+}
+
+/// Tema galerisi ekranı
+struct GalleryView: View {
+    let design: Design
+    let choose: (Int) -> Void
+    var custom: (() -> Void)? = nil
+    @State private var group: GalleryGroup = (UserDefaults.standard.array(forKey: "favs") as? [Int] ?? []).isEmpty ? .wx : .fav
+    @State private var subs: [String: String] = [:]
+    @State private var query = ""
+    @State private var favs: [Int] = UserDefaults.standard.array(forKey: "favs") as? [Int] ?? []
+    @State private var hoursFor: Gallery.T? = nil
+    @StateObject private var cache = ThumbCache()
+    private let accent = Color(red: 0.48, green: 0.36, blue: 1)
+    private let box = Color(white: 0.16)
+    private let cols = [GridItem(.flexible(), spacing: 14), GridItem(.flexible(), spacing: 14)]
+    private let groupCols = [GridItem](repeating: GridItem(.flexible(), spacing: 8), count: 4)
+
+    private var text: String { query.trimmingCharacters(in: .whitespaces) }
+    private var sub: String { subs[group.rawValue] ?? group.subs.first ?? "" }
+    private var shown: [Gallery.T] { text.isEmpty ? GalleryGroup.faces(group, sub, favs: favs) : GalleryGroup.search(text) }
+
+    private func toggleFav(_ t: Int) {
+        if let i = favs.firstIndex(of: t) { favs.remove(at: i) } else { favs.append(t) }
+        UserDefaults.standard.set(favs, forKey: "favs")
+    }
+
+    var body: some View {
+        NavigationView {
+            VStack(spacing: 12) {
+                topRow
+                if text.isEmpty {
+                    groupGrid
+                    if !group.subs.isEmpty { subRow }
+                    if group == .wx { legend }
+                }
+                ScrollView {
+                    LazyVGrid(columns: cols, alignment: .center, spacing: 18) {
+                        ForEach(shown) { t in card(t) }
+                    }
+                    .padding(.horizontal, 16).padding(.top, 4).padding(.bottom, 16)
+                    if !text.isEmpty && shown.isEmpty {
+                        Text("Bu adda kadran yok.").font(.callout).foregroundColor(.gray).padding(30)
+                    } else if text.isEmpty && group == .fav && favs.isEmpty {
+                        Text("Henüz favorin yok. Beğendiğin kadranın adının yanındaki kalbe dokun, burada durur.")
+                            .font(.callout).foregroundColor(.gray).multilineTextAlignment(.center).padding(30)
+                    }
+                    Text("Bir temaya dokun, sonra ana ekranda Saate gönder'e bas. Design: Ali Kıyak")
+                        .font(.footnote).foregroundColor(.gray).multilineTextAlignment(.center).padding(.horizontal, 16).padding(.bottom, 20)
+                }
+                .id(text.isEmpty ? group.rawValue + sub : "ara")   // bölüm değişince liste baştan başlasın
+            }
+            .padding(.top, 8)
+            .navigationTitle("Tema galerisi")
+            .navigationBarTitleDisplayMode(.inline)
+        }
+        .preferredColorScheme(.dark)
+        .sheet(item: $hoursFor) { t in
+            SkyHoursView(face: t, design: design, features: cache.features[t.template] ?? [], choose: choose)
+        }
+    }
+
+    private var topRow: some View {
+        HStack(spacing: 8) {
+            HStack(spacing: 8) {
+                Image(systemName: "magnifyingglass").foregroundColor(.gray)
+                TextField("Kadran ara", text: $query).font(.system(size: 16)).autocorrectionDisabled().submitLabel(.done)
+                if !query.isEmpty {
+                    Button { query = "" } label: { Image(systemName: "xmark.circle.fill").foregroundColor(.gray) }.buttonStyle(.plain)
+                }
+            }
+            .padding(.horizontal, 12).frame(height: 42).background(RoundedRectangle(cornerRadius: 13).fill(box))
+            if let custom = custom {
+                Button(action: custom) {
+                    HStack(spacing: 6) {
+                        Image(systemName: "paintbrush.pointed.fill").font(.system(size: 14))
+                        Text("Kendi kadranın").font(.system(size: 14, weight: .medium)).lineLimit(1)
+                    }
+                    .foregroundColor(.white).padding(.horizontal, 12).frame(height: 42).background(RoundedRectangle(cornerRadius: 13).fill(box))
+                }
+                .buttonStyle(.plain).fixedSize()
+            }
+        }
+        .padding(.horizontal, 16)
+    }
+
+    private var groupGrid: some View {
+        LazyVGrid(columns: groupCols, spacing: 8) {
+            ForEach(GalleryGroup.allCases) { g in
+                let on = g == group
+                Button { group = g } label: {
+                    VStack(spacing: 5) {
+                        Image(systemName: g.icon).font(.system(size: 20)).frame(height: 24)
+                        Text(g.rawValue).font(.system(size: 12.5, weight: .medium)).lineLimit(1)
+                    }
+                    .foregroundColor(on ? .white : Color(white: 0.84))
+                    .frame(maxWidth: .infinity).frame(height: 64)
+                    .background(RoundedRectangle(cornerRadius: 15).fill(on ? accent.opacity(0.5) : box))
+                    .overlay(RoundedRectangle(cornerRadius: 15).stroke(on ? accent : Color.clear, lineWidth: 1.5))
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .padding(.horizontal, 16)
+    }
+
+    private var subRow: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 4) {
+                ForEach(group.subs, id: \.self) { s in
+                    let on = s == sub
+                    Button { subs[group.rawValue] = s } label: {
+                        Text(s).font(.system(size: 14, weight: .medium)).padding(.horizontal, 11).frame(height: 32)
+                            .foregroundColor(on ? .black : Color(white: 0.72)).background(Capsule().fill(on ? Color.white : Color.clear))
+                            .contentShape(Capsule())
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .padding(.horizontal, 16)
+        }
+    }
+
+    private var legend: some View {
+        HStack {
+            FeatureLine(f: FaceFeature(kind: .live, text: "Uygulamayı açmadan değişir"))
+            Spacer(minLength: 6)
+            FeatureLine(f: FaceFeature(kind: .load, text: "Kadran yüklenince değişir"))
+        }
+        .padding(.horizontal, 16)
+    }
+
+    private func card(_ t: Gallery.T) -> some View {
+        let sel = design.template == t.template, fav = favs.contains(t.template)
+        let isWx = GalleryGroup.place(t).group == .wx
+        return VStack(alignment: .leading, spacing: 5) {
+            Button { choose(t.template) } label: {
+                ZStack {
+                    RoundedRectangle(cornerRadius: 26).fill(Color(white: 0.09))
+                    if let img = cache.images[t.template] {
+                        Image(uiImage: img).resizable().aspectRatio(410.0 / 502.0, contentMode: .fit)
+                            .clipShape(RoundedRectangle(cornerRadius: 20)).padding(6)
+                    } else { ProgressView() }
+                }
+                .aspectRatio(410.0 / 502.0, contentMode: .fit)
+                .overlay(RoundedRectangle(cornerRadius: 26).stroke(sel ? accent : Color(white: 0.2), lineWidth: sel ? 3 : 1))
+            }
+            .buttonStyle(.plain)
+            HStack(spacing: 4) {
+                Text(t.name).font(.system(size: 15, weight: .semibold)).foregroundColor(.white).lineLimit(1).minimumScaleFactor(0.75)
+                Spacer(minLength: 0)
+                Button { withAnimation { toggleFav(t.template) } } label: {
+                    Image(systemName: fav ? "heart.fill" : "heart").font(.system(size: 19))
+                        .foregroundColor(fav ? Color(red: 1, green: 0.3, blue: 0.4) : Color(white: 0.6))
+                        .frame(width: 36, height: 34).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            }
+            .padding(.leading, 4)
+            if isWx {
+                VStack(alignment: .leading, spacing: 4) {
+                    ForEach(cache.features[t.template] ?? []) { FeatureLine(f: $0) }
+                    if SkyHours.kind(t.name) != nil {
+                        Button { hoursFor = t } label: {
+                            HStack(spacing: 3) {
+                                Text("Saatleri gör").font(.system(size: 13.5, weight: .semibold))
+                                Image(systemName: "chevron.right").font(.system(size: 10, weight: .bold))
+                            }
+                            .foregroundColor(Color(red: 0.68, green: 0.6, blue: 1)).padding(.vertical, 5).contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+                .padding(.leading, 4)
+            }
+        }
+        .frame(maxHeight: .infinity, alignment: .top)
+        .onAppear { cache.load(t.template, design) }
+    }
+}

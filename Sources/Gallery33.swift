@@ -225,7 +225,22 @@ extension Gallery {
     // MARK: 5 · Gerçek hava: arka planda havaya göre gerçek fotoğraf (Commons, kamu malı / CC0)
 
     /// Şu anki havanın fotoğraf adı (wx_<ad>.jpg, derlemede uygulamaya konur)
-    static var skyOverride: String? = nil   // denetim: belli bir havanın görünümü
+    private static var skyForced: String? = nil
+    /// denetim: belli bir havanın görünümü; galeride "Saatleri gör" örnek havası (WxPreview)
+    static var skyOverride: String? {
+        get {
+            guard let p = WxPreview.now else { return skyForced }
+            let photo = p.code <= 2 && p.twi
+            if photo { return "alacakaranlik" }
+            switch p.code {
+            case 0: return p.day ? "gunesli" : "acik_gece"
+            case 1, 2: return p.day ? "parcali_gunduz" : "parcali_gece"
+            case 3: return p.day ? "bulutlu" : "bulutlu_gece"
+            default: return "yagmurlu"
+            }
+        }
+        set { skyForced = newValue }
+    }
     static func skyPhotoName() -> String {
         if let o = skyOverride { return o }
         let d = UserDefaults.standard
@@ -242,6 +257,8 @@ extension Gallery {
     }
     static func skyPhoto(_ set: String = "wx", alt: Bool = false) -> CGImage? {
         var n = skyPhotoName()
+        // örnek hava: manzara fotoğraflarında (Gerçek hava) güneşli ve bulutlu gece ayrı değil
+        if set == "wx", WxPreview.now != nil { n = ["gunesli": "acik_gunduz", "bulutlu_gece": "bulutlu", "alacakaranlik": "acik_gece"][n] ?? n }
         // Gökyüzü hava: bulutlu gecenin kendi fotoğrafı var
         if set == "wx2", n == "bulutlu", skyOverride == nil, !WeatherFetcher.dayNow { n = "bulutlu_gece" }
         // Gökyüzü hava: açık gündüz güneş parlıyorsa güneşli fotoğraf, parlamıyorsa (sabah, pus) mavi gökyüzü
