@@ -284,6 +284,7 @@ struct SmartView: View {
                     note("Telefonun pili bu sınırın altına düşünce saate mesaj gönderir.")
                     Toggle("Saatin pili azaldı uyarısı", isOn: $watchLow).tint(acc)
                     note("Saatin pili %20'nin altına düşünce telefona bildirim gelir.")
+                    BatteryAlertRows(acc: acc)
                     Toggle("Şarj durumunu saate yaz", isOn: $chargeMsg).tint(acc)
                     note("Saat şarjdayken saate mesaj gelir: başlayınca, %50 ve %80'de kaçta dolacağı, dolunca \"Saat doldu\". Uygulama arka planda açık olmalı.")
                     Toggle("Su içme hatırlatıcısı", isOn: $water).tint(acc)

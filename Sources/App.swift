@@ -148,7 +148,7 @@ final class Model: ObservableObject {
         // kalıcı bağlantı: saatte bağlantı simgesi dolu kalır; bağlantı her kurulduğunda (arka planda da) eskiyse güncelle
         up.onLinked = { [weak self] in self?.linked() }
         up.onLinkUp = { UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: ["kopma"]) }
-        up.onBattery = { [weak self] v in BatteryLog.add(v); self?.battery = v; self?.shareBattery(v); self?.watchBatteryCheck(v); self?.watchChargeCheck(v); self?.watchHealthCheck() }
+        up.onBattery = { [weak self] v in BatteryLog.add(v); self?.battery = v; self?.shareBattery(v); self?.watchBatteryCheck(v); self?.watchChargeCheck(v); self?.watchHealthCheck(); BatteryForecast.check() }
         up.onHealth = { [weak self] a, b in HealthLog.merge(a, b); self?.objectWillChange.send() }
         // bağlantı koptu uyarısı: 1 dakika içinde geri bağlanmazsa telefona bildirim
         up.onDisconnect = {
@@ -1105,13 +1105,21 @@ struct ContentView: View {
     }
 
     var heroCard: some View {
-        HStack(spacing: 18) {
+        VStack(spacing: 14) {
+            heroTop
+            BatteryRows(battery: m.battery, stamp: m.lastSync, open: $showBattery)
+        }
+        .padding(18)
+        .background(RoundedRectangle(cornerRadius: 24).fill(ContentView.cardFill))
+    }
+    var heroTop: some View {
+        HStack(spacing: 16) {
             Button { showBattery = true } label: {
                 ZStack {
                     let v = m.battery ?? 0
                     Circle().stroke(Color.tone(0.24), lineWidth: 8)
                     Circle().trim(from: 0, to: CGFloat(v) / 100)
-                        .stroke(v > 20 ? Color(red: 0.19, green: 0.82, blue: 0.35) : Color.red, style: StrokeStyle(lineWidth: 8, lineCap: .round)).rotationEffect(.degrees(-90))
+                        .stroke(v >= 25 ? Color(red: 0.19, green: 0.82, blue: 0.35) : Color.red, style: StrokeStyle(lineWidth: 8, lineCap: .round)).rotationEffect(.degrees(-90))
                     Text(m.battery.map { "%\($0)" } ?? "—").font(.system(size: 22, weight: .bold)).foregroundColor(.uiInk)
                 }
                 .frame(width: 84, height: 84)
@@ -1120,15 +1128,14 @@ struct ContentView: View {
             VStack(alignment: .leading, spacing: 5) {
                 Text(watchName).font(.system(size: 21, weight: .bold)).lineLimit(1).minimumScaleFactor(0.7)
                 HStack(spacing: 7) { dot; Text(linked ? "Bağlı" : "Bağlı değil") }.font(.system(size: 14.5)).foregroundColor(Color.tone(0.77))
-                Text("Son hava: " + (m.lastSync.map { $0.formatted(date: .omitted, time: .shortened) } ?? "—")).font(.system(size: 14.5)).foregroundColor(Color.tone(0.77))
+                Text("Son hava: " + (m.lastSync.map { $0.formatted(date: .omitted, time: .shortened) } ?? "—")).font(.system(size: 14.5)).foregroundColor(Color.tone(0.77)).lineLimit(1).minimumScaleFactor(0.8)
             }
             Spacer(minLength: 0)
             Button("Saati seç", action: pickWatch).font(.system(size: 14, weight: .medium)).foregroundColor(.uiInk)
                 .padding(.horizontal, 13).frame(height: 34).background(Capsule().fill(Color.tone(0.24))).buttonStyle(.plain)
                 .fixedSize().frame(maxHeight: .infinity, alignment: .top)
         }
-        .padding(18).fixedSize(horizontal: false, vertical: true)
-        .background(RoundedRectangle(cornerRadius: 24).fill(ContentView.cardFill))
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     // 2. sekme: saatin kendisi
