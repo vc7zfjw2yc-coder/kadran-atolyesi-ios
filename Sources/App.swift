@@ -940,9 +940,9 @@ struct ContentView: View {
         var id: String { rawValue }
         var title: String {
             switch self {
-            case .sablon: return "Şablon, yazı tipi ve renk"
+            case .sablon: return "Yazı tipi ve renk"
             case .arka: return "Arka plan ve renk"
-            case .goster: return "Kadranda göster"
+            case .goster: return "Kadranda görünenler"
             case .baglanti: return "Bağlantı simgesi"
             case .pil: return "Pil simgesi"
             case .simgeler: return "Simgeler"
@@ -961,108 +961,137 @@ struct ContentView: View {
     @State var noticeTitle = ""
     @State var noticeBody = ""
 
-    func tile(_ icon: String, _ title: String, _ sub: String, _ action: @escaping () -> Void) -> some View {
+    static let violet = Color(red: 0.48, green: 0.36, blue: 1)
+    static let cardFill = Color(white: 0.13).opacity(0.94)
+
+    /// Renkli simge, ad ve sağda kısa değer: liste satırı
+    func row(_ icon: String, _ color: Color, _ title: String, _ value: String = "", _ action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            VStack(alignment: .leading, spacing: 8) {
-                Image(systemName: icon).font(.title2).foregroundColor(acc)
-                Text(title).font(.subheadline.weight(.semibold)).foregroundColor(.white).lineLimit(2).multilineTextAlignment(.leading)
-                Text(sub).font(.caption).foregroundColor(.gray).lineLimit(1)
+            HStack(spacing: 13) {
+                rowIcon(icon, color)
+                Text(title).font(.system(size: 17, weight: .medium)).foregroundColor(.white).lineLimit(1).minimumScaleFactor(0.8).layoutPriority(1)
+                Spacer(minLength: 6)
+                Text(value).font(.system(size: 14.5)).foregroundColor(Color(white: 0.62)).lineLimit(1)
+                Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundColor(Color(white: 0.42))
             }
-            .frame(maxWidth: .infinity, minHeight: 96, alignment: .topLeading)
-            .padding(14)
-            .background(RoundedRectangle(cornerRadius: 18).fill(Color(white: 0.1)))
-            .overlay(RoundedRectangle(cornerRadius: 18).stroke(Color(white: 0.16)))
+            .padding(.horizontal, 14).frame(height: 56).contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+    }
+    func rowIcon(_ icon: String, _ color: Color) -> some View {
+        Image(systemName: icon).font(.system(size: 16, weight: .semibold)).foregroundColor(.white)
+            .frame(width: 32, height: 32).background(RoundedRectangle(cornerRadius: 9).fill(color))
+    }
+    var line: some View { Rectangle().fill(Color(white: 0.24)).frame(height: 0.7).padding(.leading, 59) }
+    func card<V: View>(@ViewBuilder _ v: () -> V) -> some View {
+        VStack(spacing: 0, content: v).background(RoundedRectangle(cornerRadius: 20).fill(ContentView.cardFill))
     }
 
     @State var tab = 0
 
-    func header(_ t: String, _ sub: String? = nil) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(t).font(.system(size: 30, weight: .bold))
-            if let sub = sub { Text(sub).font(.footnote).foregroundColor(.gray) }
-        }
-    }
+    func header(_ t: String) -> some View { Text(t).font(.system(size: 31, weight: .bold)) }
     func group(_ t: String) -> some View {
-        Text(t.uppercased()).font(.caption.weight(.semibold)).foregroundColor(Color(white: 0.55)).padding(.top, 8)
-    }
-    func grid<V: View>(@ViewBuilder _ v: () -> V) -> some View {
-        LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12, content: v)
+        Text(t).font(.system(size: 14, weight: .semibold)).foregroundColor(Color(white: 0.62)).padding(.leading, 6).padding(.top, 8)
     }
     var credit: some View {
-        Text("Design: Ali Kıyak").font(.footnote).foregroundColor(Color(white: 0.42)).frame(maxWidth: .infinity).padding(.top, 10)
+        Text("Design: Ali Kıyak").font(.footnote).foregroundColor(Color(white: 0.42)).frame(maxWidth: .infinity).padding(.top, 6)
     }
-    /// saat seçimi ve gönder düğmesi (Kadran sekmesinde)
-    var sendCard: some View {
-        VStack(spacing: 8) {
-            watchRow
-            Button { m.send() } label: {
-                Text(m.busy ? "Gönderiliyor…" : "Saate gönder").font(.subheadline.weight(.semibold))
-                    .frame(maxWidth: .infinity).frame(height: 40)
-                    .background(Capsule().fill(Color(red: 0.48, green: 0.36, blue: 1)))
-                    .foregroundColor(.white)
-            }
-            .disabled(m.busy)
-            // favoriler arasında sırayla gezinme (saat bizim kadranlardan yalnız birini tutuyor)
-            if !(UserDefaults.standard.array(forKey: "favs") as? [Int] ?? []).isEmpty {
-                Button { _ = m.nextFavorite() } label: {
-                    Label("Sıradaki favori kadran", systemImage: "forward.fill").font(.footnote.weight(.semibold))
-                        .frame(maxWidth: .infinity).frame(height: 34)
-                        .background(Capsule().stroke(Color(red: 0.48, green: 0.36, blue: 1), lineWidth: 1.5))
-                        .foregroundColor(Color(red: 0.62, green: 0.52, blue: 1))
-                }
-                .disabled(m.busy)
-            }
-            statusLine
-        }
-        .padding(10)
-        .background(RoundedRectangle(cornerRadius: 16).fill(Color(white: 0.08)))
+
+    var linked: Bool { m.deviceId != nil && m.deviceName.contains("bağlı") }
+    var watchName: String {
+        m.deviceId == nil ? "Saat seçilmedi" : m.deviceName.replacingOccurrences(of: " (bağlı)", with: "").replacingOccurrences(of: " (kayıtlı)", with: "")
     }
-    var watchRow: some View {
-        HStack {
-            // bağlıysa renkli, değilse soluk; "(bağlı)" yazısı gösterilmez
-            let on = m.deviceId != nil && m.deviceName.contains("bağlı")
-            let nm = m.deviceName.replacingOccurrences(of: " (bağlı)", with: "").replacingOccurrences(of: " (kayıtlı)", with: "")
-            Image(systemName: "applewatch").foregroundColor(on ? acc : Color(white: 0.35))
-            Text(m.deviceId == nil ? "Saat seçilmedi" : nm).font(.footnote).foregroundColor(on ? .white : Color(white: 0.45))
-            Spacer()
-            Button("Saati seç") { m.up.scan(); showDevices = true }
-                .font(.footnote).padding(.horizontal, 12).padding(.vertical, 5)
-                .background(Capsule().fill(Color(white: 0.18)))
-        }
+    var dot: some View { Circle().fill(linked ? Color(red: 0.19, green: 0.82, blue: 0.35) : Color(white: 0.4)).frame(width: 8, height: 8) }
+    func pickWatch() { m.up.scan(); showDevices = true }
+
+    var favList: [Int] { UserDefaults.standard.array(forKey: "favs") as? [Int] ?? [] }
+    func toggleFav() {
+        var f = favList
+        if let i = f.firstIndex(of: m.d.template) { f.remove(at: i) } else { f.append(m.d.template) }
+        UserDefaults.standard.set(f, forKey: "favs")
+        favRev += 1
+    }
+    @State var favRev = 0
+    var faceName: String { Gallery.name(m.d.template) ?? Renderer.templates[min(m.d.template, Renderer.templates.count - 1)] }
+
+    /// Başarılı gönderim tek satır; uyarı ya da hata varsa bütün yazı
+    var shortStatus: String? {
+        let s = m.status
+        guard !m.busy, s.hasPrefix("Kadran ve hava durumu saate gönderildi. ("), !["Dikkat", "küçültüldü", "yumuşatıldı", "çıkarıldı"].contains(where: { s.contains($0) }),
+              let a = s.firstIndex(of: "("), let b = s[a...].range(of: " KB") else { return nil }
+        let f = DateFormatter(); f.dateFormat = "HH:mm"
+        let at = (UserDefaults.standard.object(forKey: "lastFace") as? Date).map { " · " + f.string(from: $0) } ?? ""
+        return "✓ Gönderildi" + at + " · " + String(s[s.index(after: a)..<b.upperBound])
     }
     @ViewBuilder var statusLine: some View {
-        if m.busy || m.progress > 0 { ProgressView(value: m.progress).tint(acc) }
-        if !m.status.isEmpty { Text(m.status).font(.caption).foregroundColor(m.statusColor).frame(maxWidth: .infinity, alignment: .leading) }
+        if m.busy { ProgressView(value: m.progress).tint(ContentView.violet) }
+        if let s = shortStatus {
+            Text(s).font(.footnote).foregroundColor(m.statusColor).frame(maxWidth: .infinity, alignment: .leading).padding(.leading, 4)
+        } else if !m.status.isEmpty {
+            Text(m.status).font(.caption).foregroundColor(m.statusColor).frame(maxWidth: .infinity, alignment: .leading).padding(.leading, 4)
+        }
     }
 
     // 1. sekme: kadranı seç, düzenle, gönder
     var faceTab: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 14) {
-                header("Kadran")
-                watch.frame(maxWidth: .infinity)
+            VStack(alignment: .leading, spacing: 12) {
                 HStack {
-                    Text("Öğeleri önizlemede sürükleyerek taşıyabilirsin").font(.footnote).foregroundColor(.gray)
+                    header("Kadran")
                     Spacer()
-                    if m.d.hasOffsets { Button("Sıfırla") { m.d.resetOffsets() }.font(.footnote) }
+                    Button(action: pickWatch) {
+                        HStack(spacing: 7) { dot; Text(watchName).font(.system(size: 14.5, weight: .medium)).foregroundColor(.white).lineLimit(1) }
+                            .padding(.horizontal, 14).frame(height: 36).background(Capsule().fill(Color(white: 0.18)))
+                    }
+                    .buttonStyle(.plain)
                 }
+                // önizleme küçültülür; sürükleme kendi ölçüsünde çalışır
+                watch.scaleEffect(0.84).frame(width: 270 * 0.84, height: 270 * 502 / 410 * 0.84).frame(maxWidth: .infinity)
+                VStack(spacing: 2) {
+                    HStack(spacing: 6) {
+                        Text(faceName).font(.system(size: 18, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.8)
+                        let fav = favRev >= 0 && favList.contains(m.d.template)
+                        Button(action: toggleFav) {
+                            Image(systemName: fav ? "heart.fill" : "heart").font(.system(size: 18))
+                                .foregroundColor(fav ? Color(red: 1, green: 0.3, blue: 0.4) : Color(white: 0.6)).frame(width: 34, height: 30).contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                    }
+                    HStack(spacing: 8) {
+                        Text("Öğeleri sürükleyerek taşıyabilirsin").font(.caption).foregroundColor(.gray)
+                        if m.d.hasOffsets { Button("Sıfırla") { m.d.resetOffsets() }.font(.caption.weight(.semibold)) }
+                    }
+                }
+                .frame(maxWidth: .infinity)
                 if !m.dropped.isEmpty {
                     Text("Kadranda yer kalmadığı için çıkarıldı: " + m.dropped.joined(separator: ", ") + ". Başka bir öğeyi silersen geri gelir.")
                         .font(.caption).foregroundColor(.orange)
                 }
-                sendCard
-                group("Kadran")
-                grid {
-                    tile("square.grid.2x2.fill", "Tema galerisi", (Gallery.name(m.d.template) ?? Renderer.templates[min(m.d.template, Renderer.templates.count - 1)]) + " · kendi kadranın") { showGallery = true }
-                    tile("textformat", "Şablon ve yazı tipi", Renderer.fonts[min(m.d.font, Renderer.fonts.count - 1)] + " · arka plan, renk") { panel = .sablon }
+                HStack(spacing: 10) {
+                    Button { m.send() } label: {
+                        Text(m.busy ? "Gönderiliyor…" : "Saate gönder").font(.system(size: 17, weight: .semibold)).foregroundColor(.white)
+                            .frame(maxWidth: .infinity).frame(height: 52).background(RoundedRectangle(cornerRadius: 17).fill(ContentView.violet))
+                    }
+                    // favoriler arasında sırayla gezinme (saat bizim kadranlardan yalnız birini tutuyor)
+                    if !favList.isEmpty {
+                        Button { _ = m.nextFavorite() } label: {
+                            Image(systemName: "forward.fill").font(.system(size: 18, weight: .semibold)).foregroundColor(.white)
+                                .frame(width: 58, height: 52).background(RoundedRectangle(cornerRadius: 17).stroke(ContentView.violet, lineWidth: 1.5))
+                                .contentShape(Rectangle())
+                        }
+                        .accessibilityLabel("Sıradaki favori kadran")
+                    }
                 }
-                group("Kadrandakiler")
-                grid {
-                    tile("list.bullet.rectangle", "Kadranda göster", "Tarih, adım, pil, simgeler…") { panel = .goster }
-                    tile("trash.slash", "Sil ve geri yükle", m.d.hidden.isEmpty ? "Silinen yok" : "Silinen: \(m.d.hidden.count)") { panel = .ogeler }
-                    tile("timer", "Sayaç", m.d.showCounter ? m.d.counterText : "Kapalı") { panel = .sayac }
+                .buttonStyle(.plain).disabled(m.busy).opacity(m.busy ? 0.7 : 1)
+                statusLine
+                card {
+                    row("square.grid.2x2.fill", ContentView.violet, "Tema galerisi") { showGallery = true }
+                    line
+                    row("textformat", .orange, "Yazı tipi ve renk", Renderer.fonts[min(m.d.font, Renderer.fonts.count - 1)]) { panel = .sablon }
+                    line
+                    row("eye.fill", .blue, "Kadranda görünenler") { panel = .goster }
+                    line
+                    row("arrow.uturn.backward", .red, "Silinen öğeler", m.d.hidden.isEmpty ? "Yok" : "\(m.d.hidden.count)") { panel = .ogeler }
                 }
                 credit
             }
@@ -1070,32 +1099,64 @@ struct ContentView: View {
         }
     }
 
+    var heroCard: some View {
+        HStack(spacing: 18) {
+            Button { showBattery = true } label: {
+                ZStack {
+                    let v = m.battery ?? 0
+                    Circle().stroke(Color(white: 0.24), lineWidth: 8)
+                    Circle().trim(from: 0, to: CGFloat(v) / 100)
+                        .stroke(v > 20 ? Color(red: 0.19, green: 0.82, blue: 0.35) : Color.red, style: StrokeStyle(lineWidth: 8, lineCap: .round)).rotationEffect(.degrees(-90))
+                    Text(m.battery.map { "%\($0)" } ?? "—").font(.system(size: 22, weight: .bold)).foregroundColor(.white)
+                }
+                .frame(width: 84, height: 84)
+            }
+            .buttonStyle(.plain)
+            VStack(alignment: .leading, spacing: 5) {
+                Text(watchName).font(.system(size: 21, weight: .bold)).lineLimit(1).minimumScaleFactor(0.7)
+                HStack(spacing: 7) { dot; Text(linked ? "Bağlı" : "Bağlı değil") }.font(.system(size: 14.5)).foregroundColor(Color(white: 0.77))
+                Text("Son hava: " + (m.lastSync.map { $0.formatted(date: .omitted, time: .shortened) } ?? "—")).font(.system(size: 14.5)).foregroundColor(Color(white: 0.77))
+            }
+            Spacer(minLength: 0)
+            Button("Saati seç", action: pickWatch).font(.system(size: 14, weight: .medium)).foregroundColor(.white)
+                .padding(.horizontal, 13).frame(height: 34).background(Capsule().fill(Color(white: 0.24))).buttonStyle(.plain)
+                .fixedSize().frame(maxHeight: .infinity, alignment: .top)
+        }
+        .padding(18).fixedSize(horizontal: false, vertical: true)
+        .background(RoundedRectangle(cornerRadius: 24).fill(ContentView.cardFill))
+    }
+
     // 2. sekme: saatin kendisi
     var watchTab: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 14) {
-                header("Saatim", m.deviceId == nil ? nil : m.deviceName)
-                VStack(spacing: 12) { watchRow; statusLine }
-                    .padding(14).background(RoundedRectangle(cornerRadius: 20).fill(Color(white: 0.08)))
+            VStack(alignment: .leading, spacing: 10) {
+                header("Saatim")
+                heroCard
+                if m.busy || (shortStatus == nil && !m.status.isEmpty) { statusLine }
                 group("Durum")
-                grid {
-                    tile("battery.75", "Saat pili", m.battery.map { "%\($0)" } ?? "—") { showBattery = true }
-                    tile("heart.text.square.fill", "Sağlık", "Adım ve uyku") { showHealth = true }
+                card {
+                    row("battery.75", .green, "Saat pili", m.battery.map { "%\($0)" } ?? "—") { showBattery = true }
+                    line
+                    row("heart.fill", .pink, "Sağlık", "Adım, uyku") { showHealth = true }
+                    line
+                    HStack(spacing: 13) {
+                        rowIcon("lock.fill", Color(white: 0.4))
+                        Toggle(isOn: Binding(get: { m.liveOn }, set: { m.setLive($0) })) {
+                            Text("Kilit ekranında pil").font(.system(size: 17, weight: .medium)).lineLimit(1).minimumScaleFactor(0.8)
+                        }.tint(ContentView.violet)
+                    }
+                    .padding(.horizontal, 14).frame(height: 56)
                 }
-                Toggle(isOn: Binding(get: { m.liveOn }, set: { m.setLive($0) })) {
-                    Label("Kilit ekranında saat pili", systemImage: "lock.iphone")
-                }.tint(acc).padding(.horizontal, 4)
-                Text("Saatin pili kilit ekranında görünür; uygulama pili her okuduğunda güncellenir. iOS en fazla 8 saat gösterir, uygulamayı açınca yeniden başlar.")
-                    .font(.footnote).foregroundColor(.gray)
+                Text("Kilit ekranındaki pil, uygulama pili her okuduğunda güncellenir. iOS en fazla 8 saat gösterir, uygulamayı açınca yeniden başlar.")
+                    .font(.caption).foregroundColor(.gray).padding(.horizontal, 6)
                 group("Saate gidenler")
-                grid {
-                    tile("cloud.sun.fill", "Hava durumu", m.auto ? "Otomatik açık" : "Otomatik kapalı") { panel = .hava }
-                    tile("person.2.fill", "Rehber", "\(m.kisiler.count) kişi") { panel = .rehber }
+                card {
+                    row("cloud.fill", .blue, "Hava ve güncelleme", m.auto ? "Otomatik" : "Kapalı") { panel = .hava }
+                    line
+                    row("person.2.fill", .orange, "Rehber", "\(m.kisiler.count) kişi") { panel = .rehber }
                 }
                 group("Ayarlar")
-                grid {
-                    tile("gearshape.fill", "Saat ayarları", m.aod ? "Daima açık ekran açık" : "Ekran, bildirim, dil") { panel = .ayar }
-                }
+                card { row("gearshape.fill", Color(white: 0.5), "Saat ayarları", m.aod ? "Daima açık ekran" : "Ekran, bildirim, dil") { panel = .ayar } }
                 credit
             }
             .padding(18)
@@ -1105,15 +1166,22 @@ struct ContentView: View {
     // 3. sekme: günlük işler
     var toolsTab: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: 10) {
                 header("Araçlar")
-                grid {
-                    tile("calendar.badge.plus", "Takvim notları", "\(CalMarks.upcoming().count) yaklaşan") { panel = .takvim }
-                    tile("timer", "Zamanlayıcı", m.timerEnd != nil ? "Çalışıyor" : "Kapalı") { panel = .sayac }
-                    tile("sparkles", "Akıllı özellikler", "Uyarılar, otomatik kadran") { showSmart = true }
-                    tile("sun.max.fill", "Günlük hayat", "Kamera, liste, namaz, vardiya…") { showDaily = true }
-                    tile("cart.fill", "Market ve faturalar", Money.bills.map { "Bu ay \(Money.tl($0.monthTotal))" } ?? "Araçlarım'dan gönder") { showMoney = true }
+                group("Zaman")
+                card {
+                    row("calendar", .red, "Takvim notları", "\(CalMarks.upcoming().count) yaklaşan") { panel = .takvim }
+                    line
+                    row("timer", .orange, "Sayaç ve zamanlayıcı", m.timerEnd != nil ? "Çalışıyor" : m.d.showCounter ? m.d.counterText : "Kapalı") { panel = .sayac }
                 }
+                group("Günlük")
+                card {
+                    row("sun.max.fill", Color(red: 1, green: 0.72, blue: 0), "Günlük hayat", "Kamera, liste, namaz") { showDaily = true }
+                    line
+                    row("cart.fill", .green, "Market ve faturalar", Money.bills.map { "Bu ay \(Money.tl($0.monthTotal))" } ?? "") { showMoney = true }
+                }
+                group("Otomatik")
+                card { row("sparkles", ContentView.violet, "Akıllı özellikler", "Uyarılar") { showSmart = true } }
                 credit
             }
             .padding(18)
@@ -1273,7 +1341,7 @@ struct ContentView: View {
                 colorRow(Renderer.linkColors, m.d.digiColor ?? 1, 36) { m.d.digiColor = $0 }
                 section("Boyut")
                 sizeRow("dijital", "Boyut")
-                if m.itemCount > 16 { Text("Bu kadranda yer kalmadı; dijital saat eklenemiyor. Birkaç öğeyi \"Öğeleri sil\" ile kaldır.").font(.footnote).foregroundColor(.orange) }
+                if m.itemCount > 16 { Text("Bu kadranda yer kalmadı; dijital saat eklenemiyor. Birkaç öğeyi \"Silinen öğeler\" sayfasından kaldır.").font(.footnote).foregroundColor(.orange) }
                 Text("Önizlemede sürükleyerek istediğin yere koy. Her kadranda yeri ayrı saklanır.").font(.footnote).foregroundColor(.gray)
             }
         default:
