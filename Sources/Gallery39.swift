@@ -59,6 +59,25 @@ enum LiveSky {
         return o
     }
 
+    /// Dakikalık kontrol: semt adı bu kadranda sabit olduğu için yeni semtte 3 dakika kalınınca kadran bir kez yüklenir.
+    /// Yoldan geçerken her semtte yükleme ekranı çıkmasın; sinyal zayıfsa facePending bekler, güçlenince gider.
+    static func cityTick() {
+        let ud = UserDefaults.standard
+        guard LiveText.onFace.sky, let on = ud.string(forKey: "faceCity"), !on.isEmpty else { return }
+        let c = ud.string(forKey: "xCity") ?? ""
+        guard !c.isEmpty, c != on else {
+            // eski semte dönüldü: yükleme beklerken vazgeç
+            if ud.bool(forKey: "skyCityPend") { ud.set(false, forKey: "skyCityPend"); ud.set(false, forKey: "facePending") }
+            ud.removeObject(forKey: "skyCity")
+            return
+        }
+        if ud.string(forKey: "skyCity") != c { ud.set(c, forKey: "skyCity"); ud.set(Date(), forKey: "skyCityAt"); return }
+        guard !ud.bool(forKey: "facePending"), let at = ud.object(forKey: "skyCityAt") as? Date, Date().timeIntervalSince(at) >= 170 else { return }
+        Model.keepLog("Yeni semt (\(c)): kadran bir kez yenilenecek")
+        ud.set(true, forKey: "skyCityPend")
+        ud.set(true, forKey: "facePending")
+    }
+
     static func has(_ L: Renderer.Layout) -> Bool { L.items.contains { $0.tag == tag } }
 }
 

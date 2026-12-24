@@ -330,7 +330,7 @@ final class Model: ObservableObject {
     /// Semt değişti: adı (ya da ilçesi) kadranda hazırsa yalnız hava paketi gider (yükleme ekranı çıkmaz), yoksa kadran yüklenir
     func cityPush(_ city: String) {
         if LiveText.onFace.sky, UIApplication.shared.applicationState == .background {
-            Model.keepLog("\(city): yalnız hava gönderiliyor (Gökyüzü hava 4)")
+            Model.keepLog("\(city): şimdi hava gidiyor, burada kalırsan kadran bir kez yenilenir")
             sendWeather(); return
         }
         // havası kadrana çizili kadranlar (ör. Gerçek hava fotoğrafı) yalnız gökyüzü değiştiyse yeniden yüklenir; semt canlı yazıdır
@@ -366,8 +366,8 @@ final class Model: ObservableObject {
 
     /// Kadranda yazan semt, son alınan konumdan farklı mı (konum yazısı açıksa)
     var cityStale: Bool {
-        guard d.showLoc else { return false }
-        // Gökyüzü hava 4: semt adı sabit; onun için arka planda bütün kadran yüklenmez, uygulama açılınca yenilenir
+        guard d.showLoc || LiveText.onFace.sky else { return false }
+        // Gökyüzü hava 4: semt adı sabit; arka planda yeni semtte 3 dakika kalınınca kadran bir kez yüklenir (LiveSky.cityTick)
         if LiveText.onFace.sky, UIApplication.shared.applicationState == .background { return false }
         let c = UserDefaults.standard.string(forKey: "xCity") ?? ""
         if !LiveText.onFace.cities.isEmpty { return !c.isEmpty && !LiveText.knows(c) }

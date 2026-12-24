@@ -46,6 +46,7 @@ enum FaceLine {
     /// Dakikalık kontrol: yazının süresi dolduysa kadran yenilensin
     static func tick() {
         WxStamp.tick()
+        LiveSky.cityTick()
         LiveText.tick()
         let m = Model.shared
         guard key(m.d) != onFace, !UserDefaults.standard.bool(forKey: "facePending") else { return }
