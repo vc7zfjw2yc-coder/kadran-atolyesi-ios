@@ -6,7 +6,7 @@ import UserNotifications
 enum FaceAlert {
     private static var ud: UserDefaults { .standard }
     static var on: Bool { ud.object(forKey: "sBatFull") as? Bool ?? true }
-    /// Dakika; 0: şarja takana kadar (en geç sabah)
+    /// Dakika; 0: şarja takana kadar (en geç pilin yetmesi gereken saate kadar)
     static var minutes: Int { ud.object(forKey: "sBatFullMin") as? Int ?? 5 }
     /// Yedek bildirim: uyarı kadranı bu kadar dakikada gidemediyse yalnız bildirim gelir
     static let fallback = 4
@@ -50,7 +50,7 @@ enum FaceAlert {
 
     // MARK: Kadran
 
-    static func layout(_ end: String, level: Int, style: Int = FaceAlert.style, color: Int = FaceAlert.color) -> Renderer.Layout {
+    static func layout(_ end: String, level: Int, style: Int = FaceAlert.style, color: Int = FaceAlert.color, kind: BatteryForecast.Kind = .night) -> Renderer.Layout {
         let bg = Gallery.black(), c = bg.ctx, mid = CGFloat(Renderer.W) / 2
         // mor simge
         c.setFillColor(UIColor(red: 0.48, green: 0.36, blue: 1, alpha: 1).cgColor)
@@ -67,9 +67,9 @@ enum FaceAlert {
         }
         let soft = UIColor(white: 0.88, alpha: 1), gray = UIColor(white: 0.75, alpha: 1)
         let big: CGFloat = style == 2 ? 1.28 : 1   // dar harfler daha uzun yazılır
-        line("Pil sabaha yetmez", 37 * big, title: true, colors[color], 254)
+        line(kind.title, 37 * big, title: true, colors[color], 254)
         line("Pil \(end) gibi biter.", 31 * big, title: false, soft, style == 2 ? 311 : 314)
-        line("Yatmadan şarj et.", 31 * big, title: false, soft, style == 2 ? 357 : 355)
+        line(kind.tail, 31 * big, title: false, soft, style == 2 ? 357 : 355)
         // pil çerçevesi ve "%"
         let red = UIColor(red: 1, green: 0.4, blue: 0.35, alpha: 1)
         c.setStrokeColor(UIColor(white: 0.6, alpha: 1).cgColor); c.setLineWidth(3)
@@ -100,7 +100,7 @@ enum FaceAlert {
     // MARK: Gönder ve geri al
 
     /// Uyarı kadranını yükler; ekrana gelince saati titreten mesajı gönderir
-    static func begin(end: Date, test: Bool, _ done: @escaping (Bool, String) -> Void) {
+    static func begin(end: Date, kind: BatteryForecast.Kind = .night, test: Bool, _ done: @escaping (Bool, String) -> Void) {
         let m = Model.shared
         guard let id = m.deviceId else { done(false, "Önce saati seç."); return }
         guard !m.busy, !m.up.busy else { done(false, "Saate başka bir şey gönderiliyor, biraz sonra yeniden dene."); return }
@@ -110,7 +110,7 @@ enum FaceAlert {
         m.busy = true; m.progress = 0
         m.up.keep(id: id)
         DispatchQueue.global(qos: .userInitiated).async {
-            let data = Renderer.build(layout(at, level: level), Design(), kind: 1)
+            let data = Renderer.build(layout(at, level: level, kind: kind), Design(), kind: 1)
             DispatchQueue.main.async {
                 m.up.upload(id: id, file: data, faceId: FaceBuilder.crc16(data)) { ok, t in
                     m.busy = false
@@ -121,17 +121,17 @@ enum FaceAlert {
                         done(false, "Uyarı kadranı gitmedi: " + t)
                         return
                     }
-                    let sec = test ? 60 : minutes > 0 ? Double(minutes) * 60 : max(3600, BatteryForecast.morning().timeIntervalSinceNow)
+                    let sec = test ? 60 : minutes > 0 ? Double(minutes) * 60 : max(3600, kind.deadline.timeIntervalSinceNow)
                     ud.set(Date().addingTimeInterval(sec), forKey: "faUntil")
                     ud.set(test, forKey: "faTest")
                     ud.set(false, forKey: "faRestore")
                     ud.set(true, forKey: "faActive")
-                    let title = "Pil sabaha yetmez", body = "Pil \(at) gibi biter. Yatmadan şarj et."
+                    let title = kind.title, body = kind.body(end)
                     DispatchQueue.main.asyncAfter(deadline: .now() + 2) { m.sendNotice(title, body, quiet: true) }
                     if !test {
                         // 3. dakikada bir kez daha: telefona bildirim (saate de düşer); uygulama açıksa doğrudan saate
-                        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: ["pil-sabah"])
-                        Smart.notify("pil-sabah", title, body, at: Date().addingTimeInterval(180))
+                        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [kind.id])
+                        Smart.notify(kind.id, title, body, at: Date().addingTimeInterval(180))
                         DispatchQueue.main.asyncAfter(deadline: .now() + 180) {
                             if active, !charging, UIApplication.shared.applicationState == .active { m.sendNotice(title, body, quiet: true) }
                         }
@@ -158,7 +158,7 @@ enum FaceAlert {
         ud.set(false, forKey: "faActive")
         ud.set(true, forKey: "faRestore")
         ud.set(Date(), forKey: "faReleased")
-        if !ud.bool(forKey: "faTest"), charging { UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: ["pil-sabah"]) }
+        if !ud.bool(forKey: "faTest"), charging { UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: BatteryForecast.Kind.allCases.map { $0.id }) }
         return false
     }
     /// Seçili kadran saate gitti
@@ -167,22 +167,24 @@ enum FaceAlert {
         ud.set(false, forKey: "faRestore")
     }
 
-    /// Dakikalık kontrol: akşam saatinde pil sabaha yetmeyecekse uyarı kadranını gönderir. true: bu dakikayı kullandı
-    static func eveTick() -> Bool {
-        guard on, BatteryForecast.nightOn, !active, !restoring else { return false }
-        let now = Date(), cal = Calendar.current, m = Model.shared
-        guard let eve = cal.date(bySettingHour: BatteryForecast.eveMin / 60, minute: BatteryForecast.eveMin % 60, second: 0, of: now),
-              now >= eve, now < eve.addingTimeInterval(Double(fallback) * 60 - 30) else { return false }
-        let today = BatteryForecast.dayKey(now)
-        guard ud.string(forKey: "sBatNightSet") == today, ud.string(forKey: "faDay") != today,
-              !ud.bool(forKey: "faceBroken"), m.deviceId != nil, !m.busy, !m.up.busy else { return false }
-        let a = BatteryLog.all()
-        guard let e = BatteryForecast.shortfall(a), (a.last?.v ?? 0) > 5 else { return false }
-        m.up.rssi { v in
-            guard Model.strong(v), !m.busy, !m.up.busy, !active else { return }
-            begin(end: e, test: false) { ok, _ in if ok { ud.set(today, forKey: "faDay") } }
+    /// Dakikalık kontrol: bakılacak saatte pil yetmeyecekse uyarı kadranını gönderir. true: bu dakikayı kullandı
+    static func timeTick() -> Bool {
+        guard on, !active, !restoring else { return false }
+        let now = Date(), cal = Calendar.current, m = Model.shared, today = BatteryForecast.dayKey(now)
+        for k in BatteryForecast.Kind.allCases where k.on {
+            guard let at = cal.date(bySettingHour: k.at / 60, minute: k.at % 60, second: 0, of: now),
+                  now >= at, now < at.addingTimeInterval(Double(fallback) * 60 - 30),
+                  ud.string(forKey: k.setKey) == today, ud.string(forKey: k.faceKey) != today,
+                  !ud.bool(forKey: "faceBroken"), m.deviceId != nil, !m.busy, !m.up.busy else { continue }
+            let a = BatteryLog.all()
+            guard let e = BatteryForecast.shortfall(a, k), (a.last?.v ?? 0) > 5 else { continue }
+            m.up.rssi { v in
+                guard Model.strong(v), !m.busy, !m.up.busy, !active else { return }
+                begin(end: e, kind: k, test: false) { ok, _ in if ok { ud.set(today, forKey: k.faceKey) } }
+            }
+            return true
         }
-        return true
+        return false
     }
 }
 

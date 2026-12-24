@@ -7,6 +7,7 @@ enum FaceCheck {
     private static func alert(_ lines: inout [String], _ dir: URL) {
         let AL = FaceAlert.layout("23:50", level: 18)
         lines.append("BOYUT|uyari|pil|\(Renderer.build(AL, Design(), kind: 1).count)|\(AL.items.count) öğe")
+        if let png = UIImage(cgImage: Renderer.compose(FaceAlert.layout("16:30", level: 34, kind: .day)).cgImage).pngData() { try? png.write(to: dir.appendingPathComponent("zz-uyari-gun.png")) }
         for i in FaceAlert.styles.indices {
             if let png = FaceAlert.sample(i, i == 2 ? 1 : 0).pngData() { try? png.write(to: dir.appendingPathComponent("zz-uyari\(i).png")) }
         }

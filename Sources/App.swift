@@ -1456,7 +1456,7 @@ struct ContentView: View {
             Text("Açtığın durumda, öğrenilen yeni semtler varsa kadran bir kez yeniden gönderilir (yükleme ekranı bir kez çıkar). İkisi de kapalıysa yalnız Saate gönder'e basınca eklenir.").font(.footnote).foregroundColor(.gray)
             Toggle("Hava durumunu arka planda canlı tut", isOn: Binding(get: { KeepAwake.on }, set: { KeepAwake.shared.set($0); m.objectWillChange.send() })).tint(acc)
             Toggle("Gökyüzü kendiliğinden değişsin", isOn: Binding(get: { SkyAuto.enabled }, set: { SkyAuto.enabled = $0; m.objectWillChange.send() })).tint(acc)
-            Text("Gökyüzü değişince ya da kadranın listesinde olmayan bir semtte 3 dakika kalınca kadran arka planda bir kez kendisi yüklenir (saatte kısa süre \"Yükseltiliyor\" çıkar). Kapatırsan eski düzene döner. Gökyüzü hava 4'te gökyüzü zaten yüklemesiz değişir.").font(.footnote).foregroundColor(.gray)
+            Text("Gökyüzü değişince, Hava ekranı'nda ayrıca 3 saatte bir ya da kadranın listesinde olmayan bir semtte 3 dakika kalınca kadran arka planda bir kez kendisi yüklenir (saatte kısa süre \"Yükseltiliyor\" çıkar). Kapatırsan eski düzene döner. Gökyüzü hava 4'te gökyüzü zaten yüklemesiz değişir.").font(.footnote).foregroundColor(.gray)
             if KeepAwake.on {
                 let f: (String) -> String = { k in (UserDefaults.standard.object(forKey: k) as? Date).map { $0.formatted(date: .omitted, time: .shortened) } ?? "—" }
                 Text("Arka plan kontrolü: \(f("keepTick")) · konum: \(f("keepLoc")) · saate son gönderim: \(f("lastSync"))").font(.footnote).foregroundColor(acc)

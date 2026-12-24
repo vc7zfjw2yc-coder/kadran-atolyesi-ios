@@ -37,9 +37,23 @@ enum SkyAuto {
         return "\(g)-\(WeatherFetcher.dayNow)-\(twi)"
     }
 
+    /// Hava ekranı: saatlik tahmin kadrana çizili (6 saat). 3 saatte bir kadran yenilenir ki en az 3'ü güncel kalsın.
+    /// Gece 00–06 arası bakılmadığı için yüklenmez, 06:00'da bir kez yenilenir.
+    private static var hoursOld: Bool {
+        guard Gallery.name(Model.shared.d.template) == "Hava ekranı", Calendar.current.component(.hour, from: Date()) >= 6,
+              let last = ud.object(forKey: "lastFace") as? Date else { return false }
+        return Date().timeIntervalSince(last) >= 3 * 3600
+    }
+
     /// Dakikalık kontrol
     static func tick() {
-        guard on, !ud.bool(forKey: "facePending"), let old = ud.string(forKey: "skyAutoFace") else { return }
+        guard on, !FaceAlert.active, !FaceAlert.restoring else { return }
+        if hoursOld, !ud.bool(forKey: "facePending") {
+            Model.keepLog("Saatlik tahmin eskidi: kadran kendiliğinden yenilenecek")
+            ud.set(true, forKey: "facePending")
+            return
+        }
+        guard !ud.bool(forKey: "facePending"), let old = ud.string(forKey: "skyAutoFace") else { return }
         guard old != key(Model.shared.d.template) else { return }
         Model.keepLog("Gökyüzü değişti: kadran kendiliğinden yenilenecek")
         ud.set(true, forKey: "facePending")

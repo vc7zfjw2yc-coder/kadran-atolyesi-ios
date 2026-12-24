@@ -111,54 +111,68 @@ enum BatteryForecast {
     static func dayKey(_ d: Date) -> String { fmt("yyyy-MM-dd", d) }
     /// Tahmini bitişin yazılacak saati
     static func clock(_ d: Date) -> String { fmt("HH:mm", round10(d)) }
-    /// Pilin yetmesi gereken sıradaki sabah
-    static func morning() -> Date {
-        let cal = Calendar.current, now = Date()
-        let t = cal.date(byAdding: .day, value: 1, to: now) ?? now.addingTimeInterval(86400)
-        return cal.date(bySettingHour: mornMin / 60, minute: mornMin % 60, second: 0, of: t) ?? t
+    /// Akşam sorulan "sabaha yeter mi", sabah sorulan "akşama yeter mi"
+    enum Kind: CaseIterable {
+        case night, day
+        var id: String { self == .night ? "pil-sabah" : "pil-aksam" }
+        var title: String { self == .night ? "Pil sabaha yetmez" : "Pil akşama yetmez" }
+        var tail: String { self == .night ? "Yatmadan şarj et." : "Çıkmadan şarj et." }
+        var on: Bool { self == .night ? nightOn : dayOn }
+        /// Günün kaçıncı dakikasında bakılır
+        var at: Int { self == .night ? eveMin : dayMin }
+        /// Bugünün bildirimi kuruldu / uyarı kadranı gösterildi
+        var setKey: String { self == .night ? "sBatNightSet" : "sBatDaySet" }
+        var faceKey: String { self == .night ? "faDay" : "faDayAm" }
+        /// Pilin yetmesi gereken an
+        var deadline: Date {
+            let cal = Calendar.current, now = Date()
+            if self == .day { return cal.date(bySettingHour: dayUntil / 60, minute: dayUntil % 60, second: 0, of: now) ?? now }
+            let t = cal.date(byAdding: .day, value: 1, to: now) ?? now.addingTimeInterval(86400)
+            return cal.date(bySettingHour: mornMin / 60, minute: mornMin % 60, second: 0, of: t) ?? t
+        }
+        func body(_ end: Date) -> String { "Pil \(clock(end)) gibi biter. " + tail }
     }
-    /// Pil sabahtan önce bitecekse bitiş anı, yetecekse nil
-    static func shortfall(_ a: [BatterySample]) -> Date? {
+    /// Pil yetmesi gereken andan önce bitecekse bitiş anı, yetecekse nil
+    static func shortfall(_ a: [BatterySample], _ k: Kind) -> Date? {
         let now = Date()
-        guard let e = end(a), let l = a.last, now.timeIntervalSince(l.t) < 6 * 3600, e > now, e < morning() else { return nil }
+        guard let e = end(a), let l = a.last, now.timeIntervalSince(l.t) < 6 * 3600, e > now, e < k.deadline else { return nil }
         return e
     }
 
     static var nightOn: Bool { ud.object(forKey: "sBatNight") as? Bool ?? true }
     static var fastOn: Bool { ud.object(forKey: "sBatFast") as? Bool ?? true }
     static var eveMin: Int { ud.object(forKey: "sBatEve") as? Int ?? 21 * 60 }
+    static var dayOn: Bool { ud.object(forKey: "sBatDay") as? Bool ?? true }
+    static var dayMin: Int { ud.object(forKey: "sBatDayAt") as? Int ?? 8 * 60 }
+    static var dayUntil: Int { ud.object(forKey: "sBatDayUntil") as? Int ?? 21 * 60 }
     static var mornMin: Int { ud.object(forKey: "sBatMorn") as? Int ?? 8 * 60 }
 
     /// Her pil okumasında: iki uyarıya bakar
     static func check() {
         let a = BatteryLog.all()
-        night(a); fast(a)
+        for k in Kind.allCases { plan(a, k) }
+        fast(a)
     }
 
-    /// Bildirim akşam saatine önceden kurulur, her okumada yenilenir: uygulama o an uyuyor olsa da vaktinde gelir
-    private static func night(_ a: [BatterySample]) {
-        let id = "pil-sabah", cal = Calendar.current, now = Date()
-        let today = fmt("yyyy-MM-dd", now)
-        func cancel() {
-            UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [id])
-            ud.removeObject(forKey: "sBatNightSet")
-        }
-        guard let eve = cal.date(bySettingHour: eveMin / 60, minute: eveMin % 60, second: 0, of: now) else { return }
-        if now >= eve, ud.string(forKey: "sBatNightSet") == today {   // bu akşamınki geldi; şarja takıldıysa bekleyeni sil
-            if BatteryLog.charging(a) { UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [id]) }
+    /// Bildirim bakılacak saate önceden kurulur, her okumada yenilenir: uygulama o an uyuyor olsa da vaktinde gelir
+    private static func plan(_ a: [BatterySample], _ k: Kind) {
+        let cal = Calendar.current, now = Date(), today = dayKey(now)
+        func drop() { UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [k.id]) }
+        guard let at = cal.date(bySettingHour: k.at / 60, minute: k.at % 60, second: 0, of: now) else { return }
+        if now >= at, ud.string(forKey: k.setKey) == today {   // bugünkü geldi; şarja takıldıysa bekleyeni sil
+            if BatteryLog.charging(a) { drop() }
             return
         }
-        guard nightOn, let e = shortfall(a) else { cancel(); return }
-        let body = "Pil \(fmt("HH:mm", round10(e))) gibi biter. Yatmadan şarj et."
-        if now < eve {
-            guard e > eve else { cancel(); return }   // akşamdan önce bitecekse az pil uyarısı zaten gelir
+        // bakılacak saatten önce bitecekse az pil uyarısı zaten gelir
+        guard k.on, let e = shortfall(a, k), now >= at || e > at else { drop(); ud.removeObject(forKey: k.setKey); return }
+        if now < at {
             // uyarı ekranı kaplayacaksa bildirim yedektir: kadran gidemezse birkaç dakika sonra gelir
-            Smart.notify(id, "Pil sabaha yetmez", body, at: FaceAlert.on && KeepAwake.on ? eve.addingTimeInterval(Double(FaceAlert.fallback) * 60) : eve)
+            Smart.notify(k.id, k.title, k.body(e), at: FaceAlert.on && KeepAwake.on ? at.addingTimeInterval(Double(FaceAlert.fallback) * 60) : at)
         } else {
-            guard now < eve.addingTimeInterval(3 * 3600) else { return }
-            Smart.notify(id, "Pil sabaha yetmez", body, at: nil)
+            guard now < at.addingTimeInterval(3 * 3600) else { return }
+            Smart.notify(k.id, k.title, k.body(e), at: nil)
         }
-        ud.set(today, forKey: "sBatNightSet")
+        ud.set(today, forKey: k.setKey)
     }
 
     /// Son 3 saat, önceki günlerin en az iki katıysa günde bir kez
@@ -189,6 +203,9 @@ struct BatteryAlertRows: View {
     @AppStorage("sBatFast") private var fast = true
     @AppStorage("sBatEve") private var eve = 21 * 60
     @AppStorage("sBatMorn") private var morn = 8 * 60
+    @AppStorage("sBatDay") private var day = true
+    @AppStorage("sBatDayAt") private var dayAt = 8 * 60
+    @AppStorage("sBatDayUntil") private var dayUntil = 21 * 60
     init(acc: Color) { self.acc = acc }
 
     private func time(_ b: Binding<Int>) -> Binding<Date> {
@@ -210,15 +227,23 @@ struct BatteryAlertRows: View {
             if night {
                 DatePicker("Akşam kaçta bakılsın", selection: time($eve), displayedComponents: .hourAndMinute)
                 DatePicker("Sabah kaça kadar yetmeli", selection: time($morn), displayedComponents: .hourAndMinute)
-                FaceAlertRows(acc: acc)
             }
-            Text("Tahmini bitiş sabahtan önceyse akşam bildirim gelir, saate de düşer. Pil yetecekse gelmez.").font(.footnote).foregroundColor(.gray)
+            Toggle("Pil akşama yetmezse haber ver", isOn: $day).tint(acc)
+            if day {
+                DatePicker("Sabah kaçta bakılsın", selection: time($dayAt), displayedComponents: .hourAndMinute)
+                DatePicker("Akşam kaça kadar yetmeli", selection: time($dayUntil), displayedComponents: .hourAndMinute)
+            }
+            if night || day { FaceAlertRows(acc: acc) }
+            Text("Tahmini bitiş seçtiğin saatten önceyse haber verir, saate de düşer. Pil yetecekse gelmez.").font(.footnote).foregroundColor(.gray)
             Toggle("Pil hızlı bitiyorsa haber ver", isOn: $fast).tint(acc)
             Text("Son 3 saatte pil her zamankinin iki katı hızla düştüyse günde en fazla bir kez bildirim gelir. En az 3 günlük pil kaydı gerekir.").font(.footnote).foregroundColor(.gray)
         }
         .onChange(of: night) { _ in again() }
         .onChange(of: eve) { _ in again() }
         .onChange(of: morn) { _ in again() }
+        .onChange(of: day) { _ in again() }
+        .onChange(of: dayAt) { _ in again() }
+        .onChange(of: dayUntil) { _ in again() }
     }
 }
 
