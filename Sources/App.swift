@@ -851,7 +851,7 @@ final class Model: ObservableObject {
         WxStamp.building = wxStart
         LiveText.visit(UserDefaults.standard.string(forKey: "xCity") ?? "")
         LiveText.building = LiveText.names()
-        let liveN = MissedCalls.count
+        let liveN = MissedCalls.count, noHours = !WeatherFetcher.hoursReady
         DispatchQueue.global(qos: .userInitiated).async {
             // Meşhur yer kadranı: ilçe değiştiyse önce yeni yerin fotoğrafını getir
             if file == nil && (Gallery.name(s.template) ?? "").hasPrefix("Meşhur yer") {
@@ -892,7 +892,7 @@ final class Model: ObservableObject {
                     UserDefaults.standard.set(FaceLine.key(self.d) != line || lmLate, forKey: "facePending"); UserDefaults.standard.set(UserDefaults.standard.string(forKey: "xCity") ?? "", forKey: "faceCity") }
                 if ok, file == nil { UserDefaults.standard.set(s.template, forKey: "faceTpl"); UserDefaults.standard.set(skyLook, forKey: "skyAutoFace") }
                 else if ok { UserDefaults.standard.removeObject(forKey: "faceTpl") }
-                if ok { UserDefaults.standard.set(Date(), forKey: "lastFace"); if weather != nil { self.noteSync() }; UserDefaults.standard.set(Model.skyKey(), forKey: "faceSky") }
+                if ok { UserDefaults.standard.set(noHours, forKey: "faceNoHours"); UserDefaults.standard.set(Date(), forKey: "lastFace"); if weather != nil { self.noteSync() }; UserDefaults.standard.set(Model.skyKey(), forKey: "faceSky") }
                 if ok {
                     var t: String = m + " (\(data.count / 1024) KB, \(FaceBuilder.lastImageCount) resim)"
                     if Renderer.lastShrink < 0.99 {

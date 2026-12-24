@@ -164,6 +164,18 @@ final class WeatherFetcher: NSObject, CLLocationManagerDelegate {
         return b
     }
 
+    /// Saatlik dereceler; boş değer görülünce liste orada kesilir (0° diye yazılmasın)
+    static func hourTemps(_ h: [String: Any]) -> [Int] {
+        var o: [Int] = []
+        for v in h["temperature_2m"] as? [Any] ?? [] {
+            guard let n = v as? NSNumber else { break }
+            o.append(Int(n.doubleValue.rounded()))
+        }
+        return o
+    }
+    /// Kadrana çizilen 6 saatin derecesi var mı
+    static var hoursReady: Bool { (UserDefaults.standard.array(forKey: "hTemp") as? [Int] ?? []).count >= 7 }
+
     private func json(_ url: String) async throws -> [String: Any] {
         let (data, _) = try await URLSession.shared.data(from: URL(string: url)!)
         return (try JSONSerialization.jsonObject(with: data)) as? [String: Any] ?? [:]
@@ -263,7 +275,20 @@ final class WeatherFetcher: NSObject, CLLocationManagerDelegate {
                     let d = UserDefaults.standard
                     d.set(hc, forKey: "hCodes")
                     d.set(hr["is_day"] as? [Int] ?? [], forKey: "hDay")
-                    d.set((hr["temperature_2m"] as? [Any] ?? []).map { Int((($0 as? NSNumber)?.doubleValue ?? 0).rounded()) }, forKey: "hTemp")
+                    // sunucu bazen saatlik dereceyi göndermiyor (25.12.2026 00:03: kadranda "--" kaldı): ayrıca istenir, o da olmazsa eldeki tahmin kaydırılır
+                    var temps = WeatherFetcher.hourTemps(hr)
+                    if temps.count < hc.count {
+                        let note = "Saatlik derece eksik geldi (\(temps.count)/\(hc.count)), yeniden istendi"
+                        await MainActor.run { Model.keepLog(note) }
+                        let again = String(format: "https://api.open-meteo.com/v1/forecast?latitude=%.4f&longitude=%.4f&hourly=temperature_2m&forecast_hours=12&timezone=auto", lat, lon)
+                        if let j2 = try? await json(again), let h2 = j2["hourly"] as? [String: Any], (h2["time"] as? [String])?.first == first { temps = WeatherFetcher.hourTemps(h2) }
+                    }
+                    let hour0 = floor(Date().timeIntervalSince1970 / 3600)
+                    if temps.count < hc.count, let old = d.array(forKey: "hTemp") as? [Int], let at = d.object(forKey: "hTempAt") as? Double, hour0 >= at {
+                        let rest = Array(old.dropFirst(Int(min(hour0 - at, 1000))))
+                        if rest.count > temps.count { temps = rest }
+                    }
+                    d.set(temps, forKey: "hTemp"); d.set(hour0, forKey: "hTempAt")
                     d.set((hr["precipitation_probability"] as? [Any] ?? []).map { ($0 as? Int) ?? Int(($0 as? Double) ?? 0) }, forKey: "hPop")
                     d.set(Int(first.dropFirst(11).prefix(2)) ?? 0, forKey: "hStart")
                     d.set(Int((mn.first ?? 0).rounded()), forKey: "dLo"); d.set(Int((mx.first ?? 0).rounded()), forKey: "dHi")

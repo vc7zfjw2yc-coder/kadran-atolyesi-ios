@@ -42,6 +42,8 @@ enum SkyAuto {
     static var hoursOld: Bool {
         guard Gallery.name(Model.shared.d.template) == "Hava ekranı",
               let last = ud.object(forKey: "lastFace") as? Date else { return false }
+        // kadran derecesiz ("--") gittiyse dereceler gelince 3 saat beklenmez
+        if ud.bool(forKey: "faceNoHours"), WeatherFetcher.hoursReady { return true }
         return Date().timeIntervalSince(last) >= 3 * 3600
     }
 
