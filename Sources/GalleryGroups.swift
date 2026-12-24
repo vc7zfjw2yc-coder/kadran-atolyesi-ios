@@ -110,12 +110,16 @@ struct FaceFeature: Identifiable {
         guard let n = Gallery.name(t) else { return [] }
         var o: [FaceFeature] = []
         let liveSky = LiveSky.has(L)
-        if liveSky { o.append(.init(kind: .load, text: "Semt yükleyince")) }
+        if liveSky { o.append(.init(kind: .live, text: "Semt kendiliğinden (kısa yükleme)")) }
         else if L.items.contains(where: { $0.kind == 6 && $0.type == LiveText.typeCity }) { o.append(.init(kind: .live, text: "Semt kendiliğinden")) }
         else if Renderer.hasOwnCity(t) { o.append(.init(kind: .load, text: "Semt yükleyince")) }
         let skies = SkyHours.kind(n) != nil, fc = GalleryGroup.forecast.contains(n)
         if GalleryGroup.fixedSky(n) { o.append(.init(kind: .fixed, text: "Gökyüzü hep aynı")) }
         else if liveSky { o.append(.init(kind: .live, text: "Gökyüzü kendiliğinden")) }
+        else if skies, SkyAuto.enabled {
+            o.append(.init(kind: .live, text: "Gökyüzü kendiliğinden (kısa yükleme)"))
+            if fc { o.append(.init(kind: .load, text: "Tahmin yükleyince")) }
+        }
         else if skies { o.append(.init(kind: .load, text: fc ? "Gökyüzü, tahmin yükleyince" : "Gökyüzü yükleyince")) }
         else if fc { o.append(.init(kind: .load, text: "Tahmin yükleyince")) }
         else if Gallery.baked(t) { o.append(.init(kind: .load, text: "Arka plan yükleyince")) }
@@ -225,7 +229,7 @@ struct SkyHoursView: View {
             VStack(spacing: 0) {
                 ScrollView {
                     VStack(spacing: 10) {
-                        HStack(spacing: 16) { ForEach(features) { FeatureLine(f: $0) } }.padding(.bottom, 4)
+                        VStack(alignment: .leading, spacing: 5) { ForEach(features) { FeatureLine(f: $0) } }.padding(.bottom, 4)
                         ForEach(parts) { p in partCard(p) }
                         Text(note).font(.footnote).foregroundColor(.gray).multilineTextAlignment(.center).padding(.vertical, 6)
                     }
@@ -247,6 +251,7 @@ struct SkyHoursView: View {
 
     private var note: String {
         "Saatler bugünün güneşine göre. " + (face.name == LiveSky.faceName ? "Saatte değişmesi yarım saati bulabilir."
+            : SkyAuto.enabled ? "Gökyüzü değişince kadran arka planda bir kez kendisi yüklenir; telefon saate yakın olmalı."
             : "Gökyüzünün değişmesi için kadranın yeniden yüklenmesi gerekir.")
     }
 
@@ -285,9 +290,9 @@ struct SkyHoursView: View {
 struct FeatureLine: View {
     let f: FaceFeature
     var body: some View {
-        HStack(spacing: 6) {
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
             Circle().fill(f.color).frame(width: 8, height: 8)
-            Text(f.text).font(.system(size: 12.5)).foregroundColor(Color(white: 0.77)).lineLimit(1).minimumScaleFactor(0.75)
+            Text(f.text).font(.system(size: 12.5)).foregroundColor(Color(white: 0.77)).lineLimit(2).fixedSize(horizontal: false, vertical: true)
         }
     }
 }

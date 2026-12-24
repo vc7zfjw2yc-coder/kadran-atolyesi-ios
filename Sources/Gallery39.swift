@@ -64,9 +64,12 @@ enum LiveSky {
     /// Yoldan geçerken her semtte yükleme ekranı çıkmasın; sinyal zayıfsa facePending bekler, güçlenince gider.
     static func cityTick() {
         let ud = UserDefaults.standard
-        guard LiveText.onFace.sky, let on = ud.string(forKey: "faceCity"), !on.isEmpty else { return }
+        let sky = LiveText.onFace.sky, list = LiveText.onFace.cities
+        guard sky || SkyAuto.on, let on = ud.string(forKey: "faceCity"), !on.isEmpty else { return }
         let c = ud.string(forKey: "xCity") ?? ""
-        guard !c.isEmpty, c != on else {
+        // semti canlı kadranlarda (SkyAuto) adı listede olan semt yükleme istemez
+        let known = sky || list.isEmpty ? c == on : list.contains(c)
+        guard !c.isEmpty, !known else {
             // eski semte dönüldü: yükleme beklerken vazgeç
             if ud.bool(forKey: "skyCityPend") { ud.set(false, forKey: "skyCityPend"); ud.set(false, forKey: "facePending") }
             ud.removeObject(forKey: "skyCity")

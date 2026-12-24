@@ -333,7 +333,7 @@ final class Model: ObservableObject {
 
     /// Semt değişti: adı (ya da ilçesi) kadranda hazırsa yalnız hava paketi gider (yükleme ekranı çıkmaz), yoksa kadran yüklenir
     func cityPush(_ city: String) {
-        if LiveText.onFace.sky, UIApplication.shared.applicationState == .background {
+        if LiveText.onFace.sky || SkyAuto.on, UIApplication.shared.applicationState == .background {
             Model.keepLog("\(city): şimdi hava gidiyor, burada kalırsan kadran bir kez yenilenir")
             sendWeather(); return
         }
@@ -423,6 +423,7 @@ final class Model: ObservableObject {
         let ud = UserDefaults.standard
         guard Gallery.baked(d.template), deviceId != nil, UIApplication.shared.applicationState == .background else { return }
         let key = Model.skyKey()
+        guard !SkyAuto.on else { return }   // kadran kendisi yenileniyor
         guard ud.string(forKey: "faceSky") != nil, ud.string(forKey: "faceSky") != key, ud.string(forKey: "skyNoticeKey") != key else { return }
         ud.set(key, forKey: "skyNoticeKey")
         let n = UNMutableNotificationContent()
@@ -437,6 +438,7 @@ final class Model: ObservableObject {
         let c = UNUserNotificationCenter.current()
         c.removePendingNotificationRequests(withIdentifiers: ["alaca-aksam", "alaca-sabah"])
         let ud = UserDefaults.standard
+        guard !SkyAuto.on else { return }   // kadran kendisi yenileniyor, dokunmak gerekmez
         guard Gallery.name(d.template) != LiveSky.faceName, (Gallery.name(d.template) ?? "").hasPrefix("Gökyüzü hava") || ["Hava ekranı", "Sade gökyüzü"].contains(Gallery.name(d.template) ?? ""), deviceId != nil, (0...2).contains(ud.integer(forKey: "cCode")) else { return }
         func mins(_ k: String) -> Int? {
             guard let t = (ud.stringArray(forKey: k) ?? []).first else { return nil }
@@ -823,7 +825,7 @@ final class Model: ObservableObject {
             UserDefaults.standard.set(s.template, forKey: "missedNoRoom")
             Model.keepLog("Bu kadranda canlı cevapsıza yer yok: cevapsız yükleme ile gelir")
         }
-        let line = FaceLine.key(d)
+        let line = FaceLine.key(d), skyLook = SkyAuto.key(d.template)
         // güncelleme saati bu andan başlar (hava alınmadıysa son havanın saatinden)
         let wxStart: Date = weather != nil ? Date() : (UserDefaults.standard.object(forKey: "xAt") as? Date ?? Date())
         WxStamp.building = wxStart
@@ -852,7 +854,7 @@ final class Model: ObservableObject {
                 // yarıda kalan kadran gönderiminde saat kendi hazır kadranına (renkli şeritler) düşüyor: işaretle, en kısa sürede yeniden gönder
                 // Gökyüzü hava 4: saate hiç ulaşılamadıysa (telefon uzaktaydı) saatteki kadran sağlamdır, dönünce boşuna yüklenmesin
                 let wasBroken = UserDefaults.standard.bool(forKey: "faceBroken")
-                UserDefaults.standard.set(ok ? false : LiveText.onFace.sky ? (wasBroken || self.progress > 0) : true, forKey: "faceBroken")
+                UserDefaults.standard.set(ok ? false : LiveText.onFace.sky || SkyAuto.on ? (wasBroken || self.progress > 0) : true, forKey: "faceBroken")
                 // gönderim sürerken yeni cevapsız geldiyse kadran bir kez daha gitsin
                 WxStamp.building = nil
                 LiveText.building = nil
@@ -868,6 +870,8 @@ final class Model: ObservableObject {
                     // kadran fotoğrafsız gitti ama gönderim sırasında fotoğraf bulunduysa bir kez daha gitsin
                     let lmLate = lm == "" && !Landmark.title.isEmpty
                     UserDefaults.standard.set(FaceLine.key(self.d) != line || lmLate, forKey: "facePending"); UserDefaults.standard.set(UserDefaults.standard.string(forKey: "xCity") ?? "", forKey: "faceCity") }
+                if ok, file == nil { UserDefaults.standard.set(s.template, forKey: "faceTpl"); UserDefaults.standard.set(skyLook, forKey: "skyAutoFace") }
+                else if ok { UserDefaults.standard.removeObject(forKey: "faceTpl") }
                 if ok { UserDefaults.standard.set(Date(), forKey: "lastFace"); if weather != nil { self.noteSync() }; UserDefaults.standard.set(Model.skyKey(), forKey: "faceSky") }
                 if ok {
                     var t: String = m + " (\(data.count / 1024) KB, \(FaceBuilder.lastImageCount) resim)"
@@ -1408,6 +1412,8 @@ struct ContentView: View {
             Toggle("Gece (02:00–06:00)", isOn: Binding(get: { UserDefaults.standard.object(forKey: "placesAtNight") as? Bool ?? true }, set: { UserDefaults.standard.set($0, forKey: "placesAtNight"); m.objectWillChange.send() })).tint(acc)
             Text("Açtığın durumda, öğrenilen yeni semtler varsa kadran bir kez yeniden gönderilir (yükleme ekranı bir kez çıkar). İkisi de kapalıysa yalnız Saate gönder'e basınca eklenir.").font(.footnote).foregroundColor(.gray)
             Toggle("Hava durumunu arka planda canlı tut", isOn: Binding(get: { KeepAwake.on }, set: { KeepAwake.shared.set($0); m.objectWillChange.send() })).tint(acc)
+            Toggle("Gökyüzü kendiliğinden değişsin", isOn: Binding(get: { SkyAuto.enabled }, set: { SkyAuto.enabled = $0; m.objectWillChange.send() })).tint(acc)
+            Text("Gökyüzü değişince ya da kadranın listesinde olmayan bir semtte 3 dakika kalınca kadran arka planda bir kez kendisi yüklenir (saatte kısa süre \"Yükseltiliyor\" çıkar). Kapatırsan eski düzene döner. Gökyüzü hava 4'te gökyüzü zaten yüklemesiz değişir.").font(.footnote).foregroundColor(.gray)
             if KeepAwake.on {
                 let f: (String) -> String = { k in (UserDefaults.standard.object(forKey: k) as? Date).map { $0.formatted(date: .omitted, time: .shortened) } ?? "—" }
                 Text("Arka plan kontrolü: \(f("keepTick")) · konum: \(f("keepLoc")) · saate son gönderim: \(f("lastSync"))").font(.footnote).foregroundColor(acc)
