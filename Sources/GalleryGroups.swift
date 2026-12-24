@@ -214,6 +214,10 @@ struct SkyHoursView: View {
     private let accent = Color(red: 0.48, green: 0.36, blue: 1)
     private let cols = [GridItem](repeating: GridItem(.flexible(), spacing: 8), count: 4)
 
+    init(face: Gallery.T, design: Design, features: [FaceFeature], choose: @escaping (Int) -> Void) {
+        self.face = face; self.design = design; self.features = features; self.choose = choose
+    }
+
     var body: some View {
         let kind = SkyHours.kind(face.name) ?? .drawn
         let parts = SkyHours.parts(kind)
@@ -312,7 +316,7 @@ final class ThumbCache: ObservableObject {
 struct GalleryView: View {
     let design: Design
     let choose: (Int) -> Void
-    var custom: (() -> Void)? = nil
+    let custom: (() -> Void)?
     @State private var group: GalleryGroup = (UserDefaults.standard.array(forKey: "favs") as? [Int] ?? []).isEmpty ? .wx : .fav
     @State private var subs: [String: String] = [:]
     @State private var query = ""
@@ -323,6 +327,11 @@ struct GalleryView: View {
     private let box = Color(white: 0.16)
     private let cols = [GridItem(.flexible(), spacing: 14), GridItem(.flexible(), spacing: 14)]
     private let groupCols = [GridItem](repeating: GridItem(.flexible(), spacing: 8), count: 4)
+
+    /// @State alanları private olduğu için açık yazılır: App.swift buradan açar
+    init(design: Design, choose: @escaping (Int) -> Void, custom: (() -> Void)? = nil) {
+        self.design = design; self.choose = choose; self.custom = custom
+    }
 
     private var text: String { query.trimmingCharacters(in: .whitespaces) }
     private var sub: String { subs[group.rawValue] ?? group.subs.first ?? "" }
