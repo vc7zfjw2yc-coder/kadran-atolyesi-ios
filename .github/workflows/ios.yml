@@ -1,18 +1,33 @@
 name: iOS IPA olustur
 
+# Her gonderimde iki Intel Mac turu ayni anda siraya girer (bu dosya: macos-26-intel, ios-15.yml: macos-15-intel).
+# IPA'yi ilk bitiren verir ve otekini durdurur.
 on:
   push:
+    branches: [main]
   workflow_dispatch:
     inputs:
       mac:
         description: Mac turu
+        type: string
         default: macos-26-intel
+  workflow_call:
+    inputs:
+      mac:
+        type: string
+        default: macos-26-intel
+
+permissions:
+  contents: read
+  actions: write
 
 jobs:
   build:
     runs-on: ${{ inputs.mac || 'macos-26-intel' }}
     steps:
       - uses: actions/checkout@v4
+      - name: Xcode surumu
+        run: xcodebuild -version; xcodebuild -showsdks | grep iphoneos || true
       - name: Dunya fotografi (NASA Apollo 17, kamu mali)
         run: |
           curl -fSL --retry 3 -A "KadranAtolyesi/1.0 (github actions; vc7zfjw2yc-coder)" -o /tmp/earth_src.jpg "https://upload.wikimedia.org/wikipedia/commons/9/97/The_Earth_seen_from_Apollo_17.jpg" || { curl -fSL --retry 3 -o /tmp/earth_src.jpg "https://images-assets.nasa.gov/image/as17-148-22727/as17-148-22727~medium.jpg" && sips -r 180 /tmp/earth_src.jpg >/dev/null; } || echo "dunya fotografi inmedi"
@@ -44,3 +59,10 @@ jobs:
         with:
           name: Kadran-Atolyesi-ipa
           path: Kadran-Atolyesi.ipa
+      - name: Oteki derlemeyi durdur
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$GITHUB_SHA&per_page=50" \
+            --jq '.workflow_runs[]|select(.status!="completed" and (.path|test("workflows/ios(-15)?[.]yml")))|.id' \
+            | grep -vx "$GITHUB_RUN_ID" | while read -r id; do gh api -X POST "repos/$GITHUB_REPOSITORY/actions/runs/$id/cancel" >/dev/null || true; done || true

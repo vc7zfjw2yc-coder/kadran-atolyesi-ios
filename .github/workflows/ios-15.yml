@@ -1,0 +1,17 @@
+name: iOS IPA olustur (macos-15)
+
+# ios.yml ile ayni derleme, oteki Intel Mac turunde
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+
+jobs:
+  mac15:
+    uses: ./.github/workflows/ios.yml
+    with:
+      mac: macos-15-intel

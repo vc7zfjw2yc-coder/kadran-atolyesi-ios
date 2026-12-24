@@ -38,4 +38,4 @@ workflows:
       - ipa:
           filters:
             branches:
-              only: main
+              only: acil   # kredi bitmesin: yalniz "acil" dalina gonderilince derler
