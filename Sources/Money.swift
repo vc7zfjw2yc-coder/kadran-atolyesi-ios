@@ -172,16 +172,15 @@ struct MoneyView: View {
                 }
                 .padding(18)
             }
-            .background(Color.black.ignoresSafeArea())
+            .background(Color.uiPage.ignoresSafeArea())
             .navigationTitle("Market ve faturalar").navigationBarTitleDisplayMode(.inline)
         }
-        .preferredColorScheme(.dark)
     }
 
     func card<C: View>(@ViewBuilder _ c: () -> C) -> some View {
         VStack(alignment: .leading, spacing: 10, content: c)
             .padding(14).frame(maxWidth: .infinity, alignment: .leading)
-            .background(Color(white: 0.1)).clipShape(RoundedRectangle(cornerRadius: 16))
+            .background(Color.tone(0.1)).clipShape(RoundedRectangle(cornerRadius: 16))
     }
     func row(_ a: String, _ b: String) -> some View {
         HStack { Text(a).foregroundColor(.gray); Spacer(); Text(b).bold() }

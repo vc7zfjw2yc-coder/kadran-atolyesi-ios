@@ -282,7 +282,7 @@ struct BatteryView: View {
                 VStack(spacing: 18) {
                     // büyük halka
                     ZStack {
-                        Circle().stroke(Color(white: 0.18), lineWidth: 18)
+                        Circle().stroke(Color.tone(0.18), lineWidth: 18)
                         Circle().trim(from: 0, to: CGFloat(level) / 100)
                             .stroke(color(level), style: StrokeStyle(lineWidth: 18, lineCap: .round))
                             .rotationEffect(.degrees(-90))
@@ -317,7 +317,7 @@ struct BatteryView: View {
                         row("calendar", "Son şarjdan beri", lastFull.map { fmtDuration(Date().timeIntervalSince($0.t) / 3600) } ?? "—")
                         row("exclamationmark.triangle", "Durum", level < 20 ? "Pil düşük, şarj et" : (level <= 35 ? "Yakında şarj gerekebilir" : "İyi"))
                     }
-                    .background(RoundedRectangle(cornerRadius: 18).fill(Color(white: 0.11)))
+                    .background(RoundedRectangle(cornerRadius: 18).fill(Color.tone(0.11)))
 
                     // pil sağlığı tahmini
                     healthCard(a, drain: drain)
@@ -345,7 +345,7 @@ struct BatteryView: View {
                             .frame(height: 200)
                         }
                     }
-                    .padding(14).background(RoundedRectangle(cornerRadius: 18).fill(Color(white: 0.11)))
+                    .padding(14).background(RoundedRectangle(cornerRadius: 18).fill(Color.tone(0.11)))
 
                     Button { m.readBattery() } label: {
                         Text(m.busy ? "Okunuyor…" : "Şimdi yenile").font(.headline).frame(maxWidth: .infinity).frame(height: 50)
@@ -356,11 +356,10 @@ struct BatteryView: View {
                 }
                 .padding(18)
             }
-            .background(Color.black.ignoresSafeArea())
+            .background(Color.uiPage.ignoresSafeArea())
             .navigationTitle("Saat pili")
             .navigationBarTitleDisplayMode(.inline)
         }
-        .preferredColorScheme(.dark)
         .onAppear { BatteryHealth.update(); m.readBattery() }
         // şarj olurken ekran açıkken dakikada bir oku: dolum hızı ve kalan süre güncel kalsın
         .onReceive(Timer.publish(every: 60, on: .main, in: .common).autoconnect()) { _ in
@@ -397,13 +396,13 @@ struct BatteryView: View {
             if let s = BatteryHealth.summary() {
                 Button { m.sendNotice("Saat pili", s) } label: {
                     Label("Saate gönder", systemImage: "applewatch").font(.subheadline.bold()).frame(maxWidth: .infinity).frame(height: 40)
-                        .background(Capsule().fill(acc.opacity(0.25))).foregroundColor(.white)
+                        .background(Capsule().fill(acc.opacity(0.25))).foregroundColor(.uiInk)
                 }.padding(.horizontal, 14).padding(.top, 8).disabled(m.busy)
             }
             Text("Saat pil sağlığını bildirmiyor; bu, kayıtlı şarjların kaç gün dayandığından yapılan bir tahmindir. Kullanım (bildirim, ekran, nabız ölçümü) arttıkça da süre kısalır. Şarj kayıtları silinmeden saklanır, zamanla daha doğru olur. Saat her şarja takıldığında önceki şarjın özeti saate mesaj olarak da gelir.")
                 .font(.caption).foregroundColor(.gray).padding(14)
         }
-        .background(RoundedRectangle(cornerRadius: 18).fill(Color(white: 0.11)))
+        .background(RoundedRectangle(cornerRadius: 18).fill(Color.tone(0.11)))
     }
 
     @ViewBuilder func faceCard(_ a: [BatterySample]) -> some View {
@@ -427,7 +426,7 @@ struct BatteryView: View {
             Text("Saatte hangi kadran durduysa o sürede düşen pil ona yazılır. Saatin kendi kadranlarına geçtiğinde uygulama bunu bilemez; o süre son gönderilen kadrana sayılır. Hareketli ve fotoğraflı kadranlar genelde daha çok harcar, ama kullanım (bildirim, ekran açma) da etkiler: ne kadar uzun kullanılırsa sonuç o kadar doğru.")
                 .font(.caption).foregroundColor(.gray).padding(14)
         }
-        .background(RoundedRectangle(cornerRadius: 18).fill(Color(white: 0.11)))
+        .background(RoundedRectangle(cornerRadius: 18).fill(Color.tone(0.11)))
     }
 
     @ViewBuilder func hourCard(_ a: [BatterySample]) -> some View {
@@ -473,7 +472,7 @@ struct BatteryView: View {
             Text("Her çubuk o saatte düşen pil yüzdesidir; kırmızılar en çok harcanan saatler. Mesajların yoğun geldiği, ekrana sık baktığın ya da antrenman yaptığın saatlerde çubuklar uzar. iPhone, bildirimlerin sayısını uygulamalara göstermediği için bildirimler ayrıca sayılamaz.")
                 .font(.caption).foregroundColor(.gray).padding(14)
         }
-        .background(RoundedRectangle(cornerRadius: 18).fill(Color(white: 0.11)))
+        .background(RoundedRectangle(cornerRadius: 18).fill(Color.tone(0.11)))
     }
 
     @ViewBuilder func notifCard(_ a: [BatterySample]) -> some View {
@@ -508,7 +507,7 @@ struct BatteryView: View {
             Text("Kieslect uygulamasından saatin bildirimlerini kapattığında burayı da Kapalı yap, açınca Açık yap. Uygulama iki dönemde saatte ne kadar pil düştüğünü karşılaştırır; aradaki fark kabaca bildirimlerin payıdır. En doğru sonuç için her iki durumu da benzer bir günde (ör. birer tam gün) dene; antrenman ve uzun ekran kullanımı sonucu etkiler.")
                 .font(.caption).foregroundColor(.gray).padding(14)
         }
-        .background(RoundedRectangle(cornerRadius: 18).fill(Color(white: 0.11)))
+        .background(RoundedRectangle(cornerRadius: 18).fill(Color.tone(0.11)))
     }
 
     func row(_ icon: String, _ t: String, _ v: String) -> some View {

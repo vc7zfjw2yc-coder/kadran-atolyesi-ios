@@ -165,7 +165,7 @@ struct EditorView: View {
                                 }
                             }
                             .font(.caption).padding(.horizontal, 10).padding(.vertical, 8)
-                            .background(Capsule().fill(Color(white: 0.16)))
+                            .background(Capsule().fill(Color.tone(0.16)))
                         }
                     }
                     ForEach(cv.layers) { l in
@@ -193,7 +193,7 @@ struct EditorView: View {
                                 }
                             }
                         }
-                        .padding(10).background(RoundedRectangle(cornerRadius: 12).fill(Color(white: 0.1)))
+                        .padding(10).background(RoundedRectangle(cornerRadius: 12).fill(Color.tone(0.1)))
                     }
                     note("Yeni eklenenler kadranın ortasında çıkar. Bu sayfayı kapatıp ana ekrandaki önizlemede parmağınla sürükleyerek yerleştir.")
 
@@ -232,9 +232,8 @@ struct EditorView: View {
                 }
                 .padding(18)
             }
-            .background(Color.black.ignoresSafeArea())
+            .background(Color.uiPage.ignoresSafeArea())
             .navigationTitle("Kendi kadranın").navigationBarTitleDisplayMode(.inline)
         }
-        .preferredColorScheme(.dark)
     }
 }

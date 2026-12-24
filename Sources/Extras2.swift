@@ -192,14 +192,14 @@ extension Model {
         }
         if !cur.isEmpty { chunks.append(cur) }
         guard let id = deviceId, !chunks.isEmpty else { return }
-        busy = true; statusColor = Color(white: 0.6); status = "Liste gönderiliyor…"
+        busy = true; statusColor = Color.tone(0.6); status = "Liste gönderiliyor…"
         func go(_ i: Int) {
             up.upload(id: id, file: nil, faceId: 0, notice: (chunks.count > 1 ? "\(title) \(i + 1)/\(chunks.count)" : title, chunks[i])) { ok, _ in
                 if ok && i + 1 < chunks.count { DispatchQueue.main.asyncAfter(deadline: .now() + 2) { go(i + 1) } }
                 else {
                     self.busy = false
                     self.status = ok ? "Liste saate gönderildi." : "Liste gönderilemedi."
-                    self.statusColor = ok ? Color(red: 0.49, green: 0.88, blue: 0.65) : Color(red: 1, green: 0.54, blue: 0.5)
+                    self.statusColor = ok ? Color.okText : Color.badText
                 }
             }
         }
@@ -304,7 +304,7 @@ struct DailyView: View {
                     note("Saatte Kamera / Uzaktan çekim uygulamasını açıp dokununca telefon fotoğraf çeker ve galeriye kaydeder. Saat bu sinyali göndermezse ekranın üstünde bir şey görünmez; o zaman haber ver.")
 
                     head("Alışveriş listesi")
-                    TextEditor(text: $list).frame(height: 120).padding(6).background(RoundedRectangle(cornerRadius: 12).fill(Color(white: 0.12)))
+                    TextEditor(text: $list).frame(height: 120).padding(6).background(RoundedRectangle(cornerRadius: 12).fill(Color.tone(0.12)))
                         .onChange(of: list) { UserDefaults.standard.set($0, forKey: "shopList") }
                     Button("Listeyi saate gönder") { m.sendLong("Alışveriş", list) }.buttonStyle(Pill(fill: acc)).disabled(m.busy || list.isEmpty)
                     note("Her satır bir madde. Uzun listeler birkaç mesaja bölünür.")
@@ -361,11 +361,10 @@ struct DailyView: View {
                 }
                 .padding(18)
             }
-            .background(Color.black.ignoresSafeArea())
+            .background(Color.uiPage.ignoresSafeArea())
             .navigationTitle("Günlük hayat").navigationBarTitleDisplayMode(.inline)
             .onDisappear { Match.team = team; Commute.address = addr }
         }
-        .preferredColorScheme(.dark)
         .fullScreenCover(isPresented: $showCam) { RemoteCameraView(m: m) }
     }
 }

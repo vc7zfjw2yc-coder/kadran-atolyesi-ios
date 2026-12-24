@@ -7,10 +7,10 @@ enum HealthUI {
     static let orange = Color(red: 0.49, green: 0.4, blue: 1)          // ana vurgu (mor)
     static let violet = Color(red: 0.36, green: 0.28, blue: 0.85)
     static let pink = Color(red: 0.78, green: 0.42, blue: 1)
-    static let bgGray = Color.black
-    static let cardBg = Color(white: 0.1)
-    static let ink = Color.white
-    static let sub = Color(white: 0.6)
+    static let bgGray = Color.uiPage
+    static let cardBg = Color.tone(0.1)
+    static let ink = Color.uiInk
+    static let sub = Color.tone(0.6)
     static let rem = Color(red: 0.99, green: 0.47, blue: 0.47)
     static let light = Color(red: 0.76, green: 0.29, blue: 0.87)
     static let deep = Color(red: 0.47, green: 0.2, blue: 0.85)
@@ -38,7 +38,7 @@ struct HealthView: View {
     func card<V: View>(@ViewBuilder _ v: () -> V) -> some View {
         VStack(alignment: .leading, spacing: 10, content: v).padding(16).frame(maxWidth: .infinity, alignment: .leading)
             .background(RoundedRectangle(cornerRadius: 18).fill(HealthUI.cardBg))
-            .overlay(RoundedRectangle(cornerRadius: 18).stroke(Color.white.opacity(0.06)))
+            .overlay(RoundedRectangle(cornerRadius: 18).stroke(Color.uiInk.opacity(0.06)))
     }
     func title(_ icon: String, _ t: String, _ c: Color) -> some View {
         HStack(spacing: 8) {
@@ -51,7 +51,7 @@ struct HealthView: View {
             title(icon, t, c)
             HStack(spacing: 10) {
                 ZStack {
-                    Circle().trim(from: full ? 0 : 0.12, to: full ? 1 : 0.88).stroke(Color(white: 0.22), style: StrokeStyle(lineWidth: 10, lineCap: .round))
+                    Circle().trim(from: full ? 0 : 0.12, to: full ? 1 : 0.88).stroke(Color.tone(0.22), style: StrokeStyle(lineWidth: 10, lineCap: .round))
                         .rotationEffect(.degrees(90))
                     VStack(spacing: 2) {
                         Image(systemName: icon).font(.system(size: 13)).foregroundColor(c)
@@ -168,7 +168,6 @@ struct HealthView: View {
                 Button("Vazgeç", role: .cancel) {}
             }
         }
-        .preferredColorScheme(.dark)
         .onAppear { m.readHealth() }
     }
 }
@@ -204,7 +203,7 @@ struct SleepDetailView: View {
     func card<V: View>(@ViewBuilder _ v: () -> V) -> some View {
         VStack(alignment: .leading, spacing: 12, content: v).padding(16).frame(maxWidth: .infinity, alignment: .leading)
             .background(RoundedRectangle(cornerRadius: 18).fill(HealthUI.cardBg))
-            .overlay(RoundedRectangle(cornerRadius: 18).stroke(Color.white.opacity(0.06)))
+            .overlay(RoundedRectangle(cornerRadius: 18).stroke(Color.uiInk.opacity(0.06)))
     }
     func legend(_ c: Color, _ t: String) -> some View {
         HStack(spacing: 5) { RoundedRectangle(cornerRadius: 2).fill(c).frame(width: 6, height: 14); Text(t).font(.subheadline).foregroundColor(HealthUI.ink) }
@@ -223,7 +222,7 @@ struct SleepDetailView: View {
             Divider()
         }
     }
-    let lowC = Color(red: 0.6, green: 0.55, blue: 1), highC = Color(red: 1, green: 0.4, blue: 0.4), okC = Color(red: 0.35, green: 0.9, blue: 0.5)
+    let lowC = Color.dyn(UIColor(red: 0.6, green: 0.55, blue: 1, alpha: 1), UIColor(red: 0.4, green: 0.3, blue: 0.9, alpha: 1)), highC = Color(red: 1, green: 0.4, blue: 0.4), okC = Color.okText
     func judge(_ v: Double, _ lo: Double, _ hi: Double) -> (String, Color) { v < lo ? ("Düşük", lowC) : v > hi ? ("Yüksek", highC) : ("Normal", okC) }
 
     var hypnogram: some View {
@@ -361,6 +360,5 @@ struct SleepDetailView: View {
             .navigationTitle("Uyumak").navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Bitti") { dismiss() } } }
         }
-        .preferredColorScheme(.dark)
     }
 }

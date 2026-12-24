@@ -198,72 +198,73 @@ struct CarStartedIntent: AppIntent {
 }
 
 // MARK: - Ayarlar
-
-struct FaceLineSettings: View {
+/// Kadrana 1 saatlik yazı
+struct NoteRows: View {
     let acc: Color
     @State private var text = ""
-    @State private var carFace = Car.onFaceOn
+    @State private var rev = 0
+    init(acc: Color) { self.acc = acc }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                TextField("Örn. Anahtarı al", text: $text).textFieldStyle(.roundedBorder)
+                Button("Yaz") {
+                    FaceLine.setNote(text, minutes: 60); text = ""; rev += 1
+                }.disabled(text.trimmingCharacters(in: .whitespaces).isEmpty)
+            }
+            if let n = FaceLine.note {
+                HStack {
+                    Text("Şu an: \(n)").font(.footnote).foregroundColor(acc)
+                    Spacer()
+                    Button("Sil") { FaceLine.clearNote(); rev += 1 }.font(.footnote)
+                }
+            }
+            Text("\"Hava güncellendi\" satırının yerinde 1 saat durur, en fazla 24 harf. Kestirmeler'de \"Kadrana yazı yaz\" eylemiyle otomasyondan da yazdırabilirsin.").font(.footnote).foregroundColor(.gray)
+        }
+        .tint(acc).id(rev)
+    }
+}
+
+/// "Arabanın yeri" satırının altındakiler
+struct CarRows: View {
+    let acc: Color
+    let face: Bool
     @State private var carMin = Car.faceMinutes
     @State private var working = false
     @State private var msg = ""
     @State private var rev = 0
     @Environment(\.openURL) private var openURL
+    init(acc: Color, face: Bool) { self.acc = acc; self.face = face }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            noteRow
-            carRow
-        }
-        .id(rev)
-    }
-
-    @ViewBuilder private var noteRow: some View {
-        Text("Kadrana yazı").foregroundColor(.white)
-        HStack {
-            TextField("Örn. Anahtarı al", text: $text).textFieldStyle(.roundedBorder)
-            Button("Yaz") {
-                FaceLine.setNote(text, minutes: 60); text = ""; rev += 1
-            }.disabled(text.trimmingCharacters(in: .whitespaces).isEmpty)
-        }
-        if let n = FaceLine.note {
-            HStack {
-                Text("Şu an: \(n)").font(.footnote).foregroundColor(acc)
-                Spacer()
-                Button("Sil") { FaceLine.clearNote(); rev += 1 }.font(.footnote)
+            if face {
+                Text("Kadranda kalma süresi").font(.footnote).foregroundColor(.gray)
+                Picker("Kadranda kalma süresi", selection: Binding(get: { carMin }, set: { v in
+                    carMin = v; Car.faceMinutes = v; Model.shared.missedChanged(delay: 0)
+                })) {
+                    Text("30 dk").tag(30); Text("1 saat").tag(60); Text("3 saat").tag(180); Text("Binene kadar").tag(0)
+                }.pickerStyle(.segmented)
             }
-        }
-        Text("\"Hava güncellendi\" satırının yerinde 1 saat durur, en fazla 24 harf. Kestirmeler'de \"Kadrana yazı yaz\" eylemiyle otomasyondan da yazdırabilirsin.").font(.footnote).foregroundColor(.gray)
-    }
-
-    @ViewBuilder private var carRow: some View {
-        Toggle("Arabanın yeri kadranda", isOn: Binding(get: { carFace }, set: { v in
-            carFace = v; Car.onFaceOn = v; Model.shared.missedChanged(delay: 0)
-        })).tint(acc)
-        if carFace {
-            Picker("Kadranda kalma süresi", selection: Binding(get: { carMin }, set: { v in
-                carMin = v; Car.faceMinutes = v; Model.shared.missedChanged(delay: 0)
-            })) {
-                Text("30 dk").tag(30); Text("1 saat").tag(60); Text("3 saat").tag(180); Text("Binene kadar").tag(0)
-            }.pickerStyle(.segmented)
-            Text("Süre dolunca yazı kadrandan kalkar, arabanın yeri burada kayıtlı kalır.").font(.footnote).foregroundColor(.gray)
-        }
-        if let t = Car.text {
-            Text(t).font(.footnote).foregroundColor(acc)
-            HStack {
-                if let u = Car.mapURL { Button("Haritada aç") { openURL(u) } }
-                Spacer()
-                Button("Sil") { Car.clear(); rev += 1 }
-            }.font(.footnote)
-        }
-        Button(working ? "Konum alınıyor…" : "Arabayı buraya park ettim") {
-            working = true; msg = ""
-            Task { @MainActor in
-                let ok = await Car.park()
-                working = false; msg = ok ? "" : "Konum alınamadı, biraz sonra tekrar dene."
-                rev += 1
+            if let t = Car.text {
+                Text(t).font(.footnote).foregroundColor(acc)
+                HStack {
+                    if let u = Car.mapURL { Button("Haritada aç") { openURL(u) } }
+                    Spacer()
+                    Button("Sil") { Car.clear(); rev += 1 }
+                }.font(.footnote)
             }
-        }.disabled(working).font(.footnote)
-        if !msg.isEmpty { Text(msg).font(.footnote).foregroundColor(.orange) }
-        Text("Kendiliğinden olması için Kestirmeler › Otomasyon › Bluetooth: araban bağlantısı kesilince \"Arabayı park ettim\", bağlanınca \"Arabaya bindim\" eylemini seç.").font(.footnote).foregroundColor(.gray)
+            Button(working ? "Konum alınıyor…" : "Arabayı buraya park ettim") {
+                working = true; msg = ""
+                Task { @MainActor in
+                    let ok = await Car.park()
+                    working = false; msg = ok ? "" : "Konum alınamadı, biraz sonra tekrar dene."
+                    rev += 1
+                }
+            }.disabled(working).font(.footnote)
+            if !msg.isEmpty { Text(msg).font(.footnote).foregroundColor(.orange) }
+        }
+        .tint(acc).id(rev)
     }
 }

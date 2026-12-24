@@ -101,7 +101,7 @@ struct FaceFeature: Identifiable {
         switch kind {
         case .live: return Color(red: 0.19, green: 0.82, blue: 0.35)
         case .load: return Color(red: 1, green: 0.62, blue: 0.04)
-        case .fixed: return Color(white: 0.55)
+        case .fixed: return Color.tone(0.55)
         }
     }
 
@@ -245,7 +245,6 @@ struct SkyHoursView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .navigationBarTrailing) { Button("Kapat") { dismiss() } } }
         }
-        .preferredColorScheme(.dark)
         .onAppear { thumbs.load(face.template, design, parts) }
     }
 
@@ -259,10 +258,10 @@ struct SkyHoursView: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 9) {
                 Text(p.id).font(.system(size: 16, weight: .bold)).lineLimit(1).minimumScaleFactor(0.8)
-                Text(p.hours).font(.system(size: 15)).foregroundColor(Color(white: 0.77)).fixedSize()
+                Text(p.hours).font(.system(size: 15)).foregroundColor(Color.tone(0.77)).fixedSize()
                 Spacer(minLength: 0)
                 if p.now {
-                    Text("Şimdi").font(.system(size: 12, weight: .semibold)).fixedSize().padding(.horizontal, 9).padding(.vertical, 3).background(Capsule().fill(accent))
+                    Text("Şimdi").font(.system(size: 12, weight: .semibold)).fixedSize().foregroundColor(.white).padding(.horizontal, 9).padding(.vertical, 3).background(Capsule().fill(accent))
                 }
             }
             LazyVGrid(columns: cols, spacing: 8) {
@@ -275,13 +274,13 @@ struct SkyHoursView: View {
                             } else { ProgressView() }
                         }
                         .aspectRatio(410.0 / 502.0, contentMode: .fit)
-                        Text(l.label).font(.system(size: 12)).foregroundColor(Color(white: 0.77)).lineLimit(1).minimumScaleFactor(0.7)
+                        Text(l.label).font(.system(size: 12)).foregroundColor(Color.tone(0.77)).lineLimit(1).minimumScaleFactor(0.7)
                     }
                 }
             }
         }
         .padding(12)
-        .background(RoundedRectangle(cornerRadius: 18).fill(Color(white: 0.15)))
+        .background(RoundedRectangle(cornerRadius: 18).fill(Color.tone(0.15)))
         .overlay(RoundedRectangle(cornerRadius: 18).stroke(p.now ? accent : Color.clear, lineWidth: 2))
     }
 }
@@ -292,7 +291,7 @@ struct FeatureLine: View {
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 6) {
             Circle().fill(f.color).frame(width: 8, height: 8)
-            Text(f.text).font(.system(size: 12.5)).foregroundColor(Color(white: 0.77)).lineLimit(2).fixedSize(horizontal: false, vertical: true)
+            Text(f.text).font(.system(size: 12.5)).foregroundColor(Color.tone(0.77)).lineLimit(2).fixedSize(horizontal: false, vertical: true)
         }
     }
 }
@@ -329,7 +328,7 @@ struct GalleryView: View {
     @State private var hoursFor: Gallery.T? = nil
     @StateObject private var cache = ThumbCache()
     private let accent = Color(red: 0.48, green: 0.36, blue: 1)
-    private let box = Color(white: 0.16)
+    private let box = Color.tone(0.16)
     private let cols = [GridItem(.flexible(), spacing: 14), GridItem(.flexible(), spacing: 14)]
     private let groupCols = [GridItem](repeating: GridItem(.flexible(), spacing: 8), count: 4)
 
@@ -376,7 +375,6 @@ struct GalleryView: View {
             .navigationTitle("Tema galerisi")
             .navigationBarTitleDisplayMode(.inline)
         }
-        .preferredColorScheme(.dark)
         .sheet(item: $hoursFor) { t in
             SkyHoursView(face: t, design: design, features: cache.features[t.template] ?? [], choose: choose)
         }
@@ -398,7 +396,7 @@ struct GalleryView: View {
                         Image(systemName: "paintbrush.pointed.fill").font(.system(size: 14))
                         Text("Kendi kadranın").font(.system(size: 14, weight: .medium)).lineLimit(1)
                     }
-                    .foregroundColor(.white).padding(.horizontal, 12).frame(height: 42).background(RoundedRectangle(cornerRadius: 13).fill(box))
+                    .foregroundColor(.uiInk).padding(.horizontal, 12).frame(height: 42).background(RoundedRectangle(cornerRadius: 13).fill(box))
                 }
                 .buttonStyle(.plain).fixedSize()
             }
@@ -415,7 +413,7 @@ struct GalleryView: View {
                         Image(systemName: g.icon).font(.system(size: 20)).frame(height: 24)
                         Text(g.rawValue).font(.system(size: 12.5, weight: .medium)).lineLimit(1)
                     }
-                    .foregroundColor(on ? .white : Color(white: 0.84))
+                    .foregroundColor(on ? Color.uiInk : Color.tone(0.84))
                     .frame(maxWidth: .infinity).frame(height: 64)
                     .background(RoundedRectangle(cornerRadius: 15).fill(on ? accent.opacity(0.5) : box))
                     .overlay(RoundedRectangle(cornerRadius: 15).stroke(on ? accent : Color.clear, lineWidth: 1.5))
@@ -434,7 +432,7 @@ struct GalleryView: View {
                     let on = s == sub
                     Button { subs[group.rawValue] = s } label: {
                         Text(s).font(.system(size: 14, weight: .medium)).padding(.horizontal, 11).frame(height: 32)
-                            .foregroundColor(on ? .black : Color(white: 0.72)).background(Capsule().fill(on ? Color.white : Color.clear))
+                            .foregroundColor(on ? Color.dyn(.black, .white) : Color.tone(0.72)).background(Capsule().fill(on ? Color.uiInk : Color.clear))
                             .contentShape(Capsule())
                     }
                     .buttonStyle(.plain)
@@ -459,22 +457,22 @@ struct GalleryView: View {
         return VStack(alignment: .leading, spacing: 5) {
             Button { choose(t.template) } label: {
                 ZStack {
-                    RoundedRectangle(cornerRadius: 26).fill(Color(white: 0.09))
+                    RoundedRectangle(cornerRadius: 26).fill(Color.tone(0.09))
                     if let img = cache.images[t.template] {
                         Image(uiImage: img).resizable().aspectRatio(410.0 / 502.0, contentMode: .fit)
                             .clipShape(RoundedRectangle(cornerRadius: 20)).padding(6)
                     } else { ProgressView() }
                 }
                 .aspectRatio(410.0 / 502.0, contentMode: .fit)
-                .overlay(RoundedRectangle(cornerRadius: 26).stroke(sel ? accent : Color(white: 0.2), lineWidth: sel ? 3 : 1))
+                .overlay(RoundedRectangle(cornerRadius: 26).stroke(sel ? accent : Color.tone(0.2), lineWidth: sel ? 3 : 1))
             }
             .buttonStyle(.plain)
             HStack(spacing: 4) {
-                Text(t.name).font(.system(size: 15, weight: .semibold)).foregroundColor(.white).lineLimit(1).minimumScaleFactor(0.75)
+                Text(t.name).font(.system(size: 15, weight: .semibold)).foregroundColor(.uiInk).lineLimit(1).minimumScaleFactor(0.75)
                 Spacer(minLength: 0)
                 Button { withAnimation { toggleFav(t.template) } } label: {
                     Image(systemName: fav ? "heart.fill" : "heart").font(.system(size: 19))
-                        .foregroundColor(fav ? Color(red: 1, green: 0.3, blue: 0.4) : Color(white: 0.6))
+                        .foregroundColor(fav ? Color(red: 1, green: 0.3, blue: 0.4) : Color.tone(0.6))
                         .frame(width: 36, height: 34).contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -489,7 +487,7 @@ struct GalleryView: View {
                                 Text("Saatleri gör").font(.system(size: 13.5, weight: .semibold))
                                 Image(systemName: "chevron.right").font(.system(size: 10, weight: .bold))
                             }
-                            .foregroundColor(Color(red: 0.68, green: 0.6, blue: 1)).padding(.vertical, 5).contentShape(Rectangle())
+                            .foregroundColor(Color.dyn(UIColor(red: 0.68, green: 0.6, blue: 1, alpha: 1), UIColor(red: 0.4, green: 0.27, blue: 0.95, alpha: 1))).padding(.vertical, 5).contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
                     }

@@ -252,29 +252,7 @@ enum WxStamp {
     }
 }
 
-struct WxStampRow: View {
-    @ObservedObject var m: Model
-    let acc: Color
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Toggle("Saati kadran yüklemeden yenile", isOn: $m.d.wxStamp).tint(acc)
-            Text("Açıkken güncelleme saati yarım saatlik yazar (20:00, 20:30) ve her hava güncellemesinde \"Yükseltiliyor\" ekranı çıkmadan değişir. Kadrandaki hava simgesi hava değişince bir yüklemeyle yenilenir. Saatin kendi hava ekranındaki simge yanlış görünür. Değiştirince bir kez Saate gönder.").font(.footnote).foregroundColor(.gray)
-        }
-    }
-}
-
-/// Ayrı ayar: derecenin altında küçük güncelleme saati
-struct WxShortRow: View {
-    @ObservedObject var m: Model
-    let acc: Color
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Toggle("Havanın altında güncelleme saati", isOn: $m.d.wxShort).tint(acc)
-            if m.d.wxShort {
-                Text("Derecenin altında, orası doluysa en yakın boş yerde küçük \"↻ 20:30\" durur: hava en son o yarım saatte güncellendi. \"Yükseltiliyor\" ekranı çıkmadan değişir. Yerini önizlemede parmağınla sürükleyebilirsin. Alttaki uzun yazıyı istemezsen \"Havanın güncellendiği saat\"i kapat. Saatin kendi hava ekranındaki simge yanlış görünür. Değiştirince bir kez Saate gönder.").font(.footnote).foregroundColor(.gray)
-            }
-        }
-    }
+enum WxHelp {
+    static let stamp = "\"Saati kadran yüklemeden yenile\" açıkken güncelleme saati yarım saatlik yazar (20:00, 20:30) ve her hava güncellemesinde \"Yükseltiliyor\" ekranı çıkmadan değişir. Kadrandaki hava simgesi hava değişince bir yüklemeyle yenilenir. Saatin kendi hava ekranındaki simge yanlış görünür. Değiştirince bir kez Saate gönder."
+    static let short = "Derecenin altında, orası doluysa en yakın boş yerde küçük \"↻ 20:30\" durur: hava en son o yarım saatte güncellendi. \"Yükseltiliyor\" ekranı çıkmadan değişir. Yerini önizlemede parmağınla sürükleyebilirsin. Alttaki uzun yazıyı istemezsen \"Uzun güncelleme yazısı\"nı kapat. Saatin kendi hava ekranındaki simge yanlış görünür. Değiştirince bir kez Saate gönder."
 }

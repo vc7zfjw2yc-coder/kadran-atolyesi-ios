@@ -184,13 +184,14 @@ enum LiveText {
 struct LiveTextRow: View {
     let acc: Color
     @State private var on = LiveText.on
+    init(acc: Color) { self.acc = acc }
+    static let help = "\"Cevapsız ve semt yüklemeden değişsin\" açıkken bulunduğun yer, sık gittiğin ve çevredeki semtler kadrana önceden konur, \"Yükseltiliyor\" ekranı çıkmadan değişir. Listede olmayan bir semtte önce yalnız ilçe yazar. Kadran yalnız listede olmayan bir ilçeye gidince yüklenir. Saatin kendi hava ekranında bugünün en düşük ve en yüksek sıcaklığı yanlış görünür. Değiştirince bir kez Saate gönder."
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Toggle("Cevapsız ve semt yüklemeden değişsin", isOn: Binding(get: { on }, set: { v in
                 on = v; LiveText.on = v; UserDefaults.standard.removeObject(forKey: "missedNoRoom"); Model.shared.render()
-            })).tint(acc)
-            Text("Bulunduğun yer, sık gittiğin ve çevredeki semtler kadrana önceden konur, \"Yükseltiliyor\" ekranı çıkmadan değişir. Listede olmayan bir semtte önce yalnız ilçe yazar. Kadran yalnız listede olmayan bir ilçeye gidince yüklenir. Saatin kendi hava ekranında bugünün en düşük ve en yüksek sıcaklığı yanlış görünür. Değiştirince bir kez Saate gönder.").font(.footnote).foregroundColor(.gray)
+            })).tint(acc).font(.subheadline)
         }
     }
 }

@@ -45,7 +45,7 @@ struct CalMarksView: View {
                         Text(CalMarks.types[i].name).font(.subheadline)
                     }
                     .padding(.horizontal, 10).padding(.vertical, 8).frame(maxWidth: .infinity)
-                    .background(Capsule().fill(type == i ? CalMarks.color(i).opacity(0.3) : Color(white: 0.14)))
+                    .background(Capsule().fill(type == i ? CalMarks.color(i).opacity(0.3) : Color.tone(0.14)))
                     .overlay(Capsule().stroke(type == i ? CalMarks.color(i) : .clear, lineWidth: 1.5))
                     .onTapGesture { type = i }
                 }

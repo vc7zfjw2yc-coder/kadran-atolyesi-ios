@@ -26,7 +26,7 @@ struct KadranApp: App {
         }
     }
     var body: some Scene {
-        WindowGroup { ContentView().preferredColorScheme(.dark) }
+        WindowGroup { ContentView() }
     }
 }
 
@@ -104,7 +104,7 @@ final class Model: ObservableObject {
     @Published var deviceId: UUID?
     @Published var deviceName = ""
     @Published var status = "Göndermeden önce KIE OS uygulamasını kapat (uygulama değiştiricide yukarı kaydır)."
-    @Published var statusColor = Color(white: 0.6)
+    @Published var statusColor = Color.tone(0.6)
     @Published var progress = 0.0
     @Published var busy = false { didSet { if busy && !oldValue { busySince = Date() } } }
     private var busySince = Date.distantPast
@@ -591,11 +591,11 @@ final class Model: ObservableObject {
     /// Saate doğrudan mesaj gönder (KIE OS'un bildirim komutu 0x79)
     func sendNotice(_ title: String, _ body: String, quiet: Bool = false) {
         guard let id = deviceId else { status = "Önce saati seç."; return }
-        if !quiet { busy = true; statusColor = Color(white: 0.6); status = "Mesaj gönderiliyor…" }
+        if !quiet { busy = true; statusColor = Color.tone(0.6); status = "Mesaj gönderiliyor…" }
         up.upload(id: id, file: nil, faceId: 0, notice: (title, body)) { ok, m in
             if !quiet { self.busy = false }
             self.status = m
-            self.statusColor = ok ? Color(red: 0.49, green: 0.88, blue: 0.65) : Color(red: 1, green: 0.54, blue: 0.5)
+            self.statusColor = ok ? Color.okText : Color.badText
         }
     }
 
@@ -606,13 +606,13 @@ final class Model: ObservableObject {
         guard let id = deviceId else { status = "Önce saati seç."; return }
         probePrev = Dictionary(probe.map { ($0.0, $0.1) }, uniquingKeysWith: { a, _ in a })
         up.probeOn = true; up.probeWide = wide
-        busy = true; statusColor = Color(white: 0.6); status = "Saatin ayarları okunuyor… (yaklaşık \(wide ? 2 : 1) dakika)"
+        busy = true; statusColor = Color.tone(0.6); status = "Saatin ayarları okunuyor… (yaklaşık \(wide ? 2 : 1) dakika)"
         up.upload(id: id, file: nil, faceId: 0) { ok, m in
             self.up.probeOn = false; self.up.probeWide = false
             self.busy = false
             self.probe = self.up.probeOut
             self.status = ok ? "Ayarlar okundu: \(self.probe.count) değer." : m
-            self.statusColor = ok ? Color(red: 0.49, green: 0.88, blue: 0.65) : Color(red: 1, green: 0.54, blue: 0.5)
+            self.statusColor = ok ? Color.okText : Color.badText
         }
     }
 
@@ -640,11 +640,11 @@ final class Model: ObservableObject {
     func enableNotifications(mask: [UInt8]? = nil) {
         guard let id = deviceId else { status = "Önce saati seç."; return }
         up.notifyMask = mask
-        busy = true; statusColor = Color(white: 0.6); status = "Bildirim izinleri gönderiliyor…"
+        busy = true; statusColor = Color.tone(0.6); status = "Bildirim izinleri gönderiliyor…"
         up.upload(id: id, file: nil, faceId: 0, notifyAll: true) { ok, m in
             self.busy = false
             self.status = m
-            self.statusColor = ok ? Color(red: 0.49, green: 0.88, blue: 0.65) : Color(red: 1, green: 0.54, blue: 0.5)
+            self.statusColor = ok ? Color.okText : Color.badText
         }
     }
 
@@ -665,22 +665,22 @@ final class Model: ObservableObject {
 
     func syncTime() {
         guard let id = deviceId else { status = "Önce saati seç."; return }
-        busy = true; statusColor = Color(white: 0.6); status = "Saat ayarlanıyor…"
+        busy = true; statusColor = Color.tone(0.6); status = "Saat ayarlanıyor…"
         up.upload(id: id, file: nil, faceId: 0, weather: nil) { ok, m in
             self.busy = false
             self.status = m
-            self.statusColor = ok ? Color(red: 0.49, green: 0.88, blue: 0.65) : Color(red: 1, green: 0.54, blue: 0.5)
+            self.statusColor = ok ? Color.okText : Color.badText
         }
     }
 
     /// Hazır bir hava paketini olduğu gibi gönderir (deneme için)
     func sendWeatherBytes(_ b: [UInt8], label: String) {
         guard let id = deviceId else { status = "Önce saati seç."; return }
-        busy = true; statusColor = Color(white: 0.6); status = label
+        busy = true; statusColor = Color.tone(0.6); status = label
         up.upload(id: id, file: nil, faceId: 0, weather: b) { ok, m in
             self.busy = false
             self.status = label + "\n" + m
-            self.statusColor = ok ? Color(red: 0.49, green: 0.88, blue: 0.65) : Color(red: 1, green: 0.54, blue: 0.5)
+            self.statusColor = ok ? Color.okText : Color.badText
         }
     }
 
@@ -700,13 +700,13 @@ final class Model: ObservableObject {
 
     func sendWeather(then: (() -> Void)? = nil) {
         guard let id = deviceId else { status = "Önce saati seç."; return }
-        busy = true; progress = 0; statusColor = Color(white: 0.6)
+        busy = true; progress = 0; statusColor = Color.tone(0.6)
         status = "Hava durumu alınıyor…"
         wx.fetch { r, err in
             guard let r = r else {
                 self.busy = false
                 self.status = "Hava durumu alınamadı: \(err ?? "")"
-                self.statusColor = Color(red: 1, green: 0.54, blue: 0.5)
+                self.statusColor = Color.badText
                 return
             }
             self.status = r.summary
@@ -717,7 +717,7 @@ final class Model: ObservableObject {
                 if ok { self.noteSync() }
                 if ok, let t = then { DispatchQueue.main.asyncAfter(deadline: .now() + 2) { t() } }
                 self.status = r.summary + "\n" + m
-                self.statusColor = ok ? Color(red: 0.49, green: 0.88, blue: 0.65) : Color(red: 1, green: 0.54, blue: 0.5)
+                self.statusColor = ok ? Color.okText : Color.badText
                 // arka planı havaya göre çizilen kadranlarda hava değiştiyse (bulut → yağmur, gündüz → gece) kadranı da yenile
                 let ud = UserDefaults.standard
                 if ok && Gallery.baked(self.d.template) && UIApplication.shared.applicationState != .background,
@@ -765,21 +765,21 @@ final class Model: ObservableObject {
     func setAOD(_ on: Bool) {
         guard let id = deviceId else { status = "Önce saati seç."; return }
         aod = on; UserDefaults.standard.set(on, forKey: "aod")
-        busy = true; statusColor = Color(white: 0.6); status = on ? "Daima açık ekran açılıyor…" : "Daima açık ekran kapatılıyor…"
+        busy = true; statusColor = Color.tone(0.6); status = on ? "Daima açık ekran açılıyor…" : "Daima açık ekran kapatılıyor…"
         up.upload(id: id, file: nil, faceId: 0, weather: nil, aod: on) { ok, m in
             self.busy = false
             self.status = m
-            self.statusColor = ok ? Color(red: 0.49, green: 0.88, blue: 0.65) : Color(red: 1, green: 0.54, blue: 0.5)
+            self.statusColor = ok ? Color.okText : Color.badText
         }
     }
 
     func sendContacts() {
         guard let id = deviceId else { status = "Önce saati seç."; return }
-        busy = true; progress = 0; statusColor = Color(white: 0.6); status = "Rehber gönderiliyor…"
+        busy = true; progress = 0; statusColor = Color.tone(0.6); status = "Rehber gönderiliyor…"
         up.upload(id: id, file: nil, faceId: 0, weather: nil, contacts: Kisi.packets(kisiler)) { ok, m in
             self.busy = false
             self.status = ok ? "\(self.kisiler.count) kişi saate gönderildi." : m
-            self.statusColor = ok ? Color(red: 0.49, green: 0.88, blue: 0.65) : Color(red: 1, green: 0.54, blue: 0.5)
+            self.statusColor = ok ? Color.okText : Color.badText
         }
     }
 
@@ -828,7 +828,7 @@ final class Model: ObservableObject {
     }
 
     private func sendFace(id: UUID, file: Data?, label: String, weather: [UInt8]?) {
-        busy = true; progress = 0; statusColor = Color(white: 0.6)
+        busy = true; progress = 0; statusColor = Color.tone(0.6)
         status = label.isEmpty ? "Kadran hazırlanıyor…" : label
         let s = d, ph = photo
         // canlı cevapsıza yer var mı: her gönderimde yeniden bakılır (eski işaret kalırsa cevapsız hep yükleme ile geliyordu)
@@ -899,7 +899,7 @@ final class Model: ObservableObject {
                 } else {
                     self.status = m.contains("Bluetooth") ? m : m + "\nKIE OS kapalı mı ve saat yakında mı kontrol et, sonra tekrar dene."
                 }
-                self.statusColor = ok ? Color(red: 0.49, green: 0.88, blue: 0.65) : Color(red: 1, green: 0.54, blue: 0.5)
+                self.statusColor = ok ? Color.okText : Color.badText
             }
         }
     }
@@ -932,8 +932,12 @@ struct ContentView: View {
 
     var acc: Color {
         let c = Renderer.colors[min(m.d.color, Renderer.colors.count - 1)]
-        return Color(red: c[0] / 255, green: c[1] / 255, blue: c[2] / 255)
+        // aydınlıkta kadranın rengi (beyaz, sarı) okunmayabilir: mor kullanılır
+        return Color.dyn(UIColor(red: c[0] / 255, green: c[1] / 255, blue: c[2] / 255, alpha: 1), UIColor(red: 0.44, green: 0.31, blue: 0.96, alpha: 1))
     }
+    @AppStorage("look") var look = 2
+    @State var showTab = 0
+    @State var infoOpen: Set<String> = []
 
     enum Panel: String, Identifiable {
         case sablon, arka, goster, baglanti, pil, simgeler, ogeler, takvim, sayac, hava, ayar, rehber
@@ -962,17 +966,17 @@ struct ContentView: View {
     @State var noticeBody = ""
 
     static let violet = Color(red: 0.48, green: 0.36, blue: 1)
-    static let cardFill = Color(white: 0.13).opacity(0.94)
+    static let cardFill = Color.tone(0.13).opacity(0.94)
 
     /// Renkli simge, ad ve sağda kısa değer: liste satırı
     func row(_ icon: String, _ color: Color, _ title: String, _ value: String = "", _ action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: 13) {
                 rowIcon(icon, color)
-                Text(title).font(.system(size: 17, weight: .medium)).foregroundColor(.white).lineLimit(1).minimumScaleFactor(0.8).layoutPriority(1)
+                Text(title).font(.system(size: 17, weight: .medium)).foregroundColor(.uiInk).lineLimit(1).minimumScaleFactor(0.8).layoutPriority(1)
                 Spacer(minLength: 6)
-                Text(value).font(.system(size: 14.5)).foregroundColor(Color(white: 0.62)).lineLimit(1)
-                Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundColor(Color(white: 0.42))
+                Text(value).font(.system(size: 14.5)).foregroundColor(Color.tone(0.62)).lineLimit(1)
+                Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundColor(Color.tone(0.42))
             }
             .padding(.horizontal, 14).frame(height: 56).contentShape(Rectangle())
         }
@@ -980,9 +984,10 @@ struct ContentView: View {
     }
     func rowIcon(_ icon: String, _ color: Color) -> some View {
         Image(systemName: icon).font(.system(size: 16, weight: .semibold)).foregroundColor(.white)
-            .frame(width: 32, height: 32).background(RoundedRectangle(cornerRadius: 9).fill(color))
+            .frame(width: 32, height: 32).background(RoundedRectangle(cornerRadius: 8.5).fill(color)
+                .overlay(RoundedRectangle(cornerRadius: 8.5).fill(LinearGradient(colors: [Color.white.opacity(0.2), Color.black.opacity(0.06)], startPoint: .top, endPoint: .bottom))))
     }
-    var line: some View { Rectangle().fill(Color(white: 0.24)).frame(height: 0.7).padding(.leading, 59) }
+    var line: some View { Rectangle().fill(Color.tone(0.24)).frame(height: 0.7).padding(.leading, 59) }
     func card<V: View>(@ViewBuilder _ v: () -> V) -> some View {
         VStack(spacing: 0, content: v).background(RoundedRectangle(cornerRadius: 20).fill(ContentView.cardFill))
     }
@@ -991,17 +996,17 @@ struct ContentView: View {
 
     func header(_ t: String) -> some View { Text(t).font(.system(size: 31, weight: .bold)) }
     func group(_ t: String) -> some View {
-        Text(t).font(.system(size: 14, weight: .semibold)).foregroundColor(Color(white: 0.62)).padding(.leading, 6).padding(.top, 8)
+        Text(t).font(.system(size: 14, weight: .semibold)).foregroundColor(Color.tone(0.62)).padding(.leading, 6).padding(.top, 8)
     }
     var credit: some View {
-        Text("Design: Ali Kıyak").font(.footnote).foregroundColor(Color(white: 0.42)).frame(maxWidth: .infinity).padding(.top, 6)
+        Text("Design: Ali Kıyak").font(.footnote).foregroundColor(Color.tone(0.42)).frame(maxWidth: .infinity).padding(.top, 6)
     }
 
     var linked: Bool { m.deviceId != nil && m.deviceName.contains("bağlı") }
     var watchName: String {
         m.deviceId == nil ? "Saat seçilmedi" : m.deviceName.replacingOccurrences(of: " (bağlı)", with: "").replacingOccurrences(of: " (kayıtlı)", with: "")
     }
-    var dot: some View { Circle().fill(linked ? Color(red: 0.19, green: 0.82, blue: 0.35) : Color(white: 0.4)).frame(width: 8, height: 8) }
+    var dot: some View { Circle().fill(linked ? Color(red: 0.19, green: 0.82, blue: 0.35) : Color.tone(0.4)).frame(width: 8, height: 8) }
     func pickWatch() { m.up.scan(); showDevices = true }
 
     var favList: [Int] { UserDefaults.standard.array(forKey: "favs") as? [Int] ?? [] }
@@ -1040,8 +1045,8 @@ struct ContentView: View {
                     header("Kadran")
                     Spacer()
                     Button(action: pickWatch) {
-                        HStack(spacing: 7) { dot; Text(watchName).font(.system(size: 14.5, weight: .medium)).foregroundColor(.white).lineLimit(1) }
-                            .padding(.horizontal, 14).frame(height: 36).background(Capsule().fill(Color(white: 0.18)))
+                        HStack(spacing: 7) { dot; Text(watchName).font(.system(size: 14.5, weight: .medium)).foregroundColor(.uiInk).lineLimit(1) }
+                            .padding(.horizontal, 14).frame(height: 36).background(Capsule().fill(Color.tone(0.18)))
                     }
                     .buttonStyle(.plain)
                 }
@@ -1053,7 +1058,7 @@ struct ContentView: View {
                         let fav = favRev >= 0 && favList.contains(m.d.template)
                         Button(action: toggleFav) {
                             Image(systemName: fav ? "heart.fill" : "heart").font(.system(size: 18))
-                                .foregroundColor(fav ? Color(red: 1, green: 0.3, blue: 0.4) : Color(white: 0.6)).frame(width: 34, height: 30).contentShape(Rectangle())
+                                .foregroundColor(fav ? Color(red: 1, green: 0.3, blue: 0.4) : Color.tone(0.6)).frame(width: 34, height: 30).contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
                     }
@@ -1075,7 +1080,7 @@ struct ContentView: View {
                     // favoriler arasında sırayla gezinme (saat bizim kadranlardan yalnız birini tutuyor)
                     if !favList.isEmpty {
                         Button { _ = m.nextFavorite() } label: {
-                            Image(systemName: "forward.fill").font(.system(size: 18, weight: .semibold)).foregroundColor(.white)
+                            Image(systemName: "forward.fill").font(.system(size: 18, weight: .semibold)).foregroundColor(.uiInk)
                                 .frame(width: 58, height: 52).background(RoundedRectangle(cornerRadius: 17).stroke(ContentView.violet, lineWidth: 1.5))
                                 .contentShape(Rectangle())
                         }
@@ -1104,22 +1109,22 @@ struct ContentView: View {
             Button { showBattery = true } label: {
                 ZStack {
                     let v = m.battery ?? 0
-                    Circle().stroke(Color(white: 0.24), lineWidth: 8)
+                    Circle().stroke(Color.tone(0.24), lineWidth: 8)
                     Circle().trim(from: 0, to: CGFloat(v) / 100)
                         .stroke(v > 20 ? Color(red: 0.19, green: 0.82, blue: 0.35) : Color.red, style: StrokeStyle(lineWidth: 8, lineCap: .round)).rotationEffect(.degrees(-90))
-                    Text(m.battery.map { "%\($0)" } ?? "—").font(.system(size: 22, weight: .bold)).foregroundColor(.white)
+                    Text(m.battery.map { "%\($0)" } ?? "—").font(.system(size: 22, weight: .bold)).foregroundColor(.uiInk)
                 }
                 .frame(width: 84, height: 84)
             }
             .buttonStyle(.plain)
             VStack(alignment: .leading, spacing: 5) {
                 Text(watchName).font(.system(size: 21, weight: .bold)).lineLimit(1).minimumScaleFactor(0.7)
-                HStack(spacing: 7) { dot; Text(linked ? "Bağlı" : "Bağlı değil") }.font(.system(size: 14.5)).foregroundColor(Color(white: 0.77))
-                Text("Son hava: " + (m.lastSync.map { $0.formatted(date: .omitted, time: .shortened) } ?? "—")).font(.system(size: 14.5)).foregroundColor(Color(white: 0.77))
+                HStack(spacing: 7) { dot; Text(linked ? "Bağlı" : "Bağlı değil") }.font(.system(size: 14.5)).foregroundColor(Color.tone(0.77))
+                Text("Son hava: " + (m.lastSync.map { $0.formatted(date: .omitted, time: .shortened) } ?? "—")).font(.system(size: 14.5)).foregroundColor(Color.tone(0.77))
             }
             Spacer(minLength: 0)
-            Button("Saati seç", action: pickWatch).font(.system(size: 14, weight: .medium)).foregroundColor(.white)
-                .padding(.horizontal, 13).frame(height: 34).background(Capsule().fill(Color(white: 0.24))).buttonStyle(.plain)
+            Button("Saati seç", action: pickWatch).font(.system(size: 14, weight: .medium)).foregroundColor(.uiInk)
+                .padding(.horizontal, 13).frame(height: 34).background(Capsule().fill(Color.tone(0.24))).buttonStyle(.plain)
                 .fixedSize().frame(maxHeight: .infinity, alignment: .top)
         }
         .padding(18).fixedSize(horizontal: false, vertical: true)
@@ -1135,7 +1140,7 @@ struct ContentView: View {
                 if m.busy || (shortStatus == nil && !m.status.isEmpty) { statusLine }
                 group("Durum")
                 card {
-                    row("battery.75", .green, "Saat pili", m.battery.map { "%\($0)" } ?? "—") { showBattery = true }
+                    row("battery.100", .green, "Saat pili", m.battery.map { "%\($0)" } ?? "—") { showBattery = true }
                     line
                     row("heart.fill", .pink, "Sağlık", "Adım, uyku") { showHealth = true }
                     line
@@ -1168,6 +1173,7 @@ struct ContentView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 10) {
                 header("Araçlar")
+                lookCard
                 group("Zaman")
                 card {
                     row("calendar", .red, "Takvim notları", "\(CalMarks.upcoming().count) yaklaşan") { panel = .takvim }
@@ -1198,7 +1204,8 @@ struct ContentView: View {
                 .tabItem { Label("Araçlar", systemImage: "square.grid.2x2") }.tag(2)
         }
         .tint(acc)
-        .preferredColorScheme(.dark)
+        .preferredColorScheme(Look.scheme(look))
+        .onChange(of: look) { _ in DispatchQueue.main.async { Look.apply() } }
         .sheet(isPresented: $showDevices) { deviceSheet }
         .sheet(isPresented: $showBattery) { BatteryView(m: m) }
         .sheet(isPresented: $showHealth) { HealthView(m: m) }
@@ -1224,6 +1231,7 @@ struct ContentView: View {
         .sheet(item: $panel) { p in panelSheet(p) }
         .onChange(of: phase) { p in
             if p == .active {
+                Look.apply()
                 m.lastSync = UserDefaults.standard.object(forKey: "lastSync") as? Date; m.autoSync()
                 m.refreshFaceIfStale()
                 // gökyüzü fotoğrafı değişmesi gerekiyorsa (alacakaranlık, güneş, hava) kadranı şimdi gönder
@@ -1236,7 +1244,7 @@ struct ContentView: View {
             }
             if p == .background { BackgroundSync.shared.schedule() }
         }
-        .onAppear { DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { m.autoSync() }; AppExpiry.schedule() }
+        .onAppear { Look.apply(); DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { m.autoSync() }; AppExpiry.schedule() }
         .fileImporter(isPresented: $showTest, allowedContentTypes: [.data]) { r in
             if case .success(let url) = r {
                 let ok = url.startAccessingSecurityScopedResource()
@@ -1265,24 +1273,26 @@ struct ContentView: View {
                 // önizleme sabit: aşağı kaydırınca da üstte görünür kalır
                 if [.sablon, .arka, .goster, .baglanti, .pil, .simgeler, .ogeler, .sayac].contains(p), let img = m.preview {
                     Image(uiImage: img).resizable().aspectRatio(410.0 / 502.0, contentMode: .fit)
-                        .frame(height: 190).clipShape(RoundedRectangle(cornerRadius: 26))
+                        .frame(height: p == .goster ? 172 : 190).clipShape(RoundedRectangle(cornerRadius: p == .goster ? 29 : 26))
                         .frame(maxWidth: .infinity)
                         .padding(.top, 8).padding(.bottom, 10)
-                    Divider().opacity(0.4)
+                    if p == .goster {
+                        seg(["Göster", "Yazı", "Boyut", "Simge"], showTab) { showTab = $0 }.padding(.horizontal, 18).padding(.bottom, 6)
+                    } else { Divider().opacity(0.4) }
                 }
                 ScrollView {
                     VStack(alignment: .leading, spacing: 12) {
                         panelContent(p)
                     }
-                    .padding(18)
+                    .padding(18).padding(.top, p == .goster ? -12 : 0)
                 }
+                .id(showTab)   // bölüm değişince baştan başlasın
             }
             .background(AppBackground(index: appBg, rev: appBgRev).ignoresSafeArea())
             .navigationTitle(p.title).navigationBarTitleDisplayMode(.inline)
             .toolbar { Button("Bitti") { panel = nil } }
         }
         .sheet(isPresented: $showNotify) { NotifyView(m: m) }
-        .preferredColorScheme(.dark)
     }
 
     @ViewBuilder func iconSettings(_ t: Int) -> some View {
@@ -1401,68 +1411,7 @@ struct ContentView: View {
         case .arka:
             arkaContent
         case .goster:
-            if (Gallery.name(m.d.template) ?? "").hasPrefix("Meşhur yer") {
-                Button {
-                    Task {
-                        _ = await Landmark.next()
-                        await MainActor.run {
-                            m.render(); m.send()
-                        }
-                    }
-                } label: { Label("Başka bir meşhur yer göster" + (Landmark.title.isEmpty ? "" : " (şu an: \(Landmark.title))"), systemImage: "arrow.triangle.2.circlepath") }
-                Text("Beğenmediğin yer bir daha seçilmez; aynı yerdeki sıradaki bilinen yer gelir ve kadran saate gönderilir.").font(.footnote).foregroundColor(.gray)
-                Picker("Meşhur yer", selection: Binding(get: { Landmark.semtMode ? 1 : 0 }, set: { v in
-                    Landmark.semtMode = v == 1; m.objectWillChange.send()
-                    Task { if await Landmark.refreshIfNeeded() { await MainActor.run { m.render(); m.send() } } }
-                })) { Text("İlçenin").tag(0); Text("Semtin").tag(1) }.pickerStyle(.segmented)
-                Text("Semtin: bulunduğun semtin yakınındaki (3 km) en bilinen yer; semt değişince yenilenir. Semtte bilinen yer yoksa ilçenin meşhur yeri gelir.").font(.footnote).foregroundColor(.gray)
-            }
-            Toggle("Tarih (gün, ay)", isOn: $m.d.date).tint(acc)
-            Toggle("Adım", isOn: $m.d.steps).tint(acc)
-            Toggle("Nabız", isOn: $m.d.heart).tint(acc)
-            Toggle("Pil", isOn: $m.d.battery).tint(acc)
-            Toggle("Hava durumu", isOn: $m.d.showWeather).tint(acc)
-            WxShortRow(m: m, acc: acc)
-            Toggle("Havanın güncellendiği saat", isOn: $m.d.showWxTime).tint(acc)
-            if m.d.showWxTime {
-                sizeRow("havasaat", "Yazı boyutu")
-                WxStampRow(m: m, acc: acc)
-            }
-            Toggle("Cevapsız arama sayısı", isOn: Binding(get: { m.d.showMissed }, set: { v in MissedCalls.count = 0; m.d.showMissed = v; m.missedChanged() })).tint(acc)
-            if m.d.showMissed {
-                Text("Cevapsız arama gelince \"Hava güncellendi\" satırının yerinde sayısı yazar. Reddettiğin aramalar da sayılır, arayanın adı yazılamaz. Uygulamayı açınca ya da birini arayınca sıfırlanır. Telefon uygulamasını açınca da sıfırlansın istersen: Kestirmeler › Otomasyon › + › Uygulama › Telefon, \"Açıldığında\" ve \"Hemen Çalıştır\"; eylem olarak \"Cevapsızı sıfırla\"yı seç. Ayarlar'da otomatik güncelleme ve \"Hava durumunu arka planda canlı tut\" açık olmalı.").font(.footnote).foregroundColor(.gray)
-            }
-            Toggle("Telefon simgesi (alt tuşun yanında)", isOn: $m.d.showTel).tint(acc)
-            if m.d.showTel {
-                Text("Saat, kadrandaki simgelere dokunmayı desteklemiyor. Simge, sağdaki alt tuşun yanında durur: saatin ayarlarından alt tuşun işlevini Telefon yaparsan o tuşa basınca arama ekranı açılır. Değiştirince bir kez Saate gönder.").font(.footnote).foregroundColor(.gray)
-            }
-            FaceLineSettings(acc: acc)
-            Toggle("Telefonun pili", isOn: Binding(get: { m.d.showTelPil }, set: { m.d.showTelPil = $0; UIDevice.current.isBatteryMonitoringEnabled = true })).tint(acc)
-            Toggle("İlk yağış saati", isOn: $m.d.showRain).tint(acc)
-            if m.d.showTelPil || m.d.showRain {
-                Text("Kadranın içine yazılır, 30 dakikada bir yenilenir (telefon saatin yakınındayken). Telefon şarja takılınca, çıkarılınca ya da pil %20'nin altına düşünce kadran beklemeden yenilenir.").font(.footnote).foregroundColor(.gray)
-            }
-            Toggle("Konum (semt) tüm kadranlarda", isOn: $m.d.showLoc).tint(acc)
-            if m.d.showLoc {
-                sizeRow("konum", "Yazı boyutu")
-                LiveTextRow(acc: acc)
-                Text("Semt adı her kadranın üst kısmına yazılır, parmağınla sürükleyip yerini değiştirebilirsin. Yer değiştirince yenilenmesi için Ayarlar'da \"Konum değişince kadranı hemen güncelle\" açık olmalı.").font(.footnote).foregroundColor(.gray)
-            }
-            Toggle("Döviz ve altın", isOn: Binding(get: { m.d.showFx }, set: { v in m.d.showFx = v; if v { FX.fetch { m.render() } } })).tint(acc)
-            if m.d.showFx { Text(UserDefaults.standard.string(forKey: "fxText") ?? "Kurlar alınıyor…").font(.footnote).foregroundColor(.gray) }
-            Toggle("Market ve faturalar", isOn: $m.d.showMoney).tint(acc)
-            Toggle("Kendi notum", isOn: $m.d.showNote).tint(acc)
-            if m.d.showNote {
-                TextField("Örn. Bugün dişçi 15:00", text: Binding(get: { m.d.noteText ?? "" }, set: { m.d.noteText = String($0.prefix(30)) }))
-                    .textFieldStyle(.roundedBorder)
-            }
-            Text("Simgelerin ayarları aşağıda. Not, döviz ve sayaç da önizlemede sürüklenebilir.").font(.footnote).foregroundColor(.gray)
-            section("Boyutlar")
-            ForEach([("tarih", "Tarih"), ("adim", "Adım"), ("nabiz", "Nabız"), ("pil", "Pil"), ("halka", "Halkalar"), ("kalori", "Kalori"), ("hava", "Hava durumu"), ("havasaat", "Hava güncellendi")], id: \.0) { g in sizeRow(g.0, g.1) }
-            if Gallery.name(m.d.template) == "Takvimli yığın" { sizeRow("takvim", "Takvim yazıları") }
-            Text("Kalabalık kadranlarda hepsi birden açıkken saat siyah ekranda kalabilir; öyle olursa birini kapat.").font(.footnote).foregroundColor(.gray)
-            section("Simgeler")
-            simgelerContent
+            showPage
         case .baglanti:
             iconSettings(0)
         case .takvim:
@@ -1550,13 +1499,14 @@ struct ContentView: View {
                 }
         case .ayar:
             section("Uygulama arka planı")
+            Text("Karanlık renkte görünür. Rengi Araçlar sayfasından değiştirebilirsin.").font(.footnote).foregroundColor(.gray)
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 10) {
                     ForEach(0..<AppBackground.names.count, id: \.self) { i in
                         VStack(spacing: 6) {
-                            AppBackground(index: i, rev: appBgRev).frame(width: 64, height: 96).clipShape(RoundedRectangle(cornerRadius: 14))
-                                .overlay(RoundedRectangle(cornerRadius: 14).stroke(appBg == i ? acc : Color(white: 0.25), lineWidth: appBg == i ? 3 : 1))
-                            Text(AppBackground.names[i]).font(.caption2).foregroundColor(appBg == i ? .white : .gray)
+                            AppBackground(index: i, rev: appBgRev, thumb: true).frame(width: 64, height: 96).clipShape(RoundedRectangle(cornerRadius: 14))
+                                .overlay(RoundedRectangle(cornerRadius: 14).stroke(appBg == i ? acc : Color.tone(0.25), lineWidth: appBg == i ? 3 : 1))
+                            Text(AppBackground.names[i]).font(.caption2).foregroundColor(appBg == i ? Color.uiInk : .gray)
                         }
                         .onTapGesture { appBg = i }
                     }
@@ -1576,7 +1526,7 @@ struct ContentView: View {
             section("Uygulama süresi")
             Label(AppExpiry.text(), systemImage: "hourglass")
                 .font(.subheadline)
-                .foregroundColor((AppExpiry.date?.timeIntervalSinceNow ?? 1e9) < 86400 ? .orange : .white)
+                .foregroundColor((AppExpiry.date?.timeIntervalSinceNow ?? 1e9) < 86400 ? Color.orange : Color.uiInk)
             Text("Ücretsiz Apple kimliğiyle yüklenen uygulama 7 gün çalışır. Bitmeden 1 gün ve 2 saat önce telefona hatırlatma gelir.").font(.footnote).foregroundColor(.gray)
             section("Saat")
             Toggle("Daima açık ekran", isOn: Binding(get: { m.aod }, set: { m.setAOD($0) })).tint(acc).disabled(m.busy)
@@ -1592,7 +1542,7 @@ struct ContentView: View {
                         .font(.footnote.monospaced()).foregroundColor(.orange)
                 }
                 Text(m.probe.map { "\($0.0)=\($0.1)" }.joined(separator: "  "))
-                    .font(.caption2.monospaced()).foregroundColor(Color(white: 0.6)).textSelection(.enabled)
+                    .font(.caption2.monospaced()).foregroundColor(Color.tone(0.6)).textSelection(.enabled)
             }
             section("Saatimi bul")
             Button("Saati titret") { m.findWatch() }.buttonStyle(Pill(fill: Color(red: 0.48, green: 0.36, blue: 1))).disabled(m.busy)
@@ -1602,7 +1552,7 @@ struct ContentView: View {
             section("Yedekle ve paylaş")
             BackupView(m: m)
             section("Bildirimler")
-            Button("Saatte bütün bildirimleri aç") { NotifyApps.off = []; m.enableNotifications() }.buttonStyle(Pill(fill: Color(white: 0.25))).disabled(m.busy)
+            Button("Saatte bütün bildirimleri aç") { NotifyApps.off = []; m.enableNotifications() }.buttonStyle(Pill()).disabled(m.busy)
             Text("Uygulama uygulama bildirim açıp kapatmayı KIE OS'tan yap; saat bu ayarı aklında tutar, sonra KIE OS'u kapatabilirsin. iPhone'da Ayarlar › Bluetooth › Ks Pro › \"Sistem Bildirimlerini Paylaş\" de açık olmalı.")
                 .font(.footnote).foregroundColor(.gray)
             section("Bildirimi başka simgeyle göster")
@@ -1670,7 +1620,7 @@ struct ContentView: View {
                     }
                     Spacer()
                     Button { m.kisiler.removeAll { $0 == k } } label: {
-                        Image(systemName: "xmark.circle.fill").foregroundColor(Color(white: 0.4)).font(.title3)
+                        Image(systemName: "xmark.circle.fill").foregroundColor(Color.tone(0.4)).font(.title3)
                     }
                 }
                 .padding(.vertical, 4)
@@ -1686,7 +1636,7 @@ struct ContentView: View {
 
     func sizeRow(_ key: String, _ name: String) -> some View {
         HStack {
-            Text(name).font(.subheadline).frame(width: 110, alignment: .leading)
+            Text(name).font(.subheadline).lineLimit(1).minimumScaleFactor(0.8).frame(width: 124, alignment: .leading)
             Slider(value: Binding(get: { m.d.size(key) }, set: { m.d.setSize(key, $0) }), in: 0.6...2.0, step: 0.05).tint(acc)
             Text("%\(Int(m.d.size(key) * 100))").font(.footnote).foregroundColor(.gray).frame(width: 46, alignment: .trailing)
         }
@@ -1699,7 +1649,7 @@ struct ContentView: View {
                     let c = list[i]
                     Circle().fill(Color(red: c[0] / 255, green: c[1] / 255, blue: c[2] / 255))
                         .frame(width: d, height: d)
-                        .overlay(Circle().stroke(Color.white, lineWidth: sel == i ? 3 : 0))
+                        .overlay(Circle().stroke(sel == i ? Color.uiInk : Color.tone(0.24), lineWidth: sel == i ? 3 : 1))
                         .onTapGesture { set(i) }
                 }
             }.padding(.vertical, 2)
@@ -1769,8 +1719,8 @@ struct ContentView: View {
                 ForEach(0..<items.count, id: \.self) { i in
                     Text(items[i]).font(.system(size: 15))
                         .padding(.horizontal, 16).frame(height: 44)
-                        .background(Capsule().fill(sel == i ? acc.opacity(0.35) : Color(white: 0.11)))
-                        .overlay(Capsule().stroke(sel == i ? acc : Color(white: 0.17)))
+                        .background(Capsule().fill(sel == i ? acc.opacity(0.35) : Color.tone(0.11)))
+                        .overlay(Capsule().stroke(sel == i ? acc : Color.tone(0.17)))
                         .onTapGesture { set(i) }
                 }
             }
@@ -1793,10 +1743,10 @@ extension UIImage {
 
 /// Gri hap düğme
 struct Pill: ButtonStyle {
-    var fill = Color(white: 0.16)
+    var fill: Color? = nil   // nil: gri düğme
     func makeBody(configuration: Configuration) -> some View {
         configuration.label.font(.callout).frame(maxWidth: .infinity).frame(height: 46)
-            .background(Capsule().fill(fill)).foregroundColor(.white)
+            .background(Capsule().fill(fill ?? Color.tone(0.16))).foregroundColor(fill == nil ? Color.uiInk : Color.white)
             .opacity(configuration.isPressed ? 0.7 : 1)
     }
 }
@@ -1806,11 +1756,17 @@ struct Pill: ButtonStyle {
 struct AppBackground: View {
     let index: Int
     var rev = 0
+    var thumb = false   // seçim listesinde her zaman kendi rengi
+    @Environment(\.colorScheme) private var scheme
+    init(index: Int, rev: Int = 0, thumb: Bool = false) { self.index = index; self.rev = rev; self.thumb = thumb }
     static let names = ["Siyah", "Gece mavisi", "Mor gece", "Okyanus", "Orman", "Gün batımı", "Grafit", "Fotoğrafım"]
     static var photoURL: URL { FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("appbg.jpg") }
     func lg(_ a: Color, _ b: Color) -> some View { LinearGradient(colors: [a, b], startPoint: .top, endPoint: .bottom) }
     func c(_ r: Double, _ g: Double, _ b: Double) -> Color { Color(red: r / 255, green: g / 255, blue: b / 255) }
     var body: some View {
+        if scheme == .light && !thumb { Color.uiPage } else { dark }
+    }
+    @ViewBuilder private var dark: some View {
         switch index {
         case 1: lg(c(14, 22, 52), c(4, 6, 14))
         case 2: lg(c(40, 18, 70), c(8, 4, 16))

@@ -123,7 +123,6 @@ struct NotifyView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Bitti") { dismiss() } } }
         }
-        .preferredColorScheme(.dark)
     }
 }
 

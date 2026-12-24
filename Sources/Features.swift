@@ -159,11 +159,11 @@ extension Model {
             if tries > 0 { DispatchQueue.main.asyncAfter(deadline: .now() + 4) { self.readHealth(tries: tries - 1) } }
             return
         }
-        busy = true; statusColor = Color(white: 0.6); status = "Sağlık verileri alınıyor…"
+        busy = true; statusColor = Color.tone(0.6); status = "Sağlık verileri alınıyor…"
         up.upload(id: id, file: nil, faceId: 0, health: true) { ok, m in
             self.busy = false
             self.status = m
-            self.statusColor = ok ? Color(red: 0.49, green: 0.88, blue: 0.65) : Color(red: 1, green: 0.54, blue: 0.5)
+            self.statusColor = ok ? Color.okText : Color.badText
             self.objectWillChange.send()
         }
     }
@@ -171,10 +171,10 @@ extension Model {
     func sendProfile(male: Bool, age: Int, height: Int, weightKg: Double) {
         guard let id = deviceId else { status = "Önce saati seç."; return }
         let w = Int((weightKg * 10).rounded())
-        busy = true; statusColor = Color(white: 0.6); status = "Profil gönderiliyor…"
+        busy = true; statusColor = Color.tone(0.6); status = "Profil gönderiliyor…"
         up.upload(id: id, file: nil, faceId: 0, profile: [male ? 0 : 1, UInt8(max(5, min(120, age))), UInt8(max(80, min(250, height))), UInt8(w & 0xff), UInt8(w >> 8)]) { ok, m in
             self.busy = false; self.status = m
-            self.statusColor = ok ? Color(red: 0.49, green: 0.88, blue: 0.65) : Color(red: 1, green: 0.54, blue: 0.5)
+            self.statusColor = ok ? Color.okText : Color.badText
         }
     }
 
@@ -331,11 +331,10 @@ struct SmartView: View {
                 }
                 .padding(18)
             }
-            .background(Color.black.ignoresSafeArea())
+            .background(Color.uiPage.ignoresSafeArea())
             .navigationTitle("Akıllı özellikler").navigationBarTitleDisplayMode(.inline)
             .onDisappear { saveAll() }
         }
-        .preferredColorScheme(.dark)
         .onChange(of: morningOn) { _ in saveAll() }
         .onChange(of: rainOn) { _ in saveAll() }
         .onChange(of: msgOn) { _ in saveAll() }

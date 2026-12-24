@@ -197,14 +197,14 @@ extension Model {
     /// Saatimi bul: saate arka arkaya mesaj gönderir; her biri saati titretir
     func findWatch() {
         guard let id = deviceId else { status = "Önce saati seç."; return }
-        busy = true; statusColor = Color(white: 0.6); status = "Saat titretiliyor…"
+        busy = true; statusColor = Color.tone(0.6); status = "Saat titretiliyor…"
         func go(_ k: Int) {
             up.upload(id: id, file: nil, faceId: 0, notice: ("Buradayım!", "Saatini buldun mu? (\(k)/3)")) { ok, _ in
                 if ok && k < 3 { DispatchQueue.main.asyncAfter(deadline: .now() + 3) { go(k + 1) } }
                 else {
                     self.busy = false
                     self.status = ok ? "Saat 3 kez titretildi." : "Saate ulaşılamadı; saat menzil dışında ya da kapalı olabilir."
-                    self.statusColor = ok ? Color(red: 0.49, green: 0.88, blue: 0.65) : Color(red: 1, green: 0.54, blue: 0.5)
+                    self.statusColor = ok ? Color.okText : Color.badText
                 }
             }
         }
