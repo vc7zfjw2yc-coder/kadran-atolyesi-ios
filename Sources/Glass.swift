@@ -28,6 +28,22 @@ enum Glass {
         UIColor(red: CGFloat((v >> 16) & 0xff) / 255, green: CGFloat((v >> 8) & 0xff) / 255, blue: CGFloat(v & 0xff) / 255, alpha: a)
     }
 
+    /// Derecenin kapladığı basamak: 6 → 1, 12 ve -4 → 2, -12 → 3
+    static func cells(_ t: Int) -> Int { (abs(t) > 9 ? 2 : 1) + (t < 0 ? 1 : 0) }
+    static var cellsNow: Int { cells(UserDefaults.standard.object(forKey: "cTemp") as? Int ?? 21) }
+
+    /// Dakikalık kontrol: derecenin basamağı arttıysa sayı simgenin üstüne biner, kadran bir kez yenilenir.
+    /// Azaldıysa yalnız boşluk kalır: 9 ile 10 arasında gidip gelirken durmadan yüklemesin diye son yüklemeden 1 saat sonra.
+    static func tick() {
+        let ud = UserDefaults.standard, t = Model.shared.d.template
+        guard isGlass(t), ud.object(forKey: "faceTpl") as? Int == t, !ud.bool(forKey: "facePending") else { return }
+        let was = ud.integer(forKey: "faceCells"), now = cellsNow
+        guard was > 0, now != was else { return }
+        if now < was, Date().timeIntervalSince(ud.object(forKey: "lastFace") as? Date ?? .distantPast) < 3600 { return }
+        Model.keepLog("Derecenin basamağı değişti: kadran yenilenecek")
+        ud.set(true, forKey: "facePending")
+    }
+
     // MARK: arka plan
 
     private static func radial(_ b: Bitmap, _ cx: CGFloat, _ cy: CGFloat, _ r: CGFloat, _ colors: [UIColor], _ at: [CGFloat], focus: CGPoint? = nil) {
@@ -154,11 +170,11 @@ enum Glass {
         var L = Renderer.Layout(bg: bg)
 
         // Hava simgesi, yazısı ve ok önce gelir: altlarında canlı öğe olmazsa zemine gömülür, 15 öğe sınırına sayılmaz.
-        // Derece sağa dayalıdır, simge sayının soluna yaklaşır; -10 ve altında eksi işaretine yer açmak için küçülür
+        // Derece simgenin hemen yanında durur. Yeri gönderildiği andaki basamak sayısına göredir; sayı genişlerse kadran yenilenir (tick).
         let now = ud.object(forKey: "cTemp") as? Int ?? (ud.array(forKey: "hTemp") as? [Int])?.first ?? 21
-        let one = now >= 0 && now < 10, right = 210, ty = Int(wxCard.midY)
-        let low = now <= -10, iz = low ? 46 : 66, icons = (0..<24).map { Weather.liveIcon($0, iz) }
-        let ic = Renderer.Item(5, icons, (low ? 62 : one ? 94 : 80) - iz / 2, ty - iz / 2, type: Weather.typeIcon, sample: WxStamp.nowSlot)
+        let cells = Glass.cells(now), ty = Int(wxCard.midY)
+        let iz = cells == 3 ? 46 : 66, icx = cells == 3 ? 62 : cells == 2 ? 80 : 86, icons = (0..<24).map { Weather.liveIcon($0, iz) }
+        let ic = Renderer.Item(5, icons, icx - iz / 2, ty - iz / 2, type: Weather.typeIcon, sample: WxStamp.nowSlot)
         ic.tag = "sabit_hava"
         L.items.append(ic)
         let edge = Int(wxCard.maxX) - 22, words = names24(25, 128)
@@ -193,6 +209,7 @@ enum Glass {
         var li = Renderer.linkIcons(19)
         let lk = min(1, 34 / CGFloat(max(1, li[0].w)))
         if lk < 1 { li = li.map { $0.scaled(max(1, Int(CGFloat($0.w) * lk)), max(1, Int(CGFloat($0.h) * lk))) } }
+        Renderer.tint(li[li.count - 1], white, white)   // camın üstünde her arka planda okunsun; kopunca gri kalır
         L.items.append(Renderer.Item(5, li, Int(link.midX) - li[0].w / 2, Int(link.midY) - li[0].h / 2, type: Renderer.typeLink, sample: 1))
 
         // tarih ve saat
@@ -217,6 +234,7 @@ enum Glass {
 
         // derece
         let td = digits(Gallery.hwSys(62, .semibold))
+        let right = icx + iz / 2 + (cells == 3 ? 3 : 8) + cells * td.w
         let minus = Bitmap(td.w, td.h)
         minus.ctx.setFillColor(white.cgColor)
         minus.ctx.addPath(UIBezierPath(roundedRect: CGRect(x: CGFloat(td.w) * 0.24, y: CGFloat(td.h) * 0.46, width: CGFloat(td.w) * 0.62, height: 7), cornerRadius: 3.5).cgPath)
@@ -337,7 +355,7 @@ extension FaceCheck {
             guard let t = Gallery.all.first(where: { $0.name == n })?.template else { lines.append("CAM|\(n)|YOK"); continue }
             for g in Array(0...Glass.pals.count) + [Glass.photoId] {
                 var d = Design(); d.template = t; d.showMissed = true; d.showWxTime = false; d.glass = g == 0 ? nil : g; d.linkStyle = g % 2
-                ud.set(g == 2 ? -12 : g == 3 ? 24 : 5, forKey: "cTemp")
+                ud.set(g == 2 ? -12 : g == 3 ? 24 : g == 4 ? -4 : 6, forKey: "cTemp")
                 MissedCalls.count = g % 3 == 0 ? 0 : 5
                 let L = Renderer.layout(d, photo: photo), b = Renderer.bakeSet(L)
                 let live = L.items.filter { $0.kind != 8 && !b.contains(ObjectIdentifier($0)) }

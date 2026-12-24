@@ -48,6 +48,7 @@ enum FaceLine {
         WxStamp.tick()
         LiveSky.cityTick()
         SkyAuto.tick()
+        Glass.tick()
         LiveText.tick()
         let m = Model.shared
         guard key(m.d) != onFace, !UserDefaults.standard.bool(forKey: "facePending") else { return }
