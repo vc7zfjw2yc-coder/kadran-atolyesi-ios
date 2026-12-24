@@ -230,8 +230,7 @@ extension Gallery {
     static var skyOverride: String? {
         get {
             guard let p = WxPreview.now else { return skyForced }
-            let photo = p.code <= 2 && p.twi
-            if photo { return "alacakaranlik" }
+            if p.twi { return p.code <= 2 ? "alacakaranlik" : "alaca_bulutlu" }
             switch p.code {
             case 0: return p.day ? "gunesli" : "acik_gece"
             case 1, 2: return p.day ? "parcali_gunduz" : "parcali_gece"
@@ -258,7 +257,10 @@ extension Gallery {
     static func skyPhoto(_ set: String = "wx", alt: Bool = false) -> CGImage? {
         var n = skyPhotoName()
         // örnek hava: manzara fotoğraflarında (Gerçek hava) güneşli ve bulutlu gece ayrı değil
-        if set == "wx", WxPreview.now != nil { n = ["gunesli": "acik_gunduz", "bulutlu_gece": "bulutlu", "alacakaranlik": "acik_gece"][n] ?? n }
+        if set == "wx", WxPreview.now != nil { n = ["gunesli": "acik_gunduz", "bulutlu_gece": "bulutlu", "alacakaranlik": "acik_gece", "alaca_bulutlu": "bulutlu"][n] ?? n }
+        // Gökyüzü hava: kapalı, yağmurlu, karlı, sisli havada alacakaranlık
+        let covered = ["bulutlu", "yagmurlu", "karli", "sisli", "firtina"].contains(n)
+        if set == "wx2", n == "alaca_bulutlu" || (covered && skyOverride == nil && WeatherFetcher.twilightNow), let im = hwOvercastDusk() { return im }
         // Gökyüzü hava: bulutlu gecenin kendi fotoğrafı var
         if set == "wx2", n == "bulutlu", skyOverride == nil, !WeatherFetcher.dayNow { n = "bulutlu_gece" }
         // Gökyüzü hava: açık gündüz güneş parlıyorsa güneşli fotoğraf, parlamıyorsa (sabah, pus) mavi gökyüzü
@@ -288,7 +290,7 @@ extension Gallery {
             // Gökyüzü hava / güneşli: güneş altta; koyulaşma az olsun ki güneş parlak görünsün
             let sunny = skyOnly && (skyOverride == "gunesli" || (skyOverride == nil && skyPhotoName() == "acik_gunduz" && WeatherFetcher.sunnyNow))
             // alacakaranlık: ufuktaki turuncu kararmasın
-            let twi = skyOnly && (skyOverride == "alacakaranlik" || (skyOverride == nil && ["acik_gece", "parcali_gece"].contains(skyPhotoName()) && WeatherFetcher.twilightNow))
+            let twi = skyOnly && (skyOverride.map { $0.hasPrefix("alaca") } ?? WeatherFetcher.twilightNow)
             c.setFillColor(UIColor(white: 0, alpha: sunny ? 0.08 : (twi ? 0.12 : (night ? 0.28 : 0.2))).cgColor); c.fill(CGRect(x: 0, y: 0, width: W, height: H))
             if let g = CGGradient(colorsSpace: cs, colors: [UIColor(white: 0, alpha: 0.55).cgColor, UIColor(white: 0, alpha: 0).cgColor] as CFArray, locations: [0, 1]) {
                 c.drawLinearGradient(g, start: CGPoint(x: 0, y: 0), end: CGPoint(x: 0, y: 170), options: [])

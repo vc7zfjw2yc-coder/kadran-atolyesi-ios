@@ -32,8 +32,8 @@ enum SkyAuto {
         case 71...77, 85, 86: g = 71
         default: g = 95
         }
-        // alacakaranlık yalnız açık ve parçalı havada, ayrı akşam gökyüzü olan kadranlarda görünür
-        let twi = g <= 1 && WeatherFetcher.twilightNow && SkyHours.kind(Gallery.name(template) ?? "") != .dayNight
+        // alacakaranlık ayrı akşam gökyüzü olan kadranlarda görünür
+        let twi = WeatherFetcher.twilightNow && SkyHours.kind(Gallery.name(template) ?? "") != .dayNight
         return "\(g)-\(WeatherFetcher.dayNow)-\(twi)"
     }
 

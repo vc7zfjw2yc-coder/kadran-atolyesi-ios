@@ -176,9 +176,9 @@ enum SkyHours {
         // fotoğraflı gökyüzlerinde açık ve parçalı akşam aynı fotoğraf
         let twiLooks = k == .photo ? [look(0, false, true, "Açık, parçalı"), look(3, false, true, "Bulutlu")]
             : [look(0, false, true, "Açık"), look(2, false, true, "Parçalı"), look(3, false, true, "Bulutlu")]
-        return [Part(id: "Sabah", from: r.map { $0 - 60 }, to: r, now: twi && am, looks: twiLooks),
+        return [Part(id: "Sabah alacakaranlığı", from: r.map { $0 - 60 }, to: r, now: twi && am, looks: twiLooks),
                 Part(id: "Gündüz", from: r, to: s, now: day, looks: dayLooks),
-                Part(id: "Akşam", from: s, to: s.map { $0 + 60 }, now: twi && !am, looks: twiLooks),
+                Part(id: "Akşam alacakaranlığı", from: s, to: s.map { $0 + 60 }, now: twi && !am, looks: twiLooks),
                 Part(id: "Gece", from: s.map { $0 + 60 }, to: r.map { $0 - 60 }, now: !day && !twi, looks: nightLooks)]
     }
 }
@@ -258,11 +258,11 @@ struct SkyHoursView: View {
     private func partCard(_ p: SkyHours.Part) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 9) {
-                Text(p.id).font(.system(size: 16, weight: .bold))
-                Text(p.hours).font(.system(size: 15)).foregroundColor(Color(white: 0.77))
-                Spacer()
+                Text(p.id).font(.system(size: 16, weight: .bold)).lineLimit(1).minimumScaleFactor(0.8)
+                Text(p.hours).font(.system(size: 15)).foregroundColor(Color(white: 0.77)).fixedSize()
+                Spacer(minLength: 0)
                 if p.now {
-                    Text("Şimdi").font(.system(size: 12, weight: .semibold)).padding(.horizontal, 9).padding(.vertical, 3).background(Capsule().fill(accent))
+                    Text("Şimdi").font(.system(size: 12, weight: .semibold)).fixedSize().padding(.horizontal, 9).padding(.vertical, 3).background(Capsule().fill(accent))
                 }
             }
             LazyVGrid(columns: cols, spacing: 8) {

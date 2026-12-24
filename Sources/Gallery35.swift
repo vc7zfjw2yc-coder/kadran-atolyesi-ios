@@ -123,6 +123,12 @@ extension Gallery {
         return col(Double(l[0]), Double(l[1]), Double(l[2]))
     }
 
+    /// Kapalı havada alacakaranlık gökyüzü (hw_gunduz_bulutlu'dan renklendirilmiş hazır resim)
+    static func hwOvercastDusk() -> CGImage? {
+        guard let u = Bundle.main.url(forResource: "hw_aksam_bulutlu", withExtension: "jpg"), let data = try? Data(contentsOf: u) else { return nil }
+        return UIImage(data: data)?.cgImage
+    }
+
     /// Zemin: gönderildiği andaki gökyüzü. Dönüş: kartların saydamlığı ve sönük yazı rengi
     static func hwSky(_ bg: Bitmap, demo: HwDemo? = nil, real: Bool = false, moon: CGPoint = CGPoint(x: 338, y: 134), soft: Bool = false) -> (card: CGFloat, dim: UIColor) {
         let demo = demo ?? WxPreview.now
@@ -131,6 +137,12 @@ extension Gallery {
         let clear = code == 0, partly = code == 1 || code == 2
         let rain = (51...67).contains(code) || (80...82).contains(code) || code >= 95
         let dim = col(215, 225, 240)
+        // kapalı, yağmurlu, karlı, sisli alacakaranlık: gri mor bulutlar, ufukta turuncu
+        if twi && !clear && !partly, let im = hwOvercastDusk() {
+            bg.draw(im, CGRect(x: 0, y: 0, width: W, height: H))
+            if soft { bg.draw(bg.scaled(W / 2, H / 2).scaled(W, H), 0, 0) }
+            return (0.13, dim)
+        }
         // Sade gökyüzü: bulutlar gerçek fotoğraftan (kamu malı / CC0), kadranın renklerine uydurulmuş hazır resimler.
         // Açık gece ve açık akşamda bulut yok, onlar aşağıda çizilir.
         if real {
