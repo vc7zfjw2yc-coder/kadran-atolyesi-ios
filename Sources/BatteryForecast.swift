@@ -108,6 +108,22 @@ enum BatteryForecast {
 
     // MARK: Uyarılar
 
+    static func dayKey(_ d: Date) -> String { fmt("yyyy-MM-dd", d) }
+    /// Tahmini bitişin yazılacak saati
+    static func clock(_ d: Date) -> String { fmt("HH:mm", round10(d)) }
+    /// Pilin yetmesi gereken sıradaki sabah
+    static func morning() -> Date {
+        let cal = Calendar.current, now = Date()
+        let t = cal.date(byAdding: .day, value: 1, to: now) ?? now.addingTimeInterval(86400)
+        return cal.date(bySettingHour: mornMin / 60, minute: mornMin % 60, second: 0, of: t) ?? t
+    }
+    /// Pil sabahtan önce bitecekse bitiş anı, yetecekse nil
+    static func shortfall(_ a: [BatterySample]) -> Date? {
+        let now = Date()
+        guard let e = end(a), let l = a.last, now.timeIntervalSince(l.t) < 6 * 3600, e > now, e < morning() else { return nil }
+        return e
+    }
+
     static var nightOn: Bool { ud.object(forKey: "sBatNight") as? Bool ?? true }
     static var fastOn: Bool { ud.object(forKey: "sBatFast") as? Bool ?? true }
     static var eveMin: Int { ud.object(forKey: "sBatEve") as? Int ?? 21 * 60 }
@@ -128,15 +144,16 @@ enum BatteryForecast {
             ud.removeObject(forKey: "sBatNightSet")
         }
         guard let eve = cal.date(bySettingHour: eveMin / 60, minute: eveMin % 60, second: 0, of: now) else { return }
-        if now >= eve, ud.string(forKey: "sBatNightSet") == today { return }   // bu akşamınki geldi
-        guard nightOn, let e = end(a), let l = a.last, now.timeIntervalSince(l.t) < 6 * 3600,
-              let tomorrow = cal.date(byAdding: .day, value: 1, to: now),
-              let morning = cal.date(bySettingHour: mornMin / 60, minute: mornMin % 60, second: 0, of: tomorrow),
-              e > now, e < morning else { cancel(); return }
+        if now >= eve, ud.string(forKey: "sBatNightSet") == today {   // bu akşamınki geldi; şarja takıldıysa bekleyeni sil
+            if BatteryLog.charging(a) { UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [id]) }
+            return
+        }
+        guard nightOn, let e = shortfall(a) else { cancel(); return }
         let body = "Pil \(fmt("HH:mm", round10(e))) gibi biter. Yatmadan şarj et."
         if now < eve {
             guard e > eve else { cancel(); return }   // akşamdan önce bitecekse az pil uyarısı zaten gelir
-            Smart.notify(id, "Pil sabaha yetmez", body, at: eve)
+            // uyarı ekranı kaplayacaksa bildirim yedektir: kadran gidemezse birkaç dakika sonra gelir
+            Smart.notify(id, "Pil sabaha yetmez", body, at: FaceAlert.on && KeepAwake.on ? eve.addingTimeInterval(Double(FaceAlert.fallback) * 60) : eve)
         } else {
             guard now < eve.addingTimeInterval(3 * 3600) else { return }
             Smart.notify(id, "Pil sabaha yetmez", body, at: nil)
@@ -193,6 +210,7 @@ struct BatteryAlertRows: View {
             if night {
                 DatePicker("Akşam kaçta bakılsın", selection: time($eve), displayedComponents: .hourAndMinute)
                 DatePicker("Sabah kaça kadar yetmeli", selection: time($morn), displayedComponents: .hourAndMinute)
+                FaceAlertRows(acc: acc)
             }
             Text("Tahmini bitiş sabahtan önceyse akşam bildirim gelir, saate de düşer. Pil yetecekse gelmez.").font(.footnote).foregroundColor(.gray)
             Toggle("Pil hızlı bitiyorsa haber ver", isOn: $fast).tint(acc)

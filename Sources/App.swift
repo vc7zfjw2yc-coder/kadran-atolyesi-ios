@@ -395,7 +395,7 @@ final class Model: ObservableObject {
         DispatchQueue.main.asyncAfter(deadline: .now() + 25) { self.smartTick() }
         DispatchQueue.main.asyncAfter(deadline: .now() + 50) { self.dailyTick() }
         let age = Date().timeIntervalSince(lastSync ?? .distantPast)
-        guard auto, !busy, age > Model.syncGap else { return }
+        guard auto, !busy, age > Model.syncGap, !FaceAlert.active else { return }
         if d.liveFace { send(); return }
         sendWeather()
     }
@@ -488,17 +488,24 @@ final class Model: ObservableObject {
         // kadran bekliyorsa (yarıda kaldı → saat hazır kadrana düştü, ya da sinyal zayıf olduğu için gönderilmedi):
         // dakikada bir sinyale bak, güçlüyse gönder (telefon saatin yanına gelince kendiliğinden)
         let ud = UserDefaults.standard
+        // pil uyarısı kadranı duruyorsa saate başka bir şey yükleme; süresi dolduysa seçili kadranı geri yükle
+        let alerting = FaceAlert.active
+        if FaceAlert.holding() { return }
+        if alerting { lastBrokenTry = .distantPast }
+        let restore = FaceAlert.restoring
         newPlacesCheck()
-        if ud.bool(forKey: "faceBroken") || ud.bool(forKey: "facePending"), auto, !busy, deviceId != nil, Date().timeIntervalSince(lastBrokenTry) > 60 {
+        if ud.bool(forKey: "faceBroken") || ud.bool(forKey: "facePending") || restore, auto || restore, !busy, deviceId != nil, Date().timeIntervalSince(lastBrokenTry) > 60 {
             lastBrokenTry = Date()
             up.rssi { [weak self] v in
                 guard let self = self, !self.busy, let id = self.deviceId else { return }
                 guard Model.strong(v) else { return }
-                Model.keepLog((ud.bool(forKey: "faceBroken") ? "Saat hazır kadrana düşmüştü" : "Sinyal güçlendi") + ", kadran gönderiliyor" + (v.map { " (\($0) dBm)" } ?? "") + (UIApplication.shared.applicationState == .background ? " (arka planda)" : ""))
+                Model.keepLog((restore ? "Pil uyarısı bitti" : ud.bool(forKey: "faceBroken") ? "Saat hazır kadrana düşmüştü" : "Sinyal güçlendi") + ", kadran gönderiliyor" + (v.map { " (\($0) dBm)" } ?? "") + (UIApplication.shared.applicationState == .background ? " (arka planda)" : ""))
                 self.faceInBg = true
                 self.sendFace(id: id, file: nil, label: "Kadran gönderiliyor…", weather: nil)
             }
         }
+        // önce kadran geri gelsin, hava ondan sonra gider
+        if restore, FaceAlert.justReleased { return }
         // "Durunca": yeni semtte 3 dakikadır kalındıysa (araç durunca konum bildirimi gelmez) kadranı şimdi gönder
         if followCity, ud.integer(forKey: "cityWhen") == 1, let pc = ud.string(forKey: "pendCity"), !pc.isEmpty,
            let at = ud.object(forKey: "pendAt") as? Date, Date().timeIntervalSince(at) >= 180, !busy, deviceId != nil {
@@ -870,7 +877,7 @@ final class Model: ObservableObject {
                 // gönderim sürerken yeni cevapsız geldiyse kadran bir kez daha gitsin
                 WxStamp.building = nil
                 LiveText.building = nil
-                if ok, file == nil { FaceUse.mark(Gallery.name(self.d.template) ?? "Kadran") }
+                if ok, file == nil { FaceAlert.restored(); FaceUse.mark(Gallery.name(self.d.template) ?? "Kadran") }
                 if ok {
                     LiveText.onFace = live
                     if live.missed { LiveText.sent = liveN }

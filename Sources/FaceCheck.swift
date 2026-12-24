@@ -103,6 +103,10 @@ enum FaceCheck {
             }
             Gallery.skyOverride = nil
         } }
+        // pil uyarısı kadranı
+        let AL = FaceAlert.layout("23:50", level: 18)
+        lines.append("BOYUT|uyari|pil|\(Renderer.build(AL, Design(), kind: 1).count)|\(AL.items.count) öğe")
+        if let png = UIImage(cgImage: Renderer.compose(AL).cgImage).pngData() { try? png.write(to: dir.appendingPathComponent("zz-uyari.png")) }
         let rep = lines.joined(separator: "\n")
         try? rep.write(to: dir.appendingPathComponent("rapor.txt"), atomically: true, encoding: .utf8)
         print(rep)
