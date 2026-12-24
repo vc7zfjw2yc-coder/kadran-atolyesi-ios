@@ -86,7 +86,11 @@ enum LiveSky {
 }
 
 extension Gallery {
-    static let extra38: [(String, String, Build)] = [(LiveSky.faceName, catNewApple7, { ngLiveSky($0) })]
+    static let extra38: [(String, String, Build)] = [
+        (LiveSky.faceName, catNewApple7, { ngLiveSky($0) }),
+        ("Liquid Glass", catNewApple7, { Glass.layout($0, dark: false) }),
+        ("Liquid Glass koyu", catNewApple7, { Glass.layout($0, dark: true) }),
+    ]
     static let extra38Names = extra38.map { $0.0 }
 
     /// Bir resmin bir bölgesi

@@ -122,6 +122,7 @@ struct Design: Codable {
     var wxShort: Bool { get { wxShortOn ?? false } set { wxShortOn = newValue } }
     var wxStampOn: Bool? = nil   // güncelleme saati kadran yüklenmeden, hava koduyla değişir (yalnız saat başı)
     var wxStamp: Bool { get { wxStampOn ?? false } set { wxStampOn = newValue } }
+    var glass: Int? = nil       // Liquid Glass kadranlarının arka planı (nil: kendi rengi, 1…: renkler, 9: fotoğraf)
     var locOn: Bool? = nil      // her kadranda konum (semt) yazısı
     var showLoc: Bool { get { locOn ?? false } set { locOn = newValue } }
     var showNote: Bool { get { noteOn ?? false } set { noteOn = newValue } }

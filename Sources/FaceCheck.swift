@@ -47,6 +47,11 @@ enum FaceCheck {
             try? lines.joined(separator: "\n").write(to: dir.appendingPathComponent("rapor.txt"), atomically: true, encoding: .utf8)
             return
         }
+        if CommandLine.arguments.contains("-yalnizCam") {   // hızlı: yalnız Liquid Glass
+            glass(&lines, dir)
+            try? lines.joined(separator: "\n").write(to: dir.appendingPathComponent("rapor.txt"), atomically: true, encoding: .utf8)
+            return
+        }
         for t in Gallery.all {
             var d = Design()
             d.template = t.template
