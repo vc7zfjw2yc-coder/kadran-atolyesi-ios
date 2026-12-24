@@ -113,7 +113,7 @@ extension Gallery {
         // pil halkası: soluk iz üst satırın içinde, canlı olan yalnız yeşil yay ve 6 farklı kare (dosya küçük kalsın).
         // Halkaya yer açmak için bu kadranda cevapsız arama yok (15 öğe sınırı).
         let fr = fullRing(76, 5, aGreen, UIColor(white: 1, alpha: 0))
-        let ring = Renderer.Item(5, (0...10).map { fr[($0 + 1) / 2 * 2] }, 26, 20, type: Templates.gaugeBattery, sample: 8)
+        let ring = Renderer.Item(5, (0...10).map { fr[$0 / 2 * 2] }, 26, 20, type: Templates.gaugeBattery, sample: 8)
         ring.tag = "halka"
         L.items.append(ring)
         L.items += src.items.filter { $0.kind != 4 && $0.tag != "halka" }

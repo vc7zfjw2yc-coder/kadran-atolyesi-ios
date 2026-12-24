@@ -329,6 +329,10 @@ final class Model: ObservableObject {
 
     /// Semt değişti: adı (ya da ilçesi) kadranda hazırsa yalnız hava paketi gider (yükleme ekranı çıkmaz), yoksa kadran yüklenir
     func cityPush(_ city: String) {
+        if LiveText.onFace.sky, UIApplication.shared.applicationState == .background {
+            Model.keepLog("\(city): yalnız hava gönderiliyor (Gökyüzü hava 4)")
+            sendWeather(); return
+        }
         // havası kadrana çizili kadranlar (ör. Gerçek hava fotoğrafı) yalnız gökyüzü değiştiyse yeniden yüklenir; semt canlı yazıdır
         let skySame = UserDefaults.standard.string(forKey: "faceSky") == Model.skyKey()
         guard LiveText.knows(city), !Gallery.baked(d.template) || skySame else { send(); return }
@@ -363,6 +367,8 @@ final class Model: ObservableObject {
     /// Kadranda yazan semt, son alınan konumdan farklı mı (konum yazısı açıksa)
     var cityStale: Bool {
         guard d.showLoc else { return false }
+        // Gökyüzü hava 4: semt adı sabit; onun için arka planda bütün kadran yüklenmez, uygulama açılınca yenilenir
+        if LiveText.onFace.sky, UIApplication.shared.applicationState == .background { return false }
         let c = UserDefaults.standard.string(forKey: "xCity") ?? ""
         if !LiveText.onFace.cities.isEmpty { return !c.isEmpty && !LiveText.knows(c) }
         return !c.isEmpty && c != (UserDefaults.standard.string(forKey: "faceCity") ?? "")
@@ -840,7 +846,9 @@ final class Model: ObservableObject {
                 // yarıda kaldıysa (saat "Yükseltme başarısız" der, eski kadranda kalır) 2 dakika sonra yeniden dene
                 if !ok { self.retrySoon() } else { self.faceInBg = false }
                 // yarıda kalan kadran gönderiminde saat kendi hazır kadranına (renkli şeritler) düşüyor: işaretle, en kısa sürede yeniden gönder
-                UserDefaults.standard.set(!ok, forKey: "faceBroken")
+                // Gökyüzü hava 4: saate hiç ulaşılamadıysa (telefon uzaktaydı) saatteki kadran sağlamdır, dönünce boşuna yüklenmesin
+                let wasBroken = UserDefaults.standard.bool(forKey: "faceBroken")
+                UserDefaults.standard.set(ok ? false : LiveText.onFace.sky ? (wasBroken || self.progress > 0) : true, forKey: "faceBroken")
                 // gönderim sürerken yeni cevapsız geldiyse kadran bir kez daha gitsin
                 WxStamp.building = nil
                 LiveText.building = nil

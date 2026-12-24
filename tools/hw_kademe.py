@@ -17,15 +17,15 @@ def make(K,r,Kc=None,rc=None):
     o={}
     s0=grad([(0,(44,102,186)),(1,(116,168,226))]);s1=grad([(0,(70,72,128)),(.45,(142,108,146)),(1,(200,138,108))]);s2=grad([(0,(14,21,48)),(1,(40,52,88))])
     d=np.hypot(xx*W-395,yy*H-10)/300
-    o['gunduz_gunesli']=mix(s0,flat((255,253,240)),lv(np.interp(d,[0,.08,.2,.4,.62],[1,.8,.36,.1,0]),56))
+    o['gunduz_gunesli']=mix(s0,flat((255,253,240)),lv(np.interp(d,[0,.08,.2,.4,.62],[1,.8,.36,.1,0]),44))
     c=lv(B(cs*ct,rc),Kc); f=.8-.55*ss(.2,.65,yy)
     o['gunduz_parcali']=mix(s0,flat((222,233,248)),c*f)
-    g=lv(B(norm(lum('yagmurlu',blur=.6)),r),K); o['gunduz_bulutlu']=ramp(g*(1-.3*ss(.4,1,yy))+.1*ss(.4,1,yy),[(76,91,113),(116,132,153),(180,192,207)])
+    g=lv(B(norm(lum('yagmurlu',blur=.6)),r),K); o['gunduz_bulutlu']=ramp(g*(1-.3*ss(.4,1,yy))+.1*ss(.4,1,yy),[(80,93,107),(120,134,147),(184,194,203)])
     g=lv(B(norm(lum('yagmurlu',flip=True,ud=True,blur=.6)),r),K); o['gunduz_yagmurlu']=ramp(g*(1-.25*ss(.4,1,yy)),[(40,50,66),(74,87,106),(126,138,156)])
     o['aksam_acik']=moon(s1,352,236,18)
     o['aksam_parcali']=moon(mix(s1,flat((248,186,150)),c*f),352,236,18)
     o['gece_acik']=moon(stars(s2,80,np.zeros((H,W))),352,236,24)
     n=lum('parcali_gece2',blur=.6,zoom=1.25,oy=0,ox=.3); n=lv(B(ss(.2,.97,norm(n,3,99.6)),r),K)*(1-ss(.25,.7,yy)*.95)
     o['gece_parcali']=moon(mix(s2,ramp(n,[(40,50,82),(96,108,146),(142,154,188)]),n*.85),352,236,24)
-    n=lv(B(norm(lum('bulutlu',flip=True,blur=.6),1,99.5),r),K); o['gece_bulutlu']=ramp(n*(1-.25*ss(.4,1,yy)),[(18,21,30),(42,48,62),(88,96,116)])
+    n=lv(B(norm(lum('bulutlu',flip=True,blur=.6),1,99.5),r),K); o['gece_bulutlu']=ramp(n*(1-.25*ss(.4,1,yy)),[(20,24,28),(46,53,60),(94,103,113)])
     return o

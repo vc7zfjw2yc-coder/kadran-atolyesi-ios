@@ -244,7 +244,8 @@ enum WxStamp {
         guard onFace, !ud.bool(forKey: "facePending") else { return }
         let last = ud.object(forKey: "xAt") as? Date ?? Date()
         let ending = faceStart.map { index(last, $0) >= used.count - 1 } ?? true
-        guard ending || nowSlot != ud.integer(forKey: "faceWxSlot") else { return }
+        // Gökyüzü hava 4: gökyüzü, yazı ve simge hava paketiyle değişir; kadranı yeniden yüklemek gerekmez
+        guard ending || (!LiveText.onFace.sky && nowSlot != ud.integer(forKey: "faceWxSlot")) else { return }
         Model.keepLog(ending ? "Güncelleme saatleri bitiyor: kadran yenilenecek" : "Hava değişti: kadrandaki simge yenilenecek")
         ud.set(true, forKey: "facePending")
     }
