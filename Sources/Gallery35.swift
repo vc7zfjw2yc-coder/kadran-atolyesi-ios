@@ -272,6 +272,15 @@ extension Gallery {
         if !placed { hwText(bg, wxExtra().city, hwSys(34, .regular), CGFloat(CX), 74, white) }
     }
 
+    /// Resimde boyalı ilk ve son sütun
+    static func hwInk(_ b: Bitmap) -> (Int, Int) {
+        guard let data = b.ctx.data else { return (0, b.w) }
+        let px = data.assumingMemoryBound(to: UInt8.self), row = b.ctx.bytesPerRow
+        var lo = b.w, hi = 0
+        for y in 0..<b.h { for x in 0..<b.w where px[y * row + x * 4 + 3] > 60 { lo = min(lo, x); hi = max(hi, x + 1) } }
+        return lo < hi ? (lo, hi) : (0, b.w)
+    }
+
     /// Büyük canlı derece, ortada (eksi işareti ve derece simgesiyle)
     static func hwTemp(_ L: inout Renderer.Layout, size: CGFloat, cy: Int, weight: UIFont.Weight = .thin, centered: Bool = false) {
         let white = UIColor.white
@@ -283,12 +292,12 @@ extension Gallery {
         let degImg = Renderer.textImage(hwSys(size, weight), "°", white)
         var right = CX + Int(CGFloat(td.w) * 0.75) - degImg.w / 2, now = 21
         if centered {
-            // gönderildiği andaki derece tam ortada: basamak sayısı bilinir. "1" ile başlayan sayının solu boş olduğu için biraz sola
+            // gönderildiği andaki rakam tam ortada (derece işareti sayılmaz): ilk ve son basamağın görünen kenarları ölçülür
             let ud = UserDefaults.standard
             now = ud.object(forKey: "cTemp") as? Int ?? (ud.array(forKey: "hTemp") as? [Int])?.first ?? 21
-            let n = String(now).count
-            right = CX + (n * td.w - degImg.w) / 2
-            if (10...19).contains(now) { right -= td.w / 10 }
+            let ds = String(abs(now)).compactMap { $0.wholeNumberValue }, n = ds.count + (now < 0 ? 1 : 0)
+            let l = now < 0 ? hwInk(minus).0 : hwInk(td.imgs[ds.first ?? 0]).0, r = hwInk(td.imgs[ds.last ?? 0]).1
+            right = CX + ((n + 1) * td.w - l - r) / 2
         }
         let t = Renderer.Item(6, td.imgs, right, cy - td.h / 2, type: Weather.typeTemp, align: Align.right, dw: td.w, dh: td.h, sample: now)
         t.minus = minus
@@ -359,8 +368,10 @@ extension Gallery {
                 let pop = k < pops.count ? pops[k] : 0
                 let wet = (51...67).contains(r[0]) || (71...86).contains(r[0]) || r[0] >= 95
                 let showPop = wet && pop >= 30
-                bg.draw(Weather.icon(Weather.iconFor(r[0], true), 30), 127, y - 15 - (showPop ? 5 : 0))
-                if showPop { hwText(bg, "%\(pop)", hwSys(17, .semibold), 142, y + 15, col(90, 200, 250)) }
+                // yağışlı günde simge biraz küçük ve yukarıda: yüzde altındaki satırın bulutuna değmesin
+                let ic = showPop ? 26 : 30
+                bg.draw(Weather.icon(Weather.iconFor(r[0], true), ic), CGFloat(142 - ic / 2), showPop ? y - 19 : y - 15)
+                if showPop { hwText(bg, "%\(pop)", hwSys(16, .semibold), 142, y + 12, col(90, 200, 250)) }
                 hwText(bg, "\(r[2])°", nf, 192, y, dim)
                 // çubuk: haftanın en soğuğundan en sıcağına, bu günün aralığı renkli
                 c.setFillColor(UIColor(white: 0, alpha: 0.22).cgColor)

@@ -332,10 +332,22 @@ final class Model: ObservableObject {
     }
 
     /// Semt değişti: adı (ya da ilçesi) kadranda hazırsa yalnız hava paketi gider (yükleme ekranı çıkmaz), yoksa kadran yüklenir
-    func cityPush(_ city: String) {
+    /// settled: bu semtte 3 dakika beklendi, kadran için yeniden bekleme
+    func cityPush(_ city: String, settled: Bool = false) {
         if LiveText.onFace.sky || SkyAuto.on, UIApplication.shared.applicationState == .background {
-            Model.keepLog("\(city): şimdi hava gidiyor, burada kalırsan kadran bir kez yenilenir")
-            sendWeather(); return
+            let ready = LiveText.onFace.cities.contains(city)
+            Model.keepLog("\(city): " + (ready ? "kadranda hazır, yalnız hava gidiyor" : settled ? "önce hava, sonra kadran gidiyor" : "şimdi hava gidiyor, burada kalırsan kadran bir kez yenilenir"))
+            guard settled, !ready else { sendWeather(); return }
+            sendWeather { [weak self] in
+                let ud = UserDefaults.standard
+                ud.set(ud.string(forKey: "xCity") ?? city, forKey: "skyCity")
+                ud.set(Date().addingTimeInterval(-180), forKey: "skyCityAt")
+                LiveSky.cityTick()
+                guard let self = self, ud.bool(forKey: "facePending") else { return }
+                self.lastBrokenTry = .distantPast
+                DispatchQueue.main.asyncAfter(deadline: .now() + 2) { self.autoSync() }
+            }
+            return
         }
         // havası kadrana çizili kadranlar (ör. Gerçek hava fotoğrafı) yalnız gökyüzü değiştiyse yeniden yüklenir; semt canlı yazıdır
         let skySame = UserDefaults.standard.string(forKey: "faceSky") == Model.skyKey()
@@ -496,7 +508,7 @@ final class Model: ObservableObject {
                 Model.keepLog("3 dk aynı semtte (\(pc)): güncelleniyor" + (UIApplication.shared.applicationState == .background ? " · arka plan" : ""))
                 var bt = UIBackgroundTaskIdentifier.invalid
                 bt = UIApplication.shared.beginBackgroundTask { UIApplication.shared.endBackgroundTask(bt) }
-                cityPush(pc)
+                cityPush(pc, settled: true)
                 DispatchQueue.main.asyncAfter(deadline: .now() + 28) { if bt != .invalid { UIApplication.shared.endBackgroundTask(bt) } }
                 return
             }
