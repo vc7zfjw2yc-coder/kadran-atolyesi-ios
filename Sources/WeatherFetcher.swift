@@ -220,9 +220,11 @@ final class WeatherFetcher: NSObject, CLLocationManagerDelegate {
                 // adres servisi yanıt vermezse son bilinen yer kalsın ("Konum" yazıp kadranı boşuna yükletmesin)
                 var city = UserDefaults.standard.string(forKey: "xCity") ?? "Konum"
                 if let p = try? await CLGeocoder().reverseGeocodeLocation(l, preferredLocale: Locale(identifier: "tr_TR")).first {
-                    city = WeatherFetcher.placeName(p)
+                    let found = await SemtFinder.place(p, l)
+                    // ikinci harita yanıt vermediyse aynı ilçedeki son ad kalsın
+                    if found.sure || LiveText.district(city) != found.city { city = found.city }
                     UserDefaults.standard.set(p.subAdministrativeArea ?? p.locality ?? "", forKey: "xIlce")
-                    UserDefaults.standard.set(WeatherFetcher.semtName(p), forKey: "xSemt")
+                    if found.sure { UserDefaults.standard.set(found.semt, forKey: "xSemt") }
                 }
                 let code = cur["weather_code"] as? Int ?? 1
                 let temp = Int(((cur["temperature_2m"] as? Double) ?? 0).rounded())

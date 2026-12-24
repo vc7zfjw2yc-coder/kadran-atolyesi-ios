@@ -81,7 +81,8 @@ enum Car {
         if loc == nil, let l = KeepAwake.lastLoc, Date().timeIntervalSince(l.timestamp) < 180 { loc = l }
         guard let l = loc else { Model.keepLog("Araba: konum alınamadı"); return false }
         let p = try? await CLGeocoder().reverseGeocodeLocation(l, preferredLocale: Locale(identifier: "tr_TR")).first
-        let semt = p.map { WeatherFetcher.semtName($0) } ?? ""
+        var semt = ""
+        if let p = p { semt = await SemtFinder.place(p, l).semt }
         ud.set(l.coordinate.latitude, forKey: "carLat"); ud.set(l.coordinate.longitude, forKey: "carLon")
         ud.set(Int(l.horizontalAccuracy), forKey: "carAcc")
         ud.set(semt.isEmpty ? (p?.subAdministrativeArea ?? p?.locality ?? "") : semt, forKey: "carPlace")

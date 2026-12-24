@@ -177,9 +177,13 @@ final class Model: ObservableObject {
                 Task {
                     let p = try? await CLGeocoder().reverseGeocodeLocation(l, preferredLocale: Locale(identifier: "tr_TR")).first
                     UserDefaults.standard.set(Date(), forKey: "lastMove")
-                    let city = p.map { WeatherFetcher.placeName($0) } ?? ""
+                    var name = "", sure = true
+                    if let p = p { let f = await SemtFinder.place(p, l); name = f.city; sure = f.sure }
+                    let city = name, known = sure
                     await MainActor.run {
                         let old = UserDefaults.standard.string(forKey: "xCity") ?? ""
+                        // semt öğrenilemedi ama ilçe aynı: yazı boşuna ilçeye dönmesin
+                        if !known, LiveText.district(old) == city { return }
                         guard !city.isEmpty, city != old, !self.busy, self.deviceId != nil else { return }
                         // "Durunca" seçiliyse: yoldayken her semtte gönderme; araç durunca ya da aynı semtte 3 dk kalınca gönder
                         if UserDefaults.standard.integer(forKey: "cityWhen") == 1 {
@@ -1398,7 +1402,7 @@ struct ContentView: View {
             Picker("", selection: Binding(get: { UserDefaults.standard.integer(forKey: "cityMode") }, set: { UserDefaults.standard.set($0, forKey: "cityMode"); m.send() })) {
                 Text("İlçe").tag(0); Text("Semt").tag(1); Text("İlçe, semt").tag(2)
             }.pickerStyle(.segmented)
-            Text("Örnek: İlçe → Mamak · Semt → Kayaş · İlçe, semt → Mamak, Kayaş. Semt adı iPhone haritasından gelir; bulunamazsa ilçe yazar.").font(.footnote).foregroundColor(.gray)
+            Text("Örnek: İlçe → Mamak · Semt → Kayaş · İlçe, semt → Mamak, Kayaş. Semt adı iPhone haritasından gelir; orada yoksa konumun OpenStreetMap'e sorulur, o da bulamazsa ilçe yazar. © OpenStreetMap katkıcıları").font(.footnote).foregroundColor(.gray)
             Text("Yeni semtleri kadrana kendiliğinden ekle").font(.subheadline)
             Toggle("Telefon şarjdayken", isOn: Binding(get: { UserDefaults.standard.object(forKey: "placesOnCharge") as? Bool ?? true }, set: { UserDefaults.standard.set($0, forKey: "placesOnCharge"); m.objectWillChange.send() })).tint(acc)
             Toggle("Gece (02:00–06:00)", isOn: Binding(get: { UserDefaults.standard.object(forKey: "placesAtNight") as? Bool ?? true }, set: { UserDefaults.standard.set($0, forKey: "placesAtNight"); m.objectWillChange.send() })).tint(acc)
