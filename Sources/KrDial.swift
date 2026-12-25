@@ -36,7 +36,8 @@ enum KrDial {
             let r = Int((Double((p >> 16) & 0xff) * a + u[0] * (1 - a)).rounded())
             let g = Int((Double((p >> 8) & 0xff) * a + u[1] * (1 - a)).rounded())
             let bl = Int((Double(p & 0xff) * a + u[2] * (1 - a)).rounded())
-            var v = (min(31, max(0, r) * 31 / 255) << 11) | (min(63, max(0, g) * 63 / 255) << 5) | min(31, max(0, bl) * 31 / 255)
+            let r5: Int = min(31, (max(0, r) * 31 + 127) / 255), g6: Int = min(63, (max(0, g) * 63 + 127) / 255), b5: Int = min(31, (max(0, bl) * 31 + 127) / 255)
+            var v: Int = (r5 << 11) | (g6 << 5) | b5
             if v == 0, under != nil, a > 0.5 { v = 0x0841 }   // siyah boya saydam sayılmasın
             out[2 * i] = UInt8(v >> 8); out[2 * i + 1] = UInt8(v & 0xff)
         }
@@ -65,7 +66,10 @@ enum KrDial {
                 i = j
             }
         }
-        return le32(4 * h + body.count) + rows.flatMap { le32($0) } + body
+        var out: [UInt8] = le32(4 * h + body.count)
+        for r in rows { out += le32(r) }
+        out += body
+        return out
     }
 
     private static func le16(_ v: Int) -> [UInt8] { [UInt8(v & 0xff), UInt8((v >> 8) & 0xff)] }
@@ -91,13 +95,21 @@ enum KrDial {
         for e in es {
             let isRaw = e.type <= 3
             let data = e.frames.flatMap { isRaw ? $0 : pack($0, e.w, e.h) }
-            table += le16(e.type) + le16(e.w) + le32(at) + le16(e.h) + le16(e.x) + le16(e.y) + le16(0) + [UInt8(e.frames.count)]
-            table += [0, 0, 0, 0] + (e.pivot.map { [UInt8(e.h), UInt8($0), UInt8(e.w)] } ?? [0, 0, 0])
+            table += le16(e.type); table += le16(e.w); table += le32(at)
+            table += le16(e.h); table += le16(e.x); table += le16(e.y); table += le16(0)
+            var tail = [UInt8](repeating: 0, count: 8)
+            tail[0] = UInt8(e.frames.count)
+            if let p = e.pivot { tail[5] = UInt8(e.h); tail[6] = UInt8(p); tail[7] = UInt8(e.w) }
+            table += tail
             pics += data; at += data.count
         }
-        let body = table + [0, 0] + pics
-        let head = le32(id) + le32(body.count) + le32(Int(crc32(body[...]))) + le16(size) + le16(size) + [0, 1, 0xff, 2, 7, 0xff, 0xff, 0xff]
-        return Data(head + body)
+        var body: [UInt8] = table
+        body += [UInt8](repeating: 0, count: 2); body += pics
+        var file: [UInt8] = le32(id)
+        file += le32(body.count); file += le32(Int(crc32(body[...]))); file += le16(size); file += le16(size)
+        let kind: [UInt8] = [0, 1, 0xff, 2, 0xff, 0xff, 0xff, 0xff]
+        file += kind; file += body
+        return Data(file)
     }
 
     /// Göndermeden önce dosyayı baştan okuyup denetler; sorun yoksa nil
@@ -112,7 +124,10 @@ enum KrDial {
             let t = u16(o), w = u16(o + 2), start = u32(o + 4), h = u16(o + 8), n = Int(b[o + 16])
             guard t > prev, w > 0, h > 0, n > 0, next == nil || next == start else { return "öğe \(t) yanlış" }
             var p = start
-            for _ in 0..<n { p += t <= 3 ? w * h * 2 : 4 + (p + 4 <= b.count ? u32(p) : 1 << 24); if p > b.count { return "öğe \(t) taşıyor" } }
+            for _ in 0..<n {
+                if t <= 3 { p += w * h * 2 } else if p + 4 <= b.count { p += 4 + u32(p) } else { p = b.count + 1 }
+                if p > b.count { return "öğe \(t) taşıyor" }
+            }
             prev = t; next = p; o += 24
         }
         return next == b.count ? nil : "dosya sonu tutmuyor"

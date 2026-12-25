@@ -94,12 +94,13 @@ final class KrLink: NSObject, ObservableObject, CBCentralManagerDelegate, CBPeri
 
         // saat ayarı: bağlantının çalıştığını da gösterir
         let c = Calendar(identifier: .gregorian).dateComponents([.year, .month, .day, .hour, .minute, .second], from: Date())
-        let y = c.year ?? 2026
-        _ = try ask(p, cw, [0xA3, UInt8(y >> 8), UInt8(y & 0xff), UInt8(c.month ?? 1), UInt8(c.day ?? 1), UInt8(c.hour ?? 0), UInt8(c.minute ?? 0), UInt8(c.second ?? 0)], [0xA3], 5, "saat ayarı")
+        let y: Int = c.year ?? 2026
+        let parts: [Int] = [0xA3, y >> 8, y & 0xff, c.month ?? 1, c.day ?? 1, c.hour ?? 0, c.minute ?? 0, c.second ?? 0]
+        _ = try ask(p, cw, parts.map { UInt8($0) }, [0xA3], 5, "saat ayarı")
         let info = try ask(p, cw, [0x26, 0x01], [0x26, 0x01], 5, "ekran bilgisi")
         guard info.count >= 16 else { throw Fail(text: "Kr ekran bilgisini vermedi.") }
-        let w = Int(info[6]) << 8 | Int(info[7]), h = Int(info[8]) << 8 | Int(info[9])
-        let cap = Int(info[11]) << 24 | Int(info[12]) << 16 | Int(info[13]) << 8 | Int(info[14])
+        func be(_ r: Range<Int>) -> Int { info[r].reduce(0) { $0 * 256 + Int($1) } }
+        let w = be(6..<8), h = be(8..<10), cap = be(11..<15)
         guard w == KrDial.size, h == KrDial.size, info[15] == 2 else { throw Fail(text: "Bu saatin kadran türü farklı (\(w)×\(h), tür \(info[15])). Saate hiçbir şey gönderilmedi.") }
         guard file.count <= cap else { throw Fail(text: "Kadran bu saat için büyük.") }
         let bat = try ask(p, cw, [0xA2], [0xA2], 5, "pil")
@@ -112,7 +113,9 @@ final class KrLink: NSObject, ObservableObject, CBCentralManagerDelegate, CBPeri
         var at = 0, no = 0, mark = 0
         while at < file.count {
             let n = min(step, file.count - at)
-            let part = Data([0x27, UInt8((no >> 8) & 0xff), UInt8(no & 0xff)] + file[at..<at + n])
+            let first: [UInt8] = [0x27, UInt8((no >> 8) & 0xff), UInt8(no & 0xff)]
+            var part = Data(first)
+            part.append(contentsOf: file[at..<at + n])
             try push(p, dw, part)
             at += n; no += 1
             // sondaki yarım parçadan sonra saat onay göndermez
