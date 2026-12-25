@@ -47,6 +47,8 @@ targets:
           - BarlowSemiCondensed-Light.ttf
           - Barlow-Bold.ttf
           - Gidole-Regular.ttf
+          - Barlow-SemiBold.ttf
+          - Barlow-Regular.ttf
         UILaunchScreen: {}
         NSSupportsLiveActivities: true
         CFBundleURLTypes:

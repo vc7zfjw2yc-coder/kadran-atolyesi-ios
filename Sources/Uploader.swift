@@ -64,9 +64,13 @@ final class Uploader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
 
     /// Kieslect saat adları: "Ks Pro", "KS2", "Kieslect …", "KR Pro"…
     static func looksLikeKieslect(_ n: String) -> Bool {
+        if isKr(n) { return false }   // yuvarlak Kr başka sistem: Araçlar › Kr saat
         let l = n.lowercased().trimmingCharacters(in: .whitespaces)
         return l.hasPrefix("ks") || l.hasPrefix("kr") || l.contains("kieslect") || l.hasPrefix("lora") || l.hasPrefix("calling")
     }
+
+    /// Kieslect Kr, Bluetooth'ta "Kr(ID-0A12)" gibi görünür
+    static func isKr(_ n: String) -> Bool { n.lowercased().hasPrefix("kr(id") }
 
     func scan() {
         q.async {

@@ -936,6 +936,7 @@ struct ContentView: View {
     @State var showNotify = false
     @State var showSmart = false
     @State var showDaily = false
+    @State var showKr = false
     @State var showEditor = false
 
     var acc: Color {
@@ -1189,6 +1190,8 @@ struct ContentView: View {
             VStack(alignment: .leading, spacing: 10) {
                 header("Araçlar")
                 lookCard
+                group("Diğer saatim")
+                card { row("circle.circle", .orange, "Kr saat", "Yuvarlak kadranlar") { showKr = true } }
                 group("Zaman")
                 card {
                     row("calendar", .red, "Takvim notları", "\(CalMarks.upcoming().count) yaklaşan") { panel = .takvim }
@@ -1225,6 +1228,7 @@ struct ContentView: View {
         .sheet(isPresented: $showBattery) { BatteryView(m: m) }
         .sheet(isPresented: $showHealth) { HealthView(m: m) }
         .sheet(isPresented: $showSmart) { SmartView(m: m) }
+        .sheet(isPresented: $showKr) { KrView() }
         .sheet(isPresented: $showDaily) { DailyView(m: m) }
         .sheet(isPresented: $showMoney) { MoneyView(m: m) }
         .onOpenURL { url in
