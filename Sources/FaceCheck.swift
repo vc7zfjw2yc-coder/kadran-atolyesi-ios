@@ -47,6 +47,27 @@ enum FaceCheck {
             try? lines.joined(separator: "\n").write(to: dir.appendingPathComponent("rapor.txt"), atomically: true, encoding: .utf8)
             return
         }
+        if CommandLine.arguments.contains("-hepsi") {   // bütün kadranların resimli listesi (galerideki bölümleriyle)
+            LiveText.building = ["Mamak, Misket", "Mamak", "Çankaya, Kızılay", "Çankaya"]
+            ud.set(2, forKey: "cCode"); ud.set(11, forKey: "cTemp"); ud.set(5, forKey: "dLo"); ud.set(13, forKey: "dHi"); ud.set(true, forKey: "cDay")
+            ud.set([2, 2, 3, 3, 61, 61, 3, 3, 0, 0, 0, 0], forKey: "hCodes"); ud.set([Int](repeating: 1, count: 12), forKey: "hDay")
+            ud.set([11, 12, 13, 13, 12, 11, 10, 9, 8, 7, 7, 6], forKey: "hTemp"); ud.set(Calendar.current.component(.hour, from: Date()), forKey: "hStart")
+            ud.set(["08:04", "08:04"], forKey: "xRise"); ud.set(["17:26", "17:27"], forKey: "xSet")
+            ud.set(64, forKey: "xHum"); ud.set(9, forKey: "xWind"); ud.set("KB", forKey: "xWdir"); ud.set(2, forKey: "xUV"); ud.set(2, forKey: "cUV"); ud.set(30, forKey: "xPop")
+            let dow = Templates.now().dow
+            ud.set([[2, 13, 5, dow], [61, 9, 3, (dow + 1) % 7], [3, 8, 2, (dow + 2) % 7], [0, 10, 1, (dow + 3) % 7], [2, 11, 3, (dow + 4) % 7]], forKey: "xFc")
+            for t in Gallery.all {
+                var d = Design(); d.template = t.template; d.showWxTime = false
+                let p = GalleryGroup.place(t)
+                lines.append("LISTE|\(t.template)|\(t.name)|\(p.group.rawValue)|\(p.sub)")
+                if let png = UIImage(cgImage: Renderer.compose(Renderer.layout(d, photo: nil)).scaled(246, 301).cgImage).pngData() {
+                    try? png.write(to: dir.appendingPathComponent(String(format: "zz-hepsi-%03d.png", t.template)))
+                }
+            }
+            LiveText.building = nil
+            try? lines.joined(separator: "\n").write(to: dir.appendingPathComponent("rapor.txt"), atomically: true, encoding: .utf8)
+            return
+        }
         if CommandLine.arguments.contains("-yalnizCam") {   // hızlı: yalnız Liquid Glass
             glass(&lines, dir)
             din(&lines, dir)
