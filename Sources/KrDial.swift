@@ -209,6 +209,12 @@ enum KrFace: Int, CaseIterable, Identifiable {
             let x0 = centered ? x + (m - ch.count) * w / 2 : x
             add(type, set, x, base - cap - 3, span: m, shown: ch.enumerated().map { ($0.element, x0 + $0.offset * w) })
         }
+        /// Derece işaretinin yeri saatte sabit: −10 ve altı bekleniyorsa üç haneye yer açılır
+        var tempCells: Int {
+            let u = UserDefaults.standard
+            let low = min(u.object(forKey: "cTemp") as? Int ?? 20, u.object(forKey: "dLo") as? Int ?? 20)
+            return low <= -10 ? 3 : 2
+        }
         /// Pazar'dan başlar; aynı yedi ad iki dil için de yazılır
         func weekdays(_ up: Bool) -> [String] {
             let l = up ? ["PAZ", "PZT", "SAL", "ÇAR", "PER", "CUM", "CMT"] : ["Paz", "Pzt", "Sal", "Çar", "Per", "Cum", "Cmt"]
@@ -248,9 +254,10 @@ enum KrFace: Int, CaseIterable, Identifiable {
             number(KrDial.T.minute, big, 170, 117, cap: 45, max: 2, value: mm)
             let g18 = font("Gidole-Regular", 18), g19 = font("Gidole-Regular", 19)
             let td = digits(g19, 19), tw = td[0].w
-            number(KrDial.T.temp, td, 268 - 2 * tw, 91, cap: 19, max: 2, value: temp)
+            let tn = tempCells, dgx = 236 + tn * tw
+            number(KrDial.T.temp, td, 236, 91, cap: 19, max: tn, value: temp)
             let deg = ["°", "°"].map { (t: String) -> Bitmap in let b = Bitmap(10, 25); Renderer.drawText(b, t, g19, 0, 22, .white); return b }
-            add(KrDial.T.tempUnit, deg, 268, 69, shown: [(0, 268)])
+            add(KrDial.T.tempUnit, deg, dgx, 69, shown: [(0, dgx)])
             let wn = words(weekdays(true), font("Barlow-Bold", 18), 18, align: -1), mn = words(months(true), g18, 18, align: -1), od = digits(g18, 18, or)
             let mx = 93 + wn[0].w + 10, nx = mx + mn[0].w + 9
             add(KrDial.T.weekday, wn, 93, 146 - 26, shown: [(wd, 93)])
@@ -283,7 +290,7 @@ enum KrFace: Int, CaseIterable, Identifiable {
             bg.draw(b.cgImage, CGRect(x: -25, y: -56, width: Renderer.W, height: Renderer.H))
             bg.ctx.setFillColor(UIColor(white: 0, alpha: 0.24).cgColor); bg.ctx.fill(CGRect(x: 0, y: 0, width: S, height: S))
             text(KrFace.city, font(n, 17), 180, 52, center: true)
-            text("adım", font("Barlow-Regular", 12), 250, 287, UIColor(white: 0.86, alpha: 1))
+            text("adım", font("Barlow-Regular", 12), 257, 287, UIColor(white: 0.86, alpha: 1))
             let big = font(n, 66), bw = Int(ceil((0..<10).map { Renderer.advance(big, String($0)) }.max() ?? 50)), x0 = 180 - (4 * bw + 22) / 2
             bg.ctx.setFillColor(UIColor.white.cgColor)
             for y in [202, 169] { bg.ctx.fillEllipse(in: CGRect(x: x0 + 2 * bw + 5, y: y, width: 12, height: 12)) }
@@ -300,10 +307,10 @@ enum KrFace: Int, CaseIterable, Identifiable {
             switch code { case 0: k = 0; case 1, 2: k = 1; case 3: k = 2; case 45, 48: k = 14; case 51...57: k = 3; case 65, 82: k = 6; case 61...67, 80, 81: k = 4; case 71...77, 85, 86: k = 9; default: k = 5 }
             add(KrDial.T.weather, icons, 104, 72, shown: [(k, 104)])
             let tf = font(n, 38), td = digits(tf, 38)
-            number(KrDial.T.temp, td, 170, 118, cap: 38, max: 2, value: temp)
-            let deg = ["°", "°"].map { (t: String) -> Bitmap in let q = Bitmap(24, 44); Renderer.drawText(q, t, tf, 0, 41, .white); return q }
-            let dx = 170 + 2 * td[0].w + 1
-            add(KrDial.T.tempUnit, deg, dx, 118 - 41, shown: [(0, dx)])
+            number(KrDial.T.temp, td, 170, 118, cap: 38, max: tempCells, value: temp)
+            let deg = ["°", "°"].map { (t: String) -> Bitmap in let q = Bitmap(24, 58); Renderer.drawText(q, t, tf, 0, 55, .white); return q }
+            let dx = 170 + tempCells * td[0].w + 1
+            add(KrDial.T.tempUnit, deg, dx, 118 - 55, shown: [(0, dx)])
             // Cum 25 Ara
             let f = font(n, 18), dn = digits(f, 18), wn = words(weekdays(false), f, 18, align: 1), mn = words(months(false), f, 18, align: -1)
             let x1 = 180 - dn[0].w
@@ -320,10 +327,10 @@ enum KrFace: Int, CaseIterable, Identifiable {
                 c.addPath(UIBezierPath(roundedRect: CGRect(x: 4, y: 4, width: 26 * CGFloat(i + 1) / 5, height: 10), cornerRadius: 2.5).cgPath); c.fillPath()
                 return q
             }
-            add(KrDial.T.battery, bat, 98, 271, shown: [(4, 98)])
+            add(KrDial.T.battery, bat, 92, 271, shown: [(4, 92)])
             let sn = digits(font(n, 16), 16)
-            number(KrDial.T.batteryNum, sn, 138, 287, cap: 16, max: 3, value: "83", centered: true)
-            number(KrDial.T.steps, sn, 184, 287, cap: 16, max: 5, value: "6248", centered: true)
+            number(KrDial.T.batteryNum, sn, 132, 287, cap: 16, max: 3, value: "83", centered: true)
+            number(KrDial.T.steps, sn, 182, 287, cap: 16, max: 5, value: "6248", centered: true)
         }
     }
 }
