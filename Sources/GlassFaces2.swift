@@ -24,9 +24,12 @@ extension Glass {
         ("Liquid Glass iki hap", true, { pills2($0, $1) }),
         ("Liquid Glass gökyüzü 3", true, { sky3($0, $1) }),
         ("Liquid Glass hava ekranı", true, { screen($0, $1) }),
+        ("Liquid Glass sade gökyüzü", true, { plainSky($0, $1) }),
+        ("Liquid Glass modüler tahmin", true, { modular($0, $1) }),
+        ("Liquid Glass hava dev simge", true, { bigIcon($0, $1) }),
     ]
     /// Manzarası kendisine ait olanlar: arka plan seçimi yok
-    static let scenes: Set<String> = ["Liquid Glass yağmur", "Liquid Glass ay", "Liquid Glass vitray", "Liquid Glass gökyüzü 3", "Liquid Glass hava ekranı"]
+    static let scenes: Set<String> = ["Liquid Glass yağmur", "Liquid Glass ay", "Liquid Glass vitray", "Liquid Glass gökyüzü 3", "Liquid Glass hava ekranı", "Liquid Glass sade gökyüzü", "Liquid Glass hava dev simge"]
     static let green = UIColor(red: 0.29, green: 0.89, blue: 0.48, alpha: 1)
 
     private static func R(_ x: CGFloat, _ y: CGFloat, _ w: CGFloat, _ h: CGFloat, _ r: CGFloat) -> (CGRect, CGFloat) { (CGRect(x: x, y: y, width: w, height: h), r) }
@@ -580,6 +583,102 @@ extension Glass {
         k.number(DataType.battery, 22, cx: 338, cy: 40, sample: 80)
         k.city(27, cx: 205, cy: 85, maxW: 310)
         k.temp(84, cx: 205, cy: 142)
+        return k.layout
+    }
+
+    // MARK: Sade gökyüzü'nün camlısı
+
+    static func plainSky(_ s: Design, _ dark: Bool) -> Renderer.Layout {
+        let k = Sheet(s, dark: dark, open: [CGRect(x: 90, y: 72, width: 230, height: 80), CGRect(x: 90, y: 152, width: 230, height: 90)],
+                      scene: { _ = Gallery.hwSky($0, real: true, moon: CGPoint(x: 342, y: 140)) },
+                      [R(24, 16, 362, 48, 24), R(20, 254, 370, 156, 54), R(62, 422, 286, 60, 30)])
+        k.words(27, cx: 205, cy: 203, maxW: 300)
+        k.lowHigh(22, cx: 205, cy: 231)
+        k.stamp(17, cx: 205, cy: 467)
+        k.symbol(["phone.fill"], 19, AppleMissed.red, 72, 40)
+        k.missed(22, cx: 98, cy: 40)
+        k.link(16, cx: 205, cy: 40)
+        k.pill(36, cx: 296, cy: 40); k.number(DataType.battery, 23, cx: 339, cy: 40, sample: 80)
+        k.city(25, cx: 205, cy: 85, maxW: 310)
+        k.temp(84, cx: 205, cy: 142)
+        k.clock(120, cy: 332, maxW: 344)
+        k.date(23, cy: 441)   // rakamları pil yüzdesiyle aynı boyda: resimler ortak
+        return k.layout
+    }
+
+    // MARK: Modüler tahmin'in camlısı
+
+    /// Halkalar (adım, nabız, pil), saat, semt, beş saatlik tahmin, nabız, kendi fotoğrafı, rüzgâr. Tahmin ve rüzgâr çizilidir (SkyAuto.hoursOld).
+    static func modular(_ s: Design, _ dark: Bool) -> Renderer.Layout {
+        let k = Sheet(s, dark: dark, [R(22, 20, 108, 108, 54), R(142, 20, 246, 108, 48), R(22, 140, 366, 52, 26), R(22, 204, 366, 158, 44),
+                                      R(42, 378, 100, 100, 50), R(155, 378, 100, 100, 50), R(268, 378, 100, 100, 50)])
+        let c = k.bg.ctx, ud = k.ud
+        k.text("Saatlik tahmin", 17, 46, 224, Align.left)
+        k.stamp(17, cx: 364, cy: 224, align: Align.right)
+        let codes = ud.array(forKey: "hCodes") as? [Int] ?? [], days = ud.array(forKey: "hDay") as? [Int] ?? [], temps = ud.array(forKey: "hTemp") as? [Int] ?? []
+        let start = ud.integer(forKey: "hStart")
+        var off = (Calendar.current.component(.hour, from: Date()) - start + 24) % 24
+        if off > 11 { off = 0 }
+        c.setFillColor(UIColor(white: 1, alpha: 0.2).cgColor)
+        for n in 1..<5 { c.fill(CGRect(x: 40 + 66 * n - 1, y: 240, width: 2, height: 104)) }
+        for n in 0..<5 {
+            let i = off + n, x = CGFloat(73 + 66 * n)
+            k.text(i < temps.count ? "\(temps[i])°" : "--", 23, x + (i < temps.count ? 3 : 0), 254)
+            if i < codes.count {
+                let day = i < days.count ? days[i] == 1 : WeatherFetcher.dayNow
+                k.bg.draw(Weather.icon(Weather.iconFor(codes[i], day), 42), x - 21, 270)
+            }
+            k.text(String(format: "%02d", (start + i) % 24), 18, x, 332)
+        }
+        // kendi fotoğrafın (uygulamada "Fotoğraf seç")
+        let ph = CGRect(x: 162, y: 385, width: 86, height: 86)
+        if Gallery.photo != nil {
+            c.saveGState(); c.addEllipse(in: ph); c.clip(); Gallery.photoInto(k.bg, ph); c.restoreGState()
+        } else { k.symbol(["photo.fill", "photo"], 34, .white, 205, 428) }
+        // rüzgâr: çevrede çentikler, ortada hız ve yön
+        c.setStrokeColor(color(0x8FD8FF).cgColor); c.setLineCap(.butt)
+        for n in 0..<24 {
+            let a = CGFloat(n) * .pi / 12, main = n % 6 == 0, r1: CGFloat = main ? 36 : 40
+            c.setLineWidth(main ? 3 : 1.6)
+            c.move(to: CGPoint(x: 318 + sin(a) * r1, y: 428 - cos(a) * r1)); c.addLine(to: CGPoint(x: 318 + sin(a) * 45, y: 428 - cos(a) * 45)); c.strokePath()
+        }
+        k.text("\(ud.integer(forKey: "xWind"))", 27, 318, 421); k.text(ud.string(forKey: "xWdir") ?? "K", 16, 318, 446)
+        k.symbol(["heart.fill"], 29, color(0xFF4F6D), 92, 411)
+
+        let rings: [(Int, UIColor, Int, Int)] = [(43, color(0xFF3B6B), Templates.gaugeSteps, 7), (30, color(0xB6FF3C), Templates.gaugeHeart, 6), (17, color(0x3CE0FF), Templates.gaugeBattery, 8)]
+        for r in rings {
+            let size = 2 * r.0 + 11
+            let it = Renderer.Item(5, Gallery.fullRing(size, 10, r.1, r.1.withAlphaComponent(0.28)), 76 - size / 2, 74 - size / 2, type: r.2, sample: r.3)
+            it.tag = "halka"
+            k.live.append(it)
+        }
+        // tarih, derece ve nabız aynı boyda: rakam resimleri ortak (resim sayısı sınırı)
+        k.date(24, cx: 265, cy: 43, short: true)
+        k.clock(72, cx: 265, cy: 89, maxW: 214)
+        k.city(23, cx: 128, cy: 166, maxW: 176)
+        k.link(15, cx: 252, cy: 166)
+        k.temp(24, cx: 338, cy: 166)
+        k.number(DataType.heart, 24, cx: 92, cy: 446, sample: 72)
+        return k.layout
+    }
+
+    // MARK: Hava dev simge'nin camlısı
+
+    static func bigIcon(_ s: Design, _ dark: Bool) -> Renderer.Layout {
+        // ay simgenin arkasında ikinci bir ay gibi durmasın: ekranın dışına
+        let k = Sheet(s, dark: dark, scene: { _ = Gallery.hwSky($0, real: true, moon: CGPoint(x: -300, y: -300)) },
+                      [R(18, 22, 66, 66, 33), R(95, 18, 220, 72, 36), R(326, 22, 66, 66, 33), R(42, 102, 326, 290, 64), R(42, 404, 326, 76, 38)])
+        k.icon(176, 205, 206)
+        // "Güneşli ↻ 12:00": ikisi birlikte ortalı
+        let f = Gallery.hwSys(20, .semibold), tw = Int(Renderer.advance(f, Weather.liveNames[WxStamp.nowSlot])), sw = 21 + Int(Renderer.advance(f, "00:00"))
+        let x = 205 - (tw + 14 + sw) / 2
+        k.words(20, cx: x + tw, cy: 459, maxW: 200, align: Align.right)
+        k.stamp(20, cx: x + tw + 14, cy: 459, align: Align.left)
+        k.link(18, cx: 51, cy: 55)
+        k.clock(54, cy: 54, maxW: 190)
+        k.ring(58, 6, 20, cx: 359, cy: 55)
+        k.temp(76, cx: 205, cy: 344)
+        k.city(24, cx: 205, cy: 430, maxW: 290)
         return k.layout
     }
 }

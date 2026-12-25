@@ -35,7 +35,7 @@ enum GalleryGroup: String, CaseIterable, Identifiable {
     private static let sky: Set<String> = ["Gökyüzü hava 4", "Gökyüzü hava 3", "Gökyüzü hava 3 sabit", "Gökyüzü hava 2", "Gökyüzü hava 2 sabit",
         "Gökyüzü hava", "Gökyüzü hava sabit", "Sade gökyüzü", "Gerçek hava", "Hareketli hava", "Canlı bulut", "Gökyüzü", "Cam pencere",
         "Fotoğraflı hava", "Çayır", "Hava gece", "Gece havası", "Yağmurlu gün", "Güneş yolu"]
-    static let forecast: Set<String> = ["Hava ekranı", "Liquid Glass hava ekranı", "Modüler tahmin", "Modüler sade hava", "Hava paneli", "Renkli tahmin", "Hava şeridi",
+    static let forecast: Set<String> = ["Hava ekranı", "Liquid Glass hava ekranı", "Liquid Glass modüler tahmin", "Modüler tahmin", "Modüler sade hava", "Hava paneli", "Renkli tahmin", "Hava şeridi",
         "Modüler hava grafiği", "Modüler ajanda", "Haftalık ajanda", "İnfograf canlı", "Tek kart hava", "Hava ve 3 gün", "İnfograf saatlik hava",
         "Hava ve gün kartı", "Hava şeritli dijital", "Dişli hava", "Güneşli hava", "Turuncu çift pil", "Mavi halka hava",
         "Analog ve saatlik yağış", "Hava kartı ve halkalar", "Süper Hava", "Etkinlik paneli"]
@@ -143,7 +143,7 @@ enum SkyHours {
     enum Kind { case drawn, photo, dayNight }
     static func kind(_ n: String) -> Kind? {
         switch n {
-        case "Gökyüzü hava 4", "Gökyüzü hava 3", "Gökyüzü hava 3 sabit", "Sade gökyüzü", "Hava ekranı", "Liquid Glass gökyüzü 3": return .drawn
+        case "Gökyüzü hava 4", "Gökyüzü hava 3", "Gökyüzü hava 3 sabit", "Sade gökyüzü", "Hava ekranı", "Liquid Glass gökyüzü 3", "Liquid Glass sade gökyüzü", "Liquid Glass hava dev simge": return .drawn
         case "Gökyüzü hava", "Gökyüzü hava sabit", "Gökyüzü hava 2", "Gökyüzü hava 2 sabit", "Liquid Glass hava ekranı": return .photo
         case "Gerçek hava", "Hareketli hava": return .dayNight
         default: return nil
