@@ -39,8 +39,9 @@ enum SkyAuto {
 
     /// Hava ekranı: saatlik tahmin kadrana çizili (6 saat). 3 saatte bir kadran yenilenir ki en az 3'ü güncel kalsın.
     /// Uygulamaya girince de aynı kural: 3 saat dolmadıysa yeniden yüklenmez.
+    static let hourly: Set<String> = ["Hava ekranı", "Liquid Glass saatlik"]
     static var hoursOld: Bool {
-        guard Gallery.name(Model.shared.d.template) == "Hava ekranı",
+        guard hourly.contains(Gallery.name(Model.shared.d.template) ?? ""),
               let last = ud.object(forKey: "lastFace") as? Date else { return false }
         // kadran derecesiz ("--") gittiyse dereceler gelince 3 saat beklenmez
         if ud.bool(forKey: "faceNoHours"), WeatherFetcher.hoursReady { return true }

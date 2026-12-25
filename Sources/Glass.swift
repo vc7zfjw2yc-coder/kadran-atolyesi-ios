@@ -8,7 +8,9 @@ import CoreImage
 /// Hava simgesi ve yazısı güncelleme saatiyle aynı kanalı kullandığı için çizilidir, hava değişince kadran yenilenir (WxStamp).
 /// Design: Ali Kıyak
 enum Glass {
-    static let names = ["Liquid Glass", "Liquid Glass koyu"]
+    static let names = ["Liquid Glass", "Liquid Glass koyu"] + family.map { $0.name }
+    /// Kendi rengi koyu olan kadranlar
+    static func isDark(_ name: String) -> Bool { name.hasSuffix("koyu") || family.contains { $0.name == name && $0.dark } }
     static func isGlass(_ t: Int) -> Bool { names.contains(Gallery.name(t) ?? "") }
     static let photoId = 9
 
@@ -154,7 +156,7 @@ enum Glass {
     }
 
     /// Rakamlar: hücre yazının kendi genişliğinde (hazır setler 4 piksel açık durur)
-    private static func digits(_ f: UIFont) -> (imgs: [Bitmap], w: Int, h: Int) {
+    static func digits(_ f: UIFont) -> (imgs: [Bitmap], w: Int, h: Int) {
         let mw = (0..<10).map { Renderer.advance(f, String($0)) }.max() ?? 10
         let w = Int(ceil(mw)) + 1, h = Int(ceil(Renderer.glyphHeight(f, "0"))) + 8
         return ((0..<10).map { (i: Int) -> Bitmap in
@@ -287,7 +289,7 @@ extension ContentView {
             card {
                 VStack(alignment: .leading, spacing: 14) {
                     LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 4), spacing: 14) {
-                        glassDot(0, (Gallery.name(m.d.template) ?? "").hasSuffix("koyu") ? Glass.night : Glass.bright)
+                        glassDot(0, Glass.isDark(Gallery.name(m.d.template) ?? "") ? Glass.night : Glass.bright)
                         ForEach(Glass.pals.indices, id: \.self) { i in glassDot(i + 1, Glass.pals[i]) }
                         if let ph = m.photo { glassPhoto(ph) }
                     }
@@ -345,6 +347,8 @@ extension FaceCheck {
         defer { LiveText.building = nil; MissedCalls.count = 0 }
         let ud = UserDefaults.standard
         ud.set(3, forKey: "cCode"); ud.set(1, forKey: "dLo"); ud.set(7, forKey: "dHi")
+        ud.set([3, 3, 2, 1, 61, 61, 3, 3, 0, 0, 0, 0], forKey: "hCodes"); ud.set([Int](repeating: 1, count: 12), forKey: "hDay")
+        ud.set([6, 6, 7, 9, 11, 12, 13, 12, 10, 8, 7, 7], forKey: "hTemp"); ud.set(Calendar.current.component(.hour, from: Date()), forKey: "hStart")
         // örnek fotoğraf: parlak gökyüzü, güneş, çimen
         let ph = Bitmap(900, 1200)
         Gallery.hwGrad(ph, [(0, Glass.color(0x8FC7F5)), (1, Glass.color(0xF6FAFF))])
@@ -353,7 +357,7 @@ extension FaceCheck {
         let photo = UIImage(cgImage: ph.cgImage)
         for (k, n) in Glass.names.enumerated() {
             guard let t = Gallery.all.first(where: { $0.name == n })?.template else { lines.append("CAM|\(n)|YOK"); continue }
-            for g in Array(0...Glass.pals.count) + [Glass.photoId] {
+            for g in k < 2 ? [0, Glass.photoId] : [0, 2, 3, Glass.photoId] {
                 var d = Design(); d.template = t; d.showMissed = true; d.showWxTime = false; d.glass = g == 0 ? nil : g; d.linkStyle = g % 2
                 ud.set(g == 2 ? -12 : g == 3 ? 24 : g == 4 ? -4 : 6, forKey: "cTemp")
                 MissedCalls.count = g % 3 == 0 ? 0 : 5
