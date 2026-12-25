@@ -82,7 +82,7 @@ extension Model {
     /// Favorilerde şu anki kadrandan sonrakini seçip gönderir; ne olduğunu anlatan yazıyı döner
     @discardableResult
     func nextFavorite() -> String {
-        let favs = (UserDefaults.standard.array(forKey: "favs") as? [Int] ?? []).filter { t in Gallery.all.contains { $0.template == t } }
+        let favs = (UserDefaults.standard.array(forKey: "favs") as? [Int] ?? []).filter { t in !FaceNumber.hidden(t) && Gallery.all.contains { $0.template == t } }
         guard !favs.isEmpty else { return "Önce galeride kadranların ♥ işaretine basıp favorilere ekle." }
         guard deviceId != nil else { return "Önce Kadran Atölyesi'nde saati seç." }
         guard !busy else { return "Saate gönderim sürüyor, bitince yeniden dene." }

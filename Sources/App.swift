@@ -1062,7 +1062,7 @@ struct ContentView: View {
                 watch.scaleEffect(0.84).frame(width: 270 * 0.84, height: 270 * 502 / 410 * 0.84).frame(maxWidth: .infinity)
                 VStack(spacing: 2) {
                     HStack(spacing: 6) {
-                        Text(faceName).font(.system(size: 18, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.8)
+                        (Text("\(FaceNumber.of(m.d.template)) ").foregroundColor(ContentView.violet) + Text(faceName)).font(.system(size: 18, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.8)
                         let fav = favRev >= 0 && favList.contains(m.d.template)
                         Button(action: toggleFav) {
                             Image(systemName: fav ? "heart.fill" : "heart").font(.system(size: 18))
@@ -1086,7 +1086,7 @@ struct ContentView: View {
                             .frame(maxWidth: .infinity).frame(height: 52).background(RoundedRectangle(cornerRadius: 17).fill(ContentView.violet))
                     }
                     // favoriler arasında sırayla gezinme (saat bizim kadranlardan yalnız birini tutuyor)
-                    if !favList.isEmpty {
+                    if favList.contains(where: { !FaceNumber.hidden($0) }) {
                         Button { _ = m.nextFavorite() } label: {
                             Image(systemName: "forward.fill").font(.system(size: 18, weight: .semibold)).foregroundColor(.uiInk)
                                 .frame(width: 58, height: 52).background(RoundedRectangle(cornerRadius: 17).stroke(ContentView.violet, lineWidth: 1.5))

@@ -80,13 +80,17 @@ enum GalleryGroup: String, CaseIterable, Identifiable {
     }
 
     static func faces(_ g: GalleryGroup, _ sub: String, favs: [Int]) -> [Gallery.T] {
-        if g == .fav { return favs.compactMap { f in Gallery.all.first { $0.template == f } } }
-        return Gallery.all.filter { let p = place($0); return p.group == g && (g.subs.isEmpty || p.sub == sub) }.sorted { $0.template > $1.template }
+        if g == .fav { return favs.filter { !FaceNumber.hidden($0) }.compactMap { f in Gallery.all.first { $0.template == f } } }
+        return Gallery.all.filter { if FaceNumber.hidden($0.template) { return false }; let p = place($0); return p.group == g && (g.subs.isEmpty || p.sub == sub) }.sorted { $0.template > $1.template }
     }
 
     static func search(_ q: String) -> [Gallery.T] {
         let tr = Locale(identifier: "tr_TR")
-        return Gallery.all.filter { $0.name.range(of: q, options: [.caseInsensitive, .diacriticInsensitive], range: nil, locale: tr) != nil }
+        let list = Gallery.all.filter { !FaceNumber.hidden($0.template) }
+        let named = list.filter { $0.name.range(of: q, options: [.caseInsensitive, .diacriticInsensitive], range: nil, locale: tr) != nil }
+        // numara yazıldıysa önce o numaralı kadran
+        guard let n = Int(q.trimmingCharacters(in: .whitespaces)), let hit = list.first(where: { FaceNumber.of($0.template) == n }) else { return named }
+        return [hit] + named.filter { $0.template != hit.template }
     }
 
     /// Gökyüzü hep aynı kalan örnek kadranlar
@@ -362,7 +366,7 @@ struct GalleryView: View {
                     }
                     .padding(.horizontal, 16).padding(.top, 4).padding(.bottom, 16)
                     if !text.isEmpty && shown.isEmpty {
-                        Text("Bu adda kadran yok.").font(.callout).foregroundColor(.gray).padding(30)
+                        Text("Bu adda ya da numarada kadran yok.").font(.callout).foregroundColor(.gray).padding(30)
                     } else if text.isEmpty && group == .fav && favs.isEmpty {
                         Text("Henüz favorin yok. Beğendiğin kadranın adının yanındaki kalbe dokun, burada durur.")
                             .font(.callout).foregroundColor(.gray).multilineTextAlignment(.center).padding(30)
@@ -385,7 +389,7 @@ struct GalleryView: View {
         HStack(spacing: 8) {
             HStack(spacing: 8) {
                 Image(systemName: "magnifyingglass").foregroundColor(.gray)
-                TextField("Kadran ara", text: $query).font(.system(size: 16)).autocorrectionDisabled().submitLabel(.done)
+                TextField("Ad ya da numara", text: $query).font(.system(size: 16)).autocorrectionDisabled().submitLabel(.done)
                 if !query.isEmpty {
                     Button { query = "" } label: { Image(systemName: "xmark.circle.fill").foregroundColor(.gray) }.buttonStyle(.plain)
                 }
@@ -477,7 +481,7 @@ struct GalleryView: View {
             }
             .buttonStyle(.plain)
             HStack(spacing: 4) {
-                Text(shortName(t.name)).font(.system(size: 15, weight: .semibold)).foregroundColor(.uiInk).lineLimit(1).minimumScaleFactor(0.75)
+                (Text("\(FaceNumber.of(t.template)) ").foregroundColor(accent) + Text(shortName(t.name)).foregroundColor(.uiInk)).font(.system(size: 15, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.75)
                 Spacer(minLength: 0)
                 Button { withAnimation { toggleFav(t.template) } } label: {
                     Image(systemName: fav ? "heart.fill" : "heart").font(.system(size: 19))

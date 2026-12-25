@@ -252,7 +252,11 @@ struct SmartView: View {
     func head(_ t: String) -> some View { Text(t).font(.system(size: 15, weight: .semibold)).padding(.top, 10) }
     func note(_ t: String) -> some View { Text(t).font(.footnote).foregroundColor(.gray) }
 
-    var faces: [(Int, String)] { Gallery.all.map { ($0.template, $0.name) } }
+    var faces: [(Int, String)] { 
+        // galeriden kaldırılmış kadran yalnız zaten seçiliyse listede kalır
+        Gallery.all.filter { !FaceNumber.hidden($0.template) || $0.template == dayFace || $0.template == nightFace }
+            .map { ($0.template, "\(FaceNumber.of($0.template)) · \($0.name)") }
+    }
 
     var body: some View {
         NavigationView {
