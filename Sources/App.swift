@@ -1062,7 +1062,7 @@ struct ContentView: View {
                 watch.scaleEffect(0.84).frame(width: 270 * 0.84, height: 270 * 502 / 410 * 0.84).frame(maxWidth: .infinity)
                 VStack(spacing: 2) {
                     HStack(spacing: 6) {
-                        (Text("\(FaceNumber.of(m.d.template)) ").foregroundColor(ContentView.violet) + Text(faceName)).font(.system(size: 18, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.8)
+                        (Text(FaceNumber.label(m.d.template)).foregroundColor(ContentView.violet) + Text(faceName)).font(.system(size: 18, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.8)
                         let fav = favRev >= 0 && favList.contains(m.d.template)
                         Button(action: toggleFav) {
                             Image(systemName: fav ? "heart.fill" : "heart").font(.system(size: 18))

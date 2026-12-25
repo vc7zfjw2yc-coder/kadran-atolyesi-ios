@@ -481,7 +481,7 @@ struct GalleryView: View {
             }
             .buttonStyle(.plain)
             HStack(spacing: 4) {
-                (Text("\(FaceNumber.of(t.template)) ").foregroundColor(accent) + Text(shortName(t.name)).foregroundColor(.uiInk)).font(.system(size: 15, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.75)
+                (Text(FaceNumber.label(t.template)).foregroundColor(accent) + Text(shortName(t.name)).foregroundColor(.uiInk)).font(.system(size: 15, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.75)
                 Spacer(minLength: 0)
                 Button { withAnimation { toggleFav(t.template) } } label: {
                     Image(systemName: fav ? "heart.fill" : "heart").font(.system(size: 19))

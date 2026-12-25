@@ -255,7 +255,7 @@ struct SmartView: View {
     var faces: [(Int, String)] { 
         // galeriden kaldırılmış kadran yalnız zaten seçiliyse listede kalır
         Gallery.all.filter { !FaceNumber.hidden($0.template) || $0.template == dayFace || $0.template == nightFace }
-            .map { ($0.template, "\(FaceNumber.of($0.template)) · \($0.name)") }
+            .map { ($0.template, FaceNumber.label($0.template) + $0.name) }
     }
 
     var body: some View {
