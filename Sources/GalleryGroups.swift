@@ -117,7 +117,7 @@ struct FaceFeature: Identifiable {
         let liveSky = LiveSky.has(L)
         if liveSky { o.append(.init(kind: .live, text: "Semt kendiliğinden (kısa yükleme)")) }
         else if L.items.contains(where: { $0.kind == 6 && $0.type == LiveText.typeCity }) { o.append(.init(kind: .live, text: "Semt kendiliğinden")) }
-        else if Renderer.hasOwnCity(t) { o.append(.init(kind: .load, text: "Semt yükleyince")) }
+        else if Renderer.hasOwnCity(t), !Glass.isGlass(t) { o.append(.init(kind: .load, text: "Semt yükleyince")) }
         let skies = SkyHours.kind(n) != nil, fc = GalleryGroup.forecast.contains(n)
         if GalleryGroup.fixedSky(n) { o.append(.init(kind: .fixed, text: "Gökyüzü hep aynı")) }
         else if liveSky { o.append(.init(kind: .live, text: "Gökyüzü kendiliğinden")) }

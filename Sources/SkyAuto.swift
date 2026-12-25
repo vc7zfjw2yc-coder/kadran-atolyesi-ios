@@ -59,7 +59,6 @@ enum SkyAuto {
         }
         guard !ud.bool(forKey: "facePending"), let old = ud.string(forKey: "skyAutoFace") else { return }
         guard old != key(Model.shared.d.template) else { return }
-        Model.keepLog("Gökyüzü değişti: kadran kendiliğinden yenilenecek")
-        ud.set(true, forKey: "facePending")
+        FaceSame.pend("Gökyüzü değişti: kadran kendiliğinden yenilenecek")
     }
 }

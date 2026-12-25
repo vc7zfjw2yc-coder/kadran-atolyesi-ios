@@ -47,6 +47,11 @@ enum FaceCheck {
             try? lines.joined(separator: "\n").write(to: dir.appendingPathComponent("rapor.txt"), atomically: true, encoding: .utf8)
             return
         }
+        if CommandLine.arguments.contains("-yukleme") {   // hangi kadran ne değişince yüklenmeli
+            reloads(&lines)
+            try? lines.joined(separator: "\n").write(to: dir.appendingPathComponent("rapor.txt"), atomically: true, encoding: .utf8)
+            return
+        }
         if CommandLine.arguments.contains("-hepsi") {   // bütün kadranların resimli listesi (galerideki bölümleriyle)
             LiveText.building = ["Mamak, Misket", "Mamak", "Çankaya, Kızılay", "Çankaya"]
             ud.set(2, forKey: "cCode"); ud.set(11, forKey: "cTemp"); ud.set(5, forKey: "dLo"); ud.set(13, forKey: "dHi"); ud.set(true, forKey: "cDay")

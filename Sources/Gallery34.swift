@@ -184,8 +184,7 @@ extension Gallery {
         let bg = black(), c = bg.ctx
         let rise = hm("xRise") ?? 7, set = hm("xSet") ?? 17
         let noon = (rise + set) / 2
-        let cal = Calendar.current, now = Date()
-        let t = Double(cal.component(.hour, from: now)) + Double(cal.component(.minute, from: now)) / 60
+        let t = Double(FaceSame.sunNow) / 60
         let hy: CGFloat = 290, amp: CGFloat = 88, x0: CGFloat = 34, x1: CGFloat = CGFloat(W) - 34
         let base = cos(2 * .pi * (rise - noon) / 24)
         func pt(_ tt: Double) -> CGPoint {

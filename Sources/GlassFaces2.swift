@@ -210,7 +210,7 @@ extension Glass {
         func first(_ key: String, _ d: String) -> String { (ud.stringArray(forKey: key) ?? []).first ?? d }
         func mins(_ t: String) -> Double { let p = t.split(separator: ":").compactMap { Double($0) }; return p.count == 2 ? p[0] * 60 + p[1] : 0 }
         let rise = first("xRise", "07:00"), set = first("xSet", "18:00")
-        let t = Templates.now(), now = Double(t.h * 60 + t.m), a = mins(rise), z = max(a + 60, mins(set))
+        let now = Double(FaceSame.sunNow), a = mins(rise), z = max(a + 60, mins(set))
         let cx: CGFloat = 205, base: CGFloat = 328, rx: CGFloat = 122, ry: CGFloat = 104
         c.setLineCap(.round); c.setStrokeColor(UIColor(white: 1, alpha: 0.55).cgColor); c.setLineWidth(4)
         for i in 0...26 {

@@ -230,9 +230,9 @@ final class Model: ObservableObject {
         // Gökyüzü hava 4: gökyüzü hava paketiyle değişir, kadranın yeniden yüklenmesi (ve bildirimi) gerekmez
         if let data = d.data(forKey: "design"), let des = try? JSONDecoder().decode(Design.self, from: data),
            Gallery.name(des.template) == LiveSky.faceName { return "canli" }
-        // Güneş yolu: güneşin yeri kadrana çizili; 2 saatte bir kadran yenilensin
+        // Modüler tahmin: 2 saatte bir bakılır (güneş yolu: FaceSame.sunTick)
         if let data = d.data(forKey: "design"), let des = try? JSONDecoder().decode(Design.self, from: data),
-           ["Güneş yolu", "Liquid Glass güneş yolu"].contains(Gallery.name(des.template) ?? "") || Gallery.name(des.template) == "Modüler tahmin" {
+           Gallery.name(des.template) == "Modüler tahmin" {
             return "\(g)-\(WeatherFetcher.dayNow)-s\(Calendar.current.component(.hour, from: Date()) / 2)"
         }
         // Hava ekranı: akşam gökyüzü alacakaranlıkta değişir. Saatlik tahmin 3 saatte bir yenilenir (SkyAuto.hoursOld)
@@ -353,12 +353,15 @@ final class Model: ObservableObject {
         }
         // havası kadrana çizili kadranlar (ör. Gerçek hava fotoğrafı) yalnız gökyüzü değiştiyse yeniden yüklenir; semt canlı yazıdır
         let skySame = UserDefaults.standard.string(forKey: "faceSky") == Model.skyKey()
-        guard LiveText.knows(city), !Gallery.baked(d.template) || skySame else { send(); return }
-        Model.keepLog(LiveText.onFace.cities.contains(city) ? "\(city) kadranda hazır: yalnız hava gönderiliyor" : "\(city) listede yok, ilçesi yazılacak: yalnız hava gönderiliyor")
+        // semti canlı yazan kadranda ad hazır değilse yükle; semti çizili olan ya da hiç yazmayan kadranda önce hava gider, sonra çizime bakılır
+        let live = !LiveText.onFace.cities.isEmpty
+        guard !live || LiveText.knows(city) else { send(); return }
+        Model.keepLog(!live ? "\(city): hava gönderiliyor, semt kadranda yazıyorsa kadran da yenilenir" : LiveText.onFace.cities.contains(city) ? "\(city) kadranda hazır: yalnız hava gönderiliyor" : "\(city) listede yok, ilçesi yazılacak: yalnız hava gönderiliyor")
         sendWeather { [weak self] in
             Nearby.refresh()
-            guard let self = self, self.cityStale, !self.busy else { return }
-            self.send()
+            guard let self = self, !self.busy else { return }
+            if self.cityStale, live { self.send() }
+            else if self.cityStale || (Gallery.baked(self.d.template) && !skySame) { self.sendIfChanged(place: true) }
         }
     }
 
@@ -440,6 +443,9 @@ final class Model: ObservableObject {
         guard !SkyAuto.on else { return }   // kadran kendisi yenileniyor
         guard ud.string(forKey: "faceSky") != nil, ud.string(forKey: "faceSky") != key, ud.string(forKey: "skyNoticeKey") != key else { return }
         ud.set(key, forKey: "skyNoticeKey")
+        FaceSame.check { changed in if changed { Model.skyTap() } else { FaceSame.settle() } }
+    }
+    private static func skyTap() {
         let n = UNMutableNotificationContent()
         n.title = "Kadranı güncellemek için dokun"
         n.body = WeatherFetcher.twilightNow ? "Alacakaranlık başladı; gökyüzü fotoğrafı değişecek." : "Hava değişti; gökyüzü fotoğrafı yenilenecek."
@@ -546,23 +552,31 @@ final class Model: ObservableObject {
                     guard let self = self else { return }
                     // yalnız konum açıksa: semt değişmediyse kadranı boşuna gönderme
                     guard self.d.liveFace || self.cityStale else { return }
-                    self.up.rssi { v in
-                        guard !self.busy, let id = self.deviceId else { return }
-                        guard Model.strong(v) else {
-                            // zayıf sinyalde kadran yarıda kalıp saati hazır kadrana düşürüyordu: şimdilik yalnız hava, kadran yaklaşınca
-                            UserDefaults.standard.set(true, forKey: "facePending")
-                            Model.keepLog("Sinyal zayıf (\(v.map { "\($0) dBm" } ?? "?")): yalnız hava gitti, kadran telefon yaklaşınca · arka plan")
-                            return
+                    let go: () -> Void = {
+                        self.up.rssi { v in
+                            guard !self.busy, let id = self.deviceId else { return }
+                            guard Model.strong(v) else {
+                                // zayıf sinyalde kadran yarıda kalıp saati hazır kadrana düşürüyordu: şimdilik yalnız hava, kadran yaklaşınca
+                                UserDefaults.standard.set(true, forKey: "facePending")
+                                Model.keepLog("Sinyal zayıf (\(v.map { "\($0) dBm" } ?? "?")): yalnız hava gitti, kadran telefon yaklaşınca · arka plan")
+                                return
+                            }
+                            self.faceInBg = true
+                            self.sendFace(id: id, file: nil, label: "Kadran (Hava güncellendi saati)", weather: nil)
                         }
-                        self.faceInBg = true
-                        self.sendFace(id: id, file: nil, label: "Kadran (Hava güncellendi saati)", weather: nil)
                     }
+                    // semti çizili olan ya da hiç yazmayan kadran: çizimi değişmediyse yükleme
+                    guard !self.d.liveFace, LiveText.onFace.cities.isEmpty else { go(); return }
+                    FaceSame.check(place: true) { changed in if changed { go() } else { FaceSame.settle() } }
                 }
             } else { sendWeather() }
             return
         }
-        if d.liveFace || cityStale { send(); return }
-        if (Gallery.baked(d.template) || d.showCounter || d.showFx || d.showPrayer || d.showShift) && Date().timeIntervalSince(lastFace) > (d.showPrayer ? 3600 : 3 * 3600) { send(); return }
+        let drawnCity = LiveText.onFace.cities.isEmpty
+        if d.liveFace || (cityStale && !drawnCity) { send(); return }
+        if (d.showCounter || d.showFx || d.showPrayer || d.showShift) && Date().timeIntervalSince(lastFace) > (d.showPrayer ? 3600 : 3 * 3600) { send(); return }
+        // zemini ya da semti çizili kadran: önce hava gider, çizim değiştiyse kadran da gider
+        if cityStale || (Gallery.baked(d.template) && Date().timeIntervalSince(lastFace) > 3 * 3600) { sendWeather { self.sendIfChanged(place: true) }; return }
         sendWeather()
     }
 
@@ -731,7 +745,7 @@ final class Model: ObservableObject {
                 let ud = UserDefaults.standard
                 if ok && Gallery.baked(self.d.template) && UIApplication.shared.applicationState != .background,
                    ud.string(forKey: "faceSky") != Model.skyKey() || SkyAuto.hoursOld {
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 2) { self.send() }
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 2) { self.sendIfChanged() }
                 }
                 // arka plandaysa fotoğraflı kadran gönderilemez: değişmesi gerekiyorsa "dokun" bildirimi, alacakaranlık için zamanlı bildirim
                 self.skyNotice()
@@ -852,6 +866,7 @@ final class Model: ObservableObject {
         WxStamp.building = wxStart
         LiveText.visit(UserDefaults.standard.string(forKey: "xCity") ?? "")
         LiveText.building = LiveText.names()
+        let sun = FaceSame.clock
         let liveN = MissedCalls.count, noHours = !WeatherFetcher.hoursReady, cells = Glass.cellsNow
         DispatchQueue.global(qos: .userInitiated).async {
             // Meşhur yer kadranı: ilçe değiştiyse önce yeni yerin fotoğrafını getir
@@ -862,8 +877,11 @@ final class Model: ObservableObject {
             }
             // kadrana çizilen meşhur yer (boş: fotoğraf henüz bulunamadı)
             let lm: String? = file == nil && (Gallery.name(s.template) ?? "").hasPrefix("Meşhur yer") ? Landmark.title : nil
+            FaceSame.sunMin = sun
             let data = file ?? Renderer.buildFile(s, photo: ph)
             let L0: Renderer.Layout? = file == nil ? Renderer.layout(s, photo: ph) : nil
+            FaceSame.sunMin = nil
+            let mark = L0.map { FaceSame.mark($0) }
             let stamped = L0.map { WxStamp.isStamped($0) } ?? false
             let live = L0.map { LiveText.state($0) } ?? LiveText.State()
             let wxSlot = WxStamp.nowSlot
@@ -886,6 +904,7 @@ final class Model: ObservableObject {
                     // bu kadranda canlı cevapsıza yer yoksa eski yönteme dön
                     if file == nil, !live.missed, LiveText.missedOK(s) { UserDefaults.standard.set(s.template, forKey: "missedNoRoom") }
                 }
+                if ok { FaceSame.saved(mark, sun: sun) }
                 if ok { WxStamp.onFace = stamped; WxStamp.faceStart = stamped ? wxStart : nil; UserDefaults.standard.set(wxSlot, forKey: "faceWxSlot") }
                 if ok { FaceLine.onFace = line; UserDefaults.standard.set(lm, forKey: "lmOnFace")
                     // kadran fotoğrafsız gitti ama gönderim sırasında fotoğraf bulunduysa bir kez daha gitsin
@@ -1257,7 +1276,7 @@ struct ContentView: View {
                 // gökyüzü fotoğrafı değişmesi gerekiyorsa (alacakaranlık, güneş, hava) kadranı şimdi gönder
                 UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: ["gokyuzu", "alaca-aksam", "alaca-sabah"])
                 if Gallery.baked(m.d.template), m.deviceId != nil, UserDefaults.standard.string(forKey: "faceSky") != Model.skyKey() || SkyAuto.hoursOld {
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 5) { if !m.busy { m.send() } }
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 5) { m.sendIfChanged() }
                 }
                 if let v = m.battery { m.shareBattery(v) }   // kilit ekranı pili süresi dolduysa yeniden başlar
                 if widgetOnOpen { WidgetCenter.shared.reloadAllTimelines() }

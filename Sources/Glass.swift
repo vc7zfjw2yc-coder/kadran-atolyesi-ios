@@ -49,8 +49,7 @@ enum Glass {
         let was = ud.integer(forKey: "faceCells"), now = cellsNow
         guard was > 0, now != was else { return }
         if now < was, Date().timeIntervalSince(ud.object(forKey: "lastFace") as? Date ?? .distantPast) < 3600 { return }
-        Model.keepLog("Derecenin basamağı değişti: kadran yenilenecek")
-        ud.set(true, forKey: "facePending")
+        FaceSame.pend("Derecenin basamağı değişti: kadran yenilenecek", geo: true) { ud.set(now, forKey: "faceCells") }
     }
 
     // MARK: arka plan
