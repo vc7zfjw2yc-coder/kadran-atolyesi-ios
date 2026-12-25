@@ -85,7 +85,9 @@ extension Gallery {
                   second: needle(184, 30, Renderer.ui(s), 2), secondLen: 184, cap: Renderer.ui(s))
         } else {
             // saat: yazı tipi, renk, boyut ve konum "Yazı tipi ve renk" sayfasından
-            let ck = Templates.clock(s, s.font, max(60, min(190, s.size)), W - 36, 4, true)
+            // boyut genişliği belirler: 90 → ekranın yarısı, 190 → tamamı. Böylece kaydırıcının her yeri etki eder
+            let share = 0.5 + 0.5 * Double(max(90, min(190, s.size)) - 90) / 100
+            let ck = Templates.clock(s, s.font, 170, Int(Double(W - 36) * share), 4, true)
             let row = H - 50, wxH = s.showWeather ? 74 : 0, dateH = s.date ? 40 : 0   // hava satırı: altında güncelleme saatine yer kalır
             func weather(_ y: Int) {   // y: satırın üstü
                 guard s.showWeather else { return }
@@ -111,6 +113,8 @@ extension Gallery {
             }
         }
         battery(&L, s, CX - 46, H - 50)
+        // duran resimler önce gelsin: zemine gömülür, saatin 15 canlı öğe sınırından yer yemez
+        L.items = L.items.filter { $0.kind == 4 } + L.items.filter { $0.kind != 4 && $0.type == Weather.typeIcon } + L.items.filter { $0.kind != 4 && $0.type != Weather.typeIcon }
         return L
     }
 }

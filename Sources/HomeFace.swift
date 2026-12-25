@@ -144,11 +144,11 @@ enum HomeFace {
         while wz > 10, Renderer.advance(font(wz, .medium), Weather.liveNames[slot]) > 98 { wz -= 0.5 }
         Draw.text(bg, Weather.liveNames[slot], font(wz, .medium), 56, base(R[1] + under, 15), white)
         Gallery.symAny(bg, [CreamFace.symbols[slot], "cloud.fill"], 25, white, cx: 56, cy: 172)
-        let tf = font(25, .semibold), td = Draw.Digits(tf, white), deg = Renderer.advance(tf, "°"), right = 56 + (Glass.cells(now) * td.w - Int(deg * 0.35)) / 2
-        let tp = td.item(right, Int(base(202, 25)), Weather.typeTemp, Align.right, now)
+        let tz: CGFloat = Glass.cells(now) == 3 ? 20 : 25, tf = font(tz, .semibold), td = Draw.Digits(tf, white), deg = Renderer.advance(tf, "°"), right = 56 + (Glass.cells(now) * td.w - Int(deg * 0.35)) / 2
+        let tp = td.item(right, Int(base(202, tz)), Weather.typeTemp, Align.right, now)
         tp.tag = "sabit_hava"
         L.items.append(tp)
-        Renderer.drawText(bg, "°", tf, CGFloat(right), base(202, 25), white)
+        Renderer.drawText(bg, "°", tf, CGFloat(right), base(202, tz).rounded(.down), white)
 
         // semt
         app(1, 1, [24, 128, 112], nil)

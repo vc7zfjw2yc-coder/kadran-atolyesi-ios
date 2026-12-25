@@ -142,7 +142,7 @@ final class Model: ObservableObject {
         // bir kerelik: Boş tuvalin yerleşimi yenilendi, eski kaydırmalar öğeleri üst üste bindiriyordu. Eklenen yazı ve şekillerin yeri kalır
         if !UserDefaults.standard.bool(forKey: "canvasFix1"), let t = Gallery.all.first(where: { $0.name == "Boş tuval" })?.template {
             v0.clockOffsets = v0.clockOffsets?.filter { $0.key != String(t) && (!$0.key.hasPrefix("\(t):") || $0.key.hasPrefix("\(t):L")) }
-            if v0.template == t { v0.font = 6 }
+            if v0.template == t { v0.font = 6; if v0.size < 150 { v0.size = 170 } }
             UserDefaults.standard.set(true, forKey: "canvasFix1")
             if let data = try? JSONEncoder().encode(v0) { UserDefaults.standard.set(data, forKey: "design") }
         }
