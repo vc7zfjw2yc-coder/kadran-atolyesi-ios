@@ -30,16 +30,13 @@ enum Weather {
 
     static func moon(_ c: CGContext, _ cx: CGFloat, _ cy: CGFloat, _ r: CGFloat) {
         c.saveGState()
-        // hilal: ana dairenin içine kırpılır, yoksa kesen daire dışarı taşıp garip bir leke bırakıyordu
-        let disk = CGRect(x: cx - r, y: cy - r, width: 2 * r, height: 2 * r)
-        c.addEllipse(in: disk); c.clip()
-        let p = CGMutablePath()
-        p.addEllipse(in: disk)
-        let k = r * 0.82
-        p.addEllipse(in: CGRect(x: cx + r * 0.5 - k, y: cy - r * 0.35 - k, width: 2 * k, height: 2 * k))
-        c.addPath(p)
+        // hilal: kesen dairenin içi kırpılır, sonra ana daire boyanır (iki daireyi birlikte boyayınca büyük boyda ince bir halka kalıyordu)
+        let disk = CGRect(x: cx - r, y: cy - r, width: 2 * r, height: 2 * r), k = r * 0.82
+        c.addRect(disk.insetBy(dx: -2 * r, dy: -2 * r))
+        c.addEllipse(in: CGRect(x: cx + r * 0.5 - k, y: cy - r * 0.35 - k, width: 2 * k, height: 2 * k))
+        c.clip(using: .evenOdd)
         c.setFillColor(moonC.cgColor)
-        c.fillPath(using: .evenOdd)
+        c.fillEllipse(in: disk)
         c.restoreGState()
     }
 
@@ -60,7 +57,7 @@ enum Weather {
     }
 
     static func cloud(_ c: CGContext, _ cx: CGFloat, _ cy: CGFloat, _ s: CGFloat, _ col: UIColor) {
-        circle(c, cx - s * 0.32, cy + s * 0.05, s * 0.26, col)
+        circle(c, cx - s * 0.32, cy + s * 0.04, s * 0.26, col)
         circle(c, cx + s * 0.02, cy - s * 0.12, s * 0.36, col)
         circle(c, cx + s * 0.36, cy + s * 0.06, s * 0.24, col)
         c.setFillColor(col.cgColor)

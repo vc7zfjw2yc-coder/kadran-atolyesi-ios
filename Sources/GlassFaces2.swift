@@ -570,7 +570,7 @@ extension Glass {
     static func screen(_ s: Design, _ dark: Bool) -> Renderer.Layout {
         let k = Sheet(s, dark: dark, open: [CGRect(x: 90, y: 72, width: 230, height: 80), CGRect(x: 90, y: 152, width: 230, height: 90)], scene: { b in
             if let im = Gallery.skyPhoto("wx2") { b.draw(im, CGRect(x: 0, y: 0, width: Renderer.W, height: Renderer.H)) } else { _ = Gallery.hwSky(b, real: true) }
-        }, [R(24, 16, 362, 48, 24), R(16, 250, 378, 112, 36), R(16, 370, 378, 118, 40)])
+        }, [R(24, 16, 362, 48, 24), R(16, 250, 378, 112, 36), R(16, 370, 378, 118, 38)])
         k.words(27, cx: 205, cy: 203, maxW: 320)
         k.lowHigh(22, cx: 205, cy: 231)
         k.text("Hava Koşulları", 16, 40, 269, Align.left)
@@ -591,7 +591,7 @@ extension Glass {
     static func plainSky(_ s: Design, _ dark: Bool) -> Renderer.Layout {
         let k = Sheet(s, dark: dark, open: [CGRect(x: 90, y: 72, width: 230, height: 80), CGRect(x: 90, y: 152, width: 230, height: 90)],
                       scene: { _ = Gallery.hwSky($0, real: true, moon: CGPoint(x: 342, y: 140)) },
-                      [R(24, 16, 362, 48, 24), R(20, 254, 370, 156, 54), R(62, 422, 286, 60, 30)])
+                      [R(24, 16, 362, 48, 24), R(20, 254, 370, 156, 50), R(62, 422, 286, 60, 30)])
         k.words(27, cx: 205, cy: 203, maxW: 300)
         k.lowHigh(22, cx: 205, cy: 231)
         k.stamp(17, cx: 205, cy: 467)
@@ -672,7 +672,7 @@ extension Glass {
         // "Güneşli ↻ 12:00": ikisi birlikte ortalı
         let f = Gallery.hwSys(20, .semibold), tw = Int(Renderer.advance(f, Weather.liveNames[WxStamp.nowSlot])), sw = 21 + Int(Renderer.advance(f, "00:00"))
         let x = 205 - (tw + 14 + sw) / 2
-        k.words(20, cx: x + tw, cy: 459, maxW: 200, align: Align.right)
+        k.words(20, cx: x + tw, cy: 459, maxW: tw + 6, align: Align.right)   // geniş tutulursa resim ekranın soluna taşıyor, saat hava öğelerini birlikte kaydırıyor
         k.stamp(20, cx: x + tw + 14, cy: 459, align: Align.left)
         k.link(18, cx: 51, cy: 55)
         k.clock(54, cy: 54, maxW: 190)
