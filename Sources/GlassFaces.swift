@@ -16,9 +16,18 @@ extension Glass {
         let bg: Bitmap, s: Design, white = UIColor.white, ud = UserDefaults.standard
         var fixed: [Renderer.Item] = [], live: [Renderer.Item] = [], top: [Renderer.Item] = []
         let now: Int, cells: Int
-        init(_ s: Design, dark: Bool, _ rects: [(CGRect, CGFloat)]) {
+        /// `open`: camın dışında, doğrudan zemine yazılan yerler. Zemin orada parlaksa (açık renkli fotoğraf) beyaz yazı okunsun diye tamamı koyulaşır.
+        init(_ s: Design, dark: Bool, open: [CGRect] = [], _ rects: [(CGRect, CGFloat)]) {
             self.s = s
             bg = Glass.backdrop(s, dark: dark)
+            let v = open.map { (r: CGRect) -> CGFloat in
+                let m = AppleMissed.bgColor(bg, r)
+                return 0.299 * m.0 + 0.587 * m.1 + 0.114 * m.2
+            }.max() ?? 0
+            if v > 0.58 {
+                bg.ctx.setFillColor(UIColor(white: 0, alpha: min(0.6, 1 - 0.5 / v)).cgColor)
+                bg.ctx.fill(CGRect(x: 0, y: 0, width: Renderer.W, height: Renderer.H))
+            }
             Glass.panes(bg, rects, dark: dark)
             now = UserDefaults.standard.object(forKey: "cTemp") as? Int ?? (UserDefaults.standard.array(forKey: "hTemp") as? [Int])?.first ?? 21
             cells = Glass.cells(now)
@@ -193,7 +202,7 @@ extension Glass {
 
     static func hourly(_ s: Design, _ dark: Bool) -> Renderer.Layout {
         let box = CGRect(x: 18, y: 238, width: 374, height: 144)
-        let k = Sheet(s, dark: dark, [(CGRect(x: 82, y: 20, width: 196, height: 46), 23), (CGRect(x: 288, y: 20, width: 46, height: 46), 23), (box, 38),
+        let k = Sheet(s, dark: dark, open: [CGRect(x: 40, y: 80, width: 330, height: 135)], [(CGRect(x: 82, y: 20, width: 196, height: 46), 23), (CGRect(x: 288, y: 20, width: 46, height: 46), 23), (box, 38),
                                       (CGRect(x: 46, y: 394, width: 84, height: 84), 42), (CGRect(x: 140, y: 394, width: 130, height: 84), 42), (CGRect(x: 280, y: 394, width: 84, height: 84), 42)])
         // altı saatlik tahmin çizilidir, 3 saatte bir kadran yenilenir (SkyAuto.hoursOld)
         let ud = UserDefaults.standard
@@ -243,7 +252,7 @@ extension Glass {
         k.icon(36, 351, 47)
         k.stamp(20, cx: cx, cy: 316)
         k.date(23, cx: cx, cy: 188, short: true)
-        k.temp(24, cx: 353, cy: 81)
+        k.temp(k.cells == 3 ? 20 : 24, cx: 350, cy: 80)
         k.ring(72, 7, 23, cx: 59, cy: 63)
         k.symbol(["phone.fill"], 21, AppleMissed.red, 59, 424)
         k.missed(24, cx: 59, cy: 456)
@@ -300,7 +309,7 @@ extension Glass {
     // MARK: 9 · Yan panel
 
     static func side(_ s: Design, _ dark: Bool) -> Renderer.Layout {
-        let k = Sheet(s, dark: dark, [(CGRect(x: 288, y: 34, width: 98, height: 434), 48)])
+        let k = Sheet(s, dark: dark, open: [CGRect(x: 25, y: 50, width: 245, height: 190), CGRect(x: 25, y: 255, width: 245, height: 190)], [(CGRect(x: 288, y: 34, width: 98, height: 434), 48)])
         let x = 337
         k.icon(48, x, 76)
         k.stamp(18, cx: x, cy: 144)
