@@ -88,6 +88,9 @@ enum KrDial {
 
     // MARK: dosya
 
+    /// Ekran türü, zemin var, sıkıştırma 2… Kr'nin kabul ettiği mağaza kadranındakinin aynısı
+    static let headTail: [UInt8] = [0, 1, 0xff, 2, 7, 0xff, 0xff, 0xff]
+
     static func build(id: Int, _ list: [Entry]) -> Data {
         let es = list.sorted { $0.type < $1.type }
         var at = 24 + 24 * es.count + 2
@@ -107,7 +110,7 @@ enum KrDial {
         body += [UInt8](repeating: 0, count: 2); body += pics
         var file: [UInt8] = le32(id)
         file += le32(body.count); file += le32(Int(crc32(body[...]))); file += le16(size); file += le16(size)
-        let kind: [UInt8] = [0, 1, 0xff, 2, 0xff, 0xff, 0xff, 0xff]
+        let kind = headTail
         file += kind; file += body
         return Data(file)
     }
@@ -118,7 +121,7 @@ enum KrDial {
         func u16(_ o: Int) -> Int { Int(b[o]) | Int(b[o + 1]) << 8 }
         func u32(_ o: Int) -> Int { u16(o) | u16(o + 2) << 16 }
         guard b.count > 50, b.count <= 1_048_576 else { return "dosya boyu uygun değil (\(b.count))" }
-        guard u32(4) == b.count - 24, u32(8) == Int(crc32(b[24...])), u16(12) == size, u16(14) == size else { return "başlık yanlış" }
+        guard u32(4) == b.count - 24, u32(8) == Int(crc32(b[24...])), u16(12) == size, u16(14) == size, Array(b[16..<24]) == headTail else { return "başlık yanlış" }
         var o = 24, prev = 0, next: Int? = nil
         while u16(o) != 0 {
             let t = u16(o), w = u16(o + 2), start = u32(o + 4), h = u16(o + 8), n = Int(b[o + 16])
