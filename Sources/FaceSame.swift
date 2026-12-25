@@ -108,7 +108,7 @@ extension Model {
 
 /// Denetim (-yukleme): her kadran, hava / tahmin / semt değişince gerçekten farklı mı çiziliyor
 extension FaceCheck {
-    static func reloads(_ lines: inout [String]) {
+    static func reloads(_ lines: inout [String], only: Set<String> = []) {
         let ud = UserDefaults.standard
         func base() {
             ud.set(3, forKey: "cCode"); ud.set(11, forKey: "cTemp"); ud.set(5, forKey: "dLo"); ud.set(13, forKey: "dHi"); ud.set(true, forKey: "cDay")
@@ -121,7 +121,7 @@ extension FaceCheck {
         LiveText.building = ["Mamak, Misket", "Mamak", "Çankaya, Kızılay", "Çankaya"]
         FaceSame.sunMin = 600
         var n = [0, 0, 0, 0, 0]
-        for t in Gallery.all {
+        for t in Gallery.all where only.isEmpty || only.contains(t.name) {
             autoreleasepool {
                 var d = Design(); d.template = t.template; d.wxShort = true; d.showLoc = true; d.showWxTime = false
                 func look() -> String { FaceSame.mark(Renderer.layout(d, photo: nil)).look }

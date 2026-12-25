@@ -57,7 +57,9 @@ extension Gallery {
     }
 
     /// Ay evresi: 0 = yeni ay, 0.5 = dolunay
-    static func moonPhase(_ date: Date = Date()) -> Double {
+    /// Bugünün öğlesi: ay gün içinde aynı çizilir (her saniye değişince kadran boşuna yeniden yükleniyordu)
+    static var moonDay: Date { Calendar.current.startOfDay(for: Date()).addingTimeInterval(12 * 3600) }
+    static func moonPhase(_ date: Date = moonDay) -> Double {
         let ref = Date(timeIntervalSince1970: 947182440)   // 6 Ocak 2000 18:14 UTC yeni ay
         let syn = 29.530588853
         var p = (date.timeIntervalSince(ref) / 86400).truncatingRemainder(dividingBy: syn) / syn
