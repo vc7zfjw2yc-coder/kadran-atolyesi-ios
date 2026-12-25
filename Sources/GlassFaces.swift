@@ -19,16 +19,17 @@ extension Glass {
         /// `open`: camın dışında, doğrudan zemine yazılan yerler. Zemin orada parlaksa (açık renkli fotoğraf) beyaz yazı okunsun diye tamamı koyulaşır.
         init(_ s: Design, dark: Bool, open: [CGRect] = [], _ rects: [(CGRect, CGFloat)]) {
             self.s = s
-            bg = Glass.backdrop(s, dark: dark)
+            let b = Glass.backdrop(s, dark: dark)
             let v = open.map { (r: CGRect) -> CGFloat in
-                let m = AppleMissed.bgColor(bg, r)
+                let m = AppleMissed.bgColor(b, r)
                 return 0.299 * m.0 + 0.587 * m.1 + 0.114 * m.2
             }.max() ?? 0
             if v > 0.58 {
-                bg.ctx.setFillColor(UIColor(white: 0, alpha: min(0.6, 1 - 0.5 / v)).cgColor)
-                bg.ctx.fill(CGRect(x: 0, y: 0, width: Renderer.W, height: Renderer.H))
+                b.ctx.setFillColor(UIColor(white: 0, alpha: min(0.6, 1 - 0.5 / v)).cgColor)
+                b.ctx.fill(CGRect(x: 0, y: 0, width: Renderer.W, height: Renderer.H))
             }
-            Glass.panes(bg, rects, dark: dark)
+            Glass.panes(b, rects, dark: dark)
+            bg = b
             now = UserDefaults.standard.object(forKey: "cTemp") as? Int ?? (UserDefaults.standard.array(forKey: "hTemp") as? [Int])?.first ?? 21
             cells = Glass.cells(now)
         }
