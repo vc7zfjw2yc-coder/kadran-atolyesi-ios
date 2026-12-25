@@ -112,7 +112,17 @@ extension Gallery {
                 weather(y - 46 - wxH - 8)
             }
         }
+        let first = L.items.count
         battery(&L, s, CX - 46, H - 50)
+        // bağlantı simgesi alt satırda yuvarlak köşeye giriyordu: üst ortaya alınır, satır yeniden ortalanır
+        let line = Array(L.items[first...]), rest = line.filter { !($0.kind == 5 && $0.type == Renderer.typeLink) }
+        if !rest.isEmpty {
+            for k in line where k.kind == 5 && k.type == Renderer.typeLink { k.x = CX - k.imgs[0].w / 2; k.y = 42 }
+            var r = CGRect.null
+            for it in rest { r = r.union(Renderer.box(it)) }
+            let dx = CX - Int(r.midX)
+            for it in rest { it.x += dx }
+        }
         // duran resimler önce gelsin: zemine gömülür, saatin 15 canlı öğe sınırından yer yemez
         L.items = L.items.filter { $0.kind == 4 } + L.items.filter { $0.kind != 4 && $0.type == Weather.typeIcon } + L.items.filter { $0.kind != 4 && $0.type != Weather.typeIcon }
         return L
