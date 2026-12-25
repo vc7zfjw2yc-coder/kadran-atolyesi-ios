@@ -139,6 +139,13 @@ final class Model: ObservableObject {
             UserDefaults.standard.set(true, forKey: "wxTimeReset1")
             if let data = try? JSONEncoder().encode(v0) { UserDefaults.standard.set(data, forKey: "design") }
         }
+        // bir kerelik: Boş tuvalin yerleşimi yenilendi, eski kaydırmalar öğeleri üst üste bindiriyordu. Eklenen yazı ve şekillerin yeri kalır
+        if !UserDefaults.standard.bool(forKey: "canvasFix1"), let t = Gallery.all.first(where: { $0.name == "Boş tuval" })?.template {
+            v0.clockOffsets = v0.clockOffsets?.filter { $0.key != String(t) && (!$0.key.hasPrefix("\(t):") || $0.key.hasPrefix("\(t):L")) }
+            if v0.template == t { v0.font = 6 }
+            UserDefaults.standard.set(true, forKey: "canvasFix1")
+            if let data = try? JSONEncoder().encode(v0) { UserDefaults.standard.set(data, forKey: "design") }
+        }
         d = v0
         if let s = UserDefaults.standard.string(forKey: "dev"), let u = UUID(uuidString: s) {
             deviceId = u
@@ -1437,7 +1444,7 @@ struct ContentView: View {
             section("Şablon")
             chips(Renderer.templates, m.d.template) { m.d.template = $0 }
             section("Saat yazı tipi")
-            chips(Renderer.fonts, m.d.font) { m.d.font = $0 }
+            chips(Renderer.fontOrder.map { Renderer.fonts[$0] }, Renderer.fontOrder.firstIndex(of: m.d.font) ?? 0) { m.d.font = Renderer.fontOrder[$0] }
             section("Saat rengi")
             chips(Renderer.fills, m.d.fill) { m.d.fill = $0 }
             section("Saat konumu")

@@ -70,6 +70,7 @@ extension Gallery {
     /// Boş tuval: kullanıcının zemini, dijital ya da ibreli saat
     static func canvasFace(_ s: Design) -> Renderer.Layout {
         let cv = s.cv ?? CanvasSpec()
+        if Renderer.isPhone(s.font) { Renderer.appleFonts = true }   // Gallery.layout sonunda geri kapatır
         let bg: Bitmap
         switch cv.bgMode {
         case 0: bg = Bitmap(W, H); bg.ctx.setFillColor(UIColor(rgb: cv.c1).cgColor); bg.ctx.fill(CGRect(x: 0, y: 0, width: W, height: H))
@@ -83,9 +84,31 @@ extension Gallery {
             hands(&L, hour: baton(14, 104, 16, .white), hourLen: 104, minute: baton(10, 168, 20, .white), minuteLen: 168,
                   second: needle(184, 30, Renderer.ui(s), 2), secondLen: 184, cap: Renderer.ui(s))
         } else {
-            let ck = clk(s.font, 120, W - 60, .white, col(225, 228, 238))
-            putClock(&L, ck, CY - ck.dh / 2 - 30)
-            if s.date { date(&L, s, CY + ck.dh / 2 - 10, Renderer.ui(s), size: 22) }
+            // saat: yazı tipi, renk, boyut ve konum "Yazı tipi ve renk" sayfasından
+            let ck = Templates.clock(s, s.font, max(60, min(190, s.size)), W - 36, 4, true)
+            let row = H - 50, wxH = s.showWeather ? 74 : 0, dateH = s.date ? 40 : 0   // hava satırı: altında güncelleme saatine yer kalır
+            func weather(_ y: Int) {   // y: satırın üstü
+                guard s.showWeather else { return }
+                let z: CGFloat = 30, nd = Renderer.digitSet(Renderer.font(Templates.smallFont(s), z), .white, .white), iz = Int(z * 1.35)
+                let w = iz + 4 + 2 * nd.w + Int(z * 0.9)
+                _ = weatherChip(&L, right: (W - w) / 2 + iz + 4 + 2 * nd.w, y: y, size: z, color: .white)
+            }
+            switch s.position {
+            case 0:    // üstte: saat, tarih, hava
+                putClock(&L, ck, 112)
+                if s.date { date(&L, s, 112 + ck.dh + 14, Renderer.ui(s), size: 24) }
+                weather(112 + ck.dh + 14 + dateH + 14)
+            case 1:    // ortada: tarih, saat, hava
+                let y = (H - ck.dh) / 2 - 12
+                putClock(&L, ck, y)
+                if s.date { date(&L, s, y - 46, Renderer.ui(s), size: 24) }
+                weather(y + ck.dh + 18)
+            default:   // altta: hava, tarih, saat
+                let y = row - 36 - ck.dh
+                putClock(&L, ck, y)
+                if s.date { date(&L, s, y - 46, Renderer.ui(s), size: 24) }
+                weather(y - 46 - wxH - 8)
+            }
         }
         battery(&L, s, CX - 46, H - 50)
         return L
@@ -135,7 +158,7 @@ struct EditorView: View {
                     }
                     if !isCanvas {
                         Button("Boş tuvalle başla") {
-                            if let t = Gallery.all.first(where: { $0.name == "Boş tuval" })?.template { m.d.template = t }
+                            if let t = Gallery.all.first(where: { $0.name == "Boş tuval" })?.template { m.d.template = t; if !Renderer.isPhone(m.d.font) { m.d.font = 6 } }
                         }.buttonStyle(Pill(fill: acc))
                         note("Eklediğin yazı ve şekil yalnız bu kadranda görünür, öbürlerine geçmez; zemin ve ibreli saat seçeneği yalnız Boş tuvalde.")
                     }

@@ -205,7 +205,10 @@ enum Renderer {
     static let colorNames = ["Mor", "Mavi", "Turuncu", "Yeşil", "Pembe", "Buz", "Kırmızı", "Altın"]
     static let colors: [[CGFloat]] = [[139, 107, 255], [60, 140, 255], [255, 120, 40], [40, 220, 150],
                                       [255, 70, 160], [200, 220, 255], [235, 50, 60], [230, 185, 80]]
-    static let fonts = ["Dar kalın", "Kalın", "Yarı kalın", "İnce", "Dijital", "Klasik"]
+    static let fonts = ["Dar kalın", "Kalın", "Yarı kalın", "İnce", "Dijital", "Klasik", "iPhone", "iPhone ince", "iPhone kalın"]
+    /// Seçim düğmelerinin sırası: önce iPhone yazıları
+    static let fontOrder = [6, 7, 8, 2, 1, 0, 3, 4, 5]
+    static func isPhone(_ f: Int) -> Bool { f >= 6 }
     static let fontNames = ["Anton-Regular", "ArchivoBlack-Regular", "FiraSans-SemiBold", "FiraSans-ExtraLight",
                             "AnonymousPro-Bold", "CrimsonText-Bold"]
     static let fills = ["Gümüş", "Beyaz", "Renkli", "İki ton"]
@@ -229,6 +232,12 @@ enum Renderer {
     static var appleFonts = false
 
     static func font(_ f: Int, _ size: CGFloat) -> UIFont {
+        switch f {
+        case 6: return UIFont.systemFont(ofSize: size, weight: .semibold)
+        case 7: return UIFont.systemFont(ofSize: size, weight: size < 40 ? .regular : .light)
+        case 8: return UIFont.systemFont(ofSize: size, weight: .bold)
+        default: break
+        }
         if appleFonts {
             switch f {
             case 1: return UIFont.systemFont(ofSize: size, weight: .bold)
@@ -744,6 +753,10 @@ enum Renderer {
         batteryIcons = [:]
         var dropped: [String] = []
         var L = baseLayout(s, photo: photo)
+        // Kendi kadranında iPhone yazısı seçiliyse semt, güncelleme saati gibi eklenen yazılar da onunla yazılır
+        let phone = isPhone(s.font) && Gallery.name(s.template) == "Boş tuval"
+        if phone { appleFonts = true }
+        defer { if phone { appleFonts = false } }
         // pil açık ama kadranda pil yüzdesi yoksa: simge + sayı ekle (diğer eklerden önce, öncelikli)
         if s.battery && !Renderer.bare(s.template) && !L.items.contains(where: { $0.kind == 6 && $0.type == DataType.battery }) {
             let sp = L.batSpot ?? (right: W / 2 + 40, y: H - 48)

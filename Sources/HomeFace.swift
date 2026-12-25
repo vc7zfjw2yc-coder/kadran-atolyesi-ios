@@ -314,6 +314,18 @@ extension FaceCheck {
         ud.set(["17:28"], forKey: "xSet"); ud.set(Date(), forKey: "xAt"); ud.set(64, forKey: "xHum"); ud.set("Mamak, Misket", forKey: "xCity")
         LiveText.building = ["Mamak, Misket", "Mamak", "Çankaya, Kızılay", "Çankaya", "Altındağ", "Keçiören", "Etimesgut", "Yenimahalle"]
         defer { LiveText.building = nil }
+        // Kendi kadranın: konum, boyut, yazı ve renk ayarları saati değiştirmeli
+        if let t = Gallery.all.first(where: { $0.name == "Boş tuval" })?.template {
+            ud.set(6, forKey: "cTemp"); ud.set(3, forKey: "cCode")
+            for (i, v) in [(6, 0, 150, 1), (7, 1, 190, 0), (8, 2, 100, 3), (6, 1, 150, 2)].enumerated() {
+                var d = Design(), cv = CanvasSpec()
+                cv.bgMode = 0; d.cv = cv; d.template = t; d.font = v.0; d.position = v.1; d.size = v.2; d.fill = v.3
+                d.showWeather = true; d.showWxTime = false; d.wxShort = true; d.showLoc = true
+                let L = Renderer.layout(d, photo: nil), size = Renderer.buildFile(d, photo: nil).count
+                lines.append("YENI|Boş tuval|\(i)|yazı=\(Renderer.fonts[v.0])|konum=\(v.1)|boyut=\(v.2)|resim=\(FaceBuilder.lastImageCount)|bayt=\(size)|düşen=\(Renderer.lastDropped.joined(separator: ","))")
+                if let png = UIImage(cgImage: Renderer.compose(L).cgImage).pngData() { try? png.write(to: dir.appendingPathComponent("zz-tuval-\(i).png")) }
+            }
+        }
         for (n, name) in [HomeFace.name, GrayFace.name, CreamFace.name].enumerated() {
             guard let t = Gallery.all.first(where: { $0.name == name })?.template else { lines.append("YENI|\(name)|YOK"); continue }
             for (i, v) in [(6, 3, 3, 8), (11, 2, 5, 13), (-12, 73, -14, -10)].enumerated() {
