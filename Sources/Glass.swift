@@ -38,7 +38,7 @@ enum Glass {
     /// Azaldıysa yalnız boşluk kalır: 9 ile 10 arasında gidip gelirken durmadan yüklemesin diye son yüklemeden 1 saat sonra.
     static func tick() {
         let ud = UserDefaults.standard, t = Model.shared.d.template
-        guard isGlass(t), ud.object(forKey: "faceTpl") as? Int == t, !ud.bool(forKey: "facePending") else { return }
+        guard isGlass(t) || Gallery.name(t) == CreamFace.name, ud.object(forKey: "faceTpl") as? Int == t, !ud.bool(forKey: "facePending") else { return }
         // hafta şeridi, ay evresi ve günlük tahmin çizilidir: gün değişince kadran bir kez yenilenir
         if ["Liquid Glass hafta", "Liquid Glass ay", "Liquid Glass büyük hava"].contains(Gallery.name(t) ?? ""), let last = ud.object(forKey: "lastFace") as? Date,
            !Calendar.current.isDateInToday(last) {

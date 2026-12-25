@@ -49,6 +49,7 @@ enum FaceCheck {
         }
         if CommandLine.arguments.contains("-yukleme") {   // hangi kadran ne değişince yüklenmeli
             reloads(&lines)
+            cream(&lines, dir)
             try? lines.joined(separator: "\n").write(to: dir.appendingPathComponent("rapor.txt"), atomically: true, encoding: .utf8)
             return
         }
