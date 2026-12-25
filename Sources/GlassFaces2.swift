@@ -513,20 +513,19 @@ extension Glass {
 
     /// Rakamlar alt alta. Saat iki basamağı hep yan yana yazar; burada her basamak bir resim listesidir:
     /// saatin 24, dakikanın 60 değeri için o basamağın resmi seçilir. Resimler ortaktır, dosyaya 10 rakam girer.
+    /// Saat solda, dakika sağda. İki rakam yan yana tek sayı öğesi: alt alta dizmek için denenen liste öğesi
+    /// (saat/dakika türünde 24 ve 60 resim) saatte 00:00'da takılı kaldı (25.12.2026).
     static func pills2(_ s: Design, _ dark: Bool) -> Renderer.Layout {
-        let k = Sheet(s, dark: dark, open: [CGRect(x: 100, y: 20, width: 210, height: 32)], [R(34, 62, 164, 316, 82), R(212, 62, 164, 316, 82), R(34, 392, 342, 84, 42)])
-        k.weatherIconFirst(icon: 42, 32, cx: 108, cy: 420)
-        k.stamp(18, cx: 108, cy: 455)
-        let t = Templates.now(), d = Glass.digits(Gallery.hwSys(152, .bold))
-        func col(_ n: Int, _ cx: Int, _ type: Int, _ sample: Int) {
-            k.live.append(Renderer.Item(5, (0..<n).map { d.imgs[$0 / 10] }, cx - d.w / 2, 152 - d.h / 2, type: type, sample: sample))
-            k.live.append(Renderer.Item(5, (0..<n).map { d.imgs[$0 % 10] }, cx - d.w / 2, 288 - d.h / 2, type: type, sample: sample))
-        }
-        col(24, 116, DataType.hour, t.h)
-        col(60, 294, DataType.minute, t.m)
-        k.date(24, cy: 36)
-        k.pill(44, cx: 222, cy: 434); k.number(DataType.battery, 27, cx: 272, cy: 434, sample: 80)
-        k.link(19, cx: 336, cy: 434)
+        let k = Sheet(s, dark: dark, open: [CGRect(x: 100, y: 22, width: 210, height: 34)],
+                      [R(26, 72, 174, 190, 75), R(210, 72, 174, 190, 75), R(26, 280, 358, 96, 48), R(46, 392, 200, 76, 38), R(262, 392, 102, 76, 38)])
+        k.weatherIconFirst(icon: 58, 50, cx: 124, cy: 328)
+        k.stamp(25, cx: 296, cy: 328)
+        let t = Templates.now()
+        k.pair(DataType.hour, 118, cx: 113, cy: 167, sample: t.h, maxW: 150)
+        k.pair(DataType.minute, 118, cx: 297, cy: 167, sample: t.m, maxW: 150)
+        k.date(25, cy: 40)
+        k.pill(50, cx: 112, cy: 430); k.number(DataType.battery, 31, cx: 178, cy: 430, sample: 80)
+        k.link(24, cx: 313, cy: 430)
         return k.layout
     }
 

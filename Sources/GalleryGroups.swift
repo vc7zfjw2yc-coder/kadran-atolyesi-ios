@@ -452,6 +452,14 @@ struct GalleryView: View {
         .padding(.horizontal, 16)
     }
 
+    /// Liquid Glass sekmesinde ortak ön ad yazılmaz, yoksa kadranın asıl adı kesiliyor
+    private func shortName(_ n: String) -> String {
+        let pre = "Liquid Glass "
+        guard group == .wx, sub == "Liquid Glass", n.hasPrefix(pre) else { return n }
+        let r = String(n.dropFirst(pre.count))
+        return r.prefix(1).uppercased(with: Locale(identifier: "tr_TR")) + r.dropFirst()
+    }
+
     private func card(_ t: Gallery.T) -> some View {
         let sel = design.template == t.template, fav = favs.contains(t.template)
         let isWx = GalleryGroup.place(t).group == .wx
@@ -469,7 +477,7 @@ struct GalleryView: View {
             }
             .buttonStyle(.plain)
             HStack(spacing: 4) {
-                Text(t.name).font(.system(size: 15, weight: .semibold)).foregroundColor(.uiInk).lineLimit(1).minimumScaleFactor(0.75)
+                Text(shortName(t.name)).font(.system(size: 15, weight: .semibold)).foregroundColor(.uiInk).lineLimit(1).minimumScaleFactor(0.75)
                 Spacer(minLength: 0)
                 Button { withAnimation { toggleFav(t.template) } } label: {
                     Image(systemName: fav ? "heart.fill" : "heart").font(.system(size: 19))

@@ -184,7 +184,7 @@ final class WeatherFetcher: NSObject, CLLocationManagerDelegate {
     /// Sıcaklık: altı hava modelinin ortalaması (tek model sabahları Apple'dan 2–3° soğuk kalıyordu). Olmazsa ilk yanıt kalır.
     static let blendModels = ["ecmwf_ifs025", "icon_seamless", "gfs_seamless", "meteofrance_seamless", "ukmo_seamless", "jma_seamless"]
     static func blend(_ j: [String: Any], _ lat: Double, _ lon: Double) async -> [String: Any] {
-        let url = String(format: "https://api.open-meteo.com/v1/forecast?latitude=%.4f&longitude=%.4f&minutely_15=temperature_2m,apparent_temperature&past_minutely_15=1&forecast_minutely_15=1&daily=temperature_2m_max,temperature_2m_min&forecast_days=5&timezone=auto&models=", lat, lon) + blendModels.joined(separator: ",")
+        let url = String(format: "https://api.open-meteo.com/v1/forecast?latitude=%.4f&longitude=%.4f&minutely_15=temperature_2m,apparent_temperature&past_minutely_15=1&forecast_minutely_15=1&hourly=temperature_2m&forecast_hours=12&daily=temperature_2m_max,temperature_2m_min&forecast_days=5&timezone=auto&models=", lat, lon) + blendModels.joined(separator: ",")
         guard let u = URL(string: url), let (data, _) = try? await URLSession.shared.data(from: u),
               let b = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else { return j }
         var out = j
@@ -203,6 +203,19 @@ final class WeatherFetcher: NSObject, CLLocationManagerDelegate {
                 d[k] = base.indices.map { i in avg(arrs.map { i < $0.count ? $0[i] as? Double : nil }) ?? base[i] }
             }
             out["daily"] = d
+        }
+        // saatlik dereceler de aynı ortalamadan (tek modelden gelince saatlikte 15°, günün en yükseğinde 13° yazıyordu)
+        if var h = out["hourly"] as? [String: Any], let bh = b["hourly"] as? [String: Any], let t = h["time"] as? [String], bh["time"] as? [String] == t {
+            let base = h["temperature_2m"] as? [Any] ?? []
+            let arrs = blendModels.map { bh["temperature_2m_\($0)"] as? [Any] ?? [] }
+            var mixed: [Any] = []
+            for i in t.indices {
+                if let a = avg(arrs.map { i < $0.count ? $0[i] as? Double : nil }) { mixed.append(a) }
+                else if i < base.count { mixed.append(base[i]) }
+                else { break }
+            }
+            h["temperature_2m"] = mixed
+            out["hourly"] = h
         }
         return out
     }
