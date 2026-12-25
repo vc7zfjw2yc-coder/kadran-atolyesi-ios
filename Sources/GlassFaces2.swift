@@ -81,13 +81,13 @@ extension Glass {
 
     static func batteryRing(_ s: Design, _ dark: Bool) -> Renderer.Layout {
         let k = Sheet(s, dark: dark, [R(35, 24, 340, 340, 170), R(46, 382, 96, 96, 48), R(157, 382, 96, 96, 48), R(268, 382, 96, 96, 48)])
-        k.stamp(19, cx: 246, cy: 292)
+        k.stamp(19, cx: 250, cy: 292)
         let d = 314
         k.live.append(Renderer.Item(5, Gallery.fullRing(d, 14, green, UIColor(white: 1, alpha: 0.2)), 205 - d / 2, 194 - d / 2, type: Templates.gaugeBattery, sample: 8))
         k.date(24, cy: 126)
         k.clock(92, cy: 187, maxW: 250)
         k.number(DataType.battery, 30, cx: 205, cy: 247, sample: 80)
-        k.temp(30, cx: 164, cy: 292)
+        k.temp(k.cells == 3 ? 24 : 30, cx: 162, cy: 292)
         for (i, q) in [(["heart.fill"], color(0xFF4F6D), DataType.heart, 78), (Sheet.shoe, Sheet.yellow, DataType.steps, 7998), (["flame.fill"], color(0xFF8A3C), DataType.kcal, 86)].enumerated() {
             let x = 94 + 111 * i
             k.symbol(q.0, 24, q.1, x, 414)
@@ -155,8 +155,8 @@ extension Glass {
     static func dayFace(_ s: Design, _ dark: Bool) -> Renderer.Layout {
         let k = Sheet(s, dark: dark, open: [CGRect(x: 60, y: 20, width: 290, height: 60), CGRect(x: 60, y: 440, width: 290, height: 40)], [R(40, 340, 330, 88, 44)])
         let t = Templates.now(), f = Gallery.hwSys(250, .heavy)
-        k.weatherIconFirst(icon: 30, 25, cx: 130, cy: 458)
-        k.stamp(18, cx: 212, cy: 458)
+        k.weatherIconFirst(icon: 30, k.cells == 3 ? 20 : 25, cx: 126, cy: 458)
+        k.stamp(18, cx: 214, cy: 458)
         let dw = Renderer.wordSet(Gallery.hwSys(38, .semibold), ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"], .white)
         k.live.append(Renderer.Item(5, dw.imgs, 205 - dw.w / 2, 48 - dw.h / 2, type: DataType.weekday, sample: t.dow))
         // cam rakam: düz saydam dolgu ve beyaz kenar (renk geçişi dosyayı çok büyütür)
@@ -192,8 +192,11 @@ extension Glass {
         // yazı yolu yukarı doğru çizilir, Bitmap'in y ekseni aşağı bakar
         var m = CGAffineTransform(a: 1, b: 0, c: 0, d: -1, tx: CGFloat(b.w) / 2 - r.midX, ty: CGFloat(b.h) / 2 + r.midY)
         guard let q = path.copy(using: &m) else { return }
-        b.ctx.addPath(q); b.ctx.setFillColor(UIColor(white: 1, alpha: 0.42).cgColor); b.ctx.fillPath()
-        b.ctx.addPath(q); b.ctx.setStrokeColor(UIColor.white.cgColor); b.ctx.setLineWidth(3); b.ctx.setLineJoin(.round); b.ctx.strokePath()
+        // rakamın yolu kendi üstünden geçebiliyor: önce kenar çizilir, içi boşaltılır, sonra saydam doldurulur (içeride çizgi kalmaz)
+        let c = b.ctx
+        c.addPath(q); c.setStrokeColor(UIColor.white.cgColor); c.setLineWidth(6); c.setLineJoin(.round); c.strokePath()
+        c.saveGState(); c.setBlendMode(.clear); c.addPath(q); c.setFillColor(UIColor.black.cgColor); c.fillPath(); c.restoreGState()
+        c.addPath(q); c.setFillColor(UIColor(white: 1, alpha: 0.42).cgColor); c.fillPath()
     }
 
     // MARK: 15 · Analog + dijital
@@ -319,13 +322,24 @@ extension Glass {
                 b.ctx.setFillColor(UIColor(white: 1, alpha: r.next(0.3, 0.95)).cgColor)
                 b.ctx.fillEllipse(in: CGRect(x: r.next(0, 410), y: r.next(0, 502), width: 2 * z, height: 2 * z))
             }
-            b.draw(Gallery.moonDisk(192, Gallery.moonPhase()), 109, 26)   // o günkü gerçek evre
+            // o günkü gerçek evre; kraterler yalnız aydınlık yüzü koyultur
+            let m = Gallery.moonDisk(192, Gallery.moonPhase())
+            m.ctx.setBlendMode(.multiply)
+            m.ctx.setFillColor(color(0xF3EFE0).cgColor); m.ctx.fillEllipse(in: CGRect(x: 0.5, y: 0.5, width: 191, height: 191))
+            let spots: [(CGFloat, CGFloat, CGFloat)] = [(62, 66, 21), (130, 52, 13), (112, 112, 25), (44, 118, 12), (154, 92, 10), (88, 34, 8), (76, 148, 14), (142, 142, 9)]
+            for q in spots {
+                m.ctx.setFillColor(color(0xD9D4C2).cgColor); m.ctx.fillEllipse(in: CGRect(x: q.0 - q.2, y: q.1 - q.2, width: 2 * q.2, height: 2 * q.2))
+                m.ctx.setFillColor(color(0xF0EDE2).cgColor); m.ctx.fillEllipse(in: CGRect(x: q.0 - q.2 * 0.55, y: q.1 - q.2 * 0.5, width: 1.2 * q.2, height: 1.2 * q.2))
+            }
+            m.ctx.setBlendMode(.normal)
+            b.draw(m, 109, 26)
         }, [R(26, 176, 358, 176, 50), R(44, 366, 154, 90, 45), R(212, 366, 154, 90, 45)])
         k.weatherIconFirst(icon: 42, 34, cx: 121, cy: 397)
         k.stamp(19, cx: 121, cy: 433)
         k.clock(118, cy: 245, maxW: 330)
         k.date(25, cy: 322)
-        k.pill(46, cx: 264, cy: 411); k.number(DataType.battery, 29, cx: 316, cy: 411, sample: 80)
+        k.pill(42, cx: 263, cy: 396); k.number(DataType.battery, 27, cx: 313, cy: 396, sample: 80)
+        k.symbol(["phone.fill"], 19, AppleMissed.red, 274, 432); k.missed(23, cx: 303, cy: 432)
         return k.layout
     }
 
@@ -479,7 +493,7 @@ extension Glass {
                 }
             }
         }, tint: UIColor(red: 0.05, green: 0.06, blue: 0.19, alpha: 0.6), [R(24, 104, 362, 186, 54), R(36, 304, 338, 96, 46)])
-        k.weatherIconFirst(icon: 44, 34, cx: 103, cy: 336)
+        k.weatherIconFirst(icon: k.cells == 3 ? 38 : 44, k.cells == 3 ? 27 : 34, cx: 103, cy: 336)
         k.stamp(19, cx: 103, cy: 374)
         k.clock(120, cy: 178, maxW: 336)
         k.date(25, cy: 260)
