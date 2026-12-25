@@ -3,7 +3,8 @@ import SwiftUI
 /// Araçlar › Kr saat: yuvarlak Kieslect Kr için kadran seçme ve gönderme. Design: Ali Kıyak
 struct KrView: View {
     @Environment(\.dismiss) private var dismiss
-    @StateObject private var link = KrLink()
+    @ObservedObject private var link = KrLink.shared
+    @AppStorage(KrWeather.autoKey) private var autoWx = true
     @State private var pics: [Int: UIImage] = [:]
     @State private var face = KrFace(rawValue: UserDefaults.standard.integer(forKey: "krFace")) ?? .orange
     @State private var showLog = false
@@ -41,6 +42,19 @@ struct KrView: View {
                     if !link.status.isEmpty {
                         Text(link.status).font(.subheadline.weight(.medium)).foregroundColor(link.failed ? .red : .primary).fixedSize(horizontal: false, vertical: true)
                     }
+
+                    title("Hava")
+                    VStack(alignment: .leading, spacing: 12) {
+                        Button { link.sendWeather() } label: {
+                            Text("Yalnız havayı gönder").font(.system(size: 16, weight: .semibold)).foregroundColor(link.busy || link.chosen == nil ? .gray : accent)
+                                .frame(maxWidth: .infinity).frame(height: 46).background(RoundedRectangle(cornerRadius: 14).fill(accent.opacity(0.13)))
+                        }
+                        .disabled(link.busy || link.chosen == nil)
+                        Toggle("Havayı kendiliğinden güncelle", isOn: $autoWx).tint(accent).font(.subheadline)
+                        Text(lastWx).font(.footnote).foregroundColor(.gray)
+                    }
+                    .padding(14).background(RoundedRectangle(cornerRadius: 14).fill(Color.gray.opacity(0.13)))
+
                     Text("Gönderirken bu sayfayı kapatma. Kr dışarıdan tek kadran tutar, yeni gönderdiğin eskisinin yerine geçer. Semt adı ve gökyüzü gönderdiğin andaki halidir. KS Pro bundan etkilenmez.")
                         .font(.footnote).foregroundColor(.gray)
                     if !link.log.isEmpty {
@@ -71,6 +85,12 @@ struct KrView: View {
         .onChange(of: link.busy) { b in UIApplication.shared.isIdleTimerDisabled = b }   // gönderirken ekran kapanmasın
     }
 
+    private var lastWx: String {
+        let d = UserDefaults.standard
+        guard let at = d.object(forKey: "krWxAt") as? Date else { return "Hava henüz gönderilmedi. İlk gönderimden sonra uygulama havayı yeniledikçe Kr'ye de gönderir." }
+        return "Son gönderim: \(DateFormatter.localizedString(from: at, dateStyle: .short, timeStyle: .short)), \(d.string(forKey: "krWxText") ?? "")"
+    }
+
     private func title(_ t: String) -> some View { Text(t).font(.system(size: 15, weight: .semibold)).foregroundColor(.gray) }
 
     private func card(_ f: KrFace) -> some View {
@@ -93,6 +113,8 @@ struct KrView: View {
 /// Denetim: iki Kr kadranının resmi ve saate gidecek dosyası
 extension FaceCheck {
     static func kr(_ lines: inout [String], _ dir: URL) {
+        let days = [KrWeather.Day(code: 3, hi: 4, lo: -5)] + (0..<6).map { KrWeather.Day(code: 71, hi: $0, lo: -$0) }
+        for k in KrWeather.packets(code: 61, now: -2, days: days) { lines.append("KRHAVA|" + k.map { String(format: "%02X", $0) }.joined()) }
         for f in KrFace.allCases {
             let m = f.make()
             lines.append("KR|\(f.name)|bayt=\(m.file.count)|sorun=\(KrDial.problem(m.file) ?? "yok")")

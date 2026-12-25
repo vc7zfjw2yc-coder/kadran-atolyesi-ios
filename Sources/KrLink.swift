@@ -1,4 +1,4 @@
-import Foundation
+import UIKit
 import CoreBluetooth
 
 /// Kr'ye kadran gönderir. Sıra, GloryFit'in Kr'ye gönderdiği komutların aynısıdır (25.12.2026 günlüğü):
@@ -6,6 +6,8 @@ import CoreBluetooth
 /// Yalnız 55FF ve 56FF servisleri kullanılır. KS Pro'nun bağlantısına (Uploader) dokunmaz.
 /// Design: Ali Kıyak
 final class KrLink: NSObject, ObservableObject, CBCentralManagerDelegate, CBPeripheralDelegate {
+    /// Tek bağlantı: Kr sayfası ve kendiliğinden hava gönderimi aynısını kullanır
+    static let shared = KrLink()
     struct Found: Identifiable, Equatable { let id: UUID; let name: String }
     @Published var found: [Found] = []
     @Published var status = ""
@@ -33,10 +35,13 @@ final class KrLink: NSObject, ObservableObject, CBCentralManagerDelegate, CBPeri
 
     struct Fail: Error { let text: String }
 
+    private var seek = false   // yalnız Kr sayfası açıkken aranır
+
     func start() {
+        q.async { self.seek = true }
         if central == nil { central = CBCentralManager(delegate: self, queue: q, options: [CBCentralManagerOptionShowPowerAlertKey: true]) } else { q.async { self.scan() } }
     }
-    func stop() { q.async { if self.central?.state == .poweredOn { self.central.stopScan() } } }
+    func stop() { q.async { self.seek = false; if self.central?.state == .poweredOn { self.central.stopScan() } } }
     func pick(_ f: Found) {
         chosen = f.id
         UserDefaults.standard.set(f.id.uuidString, forKey: "krDev"); UserDefaults.standard.set(f.name, forKey: "krName")
@@ -72,15 +77,58 @@ final class KrLink: NSObject, ObservableObject, CBCentralManagerDelegate, CBPeri
                 let file = face.make().file
                 if let p = KrDial.problem(file) { throw Fail(text: "Kadran dosyası hatalı: \(p). Saate hiçbir şey gönderilmedi.") }
                 self.say("\(face.name): \(file.count / 1024) KB")
-                try self.run(id, [UInt8](file))
-                self.show("Kadran gönderildi. Saatine bak.")
+                let (p, cw, dw) = try self.open(id)
+                try self.dial(p, cw, dw, [UInt8](file))
+                // hava gitmezse kadran yine gönderilmiş sayılır
+                var wx = ""
+                if let n = KrWeather.current() {
+                    do { try self.weather(p, cw, n); wx = " Hava da gönderildi: \(n.text)." } catch let e as Fail { self.say("Hava: " + e.text); wx = " Hava gönderilemedi." }
+                }
+                self.show("Kadran gönderildi. Saatine bak." + wx)
             } catch let e as Fail { self.say("HATA: " + e.text); self.show(e.text, true) } catch { self.show("Beklenmeyen hata: \(error.localizedDescription)", true) }
-            self.q.async { if let p = self.devices[id] { self.central.cancelPeripheralConnection(p) } }
-            DispatchQueue.main.async { self.busy = false; self.progress = nil }
+            self.close(id)
         }
     }
 
-    private func run(_ id: UUID, _ file: [UInt8]) throws {
+    /// quiet: kendiliğinden gönderim. Saat uzaktaysa hata göstermez
+    func sendWeather(quiet: Bool = false) {
+        guard !busy, let id = chosen else { return }
+        if central == nil { central = CBCentralManager(delegate: self, queue: q, options: [CBCentralManagerOptionShowPowerAlertKey: !quiet]) }
+        busy = true; progress = nil; log = []; show(quiet ? "" : "Hava hazırlanıyor…")
+        var bg = UIBackgroundTaskIdentifier.invalid
+        bg = UIApplication.shared.beginBackgroundTask { UIApplication.shared.endBackgroundTask(bg); bg = .invalid }
+        DispatchQueue.global(qos: .userInitiated).async {
+            var opened = false
+            do {
+                guard let n = KrWeather.current() else { throw Fail(text: "Yeni hava bilgisi yok. Kadran sayfasında havayı yenileyip tekrar dene.") }
+                if !(quiet && KrWeather.same(n)) {
+                    opened = true
+                    let (p, cw, _) = try self.open(id)
+                    try self.weather(p, cw, n)
+                    self.show("Hava gönderildi: \(n.text). Saatine bak.")
+                }
+            } catch let e as Fail { self.say("HATA: " + e.text); self.show(quiet ? "" : e.text, !quiet) } catch { self.show(quiet ? "" : "Beklenmeyen hata: \(error.localizedDescription)", !quiet) }
+            if opened { self.close(id) } else { DispatchQueue.main.async { self.busy = false } }
+            DispatchQueue.main.async { if bg != .invalid { UIApplication.shared.endBackgroundTask(bg); bg = .invalid } }
+        }
+    }
+
+    private func weather(_ p: CBPeripheral, _ cw: CBCharacteristic, _ n: KrWeather.Now) throws {
+        for k in n.packets { _ = try ask(p, cw, k, Array(k.prefix(2)), 5, "hava \(k[1])") }
+        KrWeather.sent(n)
+    }
+
+    /// Bağlantıyı kapatır; kopma bildirimi sonraki gönderime karışmasın diye bekler
+    private func close(_ id: UUID) {
+        var live = false
+        q.sync { if let p = devices[id], p.state != .disconnected { live = true; central.cancelPeripheralConnection(p) } }
+        if live { _ = wait("koptu", 3) }
+        DispatchQueue.main.async { self.busy = false; self.progress = nil }
+    }
+
+    /// Bağlanır, kanalları hazırlar, saat ayarını gönderir
+    private func open(_ id: UUID) throws -> (CBPeripheral, CBCharacteristic, CBCharacteristic) {
+        for _ in 0..<20 where central != nil && central.state == .unknown { Thread.sleep(forTimeInterval: 0.1) }
         guard central != nil, central.state == .poweredOn else { throw Fail(text: "Bluetooth kapalı.") }
         var dev: CBPeripheral?
         q.sync { dev = devices[id] ?? central.retrievePeripherals(withIdentifiers: [id]).first; if let d = dev { devices[id] = d } }
@@ -97,6 +145,10 @@ final class KrLink: NSObject, ObservableObject, CBCentralManagerDelegate, CBPeri
         let y: Int = c.year ?? 2026
         let parts: [Int] = [0xA3, y >> 8, y & 0xff, c.month ?? 1, c.day ?? 1, c.hour ?? 0, c.minute ?? 0, c.second ?? 0]
         _ = try ask(p, cw, parts.map { UInt8($0) }, [0xA3], 5, "saat ayarı")
+        return (p, cw, dw)
+    }
+
+    private func dial(_ p: CBPeripheral, _ cw: CBCharacteristic, _ dw: CBCharacteristic, _ file: [UInt8]) throws {
         let info = try ask(p, cw, [0x26, 0x01], [0x26, 0x01], 5, "ekran bilgisi")
         guard info.count >= 16 else { throw Fail(text: "Kr ekran bilgisini vermedi.") }
         func be(_ r: Range<Int>) -> Int { info[r].reduce(0) { $0 * 256 + Int($1) } }
@@ -185,7 +237,7 @@ final class KrLink: NSObject, ObservableObject, CBCentralManagerDelegate, CBPeri
 
     // MARK: Bluetooth
 
-    func centralManagerDidUpdateState(_ c: CBCentralManager) { if c.state == .poweredOn { scan() } }
+    func centralManagerDidUpdateState(_ c: CBCentralManager) { if c.state == .poweredOn, seek { scan() } }
     func centralManager(_ c: CBCentralManager, didDiscover p: CBPeripheral, advertisementData a: [String: Any], rssi: NSNumber) {
         note(p, (a[CBAdvertisementDataLocalNameKey] as? String) ?? p.name)
     }

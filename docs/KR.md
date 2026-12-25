@@ -5,6 +5,7 @@ KS Pro'dan ayrı bir sistemdir (UTE / GloryFit). KS Pro'nun kodu (`Uploader.swif
 ## Kod
 - `Sources/KrDial.swift`: kadran dosyası üretici ve iki kadran (`KrFace`: 1 Turuncu saniye, 2 Hava)
 - `Sources/KrLink.swift`: Bluetooth ile gönderme
+- `Sources/KrWeather.swift`: hava paketleri ve kendiliğinden gönderme (`wxSaved` bildirimiyle; elle bir kez başarılı olmadan başlamaz)
 - `Sources/KrView.swift`: Araçlar › Kr saat sayfası, `FaceCheck.kr` denetimi (`facecheck-out` dalında `zz-kr-N.png` ve `zz-kr-N.bin`)
 
 ## Saat
@@ -20,6 +21,13 @@ KS Pro'dan ayrı bir sistemdir (UTE / GloryFit). KS Pro'nun kodu (`Uploader.swif
 5. 34F1'e `27 parçaNo(2, büyük uçlu) veri(≤241)`; her 4096 bayt sınırında 33F2'den `26 03 04` beklenir (sondaki yarım parçada beklenmez)
 6. 500 ms sonra 33F1'e `26 03 00` → `26 03 00`
 
+## Hava
+- 33F1'e üç paket, her birine saat aynı ilk iki baytla yanıt verir. Düzen, aynı UTE sistemini kullanan başka bir saatin belgelerinden (ro5490/RyzeWaveWatch, yalnız protokol bilgisi alındı); Kr'de henüz denenmedi.
+- `CB 01 durum 00 şimdi enYüksek enDüşük PM2.5(2) AQI(2) şehir(8)` = 19 bayt. 21 baytlık türü (nem, UV) işlev bayrağı 6'da 0x800 ister, Kr'de yok (0x442221).
+- `CB 02` + 4 gün, `CB 03` + 2 gün; gün: `durum 00 enYüksek enDüşük`. Eksi derece: mutlak değer | 0x80.
+- Durum: 1 güneşli, 2 bulutlu, 3 kapalı, 4 sağanak, 5 fırtına, 6 karla karışık, 7 hafif yağmur, 8 kuvvetli yağmur, 9 kar, 10 kum, 11 pus, 12 rüzgâr. Kadrandaki 16 simgeyle eşleşmesi doğrulanmadı.
+- GloryFit kadran yükleme süresi: 663 KB 49 sn, 147 KB 12 sn.
+
 ## Dosya
 - 24 bayt başlık: kimlik, gövde boyu, gövdenin CRC32'si (küçük uçlu u32), en, boy (u16), `00 01 FF 02 07 FF FF FF`
 - 24 baytlık kayıtlar (türe göre sıralı): tür, en (u16), başlangıç (u32), boy, x, y, süre (u16), kare sayısı, 7 bayt. İbrede son üç bayt boy, dönme noktası, en; x ve y dönme noktasıdır. Ardından 2 sıfır bayt.
@@ -29,6 +37,6 @@ KS Pro'dan ayrı bir sistemdir (UTE / GloryFit). KS Pro'nun kodu (`Uploader.swif
 
 ## Durum
 - Saatte henüz denenmedi (25.12.2026).
-- Derece ve simge, GloryFit'in saate son gönderdiği havayı gösterir. Uygulamadan Kr'ye hava gönderme yok, sıradaki iş.
-- Semt adı ve gökyüzü gönderildiği andaki halidir.
+- Uygulama havayı kadranla birlikte, ayrı düğmeyle ve kendiliğinden gönderir (saatte henüz denenmedi).
+- Semt adı ve gökyüzü gönderildiği andaki halidir. Semt değişince kadranı yeniden göndermek sıradaki iş (önce iPhone'dan yükleme süresi görülecek).
 - Kurtarma: saatin hazır kadranına geç, Android telefondaki GloryFit'ten bir kadran yükle.
