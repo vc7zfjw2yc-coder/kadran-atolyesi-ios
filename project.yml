@@ -47,6 +47,7 @@ targets:
           - BarlowSemiCondensed-Light.ttf
           - Barlow-Bold.ttf
           - Gidole-Regular.ttf
+          - KadranGri-Regular.ttf
         UILaunchScreen: {}
         NSSupportsLiveActivities: true
         CFBundleURLTypes:

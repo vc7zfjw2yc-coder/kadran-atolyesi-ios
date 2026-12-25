@@ -13,7 +13,7 @@ enum CreamFace {
         return UIFont.systemFont(ofSize: cap * 100 / f.capHeight, weight: w)
     }
     /// On rakam, eşit genişlikte; yazı çizgisi üstten cap + 4 aşağıda
-    private static func digits(_ f: UIFont, _ cap: CGFloat, _ col: UIColor) -> (imgs: [Bitmap], w: Int, h: Int) {
+    static func digits(_ f: UIFont, _ cap: CGFloat, _ col: UIColor) -> (imgs: [Bitmap], w: Int, h: Int) {
         let w = Int(ceil((0..<10).map { Renderer.advance(f, String($0)) }.max() ?? 10)), h = Int(ceil(cap)) + 8
         return ((0..<10).map { (i: Int) -> Bitmap in
             let b = Bitmap(w, h), t = String(i)
@@ -22,7 +22,7 @@ enum CreamFace {
         }, w, h)
     }
     /// Saatin 24 hava resmine karşılık tek renk simgeler (Weather.names ile aynı sıra)
-    private static let symbols = ["wind.snow", "moon.fill", "cloud.fill", "cloud.rain.fill", "cloud.fog.fill", "cloud.sleet.fill", "cloud.snow.fill", "thermometer",
+    static let symbols = ["wind.snow", "moon.fill", "cloud.fill", "cloud.rain.fill", "cloud.fog.fill", "cloud.sleet.fill", "cloud.snow.fill", "thermometer",
                                   "cloud.bolt.rain.fill", "cloud.sleet.fill", "questionmark", "cloud.sun.fill", "cloud.moon.fill", "cloud.bolt.fill", "cloud.sleet.fill", "cloud.snow.fill",
                                   "cloud.snow.fill", "cloud.snow.fill", "sun.max.fill", "cloud.bolt.rain.fill", "tropicalstorm", "sun.dust.fill", "tornado", "wind"]
 

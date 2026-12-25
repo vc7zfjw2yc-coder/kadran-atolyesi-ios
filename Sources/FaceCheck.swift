@@ -47,6 +47,12 @@ enum FaceCheck {
             try? lines.joined(separator: "\n").write(to: dir.appendingPathComponent("rapor.txt"), atomically: true, encoding: .utf8)
             return
         }
+        if CommandLine.arguments.contains("-yeni") {   // hızlı: yalnız yeni kadranlar
+            fresh(&lines, dir)
+            reloads(&lines, only: ["Ay takvimi", HomeFace.name, GrayFace.name, CreamFace.name])
+            try? lines.joined(separator: "\n").write(to: dir.appendingPathComponent("rapor.txt"), atomically: true, encoding: .utf8)
+            return
+        }
         if CommandLine.arguments.contains("-yukleme") {   // hangi kadran ne değişince yüklenmeli
             reloads(&lines, only: CommandLine.arguments.contains("-kisa") ? ["Ay evresi", "Ay takvimi", "İnfograf saatlik hava", "Liquid Glass ay", "Liquid Glass güneş yolu", "Krem hava"] : [])
             cream(&lines, dir)

@@ -40,7 +40,7 @@ enum GalleryGroup: String, CaseIterable, Identifiable {
         "Hava ve gün kartı", "Hava şeritli dijital", "Dişli hava", "Güneşli hava", "Turuncu çift pil", "Mavi halka hava",
         "Analog ve saatlik yağış", "Hava kartı ve halkalar", "Süper Hava", "Etkinlik paneli"]
     private static let map: Set<String> = ["Harita", "Harita Pro", "Meşhur yer", "Meşhur yer büyük"]
-    private static let info: Set<String> = ["Krem hava", "Hava modüler", "Hava dev simge", "Saat ve hava kartları", "Hava ve halkalar", "Hava kartı ve değerler"]
+    private static let info: Set<String> = ["Krem hava", "Ana ekran", "Sade gri", "Hava modüler", "Hava dev simge", "Saat ve hava kartları", "Hava ve halkalar", "Hava kartı ve değerler"]
     private static let tests: Set<String> = ["Hareket denemesi", "Veri bulucu (deneme)", "Veri bulucu 2 (deneme)", "Veri bulucu 3 (deneme)",
         "Veri bulucu 4 (deneme)", "Veri bulucu 5 (deneme)"]
     private static let hands: Set<String> = ["Turuncu saniye", "Analog takvim", "Birlik ışıkları", "Siyah altın rakamlı", "Krem analog", "Mor gradyan analog", "İkili analog dijital", "Okyanus mavisi analog",
