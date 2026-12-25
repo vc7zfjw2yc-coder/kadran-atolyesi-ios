@@ -368,7 +368,7 @@ extension FaceCheck {
         for (k, n) in Glass.names.enumerated() {
             guard let t = Gallery.all.first(where: { $0.name == n })?.template else { lines.append("CAM|\(n)|YOK"); continue }
             // bu turda yalnız değişen kadran çizilir; öbürleri 25.12.2026'da denetlendi
-            if !["Liquid Glass modüler tahmin"].contains(n) { continue }
+            if !["Liquid Glass hava ekranı"].contains(n) { continue }
             if SkyHours.kind(n) != nil {
                 let demos: [(Int, Bool, Bool)] = [(0, true, false), (2, true, false), (3, true, false), (63, true, false), (73, true, false), (45, true, false), (95, true, false),
                                                   (0, false, true), (2, false, true), (3, false, true), (0, false, false), (2, false, false), (3, false, false)]

@@ -569,7 +569,11 @@ extension Glass {
     /// Zemin havanın gerçek gökyüzü fotoğrafı; saatlik ve günlük tahmin cam kartlarda. 3 saatte bir yenilenir (SkyAuto.hoursOld)
     static func screen(_ s: Design, _ dark: Bool) -> Renderer.Layout {
         let k = Sheet(s, dark: dark, open: [CGRect(x: 90, y: 72, width: 230, height: 80), CGRect(x: 90, y: 152, width: 230, height: 90)], scene: { b in
-            if let im = Gallery.skyPhoto("wx2") { b.draw(im, CGRect(x: 0, y: 0, width: Renderer.W, height: Renderer.H)) } else { _ = Gallery.hwSky(b, real: true) }
+            // parçalı ve bulutlu gecenin fotoğrafında ay sağ altta: camların arkasında parlak leke oluyor, dereceler okunmuyordu
+            let n = Gallery.skyPhotoName(), own = Gallery.skyOverride == nil
+            let calm = ["parcali_gece", "bulutlu_gece"].contains(n) || (own && n == "bulutlu" && !WeatherFetcher.dayNow)
+            if calm, !(own && WeatherFetcher.twilightNow) { _ = Gallery.hwSky(b, real: true, moon: CGPoint(x: 342, y: 140)) }
+            else if let im = Gallery.skyPhoto("wx2") { b.draw(im, CGRect(x: 0, y: 0, width: Renderer.W, height: Renderer.H)) } else { _ = Gallery.hwSky(b, real: true) }
         }, [R(24, 16, 362, 48, 24), R(16, 250, 378, 112, 36), R(16, 370, 378, 118, 38)])
         k.words(27, cx: 205, cy: 203, maxW: 320)
         k.lowHigh(22, cx: 205, cy: 231)

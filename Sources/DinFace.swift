@@ -140,6 +140,11 @@ extension FaceCheck {
             var d = Design(); d.template = t; d.showMissed = true; d.showWxTime = false
             draw(d, "zz-din-\(i)")
         }
+        for (i, n) in ["Modüler tahmin", "Hava merkezi", "Süper Hava"].enumerated() {   // önizlemede gerçek derece (-12)
+            guard let x = Gallery.all.first(where: { $0.name == n })?.template else { continue }
+            var d = Design(); d.template = x
+            draw(d, "zz-derece-\(i)")
+        }
         guard let u = Gallery.all.first(where: { $0.name == "Birlik ışıkları" })?.template else { return }
         for (i, owner) in [Int?.none, u, t].enumerated() {
             var d = Design(); d.template = u

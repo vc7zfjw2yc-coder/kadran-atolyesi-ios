@@ -611,7 +611,8 @@ enum Renderer {
         let kind: Int
         var imgs: [Bitmap]
         var x: Int, y: Int
-        let type: Int, align: Int, sample: Int
+        let type: Int, align: Int
+        var sample: Int
         var dw: Int, dh: Int
         var batIcon = false   // pil simgesinden çevrilmiş canlı gösterge (pil grubunda kalır)
         let pad2: Bool
@@ -942,6 +943,10 @@ enum Renderer {
             L.items.removeAll { drop.contains(ObjectIdentifier($0)) }
         }
         // eksi sıcaklık: eksi işareti olmayan her canlı sıcaklığa rakamların renginde "-" ekle (yoksa -1° saatte 1° görünür)
+        // önizlemede örnek derece değil, bilinen son derece yazsın (saatte zaten canlı)
+        if let now = UserDefaults.standard.object(forKey: "cTemp") as? Int {
+            for it in L.items where it.kind == 6 && it.type == Weather.typeTemp { it.sample = now }
+        }
         for it in L.items where it.kind == 6 && it.type == Weather.typeTemp && it.minus == nil && it.imgs.count >= 10 {
             it.minus = minusFor(it.imgs[8], it.dw, it.dh)
         }
