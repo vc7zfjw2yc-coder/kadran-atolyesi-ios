@@ -51,7 +51,7 @@ extension Gallery {
         text(bg, moonName(moonPhase()).capitalized(with: Locale(identifier: "tr_TR")), 2, 26, col(190, 230, 120), cx: CGFloat(W) / 2, cy: 160)
         let colW = CGFloat(W - 30) / 7
         for k in 0..<7 {
-            let d = cal.date(byAdding: .day, value: k, to: Date())!
+            let d = cal.date(byAdding: .day, value: k, to: moonDay)!
             let x = 15 + colW * (CGFloat(k) + 0.5)
             c.setStrokeColor(UIColor(white: 1, alpha: 0.35).cgColor); c.setLineWidth(1.5)
             if k > 0 { c.move(to: CGPoint(x: 15 + colW * CGFloat(k), y: 186)); c.addLine(to: CGPoint(x: 15 + colW * CGFloat(k), y: 300)); c.strokePath() }
