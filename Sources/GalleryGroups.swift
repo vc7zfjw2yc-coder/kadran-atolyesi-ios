@@ -117,7 +117,7 @@ struct FaceFeature: Identifiable {
         let liveSky = LiveSky.has(L)
         if liveSky { o.append(.init(kind: .live, text: "Semt kendiliğinden (kısa yükleme)")) }
         else if L.items.contains(where: { $0.kind == 6 && $0.type == LiveText.typeCity }) { o.append(.init(kind: .live, text: "Semt kendiliğinden")) }
-        else if Renderer.hasOwnCity(t), !Glass.isGlass(t), n != CreamFace.name { o.append(.init(kind: .load, text: "Semt yükleyince")) }
+        else if Renderer.hasOwnCity(t), !Glass.isGlass(t) { o.append(.init(kind: .load, text: "Semt yükleyince")) }
         let skies = SkyHours.kind(n) != nil, fc = GalleryGroup.forecast.contains(n)
         if GalleryGroup.fixedSky(n) { o.append(.init(kind: .fixed, text: "Gökyüzü hep aynı")) }
         else if liveSky { o.append(.init(kind: .live, text: "Gökyüzü kendiliğinden")) }
@@ -448,10 +448,14 @@ struct GalleryView: View {
     }
 
     private var legend: some View {
-        HStack {
-            FeatureLine(f: FaceFeature(kind: .live, text: "Uygulamayı açmadan değişir"))
-            Spacer(minLength: 6)
-            FeatureLine(f: FaceFeature(kind: .load, text: "Kadran yüklenince değişir"))
+        VStack(alignment: .leading, spacing: 7) {
+            HStack {
+                FeatureLine(f: FaceFeature(kind: .live, text: "Uygulamayı açmadan değişir"))
+                Spacer(minLength: 6)
+                FeatureLine(f: FaceFeature(kind: .load, text: "Kadran yüklenince değişir"))
+            }
+            Text("Kısa yükleme: değişiklik için kadran saate kendiliğinden bir kez yeniden yüklenir. Uygulamayı açman gerekmez, saatte kısa süre \"Yükseltiliyor\" yazar.")
+                .font(.footnote).foregroundColor(Color.tone(0.55)).fixedSize(horizontal: false, vertical: true)
         }
         .padding(.horizontal, 16)
     }

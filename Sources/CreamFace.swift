@@ -1,7 +1,7 @@
 import UIKit
 
 /// Krem hava: Ali'nin gönderdiği fotoğrafın aynısı. Krem zemin, solda tarih ve üç halka, sağda gri saat, altta üç satır hava.
-/// Fotoğraftan fazlası: en altta dijital saat ve havanın güncellendiği saat (kendisi istedi).
+/// Fotoğraftan fazlası: semt, en altta dijital saat ve havanın güncellendiği saat (kendisi istedi).
 /// Design: Ali Kıyak
 enum CreamFace {
     static let name = "Krem hava"
@@ -58,6 +58,28 @@ enum CreamFace {
             let big = i % 5 == 0, a = CGFloat(i) * .pi / 30, r1: CGFloat = big ? 118 : 119, r2: CGFloat = big ? 99 : 111
             c.setStrokeColor((big ? ink : rgb(112, 109, 99)).cgColor); c.setLineWidth(big ? 4.6 : 2.2)
             c.move(to: CGPoint(x: X + r1 * sin(a), y: Y - r1 * cos(a))); c.addLine(to: CGPoint(x: X + r2 * sin(a), y: Y - r2 * cos(a))); c.strokePath()
+        }
+
+        // semt: havanın hemen üstünde, canlı
+        let list = LiveText.cities, sy = 299
+        func cityFont(_ names: [String]) -> UIFont {
+            var cap: CGFloat = 15.5
+            while cap > 10, (names.map { Renderer.advance(font(.medium, cap), $0) }.max() ?? 0) > 340 { cap -= 0.5 }
+            return font(.medium, cap)
+        }
+        if LiveText.on, !list.isEmpty {
+            let f = cityFont(list), w = Int(ceil(list.map { Renderer.advance(f, $0) }.max() ?? 10)) + 4
+            let imgs = (0..<10).map { (i: Int) -> Bitmap in
+                let b = Bitmap(w, 32)
+                Renderer.drawText(b, list[i < list.count ? i : 0], f, 1, 23, gray)
+                return b
+            }
+            let it = Renderer.Item(6, imgs, 24, sy - 23, type: LiveText.typeCity, align: Align.left, dw: w, dh: 32, sample: LiveText.index(list))
+            it.tag = "sabit_konum"
+            L.items.append(it)
+        } else {
+            let city = ud.string(forKey: "xCity") ?? ""
+            Renderer.drawText(bg, city, cityFont([city]), 25, CGFloat(sy), gray)
         }
 
         // hava: simge, derece, havanın adı. Derecenin solunda bir haneye yer var
@@ -151,6 +173,8 @@ extension FaceCheck {
         let ud = UserDefaults.standard
         guard let t = Gallery.all.first(where: { $0.name == CreamFace.name })?.template else { lines.append("KREM|YOK"); return }
         ud.set(["17:28"], forKey: "xSet"); ud.set(Date(), forKey: "xAt")
+        LiveText.building = ["Mamak, Misket", "Mamak", "Çankaya, Kızılay", "Çankaya"]
+        defer { LiveText.building = nil }
         for (i, v) in [(6, 3, 3, 8), (11, 2, 5, 13), (-12, 73, -14, -10)].enumerated() {
             ud.set(v.0, forKey: "cTemp"); ud.set(v.1, forKey: "cCode"); ud.set(v.2, forKey: "dLo"); ud.set(v.3, forKey: "dHi")
             var d = Design(); d.template = t; d.showWxTime = false; d.wxShort = true; d.showLoc = true; d.showMissed = true
