@@ -367,6 +367,24 @@ extension FaceCheck {
         ud.set(["08:04"], forKey: "xRise"); ud.set(["17:26"], forKey: "xSet")
         for (k, n) in Glass.names.enumerated() {
             guard let t = Gallery.all.first(where: { $0.name == n })?.template else { lines.append("CAM|\(n)|YOK"); continue }
+            if SkyHours.kind(n) != nil {
+                let demos: [(Int, Bool, Bool)] = [(0, true, false), (2, true, false), (3, true, false), (63, true, false), (73, true, false), (45, true, false), (95, true, false),
+                                                  (0, false, true), (2, false, true), (3, false, true), (0, false, false), (2, false, false), (3, false, false)]
+                for (i, q) in demos.enumerated() {
+                    // kar, sis ve fırtına örnek havada ayrı değil: fotoğrafın adı doğrudan verilir
+                    let own = [73: "karli", 45: "sisli", 95: "firtina"][q.0]
+                    WxPreview.now = own == nil ? Gallery.HwDemo(code: q.0, day: q.1, twi: q.2, text: "") : nil
+                    Gallery.skyOverride = own
+                    ud.set(q.0, forKey: "cCode"); ud.set(i == 6 ? -12 : i == 0 ? 24 : 6, forKey: "cTemp")
+                    var d = Design(); d.template = t; d.showMissed = true; d.showWxTime = false; d.linkStyle = 1
+                    let L = Renderer.layout(d, photo: nil), size = Renderer.buildFile(d, photo: nil).count
+                    lines.append("CAM|\(n)|hava=\(q)|resim=\(FaceBuilder.lastImageCount)|bayt=\(size)|\(Renderer.lastSqueeze)|düşen=\(Renderer.lastDropped.joined(separator: ","))|\(Renderer.lastBreakdown)")
+                    if let png = UIImage(cgImage: Renderer.compose(L).cgImage).pngData() { try? png.write(to: dir.appendingPathComponent("zz-hava\(k)-\(i).png")) }
+                }
+                WxPreview.now = nil; Gallery.skyOverride = nil
+                continue
+            }
+            if k < 23, !["Liquid Glass saatlik", "Liquid Glass büyük hava"].contains(n) { continue }   // öbürleri 25.12.2026'da denetlendi
             for g in k < 6 ? [0] : Glass.scenes.contains(n) ? [0, 2] : [0, 2, Glass.photoId] {
                 var d = Design(); d.template = t; d.showMissed = true; d.showWxTime = false; d.glass = g == 0 ? nil : g; d.linkStyle = g % 2
                 ud.set(g == 2 ? -12 : g == 3 ? 24 : g == 4 ? -4 : 6, forKey: "cTemp")

@@ -236,7 +236,7 @@ final class Model: ObservableObject {
         }
         // Hava ekranı: akşam gökyüzü alacakaranlıkta değişir. Saatlik tahmin 3 saatte bir yenilenir (SkyAuto.hoursOld)
         if let data = d.data(forKey: "design"), let des = try? JSONDecoder().decode(Design.self, from: data),
-           Gallery.name(des.template) == "Hava ekranı" {
+           ["Hava ekranı", "Liquid Glass gökyüzü 3"].contains(Gallery.name(des.template) ?? "") {
             return "\(g)-\(WeatherFetcher.dayNow)-t\(WeatherFetcher.twilightNow)"
         }
         // Sade gökyüzü: tahmin yok; yalnız hava grubu, gece/gündüz ve alacakaranlık değişince yenilenir
@@ -247,7 +247,7 @@ final class Model: ObservableObject {
         // Gökyüzü hava: açık gündüzde güneşli ↔ açık geçişinde de kadran yenilensin
         // ve alacakaranlığa girip çıkınca
         if let data = d.data(forKey: "design"), let des = try? JSONDecoder().decode(Design.self, from: data),
-           (Gallery.name(des.template) ?? "").hasPrefix("Gökyüzü hava") {
+           (Gallery.name(des.template) ?? "").hasPrefix("Gökyüzü hava") || Gallery.name(des.template) == "Liquid Glass hava ekranı" {
             return "\(g)-\(WeatherFetcher.dayNow)-g\(g == 0 && WeatherFetcher.sunnyNow)-t\(WeatherFetcher.twilightNow)"
         }
         return "\(g)-\(WeatherFetcher.dayNow)"

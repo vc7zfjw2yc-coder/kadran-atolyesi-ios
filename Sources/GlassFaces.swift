@@ -144,6 +144,43 @@ extension Glass {
             for it in T.items { if it.kind == 4 { fixed.append(it) } else { live.append(it) } }
         }
 
+        /// Çizili altı saatlik tahmin: saat, simge, derece
+        func hours(x x0: CGFloat, step: CGFloat, y: (CGFloat, CGFloat, CGFloat), hour hs: CGFloat, icon iz: Int, temp ts: CGFloat) {
+            let codes = ud.array(forKey: "hCodes") as? [Int] ?? [], hdays = ud.array(forKey: "hDay") as? [Int] ?? [], temps = ud.array(forKey: "hTemp") as? [Int] ?? []
+            let start = ud.integer(forKey: "hStart")
+            var off = (Calendar.current.component(.hour, from: Date()) - start + 24) % 24
+            if off > 11 { off = 0 }
+            for n in 0..<6 {
+                let i = off + 1 + n, x = x0 + CGFloat(n) * step
+                text(String(format: "%02d", (start + i) % 24), hs, x, y.0)
+                if i < codes.count {
+                    let day = i < hdays.count ? hdays[i] == 1 : WeatherFetcher.dayNow
+                    bg.draw(Weather.icon(Weather.iconFor(codes[i], day), iz), x - CGFloat(iz) / 2, y.1 - CGFloat(iz) / 2)
+                }
+                text(i < temps.count ? "\(temps[i])°" : "--", ts, x + (i < temps.count ? 3 : 0), y.2)
+            }
+        }
+        /// Çizili üç günlük tahmin: gün, simge, en düşük, çubuk, en yüksek
+        func daily(y y0: CGFloat, step: CGFloat, size: CGFloat, icon iz: Int, day xd: CGFloat, iconX: CGFloat, lowX: CGFloat, bar: (CGFloat, CGFloat), highX: CGFloat) {
+            var fc = ((ud.array(forKey: "xFc") as? [[Int]]) ?? []).filter { $0.count >= 4 }
+            let today = Templates.now().dow
+            if let i = fc.firstIndex(where: { $0[3] == today }), i > 0 { fc = Array(fc[i...]) }
+            let lo = fc.map { $0[2] }.min() ?? 0, hi = fc.map { $0[1] }.max() ?? 1, c = bg.ctx, x0 = bar.0, x1 = bar.1
+            func px(_ t: Int) -> CGFloat { x0 + (x1 - x0) * CGFloat(t - lo) / CGFloat(max(1, hi - lo)) }
+            for (n, r) in fc.prefix(3).enumerated() {
+                let y = y0 + CGFloat(n) * step
+                text(n == 0 ? "Bugün" : ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"][((r[3] % 7) + 7) % 7], size, xd, y, Align.left)
+                bg.draw(Weather.icon(Weather.iconFor(r[0], true), iz), iconX - CGFloat(iz) / 2, y - CGFloat(iz) / 2)
+                text("\(r[2])°", size, lowX, y, Align.right)
+                c.setFillColor(UIColor(white: 1, alpha: 0.22).cgColor)
+                c.addPath(UIBezierPath(roundedRect: CGRect(x: x0, y: y - 3, width: x1 - x0, height: 6), cornerRadius: 3).cgPath); c.fillPath()
+                let a = min(px(r[2]), x1 - 8), b = max(px(r[1]), a + 8)
+                c.setFillColor(Glass.color(0xFFD166).cgColor)
+                c.addPath(UIBezierPath(roundedRect: CGRect(x: a, y: y - 3, width: b - a, height: 6), cornerRadius: 3).cgPath); c.fillPath()
+                text("\(r[1])°", size, highX, y, Align.right)
+            }
+        }
+
         // MARK: öbür bilgiler
 
         func city(_ size: CGFloat, cx: Int, cy: Int, maxW: Int) {
@@ -233,20 +270,7 @@ extension Glass {
         let k = Sheet(s, dark: dark, open: [CGRect(x: 40, y: 80, width: 330, height: 135)], [(CGRect(x: 82, y: 20, width: 196, height: 46), 23), (CGRect(x: 288, y: 20, width: 46, height: 46), 23), (box, 38),
                                       (CGRect(x: 46, y: 394, width: 84, height: 84), 42), (CGRect(x: 140, y: 394, width: 130, height: 84), 42), (CGRect(x: 280, y: 394, width: 84, height: 84), 42)])
         // altı saatlik tahmin çizilidir, 3 saatte bir kadran yenilenir (SkyAuto.hoursOld)
-        let ud = UserDefaults.standard
-        let codes = ud.array(forKey: "hCodes") as? [Int] ?? [], hdays = ud.array(forKey: "hDay") as? [Int] ?? [], temps = ud.array(forKey: "hTemp") as? [Int] ?? []
-        let start = ud.integer(forKey: "hStart")
-        var off = (Calendar.current.component(.hour, from: Date()) - start + 24) % 24
-        if off > 11 { off = 0 }
-        for n in 0..<6 {
-            let i = off + 1 + n, x = CGFloat(60 + n * 58)
-            k.text(String(format: "%02d", (start + i) % 24), 20, x, 263)
-            if i < codes.count {
-                let day = i < hdays.count ? hdays[i] == 1 : WeatherFetcher.dayNow
-                k.bg.draw(Weather.icon(Weather.iconFor(codes[i], day), 42), x - 21, 285)
-            }
-            k.text(i < temps.count ? "\(temps[i])°" : "--", 23, x + (i < temps.count ? 3 : 0), 353)
-        }
+        k.hours(x: 60, step: 58, y: (263, 306, 353), hour: 20, icon: 42, temp: 23)
         k.city(24, cx: 180, cy: 43, maxW: 178)
         k.link(19, cx: 311, cy: 43)
         k.date(25, cy: 91)

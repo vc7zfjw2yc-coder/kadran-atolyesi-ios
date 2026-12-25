@@ -22,9 +22,11 @@ extension Glass {
         ("Liquid Glass vitray", true, { stained($0, $1) }),
         ("Liquid Glass hareket", false, { activity($0, $1) }),
         ("Liquid Glass iki hap", true, { pills2($0, $1) }),
+        ("Liquid Glass gökyüzü 3", true, { sky3($0, $1) }),
+        ("Liquid Glass hava ekranı", true, { screen($0, $1) }),
     ]
     /// Manzarası kendisine ait olanlar: arka plan seçimi yok
-    static let scenes: Set<String> = ["Liquid Glass yağmur", "Liquid Glass ay", "Liquid Glass vitray"]
+    static let scenes: Set<String> = ["Liquid Glass yağmur", "Liquid Glass ay", "Liquid Glass vitray", "Liquid Glass gökyüzü 3", "Liquid Glass hava ekranı"]
     static let green = UIColor(red: 0.29, green: 0.89, blue: 0.48, alpha: 1)
 
     private static func R(_ x: CGFloat, _ y: CGFloat, _ w: CGFloat, _ h: CGFloat, _ r: CGFloat) -> (CGRect, CGFloat) { (CGRect(x: x, y: y, width: w, height: h), r) }
@@ -110,24 +112,7 @@ extension Glass {
         k.number(DataType.battery, 24, cx: 334, cy: 47, sample: 80)
         k.city(26, cx: 205, cy: 100, maxW: 300)
 
-        var fc = (ud.array(forKey: "xFc") as? [[Int]]) ?? []
-        let today = Templates.now().dow
-        if let i = fc.firstIndex(where: { $0.count >= 4 && $0[3] == today }), i > 0 { fc = Array(fc[i...]) }
-        fc = fc.filter { $0.count >= 4 }
-        let lo = fc.map { $0[2] }.min() ?? 0, hi = fc.map { $0[1] }.max() ?? 1, c = k.bg.ctx, x0: CGFloat = 232, x1: CGFloat = 312
-        func px(_ t: Int) -> CGFloat { x0 + (x1 - x0) * CGFloat(t - lo) / CGFloat(max(1, hi - lo)) }
-        for (n, r) in fc.prefix(3).enumerated() {
-            let y = CGFloat(352 + n * 47)
-            k.text(n == 0 ? "Bugün" : ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"][((r[3] % 7) + 7) % 7], 23, 48, y, Align.left)
-            k.bg.draw(Weather.icon(Weather.iconFor(r[0], true), 34), 134, y - 17)
-            k.text("\(r[2])°", 23, 220, y, Align.right)
-            c.setFillColor(UIColor(white: 1, alpha: 0.22).cgColor)
-            c.addPath(UIBezierPath(roundedRect: CGRect(x: x0, y: y - 3, width: x1 - x0, height: 6), cornerRadius: 3).cgPath); c.fillPath()
-            let a = min(px(r[2]), x1 - 8), b = max(px(r[1]), a + 8)
-            c.setFillColor(color(0xFFD166).cgColor)
-            c.addPath(UIBezierPath(roundedRect: CGRect(x: a, y: y - 3, width: b - a, height: 6), cornerRadius: 3).cgPath); c.fillPath()
-            k.text("\(r[1])°", 23, 366, y, Align.right)
-        }
+        k.daily(y: 352, step: 47, size: 23, icon: 34, day: 48, iconX: 151, lowX: 220, bar: (232, 312), highX: 366)
         return k.layout
     }
 
@@ -542,6 +527,60 @@ extension Glass {
         k.date(24, cy: 36)
         k.pill(44, cx: 222, cy: 434); k.number(DataType.battery, 27, cx: 272, cy: 434, sample: 80)
         k.link(19, cx: 336, cy: 434)
+        return k.layout
+    }
+
+    // MARK: Gökyüzü hava 3 sabit'in camlısı
+
+    /// Düzeni ve gökyüzü resimleri Gökyüzü hava 3 sabit'ten; gökyüzü değişince kadran bir kez yenilenir (SkyAuto)
+    static func sky3(_ s: Design, _ dark: Bool) -> Renderer.Layout {
+        let k = Sheet(s, dark: dark, scene: { _ = Gallery.hwSky($0, real: true, moon: CGPoint(x: 340, y: 236)) },
+                      [R(20, 18, 80, 80, 40), R(110, 22, 190, 72, 36), R(310, 18, 80, 80, 40), R(24, 108, 362, 270, 56), R(42, 392, 84, 84, 42), R(163, 392, 84, 84, 42), R(284, 392, 84, 84, 42)])
+        k.icon(48, 350, 58)
+        k.words(26, cx: 205, cy: 277, maxW: 320)
+        k.lowHigh(23, cx: 205, cy: 309)
+        k.stamp(20, cx: 205, cy: 341)
+        k.ring(72, 6, 25, cx: 60, cy: 58)
+        k.clock(54, cy: 58, maxW: 166)
+        k.city(26, cx: 205, cy: 138, maxW: 310)
+        k.temp(110, cx: 205, cy: 207)
+        // UV ve nem çizilidir (gönderildiği andaki değer)
+        let e = Gallery.wxExtra(), c = k.bg.ctx
+        let uv = WeatherFetcher.dayNow ? max(0, k.ud.object(forKey: "cUV") as? Int ?? e.uv) : 0, hum = max(0, min(100, e.hum))
+        func dial(_ cx: CGFloat, _ part: CGFloat, _ col: UIColor, _ t: String, _ label: String) {
+            c.setLineCap(.round); c.setLineWidth(6)
+            c.setStrokeColor(UIColor(white: 1, alpha: 0.24).cgColor); c.strokeEllipse(in: CGRect(x: cx - 34, y: 400, width: 68, height: 68))
+            if part > 0 {
+                c.setStrokeColor(col.cgColor)
+                c.addArc(center: CGPoint(x: cx, y: 434), radius: 34, startAngle: -.pi / 2, endAngle: -.pi / 2 + 2 * .pi * min(0.9999, part), clockwise: false); c.strokePath()
+            }
+            k.text(t, 21, cx, 428); k.text(label, 13, cx, 449)
+        }
+        dial(84, CGFloat(uv) / 11, green, "\(uv)", "UV")
+        dial(326, CGFloat(hum) / 100, color(0x5CC8FF), "%\(hum)", "NEM")
+        k.link(20, cx: 205, cy: 434, maxW: 46)
+        return k.layout
+    }
+
+    // MARK: Hava ekranı'nın camlısı
+
+    /// Zemin havanın gerçek gökyüzü fotoğrafı; saatlik ve günlük tahmin cam kartlarda. 3 saatte bir yenilenir (SkyAuto.hoursOld)
+    static func screen(_ s: Design, _ dark: Bool) -> Renderer.Layout {
+        let k = Sheet(s, dark: dark, open: [CGRect(x: 90, y: 72, width: 230, height: 80), CGRect(x: 90, y: 152, width: 230, height: 90)], scene: { b in
+            if let im = Gallery.skyPhoto("wx2") { b.draw(im, CGRect(x: 0, y: 0, width: Renderer.W, height: Renderer.H)) } else { _ = Gallery.hwSky(b, real: true) }
+        }, [R(24, 16, 362, 48, 24), R(16, 250, 378, 112, 36), R(16, 370, 378, 118, 40)])
+        k.words(27, cx: 205, cy: 203, maxW: 320)
+        k.lowHigh(22, cx: 205, cy: 231)
+        k.text("Hava Koşulları", 16, 40, 269, Align.left)
+        k.stamp(17, cx: 372, cy: 269, align: Align.right)
+        k.hours(x: 60, step: 58, y: (290, 316, 343), hour: 18, icon: 30, temp: 19)
+        k.daily(y: 395, step: 34, size: 20, icon: 28, day: 50, iconX: 142, lowX: 202, bar: (216, 306), highX: 360)
+        k.clock(30, cx: 106, cy: 40, maxW: 100)
+        k.link(16, cx: 205, cy: 40)
+        k.pill(36, cx: 296, cy: 40)
+        k.number(DataType.battery, 22, cx: 338, cy: 40, sample: 80)
+        k.city(27, cx: 205, cy: 85, maxW: 310)
+        k.temp(84, cx: 205, cy: 142)
         return k.layout
     }
 }
