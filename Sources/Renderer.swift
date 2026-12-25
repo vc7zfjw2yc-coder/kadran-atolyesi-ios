@@ -916,7 +916,7 @@ enum Renderer {
         }
         // kendi katmanların (yazı, şekil): ortada başlar, sürüklenir
         if let cv = s.cv, !Renderer.bare(s.template) {
-            for l in cv.layers {
+            for l in cv.layers(on: s.template) {
                 let img = Gallery.layerImage(l)
                 let it = Item(4, [img], W / 2 - img.w / 2, H / 2 - img.h / 2)
                 it.tag = "L\(l.id)"

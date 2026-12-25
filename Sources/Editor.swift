@@ -9,6 +9,7 @@ struct Layer: Codable, Identifiable, Equatable {
     var color: [Int] = [255, 255, 255]
     var w: Int = 80        // yazı için punto, şekiller için genişlik
     var h: Int = 80
+    var owner: Int? = nil  // eklendiği kadran: şekil yalnız onda görünür
     static let kinds = ["Yazı", "Daire", "Halka", "Kutu", "Çizgi"]
 }
 
@@ -17,8 +18,13 @@ struct CanvasSpec: Codable, Equatable {
     var c1: [Int] = [40, 30, 90]
     var c2: [Int] = [6, 6, 10]
     var analog = false
-    var layers: [Layer] = []
+    var layers: [Layer] = []           // eklendiği kadran belli olmayan eski katmanlar (owner == nil) yalnız Boş tuvalde kalır
     var tints: [String: [Int]] = [:]   // öğe anahtarı → renk
+    /// Bu kadranda görünen katmanlar
+    func layers(on t: Int) -> [Layer] {
+        let canvas = Gallery.name(t) == "Boş tuval"
+        return layers.filter { $0.owner == t || ($0.owner == nil && canvas) }
+    }
 }
 
 extension UIColor {
@@ -131,7 +137,7 @@ struct EditorView: View {
                         Button("Boş tuvalle başla") {
                             if let t = Gallery.all.first(where: { $0.name == "Boş tuval" })?.template { m.d.template = t }
                         }.buttonStyle(Pill(fill: acc))
-                        note("Katmanlar ve öğe renkleri her kadranda çalışır; zemin ve ibreli saat seçeneği yalnız Boş tuvalde.")
+                        note("Eklediğin yazı ve şekil yalnız bu kadranda görünür, öbürlerine geçmez; zemin ve ibreli saat seçeneği yalnız Boş tuvalde.")
                     }
 
                     if isCanvas {
@@ -159,6 +165,7 @@ struct EditorView: View {
                                 setCv { c in
                                     let id = (c.layers.map { $0.id }.max() ?? 0) + 1
                                     var l = Layer(id: id, kind: k)
+                                    l.owner = m.d.template
                                     if k == 0 { l.text = "Yazı"; l.w = 72 }
                                     if k == 4 { l.w = 200; l.h = 40 }
                                     c.layers.append(l)
@@ -168,7 +175,7 @@ struct EditorView: View {
                             .background(Capsule().fill(Color.tone(0.16)))
                         }
                     }
-                    ForEach(cv.layers) { l in
+                    ForEach(cv.layers(on: m.d.template)) { l in
                         VStack(alignment: .leading, spacing: 6) {
                             HStack {
                                 Text(Layer.kinds[l.kind]).font(.subheadline.weight(.semibold))

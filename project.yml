@@ -44,6 +44,9 @@ targets:
           - FiraSans-ExtraLight.ttf
           - AnonymousPro-Bold.ttf
           - CrimsonText-Bold.ttf
+          - BarlowSemiCondensed-Light.ttf
+          - Barlow-Bold.ttf
+          - Gidole-Regular.ttf
         UILaunchScreen: {}
         NSSupportsLiveActivities: true
         CFBundleURLTypes:
