@@ -135,7 +135,7 @@ extension Glass {
             while fs > 13, Renderer.advance(Gallery.hwSys(fs, .semibold), t) > CGFloat(maxW) { fs -= 1 }
             text(t, fs, CGFloat(cx), CGFloat(cy))
         }
-        func link(_ size: CGFloat, cx: Int, cy: Int, maxW: Int = 34) {
+        func link(_ size: Int, cx: Int, cy: Int, maxW: Int = 34) {
             var li = Renderer.linkIcons(size)
             let k = min(1, CGFloat(maxW) / CGFloat(max(1, li[0].w)))
             if k < 1 { li = li.map { $0.scaled(max(1, Int(CGFloat($0.w) * k)), max(1, Int(CGFloat($0.h) * k))) } }
