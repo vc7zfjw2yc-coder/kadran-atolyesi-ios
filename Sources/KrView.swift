@@ -93,7 +93,6 @@ struct KrView: View {
 /// Denetim: iki Kr kadranının resmi ve saate gidecek dosyası
 extension FaceCheck {
     static func kr(_ lines: inout [String], _ dir: URL) {
-        lines.append("KR|yazı tipi|" + ["Barlow-SemiBold", "Barlow-Regular"].map { "\($0)=\(UIFont(name: $0, size: 20) != nil)" }.joined(separator: " "))
         for f in KrFace.allCases {
             let m = f.make()
             lines.append("KR|\(f.name)|bayt=\(m.file.count)|sorun=\(KrDial.problem(m.file) ?? "yok")")

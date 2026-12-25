@@ -169,6 +169,11 @@ enum KrFace: Int, CaseIterable, Identifiable {
             let f = UIFont(name: n, size: 100) ?? UIFont.systemFont(ofSize: 100, weight: .semibold)
             return f.withSize(cap * 100 / f.capHeight)
         }
+        /// KS Pro'nun hava kadranlarındaki yazı (iPhone'un kendi yazısı)
+        func sys(_ w: UIFont.Weight, _ cap: CGFloat) -> UIFont {
+            let f = UIFont.systemFont(ofSize: 100, weight: w)
+            return UIFont.systemFont(ofSize: cap * 100 / f.capHeight, weight: w)
+        }
         func text(_ t: String, _ f: UIFont, _ x: CGFloat, _ base: CGFloat, _ c: UIColor = .white, center: Bool = false) {
             Renderer.drawText(bg, t, f, center ? x - Renderer.advance(f, t) / 2 : x, base, c)
         }
@@ -285,15 +290,15 @@ enum KrFace: Int, CaseIterable, Identifiable {
         }
 
         func sky(_ hh: String, _ mm: String, _ dd: String, _ wd: Int, _ mo: Int, _ temp: String) {
-            let b = Bitmap(Renderer.W, Renderer.H), n = "Barlow-SemiBold"
+            let b = Bitmap(Renderer.W, Renderer.H)
             _ = Gallery.hwSky(b, real: true, moon: CGPoint(x: 296, y: 148))
             bg.draw(b.cgImage, CGRect(x: -25, y: -56, width: Renderer.W, height: Renderer.H))
             bg.ctx.setFillColor(UIColor(white: 0, alpha: 0.24).cgColor); bg.ctx.fill(CGRect(x: 0, y: 0, width: S, height: S))
-            text(KrFace.city, font(n, 17), 180, 52, center: true)
-            text("adım", font("Barlow-Regular", 12), 257, 287, UIColor(white: 0.86, alpha: 1))
-            let big = font(n, 66), bw = Int(ceil((0..<10).map { Renderer.advance(big, String($0)) }.max() ?? 50)), x0 = 180 - (4 * bw + 22) / 2
+            text(KrFace.city, sys(.regular, 17), 180, 52, center: true)
+            text("adım", sys(.regular, 11), 257, 287, UIColor(white: 0.86, alpha: 1))
+            let big = sys(.light, 66), bw = Int(ceil((0..<10).map { Renderer.advance(big, String($0)) }.max() ?? 50)), x0 = 180 - (4 * bw + 22) / 2
             bg.ctx.setFillColor(UIColor.white.cgColor)
-            for y in [202, 169] { bg.ctx.fillEllipse(in: CGRect(x: x0 + 2 * bw + 5, y: y, width: 12, height: 12)) }
+            for y in [202, 169] { bg.ctx.fillEllipse(in: CGRect(x: x0 + 2 * bw + 6, y: y, width: 10, height: 10)) }
             shot = bg.copy()
 
             let set = digits(big, 66, cell: bw)
@@ -306,16 +311,16 @@ enum KrFace: Int, CaseIterable, Identifiable {
             let k: Int
             switch code { case 0: k = 0; case 1, 2: k = 1; case 3: k = 2; case 45, 48: k = 14; case 51...57: k = 3; case 65, 82: k = 6; case 61...67, 80, 81: k = 4; case 71...77, 85, 86: k = 9; default: k = 5 }
             add(KrDial.T.weather, icons, 104, 72, shown: [(k, 104)])
-            let tf = font(n, 38), td = digits(tf, 38)
+            let tf = sys(.light, 38), td = digits(tf, 38)
             number(KrDial.T.temp, td, 170, 118, cap: 38, max: tempCells, value: temp)
             let deg = ["°", "°"].map { (t: String) -> Bitmap in let q = Bitmap(24, 58); Renderer.drawText(q, t, tf, 0, 55, .white); return q }
             let dx = 170 + tempCells * td[0].w + 1
             add(KrDial.T.tempUnit, deg, dx, 118 - 55, shown: [(0, dx)])
             // Cum 25 Ara
-            let f = font(n, 18), dn = digits(f, 18), wn = words(weekdays(false), f, 18, align: 1), mn = words(months(false), f, 18, align: -1)
+            let f = sys(.medium, 17), dn = digits(f, 17), wn = words(weekdays(false), f, 18, align: 1), mn = words(months(false), f, 18, align: -1)
             let x1 = 180 - dn[0].w
             add(KrDial.T.weekday, wn, x1 - 7 - wn[0].w, 248 - 26, shown: [(wd, x1 - 7 - wn[0].w)])
-            number(KrDial.T.day, dn, x1, 248, cap: 18, max: 2, value: dd)
+            number(KrDial.T.day, dn, x1, 248, cap: 17, max: 2, value: dd)
             add(KrDial.T.monthName, mn, 180 + dn[0].w + 7, 248 - 26, shown: [(mo, 180 + dn[0].w + 7)])
             // pil: 5 kademe
             let bat = (0..<5).map { (i: Int) -> Bitmap in
@@ -328,9 +333,9 @@ enum KrFace: Int, CaseIterable, Identifiable {
                 return q
             }
             add(KrDial.T.battery, bat, 92, 271, shown: [(4, 92)])
-            let sn = digits(font(n, 16), 16)
-            number(KrDial.T.batteryNum, sn, 132, 287, cap: 16, max: 3, value: "83", centered: true)
-            number(KrDial.T.steps, sn, 182, 287, cap: 16, max: 5, value: "6248", centered: true)
+            let sn = digits(sys(.semibold, 15), 15)
+            number(KrDial.T.batteryNum, sn, 132, 287, cap: 15, max: 3, value: "83", centered: true)
+            number(KrDial.T.steps, sn, 182, 287, cap: 15, max: 5, value: "6248", centered: true)
         }
     }
 }
