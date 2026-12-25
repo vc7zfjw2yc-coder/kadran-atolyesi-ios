@@ -81,7 +81,7 @@ extension ContentView {
 
     @ViewBuilder var showToggles: some View {
         if (Gallery.name(m.d.template) ?? "").hasPrefix("Meşhur yer") { landmarkCard }
-        if Glass.isGlass(m.d.template) { glassCard }
+        if Glass.isGlass(m.d.template), !Glass.scenes.contains(Gallery.name(m.d.template) ?? "") { glassCard }
         VStack(alignment: .leading, spacing: 10) {
             group("Temel")
             baseCard

@@ -231,7 +231,7 @@ final class Model: ObservableObject {
            Gallery.name(des.template) == LiveSky.faceName { return "canli" }
         // Güneş yolu: güneşin yeri kadrana çizili; 2 saatte bir kadran yenilensin
         if let data = d.data(forKey: "design"), let des = try? JSONDecoder().decode(Design.self, from: data),
-           Gallery.name(des.template) == "Güneş yolu" || Gallery.name(des.template) == "Modüler tahmin" {
+           ["Güneş yolu", "Liquid Glass güneş yolu"].contains(Gallery.name(des.template) ?? "") || Gallery.name(des.template) == "Modüler tahmin" {
             return "\(g)-\(WeatherFetcher.dayNow)-s\(Calendar.current.component(.hour, from: Date()) / 2)"
         }
         // Hava ekranı: akşam gökyüzü alacakaranlıkta değişir. Saatlik tahmin 3 saatte bir yenilenir (SkyAuto.hoursOld)

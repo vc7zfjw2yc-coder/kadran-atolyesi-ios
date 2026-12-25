@@ -8,9 +8,9 @@ import CoreImage
 /// Hava simgesi ve yazısı güncelleme saatiyle aynı kanalı kullandığı için çizilidir, hava değişince kadran yenilenir (WxStamp).
 /// Design: Ali Kıyak
 enum Glass {
-    static let names = ["Liquid Glass", "Liquid Glass koyu"] + family.map { $0.name }
+    static let names = ["Liquid Glass", "Liquid Glass koyu"] + family.map { $0.name } + family2.map { $0.name }
     /// Kendi rengi koyu olan kadranlar
-    static func isDark(_ name: String) -> Bool { name.hasSuffix("koyu") || family.contains { $0.name == name && $0.dark } }
+    static func isDark(_ name: String) -> Bool { name.hasSuffix("koyu") || (family + family2).contains { $0.name == name && $0.dark } }
     static func isGlass(_ t: Int) -> Bool { names.contains(Gallery.name(t) ?? "") }
     static let photoId = 9
 
@@ -39,6 +39,13 @@ enum Glass {
     static func tick() {
         let ud = UserDefaults.standard, t = Model.shared.d.template
         guard isGlass(t), ud.object(forKey: "faceTpl") as? Int == t, !ud.bool(forKey: "facePending") else { return }
+        // hafta şeridi, ay evresi ve günlük tahmin çizilidir: gün değişince kadran bir kez yenilenir
+        if ["Liquid Glass hafta", "Liquid Glass ay", "Liquid Glass büyük hava"].contains(Gallery.name(t) ?? ""), let last = ud.object(forKey: "lastFace") as? Date,
+           !Calendar.current.isDateInToday(last) {
+            Model.keepLog("Gün değişti: kadran yenilenecek")
+            ud.set(true, forKey: "facePending")
+            return
+        }
         let was = ud.integer(forKey: "faceCells"), now = cellsNow
         guard was > 0, now != was else { return }
         if now < was, Date().timeIntervalSince(ud.object(forKey: "lastFace") as? Date ?? .distantPast) < 3600 { return }
@@ -93,7 +100,7 @@ enum Glass {
     // MARK: cam
 
     /// Kartları arka planın üstüne cam gibi çizer
-    static func panes(_ b: Bitmap, _ rects: [(CGRect, CGFloat)], dark: Bool) {
+    static func panes(_ b: Bitmap, _ rects: [(CGRect, CGFloat)], dark: Bool, tint shade2: UIColor? = nil) {
         let W = CGFloat(b.w), H = CGFloat(b.h), c = b.ctx
         guard let frost = blur(b, 8, saturation: 1.4) else { return }
         // kartların altındaki yumuşak gölge
@@ -121,6 +128,7 @@ enum Glass {
             let v = 0.299 * m.0 + 0.587 * m.1 + 0.114 * m.2
             let shade = max(0.05, min(0.6, 1 - 0.44 / max(0.01, v)))
             c.setFillColor(UIColor(white: 0, alpha: shade).cgColor); c.fill(r)
+            if let t2 = shade2 { c.setFillColor(t2.cgColor); c.fill(r) }
             if let g = grad(tint) { c.drawLinearGradient(g, start: a, end: z, options: [.drawsBeforeStartLocation, .drawsAfterEndLocation]) }
             // kenarın içindeki ışıma
             for w: CGFloat in [16, 9, 4] {
@@ -156,9 +164,9 @@ enum Glass {
     }
 
     /// Rakamlar: hücre yazının kendi genişliğinde (hazır setler 4 piksel açık durur)
-    static func digits(_ f: UIFont) -> (imgs: [Bitmap], w: Int, h: Int) {
+    static func digits(_ f: UIFont, cell: Int? = nil) -> (imgs: [Bitmap], w: Int, h: Int) {
         let mw = (0..<10).map { Renderer.advance(f, String($0)) }.max() ?? 10
-        let w = Int(ceil(mw)) + 1, h = Int(ceil(Renderer.glyphHeight(f, "0"))) + 8
+        let w = cell ?? Int(ceil(mw)) + 1, h = Int(ceil(Renderer.glyphHeight(f, "0"))) + 8
         return ((0..<10).map { (i: Int) -> Bitmap in
             let b = Bitmap(w, h)
             Gallery.hwText(b, String(i), f, CGFloat(w) / 2, CGFloat(h) / 2, .white)
@@ -354,10 +362,12 @@ extension FaceCheck {
         Gallery.hwGrad(ph, [(0, Glass.color(0x8FC7F5)), (1, Glass.color(0xF6FAFF))])
         ph.ctx.setFillColor(UIColor.white.cgColor); ph.ctx.fillEllipse(in: CGRect(x: 560, y: 120, width: 220, height: 220))
         ph.ctx.setFillColor(Glass.color(0x4F9A3C).cgColor); ph.ctx.fillEllipse(in: CGRect(x: -300, y: 720, width: 1500, height: 900))
-        let photo = UIImage(cgImage: ph.cgImage)
+        let photo = UIImage(cgImage: ph.cgImage), dow = Templates.now().dow
+        ud.set([[61, 13, 4, dow], [61, 9, 2, (dow + 1) % 7], [2, 8, 3, (dow + 2) % 7]], forKey: "xFc")
+        ud.set(["08:04"], forKey: "xRise"); ud.set(["17:26"], forKey: "xSet")
         for (k, n) in Glass.names.enumerated() {
             guard let t = Gallery.all.first(where: { $0.name == n })?.template else { lines.append("CAM|\(n)|YOK"); continue }
-            for g in k < 2 ? [0, Glass.photoId] : [0, 2, 3, Glass.photoId] {
+            for g in k < 6 ? [0] : Glass.scenes.contains(n) ? [0, 2] : [0, 2, Glass.photoId] {
                 var d = Design(); d.template = t; d.showMissed = true; d.showWxTime = false; d.glass = g == 0 ? nil : g; d.linkStyle = g % 2
                 ud.set(g == 2 ? -12 : g == 3 ? 24 : g == 4 ? -4 : 6, forKey: "cTemp")
                 MissedCalls.count = g % 3 == 0 ? 0 : 5

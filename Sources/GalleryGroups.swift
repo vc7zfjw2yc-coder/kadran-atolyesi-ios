@@ -24,7 +24,7 @@ enum GalleryGroup: String, CaseIterable, Identifiable {
     /// Alt bölümler (boşsa bölüm tek liste)
     var subs: [String] {
         switch self {
-        case .wx: return ["Gökyüzü", "Tahminli", "Bilgili", "Harita", "Deneme"]
+        case .wx: return ["Gökyüzü", "Tahminli", "Liquid Glass", "Bilgili", "Harita", "Deneme"]
         case .apple: return ["Modüler", "Analog", "Dijital", "Çelik kordon"]
         case .brand: return ["Huawei", "Samsung", "Garmin", "Amazfit", "Xiaomi", "Fitbit"]
         case .other: return ["Araba", "Doğa", "Uzay", "Deneme"]
@@ -40,7 +40,7 @@ enum GalleryGroup: String, CaseIterable, Identifiable {
         "Hava ve gün kartı", "Hava şeritli dijital", "Dişli hava", "Güneşli hava", "Turuncu çift pil", "Mavi halka hava",
         "Analog ve saatlik yağış", "Hava kartı ve halkalar", "Süper Hava", "Etkinlik paneli"]
     private static let map: Set<String> = ["Harita", "Harita Pro", "Meşhur yer", "Meşhur yer büyük"]
-    private static let info: Set<String> = ["Liquid Glass", "Liquid Glass koyu", "Liquid Glass saatlik", "Liquid Glass analog", "Liquid Glass ızgara", "Liquid Glass yan panel", "Hava modüler", "Hava dev simge", "Saat ve hava kartları", "Hava ve halkalar", "Hava kartı ve değerler"]
+    private static let info: Set<String> = ["Hava modüler", "Hava dev simge", "Saat ve hava kartları", "Hava ve halkalar", "Hava kartı ve değerler"]
     private static let tests: Set<String> = ["Hareket denemesi", "Veri bulucu (deneme)", "Veri bulucu 2 (deneme)", "Veri bulucu 3 (deneme)",
         "Veri bulucu 4 (deneme)", "Veri bulucu 5 (deneme)"]
     private static let hands: Set<String> = ["Analog takvim", "Birlik ışıkları", "Siyah altın rakamlı", "Krem analog", "Mor gradyan analog", "İkili analog dijital", "Okyanus mavisi analog",
@@ -58,6 +58,7 @@ enum GalleryGroup: String, CaseIterable, Identifiable {
         let n = t.name
         if fixedSky(n) { return (.wx, "Deneme") }
         if tests.contains(n) { return (.other, "Deneme") }
+        if n.hasPrefix("Liquid Glass") { return (.wx, "Liquid Glass") }
         if sky.contains(n) { return (.wx, "Gökyüzü") }
         if forecast.contains(n) { return (.wx, "Tahminli") }
         if map.contains(n) { return (.wx, "Harita") }

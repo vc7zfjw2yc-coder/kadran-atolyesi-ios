@@ -90,7 +90,7 @@ extension Gallery {
         (LiveSky.faceName, catNewApple7, { ngLiveSky($0) }),
         ("Liquid Glass", catNewApple7, { Glass.layout($0, dark: false) }),
         ("Liquid Glass koyu", catNewApple7, { Glass.layout($0, dark: true) }),
-    ] + Glass.family.map { (f) -> (String, String, Build) in (f.name, catNewApple7, { (d: Design) in f.make(d, f.dark) }) }
+    ] + (Glass.family + Glass.family2).map { (f) -> (String, String, Build) in (f.name, catNewApple7, { (d: Design) in f.make(d, f.dark) }) }
     static let extra38Names = extra38.map { $0.0 }
 
     /// Bir resmin bir bölgesi

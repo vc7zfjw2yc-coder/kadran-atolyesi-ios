@@ -17,9 +17,10 @@ extension Glass {
         var fixed: [Renderer.Item] = [], live: [Renderer.Item] = [], top: [Renderer.Item] = []
         let now: Int, cells: Int
         /// `open`: camın dışında, doğrudan zemine yazılan yerler. Zemin orada parlaksa (açık renkli fotoğraf) beyaz yazı okunsun diye tamamı koyulaşır.
-        init(_ s: Design, dark: Bool, open: [CGRect] = [], _ rects: [(CGRect, CGFloat)]) {
+        init(_ s: Design, dark: Bool, open: [CGRect] = [], scene: ((Bitmap) -> Void)? = nil, tint: UIColor? = nil, _ rects: [(CGRect, CGFloat)]) {
             self.s = s
-            let b = Glass.backdrop(s, dark: dark)
+            let b = scene == nil ? Glass.backdrop(s, dark: dark) : Bitmap(Renderer.W, Renderer.H)
+            scene?(b)
             let v = open.map { (r: CGRect) -> CGFloat in
                 let m = AppleMissed.bgColor(b, r)
                 return 0.299 * m.0 + 0.587 * m.1 + 0.114 * m.2
@@ -28,7 +29,7 @@ extension Glass {
                 b.ctx.setFillColor(UIColor(white: 0, alpha: min(0.6, 1 - 0.5 / v)).cgColor)
                 b.ctx.fill(CGRect(x: 0, y: 0, width: Renderer.W, height: Renderer.H))
             }
-            Glass.panes(b, rects, dark: dark)
+            Glass.panes(b, rects, dark: dark, tint: tint)
             bg = b
             now = UserDefaults.standard.object(forKey: "cTemp") as? Int ?? (UserDefaults.standard.array(forKey: "hTemp") as? [Int])?.first ?? 21
             cells = Glass.cells(now)
@@ -108,19 +109,38 @@ extension Glass {
         }
         /// Simge ve yanında derece, birlikte ortalı
         func weather(icon iz0: Int, _ size: CGFloat, cx: Int, cy: Int) {
+            weatherIconFirst(icon: iz0, size, cx: cx, cy: cy)
+        }
+        /// Simge zemine gömülecek (fixed) listeye, derece canlıya yazılır; çağrıldığı sıra önemli değildir
+        func weatherIconFirst(icon iz0: Int, _ size: CGFloat, cx: Int, cy: Int) {
             let iz = cells == 3 ? iz0 * 7 / 10 : iz0, gap = max(4, iz0 / 9)
             let d = Glass.digits(Gallery.hwSys(size, .semibold)), deg = Int(Renderer.advance(Gallery.hwSys(size, .semibold), "°"))
             let x = cx - (iz + gap + cells * d.w + deg) / 2
             icon(iz, x + iz / 2, cy)
             temp(size, right: x + iz + gap + cells * d.w, cy: cy, digits: d)
         }
+        /// Havanın adı ("Bulutlu"); sonuna sabit bir yazı eklenebilir
+        func words(_ size: CGFloat, cx: Int, cy: Int, maxW: Int, align: Int = Align.center, suffix: String = "") {
+            let h = Int(size * 1.5)
+            let imgs = Weather.liveNames.map { (n: String) -> Bitmap in
+                let t = n + suffix
+                var fs = size
+                while fs > 13, Renderer.advance(Gallery.hwSys(fs, .semibold), t) > CGFloat(maxW - 4) { fs -= 0.5 }
+                let b = Bitmap(maxW, h)
+                Gallery.hwText(b, t, Gallery.hwSys(fs, .semibold), align == Align.right ? CGFloat(maxW) - 2 : CGFloat(maxW) / 2, CGFloat(h) / 2, .white, align: align)
+                return b
+            }
+            let it = Renderer.Item(5, imgs, align == Align.right ? cx - maxW + 2 : cx - maxW / 2, cy - h / 2, type: Weather.typeIcon, sample: WxStamp.nowSlot)
+            it.tag = "sabit_hava"
+            fixed.append(it)
+        }
         func lowHigh(_ size: CGFloat, cx: Int, cy: Int) {
             text("D:\(ud.integer(forKey: "dLo"))° Y:\(ud.integer(forKey: "dHi"))°", size, CGFloat(cx), CGFloat(cy))
         }
         /// Havanın güncellendiği saat
-        func stamp(_ size: CGFloat, cx: Int, cy: Int) {
+        func stamp(_ size: CGFloat, cx: Int, cy: Int, align: Int = Align.center) {
             var T = Renderer.Layout(bg: bg)
-            _ = Gallery.updStamp(&T, x: cx, cy: cy, size: size, color: white, align: Align.center)
+            _ = Gallery.updStamp(&T, x: cx, cy: cy, size: size, color: white, align: align)
             for it in T.items { if it.kind == 4 { fixed.append(it) } else { live.append(it) } }
         }
 
@@ -151,6 +171,13 @@ extension Glass {
             if k < 1 { li = li.map { $0.scaled(max(1, Int(CGFloat($0.w) * k)), max(1, Int(CGFloat($0.h) * k))) } }
             Renderer.tint(li[li.count - 1], white, white)
             live.append(Renderer.Item(5, li, cx - li[0].w / 2, cy - li[0].h / 2, type: Renderer.typeLink, sample: 1))
+        }
+        /// Saat ya da dakika tek başına, iki haneli
+        func pair(_ type: Int, _ size: CGFloat, cx: Int, cy: Int, sample: Int, maxW: Int) {
+            var fs = size
+            var d = Glass.digits(Gallery.hwSys(fs, .bold))
+            while 2 * d.w > maxW, fs > 40 { fs -= 2; d = Glass.digits(Gallery.hwSys(fs, .bold)) }
+            live.append(Renderer.Item(6, d.imgs, cx - d.w, cy - d.h / 2, type: type, dw: d.w, dh: d.h, sample: sample, pad2: true))
         }
         func number(_ type: Int, _ size: CGFloat, cx: Int, cy: Int, sample: Int) {
             let d = Glass.digits(Gallery.hwSys(size, .semibold))
