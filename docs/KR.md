@@ -11,7 +11,10 @@ KS Pro'dan ayrı bir sistemdir (UTE / GloryFit). KS Pro'nun kodu (`Uploader.swif
 - `Sources/WatchProbe.swift`: Araçlar › Başka saat tanı (yalnız A1, A2, 26 01 okur)
 
 ## QCY Watch GTS (26.12.2026)
-- Bluetooth adı `QCY Watch GTS-2B84`; 55FF (33F1, 33F2) görüldü, yani Kr ile aynı UTE sistemi. 56FF, ekran boyu ve kadran türü henüz okunmadı. Bunlar bilinmeden kadran gönderilmez.
+- Bluetooth adı `QCY Watch GTS-2B84`, sürüm RH303LDV005262. 55FF, 56FF ve yazılım güncelleme kanalları Kr ile aynı (aynı yasaklar geçerli); fazladan 60FF, 61FF, 02FD var, kullanılmaz.
+- `26 01` yanıtı: `2601 FFFFFFFE 00F0 0118 01 00100000 02 01000000` → 240×280, en büyük 1 048 576 bayt, uyumluluk 2 (Kr ile aynı).
+- 10. bayt QCY'de 01, Kr'de 00. Büyük olasılıkla ekran biçimi (01 dikdörtgen, 00 yuvarlak): kadran başlığının 16. baytı da buna göre 01 olmalı. Henüz doğrulanmadı; QCY'nin mağaza kadranıyla karşılaştırılmalı.
+- iPhone'daki "Başka saat tanı" QCY'de çalıştı. Kadran henüz gönderilmedi; önizlemeler onay bekliyor.
 
 ## Saat
 - Bluetooth adı `Kr(ID-xxxx)`, 360×360, en büyük dosya 1 048 576 bayt, uyumluluk 2, dışarıdan tek kadran tutar.
