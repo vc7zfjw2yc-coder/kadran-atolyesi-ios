@@ -76,6 +76,8 @@ enum ChargeClock {
             if removed(s, since: at) { charging = false; ud.set(now, forKey: "ccSince"); Model.keepLog("Saat şarjdan alındı (%\(v))") }
         } else if rising(s.filter { $0.t >= at }, now) {
             charging = true; ud.set(now, forKey: "ccSince"); Model.keepLog("Saat şarja takıldı (%\(v))")
+            // saatin kendi panelinden kapatılmış olabilir, uygulama bunu bilmez: her şarja takılışta yeniden gönder
+            if chargeMode.covers(isNight(now)) { active = false }
         }
         DispatchQueue.main.asyncAfter(deadline: .now() + 4) { tick() }   // sonucu beklemeden uygula
     }
