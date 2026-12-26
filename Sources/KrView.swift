@@ -1,14 +1,23 @@
 import SwiftUI
 
-/// Araçlar › Kr saat: yuvarlak Kieslect Kr için kadran seçme ve gönderme. Design: Ali Kıyak
+/// Araçlar › Kr saat ve QCY saat: kadran seçme ve gönderme. Design: Ali Kıyak
 struct KrView: View {
     @Environment(\.dismiss) private var dismiss
-    @ObservedObject private var link = KrLink.shared
-    @AppStorage(KrWeather.autoKey) private var autoWx = true
+    private let model: KrModel
+    @ObservedObject private var link: KrLink
+    @AppStorage private var autoWx: Bool
     @State private var pics: [Int: UIImage] = [:]
-    @State private var face = KrFace(rawValue: UserDefaults.standard.integer(forKey: "krFace")) ?? .orange
+    @State private var face: KrFace
     @State private var showLog = false
     private let accent = Color(red: 0.42, green: 0.30, blue: 0.96)
+
+    init(_ m: KrModel) {
+        model = m
+        _link = ObservedObject(wrappedValue: KrLink.of(m))
+        _autoWx = AppStorage(wrappedValue: true, m.key("WxAuto"))
+        let saved = m.faces.first { $0.rawValue == UserDefaults.standard.integer(forKey: m.key("Face")) }
+        _face = State(initialValue: saved ?? m.faces[0])
+    }
 
     var body: some View {
         NavigationView {
@@ -16,7 +25,7 @@ struct KrView: View {
                 VStack(alignment: .leading, spacing: 14) {
                     title("Saat")
                     if link.found.isEmpty {
-                        HStack(spacing: 10) { ProgressView(); Text("Kr aranıyor. Ekranını açıp telefona yaklaştır.").font(.subheadline).foregroundColor(.gray) }
+                        HStack(spacing: 10) { ProgressView(); Text("\(model.title) aranıyor. Ekranını açıp telefona yaklaştır.").font(.subheadline).foregroundColor(.gray) }
                     }
                     ForEach(link.found) { f in
                         Button { link.pick(f) } label: {
@@ -31,10 +40,10 @@ struct KrView: View {
                     }
 
                     title("Kadran")
-                    HStack(alignment: .top, spacing: 14) { ForEach(KrFace.allCases) { f in card(f) } }
+                    LazyVGrid(columns: [GridItem(.flexible(), spacing: 14, alignment: .top), GridItem(.flexible(), alignment: .top)], spacing: 18) { ForEach(model.faces) { f in card(f) } }
 
                     Button { link.send(face) } label: {
-                        Text(link.busy ? "Gönderiliyor…" : "Kr'ye gönder").font(.system(size: 17, weight: .semibold)).foregroundColor(.white)
+                        Text(link.busy ? "Gönderiliyor…" : model == .kr ? "Kr'ye gönder" : "QCY'ye gönder").font(.system(size: 17, weight: .semibold)).foregroundColor(.white)
                             .frame(maxWidth: .infinity).frame(height: 52).background(RoundedRectangle(cornerRadius: 17).fill(link.busy || link.chosen == nil ? Color.gray : accent))
                     }
                     .disabled(link.busy || link.chosen == nil)
@@ -55,7 +64,7 @@ struct KrView: View {
                     }
                     .padding(14).background(RoundedRectangle(cornerRadius: 14).fill(Color.gray.opacity(0.13)))
 
-                    Text("Gönderirken bu sayfayı kapatma. Kr dışarıdan tek kadran tutar, yeni gönderdiğin eskisinin yerine geçer. Semt adı ve gökyüzü gönderdiğin andaki halidir. KS Pro bundan etkilenmez.")
+                    Text("Gönderirken bu sayfayı kapatma. Yeni gönderdiğin kadran eskisinin yerine geçer. Semt adı ve gökyüzü gönderdiğin andaki halidir. KS Pro bundan etkilenmez.")
                         .font(.footnote).foregroundColor(.gray)
                     if !link.log.isEmpty {
                         DisclosureGroup("Kayıt", isExpanded: $showLog) {
@@ -67,7 +76,7 @@ struct KrView: View {
                 }
                 .padding(18)
             }
-            .navigationTitle("Kr saat").navigationBarTitleDisplayMode(.inline)
+            .navigationTitle(model == .kr ? "Kr saat" : "QCY saat").navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .navigationBarTrailing) { Button("Kapat") { dismiss() }.disabled(link.busy) } }
         }
         .navigationViewStyle(.stack)
@@ -75,7 +84,7 @@ struct KrView: View {
         .onAppear {
             link.start()
             DispatchQueue.global(qos: .userInitiated).async {
-                for f in KrFace.allCases {
+                for f in model.faces {
                     let im = UIImage(cgImage: f.make().preview.cgImage)
                     DispatchQueue.main.async { pics[f.rawValue] = im }
                 }
@@ -87,21 +96,22 @@ struct KrView: View {
 
     private var lastWx: String {
         let d = UserDefaults.standard
-        guard let at = d.object(forKey: "krWxAt") as? Date else { return "Hava henüz gönderilmedi. İlk gönderimden sonra uygulama havayı yeniledikçe Kr'ye de gönderir." }
-        return "Son gönderim: \(DateFormatter.localizedString(from: at, dateStyle: .short, timeStyle: .short)), \(d.string(forKey: "krWxText") ?? "")"
+        guard let at = d.object(forKey: model.key("WxAt")) as? Date else { return "Hava henüz gönderilmedi. İlk gönderimden sonra uygulama havayı yeniledikçe saate de gönderir." }
+        return "Son gönderim: \(DateFormatter.localizedString(from: at, dateStyle: .short, timeStyle: .short)), \(d.string(forKey: model.key("WxText")) ?? "")"
     }
 
     private func title(_ t: String) -> some View { Text(t).font(.system(size: 15, weight: .semibold)).foregroundColor(.gray) }
 
     private func card(_ f: KrFace) -> some View {
-        Button { face = f; UserDefaults.standard.set(f.rawValue, forKey: "krFace") } label: {
+        let shape = RoundedRectangle(cornerRadius: model == .kr ? 200 : 24, style: .continuous), ring = RoundedRectangle(cornerRadius: model == .kr ? 220 : 29, style: .continuous)
+        return Button { face = f; UserDefaults.standard.set(f.rawValue, forKey: model.key("Face")) } label: {
             VStack(spacing: 7) {
                 ZStack {
-                    Circle().fill(Color.black)
-                    if let im = pics[f.rawValue] { Image(uiImage: im).resizable().scaledToFit().clipShape(Circle()) } else { ProgressView().tint(.white) }
+                    shape.fill(Color.black)
+                    if let im = pics[f.rawValue] { Image(uiImage: im).resizable().scaledToFit().clipShape(shape) } else { ProgressView().tint(.white) }
                 }
-                .aspectRatio(1, contentMode: .fit).padding(5)
-                .overlay(Circle().stroke(face == f ? accent : Color.gray.opacity(0.3), lineWidth: face == f ? 4 : 1.5))
+                .aspectRatio(CGFloat(model.w) / CGFloat(model.h), contentMode: .fit).padding(5)
+                .overlay(ring.stroke(face == f ? accent : Color.gray.opacity(0.3), lineWidth: face == f ? 4 : 1.5))
                 Text(f.name).font(.system(size: 15, weight: .semibold)).foregroundColor(.primary)
                 Text(f.info).font(.caption).foregroundColor(.gray).multilineTextAlignment(.center)
             }
@@ -117,7 +127,7 @@ extension FaceCheck {
         for k in KrWeather.packets(code: 61, now: -2, days: days) { lines.append("KRHAVA|" + k.map { String(format: "%02X", $0) }.joined()) }
         for f in KrFace.allCases {
             let m = f.make()
-            lines.append("KR|\(f.name)|bayt=\(m.file.count)|sorun=\(KrDial.problem(m.file) ?? "yok")")
+            lines.append("KR|\(f.name)|bayt=\(m.file.count)|sorun=\(KrDial.problem(m.file, f.model) ?? "yok")")
             if let png = UIImage(cgImage: m.preview.cgImage).pngData() { try? png.write(to: dir.appendingPathComponent("zz-kr-\(f.rawValue).png")) }
             try? m.file.write(to: dir.appendingPathComponent("zz-kr-\(f.rawValue).bin"))
         }

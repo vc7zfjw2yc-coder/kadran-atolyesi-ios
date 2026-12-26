@@ -7,7 +7,10 @@ import CoreBluetooth
 /// Design: Ali Kıyak
 final class KrLink: NSObject, ObservableObject, CBCentralManagerDelegate, CBPeripheralDelegate {
     /// Tek bağlantı: Kr sayfası ve kendiliğinden hava gönderimi aynısını kullanır
-    static let shared = KrLink()
+    static let shared = KrLink(.kr)
+    static let qcy = KrLink(.qcy)
+    static func of(_ m: KrModel) -> KrLink { m == .kr ? shared : qcy }
+    let model: KrModel
     struct Found: Identifiable, Equatable { let id: UUID; let name: String }
     @Published var found: [Found] = []
     @Published var status = ""
@@ -15,7 +18,13 @@ final class KrLink: NSObject, ObservableObject, CBCentralManagerDelegate, CBPeri
     @Published var busy = false
     @Published var progress: Double? = nil
     @Published var log: [String] = []
-    @Published var chosen: UUID? = UserDefaults.standard.string(forKey: "krDev").flatMap { UUID(uuidString: $0) }
+    @Published var chosen: UUID? = nil
+
+    init(_ m: KrModel) {
+        model = m
+        super.init()
+        chosen = UserDefaults.standard.string(forKey: m.key("Dev")).flatMap { UUID(uuidString: $0) }
+    }
 
     private static let sCmd = CBUUID(string: "55FF"), sData = CBUUID(string: "56FF")
     private static let cCmdW = CBUUID(string: "33F1"), cCmdN = CBUUID(string: "33F2"), cDataW = CBUUID(string: "34F1"), cDataN = CBUUID(string: "34F2")
@@ -44,18 +53,18 @@ final class KrLink: NSObject, ObservableObject, CBCentralManagerDelegate, CBPeri
     func stop() { q.async { self.seek = false; if self.central?.state == .poweredOn { self.central.stopScan() } } }
     func pick(_ f: Found) {
         chosen = f.id
-        UserDefaults.standard.set(f.id.uuidString, forKey: "krDev"); UserDefaults.standard.set(f.name, forKey: "krName")
+        UserDefaults.standard.set(f.id.uuidString, forKey: model.key("Dev")); UserDefaults.standard.set(f.name, forKey: model.key("Name"))
     }
 
     private func scan() {
         guard central.state == .poweredOn else { return }
         for p in central.retrieveConnectedPeripherals(withServices: [KrLink.sCmd]) { note(p, p.name) }
-        if let u = chosen, let p = central.retrievePeripherals(withIdentifiers: [u]).first { note(p, p.name ?? UserDefaults.standard.string(forKey: "krName")) }
+        if let u = chosen, let p = central.retrievePeripherals(withIdentifiers: [u]).first { note(p, p.name ?? UserDefaults.standard.string(forKey: model.key("Name"))) }
         central.scanForPeripherals(withServices: nil, options: nil)
         q.asyncAfter(deadline: .now() + 30) { if self.central.state == .poweredOn { self.central.stopScan() } }
     }
     private func note(_ p: CBPeripheral, _ name: String?) {
-        guard let n = name, Uploader.isKr(n) else { return }
+        guard let n = name, model.owns(n) else { return }
         devices[p.identifier] = p
         let f = Found(id: p.identifier, name: n)
         DispatchQueue.main.async { if !self.found.contains(where: { $0.id == f.id }) { self.found.append(f) } }
@@ -65,17 +74,21 @@ final class KrLink: NSObject, ObservableObject, CBCentralManagerDelegate, CBPeri
         let s = DateFormatter.localizedString(from: Date(), dateStyle: .none, timeStyle: .medium) + "  " + t
         DispatchQueue.main.async { self.log.append(s); if self.log.count > 120 { self.log.removeFirst() } }
     }
-    private func show(_ t: String, _ bad: Bool = false) { DispatchQueue.main.async { self.status = t; self.failed = bad } }
+    /// Yazılar Kr için yazılmış; öbür saatte "Saat" denir
+    private func named(_ t: String) -> String {
+        model == .kr ? t : t.replacingOccurrences(of: "Kr'nin", with: "Saatin").replacingOccurrences(of: "Kr'ye", with: "Saate").replacingOccurrences(of: "Kr ", with: "Saat ")
+    }
+    private func show(_ text: String, _ bad: Bool = false) { let t = named(text); DispatchQueue.main.async { self.status = t; self.failed = bad } }
 
     // MARK: gönderme
 
     func send(_ face: KrFace) {
-        guard !busy, let id = chosen else { return }
+        guard !busy, face.model == model, let id = chosen else { return }
         busy = true; progress = nil; log = []; show("Kadran hazırlanıyor…")
         DispatchQueue.global(qos: .userInitiated).async {
             do {
                 let file = face.make().file
-                if let p = KrDial.problem(file) { throw Fail(text: "Kadran dosyası hatalı: \(p). Saate hiçbir şey gönderilmedi.") }
+                if let p = KrDial.problem(file, self.model) { throw Fail(text: "Kadran dosyası hatalı: \(p). Saate hiçbir şey gönderilmedi.") }
                 self.say("\(face.name): \(file.count / 1024) KB")
                 let (p, cw, dw) = try self.open(id)
                 try self.dial(p, cw, dw, [UInt8](file))
@@ -101,7 +114,7 @@ final class KrLink: NSObject, ObservableObject, CBCentralManagerDelegate, CBPeri
             var opened = false
             do {
                 guard let n = KrWeather.current() else { throw Fail(text: "Yeni hava bilgisi yok. Kadran sayfasında havayı yenileyip tekrar dene.") }
-                if !(quiet && KrWeather.same(n)) {
+                if !(quiet && KrWeather.same(n, self.model)) {
                     opened = true
                     let (p, cw, _) = try self.open(id)
                     try self.weather(p, cw, n)
@@ -115,7 +128,7 @@ final class KrLink: NSObject, ObservableObject, CBCentralManagerDelegate, CBPeri
 
     private func weather(_ p: CBPeripheral, _ cw: CBCharacteristic, _ n: KrWeather.Now) throws {
         for k in n.packets { _ = try ask(p, cw, k, Array(k.prefix(2)), 5, "hava \(k[1])") }
-        KrWeather.sent(n)
+        KrWeather.sent(n, model)
     }
 
     /// Bağlantıyı kapatır; kopma bildirimi sonraki gönderime karışmasın diye bekler
@@ -153,7 +166,7 @@ final class KrLink: NSObject, ObservableObject, CBCentralManagerDelegate, CBPeri
         guard info.count >= 16 else { throw Fail(text: "Kr ekran bilgisini vermedi.") }
         func be(_ r: Range<Int>) -> Int { info[r].reduce(0) { $0 * 256 + Int($1) } }
         let w = be(6..<8), h = be(8..<10), cap = be(11..<15)
-        guard w == KrDial.size, h == KrDial.size, info[15] == 2 else { throw Fail(text: "Bu saatin kadran türü farklı (\(w)×\(h), tür \(info[15])). Saate hiçbir şey gönderilmedi.") }
+        guard w == model.w, h == model.h, info[10] == model.screen, info[15] == 2 else { throw Fail(text: "Bu saatin kadran türü farklı (\(w)×\(h), ekran \(info[10]), tür \(info[15])). Saate hiçbir şey gönderilmedi.") }
         guard file.count <= cap else { throw Fail(text: "Kadran bu saat için büyük.") }
         let bat = try ask(p, cw, [0xA2], [0xA2], 5, "pil")
         if bat.count >= 2, bat[1] < 15 { throw Fail(text: "Kr'nin pili %\(bat[1]). Yükleme yarıda kalmasın diye önce şarja tak, %15'i geçince yeniden dene.") }

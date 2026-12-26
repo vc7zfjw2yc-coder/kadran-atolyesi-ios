@@ -68,28 +68,29 @@ enum KrWeather {
 
     // MARK: kendiliğinden gönderme
 
-    static let autoKey = "krWxAuto"
-    static var auto: Bool { UserDefaults.standard.object(forKey: autoKey) as? Bool ?? true }
+    static func auto(_ m: KrModel) -> Bool { UserDefaults.standard.object(forKey: m.key("WxAuto")) as? Bool ?? true }
     private static var watching = false
 
-    /// Uygulama havayı her yenilediğinde (arka planda da) Kr'ye gönderir. Elle bir kez başarılı olmadan başlamaz
+    /// Uygulama havayı her yenilediğinde (arka planda da) Kr'ye ve QCY'ye gönderir. Elle bir kez başarılı olmadan başlamaz
     static func start() {
         guard !watching else { return }
         watching = true
         NotificationCenter.default.addObserver(forName: Notification.Name("wxSaved"), object: nil, queue: .main) { _ in
             let d = UserDefaults.standard
-            guard auto, d.string(forKey: "krDev") != nil, let last = d.object(forKey: "krWxAt") as? Date, Date().timeIntervalSince(last) > 600 else { return }
-            KrLink.shared.sendWeather(quiet: true)
+            for m in [KrModel.kr, KrModel.qcy] {
+                guard auto(m), d.string(forKey: m.key("Dev")) != nil, let last = d.object(forKey: m.key("WxAt")) as? Date, Date().timeIntervalSince(last) > 600 else { continue }
+                KrLink.of(m).sendWeather(quiet: true)
+            }
         }
     }
-    static func sent(_ n: Now) {
+    static func sent(_ n: Now, _ m: KrModel) {
         let d = UserDefaults.standard
-        d.set(Date(), forKey: "krWxAt"); d.set(n.text, forKey: "krWxText"); d.set(n.key, forKey: "krWxKey")
+        d.set(Date(), forKey: m.key("WxAt")); d.set(n.text, forKey: m.key("WxText")); d.set(n.key, forKey: m.key("WxKey"))
     }
     /// Aynı hava bir saatten yeni gönderildiyse saat boşuna uyandırılmaz
-    static func same(_ n: Now) -> Bool {
+    static func same(_ n: Now, _ m: KrModel) -> Bool {
         let d = UserDefaults.standard
-        guard let at = d.object(forKey: "krWxAt") as? Date else { return false }
-        return d.string(forKey: "krWxKey") == n.key && Date().timeIntervalSince(at) < 3600
+        guard let at = d.object(forKey: m.key("WxAt")) as? Date else { return false }
+        return d.string(forKey: m.key("WxKey")) == n.key && Date().timeIntervalSince(at) < 3600
     }
 }

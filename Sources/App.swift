@@ -974,6 +974,7 @@ struct ContentView: View {
     @State var showSmart = false
     @State var showDaily = false
     @State var showKr = false
+    @State var showQcy = false
     @State var showProbe = false
     @State var showEditor = false
 
@@ -1232,7 +1233,9 @@ struct ContentView: View {
                 card {
                     row("circle.circle", .orange, "Kr saat", "Yuvarlak kadranlar") { showKr = true }
                     line
-                    row("questionmark.circle", .blue, "Başka saat tanı", "QCY gibi") { showProbe = true }
+                    row("applewatch", .green, "QCY saat", "QCY Watch GTS") { showQcy = true }
+                    line
+                    row("questionmark.circle", .blue, "Başka saat tanı", "Yalnız bilgi okur") { showProbe = true }
                 }
                 group("Zaman")
                 card {
@@ -1270,7 +1273,8 @@ struct ContentView: View {
         .sheet(isPresented: $showBattery) { BatteryView(m: m) }
         .sheet(isPresented: $showHealth) { HealthView(m: m) }
         .sheet(isPresented: $showSmart) { SmartView(m: m) }
-        .sheet(isPresented: $showKr) { KrView() }
+        .sheet(isPresented: $showKr) { KrView(.kr) }
+        .sheet(isPresented: $showQcy) { KrView(.qcy) }
         .sheet(isPresented: $showProbe) { WatchProbeView() }
         .sheet(isPresented: $showDaily) { DailyView(m: m) }
         .sheet(isPresented: $showMoney) { MoneyView(m: m) }
