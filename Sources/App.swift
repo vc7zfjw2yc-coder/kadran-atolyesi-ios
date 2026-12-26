@@ -974,6 +974,7 @@ struct ContentView: View {
     @State var showSmart = false
     @State var showDaily = false
     @State var showKr = false
+    @State var showProbe = false
     @State var showEditor = false
 
     var acc: Color {
@@ -1228,7 +1229,11 @@ struct ContentView: View {
                 header("Araçlar")
                 lookCard
                 group("Diğer saatim")
-                card { row("circle.circle", .orange, "Kr saat", "Yuvarlak kadranlar") { showKr = true } }
+                card {
+                    row("circle.circle", .orange, "Kr saat", "Yuvarlak kadranlar") { showKr = true }
+                    line
+                    row("questionmark.circle", .blue, "Başka saat tanı", "QCY gibi") { showProbe = true }
+                }
                 group("Zaman")
                 card {
                     row("calendar", .red, "Takvim notları", "\(CalMarks.upcoming().count) yaklaşan") { panel = .takvim }
@@ -1266,6 +1271,7 @@ struct ContentView: View {
         .sheet(isPresented: $showHealth) { HealthView(m: m) }
         .sheet(isPresented: $showSmart) { SmartView(m: m) }
         .sheet(isPresented: $showKr) { KrView() }
+        .sheet(isPresented: $showProbe) { WatchProbeView() }
         .sheet(isPresented: $showDaily) { DailyView(m: m) }
         .sheet(isPresented: $showMoney) { MoneyView(m: m) }
         .onOpenURL { url in

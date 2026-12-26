@@ -8,6 +8,11 @@ KS Pro'dan ayrı bir sistemdir (UTE / GloryFit). KS Pro'nun kodu (`Uploader.swif
 - `Sources/KrWeather.swift`: hava paketleri ve kendiliğinden gönderme (`wxSaved` bildirimiyle; elle bir kez başarılı olmadan başlamaz)
 - `Sources/KrView.swift`: Araçlar › Kr saat sayfası, `FaceCheck.kr` denetimi (`facecheck-out` dalında `zz-kr-N.png` ve `zz-kr-N.bin`)
 
+- `Sources/WatchProbe.swift`: Araçlar › Başka saat tanı (yalnız A1, A2, 26 01 okur)
+
+## QCY Watch GTS (26.12.2026)
+- Bluetooth adı `QCY Watch GTS-2B84`; 55FF (33F1, 33F2) görüldü, yani Kr ile aynı UTE sistemi. 56FF, ekran boyu ve kadran türü henüz okunmadı. Bunlar bilinmeden kadran gönderilmez.
+
 ## Saat
 - Bluetooth adı `Kr(ID-xxxx)`, 360×360, en büyük dosya 1 048 576 bayt, uyumluluk 2, dışarıdan tek kadran tutar.
 - Servisler: 55FF (33F1 yaz, 33F2 bildirim), 56FF (34F1 yanıtsız yaz, 34F2 bildirim).
