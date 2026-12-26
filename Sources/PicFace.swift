@@ -5,8 +5,8 @@ import UIKit
 /// Saat çok büyük canlı resimleri açamadığı için büyük resimler parçalara bölünür. Design: Ali Kıyak
 enum PicFace {
     static let pamuk = "Pamuk hava", friends = "Pamuk ve Arkadaşları", tea = "Çay bardağı", tree = "Büyüyen ağaç", tank = "Akvaryum"
-    static let planet = "Gezegen saati", single = "Tek ibreli saat", record = "Plak çalar", cat = "Kedi saati"
-    static let list = [pamuk, friends, tea, tree, tank, planet, single, record, cat]
+    static let planet = "Gezegen saati", single = "Tek ibreli saat", record = "Plak çalar", cat = "Kedi saati", car = "Araba kartı"
+    static let list = [pamuk, friends, tea, tree, tank, planet, single, record, cat, car]
     static let names = Set(list)
 
     // MARK: çizimler
@@ -128,6 +128,7 @@ enum PicFace {
         case planet: return planetFace()
         case single: return singleFace()
         case record: return recordFace()
+        case car: return carFace()
         default: return catFace()
         }
     }
@@ -312,6 +313,72 @@ enum PicFace {
         still("kd_b", 140, 206)
         hand(&L, "kd_p", 22, 160, 205, 226, DataType.handMinute)
         still("kd_h", 146, 142)
+        return L
+    }
+
+    // MARK: 10 · Araba kartı: Ali'nin arabası, son park yeri ve saati. Her parkta kadran bir kez yüklenir
+    private static func carFace() -> Renderer.Layout {
+        var L = Renderer.Layout(bg: pic("ar_bg").copy())
+        let bg = L.bg, c = bg.ctx, t = Templates.now(), ice = Draw.rgb(228, 243, 255), navy = Draw.rgb(52, 73, 140), slate = Draw.rgb(85, 88, 95)
+
+        // solda dijital saat, gün, tarih
+        let big = Draw.Digits(font(.semibold, 37.5), .white), gap = 13
+        L.items.append(big.item(30, 100, DataType.hour, Align.left, t.h, pad2: true))
+        L.items.append(big.item(30 + 2 * big.w + gap, 100, DataType.minute, Align.left, t.m, pad2: true))
+        for y in [92, 73] as [CGFloat] { Draw.dot(c, CGFloat(30 + 2 * big.w) + CGFloat(gap) / 2, y, 3.4, 3.4, .white) }
+        let df = font(.regular, 31), wd = Draw.words(Renderer.days, df, ice, align: -1), mo = Draw.words(Renderer.months, df, ice, align: -1), dd = Draw.Digits(df, ice)
+        L.items.append(Renderer.Item(5, wd.imgs, 29, 150 - wd.up, type: DataType.weekday, sample: t.dow))
+        L.items.append(dd.item(31, 198, DataType.day, Align.left, t.day))
+        L.items.append(Renderer.Item(5, mo.imgs, 31 + 2 * dd.w + 9, 198 - mo.up, type: DataType.month, sample: t.month))
+
+        // kart: yer, saat, plaka
+        func line(_ s: String, _ w: UIFont.Weight, _ cap: CGFloat, _ base: CGFloat) {
+            var z = cap
+            while z > 9, Renderer.advance(font(w, z), s) > 146 { z -= 0.4 }
+            Renderer.drawText(bg, s, font(w, z), 35, base, .white)
+        }
+        line("Fiorino", .bold, 20.2, 297)
+        if let p = Car.last {
+            line(p.place, .medium, 18, 330)
+            let f = DateFormatter(); f.dateFormat = "HH:mm"
+            line(f.string(from: p.at), .medium, 18, 361)
+        } else { line("Kayıt yok", .medium, 18, 330) }
+        Draw.text(bg, "06 AFZ 992", font(.bold, 13.2), 97, 397, .white)
+
+        // semt, derece, güncelleme saati
+        let sf = font(.semibold, 12.2), uf = font(.medium, 11)
+        city(&L, .semibold, 12.2, 60, 448, slate, maxW: 124, -1)
+        degrees(&L, sf, 192 + Glass.cells(temp) * Draw.Digits(sf, slate).w, 448, slate)
+        stamp(&L, uf, 352 - stampWidth(uf), 448, slate)
+        // pil
+        L.items.append(Renderer.Item(5, (0...10).map { (n: Int) -> Bitmap in
+            let b = Bitmap(226, 9)
+            for i in 0..<10 { Draw.fill(b.ctx, UIBezierPath(roundedRect: CGRect(x: i * 23, y: 0, width: 18, height: 9), cornerRadius: 4.5), i < n ? Draw.rgb(95, 211, 90) : Draw.rgb(90, 93, 99)) }
+            return b
+        }, 92, 466, type: Templates.gaugeBattery, sample: 8))
+
+        // ibreli saat
+        func stick(_ len: CGFloat) -> Bitmap {
+            let b = Bitmap(14, Int(len) + 8), g = b.ctx, y0 = len + 7
+            func seg(_ a: CGFloat, _ z: CGFloat, _ w: CGFloat, _ col: UIColor) {
+                g.setStrokeColor(col.cgColor); g.setLineWidth(w); g.setLineCap(.round)
+                g.move(to: CGPoint(x: 7, y: y0 - a)); g.addLine(to: CGPoint(x: 7, y: y0 - z)); g.strokePath()
+            }
+            seg(0, 19, 3.4, .white); seg(19, len, 11.5, .white); seg(19, len, 6.5, navy)
+            return b
+        }
+        let sb = Bitmap(5, 112)
+        sb.ctx.setStrokeColor(Draw.rgb(243, 246, 250).cgColor); sb.ctx.setLineWidth(2.4); sb.ctx.setLineCap(.round)
+        sb.ctx.move(to: CGPoint(x: 2.5, y: 2)); sb.ctx.addLine(to: CGPoint(x: 2.5, y: 109)); sb.ctx.strokePath()
+        let sec = Calendar(identifier: .gregorian).component(.second, from: Date())
+        for (b, px, py, ty, a) in [(stick(50), 7, 57, DataType.handHour, (t.h % 12) * 30 + t.m / 2), (stick(86), 7, 93, DataType.handMinute, t.m * 6), (sb, 2, 94, DataType.handSecond, sec * 6)] {
+            let it = Renderer.Item(8, [b], 298, 135, type: ty, sample: a)
+            it.px = px; it.py = py
+            L.items.append(it)
+        }
+        let cap = Bitmap(14, 14)
+        Draw.dot(cap.ctx, 7, 7, 6, 6, .white); Draw.dot(cap.ctx, 7, 7, 3, 3, Draw.rgb(42, 47, 60))
+        L.items.append(Renderer.Item(4, [cap], 291, 128))
         return L
     }
 }

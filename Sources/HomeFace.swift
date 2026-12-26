@@ -344,6 +344,7 @@ extension FaceCheck {
                 if let png = UIImage(cgImage: Renderer.compose(L).cgImage).pngData() { try? png.write(to: dir.appendingPathComponent("zz-tuval-\(i).png")) }
             }
         }
+        if UserDefaults.standard.object(forKey: "carLastAt") == nil { UserDefaults.standard.set("Mamak, Misket", forKey: "carLastPlace"); UserDefaults.standard.set(Date(), forKey: "carLastAt") }
         for (n, name) in ([GrayFace.name] + PicFace.list).enumerated() {
             guard let t = Gallery.all.first(where: { $0.name == name })?.template else { lines.append("YENI|\(name)|YOK"); continue }
             for (i, v) in [(6, 3, 3, 8), (11, 2, 5, 13), (-12, 73, -14, -10)].enumerated() {

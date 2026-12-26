@@ -9,6 +9,8 @@ enum FaceLine {
     private static var ud: UserDefaults { .standard }
 
     static func current(_ s: Design) -> (text: String, color: UIColor)? {
+        // araba kartında satır yok; yeni park yeri kadranı bir kez yeniletir
+        if Gallery.name(s.template) == PicFace.car { return Car.last.map { ("Kart: \($0.place) \(Int($0.at.timeIntervalSince1970))", .white) } }
         if LiveText.quiet(s.template) { return nil }
         // canlı cevapsız kadranda hazır bekler, bu satıra yazılmaz
         // Gökyüzü hava 4: cevapsız canlıdır; canlı olamadığında sayı değişince kadran boşuna yeniden gitmesin
@@ -71,6 +73,12 @@ enum Car {
     }
     static var at: Date? { ud.object(forKey: "carAt") as? Date }
     static var place: String { ud.string(forKey: "carPlace") ?? "" }
+    /// Son park yeri: arabaya binince silinmez (Araba kartı kadranı). Yalnız mahalle adı yazılır
+    static var last: (place: String, at: Date)? {
+        guard let t = ud.object(forKey: "carLastAt") as? Date ?? at else { return nil }
+        let p = (ud.string(forKey: "carLastPlace") ?? place).components(separatedBy: ",").last?.trimmingCharacters(in: .whitespaces) ?? ""
+        return (p.isEmpty ? "Park edildi" : p, t)
+    }
     static var text: String? {
         guard let t = at else { return nil }
         let f = DateFormatter(); f.dateFormat = "HH:mm"
@@ -92,12 +100,14 @@ enum Car {
         ud.set(Int(l.horizontalAccuracy), forKey: "carAcc")
         ud.set(semt.isEmpty ? (p?.subAdministrativeArea ?? p?.locality ?? "") : semt, forKey: "carPlace")
         ud.set(Date(), forKey: "carAt")
+        ud.set(place, forKey: "carLastPlace"); ud.set(at, forKey: "carLastAt")
         Model.keepLog("Araba yeri kaydedildi: \(place) (±\(Int(l.horizontalAccuracy)) m)")
         Model.shared.missedChanged(delay: 0)
         return true
     }
     @MainActor static func clear() {
         guard at != nil else { return }
+        if ud.object(forKey: "carLastAt") == nil { ud.set(place, forKey: "carLastPlace"); ud.set(at, forKey: "carLastAt") }   // eski kayıt da kalsın
         for k in ["carAt", "carLat", "carLon", "carPlace", "carAcc"] { ud.removeObject(forKey: k) }
         Model.keepLog("Araba yeri silindi")
         Model.shared.missedChanged(delay: 0)
