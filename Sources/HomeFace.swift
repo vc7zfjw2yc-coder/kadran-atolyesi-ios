@@ -325,6 +325,10 @@ extension FaceCheck {
         let ud = UserDefaults.standard
         let every = GalleryGroup.byDate.map { FaceNumber.label($0.template) + $0.name }
         lines.append("YENI|tümü|\(every.count)|ilk: " + every.prefix(4).joined(separator: ", ") + "|son: " + every.suffix(4).joined(separator: ", "))
+        for o in GalleryGroup.Order.allCases {
+            lines.append("YENI|sıra|\(o.rawValue)|" + GalleryGroup.every(o, "").prefix(4).map { FaceNumber.label($0.template) + $0.name }.joined(separator: ", "))
+        }
+        lines.append("YENI|filtre|" + GalleryGroup.filters.map { "\($0.rawValue)=\(GalleryGroup.every(.new, $0.rawValue).count)" }.joined(separator: " "))
         lines.append("YENI|bölüm|" + GalleryGroup.newest.map { FaceNumber.label($0.template) + $0.name }.joined(separator: ", "))
         // gece kadranı saatleri: 23:59 – 07:30
         let c = Calendar.current.dateComponents([.hour, .minute], from: Date()), nowMin = (c.hour ?? 0) * 60 + (c.minute ?? 0)
