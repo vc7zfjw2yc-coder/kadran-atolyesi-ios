@@ -137,8 +137,8 @@ enum PicFace {
     /// Pamuk'un kılığı ve havanın adı, hava paketindeki "bugünün en yükseği" sayısıyla seçilir (öteki kadranlarda cevapsız sayısının kanalı).
     /// Böylece ↻ saati de kılık da yükleme ekranı çıkmadan değişir.
     static let wearTag = "sabit_pamuk"
-    /// 10 değer: hangi resim, hangi yazı
-    private static let wears: [(pic: Int, text: String)] = [(0, "Güneşli"), (1, "Bulutlu"), (2, "Yağmurlu"), (3, "Karlı"), (4, "Fırtına"), (5, "Gece"), (1, "Parçalı"), (1, "Sisli"), (5, "Bulutlu"), (1, "Bulutlu")]
+    /// 10 değer: hangi resim, hangi yazı (Turuncu saniye hava'da hi_0…hi_9 simgeleri aynı sırada)
+    private static let wears: [(pic: Int, text: String)] = [(0, "Güneşli"), (1, "Bulutlu"), (2, "Yağmurlu"), (3, "Karlı"), (4, "Fırtına"), (5, "Gece"), (1, "Parçalı"), (1, "Sisli"), (5, "Bulutlu"), (5, "Parçalı")]
     static func wear(_ code: Int, _ day: Bool) -> Int {
         switch code {
         case 95...: return 4
@@ -146,7 +146,7 @@ enum PicFace {
         case 51...67, 80...82: return 2
         case 45, 48: return 7
         case 0, 1: return day ? 0 : 5
-        case 2: return day ? 6 : 5
+        case 2: return day ? 6 : 9
         default: return day ? 1 : 8
         }
     }

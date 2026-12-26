@@ -345,7 +345,7 @@ extension FaceCheck {
             }
         }
         if UserDefaults.standard.object(forKey: "carLastAt") == nil { UserDefaults.standard.set("Mamak, Misket", forKey: "carLastPlace"); UserDefaults.standard.set(Date(), forKey: "carLastAt") }
-        for (n, name) in ([GrayFace.name] + PicFace.list).enumerated() {
+        for (n, name) in ([DinFace.sky] + PicFace.list).enumerated() {
             guard let t = Gallery.all.first(where: { $0.name == name })?.template else { lines.append("YENI|\(name)|YOK"); continue }
             for (i, v) in [(6, 3, 3, 8), (11, 2, 5, 13), (-12, 73, -14, -10)].enumerated() {
                 ud.set(v.0, forKey: "cTemp"); ud.set(v.1, forKey: "cCode"); ud.set(v.2, forKey: "dLo"); ud.set(v.3, forKey: "dHi")

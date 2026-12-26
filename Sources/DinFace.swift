@@ -5,6 +5,8 @@ import UIKit
 /// Design: Ali Kıyak
 enum DinFace {
     static let name = "Turuncu saniye"
+    /// Aynı kadran, derecenin solunda hava simgesi (canlı: Pamuk hava'daki kanal, yükleme gerekmez)
+    static let sky = "Turuncu saniye hava"
     static let orange = UIColor(red: 0.94, green: 0.47, blue: 0.14, alpha: 1)
 
     /// Büyük harf yüksekliği `cap` piksel olan yazı tipi
@@ -32,7 +34,7 @@ enum DinFace {
         }, w, h)
     }
 
-    static func layout(_ s: Design) -> Renderer.Layout {
+    static func layout(_ s: Design, sky: Bool = false) -> Renderer.Layout {
         let W = Renderer.W, H = Renderer.H
         let bg = Bitmap(W, H), c = bg.ctx, white = UIColor.white, ud = UserDefaults.standard
         c.setFillColor(UIColor.black.cgColor); c.fill(CGRect(x: 0, y: 0, width: W, height: H))
@@ -63,6 +65,11 @@ enum DinFace {
         let tp = Renderer.Item(6, nd.imgs, 364 - deg, 97 - 27, type: Weather.typeTemp, align: Align.right, dw: nd.w, dh: nd.h, sample: now)
         tp.tag = "sabit_hava"
         L.items.append(tp)
+        if sky {
+            let it = Renderer.Item(6, (0..<10).map { PicFace.pic("hi_\($0)") }, 283 - 25, 85 - 24, type: LiveText.typeMissed, align: Align.left, dw: 50, dh: 50, sample: PicFace.wearNow)
+            it.tag = PicFace.wearTag
+            L.items.append(it)
+        }
 
         // havanın güncellendiği saat
         let uf = font("Gidole-Regular", 13), gray = UIColor(white: 0.68, alpha: 1), uy = 117

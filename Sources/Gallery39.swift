@@ -97,6 +97,7 @@ extension Gallery {
         (UltraFace.edge, catNewApple7, { UltraFace.edgeFace($0) }), (UltraFace.night, catNewApple7, { UltraFace.nightFace($0) }), (UltraFace.compass, catNewApple7, { UltraFace.compassFace($0) }),
         (NightClock.green, catNewApple7, { NightClock.layout($0, red: false) }), (NightClock.red, catNewApple7, { NightClock.layout($0, red: true) })]
         + PicFace.list.map { (n) -> (String, String, Build) in (n, catNewApple7, { (_: Design) in PicFace.build(n) }) }
+        + [(DinFace.sky, catNewApple7, { DinFace.layout($0, sky: true) })]
     static let extra38Names = extra38.map { $0.0 }
 
     /// Bir resmin bir bölgesi

@@ -59,7 +59,7 @@ enum LiveText {
     // MARK: cevapsız
     /// Canlı cevapsız yeri boş mu: aynı satırda uzun hava yazısı, not ya da araba yazısı varken eski yöntem kullanılır
     /// Cevapsız aramayı hiç göstermeyen kadranlar: arama gelince kadran boşuna yüklenmesin (gece de uyandırmasın)
-    static func quiet(_ t: Int) -> Bool { let n = Gallery.name(t) ?? ""; return NightClock.names.contains(n) || PicFace.names.contains(n) }
+    static func quiet(_ t: Int) -> Bool { let n = Gallery.name(t) ?? ""; return NightClock.names.contains(n) || PicFace.names.contains(n) || n == DinFace.sky }
     static func missedOK(_ s: Design) -> Bool {
         !quiet(s.template) && on && s.showMissed && !s.showWxTime && FaceLine.note == nil && !(Car.onFaceOn && Car.fresh && Car.text != nil)
             && ud.object(forKey: "missedNoRoom") as? Int != s.template && ![97, 98, 99].contains(s.template)
