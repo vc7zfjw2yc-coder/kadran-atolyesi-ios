@@ -58,8 +58,10 @@ enum LiveText {
 
     // MARK: cevapsız
     /// Canlı cevapsız yeri boş mu: aynı satırda uzun hava yazısı, not ya da araba yazısı varken eski yöntem kullanılır
+    /// Cevapsız aramayı hiç göstermeyen kadranlar: arama gelince kadran boşuna yüklenmesin (gece de uyandırmasın)
+    static func quiet(_ t: Int) -> Bool { let n = Gallery.name(t) ?? ""; return NightClock.names.contains(n) || PicFace.names.contains(n) }
     static func missedOK(_ s: Design) -> Bool {
-        on && s.showMissed && !s.showWxTime && FaceLine.note == nil && !(Car.onFaceOn && Car.fresh && Car.text != nil)
+        !quiet(s.template) && on && s.showMissed && !s.showWxTime && FaceLine.note == nil && !(Car.onFaceOn && Car.fresh && Car.text != nil)
             && ud.object(forKey: "missedNoRoom") as? Int != s.template && ![97, 98, 99].contains(s.template)
     }
     /// Onlar basamağı hep 1 (boş resim), birler basamağı cevapsız (0: yok, 6…9: 1…4+).
@@ -70,16 +72,16 @@ enum LiveText {
     static var now: Int { MissedCalls.count }
 
     // MARK: saatteki kadranın durumu
-    struct State { var cities: [String] = []; var missed = false; var v2 = true; var sky = false; var alert = false; var any: Bool { missed || sky || alert || !cities.isEmpty } }
+    struct State { var cities: [String] = []; var missed = false; var v2 = true; var sky = false; var alert = false; var wear = false; var any: Bool { missed || sky || alert || wear || !cities.isEmpty } }
     static var onFace: State {
-        get { State(cities: ud.stringArray(forKey: "liveCities") ?? [], missed: ud.bool(forKey: "liveMissed"), v2: ud.bool(forKey: "liveV2"), sky: ud.bool(forKey: "liveSky"), alert: ud.bool(forKey: "liveAlert")) }
-        set { ud.set(newValue.cities, forKey: "liveCities"); ud.set(newValue.missed, forKey: "liveMissed"); ud.set(newValue.v2, forKey: "liveV2"); ud.set(newValue.sky, forKey: "liveSky"); ud.set(newValue.alert, forKey: "liveAlert") }
+        get { State(cities: ud.stringArray(forKey: "liveCities") ?? [], missed: ud.bool(forKey: "liveMissed"), v2: ud.bool(forKey: "liveV2"), sky: ud.bool(forKey: "liveSky"), alert: ud.bool(forKey: "liveAlert"), wear: ud.bool(forKey: "liveWear")) }
+        set { ud.set(newValue.cities, forKey: "liveCities"); ud.set(newValue.missed, forKey: "liveMissed"); ud.set(newValue.v2, forKey: "liveV2"); ud.set(newValue.sky, forKey: "liveSky"); ud.set(newValue.alert, forKey: "liveAlert"); ud.set(newValue.wear, forKey: "liveWear") }
     }
     static func state(_ L: Renderer.Layout) -> State {
         // Gökyüzü hava 4: aynı kanal gökyüzünü seçer, semt canlı değildir
         if LiveSky.has(L) { return State(cities: [], missed: L.items.contains { $0.tag == "cevapsiz" }, sky: true) }
         return State(cities: L.items.contains { $0.kind == 6 && $0.type == typeCity && $0.tag != FaceAlert.tag } ? cities : [], missed: L.items.contains { $0.tag == "cevapsiz" },
-                     alert: L.items.contains { $0.tag == FaceAlert.tag })
+                     alert: L.items.contains { $0.tag == FaceAlert.tag }, wear: L.items.contains { $0.tag == PicFace.wearTag })
     }
     static var sent: Int { get { ud.integer(forKey: "missedSent") } set { ud.set(newValue, forKey: "missedSent") } }
 
@@ -92,7 +94,7 @@ enum LiveText {
             if o[i] == 0x1d, n >= 5, i + 6 < o.count, o[i + 2] == 1 {
                 o[i + 3] = 0; o[i + 4] = 0
                 o[i + 5] = UInt8(st.sky ? LiveSky.index() : st.alert && FaceAlert.liveValue > 0 ? FaceAlert.liveValue : index(st.cities))
-                o[i + 6] = UInt8(st.v2 ? value(MissedCalls.count) : oldValue(MissedCalls.count))
+                o[i + 6] = UInt8(st.wear ? PicFace.wearNow : st.v2 ? value(MissedCalls.count) : oldValue(MissedCalls.count))
                 return o
             }
             i += 2 + n

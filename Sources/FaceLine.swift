@@ -9,6 +9,7 @@ enum FaceLine {
     private static var ud: UserDefaults { .standard }
 
     static func current(_ s: Design) -> (text: String, color: UIColor)? {
+        if LiveText.quiet(s.template) { return nil }
         // canlı cevapsız kadranda hazır bekler, bu satıra yazılmaz
         // Gökyüzü hava 4: cevapsız canlıdır; canlı olamadığında sayı değişince kadran boşuna yeniden gitmesin
         if s.showMissed, MissedCalls.count > 0, !LiveText.missedOK(s), Gallery.name(s.template) != LiveSky.faceName { return (MissedCalls.text, UIColor(red: 1, green: 0.42, blue: 0.38, alpha: 1)) }

@@ -330,12 +330,13 @@ extension FaceCheck {
                 if let png = UIImage(cgImage: Renderer.compose(L).cgImage).pngData() { try? png.write(to: dir.appendingPathComponent("zz-tuval-\(i).png")) }
             }
         }
-        for (n, name) in [HomeFace.name, GrayFace.name, CreamFace.name, CardFace.daysName, CardFace.liveName, UltraFace.edge, UltraFace.night, UltraFace.compass, NightClock.green, NightClock.red].enumerated() {
+        for (n, name) in ([NightClock.red] + PicFace.list).enumerated() {
             guard let t = Gallery.all.first(where: { $0.name == name })?.template else { lines.append("YENI|\(name)|YOK"); continue }
             for (i, v) in [(6, 3, 3, 8), (11, 2, 5, 13), (-12, 73, -14, -10)].enumerated() {
                 ud.set(v.0, forKey: "cTemp"); ud.set(v.1, forKey: "cCode"); ud.set(v.2, forKey: "dLo"); ud.set(v.3, forKey: "dHi")
                 var d = Design(); d.template = t; d.showWxTime = false; d.wxShort = true; d.showLoc = true; d.showMissed = true
                 let L = Renderer.layout(d, photo: nil), b = Renderer.bakeSet(L), full = L.items.filter { $0.kind != 8 && !b.contains(ObjectIdentifier($0)) }.count
+                for it in L.items where it.kind == 5 && it.imgs.count == 11 { it.sample = [9, 3, 6][i] }
                 if i == 0 { for it in L.items where it.tag == "cevapsiz" { it.sample = LiveText.value(1) } }
                 let size = Renderer.buildFile(d, photo: nil).count
                 lines.append("YENI|\(name)|\(i)|no=\(FaceNumber.of(t) ?? 0)|öğe=\(full)|resim=\(FaceBuilder.lastImageCount)|bayt=\(size)|küçültme=\(Renderer.lastSqueeze)|düşen=\(Renderer.lastDropped.joined(separator: ","))|damga=\(WxStamp.isStamped(L))|semt=\(!LiveText.state(L).cities.isEmpty)|cevapsiz=\(LiveText.state(L).missed)")
