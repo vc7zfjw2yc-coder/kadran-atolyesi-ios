@@ -468,8 +468,9 @@ struct BatteryView: View {
                 if !top.isEmpty {
                     row("clock.arrow.circlepath", "7 günde çok harcayan saatler", top.map { String(format: "%02d:00", $0.key) }.joined(separator: ", "))
                 }
+                DrainWhy(samples: a, buckets: b, peak: mx)
             }
-            Text("Her çubuk o saatte düşen pil yüzdesidir; kırmızılar en çok harcanan saatler. Mesajların yoğun geldiği, ekrana sık baktığın ya da antrenman yaptığın saatlerde çubuklar uzar. iPhone, bildirimlerin sayısını uygulamalara göstermediği için bildirimler ayrıca sayılamaz.")
+            Text("Her çubuk o saatte düşen pil yüzdesidir; turuncular en çok harcanan saatler. Mesajların yoğun geldiği, ekrana sık baktığın ya da antrenman yaptığın saatlerde çubuklar uzar. iPhone, bildirimlerin sayısını uygulamalara göstermediği için bildirimler ayrıca sayılamaz.")
                 .font(.caption).foregroundColor(.gray).padding(14)
         }
         .background(RoundedRectangle(cornerRadius: 18).fill(Color.tone(0.11)))

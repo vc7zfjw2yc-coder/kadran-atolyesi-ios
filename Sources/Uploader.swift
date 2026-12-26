@@ -171,6 +171,7 @@ final class Uploader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
     var setting90: [UInt8]? = nil
 
     func upload(id: UUID, file: Data?, faceId: Int, weather: [UInt8]? = nil, contacts: [[UInt8]]? = nil, aod: Bool? = nil, notice: (String, String)? = nil, noticeApp: UInt8 = 0x0e, notifyAll: Bool = false, health: Bool = false, profile: [UInt8]? = nil, done: @escaping (Bool, String) -> Void) {
+        WatchWork.add(file != nil ? .face : weather != nil ? .weather : notice != nil ? .notice : health ? .health : .other)   // yalnız pil sayfası için kayıt
         DispatchQueue.global().async {
             var ok = true
             var message = file != nil ? (weather != nil ? "Kadran ve hava durumu saate gönderildi." : "Kadran saate gönderildi.")
@@ -583,6 +584,7 @@ final class Uploader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
         lastError = error?.localizedDescription; connected = false; op.signal()
     }
     func centralManager(_ c: CBCentralManager, didDisconnectPeripheral p: CBPeripheral, error: Error?) {
+        if error != nil { WatchWork.add(.lost) }
         connected = false; linkReady = false; attaching = false; op.signal(); ready.signal()
         if keepAlive && !quietDrop && !busy { DispatchQueue.main.async { self.onDisconnect?() } }
         quietDrop = false
