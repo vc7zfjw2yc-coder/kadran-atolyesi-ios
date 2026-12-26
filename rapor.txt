@@ -1,0 +1,65 @@
+YENI|tümü|402|ilk: 402 Hava kartı dijital, 401 Turuncu saniye hava, 400 Araba kartı, 399 Kedi saati|son: 248 Halka, 249 Dev rakam, 250 Modüler, 251 Klasik
+YENI|sıra|Yeniden eskiye|402 Hava kartı dijital, 401 Turuncu saniye hava, 400 Araba kartı, 399 Kedi saati
+YENI|sıra|Eskiden yeniye|251 Klasik, 250 Modüler, 249 Dev rakam, 248 Halka
+YENI|sıra|Numaraya göre|1 Liquid Glass hava dev simge, 2 Liquid Glass modüler tahmin, 3 Liquid Glass sade gökyüzü, 4 Liquid Glass hava ekranı
+YENI|sıra|Ada göre|210 Akıllı yığın, 310 Aktif halkalar, 115 Aktivite, 149 Aktivite analog yeni
+YENI|filtre|Hava=108 Apple=148 Dijital=35 Analog=27 Spor=9 Markalar=38 Diğer=37
+YENI|bölüm|402 Hava kartı dijital, 401 Turuncu saniye hava, 400 Araba kartı, 399 Kedi saati, 398 Plak çalar, 397 Tek ibreli saat, 396 Gezegen saati, 395 Akvaryum, 394 Büyüyen ağaç, 393 Çay bardağı
+YENI|gece|1439-450|şimdi=1185|gece mi=false|beklenen=false|kadran=Gece saati yeşil
+SARJSAAT|tamam|35|11111111111111111111111111111111111
+YENI|yazı tipi|true
+YENI|Boş tuval|0|yazı=iPhone|konum=0|boyut=150|resim=106|bayt=229337|düşen=
+YENI|Boş tuval|1|yazı=iPhone ince|konum=1|boyut=190|resim=106|bayt=245390|düşen=
+YENI|Boş tuval|2|yazı=iPhone kalın|konum=2|boyut=100|resim=90|bayt=154243|düşen=Bağlantı simgesi,Hava durumu yazısı
+YENI|Boş tuval|3|yazı=iPhone|konum=1|boyut=150|resim=106|bayt=230204|düşen=
+YENI|Hava kartı dijital|0|no=402|öğe=13|resim=99|bayt=225376|küçültme=|düşen=|damga=true|semt=true|cevapsiz=false
+YENI|Hava kartı dijital|1|no=402|öğe=13|resim=99|bayt=225571|küçültme=|düşen=|damga=true|semt=true|cevapsiz=false
+YENI|Hava kartı dijital|2|no=402|öğe=13|resim=99|bayt=225557|küçültme=|düşen=|damga=true|semt=true|cevapsiz=false
+YENI|Turuncu saniye hava|0|no=401|öğe=11|resim=90|bayt=172715|küçültme=|düşen=|damga=true|semt=true|cevapsiz=false
+YENI|Turuncu saniye hava|1|no=401|öğe=11|resim=90|bayt=172864|küçültme=|düşen=|damga=true|semt=true|cevapsiz=false
+YENI|Turuncu saniye hava|2|no=401|öğe=11|resim=90|bayt=172649|küçültme=|düşen=|damga=true|semt=true|cevapsiz=false
+YENI|Pamuk hava|0|no=391|öğe=13|resim=106|bayt=348430|küçültme=|düşen=|damga=true|semt=true|cevapsiz=false
+YENI|Pamuk hava|1|no=391|öğe=13|resim=106|bayt=348517|küçültme=|düşen=|damga=true|semt=true|cevapsiz=false
+YENI|Pamuk hava|2|no=391|öğe=13|resim=106|bayt=348509|küçültme=|düşen=|damga=true|semt=true|cevapsiz=false
+YENI|Pamuk ve Arkadaşları|0|no=392|öğe=11|resim=73|bayt=347729|küçültme=|düşen=|damga=false|semt=true|cevapsiz=false
+YENI|Pamuk ve Arkadaşları|1|no=392|öğe=11|resim=73|bayt=347812|küçültme=|düşen=|damga=false|semt=true|cevapsiz=false
+YENI|Pamuk ve Arkadaşları|2|no=392|öğe=11|resim=73|bayt=347856|küçültme=|düşen=|damga=false|semt=true|cevapsiz=false
+YENI|Çay bardağı|0|no=393|öğe=11|resim=97|bayt=315836|küçültme=|düşen=|damga=true|semt=true|cevapsiz=false
+YENI|Çay bardağı|1|no=393|öğe=11|resim=97|bayt=315897|küçültme=|düşen=|damga=true|semt=true|cevapsiz=false
+YENI|Çay bardağı|2|no=393|öğe=11|resim=97|bayt=315993|küçültme=|düşen=|damga=true|semt=true|cevapsiz=false
+YENI|Büyüyen ağaç|0|no=394|öğe=11|resim=92|bayt=206076|küçültme=|düşen=|damga=true|semt=true|cevapsiz=false
+YENI|Büyüyen ağaç|1|no=394|öğe=11|resim=92|bayt=206643|küçültme=|düşen=|damga=true|semt=true|cevapsiz=false
+YENI|Büyüyen ağaç|2|no=394|öğe=11|resim=92|bayt=206702|küçültme=|düşen=|damga=true|semt=true|cevapsiz=false
+YENI|Akvaryum|0|no=395|öğe=14|resim=75|bayt=167025|küçültme=|düşen=|damga=false|semt=true|cevapsiz=false
+YENI|Akvaryum|1|no=395|öğe=14|resim=75|bayt=167075|küçültme=|düşen=|damga=false|semt=true|cevapsiz=false
+YENI|Akvaryum|2|no=395|öğe=14|resim=75|bayt=167110|küçültme=|düşen=|damga=false|semt=true|cevapsiz=false
+YENI|Gezegen saati|0|no=396|öğe=9|resim=78|bayt=172540|küçültme=|düşen=|damga=true|semt=true|cevapsiz=false
+YENI|Gezegen saati|1|no=396|öğe=9|resim=78|bayt=172581|küçültme=|düşen=|damga=true|semt=true|cevapsiz=false
+YENI|Gezegen saati|2|no=396|öğe=9|resim=78|bayt=172636|küçültme=|düşen=|damga=true|semt=true|cevapsiz=false
+YENI|Tek ibreli saat|0|no=397|öğe=10|resim=87|bayt=120440|küçültme=|düşen=|damga=true|semt=true|cevapsiz=false
+YENI|Tek ibreli saat|1|no=397|öğe=10|resim=87|bayt=120508|küçültme=|düşen=|damga=true|semt=true|cevapsiz=false
+YENI|Tek ibreli saat|2|no=397|öğe=10|resim=87|bayt=120561|küçültme=|düşen=|damga=true|semt=true|cevapsiz=false
+YENI|Plak çalar|0|no=398|öğe=7|resim=50|bayt=236511|küçültme=|düşen=|damga=false|semt=true|cevapsiz=false
+YENI|Plak çalar|1|no=398|öğe=7|resim=50|bayt=236580|küçültme=|düşen=|damga=false|semt=true|cevapsiz=false
+YENI|Plak çalar|2|no=398|öğe=7|resim=50|bayt=236618|küçültme=|düşen=|damga=false|semt=true|cevapsiz=false
+YENI|Kedi saati|0|no=399|öğe=10|resim=68|bayt=154476|küçültme=|düşen=|damga=true|semt=true|cevapsiz=false
+YENI|Kedi saati|1|no=399|öğe=10|resim=68|bayt=154517|küçültme=|düşen=|damga=true|semt=true|cevapsiz=false
+YENI|Kedi saati|2|no=399|öğe=10|resim=68|bayt=154572|küçültme=|düşen=|damga=true|semt=true|cevapsiz=false
+YENI|Araba kartı|0|no=400|öğe=11|resim=91|bayt=308523|küçültme=|düşen=|damga=true|semt=true|cevapsiz=false
+YENI|Araba kartı|1|no=400|öğe=11|resim=91|bayt=308758|küçültme=|düşen=|damga=true|semt=true|cevapsiz=false
+YENI|Araba kartı|2|no=400|öğe=11|resim=91|bayt=308928|küçültme=|düşen=|damga=true|semt=true|cevapsiz=false
+YUKLEME|481|Krem hava|kararli=true|hava=true|tahmin=true|semt=false|damga=true
+YUKLEME|490|Gece saati kırmızı|kararli=true|hava=false|tahmin=false|semt=false|damga=true
+YUKLEME|491|Pamuk hava|kararli=true|hava=false|tahmin=false|semt=false|damga=true
+YUKLEME|492|Pamuk ve Arkadaşları|kararli=true|hava=false|tahmin=false|semt=false|damga=false
+YUKLEME|493|Çay bardağı|kararli=true|hava=false|tahmin=false|semt=false|damga=true
+YUKLEME|494|Büyüyen ağaç|kararli=true|hava=false|tahmin=false|semt=false|damga=true
+YUKLEME|495|Akvaryum|kararli=true|hava=false|tahmin=false|semt=false|damga=false
+YUKLEME|496|Gezegen saati|kararli=true|hava=false|tahmin=false|semt=false|damga=true
+YUKLEME|497|Tek ibreli saat|kararli=true|hava=false|tahmin=false|semt=false|damga=true
+YUKLEME|498|Plak çalar|kararli=true|hava=false|tahmin=false|semt=false|damga=false
+YUKLEME|499|Kedi saati|kararli=true|hava=false|tahmin=false|semt=false|damga=true
+YUKLEME|500|Araba kartı|kararli=true|hava=false|tahmin=false|semt=false|damga=true
+YUKLEME|501|Turuncu saniye hava|kararli=true|hava=false|tahmin=false|semt=false|damga=true
+YUKLEME|502|Hava kartı dijital|kararli=true|hava=false|tahmin=false|semt=false|damga=true
+YUKLEMETOPLAM|421|kararli=14|hava=1|tahmin=1|semt=0|damga=11
