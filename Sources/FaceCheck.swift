@@ -54,7 +54,7 @@ enum FaceCheck {
         }
         if CommandLine.arguments.contains("-yeni") {   // hızlı: yalnız yeni kadranlar
             fresh(&lines, dir)
-            reloads(&lines, only: Set(PicFace.list + [DinFace.sky, NightClock.red, CreamFace.name]))
+            reloads(&lines, only: Set(PicFace.list + [PicFace.card, DinFace.sky, NightClock.red, CreamFace.name]))
             try? lines.joined(separator: "\n").write(to: dir.appendingPathComponent("rapor.txt"), atomically: true, encoding: .utf8)
             return
         }

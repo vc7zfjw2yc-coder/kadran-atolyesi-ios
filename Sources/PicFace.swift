@@ -7,7 +7,9 @@ enum PicFace {
     static let pamuk = "Pamuk hava", friends = "Pamuk ve Arkadaşları", tea = "Çay bardağı", tree = "Büyüyen ağaç", tank = "Akvaryum"
     static let planet = "Gezegen saati", single = "Tek ibreli saat", record = "Plak çalar", cat = "Kedi saati", car = "Araba kartı"
     static let list = [pamuk, friends, tea, tree, tank, planet, single, record, cat, car]
-    static let names = Set(list)
+    /// Sonradan eklenenler: listenin en sonuna gelir, eski numaralar değişmez
+    static let card = "Hava kartı dijital"
+    static let names = Set(list + [card])
 
     // MARK: çizimler
     private static var made: [String: Bitmap] = [:]
@@ -129,6 +131,7 @@ enum PicFace {
         case single: return singleFace()
         case record: return recordFace()
         case car: return carFace()
+        case card: return cardFace()
         default: return catFace()
         }
     }
@@ -379,6 +382,82 @@ enum PicFace {
         let cap = Bitmap(14, 14)
         Draw.dot(cap.ctx, 7, 7, 6, 6, .white); Draw.dot(cap.ctx, 7, 7, 3, 3, Draw.rgb(42, 47, 60))
         L.items.append(Renderer.Item(4, [cap], 291, 128))
+        return L
+    }
+
+    // MARK: 11 · Hava kartı dijital: solda tarih ve dijital saat, sağda ibreli saat, altta üst üste kartlar (hava; adım; güncelleme ve pil)
+    private static func cardFace() -> Renderer.Layout {
+        var L = Renderer.Layout(bg: pic("kt_bg").copy())
+        let bg = L.bg, t = Templates.now(), soft = Draw.rgb(185, 186, 192), orange = Draw.rgb(245, 160, 51), strip = Draw.rgb(222, 228, 236)
+
+        // gün, tarih, dijital saat
+        let df = font(.regular, 24.5), wd = Draw.words(Renderer.days, df, soft, align: -1), mo = Draw.words(Renderer.months, df, soft, align: -1), dd = Draw.Digits(df, soft)
+        L.items.append(Renderer.Item(5, wd.imgs, 28, 92 - wd.up, type: DataType.weekday, sample: t.dow))
+        L.items.append(dd.item(30, 132, DataType.day, Align.left, t.day))
+        L.items.append(Renderer.Item(5, mo.imgs, 28 + 2 * dd.w + 9, 132 - mo.up, type: DataType.month, sample: t.month))
+        let big = Draw.Digits(font(.medium, 40), .white), gap = 13, bx = 27
+        L.items.append(big.item(bx, 202, DataType.hour, Align.left, t.h, pad2: true))
+        L.items.append(big.item(bx + 2 * big.w + gap, 202, DataType.minute, Align.left, t.m, pad2: true))
+        for y in [194, 174] as [CGFloat] { Draw.dot(bg.ctx, CGFloat(bx + 2 * big.w) + CGFloat(gap) / 2, y, 3.4, 3.4, .white) }
+
+        // hava kartı: semt büyük harfle, derece, halkanın içinde canlı simge
+        let tr = Locale(identifier: "tr_TR"), names: [String] = LiveText.on ? LiveText.cities : []
+        let shown: [String] = (names.isEmpty ? [UserDefaults.standard.string(forKey: "xCity") ?? ""] : names).map { $0.uppercased(with: tr) }
+        var cap: CGFloat = 16.7
+        while cap > 8, (shown.map { Renderer.advance(font(.semibold, cap), $0) }.max() ?? 0) > 200 { cap -= 0.4 }
+        let cf = font(.semibold, cap)
+        if names.isEmpty {
+            Renderer.drawText(bg, shown[0], cf, 50, 312, orange)
+        } else {
+            let ws = Draw.words(shown, cf, orange, align: -1)
+            let it = Renderer.Item(6, (0..<10).map { (i: Int) -> Bitmap in ws.imgs[i < shown.count ? i : 0] }, 48, 312 - ws.up, type: LiveText.typeCity, align: Align.left, dw: ws.w, dh: ws.h, sample: LiveText.index(names))
+            it.tag = "sabit_konum"
+            L.items.append(it)
+        }
+        let tf = font(.medium, 39)
+        degrees(&L, tf, 49 + Glass.cells(temp) * Draw.Digits(tf, .white).w, 374, .white)
+        let sky = Renderer.Item(6, (0..<10).map { (i: Int) -> Bitmap in pic("hk_\(i)") }, 282, 302, type: LiveText.typeMissed, align: Align.left, dw: 60, dh: 60, sample: wearNow)
+        sky.tag = wearTag
+        L.items.append(sky)
+
+        // alttaki iki şerit: adım; ↻ saat ve pil. Rakamlar ortak (saatin resim sınırı için)
+        let sf = font(.medium, 13.6), sd = Draw.Digits(sf, strip), aw = Int(Renderer.advance(sf, "adım"))
+        let sx = 205 + (4 * sd.w - 7 - aw) / 2
+        L.items.append(sd.item(sx, 440, DataType.steps, Align.right, 8421))
+        Renderer.drawText(bg, "adım", sf, CGFloat(sx + 7), 440, strip)
+        let pil = "Pil %", pw = Int(ceil(Renderer.advance(sf, pil))), uw = stampWidth(sf), all = (uw > 0 ? uw + 24 : 0) + pw + 2 * sd.w
+        var x = 205 - all / 2
+        if uw > 0 {
+            stamp(&L, sf, x, 473, strip)
+            Draw.dot(bg.ctx, CGFloat(x + uw + 12), 473 - 6.8, 1.9, 1.9, strip)
+            x += uw + 24
+        }
+        Renderer.drawText(bg, pil, sf, CGFloat(x), 473, strip)
+        L.items.append(sd.item(x + pw, 473, DataType.battery, Align.left, 71))
+
+        // ibreli saat
+        func stick(_ len: CGFloat, _ w: CGFloat) -> Bitmap {
+            let b = Bitmap(14, Int(len) + 8), g = b.ctx, y0 = len + 7
+            func seg(_ a: CGFloat, _ z: CGFloat, _ w: CGFloat) {
+                g.setStrokeColor(UIColor.white.cgColor); g.setLineWidth(w); g.setLineCap(.round)
+                g.move(to: CGPoint(x: 7, y: y0 - a)); g.addLine(to: CGPoint(x: 7, y: y0 - z)); g.strokePath()
+            }
+            seg(0, 18, 3); seg(20, len, w)
+            return b
+        }
+        let sb = Bitmap(5, 100)
+        sb.ctx.setStrokeColor(Draw.rgb(201, 202, 208).cgColor); sb.ctx.setLineWidth(1.8); sb.ctx.setLineCap(.round)
+        sb.ctx.move(to: CGPoint(x: 2.5, y: 2)); sb.ctx.addLine(to: CGPoint(x: 2.5, y: 98)); sb.ctx.strokePath()
+        let sec = Calendar(identifier: .gregorian).component(.second, from: Date())
+        let set: [(Bitmap, Int, Int, Int, Int)] = [(stick(48, 8), 7, 55, DataType.handHour, (t.h % 12) * 30 + t.m / 2), (stick(80, 7), 7, 87, DataType.handMinute, t.m * 6), (sb, 2, 82, DataType.handSecond, sec * 6)]
+        for h in set {
+            let it = Renderer.Item(8, [h.0], 290, 130, type: h.3, sample: h.4)
+            it.px = h.1; it.py = h.2
+            L.items.append(it)
+        }
+        let hub = Bitmap(12, 12)
+        Draw.dot(hub.ctx, 6, 6, 4.6, 4.6, .white); Draw.dot(hub.ctx, 6, 6, 2, 2, Draw.rgb(26, 26, 28))
+        L.items.append(Renderer.Item(4, [hub], 284, 124))
         return L
     }
 }

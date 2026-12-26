@@ -105,6 +105,8 @@ extension Gallery {
         }
         let sky: Build = { (d: Design) -> Renderer.Layout in DinFace.layout(d, sky: true) }
         a.append((DinFace.sky, catNewApple7, sky))
+        let card: Build = { (_: Design) -> Renderer.Layout in PicFace.build(PicFace.card) }
+        a.append((PicFace.card, catNewApple7, card))
         return a
     }()
     static let extra38Names = extra38.map { $0.0 }
