@@ -263,7 +263,16 @@ enum GrayFace {
         }, 164, 92, type: Templates.gaugeBattery, sample: 8))
         let pf = font(20.5), pd = Draw.Digits(pf, d)
         L.items.append(pd.item(206, 109, DataType.battery, Align.left, 84))
-        Renderer.drawText(bg, "%", pf, CGFloat(206 + 2 * pd.w + 1), 109, d)
+        // "%" sayının arkasında: %100'de bir hane sağa kayar (pil kademesinin son resmi), üst üste binmez
+        let pc = Draw.words(["%"], pf, d, align: -1)
+        let marks = (0...10).map { (i: Int) -> Bitmap in
+            let q = Bitmap(pd.w + pc.w, pc.h)
+            q.draw(pc.imgs[0], i == 10 ? pd.w : 0, 0)
+            return q
+        }
+        let pm = Renderer.Item(5, marks, 206 + 2 * pd.w + 1 - 2, 109 - pc.up, type: Templates.gaugeBattery, sample: 8)
+        pm.tag = "sabit_yuzde"
+        L.items.append(pm)
 
         // saat
         let big = Draw.Digits(font(75), a), colon = 26, x0 = 205 - (4 * big.w + colon) / 2
@@ -284,11 +293,15 @@ enum GrayFace {
         let shoe: [[CGFloat]] = [[-15, -8, -13, -13, -8, -14, -5, -12], [-5, -12, -3, -6, 1, -7, 3, -9], [3, -9, 5, -3, 9, 1, 13, 3], [13, 3, 16, 5, 16, 9, 15, 11],
                                  [15, 11, 12, 12, 6, 12, 4, 11], [4, 11, -2, 8, -6, 2, -10, -1], [-10, -1, -13, -3, -15, -5, -15, -8]]
         Draw.fill(c, Draw.curve(145, 350, 0.95, shoe), d); Draw.fill(c, Draw.curve(269, 357, 0.85, Draw.heart), d)
-        let nf = font(15), nd = Draw.Digits(nf, b), bpm = Renderer.advance(nf, " bpm")
+        let nd = Draw.Digits(font(15), b)
         L.items.append(nd.item(143, 393, DataType.steps, Align.center, 8421))
-        let hx = 267 + (3 * nd.w - Int(bpm)) / 2 - nd.w / 2
-        L.items.append(nd.item(hx, 391, DataType.heart, Align.right, 72))
-        Renderer.drawText(bg, " bpm", nf, CGFloat(hx), 391, b)
+        // nabız ve "bpm" halkanın içine sığacak kadar küçülür (üç haneli nabız da sığar)
+        var hc: CGFloat = 15
+        func wide(_ c: CGFloat) -> CGFloat { CGFloat(3 * Draw.Digits(font(c), b).w) + Renderer.advance(font(c), " bpm") }
+        while hc > 9, wide(hc) > 74 { hc -= 0.5 }
+        let nf = font(hc), hd = Draw.Digits(nf, b), hx = 267 + Int(wide(hc) / 2 - Renderer.advance(nf, " bpm"))
+        L.items.append(hd.item(hx, 390, DataType.heart, Align.right, 72))
+        Renderer.drawText(bg, " bpm", nf, CGFloat(hx), 390, b)
 
         // eklenenler: semt, derece, güncelleme saati
         Draw.city(&L, { font($0) }, 15.5, 205, 62, d, maxW: 230)
@@ -331,13 +344,18 @@ extension FaceCheck {
                 if let png = UIImage(cgImage: Renderer.compose(L).cgImage).pngData() { try? png.write(to: dir.appendingPathComponent("zz-tuval-\(i).png")) }
             }
         }
-        for (n, name) in ([NightClock.red] + PicFace.list).enumerated() {
+        for (n, name) in ([GrayFace.name] + PicFace.list).enumerated() {
             guard let t = Gallery.all.first(where: { $0.name == name })?.template else { lines.append("YENI|\(name)|YOK"); continue }
             for (i, v) in [(6, 3, 3, 8), (11, 2, 5, 13), (-12, 73, -14, -10)].enumerated() {
                 ud.set(v.0, forKey: "cTemp"); ud.set(v.1, forKey: "cCode"); ud.set(v.2, forKey: "dLo"); ud.set(v.3, forKey: "dHi")
                 var d = Design(); d.template = t; d.showWxTime = false; d.wxShort = true; d.showLoc = true; d.showMissed = true
                 let L = Renderer.layout(d, photo: nil), b = Renderer.bakeSet(L), full = L.items.filter { $0.kind != 8 && !b.contains(ObjectIdentifier($0)) }.count
                 for it in L.items where it.kind == 5 && it.imgs.count == 11 { it.sample = [9, 3, 6][i] }
+                if name == GrayFace.name {   // %100, tek hane ve üç haneli nabızda taşma var mı
+                    for it in L.items where it.type == Templates.gaugeBattery { it.sample = [10, 8, 0][i] }
+                    for it in L.items where it.type == DataType.battery { it.sample = [100, 84, 7][i] }
+                    for it in L.items where it.type == DataType.heart { it.sample = [0, 72, 128][i] }
+                }
                 if i == 0 { for it in L.items where it.tag == "cevapsiz" { it.sample = LiveText.value(1) } }
                 let size = Renderer.buildFile(d, photo: nil).count
                 lines.append("YENI|\(name)|\(i)|no=\(FaceNumber.of(t) ?? 0)|öğe=\(full)|resim=\(FaceBuilder.lastImageCount)|bayt=\(size)|küçültme=\(Renderer.lastSqueeze)|düşen=\(Renderer.lastDropped.joined(separator: ","))|damga=\(WxStamp.isStamped(L))|semt=\(!LiveText.state(L).cities.isEmpty)|cevapsiz=\(LiveText.state(L).missed)")
