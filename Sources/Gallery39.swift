@@ -91,13 +91,22 @@ extension Gallery {
         ("Liquid Glass", catNewApple7, { Glass.layout($0, dark: false) }),
         ("Liquid Glass koyu", catNewApple7, { Glass.layout($0, dark: true) }),
     ] + (Glass.family + Glass.family2).map { (f) -> (String, String, Build) in (f.name, catNewApple7, { (d: Design) in f.make(d, f.dark) }) } + din
-    private static let din: [(String, String, Build)] = [(DinFace.name, catNewApple7, { DinFace.layout($0) }), (CreamFace.name, catNewApple7, { CreamFace.layout($0) }),
+    private static let din0: [(String, String, Build)] = [(DinFace.name, catNewApple7, { DinFace.layout($0) }), (CreamFace.name, catNewApple7, { CreamFace.layout($0) }),
         (HomeFace.name, catNewApple7, { HomeFace.layout($0) }), (GrayFace.name, catNewApple7, { GrayFace.layout($0) }),
         (CardFace.daysName, catNewApple7, { CardFace.days($0) }), (CardFace.liveName, catNewApple7, { CardFace.live($0) }),
         (UltraFace.edge, catNewApple7, { UltraFace.edgeFace($0) }), (UltraFace.night, catNewApple7, { UltraFace.nightFace($0) }), (UltraFace.compass, catNewApple7, { UltraFace.compassFace($0) }),
         (NightClock.green, catNewApple7, { NightClock.layout($0, red: false) }), (NightClock.red, catNewApple7, { NightClock.layout($0, red: true) })]
-        + PicFace.list.map { (n) -> (String, String, Build) in (n, catNewApple7, { (_: Design) in PicFace.build(n) }) }
-        + [(DinFace.sky, catNewApple7, { DinFace.layout($0, sky: true) })]
+    // parça parça: tek ifade olunca derleyici çözemiyor. Yeni kadran hep sona eklenir, numaralar değişmez
+    private static let din: [(String, String, Build)] = {
+        var a: [(String, String, Build)] = din0
+        for n in PicFace.list {
+            let make: Build = { (_: Design) -> Renderer.Layout in PicFace.build(n) }
+            a.append((n, catNewApple7, make))
+        }
+        let sky: Build = { (d: Design) -> Renderer.Layout in DinFace.layout(d, sky: true) }
+        a.append((DinFace.sky, catNewApple7, sky))
+        return a
+    }()
     static let extra38Names = extra38.map { $0.0 }
 
     /// Bir resmin bir bölgesi
