@@ -188,8 +188,8 @@ enum BatteryLog {
 
     static func add(_ v: Int) {
         var a = all()
-        // aynı değer 10 dakikadan kısa sürede tekrar geldiyse sadece son zamanı güncelle
-        if let last = a.last, last.v == v, Date().timeIntervalSince(last.t) < 600 { return }
+        // aynı değer 25 dakikadan kısa sürede tekrar geldiyse yazma (şarj takibi pili sık okur, geçmiş dolmasın)
+        if let last = a.last, last.v == v, Date().timeIntervalSince(last.t) < 1500 { return }
         a.append(BatterySample(t: Date(), v: v))
         let cutoff = Date().addingTimeInterval(-30 * 86400)
         a = a.filter { $0.t > cutoff }
