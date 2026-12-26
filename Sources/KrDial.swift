@@ -291,7 +291,7 @@ enum KrFace: Int, CaseIterable, Identifiable {
 
         func sky(_ hh: String, _ mm: String, _ dd: String, _ wd: Int, _ mo: Int, _ temp: String) {
             let b = Bitmap(Renderer.W, Renderer.H)
-            _ = Gallery.hwSky(b, real: true, moon: CGPoint(x: 296, y: 148))
+            _ = Gallery.hwSky(b, real: true, moon: CGPoint(x: 335, y: 174))
             bg.draw(b.cgImage, CGRect(x: -25, y: -56, width: Renderer.W, height: Renderer.H))
             bg.ctx.setFillColor(UIColor(white: 0, alpha: 0.24).cgColor); bg.ctx.fill(CGRect(x: 0, y: 0, width: S, height: S))
             text(KrFace.city, sys(.regular, 17), 180, 52, center: true)

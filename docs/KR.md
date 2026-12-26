@@ -36,6 +36,7 @@ KS Pro'dan ayrı bir sistemdir (UTE / GloryFit). KS Pro'nun kodu (`Uploader.swif
 - Rakam sırası: `- . / 0 1 2 3 4 5 6 7 8 9 :`
 
 ## Durum
+- Android sürümü: kadran-atolyesi deposunda `kr` modülü (Kadran Atölyesi Kr, ayrı uygulama). İlk saat denemesi oradan yapılacak (26.12.2026); burada bulunan düzeltmeler iki yere de işlenir.
 - Saatte henüz denenmedi (25.12.2026).
 - Uygulama havayı kadranla birlikte, ayrı düğmeyle ve kendiliğinden gönderir (saatte henüz denenmedi).
 - Semt adı ve gökyüzü gönderildiği andaki halidir. Semt değişince kadranı yeniden göndermek sıradaki iş (önce iPhone'dan yükleme süresi görülecek).
