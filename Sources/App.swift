@@ -28,7 +28,12 @@ struct KadranApp: App {
         }
     }
     var body: some Scene {
-        WindowGroup { ContentView() }
+        WindowGroup {
+            // denetimde sayfa görüntüsü: -sayfa ana / faces / morning …
+            if let i = CommandLine.arguments.firstIndex(of: "-sayfa"), i + 1 < CommandLine.arguments.count {
+                SmartView(m: Model.shared, only: SmartView.Page(rawValue: CommandLine.arguments[i + 1]))
+            } else { ContentView() }
+        }
     }
 }
 

@@ -311,6 +311,9 @@ extension FaceCheck {
     static func fresh(_ lines: inout [String], _ dir: URL) {
         let ud = UserDefaults.standard
         lines.append("YENI|bölüm|" + GalleryGroup.newest.map { FaceNumber.label($0.template) + $0.name }.joined(separator: ", "))
+        // gece kadranı saatleri: 23:59 – 07:30
+        let c = Calendar.current.dateComponents([.hour, .minute], from: Date()), nowMin = (c.hour ?? 0) * 60 + (c.minute ?? 0)
+        lines.append("YENI|gece|\(AutoFace.nightMin)-\(AutoFace.dayMin)|şimdi=\(nowMin)|gece mi=\(AutoFace.isNight)|beklenen=\(nowMin >= 1439 || nowMin < 450)|kadran=\(Gallery.name(Smart.nightFace) ?? "-")")
         lines.append("YENI|yazı tipi|\(UIFont(name: "KadranGri-Regular", size: 20) != nil)")
         ud.set(["17:28"], forKey: "xSet"); ud.set(["08:08"], forKey: "xRise"); ud.set([1, 2, 2, 1, 2, 5, 8], forKey: "dUV"); ud.set(Date(), forKey: "dUVat"); ud.set(Date(), forKey: "xAt"); ud.set(64, forKey: "xHum"); ud.set("Mamak, Misket", forKey: "xCity")
         LiveText.building = ["Mamak, Misket", "Mamak", "Çankaya, Kızılay", "Çankaya", "Altındağ", "Keçiören", "Etimesgut", "Yenimahalle"]
@@ -327,7 +330,7 @@ extension FaceCheck {
                 if let png = UIImage(cgImage: Renderer.compose(L).cgImage).pngData() { try? png.write(to: dir.appendingPathComponent("zz-tuval-\(i).png")) }
             }
         }
-        for (n, name) in [HomeFace.name, GrayFace.name, CreamFace.name, CardFace.daysName, CardFace.liveName, UltraFace.edge, UltraFace.night, UltraFace.compass].enumerated() {
+        for (n, name) in [HomeFace.name, GrayFace.name, CreamFace.name, CardFace.daysName, CardFace.liveName, UltraFace.edge, UltraFace.night, UltraFace.compass, NightClock.green, NightClock.red].enumerated() {
             guard let t = Gallery.all.first(where: { $0.name == name })?.template else { lines.append("YENI|\(name)|YOK"); continue }
             for (i, v) in [(6, 3, 3, 8), (11, 2, 5, 13), (-12, 73, -14, -10)].enumerated() {
                 ud.set(v.0, forKey: "cTemp"); ud.set(v.1, forKey: "cCode"); ud.set(v.2, forKey: "dLo"); ud.set(v.3, forKey: "dHi")

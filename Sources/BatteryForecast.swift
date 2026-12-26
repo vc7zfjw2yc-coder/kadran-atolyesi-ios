@@ -221,8 +221,8 @@ struct BatteryAlertRows: View {
         BatteryForecast.check()
     }
 
-    var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+    @ViewBuilder var body: some View {
+        Section {
             Toggle("Pil sabaha yetmezse haber ver", isOn: $night).tint(acc)
             if night {
                 DatePicker("Akşam kaçta bakılsın", selection: time($eve), displayedComponents: .hourAndMinute)
@@ -234,10 +234,13 @@ struct BatteryAlertRows: View {
                 DatePicker("Akşam kaça kadar yetmeli", selection: time($dayUntil), displayedComponents: .hourAndMinute)
             }
             if night || day { FaceAlertRows(acc: acc) }
-            Text("Tahmini bitiş seçtiğin saatten önceyse haber verir, saate de düşer. Pil yetecekse gelmez.").font(.footnote).foregroundColor(.gray)
-            Toggle("Pil hızlı bitiyorsa haber ver", isOn: $fast).tint(acc)
-            Text("Son 3 saatte pil her zamankinin iki katı hızla düştüyse günde en fazla bir kez bildirim gelir. En az 3 günlük pil kaydı gerekir.").font(.footnote).foregroundColor(.gray)
-        }
+        } header: { Text("Saatin pili yetecek mi") } footer: { Text("Yalnız yetmeyecekse haber verir.") }
+        Section {
+            fastRow
+        } footer: { Text("Pil her zamankinin iki katı hızla düşerse, günde en fazla bir kez. En az 3 günlük kayıt gerekir.") }
+    }
+    private var fastRow: some View {
+        Toggle("Pil hızlı bitiyorsa haber ver", isOn: $fast).tint(acc)
         .onChange(of: night) { _ in again() }
         .onChange(of: eve) { _ in again() }
         .onChange(of: morn) { _ in again() }

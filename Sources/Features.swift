@@ -90,8 +90,8 @@ enum Smart {
     static var phoneBatLevel: Int { get { ud.object(forKey: "sPhoneBatLv") as? Int ?? 20 } set { ud.set(newValue, forKey: "sPhoneBatLv") } }
     static var lostOn: Bool { get { ud.bool(forKey: "sLost") } set { ud.set(newValue, forKey: "sLost") } }
     static var autoFaceOn: Bool { get { ud.bool(forKey: "sAutoFace") } set { ud.set(newValue, forKey: "sAutoFace") } }
-    static var dayFace: Int { get { ud.object(forKey: "sDayFace") as? Int ?? 117 } set { ud.set(newValue, forKey: "sDayFace") } }
-    static var nightFace: Int { get { ud.object(forKey: "sNightFace") as? Int ?? 117 } set { ud.set(newValue, forKey: "sNightFace") } }
+    static var dayFace: Int { get { ud.object(forKey: "sDayFace") as? Int ?? AutoFace.last } set { ud.set(newValue, forKey: "sDayFace") } }
+    static var nightFace: Int { get { ud.object(forKey: "sNightFace") as? Int ?? Gallery.all.first { $0.name == NightClock.green }?.template ?? 117 } set { ud.set(newValue, forKey: "sNightFace") } }
     static var dayStart: Int { get { ud.object(forKey: "sDayStart") as? Int ?? 7 } set { ud.set(newValue, forKey: "sDayStart") } }
     static var nightStart: Int { get { ud.object(forKey: "sNightStart") as? Int ?? 19 } set { ud.set(newValue, forKey: "sNightStart") } }
     static var rotateOn: Bool { get { ud.bool(forKey: "sRotate") } set { ud.set(newValue, forKey: "sRotate") } }
@@ -208,10 +208,7 @@ extension Model {
         }
         // gündüz / gece kadranı
         if Smart.autoFaceOn {
-            let h = Calendar.current.component(.hour, from: Date())
-            let dayTime = Smart.dayStart <= Smart.nightStart ? (h >= Smart.dayStart && h < Smart.nightStart) : !(h >= Smart.nightStart && h < Smart.dayStart)
-            let want = dayTime ? Smart.dayFace : Smart.nightFace
-            if d.template != want { d.template = want; send() }
+            AutoFace.tick()
         }
     }
 
@@ -235,8 +232,8 @@ struct SmartView: View {
     @State var autoFace = Smart.autoFaceOn
     @State var dayFace = Smart.dayFace
     @State var nightFace = Smart.nightFace
-    @State var dayStart = Smart.dayStart
-    @State var nightStart = Smart.nightStart
+    @State var dayAt = Calendar.current.date(bySettingHour: AutoFace.dayMin / 60, minute: AutoFace.dayMin % 60, second: 0, of: Date())!
+    @State var nightAt = Calendar.current.date(bySettingHour: AutoFace.nightMin / 60, minute: AutoFace.nightMin % 60, second: 0, of: Date())!
     @State var rotate = Smart.rotateOn
     @State var watchLow = Smart.watchLowOn
     @State var chargeMsg = Smart.chargeMsgOn
@@ -249,97 +246,228 @@ struct SmartView: View {
     @State var rotCount = Model.rotationCount()
     let acc = Color(red: 0.49, green: 0.4, blue: 1)
 
-    func head(_ t: String) -> some View { Text(t).font(.system(size: 15, weight: .semibold)).padding(.top, 10) }
-    func note(_ t: String) -> some View { Text(t).font(.footnote).foregroundColor(.gray) }
+    /// Denetimde ekran görüntüsü için: yalnız bu bölümü aç
+    var only: Page? = nil
 
-    var faces: [(Int, String)] { 
+    enum Page: String, CaseIterable, Identifiable {
+        case faces, morning, battery, health, photo
+        var id: String { rawValue }
+        var title: String {
+            switch self {
+            case .faces: return "Gece ve gündüz kadranı"
+            case .morning: return "Sabah ve hava"
+            case .battery: return "Pil ve şarj"
+            case .health: return "Sağlık"
+            case .photo: return "Günün fotoğrafı"
+            }
+        }
+        var icon: String {
+            switch self {
+            case .faces: return "moon.fill"
+            case .morning: return "sun.max.fill"
+            case .battery: return "battery.75"
+            case .health: return "heart.fill"
+            case .photo: return "photo.fill"
+            }
+        }
+        var color: Color {
+            switch self {
+            case .faces: return Color(red: 0.35, green: 0.34, blue: 0.84)
+            case .morning: return Color(red: 1, green: 0.62, blue: 0.04)
+            case .battery: return Color(red: 0.2, green: 0.74, blue: 0.36)
+            case .health: return Color(red: 0.96, green: 0.26, blue: 0.35)
+            case .photo: return Color(red: 0.1, green: 0.55, blue: 0.96)
+            }
+        }
+    }
+
+    var faces: [(Int, String)] {
         // galeriden kaldırılmış kadran yalnız zaten seçiliyse listede kalır
         Gallery.all.filter { !FaceNumber.hidden($0.template) || $0.template == dayFace || $0.template == nightFace }
             .map { ($0.template, FaceNumber.label($0.template) + $0.name) }
     }
 
-    var body: some View {
-        NavigationView {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 10) {
-                    head("Bildirimler (saate de düşer)")
-                    Toggle("Sabah mesajım", isOn: $msgOn).tint(acc)
-                    if msgOn {
-                        TextField("Mesajını yaz (örn. İlaçlarını al, iyi günler)", text: $msgText, axis: .vertical)
-                            .lineLimit(1...4).textFieldStyle(.roundedBorder)
-                        DatePicker("Saat", selection: $msgTime, displayedComponents: .hourAndMinute)
-                        Button("Şimdi dene") {
-                            Smart.ask()
-                            Smart.notify("mesajimdeneme", "Günaydın", msgText.isEmpty ? "Mesajını yaz" : msgText, at: nil)
-                        }.font(.footnote)
-                    }
-                    note("Her gün seçtiğin saatte yazdığın mesaj saate düşer. Uygulama kapalıyken de gelir. \"Şimdi dene\" 1 dakika sonra gönderir.")
-                    Toggle("Sabah hava özeti", isOn: $morningOn).tint(acc)
-                    if morningOn { DatePicker("Saat", selection: $morningTime, displayedComponents: .hourAndMinute) }
-                    note("Her sabah \"Mamak: Parçalı bulutlu, -3° / 4°. Yağış olasılığı %60, şemsiyeni al.\" gibi.")
-                    Toggle("Yağmur / kar uyarısı", isOn: $rainOn).tint(acc)
-                    note("Önümüzdeki 12 saatte yağış başlayacaksa yarım saat önce haber verir.")
-                    Toggle("Saatle bağlantı koptu uyarısı", isOn: $lostOn).tint(acc)
-                    note("Saatle telefonun bağlantısı 1 dakikadan uzun koparsa telefona bildirim gelir (telefonu ya da saati bir yerde unuttuysan).")
-                    Toggle("Telefon pili azaldı uyarısı", isOn: $batOn).tint(acc)
-                    if batOn {
-                        HStack { Text("Sınır %\(Int(batLv))"); Slider(value: $batLv, in: 5...50, step: 5).tint(acc) }
-                    }
-                    note("Telefonun pili bu sınırın altına düşünce saate mesaj gönderir.")
-                    Toggle("Saatin pili azaldı uyarısı", isOn: $watchLow).tint(acc)
-                    note("Saatin pili %20'nin altına düşünce telefona bildirim gelir.")
-                    BatteryAlertRows(acc: acc)
-                    Toggle("Şarj durumunu saate yaz", isOn: $chargeMsg).tint(acc)
-                    note("Saat şarjdayken saate mesaj gelir: başlayınca, %50 ve %80'de kaçta dolacağı, dolunca \"Saat doldu\". Uygulama arka planda açık olmalı.")
-                    Toggle("Su içme hatırlatıcısı", isOn: $water).tint(acc)
-                    if water { Stepper("Her \(waterEvery) dakikada bir (09:00–21:00)", value: $waterEvery, in: 30...240, step: 15) }
-                    note("Uygulama kapalıyken de çalışır; bildirim saate düşer.")
-                    head("Sağlık uyarıları (saate mesaj)")
-                    Toggle("Hareketsizlik uyarısı", isOn: $inact).tint(acc)
-                    note("09:00–21:00 arası son bir saatte 100 adımdan az attıysan \"Biraz kalk, yürü\" der.")
-                    Toggle("Sabah uyku özeti", isOn: $sleepSum).tint(acc)
-                    note("Sabah ilk fırsatta \"Dün gece 7 sa 12 dk uyudun\" gibi bir mesaj.")
-                    Toggle("Haftalık rapor (pazar akşamı)", isOn: $weekly).tint(acc)
-                    note("Haftanın adım toplamı ve ortalama uykusu. Bu üçü uygulama arka planda saate bağlıyken çalışır.")
-                    note("Takvim hatırlatmaları için ayrıca bir şey gerekmiyor: iPhone Takvim bildirimleri artık saate düşüyor.")
+    private func hm(_ t: Date) -> String {
+        let c = Calendar.current.dateComponents([.hour, .minute], from: t)
+        return String(format: "%02d:%02d", c.hour ?? 0, c.minute ?? 0)
+    }
+    /// Satırın altındaki kısa özet: neyin açık olduğu bölüme girmeden görülür
+    func summary(_ p: Page) -> String {
+        var a: [String] = []
+        switch p {
+        case .faces: return autoFace ? "Gece \(hm(nightAt)), gündüz \(hm(dayAt))" : "Kapalı"
+        case .morning:
+            if msgOn { a.append("Mesaj \(hm(msgTime))") }
+            if morningOn { a.append("Hava \(hm(morningTime))") }
+            if rainOn { a.append("Yağmur") }
+        case .battery:
+            if batOn { a.append("Telefon %\(Int(batLv))") }
+            if watchLow { a.append("Saat %20") }
+            if chargeMsg { a.append("Şarj") }
+        case .health:
+            if water { a.append("Su") }
+            if inact { a.append("Hareket") }
+            if sleepSum { a.append("Uyku") }
+            if weekly { a.append("Haftalık") }
+        case .photo: return rotate ? "\(rotCount) fotoğraf" : "Kapalı"
+        }
+        return a.isEmpty ? "Kapalı" : a.joined(separator: " · ")
+    }
 
-                    head("Otomatik kadran")
-                    Toggle("Gündüz ve gece farklı kadran", isOn: $autoFace).tint(acc)
-                    if autoFace {
-                        Picker("Gündüz", selection: $dayFace) { ForEach(faces, id: \.0) { Text($0.1).tag($0.0) } }
-                        Stepper("Gündüz başlar: \(dayStart):00", value: $dayStart, in: 0...23)
-                        Picker("Gece", selection: $nightFace) { ForEach(faces, id: \.0) { Text($0.1).tag($0.0) } }
-                        Stepper("Gece başlar: \(nightStart):00", value: $nightStart, in: 0...23)
-                        note("Uygulama arka planda saate bağlıyken saat gelince kadranı kendisi değiştirir.")
-                    }
+    func link(_ p: Page) -> some View {
+        NavigationLink { page(p) } label: {
+            HStack(spacing: 13) {
+                Image(systemName: p.icon).font(.system(size: 15, weight: .semibold)).foregroundColor(.white)
+                    .frame(width: 32, height: 32).background(RoundedRectangle(cornerRadius: 8.5).fill(p.color))
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(p.title)
+                    Text(summary(p)).font(.footnote).foregroundColor(.gray).lineLimit(1)
+                }
+            }.padding(.vertical, 3)
+        }
+    }
 
-                    head("Günün fotoğrafı")
-                    Toggle("Her gün başka fotoğraf", isOn: $rotate).tint(acc)
-                    if rotate {
-                        PhotosPicker(selection: $picks, maxSelectionCount: 30, matching: .images) {
-                            Label(rotCount == 0 ? "Fotoğrafları seç (en fazla 30)" : "\(rotCount) fotoğraf seçili, değiştir", systemImage: "photo.on.rectangle")
-                        }
-                        .onChange(of: picks) { items in
-                            Task {
-                                var n = 0
-                                for it in items {
-                                    if let data = try? await it.loadTransferable(type: Data.self), let img = UIImage(data: data),
-                                       let jpg = img.downsized(maxSide: 1200).jpegData(compressionQuality: 0.85) {
-                                        try? jpg.write(to: Model.rotationURL(n)); n += 1
-                                    }
-                                }
-                                await MainActor.run { UserDefaults.standard.set(n, forKey: "sRotCount"); rotCount = n; UserDefaults.standard.set(0, forKey: "sRotDay") }
-                            }
-                        }
-                        note("\"Fotoğraflı hava\" kadranında ya da arka plan \"Fotoğrafım\" iken her gün sıradaki fotoğraf kullanılır.")
+    @ViewBuilder func page(_ p: Page) -> some View {
+        Group {
+            switch p {
+            case .faces: facesPage
+            case .morning: morningPage
+            case .battery: batteryPage
+            case .health: healthPage
+            case .photo: photoPage
+            }
+        }
+        .navigationTitle(p.title).navigationBarTitleDisplayMode(.inline)
+        .onDisappear { saveAll() }
+    }
+
+    var facesPage: some View {
+        Form {
+            Section {
+                Toggle("Gece başka kadran", isOn: $autoFace).tint(acc)
+            } footer: { Text("Saat gelince kadran kendiliğinden yüklenir. Saat uzaktaysa yaklaşınca yüklenir. \"Arka planda canlı tut\" açık olmalı.") }
+            if autoFace {
+                Section("Gece") {
+                    DatePicker("Başlangıç", selection: $nightAt, displayedComponents: .hourAndMinute)
+                    NavigationLink { FacePick(faces: faces, last: false, pick: $nightFace) } label: { faceRow(nightFace) }
+                }
+                Section("Gündüz") {
+                    DatePicker("Başlangıç", selection: $dayAt, displayedComponents: .hourAndMinute)
+                    NavigationLink { FacePick(faces: faces, last: true, pick: $dayFace) } label: { faceRow(dayFace) }
+                }
+            }
+        }
+    }
+    func faceRow(_ t: Int) -> some View {
+        HStack {
+            Text("Kadran"); Spacer(minLength: 10)
+            Text(t == AutoFace.last ? "En son kullandığım" : FaceNumber.label(t) + (Gallery.name(t) ?? "")).foregroundColor(.gray).lineLimit(1)
+        }
+    }
+
+    var morningPage: some View {
+        Form {
+            Section {
+                Toggle("Sabah mesajım", isOn: $msgOn).tint(acc)
+                if msgOn {
+                    TextField("Mesajını yaz (örn. İyi günler)", text: $msgText, axis: .vertical).lineLimit(1...4)
+                    DatePicker("Saat", selection: $msgTime, displayedComponents: .hourAndMinute)
+                    Button("Şimdi dene") {
+                        Smart.ask()
+                        Smart.notify("mesajimdeneme", "Günaydın", msgText.isEmpty ? "Mesajını yaz" : msgText, at: nil)
                     }
                 }
-                .padding(18)
-            }
-            .background(Color.uiPage.ignoresSafeArea())
-            .navigationTitle("Akıllı özellikler").navigationBarTitleDisplayMode(.inline)
-            .onDisappear { saveAll() }
+            } footer: { Text(msgOn ? "\"Şimdi dene\" mesajı 1 dakika sonra gönderir." : "Yazdığın mesaj her sabah saate düşer.") }
+            Section {
+                Toggle("Sabah hava özeti", isOn: $morningOn).tint(acc)
+                if morningOn { DatePicker("Saat", selection: $morningTime, displayedComponents: .hourAndMinute) }
+            } footer: { Text("Günün havası, en düşük ve en yüksek derece, yağış olasılığı.") }
+            Section {
+                Toggle("Yağmur / kar uyarısı", isOn: $rainOn).tint(acc)
+            } footer: { Text("Yağış başlamadan yarım saat önce haber verir.") }
         }
+    }
+
+    var batteryPage: some View {
+        Form {
+            Section {
+                Toggle("Telefonun pili azaldı", isOn: $batOn).tint(acc)
+                if batOn { HStack { Text("Sınır %\(Int(batLv))"); Slider(value: $batLv, in: 5...50, step: 5).tint(acc) } }
+            } footer: { Text("Saate mesaj gelir.") }
+            Section {
+                Toggle("Saatin pili azaldı", isOn: $watchLow).tint(acc)
+            } footer: { Text("%20'nin altına düşünce telefona bildirim gelir.") }
+            Section {
+                Toggle("Şarj durumunu saate yaz", isOn: $chargeMsg).tint(acc)
+            } footer: { Text("Şarj başlayınca, %50'de, %80'de ve dolunca saate mesaj gelir.") }
+            BatteryAlertRows(acc: acc)
+        }
+    }
+
+    var healthPage: some View {
+        Form {
+            Section {
+                Toggle("Su içme hatırlatıcısı", isOn: $water).tint(acc)
+                if water { Stepper("\(waterEvery) dakikada bir", value: $waterEvery, in: 30...240, step: 15) }
+            } footer: { Text("09:00–21:00 arasında hatırlatır.") }
+            Section {
+                Toggle("Hareketsizlik uyarısı", isOn: $inact).tint(acc)
+            } footer: { Text("09:00–21:00 arasında, son bir saatte 100 adımdan az attıysan.") }
+            Section {
+                Toggle("Sabah uyku özeti", isOn: $sleepSum).tint(acc)
+                Toggle("Haftalık rapor", isOn: $weekly).tint(acc)
+            } footer: { Text("Haftalık rapor pazar akşamı gelir: toplam adım ve ortalama uyku.") }
+        }
+    }
+
+    var photoPage: some View {
+        Form {
+            Section {
+                Toggle("Her gün başka fotoğraf", isOn: $rotate).tint(acc)
+                if rotate { photoPicker }
+            } footer: { Text("\"Fotoğraflı hava\" kadranında ya da arka plan \"Fotoğrafım\" iken çalışır.") }
+        }
+    }
+    var photoPicker: some View {
+        PhotosPicker(selection: $picks, maxSelectionCount: 30, matching: .images) {
+            Label(rotCount == 0 ? "Fotoğrafları seç (en fazla 30)" : "\(rotCount) fotoğraf seçili, değiştir", systemImage: "photo.on.rectangle")
+        }
+        .onChange(of: picks) { items in
+            Task {
+                var n = 0
+                for it in items {
+                    if let data = try? await it.loadTransferable(type: Data.self), let img = UIImage(data: data),
+                       let jpg = img.downsized(maxSide: 1200).jpegData(compressionQuality: 0.85) {
+                        try? jpg.write(to: Model.rotationURL(n)); n += 1
+                    }
+                }
+                await MainActor.run { UserDefaults.standard.set(n, forKey: "sRotCount"); rotCount = n; UserDefaults.standard.set(0, forKey: "sRotDay") }
+            }
+        }
+    }
+
+    var mainPage: some View {
+        Form {
+            Section { link(.faces) }
+            Section {
+                link(.morning)
+                link(.battery)
+                link(.health)
+            } header: { Text("Uyarılar") }
+            Section {
+                Toggle("Bağlantı koptu uyarısı", isOn: $lostOn).tint(acc)
+            } footer: { Text("Telefonu ya da saati bir yerde unutursan telefona bildirim gelir.") }
+            Section { link(.photo) }
+        }
+        .navigationTitle("Akıllı özellikler").navigationBarTitleDisplayMode(.inline)
+        .onDisappear { saveAll() }
+    }
+
+    var body: some View {
+        NavigationView {
+            if let p = only { page(p) } else { mainPage }
+        }
+        .navigationViewStyle(.stack)
         .onChange(of: morningOn) { _ in saveAll() }
         .onChange(of: rainOn) { _ in saveAll() }
         .onChange(of: msgOn) { _ in saveAll() }
@@ -366,7 +494,11 @@ struct SmartView: View {
         Smart.msgMin = (mc.hour ?? 7) * 60 + (mc.minute ?? 0)
         Smart.scheduleMsg()
         Smart.rainOn = rainOn; Smart.phoneBatOn = batOn; Smart.phoneBatLevel = Int(batLv); Smart.lostOn = lostOn
-        Smart.autoFaceOn = autoFace; Smart.dayFace = dayFace; Smart.nightFace = nightFace; Smart.dayStart = dayStart; Smart.nightStart = nightStart
+        let oldNight = Smart.nightFace, oldDay = Smart.dayFace
+        Smart.autoFaceOn = autoFace; Smart.dayFace = dayFace; Smart.nightFace = nightFace
+        if autoFace { AutoFace.changed(oldDay: oldDay, oldNight: oldNight) }
+        func mins(_ t: Date) -> Int { let c = Calendar.current.dateComponents([.hour, .minute], from: t); return (c.hour ?? 0) * 60 + (c.minute ?? 0) }
+        AutoFace.dayMin = mins(dayAt); AutoFace.nightMin = mins(nightAt)
         Smart.rotateOn = rotate
         Smart.watchLowOn = watchLow; Smart.inactOn = inact; Smart.waterOn = water; Smart.waterEvery = waterEvery
         Smart.sleepSumOn = sleepSum; Smart.weeklyOn = weekly
@@ -375,6 +507,28 @@ struct SmartView: View {
         UserDefaults.standard.removeObject(forKey: "sRainFor")
         Smart.reschedule()
         m.smartTick()
+    }
+}
+
+/// Kadran seçimi: numara ya da adla aranır
+struct FacePick: View {
+    let faces: [(Int, String)]
+    let last: Bool
+    @Binding var pick: Int
+    @State private var q = ""
+    @Environment(\.dismiss) private var dismiss
+    func row(_ t: Int, _ name: String) -> some View {
+        Button { pick = t; dismiss() } label: {
+            HStack { Text(name).foregroundColor(.uiInk); Spacer(); if pick == t { Image(systemName: "checkmark").foregroundColor(.blue) } }
+        }
+    }
+    var body: some View {
+        List {
+            if last, q.isEmpty { row(AutoFace.last, "En son kullandığım kadran") }
+            ForEach(faces.filter { q.isEmpty || $0.1.localizedCaseInsensitiveContains(q) }, id: \.0) { row($0.0, $0.1) }
+        }
+        .searchable(text: $q, placement: .navigationBarDrawer(displayMode: .always), prompt: "Numara ya da ad")
+        .navigationTitle("Kadran seç").navigationBarTitleDisplayMode(.inline)
     }
 }
 
