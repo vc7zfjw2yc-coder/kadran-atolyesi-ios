@@ -22,7 +22,7 @@ enum KrDial {
 
     enum T {
         static let hourHand = 1, minuteHand = 2, secondHand = 3, hour = 4, minute = 5, battery = 8, preview = 10, monthName = 12, day = 13,
-                   weekday = 15, background = 17, weather = 20, temp = 21, tempUnit = 22, steps = 25, batteryNum = 33
+                   weekday = 15, background = 17, heart = 19, weather = 20, temp = 21, tempUnit = 22, steps = 25, batteryNum = 33
     }
     /// Rakam öğelerinin 14 resmi, saatin beklediği sırayla
     static let glyphs = ["-", ".", "/", "0", "1", "2", "3", "4", "5", "6", "7", "8", "9", ":"]
@@ -152,7 +152,8 @@ enum KrDial {
 
 /// Kr'nin yuvarlak, QCY'nin dikdörtgen kadranları
 enum KrFace: Int, CaseIterable, Identifiable {
-    case orange = 1, sky = 2, qOrange = 11, qSky = 12, qBig = 13, qScreen = 14
+    case orange = 1, sky = 2, graf = 3, unity, tea, pamuk, sun, cards, cream
+    case qOrange = 11, qSky = 12, qBig = 13, qScreen = 14, qGraf = 15, qUnity, qTea, qPamuk, qSun, qCards, qCream
     var id: Int { rawValue }
     var model: KrModel { rawValue < 10 ? .kr : .qcy }
     var name: String {
@@ -161,6 +162,13 @@ enum KrFace: Int, CaseIterable, Identifiable {
         case .sky, .qSky: return "Hava"
         case .qBig: return "Dev rakam"
         case .qScreen: return "Hava ekranı"
+        case .graf, .qGraf: return "İnfograf modüler"
+        case .unity, .qUnity: return "Birlik ışıkları"
+        case .tea, .qTea: return PicFace.tea
+        case .pamuk, .qPamuk: return PicFace.pamuk
+        case .sun, .qSun: return "Güneş yolu"
+        case .cards, .qCards: return CardFace.liveName
+        case .cream, .qCream: return CreamFace.name
         }
     }
     var info: String {
@@ -169,9 +177,33 @@ enum KrFace: Int, CaseIterable, Identifiable {
         case .sky, .qSky: return "Hava, derece, saat, tarih, pil ve adım canlı"
         case .qBig: return "Saat ve tarih canlı"
         case .qScreen: return "Saat, pil, derece ve hava yazısı canlı; tahmin gönderdiğin andaki"
+        case .graf, .qGraf: return "Saat, derece, adım ve pil canlı; tahmin ve nem gönderdiğin andaki"
+        case .unity, .qUnity: return "İbreler ve pil canlı"
+        case .tea, .qTea: return "Çay, pille birlikte azalır"
+        case .pamuk, .qPamuk: return "Pamuk havaya göre giyinir"
+        case .sun, .qSun: return "Saat canlı; güneş gönderdiğin andaki yerinde"
+        case .cards, .qCards: return "Hava, adım, nabız ve pil canlı"
+        case .cream, .qCream: return "Saat, hava, tarih ve pil canlı"
         }
     }
     private var dialId: Int { 990_000_000 + rawValue }
+
+    /// Kadran resminin içinde sabit duran bilgilerin özeti: değişince kadran yeniden gönderilir. Semt ayrı tutulur
+    var look: String {
+        let u = UserDefaults.standard, day = WeatherFetcher.dayNow, cal = Calendar(identifier: .gregorian), now = Date(), h = cal.component(.hour, from: now), date = cal.component(.day, from: now)
+        let sky = "\(day)|\(KrWeather.kind(u.object(forKey: "cCode") as? Int ?? 2))", range = "\(u.integer(forKey: "dLo"))|\(u.integer(forKey: "dHi"))"
+        switch self {
+        case .orange, .qOrange, .qBig, .unity, .qUnity, .tea, .qTea: return ""
+        case .sky, .qSky: return sky
+        case .pamuk, .qPamuk: return "\(day)"
+        case .cards, .qCards: return "\(date)|" + range
+        case .cream, .qCream: return "\(date)|\(day)|" + range
+        case .sun, .qSun: return day ? "\(date)|\(h / 2)" : "gece"
+        case .qScreen: return "\(date)|\(h / 3)|" + sky
+        case .graf, .qGraf: return "\(date)|\(h / 6)|\(day)"
+        }
+    }
+    var showsCity: Bool { ![.qBig, .unity, .qUnity, .sun, .qSun, .graf, .qGraf].contains(self) }
 
     struct Made { let file: Data; let preview: Bitmap }
 
@@ -182,7 +214,7 @@ enum KrFace: Int, CaseIterable, Identifiable {
         return c.split(separator: ",").first.map(String.init) ?? "Mamak"
     }
 
-    private final class Maker {
+    final class Maker {
         let face: KrFace
         let W: Int, H: Int
         let bg: Bitmap
@@ -227,11 +259,11 @@ enum KrFace: Int, CaseIterable, Identifiable {
             }
         }
         /// align: -1 sola, 1 sağa dayalı; yazı çizgisi üstten cap + 8 aşağıda
-        func words(_ list: [String], _ f: UIFont, _ cap: CGFloat, align: Int) -> [Bitmap] {
+        func words(_ list: [String], _ f: UIFont, _ cap: CGFloat, align: Int, _ c: UIColor = .white) -> [Bitmap] {
             let w = Int(ceil(list.map { Renderer.advance(f, $0) }.max() ?? 10)) + 2
             return list.map { (t: String) -> Bitmap in
                 let b = Bitmap(w, Int(ceil(cap)) + 15)
-                Renderer.drawText(b, t, f, align < 0 ? 1 : CGFloat(w) - 1 - Renderer.advance(f, t), ceil(cap) + 8, .white)
+                Renderer.drawText(b, t, f, align < 0 ? 1 : CGFloat(w) - 1 - Renderer.advance(f, t), ceil(cap) + 8, c)
                 return b
             }
         }
@@ -270,6 +302,7 @@ enum KrFace: Int, CaseIterable, Identifiable {
             case .qSky: qSky(hh, mm, dd, wd, mo, temp)
             case .qBig: qBig(hh, mm, dd, wd, mo)
             case .qScreen: qScreen(hh, mm, temp, cal, now)
+            default: more(hh, mm, dd, wd, mo, temp, cal, now)
             }
             items.append(KrDial.Entry(type: KrDial.T.background, w: W, h: H, x: 0, y: 0, frames: [KrDial.raw(bg, under: nil)]))
             items.append(KrDial.Entry(type: KrDial.T.preview, w: W, h: H, x: 0, y: 0, frames: [KrDial.raw(shot, under: nil)]))
@@ -360,11 +393,10 @@ enum KrFace: Int, CaseIterable, Identifiable {
         // MARK: ortak öğeler
 
         /// Resmin sırası = gönderilen hava durumu (KrWeather.kind). 26.12.2026'da Kr'de görüldü: 3 (kapalı) gönderilince 3. resim çıktı
-        func skyIcons(_ size: Int) -> ([Bitmap], Int) {
-            let day = WeatherFetcher.dayNow
-            let ids = [2, day ? 18 : 1, day ? 11 : 12, 2, 16, 19, 17, 14, 9, 15, 4, 4, 23, 2, 2, 2]
-            return (ids.map { Weather.icon($0, size) }, kindNow)
-        }
+        func skyIcons(_ size: Int) -> ([Bitmap], Int) { (skyIds.map { Weather.icon($0, size) }, kindNow) }
+        var skyIds: [Int] { let day = WeatherFetcher.dayNow; return [2, day ? 18 : 1, day ? 11 : 12, 2, 16, 19, 17, 14, 9, 15, 4, 4, 23, 2, 2, 2] }
+        /// Hava durumunun adı, skyIds ile aynı sırada
+        let wxNames = ["Kapalı", "Açık", "Parçalı bulutlu", "Kapalı", "Sağanak", "Fırtına", "Karla karışık", "Hafif yağmur", "Kuvvetli yağmur", "Karlı", "Tozlu", "Sisli", "Rüzgârlı", "Kapalı", "Kapalı", "Kapalı"]
         var kindNow: Int { Int(KrWeather.kind(UserDefaults.standard.object(forKey: "cCode") as? Int ?? 2)) }
         /// Pil: 5 kademe
         func batteries() -> [Bitmap] {
@@ -551,7 +583,7 @@ enum KrFace: Int, CaseIterable, Identifiable {
             number(KrDial.T.batteryNum, bn, 194 - bn[0].w * 3 / 2, 24, cap: 8, max: 3, value: "84", centered: true, under: green)
             temperature(sys(.light, 36), 36, base: 91, value: temp)
             // resmin sırası KrWeather.kind ile aynı
-            let list = ["Kapalı", "Açık", "Parçalı bulutlu", "Kapalı", "Sağanak", "Fırtına", "Karla karışık", "Hafif yağmur", "Kuvvetli yağmur", "Karlı", "Tozlu", "Sisli", "Rüzgârlı", "Kapalı", "Kapalı", "Kapalı"]
+            let list = wxNames
             let wf = sys(.semibold, 12), ww = Int(ceil(list.map { Renderer.advance(wf, $0) }.max() ?? 100)) + 2
             let names2 = list.map { (t: String) -> Bitmap in let q = Bitmap(ww, 27); Renderer.drawText(q, t, wf, (CGFloat(ww) - Renderer.advance(wf, t)) / 2, 20, white); return q }
             add(KrDial.T.weather, names2, 120 - ww / 2, 92, shown: [(kindNow, 120 - ww / 2)])

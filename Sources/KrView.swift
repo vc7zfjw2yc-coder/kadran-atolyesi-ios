@@ -6,6 +6,7 @@ struct KrView: View {
     private let model: KrModel
     @ObservedObject private var link: KrLink
     @AppStorage private var autoWx: Bool
+    @AppStorage private var autoDial: Bool
     @State private var pics: [Int: UIImage] = [:]
     @State private var face: KrFace
     @State private var showLog = false
@@ -15,6 +16,7 @@ struct KrView: View {
         model = m
         _link = ObservedObject(wrappedValue: KrLink.of(m))
         _autoWx = AppStorage(wrappedValue: true, m.key("WxAuto"))
+        _autoDial = AppStorage(wrappedValue: true, m.key("DialAuto"))
         let saved = m.faces.first { $0.rawValue == UserDefaults.standard.integer(forKey: m.key("Face")) }
         _face = State(initialValue: saved ?? m.faces[0])
     }
@@ -60,6 +62,8 @@ struct KrView: View {
                         }
                         .disabled(link.busy || link.chosen == nil)
                         Toggle("Havayı kendiliğinden güncelle", isOn: $autoWx).tint(accent).font(.subheadline)
+                        Toggle("Kadranı da kendiliğinden yenile", isOn: $autoDial).tint(accent).font(.subheadline)
+                        Text("Semt, gökyüzü ya da tahmin değişince son gönderdiğin kadran yeniden yüklenir, en fazla saatte bir. Saat yakında, uygulama arkada açık olmalı.").font(.footnote).foregroundColor(.gray)
                         Text(lastWx).font(.footnote).foregroundColor(.gray)
                     }
                     .padding(14).background(RoundedRectangle(cornerRadius: 14).fill(Color.gray.opacity(0.13)))

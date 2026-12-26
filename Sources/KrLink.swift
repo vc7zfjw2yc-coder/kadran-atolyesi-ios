@@ -82,24 +82,32 @@ final class KrLink: NSObject, ObservableObject, CBCentralManagerDelegate, CBPeri
 
     // MARK: gönderme
 
-    func send(_ face: KrFace) {
+    /// quiet: kendiliğinden yenileme. Saat uzaktaysa hata göstermez, 10 dakika sonraki havada yeniden dener
+    func send(_ face: KrFace, quiet: Bool = false) {
         guard !busy, face.model == model, let id = chosen else { return }
-        busy = true; progress = nil; log = []; show("Kadran hazırlanıyor…")
+        if central == nil { central = CBCentralManager(delegate: self, queue: q, options: [CBCentralManagerOptionShowPowerAlertKey: !quiet]) }
+        busy = true; progress = nil; log = []; show(quiet ? "" : "Kadran hazırlanıyor…")
+        var bg = UIBackgroundTaskIdentifier.invalid
+        bg = UIApplication.shared.beginBackgroundTask { UIApplication.shared.endBackgroundTask(bg); bg = .invalid }
         DispatchQueue.global(qos: .userInitiated).async {
             do {
-                let file = face.make().file
+                let city = KrFace.city, look = face.look, file = face.make().file
                 if let p = KrDial.problem(file, self.model) { throw Fail(text: "Kadran dosyası hatalı: \(p). Saate hiçbir şey gönderilmedi.") }
                 self.say("\(face.name): \(file.count / 1024) KB")
                 let (p, cw, dw) = try self.open(id)
+                // yükleme başlayıp yarıda kalırsa kendiliğinden denemeler saatte bire iner
+                if quiet { UserDefaults.standard.set(Date(), forKey: self.model.key("DialTry")) }
                 try self.dial(p, cw, dw, [UInt8](file))
+                KrWeather.dialSent(face, city: city, look: look)
                 // hava gitmezse kadran yine gönderilmiş sayılır
                 var wx = ""
                 if let n = KrWeather.current() {
                     do { try self.weather(p, cw, n); wx = " Hava da gönderildi: \(n.text)." } catch let e as Fail { self.say("Hava: " + e.text); wx = " Hava gönderilemedi." }
                 }
-                self.show("Kadran gönderildi. Saatine bak." + wx)
-            } catch let e as Fail { self.say("HATA: " + e.text); self.show(e.text, true) } catch { self.show("Beklenmeyen hata: \(error.localizedDescription)", true) }
+                self.show((quiet ? "Kadran kendiliğinden yenilendi." : "Kadran gönderildi. Saatine bak.") + wx)
+            } catch let e as Fail { self.say("HATA: " + e.text); self.show(quiet ? "" : e.text, !quiet) } catch { self.show(quiet ? "" : "Beklenmeyen hata: \(error.localizedDescription)", !quiet) }
             self.close(id)
+            DispatchQueue.main.async { if bg != .invalid { UIApplication.shared.endBackgroundTask(bg); bg = .invalid } }
         }
     }
 

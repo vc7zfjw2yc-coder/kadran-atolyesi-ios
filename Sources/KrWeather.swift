@@ -75,14 +75,42 @@ enum KrWeather {
     static func start() {
         guard !watching else { return }
         watching = true
-        NotificationCenter.default.addObserver(forName: Notification.Name("wxSaved"), object: nil, queue: .main) { _ in
-            let d = UserDefaults.standard
-            for m in [KrModel.kr, KrModel.qcy] {
-                guard auto(m), d.string(forKey: m.key("Dev")) != nil, let last = d.object(forKey: m.key("WxAt")) as? Date, Date().timeIntervalSince(last) > 600 else { continue }
-                KrLink.of(m).sendWeather(quiet: true)
-            }
+        NotificationCenter.default.addObserver(forName: Notification.Name("wxSaved"), object: nil, queue: .main) { _ in tick() }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 12) { tick() }   // uygulama kapalıyken değişenler
+    }
+    private static func tick() {
+        let d = UserDefaults.standard
+        for m in [KrModel.kr, KrModel.qcy] where d.string(forKey: m.key("Dev")) != nil {
+            if let f = dialDue(m) { KrLink.of(m).send(f, quiet: true); continue }
+            guard auto(m), let last = d.object(forKey: m.key("WxAt")) as? Date, Date().timeIntervalSince(last) > 600 else { continue }
+            KrLink.of(m).sendWeather(quiet: true)
         }
     }
+
+    // MARK: kadranı kendiliğinden yenileme (Android'deki WxJob ile aynı kural)
+
+    static func autoDial(_ m: KrModel) -> Bool { UserDefaults.standard.object(forKey: m.key("DialAuto")) as? Bool ?? true }
+    /// Saatteki kadranın neyle çizildiğini saklar
+    static func dialSent(_ f: KrFace, city: String, look: String) {
+        let d = UserDefaults.standard, m = f.model
+        d.set(f.rawValue, forKey: m.key("DialFace")); d.set(city, forKey: m.key("DialCity")); d.set(look, forKey: m.key("DialLook")); d.set(Date(), forKey: m.key("DialAt"))
+        d.removeObject(forKey: m.key("NewCity")); d.removeObject(forKey: m.key("NewAt"))
+    }
+    /// Yenilenecek kadran: içindeki bilgi değişti ya da yeni semtte en az 20 dakikadır duruluyor. En fazla saatte bir; hava eskiyse yenilenmez
+    static func dialDue(_ m: KrModel) -> KrFace? {
+        let d = UserDefaults.standard, now = Date()
+        guard autoDial(m), let f = KrFace(rawValue: d.integer(forKey: m.key("DialFace"))), f.model == m, let at = d.object(forKey: m.key("DialAt")) as? Date,
+              let wx = d.object(forKey: "xAt") as? Date, now.timeIntervalSince(wx) < 3 * 3600 else { return nil }
+        var stay = false
+        let city = KrFace.city
+        if !f.showsCity || city == d.string(forKey: m.key("DialCity")) { d.removeObject(forKey: m.key("NewCity")); d.removeObject(forKey: m.key("NewAt")) }
+        else if d.string(forKey: m.key("NewCity")) == city, let since = d.object(forKey: m.key("NewAt")) as? Date { stay = now.timeIntervalSince(since) >= 20 * 60 }
+        else { d.set(city, forKey: m.key("NewCity")); d.set(now, forKey: m.key("NewAt")) }
+        guard stay || f.look != d.string(forKey: m.key("DialLook")) else { return nil }
+        let tried = d.object(forKey: m.key("DialTry")) as? Date ?? .distantPast
+        return now.timeIntervalSince(at) >= 3600 && now.timeIntervalSince(tried) >= 3600 ? f : nil
+    }
+
     static func sent(_ n: Now, _ m: KrModel) {
         let d = UserDefaults.standard
         d.set(Date(), forKey: m.key("WxAt")); d.set(n.text, forKey: m.key("WxText")); d.set(n.key, forKey: m.key("WxKey"))
