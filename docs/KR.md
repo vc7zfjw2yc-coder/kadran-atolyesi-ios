@@ -13,8 +13,8 @@ KS Pro'dan ayrı bir sistemdir (UTE / GloryFit). KS Pro'nun kodu (`Uploader.swif
 ## QCY Watch GTS (26.12.2026)
 - Bluetooth adı `QCY Watch GTS-2B84`, sürüm RH303LDV005262. 55FF, 56FF ve yazılım güncelleme kanalları Kr ile aynı (aynı yasaklar geçerli); fazladan 60FF, 61FF, 02FD var, kullanılmaz.
 - `26 01` yanıtı: `2601 FFFFFFFE 00F0 0118 01 00100000 02 01000000` → 240×280, en büyük 1 048 576 bayt, uyumluluk 2 (Kr ile aynı).
-- 10. bayt ekran biçimi (RyzeWaveWatch belgesinde "screen type"): QCY'de 01, Kr'de 00. Kadran başlığının 16. baytına aynısı yazılır; QCY'de henüz denenmedi.
-- iPhone'daki "Başka saat tanı" QCY'de çalıştı. Onaylanan dört kadran eklendi (`KrFace` 11–14: Turuncu saniye, Hava, Dev rakam, Hava ekranı); saatte henüz denenmedi. Kod Kr ile ortak, saat `KrModel` ile ayrılır. Hızlı denetim: facecheck `-yalnizKr`.
+- 10. bayt ekran biçimi (RyzeWaveWatch belgesinde "screen type"): QCY'de 01, Kr'de 00. Kadran başlığının 16. baytına aynısı yazılır; QCY saatte yükleme çalıştı (kullanıcı, 26.12.2026).
+- iPhone'daki "Başka saat tanı" QCY'de çalıştı. Onaylanan dört kadran eklendi (`KrFace` 11–14: Turuncu saniye, Hava, Dev rakam, Hava ekranı); dördü de iPhone'dan saate sorunsuz yüklendi (kullanıcı, 26.12.2026; canlı alanlar tek tek doğrulanmadı). Kod Kr ile ortak, saat `KrModel` ile ayrılır. Hızlı denetim: facecheck `-yalnizKr`.
 
 ## Saat
 - Bluetooth adı `Kr(ID-xxxx)`, 360×360, en büyük dosya 1 048 576 bayt, uyumluluk 2, dışarıdan tek kadran tutar.
