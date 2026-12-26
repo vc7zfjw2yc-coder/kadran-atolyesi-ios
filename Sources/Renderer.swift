@@ -1096,7 +1096,7 @@ enum Renderer {
         switch it.kind {
         case 6:
             let n: Int = [DataType.steps: 5, DataType.kcal: 4, DataType.heart: 3, DataType.battery: 3, Weather.typeTemp: 2, LiveText.typeCity: 1][it.type] ?? 2
-            let w = n * it.dw
+            let w = (it.tag == PicFace.wearTag ? 1 : n) * it.dw
             let x = it.align == Align.right ? it.x - w : (it.align == Align.center ? it.x - w / 2 : it.x)
             return CGRect(x: x, y: it.y, width: w, height: it.dh)
         default:

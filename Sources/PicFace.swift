@@ -98,15 +98,13 @@ enum PicFace {
         while c > 7, (all.map { Renderer.advance(font(w, c), $0) }.max() ?? 0) > maxW { c -= 0.4 }
         return font(w, c)
     }
-    /// Ortalı "Mamak 6° · CMT 26 ARA"
+    /// "Mamak 6° · CMT 26 ARA". Semtin sağ ucu sabittir: semt değişince öteki yazılar yerinden oynamaz, kadran yüklenmez
     private static func info(_ L: inout Renderer.Layout, _ w: UIFont.Weight, _ cap: CGFloat, _ base: Int, _ col: UIColor) {
-        let f = font(w, cap), names = LiveText.on ? LiveText.cities : [], now = UserDefaults.standard.string(forKey: "xCity") ?? ""
-        let cf = cityFont(w, cap, names.isEmpty ? [now] : names, 130), shown = names.isEmpty ? now : names[max(0, min(names.count - 1, LiveText.index(names)))]
-        let cw = Int(Renderer.advance(cf, shown)), tw = degreesWidth(f), dw = dateWidth(f), x = 205 - (cw + 8 + tw + 26 + dw) / 2
-        city(&L, w, cap, x, base, col, maxW: 130, -1)
-        degrees(&L, f, x + cw + 8 + Glass.cells(temp) * Draw.Digits(f, col).w, base, col)
-        Draw.dot(L.bg.ctx, CGFloat(x + cw + 8 + tw + 13), CGFloat(base) - cap / 2, 1.8, 1.8, col)
-        date(&L, f, x + cw + 8 + tw + 26, base, col)
+        let f = font(w, cap), x = 168, tw = degreesWidth(f)
+        city(&L, w, cap, x, base, col, maxW: 130, 1)
+        degrees(&L, f, x + 8 + Glass.cells(temp) * Draw.Digits(f, col).w, base, col)
+        Draw.dot(L.bg.ctx, CGFloat(x + 8 + tw + 13), CGFloat(base) - cap / 2, 1.8, 1.8, col)
+        date(&L, f, x + 8 + tw + 26, base, col)
     }
     private static func black() -> Bitmap {
         let b = Bitmap(Renderer.W, Renderer.H)
@@ -225,13 +223,13 @@ enum PicFace {
     // MARK: 4 · Büyüyen ağaç: günlük adım hedefine yaklaştıkça büyür
     private static func treeFace() -> Renderer.Layout {
         var L = Renderer.Layout(bg: pic("ag_bg").copy())
-        for j in 0...1 { L.items.append(Renderer.Item(5, (0...10).map { part("ag_\($0)", 0, j, 1, 2) }, 88, 150 + j * 131, type: Templates.gaugeSteps, sample: 10)) }
+        for j in 0...1 { L.items.append(Renderer.Item(5, (0...10).map { part("ag_\($0)", 0, j, 1, 2) }, 98, 150 + j * 131, type: Templates.gaugeSteps, sample: 10)) }
         time(&L, 76, 118)
         L.items.append(Draw.Digits(round(.bold, 25), .white).item(205, 464, DataType.steps, Align.center, 8030))
         Draw.text(L.bg, "adım", font(.medium, 10.5), 205, 484, Draw.rgb(207, 232, 210))
         let tf = round(.semibold, 18.5), f = font(.medium, 10.8), df = font(.semibold, 13)
         degrees(&L, tf, 28 + Glass.cells(temp) * Draw.Digits(tf, .white).w, 176, .white)
-        city(&L, .medium, 10.8, 28, 198, gray, maxW: 62, -1)
+        city(&L, .medium, 11.2, 205, 432, Draw.rgb(207, 232, 210), maxW: 170, 0)
         date(&L, df, 382 - dateWidth(df, month: false), 176, .white, month: false)
         stamp(&L, f, 382 - stampWidth(f), 198, gray)
         return L
