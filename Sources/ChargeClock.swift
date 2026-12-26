@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Gece daima açık ekran: seçilen saatte açılır, sabah kapanır. İstenirse yalnız saat şarjdayken açılır (pil düşmeye başlayınca kapanır).
 /// Saatin şarj ekranı değiştirilemiyor ama daima açık ekran onun önüne geçiyor (Ali saatte denedi, 26 Aralık 2026).
-/// Elle açılmış daima açık ekrana dokunmaz. Design: Ali Kıyak
+/// Elle kapatılırsa o gece bir daha açmaz. Design: Ali Kıyak
 enum ChargeClock {
     private static var ud: UserDefaults { .standard }
     static var on: Bool { get { ud.bool(forKey: "ccOn") } set { ud.set(newValue, forKey: "ccOn") } }
@@ -14,11 +14,13 @@ enum ChargeClock {
     private static var active: Bool { get { ud.bool(forKey: "ccActive") } set { ud.set(newValue, forKey: "ccActive") } }
 
     static func inside(_ m: Int, _ a: Int, _ b: Int) -> Bool { a <= b ? (m >= a && m < b) : (m >= a || m < b) }
-    /// Son 45 dakikada pil hiç düşmeden arttıysa şarjdadır
+    /// Son 45 dakikanın sonunda pil artıyorsa şarjdadır. Şarja takmadan önceki düşüş sayılmaz: sondan geriye, düşüş görülene kadar bakılır
     static func rising(_ a: [BatterySample], _ now: Date) -> Bool {
         let s = a.filter { now.timeIntervalSince($0.t) < 45 * 60 }
-        guard s.count >= 2, s[s.count - 1].v > s[0].v else { return false }
-        return zip(s, s.dropFirst()).allSatisfy { $0.v <= $1.v }
+        guard let last = s.last else { return false }
+        var low = last.v
+        for x in s.reversed() { if x.v > low { break }; low = x.v }
+        return last.v > low
     }
     /// Açıldıktan sonra ulaşılan en yüksek değerden en az 2 düştüyse saat şarjdan alınmıştır
     static func dropped(_ a: [BatterySample], since: Date) -> Bool {
@@ -50,9 +52,9 @@ enum ChargeClock {
         let open = night && want(charge: onlyCharging, active: active, rising: rising(log, now), dropped: dropped(log, since: ud.object(forKey: "ccAt") as? Date ?? .distantPast), v: last)
         if active {
             if !open { send(false); return }
-        } else if open, !m.aod, !ud.bool(forKey: "ccSkip") { send(true); return }
-        // akşam aralığında pil 15 dakikada bir okunur ki şarj erken anlaşılsın
-        guard night, onlyCharging, active || !m.aod, now.timeIntervalSince(ud.object(forKey: "ccRead") as? Date ?? .distantPast) >= 15 * 60 - 20 else { return }
+        } else if open, !ud.bool(forKey: "ccSkip") { send(true); return }
+        // akşam aralığında pil 5 dakikada bir okunur ki şarj erken anlaşılsın
+        guard night, onlyCharging, !ud.bool(forKey: "ccSkip"), now.timeIntervalSince(ud.object(forKey: "ccRead") as? Date ?? .distantPast) >= (active ? 15 : 5) * 60 - 20 else { return }
         ud.set(now, forKey: "ccRead")
         m.readBattery(quiet: true)
     }
@@ -76,7 +78,7 @@ enum ChargeClock {
     static func check() -> [String] {
         let now = Date()
         func s(_ v: [Int], _ step: Double = 15) -> [BatterySample] { v.enumerated().map { BatterySample(t: now.addingTimeInterval(-Double(v.count - 1 - $0.offset) * step * 60), v: $0.element) } }
-        let r = [rising(s([40, 52]), now), rising(s([60, 71, 71]), now), !rising(s([71, 71, 71]), now), !rising(s([60, 72, 70]), now), !rising(s([72, 70]), now), !rising(s([50]), now), !rising(s([40, 60], 50), now),
+        let r: [Bool] = [rising(s([40, 52]), now), rising(s([70, 68, 72]), now), rising(s([70, 60, 60, 61, 61], 6), now), rising(s([60, 71, 71]), now), !rising(s([71, 71, 71]), now), !rising(s([60, 72, 70]), now), !rising(s([72, 70]), now), !rising(s([50]), now), !rising(s([40, 60], 50), now),
                  !dropped(s([90, 100, 99]), since: .distantPast), dropped(s([90, 100, 98]), since: .distantPast), !dropped([], since: .distantPast),
                  want(charge: false, active: false, rising: false, dropped: false, v: 60), want(charge: false, active: false, rising: false, dropped: false, v: nil), !want(charge: false, active: false, rising: false, dropped: false, v: 23),
                  want(charge: false, active: true, rising: false, dropped: true, v: 23), !want(charge: false, active: true, rising: false, dropped: false, v: 20), want(charge: false, active: true, rising: true, dropped: false, v: 12),
@@ -108,6 +110,6 @@ struct ChargeClockRows: View {
                     .onChange(of: only) { v in ChargeClock.onlyCharging = v }
             }
         } footer: { Text(!on || !only ? "Başlangıçta açılır, bitişte kapanır. Şarjdayken şarj ekranının önüne geçer. Saat şarjda değilken pil %20'ye inerse kapanır. \"Arka planda canlı tut\" açık olmalı."
-            : "Bu saatler arasında saat şarja takılınca açılır, şarjdan alınınca kapanır. Şarj, pilin artmasından anlaşılır: açılması 15–30 dakika sürebilir. \"Arka planda canlı tut\" açık olmalı.") }
+            : "Bu saatler arasında saat şarja takılınca açılır, şarjdan alınınca kapanır. Şarj, pilin artmasından anlaşılır: açılması 5–15 dakika sürebilir. \"Arka planda canlı tut\" açık olmalı.") }
     }
 }
