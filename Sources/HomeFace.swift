@@ -310,6 +310,7 @@ extension FaceCheck {
     /// Yeni kadranların resmi ve ölçüleri
     static func fresh(_ lines: inout [String], _ dir: URL) {
         let ud = UserDefaults.standard
+        lines.append("YENI|bölüm|" + GalleryGroup.newest.map { FaceNumber.label($0.template) + $0.name }.joined(separator: ", "))
         lines.append("YENI|yazı tipi|\(UIFont(name: "KadranGri-Regular", size: 20) != nil)")
         ud.set(["17:28"], forKey: "xSet"); ud.set(["08:08"], forKey: "xRise"); ud.set([1, 2, 2, 1, 2, 5, 8], forKey: "dUV"); ud.set(Date(), forKey: "dUVat"); ud.set(Date(), forKey: "xAt"); ud.set(64, forKey: "xHum"); ud.set("Mamak, Misket", forKey: "xCity")
         LiveText.building = ["Mamak, Misket", "Mamak", "Çankaya, Kızılay", "Çankaya", "Altındağ", "Keçiören", "Etimesgut", "Yenimahalle"]

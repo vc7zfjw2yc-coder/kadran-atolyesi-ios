@@ -4,12 +4,13 @@ import UIKit
 /// Tema galerisinin bölümleri: 8 düğme ve altlarındaki küçük bölümler. Bütün hava kadranları "Hava"da toplanır.
 /// Kadranların şablon numaraları ve kategorileri değişmez, yalnız galerideki yerleri değişir. Design: Ali Kıyak
 enum GalleryGroup: String, CaseIterable, Identifiable {
-    case fav = "Favoriler", wx = "Hava", apple = "Apple", digital = "Dijital"
+    case new = "Yeni kadranlar", fav = "Favoriler", wx = "Hava", apple = "Apple", digital = "Dijital"
     case analog = "Analog", sport = "Spor", brand = "Markalar", other = "Diğer"
     var id: String { rawValue }
 
     var icon: String {
         switch self {
+        case .new: return "sparkles"
         case .fav: return "heart.fill"
         case .wx: return "cloud.sun.fill"
         case .apple: return "applewatch"
@@ -79,7 +80,13 @@ enum GalleryGroup: String, CaseIterable, Identifiable {
         }
     }
 
+    /// Son eklenen 10 kadran, en yenisi başta. Yenisi gelince en eskisi buradan çıkar, kendi bölümünde kalır.
+    static let newCount = 10
+    static var newest: [Gallery.T] {
+        Array(Gallery.all.filter { !FaceNumber.hidden($0.template) }.sorted { $0.template > $1.template }.prefix(newCount))
+    }
     static func faces(_ g: GalleryGroup, _ sub: String, favs: [Int]) -> [Gallery.T] {
+        if g == .new { return newest }
         if g == .fav { return favs.filter { !FaceNumber.hidden($0) }.compactMap { f in Gallery.all.first { $0.template == f } } }
         return Gallery.all.filter { if FaceNumber.hidden($0.template) { return false }; let p = place($0); return p.group == g && (g.subs.isEmpty || p.sub == sub) }.sorted { $0.template > $1.template }
     }
@@ -412,8 +419,23 @@ struct GalleryView: View {
     }
 
     private var groupGrid: some View {
+        VStack(spacing: 8) {
+        Button { group = .new } label: {
+            HStack(spacing: 8) {
+                Image(systemName: GalleryGroup.new.icon).font(.system(size: 17))
+                Text(GalleryGroup.new.rawValue).font(.system(size: 14, weight: .medium))
+                Spacer()
+                Text("Son \(GalleryGroup.newCount)").font(.system(size: 12.5)).opacity(0.7)
+            }
+            .foregroundColor(group == .new ? Color.uiInk : Color.tone(0.84))
+            .padding(.horizontal, 16).frame(maxWidth: .infinity).frame(height: 44)
+            .background(RoundedRectangle(cornerRadius: 15).fill(group == .new ? accent.opacity(0.5) : box))
+            .overlay(RoundedRectangle(cornerRadius: 15).stroke(group == .new ? accent : Color.clear, lineWidth: 1.5))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
         LazyVGrid(columns: groupCols, spacing: 8) {
-            ForEach(GalleryGroup.allCases) { g in
+            ForEach(GalleryGroup.allCases.filter { $0 != .new }) { g in
                 let on = g == group
                 Button { group = g } label: {
                     VStack(spacing: 5) {
@@ -428,6 +450,7 @@ struct GalleryView: View {
                 }
                 .buttonStyle(.plain)
             }
+        }
         }
         .padding(.horizontal, 16)
     }
