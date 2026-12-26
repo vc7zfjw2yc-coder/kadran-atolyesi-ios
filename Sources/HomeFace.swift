@@ -1,7 +1,7 @@
 import UIKit
 
-/// İki kadranın ortak çizim parçaları
-private enum Draw {
+/// Yeni kadranların ortak çizim parçaları
+enum Draw {
     static func rgb(_ r: CGFloat, _ g: CGFloat, _ b: CGFloat) -> UIColor { UIColor(red: r / 255, green: g / 255, blue: b / 255, alpha: 1) }
     /// Yazı, x'e ortalı
     static func text(_ b: Bitmap, _ t: String, _ f: UIFont, _ x: CGFloat, _ base: CGFloat, _ c: UIColor) {
@@ -27,7 +27,7 @@ private enum Draw {
         }, w, h, up)
     }
     /// Canlı semt, x'e ortalı; en çok maxW genişlik
-    static func city(_ L: inout Renderer.Layout, _ make: (CGFloat) -> UIFont, _ size: CGFloat, _ x: Int, _ base: Int, _ c: UIColor, maxW: CGFloat) {
+    static func city(_ L: inout Renderer.Layout, _ make: (CGFloat) -> UIFont, _ size: CGFloat, _ x: Int, _ base: Int, _ c: UIColor, maxW: CGFloat, left: Bool = false) {
         let list = LiveText.cities
         func fit(_ names: [String]) -> UIFont {
             var s = size
@@ -35,13 +35,13 @@ private enum Draw {
             return make(s)
         }
         if LiveText.on, !list.isEmpty {
-            let w = words(list, fit(list), c, align: 0)
-            let it = Renderer.Item(6, (0..<10).map { w.imgs[$0 < list.count ? $0 : 0] }, x - w.w / 2, base - w.up, type: LiveText.typeCity, align: Align.left, dw: w.w, dh: w.h, sample: LiveText.index(list))
+            let w = words(list, fit(list), c, align: left ? -1 : 0)
+            let it = Renderer.Item(6, (0..<10).map { w.imgs[$0 < list.count ? $0 : 0] }, left ? x - 2 : x - w.w / 2, base - w.up, type: LiveText.typeCity, align: Align.left, dw: w.w, dh: w.h, sample: LiveText.index(list))
             it.tag = "sabit_konum"
             L.items.append(it)
         } else {
             let t = UserDefaults.standard.string(forKey: "xCity") ?? ""
-            text(L.bg, t, fit([t]), CGFloat(x), CGFloat(base), c)
+            if left { Renderer.drawText(L.bg, t, fit([t]), CGFloat(x), CGFloat(base), c) } else { text(L.bg, t, fit([t]), CGFloat(x), CGFloat(base), c) }
         }
     }
     /// Havanın güncellendiği saat, x solda; genişliği döner
@@ -326,7 +326,7 @@ extension FaceCheck {
                 if let png = UIImage(cgImage: Renderer.compose(L).cgImage).pngData() { try? png.write(to: dir.appendingPathComponent("zz-tuval-\(i).png")) }
             }
         }
-        for (n, name) in [HomeFace.name, GrayFace.name, CreamFace.name].enumerated() {
+        for (n, name) in [HomeFace.name, GrayFace.name, CreamFace.name, CardFace.daysName, CardFace.liveName].enumerated() {
             guard let t = Gallery.all.first(where: { $0.name == name })?.template else { lines.append("YENI|\(name)|YOK"); continue }
             for (i, v) in [(6, 3, 3, 8), (11, 2, 5, 13), (-12, 73, -14, -10)].enumerated() {
                 ud.set(v.0, forKey: "cTemp"); ud.set(v.1, forKey: "cCode"); ud.set(v.2, forKey: "dLo"); ud.set(v.3, forKey: "dHi")

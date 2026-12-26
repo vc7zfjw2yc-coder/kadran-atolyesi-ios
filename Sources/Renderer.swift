@@ -141,6 +141,17 @@ struct Design: Codable {
         func at(_ k: Int) -> String { parts[((k % parts.count) + parts.count) % parts.count] }
         return "Bugün \(at(n)) · Yarın \(at(n + 1))"
     }
+    // "Kalan gün" kadranının iki günü
+    var dT1: String? = nil, dT2: String? = nil
+    var dD1: Double? = nil, dD2: Double? = nil
+    /// Yazılmamışsa sıradaki 1 Ocak ve 23 Nisan
+    private static func nextDay(_ month: Int, _ day: Int) -> Date {
+        Calendar.current.nextDate(after: Calendar.current.startOfDay(for: Date()).addingTimeInterval(-1), matching: DateComponents(month: month, day: day), matchingPolicy: .nextTime) ?? Date()
+    }
+    var dayTitle1: String { dT1 ?? "Yılbaşı" }
+    var dayTitle2: String { dT2 ?? "23 Nisan" }
+    var dayDate1: Date { dD1.map { Date(timeIntervalSince1970: $0) } ?? Design.nextDay(1, 1) }
+    var dayDate2: Date { dD2.map { Date(timeIntervalSince1970: $0) } ?? Design.nextDay(4, 23) }
     // sayaç: kadranda geri/ileri gün sayımı
     var counterOn: Bool? = nil, counterUp: Bool? = nil
     var counterTitle: String? = nil
@@ -991,7 +1002,7 @@ enum Renderer {
         let all = groups(L)
         shift(all.filter { $0.key != "cevapsiz" && $0.key != "havasaat" && $0.key != "telsimge" }, s)
         shift(groups(L).filter { $0.key == "cevapsiz" || $0.key == "havasaat" || $0.key == "telsimge" }, s)
-        if Gallery.name(s.template) != HomeFace.name { unstack(L, "cevapsiz") }   // Ana ekranda rozet telefon simgesinin üstünde durur
+        if Gallery.name(s.template) != HomeFace.name, Gallery.name(s.template) != CardFace.liveName { unstack(L, "cevapsiz") }   // Ana ekranda rozet telefon simgesinin üstünde durur
         unstack(L, "havasaat")
         unstack(L, "telsimge")
         // hava kodu güncelleme saatini taşıyorsa hava simgesi ve hava yazısı canlı olamaz: şu anki hava çizilir

@@ -49,7 +49,7 @@ enum FaceCheck {
         }
         if CommandLine.arguments.contains("-yeni") {   // hızlı: yalnız yeni kadranlar
             fresh(&lines, dir)
-            reloads(&lines, only: ["Ay takvimi", HomeFace.name, GrayFace.name, CreamFace.name])
+            reloads(&lines, only: ["Ay takvimi", HomeFace.name, GrayFace.name, CreamFace.name, CardFace.daysName, CardFace.liveName])
             try? lines.joined(separator: "\n").write(to: dir.appendingPathComponent("rapor.txt"), atomically: true, encoding: .utf8)
             return
         }

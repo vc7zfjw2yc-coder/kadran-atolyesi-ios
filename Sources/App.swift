@@ -1635,6 +1635,17 @@ struct ContentView: View {
                 Text("Kadranda: \"\(m.d.counterText)\". Sayı her gün kendiliğinden güncellenir (kadran arka planda yeniden gönderilir). Yerini önizlemede sürükleyerek değiştirebilirsin.")
                     .font(.footnote).foregroundColor(.gray)
             }
+            section("Kalan gün kadranı")
+            ForEach([1, 2], id: \.self) { i in
+                TextField("Günün adı", text: Binding(get: { i == 1 ? m.d.dayTitle1 : m.d.dayTitle2 }, set: { v in
+                    if i == 1 { m.d.dT1 = String(v.prefix(24)) } else { m.d.dT2 = String(v.prefix(24)) }
+                })).textFieldStyle(.roundedBorder)
+                DatePicker("Tarihi", selection: Binding(get: { i == 1 ? m.d.dayDate1 : m.d.dayDate2 }, set: { v in
+                    if i == 1 { m.d.dD1 = v.timeIntervalSince1970 } else { m.d.dD2 = v.timeIntervalSince1970 }
+                }), displayedComponents: .date).environment(\.locale, Locale(identifier: "tr_TR"))
+            }
+            Text("Bu iki gün \"Kalan gün\" kadranında görünür, yakın olan üstte durur. Gün sayısı her gün kısa yüklemeyle değişir. Burada değiştirdikten sonra Saate gönder'e bas.")
+                .font(.footnote).foregroundColor(.gray)
             section("Zamanlayıcı")
             if let end = m.timerEnd {
                 TimelineView(.periodic(from: .now, by: 1)) { ctx in
