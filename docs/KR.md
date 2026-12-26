@@ -36,7 +36,7 @@ KS Pro'dan ayrı bir sistemdir (UTE / GloryFit). KS Pro'nun kodu (`Uploader.swif
 - Rakam sırası: `- . / 0 1 2 3 4 5 6 7 8 9 :`
 
 ## Durum
-- Android sürümü: kadran-atolyesi deposunda `kr` modülü (Kadran Atölyesi Kr, ayrı uygulama). İlk saat denemesi oradan yapılacak (26.12.2026); burada bulunan düzeltmeler iki yere de işlenir.
+- Android sürümü: kadran-atolyesi deposunda `kr` modülü (Kadran Atölyesi 2.0: KS Pro + Kr tek uygulamada, APK `kr-apk` dalında). Orada yer ve gökyüzü değişince kadran kendiliğinden yenilenir (`WxJob.java`, en fazla saatte bir; saatte henüz görülmedi); iPhone'a Android'de çalıştığı görülünce eklenecek. İlk saat denemesi oradan yapılacak (26.12.2026); burada bulunan düzeltmeler iki yere de işlenir.
 - **Saatte çalıştı (26.12.2026, Android sürümünden, Turuncu saniye):** saat, tarih, ibreler, derece ve yer adı doğru yerde. Hava kadranı da çalıştı (pil, adım, tarih, derece canlı). iPhone'dan gönderme henüz denenmedi.
 - Saat dereceyi sağa dayar (tek hanede `9°`, boşluk solda kalır).
 - Uygulama havayı kadranla birlikte, ayrı düğmeyle ve kendiliğinden gönderir (saatte henüz denenmedi).
