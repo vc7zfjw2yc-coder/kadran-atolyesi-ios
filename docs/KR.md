@@ -16,6 +16,11 @@ KS Pro'dan ayrı bir sistemdir (UTE / GloryFit). KS Pro'nun kodu (`Uploader.swif
 - 10. bayt ekran biçimi (RyzeWaveWatch belgesinde "screen type"): QCY'de 01, Kr'de 00. Kadran başlığının 16. baytına aynısı yazılır; QCY saatte yükleme çalıştı (kullanıcı, 26.12.2026).
 - iPhone'daki "Başka saat tanı" QCY'de çalıştı. Onaylanan dört kadran eklendi (`KrFace` 11–14: Turuncu saniye, Hava, Dev rakam, Hava ekranı); dördü de iPhone'dan saate sorunsuz yüklendi (kullanıcı, 26.12.2026; canlı alanlar tek tek doğrulanmadı). Kod Kr ile ortak, saat `KrModel` ile ayrılır. Hızlı denetim: facecheck `-yalnizKr`.
 
+## KS Pro'dan uyarlananlar (26.12.2026)
+- `Sources/KrMore.swift`: İnfograf modüler, Birlik ışıkları, Çay bardağı, Pamuk hava, Güneş yolu, Canlı kartlar, Krem hava. Kr'de `KrFace` 3–9, QCY'de 15–21. Saatte henüz denenmedi (nabız öğesi 19 ve geniş hava resimleri de).
+- Bir tür dosyada bir kez geçer. Hava yazısı ile resmi birlikteyse aynı öğede çizilir (Pamuk, Krem hava).
+- Kendiliğinden yenileme: `KrWeather.dialDue`. Kural Android'deki `WxJob` ile aynı: `KrFace.look` değişince ya da yeni semtte 20 dakika durunca, en fazla saatte bir. Bir kez elle gönderilmeden başlamaz.
+
 ## Saat
 - Bluetooth adı `Kr(ID-xxxx)`, 360×360, en büyük dosya 1 048 576 bayt, uyumluluk 2, dışarıdan tek kadran tutar.
 - Servisler: 55FF (33F1 yaz, 33F2 bildirim), 56FF (34F1 yanıtsız yaz, 34F2 bildirim).
@@ -44,7 +49,7 @@ KS Pro'dan ayrı bir sistemdir (UTE / GloryFit). KS Pro'nun kodu (`Uploader.swif
 - Rakam sırası: `- . / 0 1 2 3 4 5 6 7 8 9 :`
 
 ## Durum
-- Android sürümü: kadran-atolyesi deposunda `kr` modülü (Kadran Atölyesi 2.0: KS Pro + Kr tek uygulamada, APK `kr-apk` dalında). Orada yer ve gökyüzü değişince kadran kendiliğinden yenilenir (`WxJob.java`, en fazla saatte bir; saatte henüz görülmedi); iPhone'a Android'de çalıştığı görülünce eklenecek. İlk saat denemesi oradan yapılacak (26.12.2026); burada bulunan düzeltmeler iki yere de işlenir.
+- Android sürümü: kadran-atolyesi deposunda `kr` modülü (Kadran Atölyesi 2.0: KS Pro + Kr tek uygulamada, APK `kr-apk` dalında). Orada yer ve gökyüzü değişince kadran kendiliğinden yenilenir (`WxJob.java`, en fazla saatte bir; saatte henüz görülmedi); iPhone'a da eklendi (26.12.2026). İlk saat denemesi oradan yapılacak (26.12.2026); burada bulunan düzeltmeler iki yere de işlenir.
 - **Saatte çalıştı (26.12.2026, Android sürümünden, Turuncu saniye):** saat, tarih, ibreler, derece ve yer adı doğru yerde. Hava kadranı da çalıştı (pil, adım, tarih, derece canlı). iPhone'dan gönderme henüz denenmedi.
 - Saat dereceyi sağa dayar (tek hanede `9°`, boşluk solda kalır).
 - Uygulama havayı kadranla birlikte, ayrı düğmeyle ve kendiliğinden gönderir (saatte henüz denenmedi).

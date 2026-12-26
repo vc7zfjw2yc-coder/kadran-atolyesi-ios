@@ -116,7 +116,10 @@ extension KrFace.Maker {
 
     private func info(_ hh: String, _ mm: String, _ dd: String, _ wd: Int, _ temp: String) {
         let e = Gallery.wxExtra(), c = bg.ctx, k: CGFloat = q ? 1 : 1.15, blue = rgb(100, 190, 255), dim = UIColor(white: 1, alpha: 0.88)
-        if q { Gallery.globe(bg, 45, 69, 33) } else { Gallery.globe(bg, 89, 109, 38) }
+        // dünya KS Pro'daki boyunda çizilip küçültülür: yer noktası da orantılı küçülür
+        let big = Bitmap(156, 156), z: CGFloat = q ? 33 / 66 : 38 / 66, gx: CGFloat = q ? 45 : 89, gy: CGFloat = q ? 69 : 109
+        Gallery.globe(big, 78, 78, 66)
+        bg.draw(big.cgImage, CGRect(x: gx - 78 * z, y: gy - 78 * z, width: 156 * z, height: 156 * z))
         let ck = q ? clock(sys(.medium, 33), 33, 228, 84, align: 1, thick: 0.075) : clock(sys(.medium, 42), 42, 322, 126, align: 1, thick: 0.075)
         // hava satırı: yer oku, canlı derece, en yüksek ve en düşük
         let wy = q ? 132 : 174, mid = CGFloat(W) / 2, tf = sys(.semibold, 11.5 * k), tcap = Int((11.5 * k).rounded())

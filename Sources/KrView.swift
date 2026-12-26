@@ -129,6 +129,11 @@ extension FaceCheck {
     static func kr(_ lines: inout [String], _ dir: URL) {
         let days = [KrWeather.Day(code: 3, hi: 4, lo: -5)] + (0..<6).map { KrWeather.Day(code: 71, hi: $0, lo: -$0) }
         for k in KrWeather.packets(code: 61, now: -2, days: days) { lines.append("KRHAVA|" + k.map { String(format: "%02X", $0) }.joined()) }
+        if CommandLine.arguments.contains("-yalnizKr") {   // örnek hava: tek haneli derece, yağmur, tahminler
+            let u = UserDefaults.standard, dow = Templates.now().dow
+            u.set(61, forKey: "cCode"); u.set(8, forKey: "cTemp"); u.set(3, forKey: "dLo"); u.set(9, forKey: "dHi"); u.set(64, forKey: "xHum"); u.set(["08:04", "08:04"], forKey: "xRise"); u.set(["17:26", "17:27"], forKey: "xSet")
+            u.set([[61, 9, 3, dow], [61, 8, 2, (dow + 1) % 7], [3, 6, 3, (dow + 2) % 7], [0, 11, 1, (dow + 3) % 7], [71, -2, -8, (dow + 4) % 7]], forKey: "xFc")
+        }
         for f in KrFace.allCases {
             let m = f.make()
             lines.append("KR|\(f.name)|bayt=\(m.file.count)|sorun=\(KrDial.problem(m.file, f.model) ?? "yok")")
