@@ -17,7 +17,7 @@ KS Pro'dan ayrı bir sistemdir (UTE / GloryFit). KS Pro'nun kodu (`Uploader.swif
 - iPhone'daki "Başka saat tanı" QCY'de çalıştı. Onaylanan dört kadran eklendi (`KrFace` 11–14: Turuncu saniye, Hava, Dev rakam, Hava ekranı); dördü de iPhone'dan saate sorunsuz yüklendi (kullanıcı, 26.12.2026; canlı alanlar tek tek doğrulanmadı). Kod Kr ile ortak, saat `KrModel` ile ayrılır. Hızlı denetim: facecheck `-yalnizKr`.
 
 ## KS Pro'dan uyarlananlar (26.12.2026)
-- `Sources/KrMore.swift`: İnfograf modüler, Birlik ışıkları, Çay bardağı, Pamuk hava, Güneş yolu, Canlı kartlar, Krem hava. Kr'de `KrFace` 3–9, QCY'de 15–21. Saatte henüz denenmedi (nabız öğesi 19 ve geniş hava resimleri de).
+- `Sources/KrMore.swift`: İnfograf modüler, Birlik ışıkları, Çay bardağı, Pamuk hava, Güneş yolu, Canlı kartlar, Krem hava. Kr'de `KrFace` 3–9, QCY'de 15–21. QCY'de Pamuk hava ve Canlı kartlar saatte çalıştı (fotoğraf, 26.12.2026): geniş hava resmi, gece kılığı, derece, tarih, pil, adım doğru. Nabız ölçüm yokken `--` gösterir (rakam takımının `-` resmi); sayı henüz görülmedi. Adım 5 hücrede ortalanır, az adımda yazıyla arası açılır. Öbür kadranlar ve Kr henüz görülmedi.
 - Bir tür dosyada bir kez geçer. Hava yazısı ile resmi birlikteyse aynı öğede çizilir (Pamuk, Krem hava).
 - Kendiliğinden yenileme: `KrWeather.dialDue`. Kural Android'deki `WxJob` ile aynı: `KrFace.look` değişince ya da yeni semtte 20 dakika durunca, en fazla saatte bir. Bir kez elle gönderilmeden başlamaz.
 
