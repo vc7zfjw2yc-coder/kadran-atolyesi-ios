@@ -25,7 +25,7 @@ KS Pro'dan ayrı bir sistemdir (UTE / GloryFit). KS Pro'nun kodu (`Uploader.swif
 - 33F1'e üç paket, her birine saat aynı ilk iki baytla yanıt verir. Düzen, aynı UTE sistemini kullanan başka bir saatin belgelerinden (ro5490/RyzeWaveWatch, yalnız protokol bilgisi alındı); Kr'de henüz denenmedi.
 - `CB 01 durum 00 şimdi enYüksek enDüşük PM2.5(2) AQI(2) şehir(8)` = 19 bayt. 21 baytlık türü (nem, UV) işlev bayrağı 6'da 0x800 ister, Kr'de yok (0x442221).
 - `CB 02` + 4 gün, `CB 03` + 2 gün; gün: `durum 00 enYüksek enDüşük`. Eksi derece: mutlak değer | 0x80.
-- Durum: 1 güneşli, 2 bulutlu, 3 kapalı, 4 sağanak, 5 fırtına, 6 karla karışık, 7 hafif yağmur, 8 kuvvetli yağmur, 9 kar, 10 kum, 11 pus, 12 rüzgâr. Kadrandaki 16 simgeyle eşleşmesi doğrulanmadı.
+- Durum: 1 güneşli, 2 bulutlu, 3 kapalı, 4 sağanak, 5 fırtına, 6 karla karışık, 7 hafif yağmur, 8 kuvvetli yağmur, 9 kar, 10 kum, 11 pus, 12 rüzgâr. Kadrandaki 16 simgenin sırası (0'dan) bu numaranın kendisidir: 3 gönderilince 3. resim çıktı (26.12.2026); öbürleri Android'deki "Hava simgelerini dene" ile sınanacak.
 - GloryFit kadran yükleme süresi: 663 KB 49 sn, 147 KB 12 sn.
 
 ## Dosya
@@ -37,8 +37,8 @@ KS Pro'dan ayrı bir sistemdir (UTE / GloryFit). KS Pro'nun kodu (`Uploader.swif
 
 ## Durum
 - Android sürümü: kadran-atolyesi deposunda `kr` modülü (Kadran Atölyesi Kr, ayrı uygulama). İlk saat denemesi oradan yapılacak (26.12.2026); burada bulunan düzeltmeler iki yere de işlenir.
-- **Saatte çalıştı (26.12.2026, Android sürümünden, Turuncu saniye):** saat, tarih, ibreler, derece ve yer adı doğru yerde. Hava kadranı, hava simgesi ve iPhone'dan gönderme henüz görülmedi.
-- Saat dereceyi sağa dayar (tek hanede `9°`, boşluk solda kalır); önizleme sola dayalı çiziyor, düzeltilecek.
+- **Saatte çalıştı (26.12.2026, Android sürümünden, Turuncu saniye):** saat, tarih, ibreler, derece ve yer adı doğru yerde. Hava kadranı da çalıştı (pil, adım, tarih, derece canlı). iPhone'dan gönderme henüz denenmedi.
+- Saat dereceyi sağa dayar (tek hanede `9°`, boşluk solda kalır).
 - Uygulama havayı kadranla birlikte, ayrı düğmeyle ve kendiliğinden gönderir (saatte henüz denenmedi).
 - Semt adı ve gökyüzü gönderildiği andaki halidir. Semt değişince kadranı yeniden göndermek sıradaki iş (önce iPhone'dan yükleme süresi görülecek).
 - Kurtarma: saatin hazır kadranına geç, Android telefondaki GloryFit'ten bir kadran yükle.

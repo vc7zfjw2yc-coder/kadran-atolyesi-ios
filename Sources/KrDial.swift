@@ -209,9 +209,9 @@ enum KrFace: Int, CaseIterable, Identifiable {
                 return b
             }
         }
-        func number(_ type: Int, _ set: [Bitmap], _ x: Int, _ base: Int, cap: Int, max m: Int, value: String, centered: Bool = false) {
+        func number(_ type: Int, _ set: [Bitmap], _ x: Int, _ base: Int, cap: Int, max m: Int, value: String, centered: Bool = false, right: Bool = false) {
             let w = set[0].w, ch = value.map { KrDial.glyphs.firstIndex(of: String($0)) ?? 3 }
-            let x0 = centered ? x + (m - ch.count) * w / 2 : x
+            let x0 = centered ? x + (m - ch.count) * w / 2 : right ? x + (m - ch.count) * w : x
             add(type, set, x, base - cap - 3, span: m, shown: ch.enumerated().map { ($0.element, x0 + $0.offset * w) })
         }
         /// Derece işaretinin yeri saatte sabit: −10 ve altı bekleniyorsa üç haneye yer açılır
@@ -260,7 +260,7 @@ enum KrFace: Int, CaseIterable, Identifiable {
             let g18 = font("Gidole-Regular", 18), g19 = font("Gidole-Regular", 19)
             let td = digits(g19, 19), tw = td[0].w
             let tn = tempCells, dgx = 236 + tn * tw
-            number(KrDial.T.temp, td, 236, 91, cap: 19, max: tn, value: temp)
+            number(KrDial.T.temp, td, 236, 91, cap: 19, max: tn, value: temp, right: true)
             let deg = ["°", "°"].map { (t: String) -> Bitmap in let b = Bitmap(10, 25); Renderer.drawText(b, t, g19, 0, 22, .white); return b }
             add(KrDial.T.tempUnit, deg, dgx, 69, shown: [(0, dgx)])
             let wn = words(weekdays(true), font("Barlow-Bold", 18), 18, align: -1), mn = words(months(true), g18, 18, align: -1), od = digits(g18, 18, or)
@@ -304,15 +304,13 @@ enum KrFace: Int, CaseIterable, Identifiable {
             let set = digits(big, 66, cell: bw)
             number(KrDial.T.hour, set, x0, 214, cap: 66, max: 2, value: hh)
             number(KrDial.T.minute, set, x0 + 2 * bw + 22, 214, cap: 66, max: 2, value: mm)
-            // hava: saatin 16 durumu (açık, parçalı, kapalı, çisenti, yağmur, fırtına, şiddetli yağmur, karla karışık, kar ×3, rüzgâr, toz ×2, sis, pus)
+            // resmin sırası = gönderilen hava durumu (KrWeather.kind). 26.12.2026'da saatte görüldü: 3 (kapalı) gönderilince 3. resim çıktı
             let day = WeatherFetcher.dayNow
-            let icons = [day ? 18 : 1, day ? 11 : 12, 2, 3, 14, 19, 9, 16, 15, 15, 15, 4, 4, 4, 4, 4].map { Weather.icon($0, 54) }
-            let code = UserDefaults.standard.object(forKey: "cCode") as? Int ?? 2
-            let k: Int
-            switch code { case 0: k = 0; case 1, 2: k = 1; case 3: k = 2; case 45, 48: k = 14; case 51...57: k = 3; case 65, 82: k = 6; case 61...67, 80, 81: k = 4; case 71...77, 85, 86: k = 9; default: k = 5 }
+            let icons = [2, day ? 18 : 1, day ? 11 : 12, 2, 16, 19, 17, 14, 9, 15, 4, 4, 23, 2, 2, 2].map { Weather.icon($0, 54) }
+            let k = Int(KrWeather.kind(UserDefaults.standard.object(forKey: "cCode") as? Int ?? 2))
             add(KrDial.T.weather, icons, 104, 72, shown: [(k, 104)])
             let tf = sys(.light, 38), td = digits(tf, 38)
-            number(KrDial.T.temp, td, 170, 118, cap: 38, max: tempCells, value: temp)
+            number(KrDial.T.temp, td, 170, 118, cap: 38, max: tempCells, value: temp, right: true)
             let deg = ["°", "°"].map { (t: String) -> Bitmap in let q = Bitmap(24, 58); Renderer.drawText(q, t, tf, 0, 55, .white); return q }
             let dx = 170 + tempCells * td[0].w + 1
             add(KrDial.T.tempUnit, deg, dx, 118 - 55, shown: [(0, dx)])
