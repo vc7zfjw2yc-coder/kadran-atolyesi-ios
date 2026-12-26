@@ -222,7 +222,7 @@ extension KrFace.Maker {
 
     private func pamuk(_ hh: String, _ mm: String, _ dd: String, _ wd: Int, _ mo: Int, _ temp: String) {
         let c: CGFloat = q ? 1 : 1.15, X = q ? 226 : 326, y = q ? 150 : 176, pale = rgb(255, 217, 227), pink = rgb(255, 180, 198), green = rgb(95, 211, 122)
-        let pw = q ? 162 : 182, ph = q ? 197 : 221, px = q ? 2 : 52, py = q ? 76 : 98
+        let pw = q ? 150 : 182, ph = q ? 182 : 221, px = q ? 2 : 52, py = q ? 91 : 98   // yağmur damlası ve şimşek tarihe değmesin
         let ck = q ? clock(rounded(.bold, 44), 44, 120, 64, align: 0, thick: 0.1) : clock(rounded(.bold, 48), 48, 180, 88, align: 0, thick: 0.1)
         let small = sys(.medium, 7.8 * c), dx = q ? 0 : 4, cx = q ? 0 : 14
         put(KrFace.city, small, CGFloat(X - cx), CGFloat(y) + 67 * c, gray, 1, maxW: q ? 76 : 84)
@@ -242,7 +242,7 @@ extension KrFace.Maker {
         let place = bg.copy()
         addClear(KrDial.T.weather, frames, px, py, show: kindNow)
         // önizlemede opak çizilen resim semtin üstünü örter; saatte siyah yerler saydamdır
-        let cr = CGRect(x: X - 90, y: y + Int(55 * c), width: 90, height: Int(18 * c))
+        let cr = CGRect(x: X - 74, y: y + Int(55 * c), width: 74, height: Int(18 * c))
         shot.draw(Gallery.crop(place, cr), cr.minX, cr.minY)
         let tc = Int((25 * c).rounded()), tf = rounded(.semibold, CGFloat(tc))
         degrees(tf, tc, X - degreesW(tf) + 2, y, temp, pale)
