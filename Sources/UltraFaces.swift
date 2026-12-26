@@ -118,7 +118,10 @@ enum UltraFace {
         L.items.append(md.item(205, 127, DataType.day, Align.center, t.day))
         // derece, günün en düşüğü ve en yükseği
         arc(c, 313, 104, 36, -125, 125, 7, [[90, 210, 120], [230, 220, 80], [255, 170, 60]])
-        temp(&L, md, mf, 313, 113)
+        // üç haneli eksi derece yayın içine sığsın diye küçülür
+        let tc = Glass.cells(UserDefaults.standard.object(forKey: "cTemp") as? Int ?? 21) == 3
+        let gf = tc ? font(.semibold, 14.5) : mf
+        temp(&L, tc ? Draw.Digits(gf, white) : md, gf, tc ? 311 : 313, tc ? 110 : 113)
         Draw.text(bg, "\(ud.integer(forKey: "dLo"))", font(.semibold, 10), 298, 141, Draw.rgb(90, 210, 120))
         Draw.text(bg, "\(ud.integer(forKey: "dHi"))", font(.semibold, 10), 328, 141, Draw.rgb(255, 170, 60))
         // saat ve havanın güncellendiği saat
@@ -148,7 +151,10 @@ enum UltraFace {
         left(bg, "Gün batımı", font(.semibold, 15.5), 48, 265, Draw.rgb(255, 214, 130))
         left(bg, first("xSet"), font(.semibold, 13.5), 48, 288, Draw.rgb(225, 190, 120))
         Draw.city(&L, { font(.medium, $0) }, 12.5, 48, 311, gray, maxW: 160, left: true)
-        left(bg, "Yağış %\(ud.integer(forKey: "xPop"))   Nem %\(ud.integer(forKey: "xHum"))", font(.semibold, 11.5), 48, 340, blue)
+        let rain = "Yağış %\(ud.integer(forKey: "xPop"))  Nem %\(ud.integer(forKey: "xHum"))"
+        var rc: CGFloat = 11.5
+        while rc > 8, Renderer.advance(font(.semibold, rc), rain) > 146 { rc -= 0.5 }
+        left(bg, rain, font(.semibold, rc), 48, 340, blue)
         // alt sıra
         rings(&L, 97, 398, [80, 61, 42], 8, ringCols, ringDark)
         sun(c, 205, 392, 1, Draw.rgb(255, 190, 70))
