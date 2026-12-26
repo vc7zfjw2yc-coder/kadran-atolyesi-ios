@@ -93,6 +93,24 @@ enum GalleryGroup: String, CaseIterable, Identifiable {
         return Gallery.all.filter { if FaceNumber.hidden($0.template) { return false }; let p = place($0); return p.group == g && (g.subs.isEmpty || p.sub == sub) }.sorted { $0.template > $1.template }
     }
 
+    /// Tüm kadranlar: sıralama ve bölüm süzgeci (boş: hepsi)
+    enum Order: String, CaseIterable, Identifiable {
+        case new = "Yeniden eskiye", old = "Eskiden yeniye", number = "Numaraya göre", name = "Ada göre"
+        var id: String { rawValue }
+    }
+    static let filters: [GalleryGroup] = [.wx, .apple, .digital, .analog, .sport, .brand, .other]
+    static func every(_ order: Order, _ filter: String) -> [Gallery.T] {
+        let list: [Gallery.T] = filter.isEmpty ? byDate : byDate.filter { place($0).group.rawValue == filter }
+        switch order {
+        case .new: return list
+        case .old: return Array(list.reversed())
+        case .number: return list.sorted { (FaceNumber.of($0.template) ?? 0) < (FaceNumber.of($1.template) ?? 0) }
+        case .name:
+            let tr = Locale(identifier: "tr_TR")
+            return list.sorted { $0.name.compare($1.name, options: [.caseInsensitive, .numeric], range: nil, locale: tr) == .orderedAscending }
+        }
+    }
+
     static func search(_ q: String) -> [Gallery.T] {
         let tr = Locale(identifier: "tr_TR")
         let list = Gallery.all.filter { !FaceNumber.hidden($0.template) }
@@ -340,6 +358,8 @@ struct GalleryView: View {
     @State private var group: GalleryGroup = (UserDefaults.standard.array(forKey: "favs") as? [Int] ?? []).isEmpty ? .wx : .fav
     @State private var subs: [String: String] = [:]
     @State private var query = ""
+    @State private var order: GalleryGroup.Order = GalleryGroup.Order(rawValue: UserDefaults.standard.string(forKey: "galOrder") ?? "") ?? .new
+    @State private var filter = ""
     @State private var favs: [Int] = UserDefaults.standard.array(forKey: "favs") as? [Int] ?? []
     @State private var hoursFor: Gallery.T? = nil
     @StateObject private var cache = ThumbCache()
@@ -355,7 +375,10 @@ struct GalleryView: View {
 
     private var text: String { query.trimmingCharacters(in: .whitespaces) }
     private var sub: String { subs[group.rawValue] ?? group.subs.first ?? "" }
-    private var shown: [Gallery.T] { text.isEmpty ? GalleryGroup.faces(group, sub, favs: favs) : GalleryGroup.search(text) }
+    private var shown: [Gallery.T] {
+        if !text.isEmpty { return GalleryGroup.search(text) }
+        return group == .all ? GalleryGroup.every(order, filter) : GalleryGroup.faces(group, sub, favs: favs)
+    }
 
     private func toggleFav(_ t: Int) {
         if let i = favs.firstIndex(of: t) { favs.remove(at: i) } else { favs.append(t) }
@@ -370,6 +393,7 @@ struct GalleryView: View {
                     groupGrid
                     if !group.subs.isEmpty { subRow }
                     if group == .wx { legend }
+                    if group == .all { orderRow }
                 }
                 ScrollView {
                     LazyVGrid(columns: cols, alignment: .center, spacing: 18) {
@@ -385,7 +409,7 @@ struct GalleryView: View {
                     Text("Bir temaya dokun, sonra ana ekranda Saate gönder'e bas. Design: Ali Kıyak")
                         .font(.footnote).foregroundColor(.gray).multilineTextAlignment(.center).padding(.horizontal, 16).padding(.bottom, 20)
                 }
-                .id(text.isEmpty ? group.rawValue + sub : "ara")   // bölüm değişince liste baştan başlasın
+                .id(text.isEmpty ? group.rawValue + sub + (group == .all ? order.rawValue + filter : "") : "ara")   // bölüm değişince liste baştan başlasın
             }
             .padding(.top, 8)
             .navigationTitle("Tema galerisi")
@@ -462,6 +486,35 @@ struct GalleryView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+    }
+
+    /// Tüm kadranlar: solda sıralama, sağda süzgeç
+    private var orderRow: some View {
+        HStack(spacing: 8) {
+            Menu {
+                Picker("Sırala", selection: $order) { ForEach(GalleryGroup.Order.allCases) { o in Text(o.rawValue).tag(o) } }
+            } label: { pill("arrow.up.arrow.down", order.rawValue, false) }
+            Menu {
+                Picker("Filtre", selection: $filter) {
+                    Text("Hepsi (\(GalleryGroup.byDate.count))").tag("")
+                    ForEach(GalleryGroup.filters) { g in Text("\(g.rawValue) (\(GalleryGroup.every(.new, g.rawValue).count))").tag(g.rawValue) }
+                }
+            } label: { pill("line.3.horizontal.decrease.circle", filter.isEmpty ? "Filtre: Hepsi" : "Filtre: " + filter, !filter.isEmpty) }
+        }
+        .padding(.horizontal, 16)
+        .onChange(of: order) { v in UserDefaults.standard.set(v.rawValue, forKey: "galOrder") }
+    }
+    private func pill(_ icon: String, _ t: String, _ on: Bool) -> some View {
+        HStack(spacing: 6) {
+            Image(systemName: icon).font(.system(size: 14))
+            Text(t).font(.system(size: 14, weight: .medium)).lineLimit(1).minimumScaleFactor(0.8)
+            Spacer(minLength: 0)
+            Image(systemName: "chevron.down").font(.system(size: 11, weight: .semibold)).opacity(0.6)
+        }
+        .foregroundColor(on ? Color.uiInk : Color.tone(0.84))
+        .padding(.horizontal, 12).frame(maxWidth: .infinity).frame(height: 38)
+        .background(Capsule().fill(on ? accent.opacity(0.5) : box))
+        .contentShape(Capsule())
     }
 
     private var subRow: some View {
