@@ -193,7 +193,7 @@ enum BatteryLog {
         a.append(BatterySample(t: Date(), v: v))
         let cutoff = Date().addingTimeInterval(-30 * 86400)
         a = a.filter { $0.t > cutoff }
-        if a.count > 2000 { a.removeFirst(a.count - 2000) }
+        if a.count > 3500 { a.removeFirst(a.count - 3500) }
         if let d = try? JSONEncoder().encode(a) { UserDefaults.standard.set(d, forKey: key) }
         BatteryHealth.update()
     }

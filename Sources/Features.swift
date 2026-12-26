@@ -305,6 +305,7 @@ struct SmartView: View {
             if batOn { a.append("Telefon %\(Int(batLv))") }
             if watchLow { a.append("Saat %20") }
             if chargeMsg { a.append("Şarj") }
+            if ChargeClock.on { a.append("Şarjda saat") }
         case .health:
             if water { a.append("Su") }
             if inact { a.append("Hareket") }
@@ -394,6 +395,7 @@ struct SmartView: View {
 
     var batteryPage: some View {
         Form {
+            ChargeClockRows(acc: acc)
             Section {
                 Toggle("Telefonun pili azaldı", isOn: $batOn).tint(acc)
                 if batOn { HStack { Text("Sınır %\(Int(batLv))"); Slider(value: $batLv, in: 5...50, step: 5).tint(acc) } }

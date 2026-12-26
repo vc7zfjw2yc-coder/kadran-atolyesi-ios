@@ -68,6 +68,8 @@ final class KeepAwake: NSObject, CLLocationManagerDelegate {
         bg = UIApplication.shared.beginBackgroundTask { UIApplication.shared.endBackgroundTask(bg); bg = .invalid }
         FaceLine.tick()
         if !FaceAlert.timeTick() { Model.shared.autoSync() }
+        // hava ya da kadran gidiyorsa araya girmesin
+        DispatchQueue.main.asyncAfter(deadline: .now() + 15) { ChargeClock.tick() }
         DispatchQueue.main.asyncAfter(deadline: .now() + 60) { if bg != .invalid { UIApplication.shared.endBackgroundTask(bg); bg = .invalid } }
     }
 

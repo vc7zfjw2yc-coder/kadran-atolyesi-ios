@@ -805,6 +805,7 @@ final class Model: ObservableObject {
     func setAOD(_ on: Bool) {
         guard let id = deviceId else { status = "Önce saati seç."; return }
         aod = on; UserDefaults.standard.set(on, forKey: "aod")
+        ChargeClock.manual(on)
         busy = true; statusColor = Color.tone(0.6); status = on ? "Daima açık ekran açılıyor…" : "Daima açık ekran kapatılıyor…"
         up.upload(id: id, file: nil, faceId: 0, weather: nil, aod: on) { ok, m in
             self.busy = false

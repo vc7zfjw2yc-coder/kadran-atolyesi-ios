@@ -314,6 +314,7 @@ extension FaceCheck {
         // gece kadranı saatleri: 23:59 – 07:30
         let c = Calendar.current.dateComponents([.hour, .minute], from: Date()), nowMin = (c.hour ?? 0) * 60 + (c.minute ?? 0)
         lines.append("YENI|gece|\(AutoFace.nightMin)-\(AutoFace.dayMin)|şimdi=\(nowMin)|gece mi=\(AutoFace.isNight)|beklenen=\(nowMin >= 1439 || nowMin < 450)|kadran=\(Gallery.name(Smart.nightFace) ?? "-")")
+        lines += ChargeClock.check()
         lines.append("YENI|yazı tipi|\(UIFont(name: "KadranGri-Regular", size: 20) != nil)")
         ud.set(["17:28"], forKey: "xSet"); ud.set(["08:08"], forKey: "xRise"); ud.set([1, 2, 2, 1, 2, 5, 8], forKey: "dUV"); ud.set(Date(), forKey: "dUVat"); ud.set(Date(), forKey: "xAt"); ud.set(64, forKey: "xHum"); ud.set("Mamak, Misket", forKey: "xCity")
         LiveText.building = ["Mamak, Misket", "Mamak", "Çankaya, Kızılay", "Çankaya", "Altındağ", "Keçiören", "Etimesgut", "Yenimahalle"]
