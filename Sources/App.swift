@@ -31,7 +31,12 @@ struct KadranApp: App {
         WindowGroup {
             // denetimde sayfa görüntüsü: -sayfa ana / faces / morning …
             if let i = CommandLine.arguments.firstIndex(of: "-sayfa"), i + 1 < CommandLine.arguments.count {
-                SmartView(m: Model.shared, only: SmartView.Page(rawValue: CommandLine.arguments[i + 1]))
+                if CommandLine.arguments[i + 1] == "secici" {
+                    let v = SmartView(m: Model.shared)
+                    NavigationView { FacePick(faces: v.faces, last: true, design: Model.shared.d, cache: ThumbCache(), pick: .constant(AutoFace.last)) }.navigationViewStyle(.stack)
+                } else {
+                    SmartView(m: Model.shared, only: SmartView.Page(rawValue: CommandLine.arguments[i + 1]))
+                }
             } else { ContentView() }
         }
     }

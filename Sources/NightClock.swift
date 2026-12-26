@@ -78,8 +78,9 @@ enum AutoFace {
     static var dayMin: Int { get { min("sDayMin", "sDayStart", 7 * 60 + 30) } set { ud.set(newValue, forKey: "sDayMin") } }
     static var nightMin: Int { get { min("sNightMin", "sNightStart", 23 * 60 + 59) } set { ud.set(newValue, forKey: "sNightMin") } }
 
+    /// 1 dakika erken başlar: yükleme sürdüğü için kadran seçilen saate yetişsin
     static var isNight: Bool {
-        let c = Calendar.current.dateComponents([.hour, .minute], from: Date()), m = (c.hour ?? 0) * 60 + (c.minute ?? 0), n = nightMin, d = dayMin
+        let c = Calendar.current.dateComponents([.hour, .minute], from: Date().addingTimeInterval(60)), m = (c.hour ?? 0) * 60 + (c.minute ?? 0), n = nightMin, d = dayMin
         return n <= d ? (m >= n && m < d) : (m >= n || m < d)
     }
     /// Ayarda başka kadran seçildi: şu an onun sırasıysa hemen geç

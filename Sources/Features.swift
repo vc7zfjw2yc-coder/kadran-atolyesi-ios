@@ -248,6 +248,7 @@ struct SmartView: View {
 
     /// Denetimde ekran görüntüsü için: yalnız bu bölümü aç
     var only: Page? = nil
+    @StateObject var faceThumbs = ThumbCache()
 
     enum Page: String, CaseIterable, Identifiable {
         case faces, morning, battery, health, photo
@@ -349,20 +350,23 @@ struct SmartView: View {
             if autoFace {
                 Section("Gece") {
                     DatePicker("Başlangıç", selection: $nightAt, displayedComponents: .hourAndMinute)
-                    NavigationLink { FacePick(faces: faces, last: false, pick: $nightFace) } label: { faceRow(nightFace) }
+                    NavigationLink { FacePick(faces: faces, last: false, design: m.d, cache: faceThumbs, pick: $nightFace) } label: { faceRow(nightFace) }
                 }
                 Section("Gündüz") {
                     DatePicker("Başlangıç", selection: $dayAt, displayedComponents: .hourAndMinute)
-                    NavigationLink { FacePick(faces: faces, last: true, pick: $dayFace) } label: { faceRow(dayFace) }
+                    NavigationLink { FacePick(faces: faces, last: true, design: m.d, cache: faceThumbs, pick: $dayFace) } label: { faceRow(dayFace) }
                 }
             }
         }
     }
     func faceRow(_ t: Int) -> some View {
-        HStack {
-            Text("Kadran"); Spacer(minLength: 10)
-            Text(t == AutoFace.last ? "En son kullandığım" : FaceNumber.label(t) + (Gallery.name(t) ?? "")).foregroundColor(.gray).lineLimit(1)
-        }
+        HStack(spacing: 14) {
+            if t != AutoFace.last { FaceThumb(cache: faceThumbs, t: t, design: m.d, w: 62) }
+            VStack(alignment: .leading, spacing: 3) {
+                Text("Kadran").font(.footnote).foregroundColor(.gray)
+                Text(t == AutoFace.last ? "En son kullandığım" : FaceNumber.label(t) + (Gallery.name(t) ?? "")).lineLimit(2)
+            }
+        }.padding(.vertical, 4)
     }
 
     var morningPage: some View {
@@ -510,22 +514,75 @@ struct SmartView: View {
     }
 }
 
-/// Kadran seçimi: numara ya da adla aranır
+/// Kadranın küçük resmi: görününce çizilir
+struct FaceThumb: View {
+    @ObservedObject var cache: ThumbCache
+    let t: Int
+    let design: Design
+    let w: CGFloat
+    var body: some View {
+        ZStack {
+            Color.black
+            if let i = cache.images[t] { Image(uiImage: i).resizable() } else { ProgressView().tint(.white) }
+        }
+        .frame(width: w, height: w * 502 / 410)
+        .clipShape(RoundedRectangle(cornerRadius: w * 0.2))
+        .onAppear { cache.load(t, design) }
+        .onChange(of: t) { v in cache.load(v, design) }
+    }
+}
+
+/// Kadran seçimi: resimli liste, önce favoriler ve yeniler; numara ya da adla aranır
 struct FacePick: View {
     let faces: [(Int, String)]
     let last: Bool
+    let design: Design
+    @ObservedObject var cache: ThumbCache
     @Binding var pick: Int
     @State private var q = ""
     @Environment(\.dismiss) private var dismiss
-    func row(_ t: Int, _ name: String) -> some View {
-        Button { pick = t; dismiss() } label: {
-            HStack { Text(name).foregroundColor(.uiInk); Spacer(); if pick == t { Image(systemName: "checkmark").foregroundColor(.blue) } }
+    private let cols = [GridItem](repeating: GridItem(.flexible(), spacing: 10, alignment: .top), count: 3)
+
+    private struct Part: Identifiable { let id: String; let faces: [(Int, String)] }
+    private var parts: [Part] {
+        if !q.isEmpty { return [Part(id: "Bulunanlar", faces: faces.filter { $0.1.localizedCaseInsensitiveContains(q) })] }
+        let favs = UserDefaults.standard.array(forKey: "favs") as? [Int] ?? [], new = GalleryGroup.newest.map { $0.template }
+        func named(_ ids: [Int]) -> [(Int, String)] { ids.compactMap { t in faces.first { $0.0 == t } } }
+        return [Part(id: "Favorilerin", faces: named(favs)), Part(id: "Yeni kadranlar", faces: named(new)), Part(id: "Hepsi", faces: faces)].filter { !$0.faces.isEmpty }
+    }
+    private func choose(_ t: Int) { pick = t; dismiss() }
+    private func card(_ t: Int, _ name: String) -> some View {
+        Button { choose(t) } label: {
+            VStack(spacing: 6) {
+                FaceThumb(cache: cache, t: t, design: design, w: 100)
+                    .overlay(RoundedRectangle(cornerRadius: 20).stroke(pick == t ? Color.blue : Color.clear, lineWidth: 3))
+                Text(name).font(.caption).foregroundColor(.uiInk).multilineTextAlignment(.center).lineLimit(2)
+            }
+            .frame(maxWidth: .infinity).contentShape(Rectangle())
         }
+        .buttonStyle(.plain)
+    }
+    private var lastRow: some View {
+        Button { choose(AutoFace.last) } label: {
+            HStack {
+                Text("En son kullandığım kadran").foregroundColor(.uiInk)
+                Spacer()
+                if pick == AutoFace.last { Image(systemName: "checkmark").foregroundColor(.blue) }
+            }
+            .padding(14).background(RoundedRectangle(cornerRadius: 14).fill(Color.gray.opacity(0.15))).contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
     }
     var body: some View {
-        List {
-            if last, q.isEmpty { row(AutoFace.last, "En son kullandığım kadran") }
-            ForEach(faces.filter { q.isEmpty || $0.1.localizedCaseInsensitiveContains(q) }, id: \.0) { row($0.0, $0.1) }
+        ScrollView {
+            LazyVStack(alignment: .leading, spacing: 14) {
+                if last, q.isEmpty { lastRow }
+                ForEach(parts) { p in
+                    Text(p.id).font(.headline).padding(.top, 6)
+                    LazyVGrid(columns: cols, spacing: 16) { ForEach(p.faces, id: \.0) { f in card(f.0, f.1) } }
+                }
+            }
+            .padding(16)
         }
         .searchable(text: $q, placement: .navigationBarDrawer(displayMode: .always), prompt: "Numara ya da ad")
         .navigationTitle("Kadran seç").navigationBarTitleDisplayMode(.inline)
