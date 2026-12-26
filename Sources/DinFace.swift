@@ -66,7 +66,7 @@ enum DinFace {
         tp.tag = "sabit_hava"
         L.items.append(tp)
         if sky {
-            let it = Renderer.Item(6, (0..<10).map { PicFace.pic("hi_\($0)") }, 283 - 25, 85 - 24, type: LiveText.typeMissed, align: Align.left, dw: 50, dh: 50, sample: PicFace.wearNow)
+            let it = Renderer.Item(6, (0..<10).map { PicFace.pic("hi_\($0)") }, 283 - 35, 85 - 24, type: LiveText.typeMissed, align: Align.left, dw: 50, dh: 50, sample: PicFace.wearNow)
             it.tag = PicFace.wearTag
             L.items.append(it)
         }
