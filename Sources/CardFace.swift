@@ -83,14 +83,14 @@ enum CardFace {
         let mf = font(.regular, 20.5), md = Draw.Digits(mf, .white)
         if LiveText.missedOK(s) {
             func n(_ t: String) -> Bitmap {
-                let b = Bitmap(md.w * 2, md.h)
-                Renderer.drawText(b, t, mf, CGFloat(md.w * 2 - 2) - Renderer.advance(mf, t), CGFloat(md.up), .white)
+                let b = Bitmap(34, md.h), f = t.count > 1 ? font(.regular, 15) : mf
+                Renderer.drawText(b, t, f, 1, CGFloat(md.up), .white)
                 return b
             }
             // iki basamak yazılır: ilki her zaman boş, ikincisi sayı. Boş resim de ekranın içinde kalır
-            let none = Bitmap(md.w * 2, md.h), x = 49 - (md.w * 2 - 2) + md.w
-            let it = Renderer.Item(6, [n("0")] + [Bitmap](repeating: none, count: 5) + ["1", "2", "3", "4+"].map(n), max(0, x - md.w * 2), 396 - md.up,
-                                   type: LiveText.typeMissed, align: Align.left, dw: md.w * 2, dh: md.h, sample: LiveText.value(MissedCalls.count))
+            let none = Bitmap(34, md.h)
+            let it = Renderer.Item(6, [n("0")] + [Bitmap](repeating: none, count: 5) + ["1", "2", "3", "4+"].map(n), 48 - 34, 396 - md.up,
+                                   type: LiveText.typeMissed, align: Align.left, dw: 34, dh: md.h, sample: LiveText.value(MissedCalls.count))
             it.tag = "cevapsiz"
             L.items.append(it)
         } else { Draw.text(bg, String(MissedCalls.count), mf, 49 + CGFloat(md.w) / 2, 396, .white) }

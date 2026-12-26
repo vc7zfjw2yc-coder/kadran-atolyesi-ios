@@ -93,7 +93,8 @@ extension Gallery {
     ] + (Glass.family + Glass.family2).map { (f) -> (String, String, Build) in (f.name, catNewApple7, { (d: Design) in f.make(d, f.dark) }) } + din
     private static let din: [(String, String, Build)] = [(DinFace.name, catNewApple7, { DinFace.layout($0) }), (CreamFace.name, catNewApple7, { CreamFace.layout($0) }),
         (HomeFace.name, catNewApple7, { HomeFace.layout($0) }), (GrayFace.name, catNewApple7, { GrayFace.layout($0) }),
-        (CardFace.daysName, catNewApple7, { CardFace.days($0) }), (CardFace.liveName, catNewApple7, { CardFace.live($0) })]
+        (CardFace.daysName, catNewApple7, { CardFace.days($0) }), (CardFace.liveName, catNewApple7, { CardFace.live($0) }),
+        (UltraFace.edge, catNewApple7, { UltraFace.edgeFace($0) }), (UltraFace.night, catNewApple7, { UltraFace.nightFace($0) }), (UltraFace.compass, catNewApple7, { UltraFace.compassFace($0) })]
     static let extra38Names = extra38.map { $0.0 }
 
     /// Bir resmin bir bölgesi

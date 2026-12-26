@@ -52,7 +52,7 @@ enum AppleMissed {
 
     static func add(_ L: inout Renderer.Layout, _ s: Design) {
         lastResult = ""
-        guard isApple(s.template), ![DinFace.name, CreamFace.name, HomeFace.name, GrayFace.name, CardFace.daysName, CardFace.liveName].contains(Gallery.name(s.template) ?? ""), LiveText.on, s.showMissed, FaceLine.note == nil,
+        guard isApple(s.template), ![DinFace.name, CreamFace.name, HomeFace.name, GrayFace.name, CardFace.daysName, CardFace.liveName, UltraFace.edge, UltraFace.night, UltraFace.compass].contains(Gallery.name(s.template) ?? ""), LiveText.on, s.showMissed, FaceLine.note == nil,
               !L.items.contains(where: { $0.tag == "cevapsiz" }), !LiveSky.has(L) else { return }
         let n = liveCount(L)
         guard n <= 14 else { lastResult = "dolu \(n)"; return }

@@ -311,7 +311,7 @@ extension FaceCheck {
     static func fresh(_ lines: inout [String], _ dir: URL) {
         let ud = UserDefaults.standard
         lines.append("YENI|yazı tipi|\(UIFont(name: "KadranGri-Regular", size: 20) != nil)")
-        ud.set(["17:28"], forKey: "xSet"); ud.set(Date(), forKey: "xAt"); ud.set(64, forKey: "xHum"); ud.set("Mamak, Misket", forKey: "xCity")
+        ud.set(["17:28"], forKey: "xSet"); ud.set(["08:08"], forKey: "xRise"); ud.set([1, 2, 2, 1, 2, 5, 8], forKey: "dUV"); ud.set(Date(), forKey: "dUVat"); ud.set(Date(), forKey: "xAt"); ud.set(64, forKey: "xHum"); ud.set("Mamak, Misket", forKey: "xCity")
         LiveText.building = ["Mamak, Misket", "Mamak", "Çankaya, Kızılay", "Çankaya", "Altındağ", "Keçiören", "Etimesgut", "Yenimahalle"]
         defer { LiveText.building = nil }
         // Kendi kadranın: konum, boyut, yazı ve renk ayarları saati değiştirmeli
@@ -326,7 +326,7 @@ extension FaceCheck {
                 if let png = UIImage(cgImage: Renderer.compose(L).cgImage).pngData() { try? png.write(to: dir.appendingPathComponent("zz-tuval-\(i).png")) }
             }
         }
-        for (n, name) in [HomeFace.name, GrayFace.name, CreamFace.name, CardFace.daysName, CardFace.liveName].enumerated() {
+        for (n, name) in [HomeFace.name, GrayFace.name, CreamFace.name, CardFace.daysName, CardFace.liveName, UltraFace.edge, UltraFace.night, UltraFace.compass].enumerated() {
             guard let t = Gallery.all.first(where: { $0.name == name })?.template else { lines.append("YENI|\(name)|YOK"); continue }
             for (i, v) in [(6, 3, 3, 8), (11, 2, 5, 13), (-12, 73, -14, -10)].enumerated() {
                 ud.set(v.0, forKey: "cTemp"); ud.set(v.1, forKey: "cCode"); ud.set(v.2, forKey: "dLo"); ud.set(v.3, forKey: "dHi")

@@ -1002,7 +1002,7 @@ enum Renderer {
         let all = groups(L)
         shift(all.filter { $0.key != "cevapsiz" && $0.key != "havasaat" && $0.key != "telsimge" }, s)
         shift(groups(L).filter { $0.key == "cevapsiz" || $0.key == "havasaat" || $0.key == "telsimge" }, s)
-        if Gallery.name(s.template) != HomeFace.name, Gallery.name(s.template) != CardFace.liveName { unstack(L, "cevapsiz") }   // Ana ekranda rozet telefon simgesinin üstünde durur
+        if Gallery.name(s.template) != HomeFace.name, Gallery.name(s.template) != CardFace.liveName, Gallery.name(s.template) != UltraFace.compass { unstack(L, "cevapsiz") }   // Ana ekranda rozet telefon simgesinin üstünde durur
         unstack(L, "havasaat")
         unstack(L, "telsimge")
         // hava kodu güncelleme saatini taşıyorsa hava simgesi ve hava yazısı canlı olamaz: şu anki hava çizilir

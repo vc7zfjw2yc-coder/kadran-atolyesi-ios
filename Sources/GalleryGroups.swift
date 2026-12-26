@@ -40,7 +40,7 @@ enum GalleryGroup: String, CaseIterable, Identifiable {
         "Hava ve gün kartı", "Hava şeritli dijital", "Dişli hava", "Güneşli hava", "Turuncu çift pil", "Mavi halka hava",
         "Analog ve saatlik yağış", "Hava kartı ve halkalar", "Süper Hava", "Etkinlik paneli"]
     private static let map: Set<String> = ["Harita", "Harita Pro", "Meşhur yer", "Meşhur yer büyük"]
-    private static let info: Set<String> = ["Krem hava", "Ana ekran", "Sade gri", "Canlı kartlar", "Hava modüler", "Hava dev simge", "Saat ve hava kartları", "Hava ve halkalar", "Hava kartı ve değerler"]
+    private static let info: Set<String> = ["Krem hava", "Ana ekran", "Sade gri", "Canlı kartlar", "Kenar çizgili", "Pusula halkası", "Hava modüler", "Hava dev simge", "Saat ve hava kartları", "Hava ve halkalar", "Hava kartı ve değerler"]
     private static let tests: Set<String> = ["Hareket denemesi", "Veri bulucu (deneme)", "Veri bulucu 2 (deneme)", "Veri bulucu 3 (deneme)",
         "Veri bulucu 4 (deneme)", "Veri bulucu 5 (deneme)"]
     private static let hands: Set<String> = ["Turuncu saniye", "Analog takvim", "Birlik ışıkları", "Siyah altın rakamlı", "Krem analog", "Mor gradyan analog", "İkili analog dijital", "Okyanus mavisi analog",
@@ -117,6 +117,7 @@ struct FaceFeature: Identifiable {
         let liveSky = LiveSky.has(L)
         if liveSky { o.append(.init(kind: .live, text: "Semt kendiliğinden (kısa yükleme)")) }
         else if L.items.contains(where: { $0.kind == 6 && $0.type == LiveText.typeCity }) { o.append(.init(kind: .live, text: "Semt kendiliğinden")) }
+        else if n == UltraFace.night { o.append(.init(kind: .live, text: "Ay ve UV kendiliğinden (kısa yükleme)")) }
         else if n == CardFace.daysName { o.append(.init(kind: .live, text: "Gün sayısı kendiliğinden (kısa yükleme)")) }
         else if Renderer.hasOwnCity(t), !Glass.isGlass(t) { o.append(.init(kind: .load, text: "Semt yükleyince")) }
         let skies = SkyHours.kind(n) != nil, fc = GalleryGroup.forecast.contains(n)

@@ -8,7 +8,7 @@ enum FaceSame {
 
     // MARK: güneş yolu
 
-    static let sunFaces: Set<String> = ["Güneş yolu", "Liquid Glass güneş yolu"]
+    static let sunFaces: Set<String> = ["Güneş yolu", "Liquid Glass güneş yolu", UltraFace.edge]
     private static let sunKey = "kadran.sunMin"
     /// Karşılaştırmada güneş, saatteki kadranın çizildiği dakikaya konur (yalnız o iş parçacığında)
     static var sunMin: Int? {
