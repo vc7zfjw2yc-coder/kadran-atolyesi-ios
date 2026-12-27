@@ -1330,7 +1330,7 @@ struct ContentView: View {
             }
             if p == .background { BackgroundSync.shared.schedule() }
         }
-        .onAppear { Look.apply(); DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { m.autoSync() }; AppExpiry.schedule() }
+        .onAppear { Look.apply(); DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { m.autoSync() }; AppExpiry.schedule(); openPanelForCheck() }
         .fileImporter(isPresented: $showTest, allowedContentTypes: [.data]) { r in
             if case .success(let url) = r {
                 let ok = url.startAccessingSecurityScopedResource()
@@ -1344,6 +1344,15 @@ struct ContentView: View {
                 }
             }
         }
+    }
+
+    /// Denetim: -panel goster -bolum 0 sayfayı kendiliğinden açar
+    func openPanelForCheck() {
+        let a = CommandLine.arguments
+        guard let i = a.firstIndex(of: "-panel"), i + 1 < a.count, let p = Panel(rawValue: a[i + 1]) else { return }
+        if let j = a.firstIndex(of: "-bolum"), j + 1 < a.count { showTab = Int(a[j + 1]) ?? 0 }
+        if let k = a.firstIndex(of: "-kadran"), k + 1 < a.count, let t = Int(a[k + 1]) { m.d.template = t }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2) { panel = p }
     }
 
     func panelSheet(_ p: Panel) -> some View {
