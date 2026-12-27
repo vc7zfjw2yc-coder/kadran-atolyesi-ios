@@ -302,6 +302,7 @@ private struct TimersPage: View {
             }
             Text("Adını, süresini, simgesini değiştirmek ya da silmek için dururken üstüne dokun. Aynı anda en fazla \(Timers.most) sayaç çalışır. Sayaç başlatınca ve durdurunca saatte bir kez \"Yükseltiliyor\" çıkar, bitince çıkmaz. Uygulamayı yukarı kaydırıp kapatırsan saat titremez, telefona bildirim gelir.").font(.footnote).foregroundColor(.gray)
         }
+        .onAppear { if !busy, !on { note = "" } }
         .sheet(item: $edit) { t in TimerEdit(t: t) }
     }
 }

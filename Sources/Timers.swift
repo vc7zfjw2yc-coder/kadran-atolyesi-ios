@@ -103,6 +103,7 @@ enum Timers {
             if let i = a.firstIndex(where: { $0.id == t.id }) { a[i].end = nil }
         }
         list = a
+        if running.isEmpty { note = "" }
         if running.isEmpty, !Coach.active { DispatchQueue.main.asyncAfter(deadline: .now() + 20) { Coach.quit() } }
     }
 
