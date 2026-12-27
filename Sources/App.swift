@@ -40,6 +40,8 @@ struct KadranApp: App {
                     HealthView(m: Model.shared)
                 } else if CommandLine.arguments[i + 1] == "hareket" {
                     MoveView()
+                } else if CommandLine.arguments[i + 1] == "rehber" {
+                    HelpPage { _ in }
                 } else if CommandLine.arguments[i + 1] == "sinyal" {
                     NavigationView { WatchSignalsPage() }.navigationViewStyle(.stack).onAppear { WatchSignals.sample() }
                 } else if CommandLine.arguments[i + 1] == "sayacekle" {
@@ -1033,6 +1035,7 @@ struct ContentView: View {
     @State var panel: Panel?
     @State var iconTab = 0
     @State var customMin = 25
+    @State var showHelp = false
 
     static let violet = Color(red: 0.48, green: 0.36, blue: 1)
     static let cardFill = Color.tone(0.13).opacity(0.94)
@@ -1257,6 +1260,7 @@ struct ContentView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 10) {
                 header("Araçlar")
+                card { row("questionmark.circle.fill", ContentView.violet, "Ne nerede", "Düğmeleri bul") { showHelp = true } }.sheet(isPresented: $showHelp) { HelpPage(open: openPage) }
                 lookCard
                 group("Diğer saatim")
                 card {
@@ -1361,6 +1365,23 @@ struct ContentView: View {
                     }
                 }
             }
+        }
+    }
+
+    /// Ne nerede sayfasından seçilen yer
+    func openPage(_ go: String) {
+        let a = go.split(separator: ":").map(String.init)
+        if a.count == 2, a[0] == "tab" { tab = Int(a[1]) ?? 0; return }
+        if a.count == 2, a[0] == "panel" { panel = Panel(rawValue: a[1]); return }
+        switch go {
+        case "gallery": showGallery = true
+        case "battery": showBattery = true
+        case "health": showHealth = true
+        case "kr": showKr = true
+        case "daily": showDaily = true
+        case "money": showMoney = true
+        case "smart": showSmart = true
+        default: extra = ExtraPage(rawValue: go)
         }
     }
 

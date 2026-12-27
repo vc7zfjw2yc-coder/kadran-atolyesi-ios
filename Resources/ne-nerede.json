@@ -1,0 +1,630 @@
+{
+ "pages": [
+  {
+   "tab": "Kadran",
+   "name": "Kadran (ana ekran)",
+   "go": "tab:0",
+   "what": "Kadranı seçer, düzenler ve saate yollarsın.",
+   "items": [
+    {
+     "n": "Saatin adı (sağ üst)",
+     "d": "Saati seçer ya da yeniden bağlar."
+    },
+    {
+     "n": "Kalp",
+     "d": "Kadranı favorilere ekler."
+    },
+    {
+     "n": "Sıfırla",
+     "d": "Sürüklediğin öğeleri eski yerine koyar. Yalnız bir şey taşıdıysan görünür."
+    },
+    {
+     "n": "Saate gönder",
+     "d": "Ekrandaki kadranı saate yükler."
+    },
+    {
+     "n": "İleri oku",
+     "d": "Sıradaki favori kadrana geçer. Yalnız favorin varsa görünür."
+    },
+    {
+     "n": "Saatimi bul",
+     "d": "Saatte “Merhaba, Buradayım” ekranını açar."
+    }
+   ]
+  },
+  {
+   "tab": "Kadran",
+   "name": "Tema galerisi",
+   "go": "gallery",
+   "what": "Bütün hazır kadranlar burada.",
+   "items": [
+    {
+     "n": "Arama kutusu",
+     "d": "Kadranı adıyla ya da numarasıyla bulur."
+    },
+    {
+     "n": "Kendi kadranın",
+     "d": "Boş zeminden kendi kadranını yaparsın."
+    },
+    {
+     "n": "Sırala ve Filtre",
+     "d": "Tüm kadranlar bölümünde listeyi düzenler."
+    }
+   ]
+  },
+  {
+   "tab": "Kadran",
+   "name": "Yapay zekâ kadranı",
+   "go": "ai",
+   "what": "Gemini'nin yaptığı resmi kadran yapar.",
+   "items": [
+    {
+     "n": "Tarifi kopyala, Gemini'yi aç",
+     "d": "İstediğin resmin tarifini kopyalar, Gemini'yi açar."
+    },
+    {
+     "n": "Resmi seç",
+     "d": "Gemini'nin yaptığı resmi buradan alırsın."
+    },
+    {
+     "n": "Gece siyah zemine geçsin",
+     "d": "Gece siyah, gündüz resimli olur. Seçtiğin saatte yüklemeden değişir. YENİ"
+    },
+    {
+     "n": "Saate gönder",
+     "d": "Kadranı saate yükler."
+    }
+   ]
+  },
+  {
+   "tab": "Kadran",
+   "name": "Yazı tipi ve renk",
+   "go": "panel:sablon",
+   "what": "Saatin yazısını ve zemini değiştirir.",
+   "items": [
+    {
+     "n": "Saat yazı tipi, rengi, konumu, boyutu",
+     "d": "Kadrandaki saatin görünüşü."
+    },
+    {
+     "n": "Arka plan",
+     "d": "Zemin resmi ya da rengi."
+    }
+   ]
+  },
+  {
+   "tab": "Kadran",
+   "name": "Kadranda görünenler",
+   "go": "panel:goster",
+   "what": "Kadranda ne yazacağını seçersin.",
+   "items": [
+    {
+     "n": "Göster",
+     "d": "Tarih, adım, nabız, pil, hava, cevapsız arama, semt, arabanın yeri, döviz ve market."
+    },
+    {
+     "n": "Yazı",
+     "d": "Kadrana 1 saatlik yazı ya da kalıcı not koyar."
+    },
+    {
+     "n": "Boyut",
+     "d": "Yazıları büyütür, küçültür."
+    },
+    {
+     "n": "Simge",
+     "d": "Pil, bağlantı ve öbür simgelerin biçimi ve rengi."
+    }
+   ]
+  },
+  {
+   "tab": "Kadran",
+   "name": "Silinen öğeler",
+   "go": "panel:ogeler",
+   "what": "Kadrandan bir öğeyi kaldırır ya da geri getirir.",
+   "items": [
+    {
+     "n": "Öğe düğmeleri",
+     "d": "Kapatınca o öğe kadrandan silinir."
+    },
+    {
+     "n": "Hepsini geri yükle",
+     "d": "Sildiğin her şeyi geri getirir."
+    }
+   ]
+  },
+  {
+   "tab": "Saatim",
+   "name": "Saat pili",
+   "go": "battery",
+   "what": "Pilin ne kadar gideceğini gösterir.",
+   "items": [
+    {
+     "n": "24 saat, 7 gün, 30 gün",
+     "d": "Pil grafiğinin süresi."
+    },
+    {
+     "n": "Kadranlara göre pil",
+     "d": "Hangi kadran ne kadar pil yiyor."
+    },
+    {
+     "n": "Bildirim deneyi",
+     "d": "Bildirim açıkken ve kapalıyken harcamayı kıyaslar."
+    }
+   ]
+  },
+  {
+   "tab": "Saatim",
+   "name": "Sağlık",
+   "go": "health",
+   "what": "Adım, uyku, nabız, SpO2 ve stres.",
+   "items": [
+    {
+     "n": "Saatten verileri al",
+     "d": "Saatteki ölçümleri telefona çeker."
+    },
+    {
+     "n": "Hedef/adımlar",
+     "d": "Günlük adım hedefini değiştirir."
+    },
+    {
+     "n": "Adım kartı",
+     "d": "Dokununca Aktif zaman açılır: saat saat ve gün gün. YENİ"
+    },
+    {
+     "n": "Uyumak",
+     "d": "Gece uykusunun ayrıntısı."
+    }
+   ]
+  },
+  {
+   "tab": "Saatim",
+   "name": "Kilit ekranında pil",
+   "go": "tab:1",
+   "what": "Saatim sayfasındaki düğme. Saatin pilini iPhone'un kilit ekranında gösterir.",
+   "items": []
+  },
+  {
+   "tab": "Saatim",
+   "name": "Hava ve güncelleme",
+   "go": "panel:hava",
+   "what": "Hava, konum ve arka plan ayarları.",
+   "items": [
+    {
+     "n": "Otomatik güncelle",
+     "d": "Saat ve hava yarım saatte bir yenilenir."
+    },
+    {
+     "n": "Şimdi güncelle",
+     "d": "Havayı hemen gönderir."
+    },
+    {
+     "n": "Konum ve semt",
+     "d": "İlçe mi semt mi yazsın, yer değişince yenilensin mi."
+    },
+    {
+     "n": "Arka planda güncelleme",
+     "d": "“Arka planda canlı tut” burada. Otomatik işlerin çalışması için açık olmalı."
+    },
+    {
+     "n": "Kadranda hava",
+     "d": "Gökyüzü resmi kendiliğinden değişsin mi."
+    },
+    {
+     "n": "Harita ve konum geçmişi",
+     "d": "Harita kadranı ve gittiğin yerler."
+    },
+    {
+     "n": "Hava geçmişi",
+     "d": "Ay ay, gün gün hava."
+    },
+    {
+     "n": "Kayıtlar",
+     "d": "Ne zaman ne gönderildi. Sorun olursa buraya bak."
+    }
+   ]
+  },
+  {
+   "tab": "Saatim",
+   "name": "Rehber",
+   "go": "panel:rehber",
+   "what": "Saatten arama yapacağın kişiler.",
+   "items": [
+    {
+     "n": "Kişi ekle",
+     "d": "iPhone rehberinden kişi seçer."
+    },
+    {
+     "n": "Rehberi saate gönder",
+     "d": "Seçtiklerini saate yazar."
+    }
+   ]
+  },
+  {
+   "tab": "Saatim",
+   "name": "Saat ayarları",
+   "go": "panel:ayar",
+   "what": "Saatin kendi ayarları ve uygulamanın ayarları.",
+   "items": [
+    {
+     "n": "Daima açık ekran",
+     "d": "Saatin ekranı sönmez, pil daha hızlı biter."
+    },
+    {
+     "n": "Daima açık ekran saatleri",
+     "d": "Hangi saatlerde kendiliğinden açılsın."
+    },
+    {
+     "n": "Bildirim ve mesaj",
+     "d": "Saatte bütün bildirimleri açar, saate mesaj yollar."
+    },
+    {
+     "n": "Profil",
+     "d": "Yaş, boy ve kiloyu saate yazar."
+    },
+    {
+     "n": "Saati şimdi ayarla",
+     "d": "Saatin saatini telefona göre düzeltir."
+    },
+    {
+     "n": "Uygulama simgesi ve arka planı",
+     "d": "Uygulamanın görünüşü."
+    },
+    {
+     "n": "Yedekle ve paylaş",
+     "d": "Kadranı dosyaya kaydeder, paylaşır, geri yükler."
+    },
+    {
+     "n": "Deneme araçları",
+     "d": "Normal kullanımda gerekmez."
+    }
+   ]
+  },
+  {
+   "tab": "Saatim",
+   "name": "Saat ayarları › Ekran ve ölçümler",
+   "go": "panel:ayar",
+   "what": "Saatin ekranı ve otomatik ölçümleri. YENİ",
+   "items": [
+    {
+     "n": "Parlaklık",
+     "d": "%20 ile %100 arası. Yükleme yapmaz."
+    },
+    {
+     "n": "Ekran açık kalsın",
+     "d": "Ekran kaç saniye sonra sönsün."
+    },
+    {
+     "n": "Bileği kaldırınca açılsın",
+     "d": "Kolunu kaldırınca ekran açılır."
+    },
+    {
+     "n": "Otomatik nabız, stres, SpO2",
+     "d": "Kendiliğinden ölçüm. Sık ölçüm pili çabuk bitirir."
+    },
+    {
+     "n": "Nabız uyarısı",
+     "d": "Nabız seçtiğin sınırı geçince saat uyarır."
+    },
+    {
+     "n": "Otomatik parlaklık",
+     "d": "Gündüz, akşam ve gece için ayrı parlaklık."
+    },
+    {
+     "n": "Saati yeniden başlat",
+     "d": "Saat takılırsa kullan. Bir şey silmez."
+    },
+    {
+     "n": "Saatten yeniden oku",
+     "d": "Saatteki şimdiki ayarları getirir."
+    }
+   ]
+  },
+  {
+   "tab": "Saatim",
+   "name": "Saat ayarları › Saat alarmları",
+   "go": "panel:ayar",
+   "what": "Alarm saatin içinde durur, telefon uzaktayken de çalar. YENİ",
+   "items": [
+    {
+     "n": "Alarm ekle",
+     "d": "Yeni alarm kurar."
+    },
+    {
+     "n": "Alarma dokun",
+     "d": "Saatini ve adını değiştirir."
+    },
+    {
+     "n": "Sağdaki düğme",
+     "d": "Alarmı açar, kapatır. Silmek için saatin Alarm uygulamasını kullan."
+    }
+   ]
+  },
+  {
+   "tab": "Saatim",
+   "name": "Saat ayarları › Saatin hazır kadranları",
+   "go": "panel:ayar",
+   "what": "Saatin içindeki beş kadran. Yüklemeden değişir. YENİ",
+   "items": [
+    {
+     "n": "Kadran adı",
+     "d": "Saatte hemen o kadran açılır."
+    },
+    {
+     "n": "Kendi kadranıma dön",
+     "d": "Son yüklediğin kadranı yüklemeden geri açar."
+    }
+   ]
+  },
+  {
+   "tab": "Araçlar",
+   "name": "Ne nerede",
+   "go": "tab:2",
+   "what": "Bu rehberin uygulamadaki hâli. Arayıp dokununca sayfa açılır. YENİ",
+   "items": []
+  },
+  {
+   "tab": "Araçlar",
+   "name": "Uygulama rengi",
+   "go": "tab:2",
+   "what": "Araçlar sayfasının en üstünde. Aydınlık, karanlık ya da otomatik.",
+   "items": []
+  },
+  {
+   "tab": "Araçlar",
+   "name": "Kr saat, QCY saat",
+   "go": "kr",
+   "what": "Öbür saatlerine kadran ve hava yollar.",
+   "items": [
+    {
+     "n": "Kr'ye gönder, QCY'ye gönder",
+     "d": "Seçtiğin kadranı yükler."
+    },
+    {
+     "n": "Yalnız havayı gönder",
+     "d": "Kadrana dokunmadan havayı yeniler."
+    },
+    {
+     "n": "Başka saat tanı",
+     "d": "Araçlar sayfasında ayrı satır. Bilinmeyen saatten yalnız bilgi okur."
+    }
+   ]
+  },
+  {
+   "tab": "Araçlar",
+   "name": "Takvim notları",
+   "go": "panel:takvim",
+   "what": "Günlere not yazarsın.",
+   "items": []
+  },
+  {
+   "tab": "Araçlar",
+   "name": "Sayaç ve zamanlayıcı",
+   "go": "panel:sayac",
+   "what": "Kaç gün kaldı sayacı ve tek seferlik zamanlayıcı.",
+   "items": [
+    {
+     "n": "Sayacı kadranda göster",
+     "d": "“Yılbaşına 4 gün” gibi yazar."
+    },
+    {
+     "n": "Kalan gün kadranı",
+     "d": "“Kalan gün” kadranındaki iki günü ayarlar."
+    },
+    {
+     "n": "Zamanlayıcı",
+     "d": "Süre dolunca saate mesaj gelir."
+    }
+   ]
+  },
+  {
+   "tab": "Araçlar",
+   "name": "Pomodoro",
+   "go": "pomodoro",
+   "what": "Çalışma ve mola sayacı, saatin ekranında görünür.",
+   "items": [
+    {
+     "n": "Çalışma, mola ve tur",
+     "d": "Süreleri buradan değiştirirsin."
+    },
+    {
+     "n": "Geçişlerde saat titresin",
+     "d": "Mola başlayınca ve bitince titrer."
+    }
+   ]
+  },
+  {
+   "tab": "Araçlar",
+   "name": "Koşu programı",
+   "go": "run",
+   "what": "Haftalık yürü ve koş programı.",
+   "items": [
+    {
+     "n": "Seviye",
+     "d": "Programın zorluğunu seçersin."
+    },
+    {
+     "n": "Mesafeyi ve rotayı telefon kaydetsin",
+     "d": "Koşu Egzersiz kayıtlarına da yazılır."
+    }
+   ]
+  },
+  {
+   "tab": "Araçlar",
+   "name": "Sayaçlarım",
+   "go": "timers",
+   "what": "Birbirinden bağımsız kendi sayaçların. YENİ",
+   "items": [
+    {
+     "n": "Sayaç ekle",
+     "d": "Ad, süre, simge ve renk seçersin."
+    },
+    {
+     "n": "Bitince saat titresin, telefon da çalsın",
+     "d": "Sayaç bitince ne olacağı."
+    },
+    {
+     "n": "Telefon uzaktaysa saatin alarmı çalsın",
+     "d": "Saate alarm da kurulur."
+    },
+    {
+     "n": "Saatte Telefonu bul'a basınca",
+     "d": "Saatteki o tuşun ne yapacağı: telefon çalsın, bir sayaç başlasın ya da egzersiz başlasın."
+    },
+    {
+     "n": "Saatteki ekranı kapat",
+     "d": "Sayaç ekranını kapatır, kadranına döner."
+    }
+   ]
+  },
+  {
+   "tab": "Araçlar",
+   "name": "Egzersiz",
+   "go": "workout",
+   "what": "Yürüyüş, koşu ve bisiklette rota ve mesafe kaydı. YENİ",
+   "items": [
+    {
+     "n": "Başlat",
+     "d": "Kaydı başlatır."
+    },
+    {
+     "n": "Durdur ve kaydet",
+     "d": "Kaydı bitirir, listeye yazar."
+    },
+    {
+     "n": "Saatte de açılsın",
+     "d": "Saatin egzersiz ekranı da açılır, nabız ve kalori kayda eklenir."
+    },
+    {
+     "n": "Kayıtlar",
+     "d": "Dokununca harita ve ayrıntı açılır."
+    }
+   ]
+  },
+  {
+   "tab": "Araçlar",
+   "name": "Günlük hayat",
+   "go": "daily",
+   "what": "Küçük günlük işler.",
+   "items": [
+    {
+     "n": "Kamerayı aç",
+     "d": "Saatten uzaktan fotoğraf çekersin."
+    },
+    {
+     "n": "Listeyi saate gönder",
+     "d": "Alışveriş listesini saate yollar."
+    },
+    {
+     "n": "Namaz vakitleri",
+     "d": "Kadranda sıradaki vakit ve vakit bildirimi."
+    },
+    {
+     "n": "Vardiya",
+     "d": "Bugünün ve yarının vardiyası kadranda."
+    },
+    {
+     "n": "Fatura hatırlatmaları",
+     "d": "Son günden bir gün önce ve o gün haber verir."
+    },
+    {
+     "n": "Maç",
+     "d": "Takımının maç saati ve ertesi gün skoru."
+    },
+    {
+     "n": "İşe varış süresi",
+     "d": "Sabah trafiğe göre süreyi yollar."
+    }
+   ]
+  },
+  {
+   "tab": "Araçlar",
+   "name": "Market ve faturalar",
+   "go": "money",
+   "what": "Bu ayki harcaman ve yaklaşan faturalar.",
+   "items": [
+    {
+     "n": "Kadranda göster",
+     "d": "Tutarı kadrana yazar."
+    },
+    {
+     "n": "Uyarı günü",
+     "d": "Son günden kaç gün önce uyarsın."
+    }
+   ]
+  },
+  {
+   "tab": "Araçlar",
+   "name": "Akıllı özellikler",
+   "go": "smart",
+   "what": "Kendiliğinden çalışan uyarılar.",
+   "items": [
+    {
+     "n": "Gece ve gündüz kadranı",
+     "d": "Seçtiğin saatte başka kadran yükler."
+    },
+    {
+     "n": "Sabah ve hava",
+     "d": "Sabah mesajı, hava özeti, yağmur uyarısı."
+    },
+    {
+     "n": "Pil ve şarj",
+     "d": "Telefonun ve saatin pili azalınca haber verir."
+    },
+    {
+     "n": "Sağlık",
+     "d": "Su içme, hareketsizlik, uyku özeti, haftalık rapor."
+    },
+    {
+     "n": "Bağlantı koptu uyarısı",
+     "d": "Telefonu ya da saati bir yerde unutunca bildirim gelir."
+    },
+    {
+     "n": "Günün fotoğrafı",
+     "d": "Her gün başka fotoğraf."
+    }
+   ]
+  }
+ ],
+ "quick": [
+  {
+   "q": "Parlaklığı değiştirmek",
+   "a": "Saatim › Saat ayarları › Ekran ve ölçümler"
+  },
+  {
+   "q": "Saate alarm kurmak",
+   "a": "Saatim › Saat ayarları › Saat alarmları"
+  },
+  {
+   "q": "Yüklemeden kadran değiştirmek",
+   "a": "Saatim › Saat ayarları › Saatin hazır kadranları"
+  },
+  {
+   "q": "Kendi sayacımı kurmak",
+   "a": "Araçlar › Sayaçlarım"
+  },
+  {
+   "q": "Telefonu bul tuşunu ayarlamak",
+   "a": "Araçlar › Sayaçlarım, sayfanın altında"
+  },
+  {
+   "q": "Yürüyüş ya da koşu kaydetmek",
+   "a": "Araçlar › Egzersiz"
+  },
+  {
+   "q": "Gece siyah, gündüz resimli kadran",
+   "a": "Kadran › Yapay zekâ kadranı"
+  },
+  {
+   "q": "Uygulama kapalıyken de çalışsın",
+   "a": "Saatim › Hava ve güncelleme › Arka planda güncelleme"
+  },
+  {
+   "q": "Bir şey gitmedi, neden?",
+   "a": "Saatim › Hava ve güncelleme › Kayıtlar"
+  },
+  {
+   "q": "Saat takıldı",
+   "a": "Saatim › Saat ayarları › Ekran ve ölçümler › Saati yeniden başlat"
+  }
+ ]
+}
