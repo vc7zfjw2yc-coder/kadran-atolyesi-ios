@@ -184,6 +184,12 @@ final class AlertActions: NSObject, UNUserNotificationCenterDelegate {
         c.setNotificationCategories([UNNotificationCategory(identifier: category, actions: [a], intentIdentifiers: [], options: [])])
     }
 
+    /// Uygulama ekranda açıkken de sayaç ve Telefonu bul bildirimi görünsün, çalsın (öbürleri eskisi gibi)
+    func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification, withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
+        let id = notification.request.identifier
+        completionHandler(id.hasPrefix("sayac-") || id == "telefonu-bul" ? [.banner, .list, .sound] : [])
+    }
+
     func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse, withCompletionHandler completionHandler: @escaping () -> Void) {
         let hit = response.actionIdentifier == AlertActions.close
         DispatchQueue.main.async {
