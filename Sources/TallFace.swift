@@ -56,6 +56,46 @@ enum TallFace {
     }
 
     // MARK: iPhone rakamları
+    /// Eğrileri küçük doğru parçalarına böler
+    private static func contours(_ path: CGPath) -> [[CGPoint]] {
+        var all: [[CGPoint]] = [], one: [CGPoint] = []
+        func line(_ to: CGPoint) {
+            guard let s = one.last else { return }
+            for i in 1...24 { let t = CGFloat(i) / 24; one.append(CGPoint(x: s.x + (to.x - s.x) * t, y: s.y + (to.y - s.y) * t)) }
+        }
+        func curve(_ a: CGPoint, _ c: CGPoint, _ to: CGPoint) {
+            guard let s = one.last else { return }
+            for i in 1...32 {
+                let t = CGFloat(i) / 32, m = 1 - t
+                let q0 = m * m * m, q1 = 3 * m * m * t, q2 = 3 * m * t * t, q3 = t * t * t
+                let x = q0 * s.x + q1 * a.x + q2 * c.x + q3 * to.x
+                let y = q0 * s.y + q1 * a.y + q2 * c.y + q3 * to.y
+                one.append(CGPoint(x: x, y: y))
+            }
+        }
+        path.applyWithBlock { e in
+            let p = e.pointee.points
+            switch e.pointee.type {
+            case .moveToPoint:
+                if one.count > 2 { all.append(one) }
+                one = [p[0]]
+            case .addLineToPoint: line(p[0])
+            case .addQuadCurveToPoint:
+                let s = one.last ?? p[0], c = p[0], t = p[1]
+                let a = CGPoint(x: s.x + (c.x - s.x) * 2 / 3, y: s.y + (c.y - s.y) * 2 / 3)
+                let b = CGPoint(x: t.x + (c.x - t.x) * 2 / 3, y: t.y + (c.y - t.y) * 2 / 3)
+                curve(a, b, t)
+            case .addCurveToPoint: curve(p[0], p[1], p[2])
+            case .closeSubpath:
+                if let f = one.first { line(f) }
+                if one.count > 2 { all.append(one) }
+                one = []
+            @unknown default: break
+            }
+        }
+        if one.count > 2 { all.append(one) }
+        return all
+    }
     /// iPhone'un kendi yazısı (San Francisco). Rakam uzarken yatay çizgiler ve köşeler doğal kalır, yalnız aradaki dik yerler uzar.
     private static func apple(_ st: Int, h: Int, w: CGFloat, maxW: CGFloat) -> Tens {
         var f = UIFont.systemFont(ofSize: 200, weight: st == 7 ? .light : .semibold)
@@ -73,10 +113,28 @@ enum TallFace {
         let th: CGFloat = st == 7 ? 18 : 25
         // ortadaki yatay çizginin yeri (alttan oran)
         let mid: [Int: CGFloat] = [3: 0.54, 4: 0.24, 5: 0.56, 6: 0.55, 8: 0.54, 9: 0.45]
+        let flat = paths.map { contours($0) }
         let imgs = (0..<10).map { n -> Bitmap in
             var keep: [(CGFloat, CGFloat)] = [(lo - 1, lo + ([1, 4, 7].contains(n) ? 0 : th))]
             if let m = mid[n] { keep.append((lo + full * m - th * 0.55, lo + full * m + th * 0.55)) }
             keep.append((hi - (n == 4 ? 0 : th), hi + 1))
+            // yuvarlak yazıda açık uçlar (2, 3, 5, 6, 9) sivrilmesin: ucun yuvarlağı da doğal kalır
+            if st == 8, n != 4 {
+                for c in flat[n] where c.count > 8 {
+                    let ys = c.map { $0.y }, m = ys.count
+                    for i in 0..<m {
+                        let y = ys[i], up = ys[(i + m - 3) % m], dn = ys[(i + 3) % m]
+                        guard y > lo + th * 1.4, y < hi - th * 1.4 else { continue }
+                        if let q = mid[n], abs(y - lo - full * q) < th * 1.2 { continue }
+                        let lowTip = y < up - 0.2 && y < dn - 0.2, highTip = y > up + 0.2 && y > dn + 0.2
+                        if lowTip { keep.append((y - 1, y + th * 0.75)) } else if highTip { keep.append((y - th * 0.75, y + 1)) }
+                    }
+                }
+                keep.sort { $0.0 < $1.0 }
+                var one: [(CGFloat, CGFloat)] = []
+                for q in keep { if let l = one.last, q.0 <= l.1 + 2 { one[one.count - 1].1 = max(l.1, q.1) } else { one.append(q) } }
+                keep = one
+            }
             func weight(_ v: CGFloat) -> CGFloat {
                 for i in 1..<keep.count where v > keep[i - 1].1 && v < keep[i].0 {
                     let q = (v - keep[i - 1].1) / (keep[i].0 - keep[i - 1].1), e = min(1, min(q, 1 - q) / 0.42)
@@ -97,35 +155,7 @@ enum TallFace {
                 return CGPoint(x: dx + p.x * k, y: H - (out[i] + (out[i + 1] - out[i]) * (q - CGFloat(i))))
             }
             let r = CGMutablePath()
-            var cur = CGPoint.zero, start = CGPoint.zero
-            func line(_ to: CGPoint) {
-                for i in 1...24 { let t = CGFloat(i) / 24; r.addLine(to: map(CGPoint(x: cur.x + (to.x - cur.x) * t, y: cur.y + (to.y - cur.y) * t))) }
-                cur = to
-            }
-            func curve(_ a: CGPoint, _ c: CGPoint, _ to: CGPoint) {
-                let s = cur
-                for i in 1...32 {
-                    let t = CGFloat(i) / 32, m = 1 - t
-                    let q0 = m * m * m, q1 = 3 * m * m * t, q2 = 3 * m * t * t, q3 = t * t * t
-                    let x = q0 * s.x + q1 * a.x + q2 * c.x + q3 * to.x
-                    let y = q0 * s.y + q1 * a.y + q2 * c.y + q3 * to.y
-                    r.addLine(to: map(CGPoint(x: x, y: y)))
-                }
-                cur = to
-            }
-            paths[n].applyWithBlock { e in
-                let p = e.pointee.points
-                switch e.pointee.type {
-                case .moveToPoint: cur = p[0]; start = p[0]; r.move(to: map(p[0]))
-                case .addLineToPoint: line(p[0])
-                case .addQuadCurveToPoint:
-                    let s = cur, c = p[0], t = p[1]
-                    curve(CGPoint(x: s.x + (c.x - s.x) * 2 / 3, y: s.y + (c.y - s.y) * 2 / 3), CGPoint(x: t.x + (c.x - t.x) * 2 / 3, y: t.y + (c.y - t.y) * 2 / 3), t)
-                case .addCurveToPoint: curve(p[0], p[1], p[2])
-                case .closeSubpath: line(start); r.closeSubpath()
-                @unknown default: break
-                }
-            }
+            for c in flat[n] { r.addLines(between: c.map { map($0) }); r.closeSubpath() }
             b.ctx.setFillColor(UIColor.white.cgColor); b.ctx.addPath(r); b.ctx.fillPath()
             return b
         }
