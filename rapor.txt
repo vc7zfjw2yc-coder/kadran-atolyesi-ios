@@ -1,0 +1,21 @@
+TARZ|Uzun rakam|u6|resim=40|bayt=165082||düşen=
+TARZ|Gün batımı köyü|g6|resim=12|bayt=335613||düşen=
+TARZ|Uzun rakam|u7|resim=40|bayt=167030||düşen=
+TARZ|Gün batımı köyü|g7|resim=12|bayt=331375||düşen=
+TARZ|Uzun rakam|u8|resim=40|bayt=156540||düşen=
+TARZ|Gün batımı köyü|g8|resim=12|bayt=338899||düşen=
+TARZ|Boş tuval|f0|resim=70|bayt=111351||düşen=
+TARZ|Klasik|f1|resim=71|bayt=262686||düşen=
+TARZ|Mermer|f2|resim=72|bayt=196131||düşen=
+TARZ|Dev rakam|f3|resim=49|bayt=305137||düşen=Pil
+TARZ|Uzun rakam|kisa|resim=40|bayt=127212||düşen=
+TARZ|Uzun rakam|z1|resim=40|bayt=253619||düşen=
+TARZ|Uzun rakam|z2|resim=40|bayt=257048||düşen=
+TARZ|Uzun rakam|z3|resim=40|bayt=262513||düşen=
+TARZ|Uzun rakam|z4|resim=40|bayt=259916||düşen=
+TARZ|Uzun rakam|z5|resim=40|bayt=258950||düşen=
+TARZ|Uzun rakam|z6|resim=40|bayt=256715||düşen=
+TARZ|Uzun rakam|z7|resim=40|bayt=259975||düşen=
+TARZ|Uzun rakam|z8|resim=40|bayt=257399||düşen=
+TARZ|Uzun rakam|z9|resim=40|bayt=269484||düşen=
+TARZ|Uzun rakam|foto|resim=40|bayt=343573|yumuşak küçültme 1|düşen=
