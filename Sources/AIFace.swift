@@ -59,14 +59,15 @@ enum AIFace {
 
         // hava ve pil
         let f = font(28, .medium), d = Draw.Digits(f, .white), now = ud.object(forKey: "cTemp") as? Int ?? 21
+        let cold = Glass.cells(now) > 2 ? 16 : 0   // -12° pile yaklaşmasın
         let icons = CreamFace.symbols.map { (n: String) -> Bitmap in
             let b = Bitmap(48, 40)
             Gallery.symAny(b, [n, "cloud.fill"], 30, .white, cx: 24, cy: 20)
             return b
         }
-        let ic = Renderer.Item(5, icons, 82, yr - 10 - 20, type: Weather.typeIcon, sample: WxStamp.nowSlot)
+        let ic = Renderer.Item(5, icons, 82 - cold, yr - 10 - 20, type: Weather.typeIcon, sample: WxStamp.nowSlot)
         ic.tag = "sabit_hava"; L.items.append(ic)
-        let right = 138 + Glass.cells(now) * d.w
+        let right = 138 - cold + Glass.cells(now) * d.w
         let tp = d.item(right, yr, Weather.typeTemp, Align.right, now)
         tp.tag = "sabit_hava"; L.items.append(tp)
         Renderer.drawText(bg, "°", f, CGFloat(right), CGFloat(yr), .white)
