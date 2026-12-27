@@ -73,7 +73,7 @@ enum AIFace {
         Renderer.drawText(bg, "°", f, CGFloat(right), CGFloat(yr), .white)
         // havanın güncellendiği saat: havanın altında, hava en alttaysa üstünde. Kadran yüklenmeden değişir
         if let at = ud.object(forKey: "xAt") as? Date {
-            let ws = WxStamp.timeParts(font(22, .medium), .white, split: true)
+            let ws = WxStamp.timeParts(font(22, .medium), .white, split: false)
             let mid = (82 - cold + right + 10) / 2, ux = mid - (22 + ws.w) / 2, uy = place == 0 ? yr - 45 : yr + 24
             Gallery.symAny(bg, ["arrow.clockwise"], 17, .white, cx: CGFloat(ux + 9), cy: CGFloat(uy))
             for p in ws.parts {
