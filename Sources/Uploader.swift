@@ -537,6 +537,21 @@ final class Uploader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
         p.writeValue(Data(v), for: c, type: .withoutResponse)
     }
 
+    /// Hazır bağlantıdan tek küçük komut (egzersiz saniyesi gibi): saat eşitleme ve bekleme yok. Bağlantı yoksa ya da gönderim sürüyorsa false
+    func quick(_ code: UInt8, _ type: UInt8, _ payload: [UInt8], _ done: @escaping (Bool) -> Void) {
+        q.async {
+            guard !self.busy, self.linkReady, let p = self.peripheral, p.state == .connected, let c = self.chars[Uploader.cCmdW] else {
+                DispatchQueue.main.async { done(false) }
+                return
+            }
+            var f: [UInt8] = [0x6f, code, type, UInt8(payload.count & 0xff), UInt8((payload.count >> 8) & 0xff)]
+            f += payload
+            f.append(0x8f)
+            p.writeValue(Data(f), for: c, type: .withoutResponse)
+            DispatchQueue.main.async { done(true) }
+        }
+    }
+
     private func nextMsg(file: Bool, _ sec: Double) -> [UInt8]? {
         let end = Date().addingTimeInterval(sec)
         while Date() < end {
@@ -641,6 +656,12 @@ final class Uploader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
     func peripheral(_ p: CBPeripheral, didUpdateValueFor c: CBCharacteristic, error: Error?) {
         guard let v = c.value else { return }
         onRaw?(c.uuid.uuidString, [UInt8](v), busy)
+        // egzersiz sırasında saatin canlı verisi
+        if v.count > 6, v[v.startIndex] == 0x6f, v[v.startIndex + 1] == 0xe4 {
+            let b = [UInt8](v), n = min(b.count - 6, Int(b[3]) | (Int(b[4]) << 8))
+            let p = Array(b[5..<(5 + max(0, n))])
+            DispatchQueue.main.async { WatchSport.got(p) }
+        }
         // saatte Telefonu bul (27.12.2026'da ölçüldü): 6f d2 71 01 00 00 8f basıldı, … 01 8f kapatıldı
         if v.count >= 7, v[v.startIndex] == 0x6f, v[v.startIndex + 1] == 0xd2, v[v.startIndex + 2] == 0x71 {
             let on = v[v.startIndex + 5] == 0

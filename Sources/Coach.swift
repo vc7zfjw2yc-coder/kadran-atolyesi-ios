@@ -214,6 +214,7 @@ enum Coach {
         guard let id = m.deviceId else { done(false, "Önce saati seç."); return }
         // sayaç ekranının yerine Pomodoro ya da koşu gelebilir: sayaçlar titreşim ve bildirimle sürer
         let was = active
+        guard !WatchSport.active else { done(false, "Saatte egzersiz sürüyor."); return }
         guard !was || plan?.kind == .timers, !ud.bool(forKey: "coachLoading"), !FaceAlert.active, !FaceAlert.restoring else { done(false, "Saatte geçici bir ekran duruyor, kadranın geri gelince yeniden dene."); return }
         guard !m.busy, !m.up.busy else { done(false, "Saate başka bir şey gönderiliyor, biraz sonra yeniden dene."); return }
         guard let wx = ud.data(forKey: "lastWx") else { done(false, "Önce kadranını bir kez Saate gönder: ekranlar hava paketiyle değişiyor."); return }

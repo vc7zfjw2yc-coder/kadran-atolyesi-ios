@@ -882,10 +882,10 @@ final class Model: ObservableObject {
 
     private func sendFace(id: UUID, file: Data?, label: String, weather: [UInt8]?) {
         // Pomodoro ya da koşu ekranı saatte: seçili kadran ancak o bitince gider
-        if Coach.active {
+        if Coach.active || WatchSport.active {
             busy = false
             UserDefaults.standard.set(true, forKey: "facePending")
-            status = "Saatte Pomodoro, koşu ya da sayaç ekranı duruyor. Bitince kadranın kendiliğinden gider; hemen istersen Araçlar'dan durdur."
+            status = WatchSport.active ? "Saatte egzersiz sürüyor. Bitince kadranın kendiliğinden gider." : "Saatte Pomodoro, koşu ya da sayaç ekranı duruyor. Bitince kadranın kendiliğinden gider; hemen istersen Araçlar'dan durdur."
             statusColor = Color.badText
             return
         }
