@@ -97,7 +97,19 @@ extension Renderer {
         let miss = L.items.filter { $0.tag == "cevapsiz" && $0.kind == 6 }
         var u = CGRect.null
         for it in miss { let q = box(it); u = u.union(CGRect(x: q.midX, y: q.minY, width: q.width / 2, height: q.height)) }
-        if let f = miss.first, let b = back(u), let t = own(f), ratio(b, t) < 1.7 { paint(miss, b) }
+        // yazının altı yarı koyu yarı açık olabilir: her parçada en az okunan yere göre seç
+        if let f = miss.first, let t = own(f), !u.isNull {
+            var parts: [Double] = []
+            for i in 0..<4 { for j in 0..<2 {
+                if let b = back(CGRect(x: u.minX + u.width * CGFloat(i) / 4, y: u.minY + u.height * CGFloat(j) / 2, width: u.width / 4, height: u.height / 2)) { parts.append(b) }
+            } }
+            func worst(_ v: Double) -> Double { parts.map { ratio($0, v) }.min() ?? 21 }
+            let now = worst(t), dark = worst(0.007), white = worst(1)
+            if now < 1.7, max(dark, white) > now {
+                let col = dark >= white ? UIColor(white: 0.08, alpha: 1) : UIColor.white
+                for it in miss { it.imgs = it.imgs.map { $0.tinted(col) } }
+            }
+        }
     }
     /// -12° gibi üç basamaklı derece sağa dayalıysa eksi simgenin altında kalıyor, sayı artı okunuyordu: çakışıyorsa küçülür
     static func fitCold(_ L: Layout) {

@@ -17,7 +17,8 @@ extension FaceCheck {
         let W = Renderer.W, H = Renderer.H, back = Bitmap(W, H)
         back.ctx.setFillColor(UIColor(red: 0.2, green: 0.6, blue: 0.4, alpha: 1).cgColor); back.ctx.fill(CGRect(x: 0, y: 0, width: W, height: H))
         let empty = back.pixels()
-        for t in Gallery.all where !FaceNumber.hidden(t.template) {
+        let only = Set((ud.string(forKey: "no") ?? "").split(separator: ",").compactMap { Int($0) })   // -no 47,53: yalnız bu numaralar
+        for t in Gallery.all where !FaceNumber.hidden(t.template) && (only.isEmpty || only.contains(FaceNumber.of(t.template) ?? 0)) {
             autoreleasepool {
                 var d = Design(); d.template = t.template; d.showWxTime = false; d.wxShort = true
                 MissedCalls.count = 2

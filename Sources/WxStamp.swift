@@ -108,8 +108,7 @@ enum WxStamp {
         let f = Renderer.font(2, 24)
         // ok yazı tipinde yok, küçük ve kesik çıkıyordu: simge olarak çiz
         let arrow = Bitmap(24, 24)
-        Gallery.symAny(arrow, ["arrow.clockwise"], 18, .white, cx: 12, cy: 12)
-        let ws = timeParts(f, .white, split: canSplit(L))
+        var ws = timeParts(f, .white, split: canSplit(L))
         let w = arrow.w + 2 + ws.w, H = FaceBuilder.H, W = FaceBuilder.W
         let x = max(8, min(W - 8 - w, Int(r.midX) - w / 2))
         // altta yer yoksa üstüne
@@ -127,6 +126,16 @@ enum WxStamp {
             }
         }
         if s.offset("havakisa") == (0, 0), SpotMap(L, s, reserve: false).hits(CGRect(x: x, y: y, width: w, height: ws.h).insetBy(dx: 2, dy: 4)) { return addShortFree(&L, s, at) }
+        // açık zeminde beyaz yazı görünmüyordu
+        let px = L.bg.pixels()
+        var sum = 0, cnt = 0
+        for yy in stride(from: max(0, y), to: min(H, y + ws.h), by: 3) { for xx in stride(from: x, to: min(W, x + w), by: 3) {
+            let v = px[yy * W + xx]
+            sum += Int((v >> 16) & 0xff) * 30 + Int((v >> 8) & 0xff) * 59 + Int(v & 0xff) * 11; cnt += 100
+        } }
+        let ink: UIColor = cnt > 0 && sum / cnt > 170 ? .black : .white
+        if ink == .black { ws = timeParts(f, ink, split: canSplit(L)) }
+        Gallery.symAny(arrow, ["arrow.clockwise"], 18, ink, cx: 12, cy: 12)
         let a = Renderer.Item(4, [arrow], x, y + (ws.h - arrow.h) / 2)
         a.tag = "havakisa"
         L.items.append(a)

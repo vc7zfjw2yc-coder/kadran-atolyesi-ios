@@ -41,7 +41,9 @@ extension Gallery {
         L.items.append(Renderer.Item(5, dayW.imgs, x, y, type: DataType.weekday, sample: t.dow))
         // sayının yazı çizgisi gün adınınkiyle aynı olsun (İ ve Ğ payı yüzünden sayı yukarıda kalıyordu)
         let f = Renderer.font(2, size), zh = Renderer.glyphHeight(f, "0")
-        let dy = Int((4 + Renderer.glyphBounds(f, "ÇĞİŞÜAĞ").maxY - (ceil(zh) + 8 + zh) / 2).rounded())
+        let top: CGFloat = 4 + Renderer.glyphBounds(f, "ÇĞİŞÜAĞ").maxY
+        let half: CGFloat = (ceil(zh) + 8 + zh) / 2
+        let dy = Int((top - half).rounded())
         _ = numberItem(&L, size, numColor, x + dayW.w + 6, y + dy, DataType.day, t.day, Align.left)
     }
 

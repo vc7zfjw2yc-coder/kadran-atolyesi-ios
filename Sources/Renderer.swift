@@ -1595,6 +1595,7 @@ enum Renderer {
             ("Bağlantı simgesi", { $0.kind == 5 && $0.type == typeLink }),
             ("Dijital saat", { $0.tag == "dijital" }),
             ("Hava güncellendi", { $0.tag == "havasaat" }),
+            ("Cevapsız yazısı", { $0.tag == "cevapsiz" }),   // gün adı ve kalori gibi kadranın kendi öğeleri kalsın
             ("Kalori", { $0.type == DataType.kcal }),
             ("Hava durumu yazısı", { $0.kind == 5 && $0.type == Weather.typeIcon && $0.imgs[0].w > $0.imgs[0].h * 2 }),
             ("Gün adı", { $0.kind == 5 && $0.type == DataType.weekday }),
