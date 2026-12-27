@@ -357,6 +357,11 @@ extension FaceCheck {
         lines.append("EGZ|ayar|\(WatchPrefs.parse([0x07: [0x3c], 0x25: [0x2d, 0], 0x5c: [0x3c], 0x5d: [0x82, 0x32, 1], 0x90: bytes("f8d32020")]))")
         alarms(&lines, bytes)
         lines.append("EGZ|ayar ilk|\(WatchPrefs.parse([0x90: bytes("f8930000")]))")
+        // hareket kayıtları: KIE OS ekranında toplam 55 adım, 0,02 km, 10 kalori, 1 dakika
+        let raw54 = ["0100046e316b000000008813000000000000000000000600000000000000d0745300", "01003f71316b37000000e80300001d00000001000000000028000000000001000000", "01002373316b00000000a00f00000000000000000000000028000000000001000000"].map(bytes)
+        HealthLog.merge(raw54, [])
+        let mv = HealthLog.steps.filter { raw54.map { HealthLog.le32($0, 2) }.contains(Int($0.t.timeIntervalSince1970)) }
+        lines.append("EGZ|hareket|adım=\(mv.reduce(0) { $0 + $1.steps })|kcal=\(mv.reduce(0.0) { $0 + $1.kcal })|km=\(mv.reduce(0.0) { $0 + $1.km })|dk=\(mv.reduce(0.0) { $0 + $1.minutes })")
         lines.append("EGZ|nabız|\(HealthLog.heartCard)")
         lines.append("EGZ|spo2|\(HealthLog.oxygenCard)|stres|\(HealthLog.stressCard)")
         let raw = "0001020101050204906d316b0304000000000404b80b00000504000000000604310000000701720804000000000904000000"

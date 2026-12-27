@@ -6,7 +6,16 @@ import PhotosUI
 
 // MARK: - Sağlık kayıtları (saatten okunan adım ve uyku verileri). Design: Ali Kıyak
 
-struct StepRec: Codable, Identifiable { var t: Date; var steps: Int; var id: Date { t } }
+/// Saatin hareket kaydı. Kalori, metre ve dakika 27.12.2026 kaydıyla KIE OS ekranından doğrulandı (55 adım, 29 m, 1 dk, 10 kcal)
+struct StepRec: Codable, Identifiable {
+    var id: Date { t }
+    var t: Date; var steps: Int
+    var cal: Int? = nil, meters: Int? = nil, mins: Int? = nil
+    // eski kayıtlarda yalnız adım var: KIE OS oranlarıyla tahmin
+    var kcal: Double { cal.map { Double($0) / 1000 } ?? Double(steps) * 0.035 }
+    var km: Double { meters.map { Double($0) / 1000 } ?? Double(steps) * 0.000659 }
+    var minutes: Double { mins.map { Double($0) } ?? Double(steps) / 125 }
+}
 struct SleepRec: Codable, Identifiable { var t: Date; var stage: Int; var id: Date { t } }
 
 struct HeartRec: Codable { var t: Date; var bpm: Int }
@@ -30,7 +39,7 @@ enum HealthLog {
         var st = Dictionary(steps.map { ($0.t, $0) }, uniquingKeysWith: { a, _ in a })
         for r in rawSteps where r.count >= 10 {
             let t = Date(timeIntervalSince1970: TimeInterval(le32(r, 2)))
-            st[t] = StepRec(t: t, steps: le32(r, 6))
+            st[t] = r.count >= 22 ? StepRec(t: t, steps: le32(r, 6), cal: le32(r, 10), meters: le32(r, 14), mins: le32(r, 18)) : StepRec(t: t, steps: le32(r, 6))
         }
         save("hSteps", st.values.filter { $0.t > cut }.sorted { $0.t < $1.t })
         var sl = Dictionary(sleep.map { ($0.t, $0) }, uniquingKeysWith: { a, _ in a })

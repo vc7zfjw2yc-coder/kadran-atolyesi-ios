@@ -28,6 +28,7 @@ struct HealthView: View {
     @State var goal: Int = UserDefaults.standard.object(forKey: "stepGoal") as? Int ?? 7000
     @State var editGoal = false
     @State var showSleep = false
+    @State var showMoves = false
 
     func dayTotal(_ d: Date) -> Int {
         let cal = Calendar.current
@@ -83,10 +84,10 @@ struct HealthView: View {
         let today = dayTotal(Date())
         let yesterday = dayTotal(cal.date(byAdding: .day, value: -1, to: Date())!)
         let pct = min(1.0, Double(today) / Double(max(1, goal)))
-        // KIE OS oranları: 2262 adım → 79 kcal, 1,49 km, 18 dk
-        let kcal = Int((Double(today) * 0.035).rounded())
-        let km = Double(today) * 0.000659
-        let mins = Int((Double(today) / 125).rounded())
+        let moves = HealthLog.steps.filter { cal.isDateInToday($0.t) }
+        let kcal = Int(moves.reduce(0.0) { $0 + $1.kcal })
+        let km = moves.reduce(0.0) { $0 + $1.km }
+        let mins = Int(moves.reduce(0.0) { $0 + $1.minutes }.rounded())
         let night = HealthLog.lastNight()
         let asleep = night.filter { $0.stage != 2 }.reduce(0.0) { $0 + $1.end.timeIntervalSince($1.start) }
         let prevNight = HealthLog.night(endingOn: cal.date(byAdding: .day, value: -1, to: Date())!)
@@ -132,6 +133,8 @@ struct HealthView: View {
                         }
                         .padding(.vertical, 14)
                         .background(RoundedRectangle(cornerRadius: 16).fill(Color.black.opacity(0.25)))
+                        .contentShape(Rectangle()).onTapGesture { showMoves = true }
+                        Text("Saat saat ve gün gün görmek için dokun").font(.caption).foregroundColor(.white.opacity(0.8))
                     }
                     .padding(.horizontal, 16).padding(.top, 8).padding(.bottom, 22)
                     .background(LinearGradient(colors: [HealthUI.violet, HealthUI.orange, HealthUI.pink], startPoint: .topLeading, endPoint: .bottomTrailing))
@@ -173,6 +176,7 @@ struct HealthView: View {
                 }
             }
             .sheet(isPresented: $showSleep) { SleepDetailView() }
+            .sheet(isPresented: $showMoves) { MoveView() }
             .alert("Günlük adım hedefi", isPresented: $editGoal) {
                 Button("6.000") { setGoal(6000) }; Button("7.000") { setGoal(7000) }; Button("8.000") { setGoal(8000) }
                 Button("10.000") { setGoal(10000) }; Button("12.000") { setGoal(12000) }

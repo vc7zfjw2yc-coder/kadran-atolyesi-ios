@@ -38,6 +38,8 @@ struct KadranApp: App {
                     NavigationView { WorkoutDetail(w: w) }.navigationViewStyle(.stack)
                 } else if CommandLine.arguments[i + 1] == "saglik" {
                     HealthView(m: Model.shared)
+                } else if CommandLine.arguments[i + 1] == "hareket" {
+                    MoveView()
                 } else if CommandLine.arguments[i + 1] == "sinyal" {
                     NavigationView { WatchSignalsPage() }.navigationViewStyle(.stack).onAppear { WatchSignals.sample() }
                 } else if CommandLine.arguments[i + 1] == "sayacekle" {
