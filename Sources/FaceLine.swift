@@ -52,6 +52,7 @@ enum FaceLine {
         FaceSame.sunTick()
         WxStamp.tick()
         LiveSky.cityTick()
+        NightSwitch.tick()
         SkyAuto.tick()
         Glass.tick()
         LiveText.tick()

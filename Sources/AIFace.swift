@@ -18,9 +18,12 @@ enum AIFace {
             + "Resmin \(calm) sade kalsın, çünkü oraya saat yazılacak. Resme yazı, rakam, saat, çerçeve ya da logo koyma."
     }
 
-    static func layout(_ s: Design) -> Renderer.Layout {
+    /// dark: gece hâli (siyah zemin, koyulaştırma yok). fixedIcon: hava simgesi zemine çizilir
+    static func layout(_ s: Design, dark: Bool = false, fixedIcon: Bool = false) -> Renderer.Layout {
         let W = Renderer.W, H = Renderer.H, bg = Bitmap(W, H), c = bg.ctx, t = Templates.now(), ud = UserDefaults.standard
-        if let im = photo?.cgImage, im.width > 0, im.height > 0 {
+        if dark {
+            c.setFillColor(UIColor.black.cgColor); c.fill(CGRect(x: 0, y: 0, width: W, height: H))
+        } else if let im = photo?.cgImage, im.width > 0, im.height > 0 {
             let k = max(CGFloat(W) / CGFloat(im.width), CGFloat(H) / CGFloat(im.height)), w = CGFloat(im.width) * k, h = CGFloat(im.height) * k
             bg.draw(im, CGRect(x: (CGFloat(W) - w) / 2, y: (CGFloat(H) - h) / 2, width: w, height: h))
         } else {
@@ -36,7 +39,7 @@ enum AIFace {
                 c.setFillColor(UIColor(white: 0, alpha: a * q * q * (3 - 2 * q)).cgColor); c.fill(CGRect(x: 0, y: y, width: W, height: 1))
             }
         }
-        shade(CGFloat(yb) - 18, 120, 0.42); shade(CGFloat(yr) + (place == 0 ? -26 : 6), 80, 0.36)
+        if !dark { shade(CGFloat(yb) - 18, 120, 0.42); shade(CGFloat(yr) + (place == 0 ? -26 : 6), 80, 0.36) }
 
         var L = Renderer.Layout(bg: bg)
         func font(_ z: CGFloat, _ w: UIFont.Weight) -> UIFont { UIFont.systemFont(ofSize: z, weight: w) }
@@ -66,14 +69,15 @@ enum AIFace {
             return b
         }
         let ic = Renderer.Item(5, icons, 82 - cold, yr - 10 - 20, type: Weather.typeIcon, sample: WxStamp.nowSlot)
-        ic.tag = "sabit_hava"; L.items.append(ic)
+        ic.tag = "sabit_hava"
+        if fixedIcon { bg.draw(icons[max(0, min(icons.count - 1, WxStamp.nowSlot))], CGFloat(82 - cold), CGFloat(yr - 30)) } else { L.items.append(ic) }
         let right = 138 - cold + Glass.cells(now) * d.w
         let tp = d.item(right, yr, Weather.typeTemp, Align.right, now)
         tp.tag = "sabit_hava"; L.items.append(tp)
         Renderer.drawText(bg, "°", f, CGFloat(right), CGFloat(yr), .white)
         // havanın güncellendiği saat: havanın altında, hava en alttaysa üstünde. Kadran yüklenmeden değişir
         if let at = ud.object(forKey: "xAt") as? Date {
-            let ws = WxStamp.timeParts(font(22, .medium), .white, split: false)
+            let ws = fixedIcon ? AIFace.stamp(font(22, .medium)) : WxStamp.timeParts(font(22, .medium), .white, split: false)
             let mid = (82 - cold + right + 10) / 2, ux = mid - (22 + ws.w) / 2, uy = place == 0 ? yr - 45 : yr + 24
             Gallery.symAny(bg, ["arrow.clockwise"], 17, .white, cx: CGFloat(ux + 9), cy: CGFloat(uy))
             for p in ws.parts {
@@ -94,5 +98,73 @@ enum AIFace {
         Renderer.drawText(bg, "%", f, 270, CGFloat(yr), .white)
         L.items.append(d.item(270 + Int(Renderer.advance(f, "%")), yr, DataType.battery, Align.left, 82))
         return L
+    }
+
+    /// Güncelleme saati iki parça: saat sağa, dakika sola dayalı (arada boşluk kalmaz, tek parçadan 35 KB küçük)
+    static func stamp(_ f: UIFont) -> (parts: [(imgs: [Bitmap], dx: Int)], w: Int, h: Int) {
+        let all = WxStamp.labels(WxStamp.layoutStart), h = Int(ceil(f.capHeight)) + 10
+        func part(_ t: [String], right: Bool) -> (imgs: [Bitmap], w: Int) {
+            let w = Int(ceil(t.map { Renderer.advance(f, $0) }.max() ?? 0)) + 4
+            var made: [String: Bitmap] = [:]
+            let imgs = t.map { (x: String) -> Bitmap in
+                if let b = made[x] { return b }
+                let b = Bitmap(w, h)
+                Renderer.drawText(b, x, f, right ? CGFloat(w - 2) - Renderer.advance(f, x) : 2, CGFloat(h) / 2 + f.capHeight / 2, .white)
+                made[x] = b
+                return b
+            }
+            return (imgs, w)
+        }
+        let a = part(all.map { String($0.prefix(2)) }, right: true), b = part(all.map { String($0.suffix(3)) }, right: false)
+        return ([(a.imgs, 0), (b.imgs, a.w - 4)], a.w - 4 + b.w, h)
+    }
+
+    // MARK: gece gündüz
+
+    static let dual = "Yapay zekâ gece gündüz", dualTag = "sabit_gece"
+    /// Fotoğrafın üstünde dört parça durur: gündüz saydam, gece siyah (üstünde aynı yazı ve simgeler). Hangisinin görüneceğini
+    /// hava paketindeki sayı seçer (Gökyüzü hava 4'teki yöntem), kadran yeniden yüklenmez.
+    static func dualLayout(_ s: Design) -> Renderer.Layout {
+        let day = layout(s, fixedIcon: true), dark = layout(s, dark: true, fixedIcon: true)
+        var L = Renderer.Layout(bg: day.bg)
+        let tw = Renderer.W / 2, th = Renderer.H / 2, clear = Bitmap(tw, th)
+        for (x, y) in [(0, 0), (tw, 0), (0, th), (tw, th)] {
+            let black = Gallery.crop(dark.bg, CGRect(x: x, y: y, width: tw, height: th))
+            let imgs: [Bitmap] = (0..<10).map { $0 == 1 ? black : clear }
+            let it = Renderer.Item(6, imgs, x, y, type: LiveText.typeCity, align: Align.left, dw: tw, dh: th, sample: NightSwitch.index)
+            it.tag = dualTag
+            L.items.append(it)
+        }
+        L.items += day.items
+        return L
+    }
+}
+
+/// Gece hâli hangi saatlerde görünsün; saatteki kadran zamanı gelince küçük hava paketiyle değişir
+enum NightSwitch {
+    private static var ud: UserDefaults { .standard }
+    static var from: Int { get { ud.object(forKey: "aiNightFrom") as? Int ?? 22 * 60 } set { ud.set(newValue, forKey: "aiNightFrom") } }
+    static var to: Int { get { ud.object(forKey: "aiNightTo") as? Int ?? 7 * 60 } set { ud.set(newValue, forKey: "aiNightTo") } }
+    /// Önizleme için; nil: şu anki saat
+    static var demo: Bool?
+    static func night(_ m: Int, _ a: Int, _ b: Int) -> Bool { a == b ? false : a < b ? m >= a && m < b : m >= a || m < b }
+    static var index: Int {
+        if let d = demo { return d ? 1 : 0 }
+        let c = Calendar.current.dateComponents([.hour, .minute], from: Date())
+        return night((c.hour ?? 0) * 60 + (c.minute ?? 0), from, to) ? 1 : 0
+    }
+    /// Gün değişince de bir kez gönderilir: saat gece yarısı ertesi günün sayısına geçer
+    static var key: Int { Calendar.current.component(.day, from: Date()) * 10 + index }
+    static var sent: Int { get { ud.object(forKey: "aiNightSent") as? Int ?? -1 } set { ud.set(newValue, forKey: "aiNightSent") } }
+    /// Dakikalık kontrol
+    static func tick() {
+        let m = Model.shared, n = key
+        guard LiveText.onFace.night, n != sent, !Coach.active, !WatchSport.active, !m.busy, !m.up.busy, let id = m.deviceId, let wx = ud.data(forKey: "lastWx") else { return }
+        m.busy = true
+        m.up.upload(id: id, file: nil, faceId: 0, weather: WxStamp.outgoing([UInt8](wx), at: ud.object(forKey: "xAt") as? Date ?? Date())) { ok, t in
+            m.busy = false
+            if ok { sent = n }
+            Model.keepLog((n % 10 == 1 ? "Gece zemini" : "Gündüz zemini") + (ok ? " saate gönderildi" : " gitmedi: " + t))
+        }
     }
 }

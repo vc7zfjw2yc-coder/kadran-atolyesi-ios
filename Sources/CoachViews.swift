@@ -176,6 +176,10 @@ private struct AIFacePage: View {
     @AppStorage("aiText") private var text = "Gece, karlı dağlar, göl kenarında sarı çadır"
     @AppStorage("aiStyle") private var style = 0
     @AppStorage("aiPlaceLast") private var place = 2
+    @AppStorage("aiNight") private var night = false
+    @AppStorage("aiNightFrom") private var from = 22 * 60
+    @AppStorage("aiNightTo") private var to = 7 * 60
+    @State private var dark: UIImage?
     @State private var item: PhotosPickerItem?
     @State private var pic: UIImage?
     @State private var msg = ""
@@ -195,11 +199,17 @@ private struct AIFacePage: View {
     private func draw() {
         var d = Design(); d.aiPlace = place
         DispatchQueue.global(qos: .userInitiated).async {
-            let im = UIImage(cgImage: Renderer.compose(AIFace.layout(d)).cgImage)
-            DispatchQueue.main.async { pic = im }
+            let im = UIImage(cgImage: Renderer.compose(AIFace.layout(d)).cgImage), dk = UIImage(cgImage: Renderer.compose(AIFace.layout(d, dark: true)).cgImage)
+            DispatchQueue.main.async { pic = im; dark = dk }
         }
     }
     private var ready: Bool { AIFace.photo != nil }
+    private func clock(_ m: Binding<Int>) -> Binding<Date> {
+        Binding(get: { Calendar.current.date(bySettingHour: m.wrappedValue / 60, minute: m.wrappedValue % 60, second: 0, of: Date()) ?? Date() }, set: { d in
+            let c = Calendar.current.dateComponents([.hour, .minute], from: d)
+            m.wrappedValue = (c.hour ?? 0) * 60 + (c.minute ?? 0)
+        })
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -220,9 +230,23 @@ private struct AIFacePage: View {
                 Label(ready ? "4. Resmi değiştir" : "4. Resmi seç", systemImage: "photo").font(.callout).frame(maxWidth: .infinity).frame(height: 46)
                     .background(Capsule().fill(Color.tone(0.16))).foregroundColor(.uiInk)
             }
-            WatchPic(image: pic, w: 190).frame(maxWidth: .infinity).padding(.vertical, 4)
+            Box {
+                Toggle("Gece siyah zemine geçsin", isOn: $night).tint(ContentView.violet)
+                if night {
+                    DatePicker("Gece başlasın", selection: clock($from), displayedComponents: .hourAndMinute)
+                    DatePicker("Gündüze dönsün", selection: clock($to), displayedComponents: .hourAndMinute)
+                    Text("Bir kez yüklenir, sonra bu saatlerde yükleme olmadan değişir. Telefon saate yakın olmalı, uzaktaysa yaklaşınca değişir.").font(.footnote).foregroundColor(.gray)
+                }
+            }
+            if night {
+                HStack(spacing: 14) {
+                    VStack(spacing: 6) { WatchPic(image: pic, w: 140); Text("Gündüz").font(.footnote).foregroundColor(.gray) }
+                    VStack(spacing: 6) { WatchPic(image: dark, w: 140); Text("Gece").font(.footnote).foregroundColor(.gray) }
+                }.frame(maxWidth: .infinity).padding(.vertical, 4)
+            } else { WatchPic(image: pic, w: 190).frame(maxWidth: .infinity).padding(.vertical, 4) }
             Button("Saate gönder") {
-                guard let t = Gallery.all.first(where: { $0.name == AIFace.name })?.template else { return }
+                let face = night ? AIFace.dual : AIFace.name
+                guard let t = Gallery.all.first(where: { $0.name == face })?.template else { return }
                 m.d.aiPlace = place; m.d.aiRev = (m.d.aiRev ?? 0) + 1; m.d.template = t
                 m.send(); close()
             }
@@ -451,8 +475,22 @@ extension FaceCheck {
             lines.append("KOC|yapay|\(i)|no=\(FaceNumber.of(t) ?? 0)|öğe=\(live(L))|resim=\(FaceBuilder.lastImageCount)|bayt=\(size)|küçültme=\(Renderer.lastSqueeze)|düşen=\(Renderer.lastDropped.joined(separator: ","))|damga=\(WxStamp.isStamped(L))")
             save(L, "koc-yapay-\(i)")
         }
+        if let t2 = Gallery.all.first(where: { $0.name == AIFace.dual })?.template {
+            for (i, v) in [8, -12, 24].enumerated() {
+                ud.set(v, forKey: "cTemp")
+                var d = Design(); d.template = t2; d.aiPlace = i; d.showWxTime = false; d.showLoc = true; d.showMissed = true
+                for (k, on) in [false, true].enumerated() {
+                    NightSwitch.demo = on
+                    let L = Renderer.layout(d, photo: nil), size = Renderer.buildFile(d, photo: nil).count
+                    lines.append("KOC|gece|\(i)\(k)|no=\(FaceNumber.of(t2) ?? 0)|öğe=\(live(L))|resim=\(FaceBuilder.lastImageCount)|bayt=\(size)|küçültme=\(Renderer.lastSqueeze)|düşen=\(Renderer.lastDropped.joined(separator: ","))|gece=\(LiveText.state(L).night)|paket=\(LiveText.patch(raw, LiveText.state(L)))")
+                    save(L, "koc-gece-\(i)\(k)")
+                }
+            }
+            NightSwitch.demo = nil
+            lines.append("KOC|gece saatleri|" + [(1319, 1320, 420), (1320, 1320, 420), (30, 1320, 420), (420, 1320, 420), (700, 600, 720), (720, 600, 720), (5, 60, 60)].map { "\(NightSwitch.night($0.0, $0.1, $0.2))" }.joined(separator: ","))
+        } else { lines.append("KOC|gece|YOK") }
         AIFace.testPhoto = nil
-        reloads(&lines, only: [AIFace.name])
+        reloads(&lines, only: [AIFace.name, AIFace.dual])
     }
 }
 

@@ -143,6 +143,7 @@ struct FaceFeature: Identifiable {
         var o: [FaceFeature] = []
         let liveSky = LiveSky.has(L)
         if liveSky { o.append(.init(kind: .live, text: "Semt kendiliğinden (kısa yükleme)")) }
+        else if n == AIFace.dual { o.append(.init(kind: .live, text: "Gece siyah zemin kendiliğinden")) }
         else if L.items.contains(where: { $0.kind == 6 && $0.type == LiveText.typeCity }) { o.append(.init(kind: .live, text: "Semt kendiliğinden")) }
         else if n == UltraFace.night { o.append(.init(kind: .live, text: "Ay ve UV kendiliğinden (kısa yükleme)")) }
         else if n == CardFace.daysName { o.append(.init(kind: .live, text: "Gün sayısı kendiliğinden (kısa yükleme)")) }

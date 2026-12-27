@@ -117,6 +117,8 @@ extension Gallery {
         }
         let ai: Build = { (d: Design) -> Renderer.Layout in AIFace.layout(d) }
         a.append((AIFace.name, catNewApple7, ai))
+        let dual: Build = { (d: Design) -> Renderer.Layout in AIFace.dualLayout(d) }
+        a.append((AIFace.dual, catNewApple7, dual))
         return a
     }()
     static let extra38Names = extra38.map { $0.0 }

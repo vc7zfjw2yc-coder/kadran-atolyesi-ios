@@ -1152,7 +1152,7 @@ enum Renderer {
         for it in L.items where it.tag != tag && it.kind != 8 {
             let b = box(it)
             if it.kind == 4 || it.kind == 5 { bmp.draw(it.imgs[it.kind == 5 ? max(0, min(it.imgs.count - 1, it.sample)) : 0], CGFloat(it.x), CGFloat(it.y)) }
-            if (it.kind == 6 && it.tag != LiveSky.tag) || ((it.tag != nil || it.kind == 5) && b.width * b.height < 20000) { boxes.append(b.insetBy(dx: -2, dy: -2)) }
+            if (it.kind == 6 && it.tag != LiveSky.tag && it.tag != AIFace.dualTag) || ((it.tag != nil || it.kind == 5) && b.width * b.height < 20000) { boxes.append(b.insetBy(dx: -2, dy: -2)) }
         }
         // keskin geçişler (yazı, çizgi, simge): 3 piksellik ızgara
         let px = bmp.pixels(), st = 3, gw = W / st, gh = H / st, sw = gw + 1
@@ -1661,7 +1661,7 @@ enum Renderer {
             if ids == nil {
                 ids = it.imgs.map { bm -> Int in
                     // Gökyüzü hava 4 parçaları hazır renklerle gelir, dokunulmaz. Saydamlıklı biçim şart: saat 16 bitlik canlı resmi göstermedi
-                    let skyTile = it.tag == LiveSky.tag
+                    let skyTile = it.tag == LiveSky.tag || it.tag == AIFace.dualTag
                     var im = bm.faceImage(alpha: true)
                     if (qItems || liveSky) && it.kind != 8 && !skyTile { im = quantItem(im) }
                     if it.kind == 8 { im.raw = true; im.dither = 0 }
