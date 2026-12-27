@@ -123,7 +123,13 @@ enum TallFace {
                 for c in flat[n] where c.count > 8 {
                     let ys = c.map { $0.y }, m = ys.count
                     for i in 0..<m {
-                        let y = ys[i], up = ys[(i + m - 3) % m], dn = ys[(i + 3) % m]
+                        // 5 birim öteye bak: yan yana noktalar çok sık, fark görünmüyordu
+                        func far(_ step: Int) -> CGFloat {
+                            var k = i, run: CGFloat = 0
+                            for _ in 0..<m { let q = (k + step + m) % m; run += hypot(c[q].x - c[k].x, c[q].y - c[k].y); k = q; if run >= 5 { break } }
+                            return ys[k]
+                        }
+                        let y = ys[i], up = far(-1), dn = far(1)
                         guard y > lo + th * 1.4, y < hi - th * 1.4 else { continue }
                         if let q = mid[n], abs(y - lo - full * q) < th * 1.2 { continue }
                         let lowTip = y < up - 0.2 && y < dn - 0.2, highTip = y > up + 0.2 && y > dn + 0.2
