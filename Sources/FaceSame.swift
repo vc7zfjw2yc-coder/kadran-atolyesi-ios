@@ -141,17 +141,6 @@ extension FaceCheck {
                 ud.set([61, 61, 3, 3, 0, 0, 0, 0, 2, 2, 2, 2], forKey: "hCodes"); ud.set([9, 9, 8, 8, 7, 7, 6, 6, 5, 5, 4, 4], forKey: "hTemp"); ud.set(88, forKey: "xHum"); ud.set(21, forKey: "xWind")
                 let full = look()
                 base(); ud.set("Çankaya, Kızılay", forKey: "xCity"); let city = look()
-                // saatler sonra: kadran 22:47'de gitti, hava 04:31'de değişti. eski: düzeltmeden önceki karşılaştırma
-                base()
-                let up = Date(timeIntervalSince1970: 1_798_314_420), towns = LiveText.building
-                ud.set(up, forKey: "xAt"); let sent = look()
-                ud.set(up.addingTimeInterval(20_640), forKey: "xAt"); ud.set(63, forKey: "cCode")
-                LiveText.building = ["Mamak, Misket", "Mamak", "Çankaya, Kızılay", "Keçiören"]
-                let old = look() != sent
-                FaceSame.drawnStart = up; FaceSame.drawnCities = towns
-                let fixed = look() != sent
-                FaceSame.drawnStart = nil; FaceSame.drawnCities = nil; LiveText.building = towns
-                if old || fixed { lines.append("SAATSONRA|\(t.name)|eski=\(old)|yeni=\(fixed)|hava=\(wx != a)") }
                 let r = [a == b, wx != a, full != a, city != a, WxStamp.isStamped(Renderer.layout(d, photo: nil))]
                 for i in 0..<5 where r[i] { n[i] += 1 }
                 lines.append("YUKLEME|\(t.template)|\(t.name)|kararli=\(r[0])|hava=\(r[1])|tahmin=\(r[2])|semt=\(r[3])|damga=\(r[4])")
@@ -159,5 +148,46 @@ extension FaceCheck {
         }
         FaceSame.sunMin = nil; LiveText.building = nil
         lines.append("YUKLEMETOPLAM|\(Gallery.all.count)|kararli=\(n[0])|hava=\(n[1])|tahmin=\(n[2])|semt=\(n[3])|damga=\(n[4])")
+    }
+
+    /// (-saatsonra): hava aynı, yalnız zaman geçti ve semt listesi değişti. Kadranın çizimi değişmemeli.
+    /// eski: düzeltmeden önceki karşılaştırma, yeni: şimdiki. Rakamlar en geniş hâlinde (04:44) başlar.
+    static func later(_ lines: inout [String]) {
+        let ud = UserDefaults.standard, up = Calendar.current.startOfDay(for: Date()).addingTimeInterval(4 * 3600 + 44 * 60)
+        let towns = ["Mamak, Misket", "Mamak", "Çankaya, Kızılay", "Çankaya"], other = ["Mamak, Misket", "Mamak", "Mamak, Şahintepe", "Ulus"]
+        ud.set(3, forKey: "cCode"); ud.set(11, forKey: "cTemp"); ud.set(5, forKey: "dLo"); ud.set(13, forKey: "dHi"); ud.set(true, forKey: "cDay")
+        ud.set([3, 3, 3, 3, 61, 61, 3, 3, 0, 0, 0, 0], forKey: "hCodes"); ud.set([Int](repeating: 1, count: 12), forKey: "hDay")
+        ud.set([11, 12, 13, 13, 12, 11, 10, 9, 8, 7, 7, 6], forKey: "hTemp"); ud.set(Calendar.current.component(.hour, from: Date()), forKey: "hStart")
+        ud.set(["08:04", "08:04"], forKey: "xRise"); ud.set(["17:26", "17:27"], forKey: "xSet")
+        ud.set(64, forKey: "xHum"); ud.set(9, forKey: "xWind"); ud.set("KB", forKey: "xWdir"); ud.set(2, forKey: "xUV"); ud.set(2, forKey: "cUV"); ud.set(30, forKey: "xPop")
+        ud.set("Mamak, Misket", forKey: "xCity")
+        FaceSame.sunMin = 600
+        var n = [0, 0, 0, 0]
+        func why(_ a: Renderer.Layout, _ b: Renderer.Layout) -> String {
+            var o: [String] = a.bg.pixels() == b.bg.pixels() ? [] : ["zemin"]
+            let p = a.items.filter { $0.kind == 4 }, q = b.items.filter { $0.kind == 4 }
+            if p.count != q.count { o.append("sayı") }
+            for (x, y) in zip(p, q) where x.x != y.x || x.y != y.y || x.imgs.first?.pixels() != y.imgs.first?.pixels() { o.append(x.tag ?? "etiketsiz") }
+            return o.joined(separator: ",")
+        }
+        for t in Gallery.all {
+            autoreleasepool {
+                var d = Design(); d.template = t.template; d.wxShort = true; d.showLoc = true; d.showWxTime = false
+                func draw(_ at: Date, _ c: [String], _ kept: Bool) -> Renderer.Layout {
+                    ud.set(at, forKey: "xAt"); LiveText.building = c
+                    FaceSame.drawnStart = kept ? up : nil; FaceSame.drawnCities = kept ? towns : nil
+                    defer { FaceSame.drawnStart = nil; FaceSame.drawnCities = nil }
+                    return Renderer.layout(d, photo: nil)
+                }
+                let sent = draw(up, towns, false), h = FaceSame.mark(sent).look, end = up.addingTimeInterval(11.4 * 3600)
+                let again = FaceSame.mark(draw(up, towns, false)).look != h
+                let old = FaceSame.mark(draw(end, other, false)).look != h
+                let now = draw(end, other, true), new = FaceSame.mark(now).look != h
+                n[0] += 1; if again { n[1] += 1 }; if old { n[2] += 1 }; if new { n[3] += 1 }
+                if again || old || new { lines.append("SAATSONRA|\(t.template)|\(t.name)|tekrar=\(again)|eski=\(old)|yeni=\(new)|\(new ? why(sent, now) : "")") }
+            }
+        }
+        FaceSame.sunMin = nil; LiveText.building = nil
+        lines.append("SAATTOPLAM|\(n[0])|tekrar=\(n[1])|eski=\(n[2])|yeni=\(n[3])")
     }
 }
