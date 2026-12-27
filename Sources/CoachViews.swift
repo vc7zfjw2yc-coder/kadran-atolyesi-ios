@@ -211,7 +211,7 @@ private struct AIFacePage: View {
                 typing = false
                 UIPasteboard.general.string = AIFace.prompt(text.trimmingCharacters(in: .whitespacesAndNewlines), style, place)
                 msg = "Tarif kopyalandı. ChatGPT'ye yapıştır, çıkan resmi Fotoğraflar'a kaydet, sonra buraya dönüp seç."
-                if let u = URL(string: "https://chatgpt.com/") { UIApplication.shared.open(u) }
+                ChatApp.open()
             }
             .buttonStyle(Pill()).disabled(text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             PhotosPicker(selection: $item, matching: .images) {
@@ -274,5 +274,15 @@ extension FaceCheck {
         }
         AIFace.testPhoto = nil
         reloads(&lines, only: [AIFace.name])
+    }
+}
+
+/// ChatGPT'nin telefon uygulamasını açar; yüklü değilse internet sayfası açılır
+enum ChatApp {
+    static func open() {
+        guard let app = URL(string: "chatgpt://chatgpt.com/"), let web = URL(string: "https://chatgpt.com/") else { return }
+        UIApplication.shared.open(app, options: [:]) { ok in
+            if !ok { UIApplication.shared.open(web) }
+        }
     }
 }
