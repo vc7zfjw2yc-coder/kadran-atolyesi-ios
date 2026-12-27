@@ -1,0 +1,26 @@
+       cmd LC_MAIN
+   cmdsize 24
+  entryoff 464576
+ stacksize 1048576
+SONUC yok 0 ACIK
+SONUC goster 0 ACIK
+SONUC goster 1 ACIK
+SONUC goster 2 ACIK
+SONUC goster 3 ACIK
+SONUC sablon 0 ACIK
+SONUC ogeler 0 ACIK
+SONUC sayac 0 ACIK
+SONUC takvim 0 ACIK
+SONUC rehber 0 ACIK
+SONUC hava 0 ACIK
+SONUC ayar 0 ACIK
+ExcUserFault_KadranWidget-2026-12-27-144750.ips
+Spotlight-2026-12-27-144101.ips
+com.apple.dock.extra-2026-12-27-144057.ips
+iconservicesagent-2026-12-27-144056.ips
+Spotlight-2026-12-27-143541.ips
+com.apple.dock.extra-2026-12-27-143537.ips
+iconservicesagent-2026-12-27-143536.ips
+Spotlight-2026-12-27-143300.ips
+com.apple.dock.extra-2026-12-27-143256.ips
+iconservicesagent-2026-12-27-143255.ips
