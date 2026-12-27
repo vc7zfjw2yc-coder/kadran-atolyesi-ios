@@ -16,13 +16,13 @@ enum AppIcons {
         let p = n.dropFirst(5).split(separator: "-").compactMap { Int($0) }
         return p.count == 2 ? (p[0], p[1]) : nil
     }
-    static var summary: String { now.map { shapes[min($0.0, shapes.count - 1)] + " · " + colors[min($0.1, colors.count - 1)].0 } ?? "İlk simge" }
+    static var summary: String { now.map { shapes[min($0.0, shapes.count - 1)] + " · " + colors[min($0.1, colors.count - 1)].0 } ?? "İkisi birlikte · Turuncu" }
 }
 
 struct AppIconPage: View {
     let acc: Color
-    @State private var shape = AppIcons.now?.0 ?? 0
-    @State private var color = AppIcons.now?.1 ?? 0
+    @State private var shape = AppIcons.now?.0 ?? 2
+    @State private var color = AppIcons.now?.1 ?? 1
     @State private var used = UIApplication.shared.alternateIconName
     @State private var note = ""
     @State private var bad = false
@@ -53,8 +53,7 @@ struct AppIconPage: View {
                         }
                     }
                 }.frame(maxWidth: .infinity).padding(.vertical, 8)
-                Button("Bu simgeyi kullan") { use("Simge\(shape)-\(color)") }.disabled(used == "Simge\(shape)-\(color)")
-                if used != nil { Button("İlk simgeye dön") { use(nil) } }
+                Button("Bu simgeyi kullan") { use(want) }.disabled(used == want)
             } header: { Text("Hazır simgeler") } footer: {
                 Text(note.isEmpty ? AppIcons.shapes[shape] + " · " + AppIcons.colors[color].0 : note).foregroundColor(bad ? .red : .gray)
             }
@@ -77,6 +76,8 @@ struct AppIconPage: View {
             }
         }
     }
+    /// Uygulamanın ana simgesi "İkisi birlikte · Turuncu": onun için ad verilmez
+    private var want: String? { shape == 2 && color == 1 ? nil : "Simge\(shape)-\(color)" }
     private func icon(_ s: Int, _ c: Int, _ w: CGFloat) -> some View {
         Image(uiImage: AppIcons.image(s, c) ?? UIImage()).resizable().frame(width: w, height: w).clipShape(RoundedRectangle(cornerRadius: w * 0.225, style: .continuous))
     }
