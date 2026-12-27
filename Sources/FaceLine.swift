@@ -53,6 +53,7 @@ enum FaceLine {
         WxStamp.tick()
         LiveSky.cityTick()
         NightSwitch.tick()
+        WatchLight.tick()
         SkyAuto.tick()
         Glass.tick()
         LiveText.tick()

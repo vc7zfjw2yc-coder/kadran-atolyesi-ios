@@ -489,6 +489,7 @@ extension FaceCheck {
             NightSwitch.demo = nil
             lines.append("KOC|gece saatleri|" + [(1319, 1320, 420), (1320, 1320, 420), (30, 1320, 420), (420, 1320, 420), (700, 600, 720), (720, 600, 720), (5, 60, 60)].map { "\(NightSwitch.night($0.0, $0.1, $0.2))" }.joined(separator: ","))
         } else { lines.append("KOC|gece|YOK") }
+        lines.append("KOC|parlaklık|" + [(720, true), (1200, false), (1330, false), (420, true), (400, true)].map { "\(WatchLight.part($0.0, day: $0.1, 1320, 420))" }.joined(separator: ","))
         AIFace.testPhoto = nil
         reloads(&lines, only: [AIFace.name, AIFace.dual])
     }
