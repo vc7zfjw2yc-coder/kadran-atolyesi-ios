@@ -46,6 +46,12 @@ enum Glass {
             ud.set(true, forKey: "facePending")
             return
         }
+        // Renkli şerit: ayın şekli zemine çizili, birkaç günde bir değişir
+        if StripeFace.list.contains(Gallery.name(t) ?? ""), let last = ud.object(forKey: "lastFace") as? Date, StripeFace.moonOld(last) {
+            Model.keepLog("Ayın şekli değişti: kadran yenilenecek")
+            ud.set(true, forKey: "facePending")
+            return
+        }
         let was = ud.integer(forKey: "faceCells"), now = cellsNow
         guard was > 0, now != was else { return }
         if now < was, Date().timeIntervalSince(ud.object(forKey: "lastFace") as? Date ?? .distantPast) < 3600 { return }

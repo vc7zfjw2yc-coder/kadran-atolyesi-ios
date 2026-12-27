@@ -48,6 +48,7 @@ targets:
           - Barlow-Bold.ttf
           - Gidole-Regular.ttf
           - KadranGri-Regular.ttf
+          - KadranSerit-Regular.ttf
         UILaunchScreen: {}
         NSSupportsLiveActivities: true
         CFBundleURLTypes:
