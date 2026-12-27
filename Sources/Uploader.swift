@@ -164,6 +164,9 @@ final class Uploader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
     var probeOn = false
     /// KIE OS "Saati bul" komutu (kayıt 18.12.2026: 6f 1a 71 01 00 22 8f). Saat titreşim kapalıyken de titrer
     var findBuzz = false
+    /// Saatin ayarları: sırayla (komut, 0x70 oku / 0x71 yaz, veri); okunanlar answers'a yazılır
+    var asks: [(UInt8, UInt8, [UInt8])] = []
+    var answers: [UInt8: [UInt8]] = [:]
     /// Geniş okuma: 0x90 ayarlarının 64–255 arası da okunur (yalnız okuma)
     var probeWide = false
     var probeOut: [(String, String)] = []
@@ -321,6 +324,11 @@ final class Uploader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
                 if let r = try? waitCmd(c, 1.0) { out.append((String(format: "%02x:", c) + hex(pl), hex(r))) }
             }
             probeOut = out
+        }
+        for a in asks {
+            lock.lock(); cmdQ.removeAll(); lock.unlock()
+            try cmd(p, cw, a.0, a.1, a.2)
+            if a.1 == 0x70 { if let r = try? waitCmd(a.0, 3) { answers[a.0] = r } } else { _ = try waitCmd(0x01, 5) }
         }
         if findBuzz {
             try cmd(p, cw, 0x1a, 0x71, [0x22])

@@ -353,6 +353,9 @@ extension FaceCheck {
         // KIE OS kaydındaki ölçümler: nabız 70…67, SpO2 98, stres 25
         func bytes(_ s: String) -> [UInt8] { var o: [UInt8] = [], k = s.startIndex; while k < s.endIndex { let e = s.index(k, offsetBy: 2); o.append(UInt8(s[k..<e], radix: 16)!); k = e }; return o }
         HealthLog.mergeBody(["01001f6d316b46", "02006a6d316b77", "07006f6d316b82", "0b00fa6d316b43"].map(bytes), ["01002e6d316b000000006200", "02004c6d316b000019000000"].map(bytes))
+        // ayarlar: kayıttaki yanıtlar (stres, SpO2, bilek açık; parlaklık 60; 45 sn; 60 dk; 130/50)
+        lines.append("EGZ|ayar|\(WatchPrefs.parse([0x07: [0x3c], 0x25: [0x2d, 0], 0x5c: [0x3c], 0x5d: [0x82, 0x32, 1], 0x90: bytes("f8d32020")]))")
+        lines.append("EGZ|ayar ilk|\(WatchPrefs.parse([0x90: bytes("f8930000")]))")
         lines.append("EGZ|nabız|\(HealthLog.heartCard)")
         lines.append("EGZ|spo2|\(HealthLog.oxygenCard)|stres|\(HealthLog.stressCard)")
         let raw = "0001020101050204906d316b0304000000000404b80b00000504000000000604310000000701720804000000000904000000"

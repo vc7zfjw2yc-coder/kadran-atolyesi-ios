@@ -1,0 +1,113 @@
+import SwiftUI
+
+/// Saatin kendi ayarları: parlaklık, ekran süresi, bileği kaldırınca açılma, otomatik nabız, stres, SpO2, nabız uyarısı.
+/// Komutlar KIE OS kaydından (27.12.2026 22:51): 07 parlaklık, 25 ekran süresi, 5c nabız aralığı, 5d nabız uyarısı, 90 aç/kapa. Design: Ali Kıyak
+final class WatchPrefs: ObservableObject {
+    struct Values: Equatable { var light = 60, seconds = 5, wrist = true, every = 60, stress = true, oxygen = true, high = 255, low = 0 }
+    @Published var v = Values()
+    @Published var known = false
+    @Published var note = ""
+    /// 0x90 anahtarları; okununca 32 bitlik maskede aynı sıradaki bittir
+    static let wristKey: UInt8 = 0x0e, stressKey: UInt8 = 0x15, oxygenKey: UInt8 = 0x1d, aodKey: UInt8 = 0x1c
+
+    static func bit(_ m: [UInt8], _ k: UInt8) -> Bool? {
+        let i = Int(k) / 8
+        return i < m.count ? m[i] & (1 << (k % 8)) != 0 : nil
+    }
+    static func parse(_ a: [UInt8: [UInt8]], _ old: Values = Values()) -> Values {
+        var v = old
+        if let x = a[0x07]?.first { v.light = Int(x) }
+        if let x = a[0x25], x.count >= 2 { v.seconds = Int(x[0]) | Int(x[1]) << 8 }
+        if let x = a[0x5c]?.first { v.every = Int(x) }
+        if let x = a[0x5d], x.count >= 2 { v.high = Int(x[0]); v.low = Int(x[1]) }
+        if let m = a[0x90] {
+            v.wrist = bit(m, wristKey) ?? v.wrist
+            v.stress = bit(m, stressKey) ?? v.stress
+            v.oxygen = bit(m, oxygenKey) ?? v.oxygen
+        }
+        return v
+    }
+
+    private func run(_ list: [(UInt8, UInt8, [UInt8])], left: Int = 8, _ done: @escaping (Bool) -> Void) {
+        let m = Model.shared
+        guard let id = m.deviceId else { note = "Önce saati seç."; done(false); return }
+        guard !m.busy, !m.up.busy else {
+            if left > 0 { DispatchQueue.main.asyncAfter(deadline: .now() + 1) { self.run(list, left: left - 1, done) } } else { note = "Saat meşgul, biraz sonra yeniden dene."; done(false) }
+            return
+        }
+        m.busy = true
+        m.up.asks = list; m.up.answers = [:]
+        m.up.upload(id: id, file: nil, faceId: 0) { ok, t in
+            m.up.asks = []; m.busy = false
+            if !ok { self.note = t }
+            done(ok)
+        }
+    }
+    func read() {
+        note = "Saatten okunuyor…"
+        run([(0x07, 0x70, [0]), (0x25, 0x70, [0]), (0x5c, 0x70, [0]), (0x5d, 0x70, [0]), (0x90, 0x70, [WatchPrefs.wristKey])]) { ok in
+            guard ok else { return }
+            let a = Model.shared.up.answers
+            guard !a.isEmpty else { self.note = "Saat ayarlarını göndermedi, yeniden dene."; return }
+            self.v = WatchPrefs.parse(a, self.v); self.known = true; self.note = ""
+            if let on = a[0x90].flatMap({ WatchPrefs.bit($0, WatchPrefs.aodKey) }) { Model.shared.aod = on }
+        }
+    }
+    /// Değer önce ekranda değişir, saat almazsa geri döner
+    func set(_ change: (inout Values) -> Void, _ code: UInt8, _ p: [UInt8]) {
+        let old = v
+        change(&v); note = "Saate gönderiliyor…"
+        run([(code, 0x71, p)]) { ok in
+            if ok { self.note = "Saate gönderildi." } else { self.v = old }
+        }
+    }
+    func flag(_ key: UInt8, _ on: Bool, _ change: (inout Values) -> Void) { set(change, 0x90, [1, key, on ? 1 : 0]) }
+}
+
+struct WatchPrefsPage: View {
+    let acc: Color
+    @StateObject private var p = WatchPrefs()
+    @State private var light: Double = 60
+    init(acc: Color) { self.acc = acc }
+
+    private func pick(_ t: String, _ now: Int, _ list: [Int], _ name: @escaping (Int) -> String, _ set: @escaping (Int) -> Void) -> some View {
+        let all: [Int] = list.contains(now) ? list : (list + [now]).sorted()
+        return Picker(t, selection: Binding(get: { now }, set: { set($0) })) { ForEach(all, id: \.self) { Text(name($0)).tag($0) } }
+    }
+    private func toggle(_ t: String, _ now: Bool, _ set: @escaping (Bool) -> Void) -> some View {
+        Toggle(t, isOn: Binding(get: { now }, set: { set($0) })).tint(acc)
+    }
+    @ViewBuilder private var rows: some View {
+        Section("Ekran") {
+            VStack(alignment: .leading, spacing: 6) {
+                HStack { Text("Parlaklık"); Spacer(); Text("%\(Int(light))").foregroundColor(.gray) }
+                Slider(value: $light, in: 20...100, step: 20) { editing in
+                    let n = Int(light)
+                    if !editing, n != p.v.light { p.set({ $0.light = n }, 0x07, [UInt8(n)]) }
+                }.tint(acc)
+            }
+            pick("Ekran açık kalsın", p.v.seconds, [5, 10, 15, 30, 45, 60], { "\($0) saniye" }) { n in p.set({ $0.seconds = n }, 0x25, [UInt8(n & 0xff), UInt8(n >> 8)]) }
+            toggle("Bileği kaldırınca açılsın", p.v.wrist) { on in p.flag(WatchPrefs.wristKey, on) { $0.wrist = on } }
+        }
+        Section {
+            pick("Otomatik nabız", p.v.every, [0, 5, 10, 15, 30, 60], { $0 == 0 ? "Kapalı" : "\($0) dakikada bir" }) { n in p.set({ $0.every = n }, 0x5c, [UInt8(n)]) }
+            toggle("Otomatik stres", p.v.stress) { on in p.flag(WatchPrefs.stressKey, on) { $0.stress = on } }
+            toggle("Otomatik SpO2", p.v.oxygen) { on in p.flag(WatchPrefs.oxygenKey, on) { $0.oxygen = on } }
+        } header: { Text("Ölçümler") } footer: { Text("Sık ölçüm saatin pilini daha çabuk bitirir.") }
+        Section("Nabız uyarısı") {
+            pick("Yüksek nabız", p.v.high, [120, 130, 140, 150, 160, 170, 180, 190, 255], { $0 == 255 ? "Kapalı" : "\($0) üstü" }) { n in alarm(n, p.v.low) }
+            pick("Düşük nabız", p.v.low, [0, 40, 50], { $0 == 0 ? "Kapalı" : "\($0) altı" }) { n in alarm(p.v.high, n) }
+        }
+    }
+    private func alarm(_ hi: Int, _ lo: Int) { p.set({ $0.high = hi; $0.low = lo }, 0x5d, [UInt8(hi), UInt8(lo), 1]) }
+    var body: some View {
+        Form {
+            if p.known { rows.disabled(p.note.hasSuffix("…")) }
+            Section {
+                Button("Saatten yeniden oku") { p.read() }.disabled(p.note.hasSuffix("…"))
+            } footer: { if !p.note.isEmpty { Text(p.note).foregroundColor(p.note == "Saate gönderildi." ? .gray : .orange) } }
+        }
+        .onChange(of: p.v.light) { light = Double($0) }
+        .onAppear { if CommandLine.arguments.contains("-sayfa") { p.known = true } else if !p.known { p.read() } }
+    }
+}
