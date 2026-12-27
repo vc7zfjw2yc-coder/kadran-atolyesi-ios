@@ -34,6 +34,8 @@ struct KadranApp: App {
                 if CommandLine.arguments[i + 1] == "secici" {
                     let v = SmartView(m: Model.shared)
                     NavigationView { FacePick(faces: v.faces, last: true, design: Model.shared.d, cache: ThumbCache(), pick: .constant(AutoFace.last)) }.navigationViewStyle(.stack)
+                } else if CommandLine.arguments[i + 1] == "sinyal" {
+                    NavigationView { WatchSignalsPage() }.navigationViewStyle(.stack).onAppear { WatchSignals.sample() }
                 } else if CommandLine.arguments[i + 1] == "sayacekle" {
                     TimerEdit(t: MyTimer(id: "cay", name: "Yumurta", minutes: 7, icon: 4, color: 0))
                 } else if let p = ExtraPage(rawValue: CommandLine.arguments[i + 1]) {

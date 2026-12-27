@@ -217,6 +217,8 @@ final class Uploader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
     var onHealth: (([[UInt8]], [[UInt8]]) -> Void)?
     var onDisconnect: (() -> Void)?
     var onEvent: (([UInt8]) -> Void)?
+    /// Deneme sayfası: saatten gelen her paket (kanal, veri, o sırada gönderim sürüyor mu)
+    var onRaw: ((String, [UInt8], Bool) -> Void)?
 
     private func log(_ s: String) { DispatchQueue.main.async { self.onLog?(s) } }
 
@@ -638,6 +640,7 @@ final class Uploader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
 
     func peripheral(_ p: CBPeripheral, didUpdateValueFor c: CBCharacteristic, error: Error?) {
         guard let v = c.value else { return }
+        onRaw?(c.uuid.uuidString, [UInt8](v), busy)
         // boştayken saatten kendiliğinden gelenler (kamera deklanşörü, müzik vb. olaylar)
         if !busy && c.uuid != Uploader.cFileCtrl {
             let b = [UInt8](v)

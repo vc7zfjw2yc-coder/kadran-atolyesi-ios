@@ -300,6 +300,10 @@ private struct TimersPage: View {
                     }.buttonStyle(Pill()).disabled(working)
                 }
             }
+            NavigationLink { WatchSignalsPage() } label: {
+                HStack { Text("Saatin kendi sayacını dene").foregroundColor(.uiInk); Spacer(); Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundColor(.gray) }
+                    .padding(14).background(RoundedRectangle(cornerRadius: 20).fill(ContentView.cardFill))
+            }.buttonStyle(.plain)
             Text("Adını, süresini, simgesini değiştirmek ya da silmek için dururken üstüne dokun. Aynı anda en fazla \(Timers.most) sayaç çalışır. Sayaç başlatınca ve durdurunca saatte bir kez \"Yükseltiliyor\" çıkar, bitince çıkmaz. Uygulamayı yukarı kaydırıp kapatırsan saat titremez, telefona bildirim gelir.").font(.footnote).foregroundColor(.gray)
         }
         .onAppear { if !busy, !on { note = "" } }
