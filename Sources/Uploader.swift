@@ -165,6 +165,14 @@ final class Uploader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
     /// KIE OS "Saati bul" komutu (kayıt 18.12.2026: 6f 1a 71 01 00 22 8f). Saat titreşim kapalıyken de titrer
     var findBuzz = false
     /// Saatin ayarları: sırayla (komut, 0x70 oku / 0x71 yaz, veri); okunanlar answers'a yazılır
+    /// Yanıta göre süren konuşma (alarm listesi gibi); arka plan iş parçacığında çalışır
+    struct Talk {
+        /// Sor ya da yaz; yanıt gelmezse nil
+        let ask: (UInt8, UInt8, [UInt8]) -> [UInt8]?
+        /// Aynı komutun sıradaki yanıtı
+        let next: (UInt8) -> [UInt8]?
+    }
+    var script: ((Talk) -> Void)?
     var asks: [(UInt8, UInt8, [UInt8])] = []
     var answers: [UInt8: [UInt8]] = [:]
     /// Geniş okuma: 0x90 ayarlarının 64–255 arası da okunur (yalnız okuma)
@@ -324,6 +332,13 @@ final class Uploader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
                 if let r = try? waitCmd(c, 1.0) { out.append((String(format: "%02x:", c) + hex(pl), hex(r))) }
             }
             probeOut = out
+        }
+        if let go = script {
+            go(Talk(ask: { c, t, d in
+                self.lock.lock(); self.cmdQ.removeAll(); self.lock.unlock()
+                do { try self.cmd(p, cw, c, t, d) } catch { return nil }
+                return try? self.waitCmd(t == 0x70 ? c : 0x01, 4)
+            }, next: { c in try? self.waitCmd(c, 4) }))
         }
         for a in asks {
             lock.lock(); cmdQ.removeAll(); lock.unlock()

@@ -66,6 +66,8 @@ enum Timers {
     /// Saatteki ekranı çalışan sayaçlara uydur. Saat meşgulse birazdan yeniden denenir; sayaçlar bunu beklemez
     static func sync() {
         dirty = false
+        // alarm, ekran yüklendikten sonra yazılır: önce ekran sıraya girsin
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1) { TimerAlarm.apply() }
         let r = running
         if ud.bool(forKey: "coachLoading") { dirty = true; notify(0); return }
         if Coach.active, !onWatch {
@@ -106,6 +108,7 @@ enum Timers {
             if let i = a.firstIndex(where: { $0.id == t.id }) { a[i].end = nil }
         }
         list = a
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { TimerAlarm.apply() }
         if running.isEmpty { note = "" }
         if running.isEmpty, !Coach.active { DispatchQueue.main.asyncAfter(deadline: .now() + 20) { Coach.quit() } }
     }

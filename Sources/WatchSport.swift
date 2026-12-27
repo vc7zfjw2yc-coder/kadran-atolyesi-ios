@@ -5,8 +5,8 @@ import Foundation
 enum WatchSport {
     private static var ud: UserDefaults { .standard }
     static var wanted: Bool { ud.object(forKey: "egzWatch") as? Bool ?? true }
-    /// Uygulamadaki türün saatteki numarası. Kayıtta yalnız 1 ve 2 görüldü
-    static let codes: [Int: UInt8] = [1: 1, 0: 2]
+    /// Uygulamadaki türün saatteki numarası. Kayıtta 1, 2 ve 5 (bisiklet) görüldü
+    static let codes: [Int: UInt8] = [1: 1, 0: 2, 2: 5]
     /// Egzersiz ekranı saatte: kadran gönderilmez
     static var active: Bool { opened }
     private(set) static var opened = false

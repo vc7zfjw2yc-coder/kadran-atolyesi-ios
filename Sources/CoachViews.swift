@@ -251,6 +251,7 @@ private struct TimersPage: View {
     @AppStorage("timNote") private var note = ""
     @AppStorage("timPhone") private var phone = true
     @AppStorage("findAct") private var find = WatchFind.ring
+    @AppStorage("timAlarm") private var alarm = false
     @AppStorage("timList") private var stored = Data()   // liste değişince sayfa yenilenir
     @State private var edit: MyTimer?
     @State private var working = false
@@ -295,6 +296,8 @@ private struct TimersPage: View {
             Box {
                 Toggle("Bitince saat titresin", isOn: $buzz).tint(ContentView.violet)
                 Toggle("Bitince telefon da çalsın", isOn: $phone).tint(ContentView.violet)
+                Toggle("Telefon uzaktaysa saatin alarmı çalsın", isOn: $alarm).tint(ContentView.violet)
+                Text("Sayaç başlayınca saate alarm da kurulur. Telefon yakındaysa bitince kapatılır, uzaktaysa saat en geç 1 dakika içinde kendisi çalar.").font(.footnote).foregroundColor(.gray)
             }
             Box {
                 HStack {
@@ -309,6 +312,7 @@ private struct TimersPage: View {
                 }
                 Text("Sayaç seçersen Telefonu bul'a basınca o sayaç başlar, yeniden basınca durur. Telefon sessizdeyse çalmaz, yalnız bildirim görünür.").font(.footnote).foregroundColor(.gray)
             }
+            .onChange(of: alarm) { _ in TimerAlarm.resume() }
             .onChange(of: phone) { _ in Timers.notify(Timers.onWatch ? 25 : 0) }
             if !busy {
                 if on, Coach.plan?.kind == .timers {
