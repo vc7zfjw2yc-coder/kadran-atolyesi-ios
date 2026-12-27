@@ -16,7 +16,7 @@ enum WxStamp {
     static func floorHalf(_ d: Date) -> Date { Date(timeIntervalSince1970: floor(d.timeIntervalSince1970 / 1800) * 1800) }
     /// Gönderilmekte olan kadranın başlangıcı (önizlemede nil: şimdiden başlar)
     static var building: Date? = nil
-    static var layoutStart: Date { building ?? (ud.object(forKey: "xAt") as? Date ?? Date()) }
+    static var layoutStart: Date { FaceSame.drawnStart ?? building ?? (ud.object(forKey: "xAt") as? Date ?? Date()) }
     /// Saatteki kadranın başlangıcı
     static var faceStart: Date? {
         get { ud.object(forKey: "stampStart") as? Date }

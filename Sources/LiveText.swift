@@ -50,7 +50,7 @@ enum LiveText {
     }
     /// Gönderilmekte olan kadranın semtleri (önizlemede nil)
     static var building: [String]? = nil
-    static var cities: [String] { building ?? names() }
+    static var cities: [String] { FaceSame.drawnCities ?? building ?? names() }
     static func index(_ list: [String]) -> Int { find(ud.string(forKey: "xCity") ?? "", list) ?? 0 }
     /// Adın kendisi, yoksa ilçesi
     private static func find(_ city: String, _ list: [String]) -> Int? { list.firstIndex(of: city) ?? list.firstIndex(of: district(city)) }

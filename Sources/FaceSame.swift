@@ -15,6 +15,16 @@ enum FaceSame {
         get { Thread.current.threadDictionary[sunKey] as? Int }
         set { if let v = newValue { Thread.current.threadDictionary[sunKey] = v } else { Thread.current.threadDictionary.removeObject(forKey: sunKey) } }
     }
+    /// Karşılaştırmada güncelleme saatleri ve semt listesi de saatteki kadranınki olur (yalnız o iş parçacığında).
+    /// Yoksa yazı genişliği değişip yanındaki ok 1-2 piksel kayıyor, hava değişince kadran boşuna yükleniyordu.
+    static var drawnStart: Date? {
+        get { Thread.current.threadDictionary["kadran.start"] as? Date }
+        set { if let v = newValue { Thread.current.threadDictionary["kadran.start"] = v } else { Thread.current.threadDictionary.removeObject(forKey: "kadran.start") } }
+    }
+    static var drawnCities: [String]? {
+        get { Thread.current.threadDictionary["kadran.cities"] as? [String] }
+        set { if let v = newValue { Thread.current.threadDictionary["kadran.cities"] = v } else { Thread.current.threadDictionary.removeObject(forKey: "kadran.cities") } }
+    }
     static var clock: Int { let t = Templates.now(); return t.h * 60 + t.m }
     /// Güneşin çizileceği dakika
     static var sunNow: Int { sunMin ?? clock }
@@ -66,11 +76,12 @@ enum FaceSame {
         guard let look = ud.string(forKey: "faceLook"), ud.object(forKey: "faceTpl") as? Int == s.template,
               !(place && (n.hasPrefix("Harita") || n.hasPrefix("Meşhur yer"))) else { done(true); return }
         let was = ud.string(forKey: "faceGeo"), sun = ud.integer(forKey: "faceSunMin"), at = ud.object(forKey: "lastFace") as? Date
+        let start = WxStamp.onFace ? WxStamp.faceStart : nil, towns = LiveText.onFace.cities
         checking = true
         DispatchQueue.global(qos: .userInitiated).async {
-            sunMin = sun
+            sunMin = sun; drawnStart = start; drawnCities = towns.isEmpty ? nil : towns
             let now = autoreleasepool { mark(Renderer.layout(s, photo: ph)) }
-            sunMin = nil
+            sunMin = nil; drawnStart = nil; drawnCities = nil
             DispatchQueue.main.async {
                 checking = false
                 // bu sırada kadran zaten gönderildiyse karar eskidi
@@ -130,6 +141,17 @@ extension FaceCheck {
                 ud.set([61, 61, 3, 3, 0, 0, 0, 0, 2, 2, 2, 2], forKey: "hCodes"); ud.set([9, 9, 8, 8, 7, 7, 6, 6, 5, 5, 4, 4], forKey: "hTemp"); ud.set(88, forKey: "xHum"); ud.set(21, forKey: "xWind")
                 let full = look()
                 base(); ud.set("Çankaya, Kızılay", forKey: "xCity"); let city = look()
+                // saatler sonra: kadran 22:47'de gitti, hava 04:31'de değişti. eski: düzeltmeden önceki karşılaştırma
+                base()
+                let up = Date(timeIntervalSince1970: 1_798_314_420), towns = LiveText.building
+                ud.set(up, forKey: "xAt"); let sent = look()
+                ud.set(up.addingTimeInterval(20_640), forKey: "xAt"); ud.set(63, forKey: "cCode")
+                LiveText.building = ["Mamak, Misket", "Mamak", "Çankaya, Kızılay", "Keçiören"]
+                let old = look() != sent
+                FaceSame.drawnStart = up; FaceSame.drawnCities = towns
+                let fixed = look() != sent
+                FaceSame.drawnStart = nil; FaceSame.drawnCities = nil; LiveText.building = towns
+                if old || fixed { lines.append("SAATSONRA|\(t.name)|eski=\(old)|yeni=\(fixed)|hava=\(wx != a)") }
                 let r = [a == b, wx != a, full != a, city != a, WxStamp.isStamped(Renderer.layout(d, photo: nil))]
                 for i in 0..<5 where r[i] { n[i] += 1 }
                 lines.append("YUKLEME|\(t.template)|\(t.name)|kararli=\(r[0])|hava=\(r[1])|tahmin=\(r[2])|semt=\(r[3])|damga=\(r[4])")
