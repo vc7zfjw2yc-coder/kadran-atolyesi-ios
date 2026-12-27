@@ -365,6 +365,7 @@ extension FaceCheck {
             go(TallFace.tall, "u\(s)") { $0.tallStyle = s }
             go(TallFace.sunset, "g\(s)") { $0.tallStyle = s }
         }
+        for (i, n) in ["Boş tuval", "Klasik", "Mermer", "Dev rakam"].enumerated() { go(n, "f\(i)") { $0.font = 9 } }
         go(TallFace.tall, "kisa") { $0.tallStyle = 6; $0.tallH = 0.2 }
         for i in 1..<TallFace.pals.count { go(TallFace.tall, "z\(i)") { $0.tallStyle = 6; $0.tallBg = i } }
         TallFace.testBg = UIImage(cgImage: PicFace.pic("gb_bg").cgImage)

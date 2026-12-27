@@ -1143,6 +1143,8 @@ struct ContentView: View {
                     row("eye.fill", .blue, "Kadranda görünenler") { panel = .goster }
                     line
                     row("arrow.uturn.backward", .red, "Silinen öğeler", m.d.hidden.isEmpty ? "Yok" : "\(m.d.hidden.count)") { panel = .ogeler }
+                    line
+                    row("applewatch.radiowaves.left.and.right", Color(red: 1, green: 0.45, blue: 0.1), "Saatimi bul") { if !m.busy { m.findWatch() } }
                 }
                 credit
             }

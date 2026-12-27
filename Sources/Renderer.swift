@@ -217,9 +217,9 @@ enum Renderer {
     static let colorNames = ["Mor", "Mavi", "Turuncu", "Yeşil", "Pembe", "Buz", "Kırmızı", "Altın"]
     static let colors: [[CGFloat]] = [[139, 107, 255], [60, 140, 255], [255, 120, 40], [40, 220, 150],
                                       [255, 70, 160], [200, 220, 255], [235, 50, 60], [230, 185, 80]]
-    static let fonts = ["Dar kalın", "Kalın", "Yarı kalın", "İnce", "Dijital", "Klasik", "iPhone", "iPhone ince", "iPhone kalın"]
+    static let fonts = ["Dar kalın", "Kalın", "Yarı kalın", "İnce", "Dijital", "Klasik", "iPhone", "iPhone ince", "iPhone kalın", "iPhone yuvarlak"]
     /// Seçim düğmelerinin sırası: önce iPhone yazıları
-    static let fontOrder = [6, 7, 8, 2, 1, 0, 3, 4, 5]
+    static let fontOrder = [6, 7, 8, 9, 2, 1, 0, 3, 4, 5]
     static func isPhone(_ f: Int) -> Bool { f >= 6 }
     static let fontNames = ["Anton-Regular", "ArchivoBlack-Regular", "FiraSans-SemiBold", "FiraSans-ExtraLight",
                             "AnonymousPro-Bold", "CrimsonText-Bold"]
@@ -248,6 +248,9 @@ enum Renderer {
         case 6: return UIFont.systemFont(ofSize: size, weight: .semibold)
         case 7: return UIFont.systemFont(ofSize: size, weight: size < 40 ? .regular : .light)
         case 8: return UIFont.systemFont(ofSize: size, weight: .bold)
+        case 9:
+            let u = UIFont.systemFont(ofSize: size, weight: .semibold)
+            return u.fontDescriptor.withDesign(.rounded).map { UIFont(descriptor: $0, size: size) } ?? u
         default: break
         }
         if appleFonts {

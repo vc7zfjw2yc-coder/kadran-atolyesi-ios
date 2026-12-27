@@ -225,8 +225,8 @@ struct WatchSettings: View {
                 }
                 Section {
                     Button("Saati şimdi ayarla") { m.syncTime() }.disabled(m.busy)
-                    Button("Saatimi bul (titret)") { m.findWatch() }.disabled(m.busy)
-                } footer: { if m.status.isEmpty || m.status.hasPrefix("Göndermeden önce") { Text("Bulmak için saat 3 kez titrer.") } else { Text(m.status).foregroundColor(m.statusColor) } }
+                    Button("Saatimi bul") { m.findWatch() }.disabled(m.busy)
+                } footer: { if m.status.isEmpty || m.status.hasPrefix("Göndermeden önce") { Text("Saatimi bul: saatte \"Merhaba, Buradayım\" ekranı açılır.") } else { Text(m.status).foregroundColor(m.statusColor) } }
                 Section {
                     link(.arkaplan, "paintbrush.fill", Color(red: 1, green: 0.62, blue: 0.04), AppBackground.names[min(max(0, appBg), AppBackground.names.count - 1)])
                     link(.yedek, "square.and.arrow.up", Color(red: 0.2, green: 0.74, blue: 0.36), "Kadranı dosyaya kaydet ya da gönder")

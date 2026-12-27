@@ -194,21 +194,15 @@ extension Model {
         go(0)
     }
 
-    /// Saatimi bul: saate arka arkaya mesaj gönderir; her biri saati titretir
+    /// Saatimi bul: saatin kendi "Merhaba, Buradayım" ekranını açan komut (KIE OS'taki ile aynı). Saatte "Dur"a basınca kapanır
     func findWatch() {
-        guard let id = deviceId else { status = "Önce saati seç."; return }
-        busy = true; statusColor = Color.tone(0.6); status = "Saat titretiliyor…"
-        func go(_ k: Int) {
-            up.upload(id: id, file: nil, faceId: 0, notice: ("Buradayım!", "Saatini buldun mu? (\(k)/3)")) { ok, _ in
-                if ok && k < 3 { DispatchQueue.main.asyncAfter(deadline: .now() + 3) { go(k + 1) } }
-                else {
-                    self.busy = false
-                    self.status = ok ? "Saat 3 kez titretildi." : "Saate ulaşılamadı; saat menzil dışında ya da kapalı olabilir."
-                    self.statusColor = ok ? Color.okText : Color.badText
-                }
-            }
+        guard deviceId != nil else { status = "Önce saati seç."; statusColor = Color.badText; return }
+        busy = true; statusColor = Color.tone(0.6); status = "Saat aranıyor…"
+        buzzWatch(log: true) { ok in
+            self.busy = false
+            self.status = ok ? "Saatinde \"Merhaba, Buradayım\" açıldı. Bulunca saatte Dur'a bas." : "Saate ulaşılamadı: uzakta, kapalı ya da meşgul olabilir. Yaklaşıp yeniden dene."
+            self.statusColor = ok ? Color.okText : Color.badText
         }
-        go(1)
     }
 
     /// Saatlik: hareketsizlik; sabah: uyku özeti; pazar akşamı: haftalık rapor (hepsi sağlık verisini sessizce okur)
