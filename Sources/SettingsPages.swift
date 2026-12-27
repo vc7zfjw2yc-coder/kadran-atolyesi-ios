@@ -32,7 +32,7 @@ struct WeatherSettings: View {
     @AppStorage("mapSpan") private var mapSpan = 900
     @State private var route = false
 
-    enum Page: String, CaseIterable { case yer, arka, kadran, harita, kayit }
+    enum Page: String, CaseIterable { case yer, arka, kadran, harita, gecmis, kayit }
 
     private var ud: UserDefaults { .standard }
     private func clock(_ k: String) -> String { (ud.object(forKey: k) as? Date).map { $0.formatted(date: .omitted, time: .shortened) } ?? "—" }
@@ -42,7 +42,8 @@ struct WeatherSettings: View {
         case .yer: return "Konum ve semt"
         case .arka: return "Arka planda güncelleme"
         case .kadran: return "Kadranda hava"
-        case .harita: return "Harita ve geçmiş"
+        case .harita: return "Harita ve konum geçmişi"
+        case .gecmis: return "Hava geçmişi"
         case .kayit: return "Kayıtlar"
         }
     }
@@ -63,6 +64,7 @@ struct WeatherSettings: View {
                     link(.kadran, "cloud.sun.fill", Color(red: 1, green: 0.62, blue: 0.04), SkyAuto.enabled ? "Gökyüzü kendiliğinden değişir" : "Gökyüzü sabit")
                     link(.harita, "map.fill", Color(red: 0.35, green: 0.34, blue: 0.84), m.followMap ? "Harita beni takip ediyor" : "Takip kapalı")
                 }
+                Section { link(.gecmis, "calendar", Color(red: 0.96, green: 0.36, blue: 0.3), "Ay ay, gün gün ne olmuş") }
                 Section { link(.kayit, "list.bullet", Color(white: 0.5), "Sorun olursa buraya bak") }
             }
         }
@@ -75,6 +77,7 @@ struct WeatherSettings: View {
             case .arka: backPage
             case .kadran: facePage
             case .harita: mapPage
+            case .gecmis: WxHistoryPage()
             case .kayit: logPage
             }
         }
@@ -162,6 +165,9 @@ struct WeatherSettings: View {
                 if h.isEmpty { Text("Kayıt yok").foregroundColor(.gray) }
                 ForEach(Array(h.reversed().enumerated()), id: \.offset) { x in Text(x.element).font(.footnote.monospacedDigit()) }
             }
+            Section {
+                ForEach(OpLog.months, id: \.self) { k in NavigationLink(WxHistory.title(k)) { OpMonthPage(ym: k) } }
+            } header: { Text("Bütün işlemler, ay ay") } footer: { Text("Kayıtlar silinmez, uygulamayı silene kadar kalır.") }
             Section("Durum") {
                 info("Arka plan kontrolü", clock("keepTick"))
                 info("Konum", clock("keepLoc"))
@@ -324,10 +330,25 @@ struct SettingsShot: View {
         let sub = name.contains("-") ? String(name.split(separator: "-")[1]) : ""
         NavigationView {
             Group {
-                if name.hasPrefix("hava") { WeatherSettings(m: Model.shared, acc: acc, only: WeatherSettings.Page(rawValue: sub)) }
+                if name == "hava-ay" { WxMonthShot() }
+                else if name == "hava-islem" { OpMonthPage(ym: OpLog.months.first ?? "") }
+                else if name.hasPrefix("hava") { WeatherSettings(m: Model.shared, acc: acc, only: WeatherSettings.Page(rawValue: sub)) }
                 else { WatchSettings(m: Model.shared, acc: acc, bgRev: $rev, only: WatchSettings.Page(rawValue: sub)) }
             }
             .navigationTitle(sub.isEmpty ? (name == "hava" ? "Hava ve güncelleme" : "Saat ayarları") : "").navigationBarTitleDisplayMode(.inline)
         }.navigationViewStyle(.stack)
+    }
+}
+
+/// Denetim görüntüsü: geçen ayın sayfası
+private struct WxMonthShot: View {
+    @State private var m: WxHistory.Month?
+    var body: some View {
+        Group { if let m = m { WxMonthPage(month: m) } else { ProgressView() } }
+            .task {
+                await WxHistory.fill(39.94, 32.94)
+                let a = WxHistory.months(WxHistory.all)
+                m = a.count > 1 ? a[1] : a.first
+            }
     }
 }

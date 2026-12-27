@@ -438,6 +438,7 @@ final class Model: ObservableObject {
         var h = UserDefaults.standard.stringArray(forKey: "keepHist") ?? []
         h.append(line); if h.count > 12 { h.removeFirst(h.count - 12) }
         UserDefaults.standard.set(h, forKey: "keepHist")
+        OpLog.add(line.count > 6 ? String(line.dropFirst(6)) : line)
     }
 
     func noteSync() {

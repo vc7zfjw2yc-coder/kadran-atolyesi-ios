@@ -337,6 +337,8 @@ final class WeatherFetcher: NSObject, CLLocationManagerDelegate {
                     d.set(fc, forKey: "xFc")
                     d.set(nums("precipitation_probability_max"), forKey: "xFcPop")   // Hava ekranı: günlük yağış ihtimali
                     d.set(Date(), forKey: "xAt")
+                    WxHistory.note(hi: Int((mx.first ?? 0).rounded()), lo: Int((mn.first ?? 0).rounded()), now: temp, code: dc.first ?? code, place: city)
+                    Task.detached { await WxHistory.fill(lat, lon) }
                     DispatchQueue.main.async { NotificationCenter.default.post(name: Notification.Name("wxSaved"), object: nil) }
                 }
                 let sum = "\(city): \(temp)°C, \(WeatherFetcher.name(code)) (\(Int((mn.first ?? 0).rounded()))° / \(Int((mx.first ?? 0).rounded()))°)"
