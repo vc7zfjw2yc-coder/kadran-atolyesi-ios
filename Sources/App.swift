@@ -34,6 +34,8 @@ struct KadranApp: App {
                 if CommandLine.arguments[i + 1] == "secici" {
                     let v = SmartView(m: Model.shared)
                     NavigationView { FacePick(faces: v.faces, last: true, design: Model.shared.d, cache: ThumbCache(), pick: .constant(AutoFace.last)) }.navigationViewStyle(.stack)
+                } else if SettingsShot.has(CommandLine.arguments[i + 1]) {
+                    SettingsShot(name: CommandLine.arguments[i + 1])
                 } else {
                     SmartView(m: Model.shared, only: SmartView.Page(rawValue: CommandLine.arguments[i + 1]))
                 }
@@ -952,8 +954,6 @@ final class Model: ObservableObject {
 }
 
 struct ContentView: View {
-    @State private var showRoute = false
-    @AppStorage("mapSpan") private var mapSpan = 900
     @StateObject var m = Model.shared
     @Environment(\.scenePhase) var phase
     @State var showDevices = false
@@ -961,7 +961,6 @@ struct ContentView: View {
     @AppStorage("appBg") var appBg = 0
     @AppStorage("widgetOnOpen") var widgetOnOpen = false
     @State var appBgRev = 0
-    @State var bgPick: PhotosPickerItem?
     @State var showTest = false
     @State var pick: PhotosPickerItem?
     @State var drag: CGSize = .zero
@@ -1001,7 +1000,7 @@ struct ContentView: View {
             case .simgeler: return "Simgeler"
             case .ogeler: return "Öğeleri sil ve geri yükle"
             case .takvim: return "Takvim notları"
-            case .hava: return "Hava ve otomatik güncelleme"
+            case .hava: return "Hava ve güncelleme"
             case .ayar: return "Saat ayarları"
             case .rehber: return "Rehber"
             case .sayac: return "Sayaç ve zamanlayıcı"
@@ -1011,8 +1010,6 @@ struct ContentView: View {
     @State var panel: Panel?
     @State var iconTab = 0
     @State var customMin = 25
-    @State var noticeTitle = ""
-    @State var noticeBody = ""
 
     static let violet = Color(red: 0.48, green: 0.36, blue: 1)
     static let cardFill = Color.tone(0.13).opacity(0.94)
@@ -1327,15 +1324,17 @@ struct ContentView: View {
         }
     }
 
-    var lastBgText: String {
-        guard let t = m.lastSync else { return "\nHenüz otomatik güncelleme yapılmadı." }
-        let f = DateFormatter(); f.locale = Locale(identifier: "tr_TR"); f.dateFormat = "d MMM HH:mm"
-        return "\nSon güncelleme: " + f.string(from: t)
-    }
-
-
     func panelSheet(_ p: Panel) -> some View {
         NavigationView {
+            if p == .hava || p == .ayar {
+                Group {
+                    if p == .hava { WeatherSettings(m: m, acc: acc) } else {
+                        WatchSettings(m: m, acc: acc, bgRev: $appBgRev, testFile: { panel = nil; DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { showTest = true } })
+                    }
+                }
+                .navigationTitle(p.title).navigationBarTitleDisplayMode(.inline)
+                .toolbar { Button("Bitti") { panel = nil } }
+            } else {
             VStack(spacing: 0) {
                 // önizleme sabit: aşağı kaydırınca da üstte görünür kalır
                 if [.sablon, .arka, .goster, .baglanti, .pil, .simgeler, .ogeler, .sayac].contains(p), let img = m.preview {
@@ -1358,7 +1357,9 @@ struct ContentView: View {
             .background(AppBackground(index: appBg, rev: appBgRev).ignoresSafeArea())
             .navigationTitle(p.title).navigationBarTitleDisplayMode(.inline)
             .toolbar { Button("Bitti") { panel = nil } }
+            }
         }
+        .navigationViewStyle(.stack)
         .sheet(isPresented: $showNotify) { NotifyView(m: m) }
     }
 
@@ -1496,141 +1497,7 @@ struct ContentView: View {
             iconSettings(1)
         case .simgeler:
             simgelerContent
-        case .hava:
-            Toggle("Saati ve hava durumunu otomatik güncelle", isOn: $m.auto).tint(acc)
-            Text("Kadranda yazan yer").font(.subheadline)
-            Picker("", selection: Binding(get: { UserDefaults.standard.integer(forKey: "cityMode") }, set: { UserDefaults.standard.set($0, forKey: "cityMode"); m.send() })) {
-                Text("İlçe").tag(0); Text("Semt").tag(1); Text("İlçe, semt").tag(2)
-            }.pickerStyle(.segmented)
-            Text("Örnek: İlçe → Mamak · Semt → Kayaş · İlçe, semt → Mamak, Kayaş. Semt adı iPhone haritasından gelir; orada yoksa konumun OpenStreetMap'e sorulur, o da bulamazsa ilçe yazar. © OpenStreetMap katkıcıları").font(.footnote).foregroundColor(.gray)
-            Text("Yeni semtleri kadrana kendiliğinden ekle").font(.subheadline)
-            Toggle("Telefon şarjdayken", isOn: Binding(get: { UserDefaults.standard.object(forKey: "placesOnCharge") as? Bool ?? true }, set: { UserDefaults.standard.set($0, forKey: "placesOnCharge"); m.objectWillChange.send() })).tint(acc)
-            Toggle("Gece (02:00–06:00)", isOn: Binding(get: { UserDefaults.standard.object(forKey: "placesAtNight") as? Bool ?? true }, set: { UserDefaults.standard.set($0, forKey: "placesAtNight"); m.objectWillChange.send() })).tint(acc)
-            Text("Açtığın durumda, öğrenilen yeni semtler varsa kadran bir kez yeniden gönderilir (yükleme ekranı bir kez çıkar). İkisi de kapalıysa yalnız Saate gönder'e basınca eklenir.").font(.footnote).foregroundColor(.gray)
-            Toggle("Hava durumunu arka planda canlı tut", isOn: Binding(get: { KeepAwake.on }, set: { KeepAwake.shared.set($0); m.objectWillChange.send() })).tint(acc)
-            Toggle("Gökyüzü kendiliğinden değişsin", isOn: Binding(get: { SkyAuto.enabled }, set: { SkyAuto.enabled = $0; m.objectWillChange.send() })).tint(acc)
-            Text("Gökyüzü değişince, Hava ekranı'nda ayrıca 3 saatte bir ya da kadranın listesinde olmayan bir semtte 3 dakika kalınca kadran arka planda bir kez kendisi yüklenir (saatte kısa süre \"Yükseltiliyor\" çıkar). Kapatırsan eski düzene döner. Gökyüzü hava 4'te gökyüzü zaten yüklemesiz değişir.").font(.footnote).foregroundColor(.gray)
-            if KeepAwake.on {
-                let f: (String) -> String = { k in (UserDefaults.standard.object(forKey: k) as? Date).map { $0.formatted(date: .omitted, time: .shortened) } ?? "—" }
-                Text("Arka plan kontrolü: \(f("keepTick")) · konum: \(f("keepLoc")) · saate son gönderim: \(f("lastSync"))").font(.footnote).foregroundColor(acc)
-                Text("Son durum: " + (UserDefaults.standard.string(forKey: "keepLog") ?? "—")).font(.footnote).foregroundColor(.orange)
-                Text("Uygulama başladı: " + (UserDefaults.standard.string(forKey: "keepLaunch") ?? "—") + (UserDefaults.standard.string(forKey: "keepPrevTick").map { " · önceki çalışmanın son kontrolü: " + $0 } ?? "")).font(.footnote).foregroundColor(.gray)
-                if let g = UserDefaults.standard.string(forKey: "keepGap") {
-                    Text("Son duraklama: " + g).font(.footnote).foregroundColor(Color(red: 1, green: 0.45, blue: 0.45))
-                }
-                if let h = UserDefaults.standard.stringArray(forKey: "keepHist"), !h.isEmpty {
-                    Text("Son kayıtlar (yeniden eskiye):\n" + h.reversed().joined(separator: "\n")).font(.caption.monospacedDigit()).foregroundColor(.gray)
-                }
-                Text(KeepAwake.diag()).font(.footnote).foregroundColor(KeepAwake.diagOK() ? .gray : Color(red: 1, green: 0.45, blue: 0.45))
-                if let st = UserDefaults.standard.string(forKey: "keepStuck") {
-                    Text("Son takılma: " + st).font(.footnote).foregroundColor(Color(red: 1, green: 0.45, blue: 0.45))
-                }
-                Toggle("Deneme: 2 dakikada bir gönder (1 saat)", isOn: Binding(get: { Model.testOn }, set: { on in
-                    if on { UserDefaults.standard.set(Date().addingTimeInterval(3600), forKey: "testUntil") } else { UserDefaults.standard.removeObject(forKey: "testUntil") }
-                    m.objectWillChange.send()
-                })).tint(.orange)
-                if Model.testOn, let u = UserDefaults.standard.object(forKey: "testUntil") as? Date {
-                    Text("Deneme açık: \(u.formatted(date: .omitted, time: .shortened))'e kadar 2 dakikada bir gönderir, sonra 30 dakikaya döner. Uygulamayı arka plana at, saate bak.").font(.footnote).foregroundColor(.orange)
-                }
-            }
-            Text("Açıkken iPhone saate 30 dakikada bir hava gönderir, gece de. Uygulamayı uygulama değiştiriciden yukarı kaydırıp kapatma. Hareket ettiğinde semt değişince kadran hemen yenilenir. Pil biraz daha fazla harcanır.").font(.footnote).foregroundColor(.gray)
-            Toggle("Konum değişince kadranı hemen güncelle", isOn: $m.followCity).tint(acc)
-            if m.followCity {
-                Picker("Ne zaman", selection: Binding(get: { UserDefaults.standard.integer(forKey: "cityWhen") }, set: { UserDefaults.standard.set($0, forKey: "cityWhen"); UserDefaults.standard.set("", forKey: "pendCity"); m.objectWillChange.send() })) {
-                    Text("Hemen").tag(0); Text("Durunca").tag(1)
-                }.pickerStyle(.segmented)
-                Text(UserDefaults.standard.integer(forKey: "cityWhen") == 1
-                     ? "Durunca: araç durduğunda ya da aynı semtte 3 dakika kaldığında güncellenir. Yolda geçtiğin semtler için kadran gönderilmez, pil daha az gider."
-                     : "Hemen: her yeni semtte güncellenir. Hızlı giderken birkaç semt atlanabilir.").font(.footnote).foregroundColor(.gray)
-            }
-            if let mv = UserDefaults.standard.object(forKey: "lastMove") as? Date {
-                Text("iPhone en son konum değişikliği bildirdi: " + { let f = DateFormatter(); f.locale = Locale(identifier: "tr_TR"); f.dateFormat = "d MMM HH:mm"; return f.string(from: mv) }()).font(.footnote).foregroundColor(acc)
-            }
-            Text("Başka bir semte geçtiğinde (yaklaşık 500 m'den fazla) iPhone uygulamayı uyandırır; uygulamaya girmeden kadrandaki konum ve hava yenilenir. Konum izninde \"Her Zaman\" seçilmeli.").font(.footnote).foregroundColor(.gray)
-            Toggle("Uygulama açılınca widget'ı da yenile", isOn: $widgetOnOpen).tint(acc)
-            Text("Kapalıyken ana ekrandaki hava widget'ı sadece kendi zamanında (yaklaşık 30 dakikada bir) yenilenir; üzerindeki ⟳ saati onun kendi çektiği saattir.").font(.footnote).foregroundColor(.gray)
-            Toggle("Kadranda \"Hava güncellendi\" yazısı", isOn: $m.d.showWxTime).tint(acc)
-            if m.d.showWxTime { sizeRow("havasaat", "Yazı boyutu") }
-            Text("Uygulama saate sürekli bağlı kalır. Açılınca, saat yeniden bağlanınca ve arka planda iPhone'un izin verdiği zamanlarda güncellenir. Uygulamayı uygulama değiştiriciden yukarı kaydırıp kapatma." + lastBgText)
-                .font(.footnote).foregroundColor(.gray)
-            Button("Hava durumunu şimdi gönder") { m.sendWeather() }.buttonStyle(Pill()).disabled(m.busy)
-            Toggle("Harita beni takip etsin", isOn: $m.followMap).tint(acc).padding(.top, 8)
-            Text("Harita kadranı seçiliyken yaklaşık her 300–500 m'de bir haritayı yeni konumla saate gönderir. Konum izninde \"Her Zaman\" seçilmeli.")
-                .font(.footnote).foregroundColor(.gray)
-            Picker("Harita ölçeği", selection: $mapSpan) {
-                Text("Mahalle").tag(400); Text("Semt").tag(900); Text("İlçe").tag(2500); Text("Şehir").tag(8000)
-            }.pickerStyle(.segmented).padding(.top, 4)
-            Button("Konum geçmişi") { showRoute = true }.buttonStyle(Pill())
-                .sheet(isPresented: $showRoute) {
-                    if #available(iOS 17.0, *) { RouteView() } else { Text("Konum geçmişi iOS 17 ve üstünde açılır.").padding() }
-                }
-        case .ayar:
-            section("Uygulama arka planı")
-            Text("Karanlık renkte görünür. Rengi Araçlar sayfasından değiştirebilirsin.").font(.footnote).foregroundColor(.gray)
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 10) {
-                    ForEach(0..<AppBackground.names.count, id: \.self) { i in
-                        VStack(spacing: 6) {
-                            AppBackground(index: i, rev: appBgRev, thumb: true).frame(width: 64, height: 96).clipShape(RoundedRectangle(cornerRadius: 14))
-                                .overlay(RoundedRectangle(cornerRadius: 14).stroke(appBg == i ? acc : Color.tone(0.25), lineWidth: appBg == i ? 3 : 1))
-                            Text(AppBackground.names[i]).font(.caption2).foregroundColor(appBg == i ? Color.uiInk : .gray)
-                        }
-                        .onTapGesture { appBg = i }
-                    }
-                }
-            }
-            PhotosPicker(selection: $bgPick, matching: .images) { Label("Kendi fotoğrafını arka plan yap", systemImage: "photo") }
-                .buttonStyle(Pill())
-                .onChange(of: bgPick) { it in
-                    Task {
-                        if let d = try? await it?.loadTransferable(type: Data.self), let ui = UIImage(data: d) {
-                            let small = ui.preparingThumbnail(of: CGSize(width: 900, height: 900 * ui.size.height / max(1, ui.size.width))) ?? ui
-                            try? small.jpegData(compressionQuality: 0.8)?.write(to: AppBackground.photoURL)
-                            await MainActor.run { appBg = AppBackground.names.count - 1; appBgRev += 1 }
-                        }
-                    }
-                }
-            section("Uygulama süresi")
-            Label(AppExpiry.text(), systemImage: "hourglass")
-                .font(.subheadline)
-                .foregroundColor((AppExpiry.date?.timeIntervalSinceNow ?? 1e9) < 86400 ? Color.orange : Color.uiInk)
-            Text("Ücretsiz Apple kimliğiyle yüklenen uygulama 7 gün çalışır. Bitmeden 1 gün ve 2 saat önce telefona hatırlatma gelir.").font(.footnote).foregroundColor(.gray)
-            section("Saat")
-            Toggle("Daima açık ekran", isOn: Binding(get: { m.aod }, set: { m.setAOD($0) })).tint(acc).disabled(m.busy)
-            Button("Saati şimdi ayarla") { m.syncTime() }.buttonStyle(Pill()).disabled(m.busy)
-            section("Ayar bulucu (deneme)")
-            Text("Parlaklık, bileği uyandır, ekran zaman aşımı gibi ayarların saate nasıl gönderildiğini bulmak için: 1) Oku'ya bas. 2) Saatin kendi menüsünden TEK bir ayarı değiştir (ör. parlaklık). 3) Tekrar Oku'ya bas. Değişen satırlar turuncu olur; ekran görüntüsünü Claude'a gönder.")
-                .font(.footnote).foregroundColor(.gray)
-            Button(m.busy ? "Okunuyor…" : "Oku") { m.probeSettings() }.buttonStyle(Pill()).disabled(m.busy)
-            if !m.probe.isEmpty {
-                let changed = m.probe.filter { m.probePrev[$0.0] != nil && m.probePrev[$0.0] != $0.1 }
-                if !m.probePrev.isEmpty {
-                    Text(changed.isEmpty ? "Değişen yok" : "Değişen: " + changed.map { "\($0.0) \(m.probePrev[$0.0] ?? "") → \($0.1)" }.joined(separator: ", "))
-                        .font(.footnote.monospaced()).foregroundColor(.orange)
-                }
-                Text(m.probe.map { "\($0.0)=\($0.1)" }.joined(separator: "  "))
-                    .font(.caption2.monospaced()).foregroundColor(Color.tone(0.6)).textSelection(.enabled)
-            }
-            section("Saatimi bul")
-            Button("Saati titret") { m.findWatch() }.buttonStyle(Pill(fill: Color(red: 0.48, green: 0.36, blue: 1))).disabled(m.busy)
-            Text("Saat 3 kez titrer ve ekranında \"Buradayım!\" yazar. Saat menzil içinde olmalı.").font(.footnote).foregroundColor(.gray)
-            section("Profil")
-            ProfileView(m: m)
-            section("Yedekle ve paylaş")
-            BackupView(m: m)
-            section("Bildirimler")
-            Button("Saatte bütün bildirimleri aç") { NotifyApps.off = []; m.enableNotifications() }.buttonStyle(Pill()).disabled(m.busy)
-            Text("Uygulama uygulama bildirim açıp kapatmayı KIE OS'tan yap; saat bu ayarı aklında tutar, sonra KIE OS'u kapatabilirsin. iPhone'da Ayarlar › Bluetooth › Ks Pro › \"Sistem Bildirimlerini Paylaş\" de açık olmalı.")
-                .font(.footnote).foregroundColor(.gray)
-            section("Bildirimi başka simgeyle göster")
-            IconNoticeRow(m: m)
-            section("Saate mesaj gönder")
-            TextField("Başlık", text: $noticeTitle).textFieldStyle(.roundedBorder)
-            TextField("Mesaj", text: $noticeBody).textFieldStyle(.roundedBorder)
-            Button("Saate gönder") { m.sendNotice(noticeTitle.isEmpty ? "Kadran Atölyesi" : noticeTitle, noticeBody) }
-                .buttonStyle(Pill(fill: Color(red: 0.48, green: 0.36, blue: 1))).disabled(m.busy || noticeBody.isEmpty)
-            Button("Test dosyası gönder") { panel = nil; DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { showTest = true } }.buttonStyle(Pill()).disabled(m.busy)
-            if !m.status.isEmpty { Text(m.status).font(.footnote).foregroundColor(m.statusColor) }
+        case .hava, .ayar: EmptyView()   // SettingsPages.swift
         case .sayac:
             section("Kadranda sayaç")
             Toggle("Sayacı kadranda göster", isOn: Binding(get: { m.d.showCounter }, set: { on in

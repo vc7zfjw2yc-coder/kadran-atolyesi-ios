@@ -1,0 +1,333 @@
+import SwiftUI
+import PhotosUI
+
+/// Ayar satırı: simge, ad ve altında neyin seçili olduğu
+private struct SetRow: View {
+    let icon: String, color: Color, title: String, note: String
+    var body: some View {
+        HStack(spacing: 13) {
+            Image(systemName: icon).font(.system(size: 15, weight: .semibold)).foregroundColor(.white)
+                .frame(width: 32, height: 32).background(RoundedRectangle(cornerRadius: 8.5).fill(color))
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                if !note.isEmpty { Text(note).font(.footnote).foregroundColor(.gray).lineLimit(1) }
+            }
+        }.padding(.vertical, 3)
+    }
+}
+private let red2 = Color(red: 0.92, green: 0.3, blue: 0.3)
+
+// MARK: - Hava ve otomatik güncelleme
+
+/// Ana sayfada yalnız ana anahtar ve bölümler; ayrıntılar kendi sayfasında. Design: Ali Kıyak
+struct WeatherSettings: View {
+    @ObservedObject var m: Model
+    let acc: Color
+    var only: Page? = nil
+    @AppStorage("cityMode") private var cityMode = 0
+    @AppStorage("cityWhen") private var cityWhen = 0
+    @AppStorage("placesOnCharge") private var onCharge = true
+    @AppStorage("placesAtNight") private var atNight = true
+    @AppStorage("widgetOnOpen") private var widgetOnOpen = false
+    @AppStorage("mapSpan") private var mapSpan = 900
+    @State private var route = false
+
+    enum Page: String, CaseIterable { case yer, arka, kadran, harita, kayit }
+
+    private var ud: UserDefaults { .standard }
+    private func clock(_ k: String) -> String { (ud.object(forKey: k) as? Date).map { $0.formatted(date: .omitted, time: .shortened) } ?? "—" }
+
+    func title(_ p: Page) -> String {
+        switch p {
+        case .yer: return "Konum ve semt"
+        case .arka: return "Arka planda güncelleme"
+        case .kadran: return "Kadranda hava"
+        case .harita: return "Harita ve geçmiş"
+        case .kayit: return "Kayıtlar"
+        }
+    }
+    private func link(_ p: Page, _ icon: String, _ c: Color, _ note: String) -> some View {
+        NavigationLink { page(p) } label: { SetRow(icon: icon, color: c, title: title(p), note: note) }
+    }
+
+    var body: some View {
+        if let p = only { page(p) } else {
+            Form {
+                Section {
+                    Toggle("Otomatik güncelle", isOn: $m.auto).tint(acc)
+                    Button("Şimdi güncelle") { m.sendWeather() }.disabled(m.busy)
+                } footer: { Text("Saat ve hava yarım saatte bir yenilenir. Son güncelleme: \(clock("lastSync"))") }
+                Section {
+                    link(.yer, "location.fill", .blue, ["İlçe", "Semt", "İlçe, semt"][min(2, max(0, cityMode))] + (m.followCity ? " · yer değişince yenilenir" : ""))
+                    link(.arka, "arrow.triangle.2.circlepath", Color(red: 0.2, green: 0.74, blue: 0.36), !KeepAwake.on ? "Kapalı" : KeepAwake.diagOK() ? "Açık" : "Açık ama izin eksik")
+                    link(.kadran, "cloud.sun.fill", Color(red: 1, green: 0.62, blue: 0.04), SkyAuto.enabled ? "Gökyüzü kendiliğinden değişir" : "Gökyüzü sabit")
+                    link(.harita, "map.fill", Color(red: 0.35, green: 0.34, blue: 0.84), m.followMap ? "Harita beni takip ediyor" : "Takip kapalı")
+                }
+                Section { link(.kayit, "list.bullet", Color(white: 0.5), "Sorun olursa buraya bak") }
+            }
+        }
+    }
+
+    @ViewBuilder func page(_ p: Page) -> some View {
+        Group {
+            switch p {
+            case .yer: placePage
+            case .arka: backPage
+            case .kadran: facePage
+            case .harita: mapPage
+            case .kayit: logPage
+            }
+        }
+        .navigationTitle(title(p)).navigationBarTitleDisplayMode(.inline)
+    }
+
+    private var placePage: some View {
+        Form {
+            Section {
+                Picker("", selection: Binding(get: { cityMode }, set: { cityMode = $0; m.send() })) {
+                    Text("İlçe").tag(0); Text("Semt").tag(1); Text("İlçe, semt").tag(2)
+                }.pickerStyle(.segmented)
+            } header: { Text("Kadranda yazan yer") } footer: { Text("Örnek: " + ["Mamak", "Kayaş", "Mamak, Kayaş"][min(2, max(0, cityMode))]) }
+            Section {
+                Toggle("Yer değişince güncelle", isOn: $m.followCity).tint(acc)
+                if m.followCity {
+                    Picker("Ne zaman", selection: Binding(get: { cityWhen }, set: { cityWhen = $0; ud.set("", forKey: "pendCity") })) {
+                        Text("Hemen").tag(0); Text("Durunca").tag(1)
+                    }.pickerStyle(.segmented)
+                }
+            } footer: {
+                Text(!m.followCity ? "Kapalıyken yer yalnız normal güncellemede yenilenir."
+                     : cityWhen == 1 ? "Araç durunca ya da aynı semtte 3 dakika kalınca güncellenir. Pil daha az gider. Konum izni \"Her Zaman\" olmalı."
+                     : "Her yeni semtte güncellenir. Konum izni \"Her Zaman\" olmalı.")
+            }
+            Section {
+                Toggle("Telefon şarjdayken", isOn: $onCharge).tint(acc)
+                Toggle("Gece 02:00–06:00", isOn: $atNight).tint(acc)
+            } header: { Text("Yeni semtleri kadrana ekle") } footer: { Text("Yeni semt öğrenildiyse saatte bir kez yükleme ekranı çıkar. İkisi de kapalıysa yalnız \"Saate gönder\"e basınca eklenir.") }
+            Section { } footer: { Text("Semt adı iPhone haritasından, orada yoksa OpenStreetMap'ten gelir. © OpenStreetMap katkıcıları") }
+        }
+    }
+
+    private var backPage: some View {
+        Form {
+            Section {
+                Toggle("Arka planda canlı tut", isOn: Binding(get: { KeepAwake.on }, set: { KeepAwake.shared.set($0); m.objectWillChange.send() })).tint(acc)
+            } footer: { Text("Uygulama kapalıyken de saate hava gönderir. Uygulamayı yukarı kaydırıp kapatma. Pil biraz daha fazla harcanır.") }
+            Section {
+                Text(KeepAwake.diag().replacingOccurrences(of: " · ", with: "\n")).font(.subheadline).foregroundColor(KeepAwake.diagOK() ? .uiInk : red2)
+            } header: { Text("İzinler") } footer: { if !KeepAwake.diagOK() { Text("Konum izni \"Her Zaman\" ve düşük güç modu kapalı olmalı.") } }
+            Section {
+                Toggle("Uygulama açılınca widget'ı da yenile", isOn: $widgetOnOpen).tint(acc)
+            } footer: { Text("Kapalıyken ana ekrandaki widget kendi zamanında, yaklaşık 30 dakikada bir yenilenir.") }
+        }
+    }
+
+    private var facePage: some View {
+        Form {
+            Section {
+                Toggle("Gökyüzü kendiliğinden değişsin", isOn: Binding(get: { SkyAuto.enabled }, set: { SkyAuto.enabled = $0; m.objectWillChange.send() })).tint(acc)
+            } footer: { Text("Gökyüzü resimli kadranlarda hava değişince kadran bir kez yüklenir. Kapatırsan resim aynı kalır. Gökyüzü hava 4 yüklemeden değişir.") }
+            Section {
+                Toggle("\"Hava güncellendi\" yazısı", isOn: $m.d.showWxTime).tint(acc)
+                if m.d.showWxTime {
+                    HStack {
+                        Text("Boyut")
+                        Slider(value: Binding(get: { m.d.size("havasaat") }, set: { m.d.setSize("havasaat", $0) }), in: 0.6...2.0, step: 0.05).tint(acc)
+                        Text("%\(Int(m.d.size("havasaat") * 100))").font(.footnote).foregroundColor(.gray)
+                    }
+                }
+            }
+        }
+    }
+
+    private var mapPage: some View {
+        Form {
+            Section {
+                Toggle("Harita beni takip etsin", isOn: $m.followMap).tint(acc)
+                Picker("Ölçek", selection: $mapSpan) {
+                    Text("Mahalle").tag(400); Text("Semt").tag(900); Text("İlçe").tag(2500); Text("Şehir").tag(8000)
+                }
+            } footer: { Text("Harita kadranı seçiliyken 300–500 metrede bir yenilenir. Konum izni \"Her Zaman\" olmalı.") }
+            Section { Button("Konum geçmişi") { route = true } }
+        }
+        .sheet(isPresented: $route) {
+            if #available(iOS 17.0, *) { RouteView() } else { Text("Konum geçmişi iOS 17 ve üstünde açılır.").padding() }
+        }
+    }
+
+    private var logPage: some View {
+        Form {
+            Section("Son işlemler") {
+                let h = ud.stringArray(forKey: "keepHist") ?? []
+                if h.isEmpty { Text("Kayıt yok").foregroundColor(.gray) }
+                ForEach(Array(h.reversed().enumerated()), id: \.offset) { x in Text(x.element).font(.footnote.monospacedDigit()) }
+            }
+            Section("Durum") {
+                info("Arka plan kontrolü", clock("keepTick"))
+                info("Konum", clock("keepLoc"))
+                info("Saate son gönderim", clock("lastSync"))
+                info("Uygulama başladı", ud.string(forKey: "keepLaunch") ?? "—")
+                if let t = ud.string(forKey: "keepPrevTick") { info("Önceki son kontrol", t) }
+                if let mv = ud.object(forKey: "lastMove") as? Date { info("Son yer değişikliği", { let f = DateFormatter(); f.locale = Locale(identifier: "tr_TR"); f.dateFormat = "d MMM HH:mm"; return f.string(from: mv) }()) }
+                if let g = ud.string(forKey: "keepGap") { Text("Son duraklama: " + g).font(.footnote).foregroundColor(red2) }
+                if let g = ud.string(forKey: "keepStuck") { Text("Son takılma: " + g).font(.footnote).foregroundColor(red2) }
+            }
+            Section {
+                Toggle("Deneme: 2 dakikada bir gönder", isOn: Binding(get: { Model.testOn }, set: { on in
+                    if on { ud.set(Date().addingTimeInterval(3600), forKey: "testUntil") } else { ud.removeObject(forKey: "testUntil") }
+                    m.objectWillChange.send()
+                })).tint(.orange)
+            } footer: { Text("1 saat sonra kendiliğinden kapanır.") }
+        }
+    }
+    private func info(_ a: String, _ b: String) -> some View {
+        HStack { Text(a); Spacer(); Text(b).foregroundColor(.gray).multilineTextAlignment(.trailing) }.font(.subheadline)
+    }
+}
+
+// MARK: - Saat ayarları
+
+struct WatchSettings: View {
+    @ObservedObject var m: Model
+    let acc: Color
+    @Binding var bgRev: Int
+    var testFile: () -> Void = {}
+    var only: Page? = nil
+    @AppStorage("appBg") private var appBg = 0
+    @State private var pick: PhotosPickerItem?
+    @State private var head = ""
+    @State private var text = ""
+
+    enum Page: String, CaseIterable { case aod, bildirim, profil, arkaplan, yedek, bulucu }
+
+    func title(_ p: Page) -> String {
+        switch p {
+        case .aod: return "Daima açık ekran saatleri"
+        case .bildirim: return "Bildirim ve mesaj"
+        case .profil: return "Profil"
+        case .arkaplan: return "Uygulama arka planı"
+        case .yedek: return "Yedekle ve paylaş"
+        case .bulucu: return "Deneme araçları"
+        }
+    }
+    private func link(_ p: Page, _ icon: String, _ c: Color, _ note: String) -> some View {
+        NavigationLink { page(p) } label: { SetRow(icon: icon, color: c, title: title(p), note: note) }
+    }
+
+    var body: some View {
+        if let p = only { page(p) } else {
+            Form {
+                Section("Saat") {
+                    Toggle("Daima açık ekran", isOn: Binding(get: { m.aod }, set: { m.setAOD($0) })).tint(acc).disabled(m.busy)
+                    link(.aod, "clock.fill", Color(red: 0.35, green: 0.34, blue: 0.84), ChargeClock.summary)
+                    link(.bildirim, "bell.fill", Color(red: 0.96, green: 0.26, blue: 0.35), "Bildirimleri aç, saate mesaj gönder")
+                    link(.profil, "person.fill", Color(red: 0.1, green: 0.55, blue: 0.96), "Yaş, boy, kilo")
+                }
+                Section {
+                    Button("Saati şimdi ayarla") { m.syncTime() }.disabled(m.busy)
+                    Button("Saatimi bul (titret)") { m.findWatch() }.disabled(m.busy)
+                } footer: { if m.status.isEmpty || m.status.hasPrefix("Göndermeden önce") { Text("Bulmak için saat 3 kez titrer.") } else { Text(m.status).foregroundColor(m.statusColor) } }
+                Section {
+                    link(.arkaplan, "paintbrush.fill", Color(red: 1, green: 0.62, blue: 0.04), AppBackground.names[min(max(0, appBg), AppBackground.names.count - 1)])
+                    link(.yedek, "square.and.arrow.up", Color(red: 0.2, green: 0.74, blue: 0.36), "Kadranı dosyaya kaydet ya da gönder")
+                } header: { Text("Uygulama") } footer: {
+                    Text(AppExpiry.text() + "\nBitmeden 1 gün ve 2 saat önce hatırlatılır.")
+                        .foregroundColor((AppExpiry.date?.timeIntervalSinceNow ?? 1e9) < 86400 ? .orange : .gray)
+                }
+                Section { link(.bulucu, "wrench.fill", Color(white: 0.5), "Normal kullanımda gerekmez") }
+            }
+        }
+    }
+
+    @ViewBuilder func page(_ p: Page) -> some View {
+        Group {
+            switch p {
+            case .aod: Form { ChargeClockRows(acc: acc) }
+            case .bildirim: noticePage
+            case .profil: Form { Section { ProfileView(m: m) } }
+            case .arkaplan: backPage
+            case .yedek: Form { Section { BackupView(m: m) } }
+            case .bulucu: probePage
+            }
+        }
+        .navigationTitle(title(p)).navigationBarTitleDisplayMode(.inline)
+    }
+
+    private var noticePage: some View {
+        Form {
+            Section {
+                Button("Saatte bütün bildirimleri aç") { NotifyApps.off = []; m.enableNotifications() }.disabled(m.busy)
+            } footer: { Text("Tek tek uygulama seçmek için KIE OS'u kullan. iPhone'da Ayarlar › Bluetooth › Ks Pro › \"Sistem Bildirimlerini Paylaş\" açık olmalı.") }
+            Section("Saate mesaj gönder") {
+                TextField("Başlık", text: $head)
+                TextField("Mesaj", text: $text)
+                Button("Gönder") { m.sendNotice(head.isEmpty ? "Kadran Atölyesi" : head, text) }.disabled(m.busy || text.isEmpty)
+                if !m.status.isEmpty { Text(m.status).font(.footnote).foregroundColor(m.statusColor) }
+            }
+            Section("Bildirimi başka simgeyle göster") { IconNoticeRow(m: m) }
+        }
+    }
+
+    private var backPage: some View {
+        Form {
+            Section {
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 4), spacing: 12) {
+                    ForEach(0..<AppBackground.names.count, id: \.self) { i in
+                        VStack(spacing: 6) {
+                            AppBackground(index: i, rev: bgRev, thumb: true).frame(width: 64, height: 96).clipShape(RoundedRectangle(cornerRadius: 14))
+                                .overlay(RoundedRectangle(cornerRadius: 14).stroke(appBg == i ? acc : Color.tone(0.25), lineWidth: appBg == i ? 3 : 1))
+                            Text(AppBackground.names[i]).font(.caption2).foregroundColor(appBg == i ? Color.uiInk : .gray).lineLimit(1).minimumScaleFactor(0.7)
+                        }
+                        .onTapGesture { appBg = i }
+                    }
+                }.padding(.vertical, 6)
+                PhotosPicker(selection: $pick, matching: .images) { Label("Kendi fotoğrafımı seç", systemImage: "photo") }
+            } footer: { Text("Karanlık renkte görünür. Rengi Araçlar sayfasından değiştirebilirsin.") }
+        }
+        .onChange(of: pick) { it in
+            Task {
+                if let d = try? await it?.loadTransferable(type: Data.self), let ui = UIImage(data: d) {
+                    let small = ui.preparingThumbnail(of: CGSize(width: 900, height: 900 * ui.size.height / max(1, ui.size.width))) ?? ui
+                    try? small.jpegData(compressionQuality: 0.8)?.write(to: AppBackground.photoURL)
+                    await MainActor.run { appBg = AppBackground.names.count - 1; bgRev += 1 }
+                }
+            }
+        }
+    }
+
+    private var probePage: some View {
+        Form {
+            Section {
+                Button(m.busy ? "Okunuyor…" : "Saatin ayarlarını oku") { m.probeSettings() }.disabled(m.busy)
+                if !m.probe.isEmpty {
+                    let changed: [(String, String)] = m.probe.filter { m.probePrev[$0.0] != nil && m.probePrev[$0.0] != $0.1 }.map { ($0.0, $0.1) }
+                    if !m.probePrev.isEmpty {
+                        Text(changed.isEmpty ? "Değişen yok" : "Değişen: " + changed.map { "\($0.0) \(m.probePrev[$0.0] ?? "") → \($0.1)" }.joined(separator: ", "))
+                            .font(.footnote.monospaced()).foregroundColor(.orange)
+                    }
+                    Text(m.probe.map { "\($0.0)=\($0.1)" }.joined(separator: "  "))
+                        .font(.caption2.monospaced()).foregroundColor(Color.tone(0.6)).textSelection(.enabled)
+                }
+            } header: { Text("Ayar bulucu") } footer: { Text("1) Oku. 2) Saatte tek bir ayarı değiştir. 3) Yine oku. Değişen satır turuncu olur, ekran görüntüsünü Claude'a gönder.") }
+            Section { Button("Test dosyası gönder") { testFile() }.disabled(m.busy) }
+        }
+    }
+}
+
+/// Denetimde ekran görüntüsü: -sayfa hava, hava-yer, ayar, ayar-aod …
+struct SettingsShot: View {
+    let name: String
+    @State private var rev = 0
+    private let acc = Color(red: 0.49, green: 0.4, blue: 1)
+    static func has(_ n: String) -> Bool { n.hasPrefix("hava") || n.hasPrefix("ayar") }
+    var body: some View {
+        let sub = name.contains("-") ? String(name.split(separator: "-")[1]) : ""
+        NavigationView {
+            Group {
+                if name.hasPrefix("hava") { WeatherSettings(m: Model.shared, acc: acc, only: WeatherSettings.Page(rawValue: sub)) }
+                else { WatchSettings(m: Model.shared, acc: acc, bgRev: $rev, only: WatchSettings.Page(rawValue: sub)) }
+            }
+            .navigationTitle(sub.isEmpty ? (name == "hava" ? "Hava ve güncelleme" : "Saat ayarları") : "").navigationBarTitleDisplayMode(.inline)
+        }.navigationViewStyle(.stack)
+    }
+}
