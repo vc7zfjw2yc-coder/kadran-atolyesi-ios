@@ -42,12 +42,12 @@ extension ContentView {
         Text(t).font(.footnote).foregroundColor(Color.tone(0.7)).fixedSize(horizontal: false, vertical: true)
     }
     /// Satırın altındaki ek ayarlar
-    func under<V: View>(@ViewBuilder _ v: () -> V) -> some View {
-        VStack(alignment: .leading, spacing: 10, content: v)
-            .frame(maxWidth: .infinity, alignment: .leading).padding(.leading, 59).padding(.trailing, 14).padding(.bottom, 13)
+    func under<V: View>(@ViewBuilder _ v: () -> V) -> AnyView {
+        AnyView(VStack(alignment: .leading, spacing: 10, content: v)
+            .frame(maxWidth: .infinity, alignment: .leading).padding(.leading, 59).padding(.trailing, 14).padding(.bottom, 13))
     }
-    func tg(_ icon: String, _ color: Color, _ title: String, _ on: Binding<Bool>, info: String? = nil) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
+    func tg(_ icon: String, _ color: Color, _ title: String, _ on: Binding<Bool>, info: String? = nil) -> AnyView {
+        AnyView(VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 13) {
                 rowIcon(icon, color)
                 HStack(spacing: 2) {
@@ -67,10 +67,11 @@ extension ContentView {
             }
             .padding(.horizontal, 14).frame(height: 56)
             if let t = info, infoOpen.contains(title) { under { hint(t) } }
-        }
+        })
     }
 
-    @ViewBuilder var showPage: some View {
+    var showPage: AnyView { AnyView(showPageBody) }
+    @ViewBuilder private var showPageBody: some View {
         switch showTab {
         case 1: textPage
         case 2: sizePage
@@ -79,7 +80,8 @@ extension ContentView {
         }
     }
 
-    @ViewBuilder var showToggles: some View {
+    var showToggles: AnyView { AnyView(showTogglesBody) }
+    @ViewBuilder private var showTogglesBody: some View {
         if (Gallery.name(m.d.template) ?? "").hasPrefix("Meşhur yer") { landmarkCard }
         if Glass.isGlass(m.d.template), !Glass.scenes.contains(Gallery.name(m.d.template) ?? "") { glassCard }
         VStack(alignment: .leading, spacing: 10) {
@@ -100,7 +102,8 @@ extension ContentView {
             .font(.caption).foregroundColor(.gray).padding(.horizontal, 6)
     }
 
-    var landmarkCard: some View {
+    var landmarkCard: AnyView { AnyView(landmarkCardBody) }
+    private var landmarkCardBody: some View {
         VStack(alignment: .leading, spacing: 10) {
             group("Meşhur yer")
             card {
@@ -190,7 +193,8 @@ extension ContentView {
         }
     }
 
-    var textPage: some View {
+    var textPage: AnyView { AnyView(textPageBody) }
+    private var textPageBody: some View {
         VStack(alignment: .leading, spacing: 10) {
             group("Kadrana yazı (1 saat)")
             card { NoteRows(acc: ContentView.violet).padding(14) }
@@ -214,7 +218,8 @@ extension ContentView {
         if Gallery.name(m.d.template) == "Takvimli yığın" { a.append(("takvim", "Takvim yazıları")) }
         return a
     }
-    var sizePage: some View {
+    var sizePage: AnyView { AnyView(sizePageBody) }
+    private var sizePageBody: some View {
         let list = sizeList
         return VStack(spacing: 10) {
             card {
