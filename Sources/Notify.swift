@@ -58,8 +58,9 @@ enum NotifyApps {
     static func bit(_ i: Int) -> Int { found[i] ?? (i + 1) }
 
     static func clear(_ bits: [Int]) -> [UInt8] {
-        var m: [UInt8] = [0xff, 0xff, 0xff, 0xff, 0xff, 0x00, 0xff, 0xff]
-        for b in bits where b >= 0 && b < 64 { m[b / 8] &= ~UInt8(1 << (b % 8)) }
+        var m: [UInt8] = [0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff]
+        // 6. bayt kadran seçer (bkz. BuiltinFaces): bildirim için kullanılmaz
+        for b in bits where b >= 0 && b < 64 && b / 8 != 5 { m[b / 8] &= ~UInt8(1 << (b % 8)) }
         return m
     }
     /// Kapalı uygulamaların bitleri 0, geri kalan her şey (bilinmeyen bitler dahil) KIE OS'taki gibi açık

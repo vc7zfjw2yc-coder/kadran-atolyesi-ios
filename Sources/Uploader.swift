@@ -354,8 +354,8 @@ final class Uploader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
             _ = try waitCmd(0x01, 5)
         }
         if notifyAll {
-            // KIE OS kaydından: 0x05 = uygulama bildirim izinleri (KIE OS'un gönderdiğinin aynısı: hepsi açık)
-            try cmd(p, cw, 0x05, 0x71, notifyMask ?? [0xff, 0xff, 0xff, 0xff, 0xff, 0x00, 0xff, 0xff])
+            // 6. bayt saatin hazır kadranının sırasıymış (27.12.2026 kaydı): 0 gönderince saat kendi kadranına geçiyordu, ff dokunmaz
+            try cmd(p, cw, 0x05, 0x71, notifyMask ?? [0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff])
             _ = try waitCmd(0x01, 5)
         }
         if let n = notice {
