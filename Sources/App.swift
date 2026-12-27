@@ -1047,8 +1047,9 @@ struct ContentView: View {
                 .overlay(RoundedRectangle(cornerRadius: 8.5).fill(LinearGradient(colors: [Color.white.opacity(0.2), Color.black.opacity(0.06)], startPoint: .top, endPoint: .bottom))))
     }
     var line: some View { Rectangle().fill(Color.tone(0.24)).frame(height: 0.7).padding(.leading, 59) }
-    func card<V: View>(@ViewBuilder _ v: () -> V) -> some View {
-        VStack(spacing: 0, content: v).background(RoundedRectangle(cornerRadius: 20).fill(ContentView.cardFill))
+    /// AnyView: iç içe türler çok büyüyünce iPhone'un 1 MB'lık yığını taşıyor ve sayfa açılırken uygulama kapanıyordu
+    func card<V: View>(@ViewBuilder _ v: () -> V) -> AnyView {
+        AnyView(VStack(spacing: 0, content: v).background(RoundedRectangle(cornerRadius: 20).fill(ContentView.cardFill)))
     }
 
     @State var tab = 0
@@ -1097,7 +1098,8 @@ struct ContentView: View {
     }
 
     // 1. sekme: kadranı seç, düzenle, gönder
-    var faceTab: some View {
+    var faceTab: AnyView { AnyView(faceTabBody) }
+    private var faceTabBody: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
                 HStack {
@@ -1202,7 +1204,8 @@ struct ContentView: View {
     }
 
     // 2. sekme: saatin kendisi
-    var watchTab: some View {
+    var watchTab: AnyView { AnyView(watchTabBody) }
+    private var watchTabBody: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 10) {
                 header("Saatim")
@@ -1239,7 +1242,8 @@ struct ContentView: View {
     }
 
     // 3. sekme: günlük işler
-    var toolsTab: some View {
+    var toolsTab: AnyView { AnyView(toolsTabBody) }
+    private var toolsTabBody: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 10) {
                 header("Araçlar")
@@ -1355,7 +1359,8 @@ struct ContentView: View {
         DispatchQueue.main.asyncAfter(deadline: .now() + 2) { panel = p }
     }
 
-    func panelSheet(_ p: Panel) -> some View {
+    func panelSheet(_ p: Panel) -> AnyView { AnyView(panelSheetBody(p)) }
+    private func panelSheetBody(_ p: Panel) -> some View {
         NavigationView {
             if p == .hava || p == .ayar {
                 Group {
@@ -1394,7 +1399,8 @@ struct ContentView: View {
         .sheet(isPresented: $showNotify) { NotifyView(m: m) }
     }
 
-    @ViewBuilder func iconSettings(_ t: Int) -> some View {
+    func iconSettings(_ t: Int) -> AnyView { AnyView(iconSettingsBody(t)) }
+    @ViewBuilder private func iconSettingsBody(_ t: Int) -> some View {
         switch t {
         case 0:
                 Toggle("Bağlantı simgesini göster", isOn: $m.d.showLink).tint(acc)
@@ -1491,7 +1497,8 @@ struct ContentView: View {
             iconSettings(iconTab)
     }
 
-    @ViewBuilder func panelContent(_ p: Panel) -> some View {
+    func panelContent(_ p: Panel) -> AnyView { AnyView(panelContentBody(p)) }
+    @ViewBuilder private func panelContentBody(_ p: Panel) -> some View {
         switch p {
         case .sablon where TallFace.list.contains(Gallery.name(m.d.template) ?? ""):
             TallRows(m: m, acc: acc)

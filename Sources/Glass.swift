@@ -296,7 +296,8 @@ enum Glass {
 
 /// "Kadranda görünenler" sayfasında arka plan seçimi (yalnız Liquid Glass kadranlarında)
 extension ContentView {
-    var glassCard: some View {
+    var glassCard: AnyView { AnyView(glassCardBody) }
+    private var glassCardBody: some View {
         VStack(alignment: .leading, spacing: 10) {
             group("Arka plan")
             card {
