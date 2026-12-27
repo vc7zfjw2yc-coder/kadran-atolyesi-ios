@@ -126,6 +126,7 @@ enum WxStamp {
                 }
             }
         }
+        if s.offset("havakisa") == (0, 0), SpotMap(L, s, reserve: false).hits(CGRect(x: x, y: y, width: w, height: ws.h).insetBy(dx: 2, dy: 4)) { return addShortFree(&L, s, at) }
         let a = Renderer.Item(4, [arrow], x, y + (ws.h - arrow.h) / 2)
         a.tag = "havakisa"
         L.items.append(a)

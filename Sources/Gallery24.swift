@@ -176,15 +176,15 @@ extension Gallery {
         let ck = whiteClock(44, 170)
         putClock(&L, ck, 34, x: 40)
         liveIcon(&L, 60, W - 100, 22)
-        let td = Renderer.digitSet(Renderer.font(0, 290), amber, amber)
+        let td = Renderer.digitSet(Renderer.font(0, 290 * Renderer.coldScale), amber, amber), cells = Renderer.coldScale < 1 ? 3 : 2
         let minus = Bitmap(td.w, td.h)
         minus.ctx.setFillColor(amber.cgColor)
         minus.ctx.fill(CGRect(x: CGFloat(td.w) * 0.18, y: CGFloat(td.h) * 0.46, width: CGFloat(td.w) * 0.64, height: CGFloat(td.h) * 0.09))
         let t = Renderer.Item(6, td.imgs, 24, 104, type: Weather.typeTemp, align: Align.left, dw: td.w, dh: td.h, sample: 4)
         t.minus = minus; t.tag = "sabit_hava"
         L.items.append(t)
-        let deg = Renderer.textImage(Renderer.font(0, 170), "°", amber)
-        let d = Renderer.Item(4, [deg], 24 + 2 * td.w + 2, 104)
+        let deg = Renderer.textImage(Renderer.font(0, 170 * Renderer.coldScale), "°", amber)
+        let d = Renderer.Item(4, [deg], 24 + cells * td.w + 2, 104)
         d.tag = "sabit_hava"
         L.items.append(d)
         wxWords(&L, x: 44, cy: 412, size: 24, color: .white, align: Align.left)

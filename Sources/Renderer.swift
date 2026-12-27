@@ -776,12 +776,15 @@ enum Renderer {
             let nd = digitSet(font(2, 26), .white, .white)
             let iz = 30
             let pc = textImage(font(2, 20), "%", .white)
+            var room = true   // hiç boş yer yoksa pil başka yazının üstüne binmesin
             if s.offset("pil") == (0, 0) {
                 let w = iz + 11 + pc.w + 3 * nd.w, r = CGRect(x: sp.right - 3 * nd.w - iz - 6, y: sp.y, width: w, height: nd.h), map = SpotMap(L, s)
-                if !map.free(r), let p = map.find(w, nd.h, near: CGPoint(x: r.midX, y: r.midY)) { sp = (right: p.x + 3 * nd.w + iz + 6, y: p.y) }
+                if !map.free(r) {
+                    if let p = map.find(w, nd.h, near: CGPoint(x: r.midX, y: r.midY)) { sp = (right: p.x + 3 * nd.w + iz + 6, y: p.y) } else { room = !map.hits(r) }
+                }
             }
             let ic = icon(2, iz, ui(s)), ix = sp.right - 3 * nd.w - iz - 6, iy = sp.y + nd.h / 2 - iz / 2
-            if (s.batOrder ?? 0) == 1 {
+            if !room { dropped.append("Pil") } else if (s.batOrder ?? 0) == 1 {
                 // 85% [simge]: sayı sağa dayalı, ardından % ve simge (hane sayısı değişse de boşluk sola düşer, görünmez)
                 let nr = ix + 3 * nd.w
                 L.items.append(Item(6, nd.imgs, nr, sp.y, type: DataType.battery, align: Align.right, dw: nd.w, dh: nd.h, sample: 85))
@@ -985,6 +988,7 @@ enum Renderer {
         for it in L.items where it.kind == 6 && it.type == Weather.typeTemp && it.minus == nil && it.imgs.count >= 10 {
             it.minus = minusFor(it.imgs[8], it.dw, it.dh)
         }
+        fitCold(L)
         if !Renderer.bare(s.template) { fixContrast(L, s) }
         // öğe renkleri
         if let tints = s.cv?.tints, !tints.isEmpty, !Renderer.bare(s.template) {   // birebir kadranlarda tasarım renkleri kalır
@@ -1031,6 +1035,7 @@ enum Renderer {
         // arka plana gömülen sabit resimler sayılmaz
         func cnt() -> Int { let b = Renderer.bakeSet(L); return L.items.filter { $0.kind != 8 && !b.contains(ObjectIdentifier($0)) }.count }
         // önce parçalı canlı yazıları tek öğeye indir, sonra semti sabit yap; yine sığmıyorsa canlı cevapsızdan vazgeç (eski yöntemle gelir)
+        if cnt() > 15 { sink(&L) }
         if cnt() > 15 { LiveText.mergeMissed(&L) }
         if cnt() > 15 { WxStamp.mergeShort(&L) }
         if cnt() > 15, L.items.contains(where: { $0.tag == "cevapsiz" }) {
@@ -1164,7 +1169,7 @@ enum Renderer {
             guard x1 > x0, y1 > y0 else { return 1 }
             return Double(edge[y1 * sw + x1] - edge[y0 * sw + x1] - edge[y1 * sw + x0] + edge[y0 * sw + x0]) / Double((x1 - x0) * (y1 - y0))
         }
-        guard boxes.contains(where: { $0.intersects(r) }) || ((live || tag == "telsimge") && busy(r) > 0.06) else { return }
+        guard boxes.contains(where: { $0.intersects(r) }) || ((live || tag == "telsimge") && busy(r) > 0.035) else { return }
         if L.items.contains(where: { $0.kind == 8 }) { boxes.append(CGRect(x: W / 2 - 24, y: H / 2 - 24, width: 48, height: 48)) }
         let w = Int(r.width), h = Int(r.height)
         var best: (Double, Int, Int)? = nil

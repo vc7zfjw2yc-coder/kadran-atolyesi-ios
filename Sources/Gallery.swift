@@ -265,7 +265,7 @@ enum Gallery {
             bg.ctx.fill(CGRect(x: 0, y: y, width: W, height: 1))
         }
         let green = col(60, 255, 120)
-        Templates.label(bg, "ali@ks-pro:~$ saat", 4, 22, green, 24, 30)
+        Templates.label(bg, "ali@ks-pro:~$ saat", 4, 22, green, 24, 74)
         Templates.label(bg, "> sistem hazır", 4, 20, col(60, 255, 120, 0.6), 24, CGFloat(H - 70))
         bg.ctx.setFillColor(green.cgColor); bg.ctx.fill(CGRect(x: 200, y: H - 66, width: 12, height: 22))
         var L = Renderer.Layout(bg: bg)
