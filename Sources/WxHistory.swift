@@ -161,6 +161,109 @@ enum OpLog {
     }
 }
 
+extension OpLog {
+    enum Kind { case ok, info, bad }
+    struct Plain: Identifiable {
+        let id: Int; let time: String, title: String, note: String, icon: String, kind: Kind, raw: String
+        var count = 1
+        var color: Color { kind == .ok ? .green : kind == .bad ? .red : .blue }
+    }
+    /// Teknik satırı herkesin anlayacağı cümleye çevirir. nil: gösterilmeye değmez (yalnız teknik ayrıntıda)
+    static func plain(_ t: String) -> (String, String, String, Kind)? {
+        func has(_ s: String) -> Bool { t.contains(s) }
+        // işe yaramayan ara satırlar
+        if has("Gönderim başladı") || has("Atlandı") || has("Simge denemesi") || has("aynısı az önce") || has("Güncelleme saatleri bitiyor") { return nil }
+        // sorunlar (düzeltmesiyle birlikte)
+        if has("Bluetooth izni yok") { return ("Bluetooth izni kapalı", "iPhone Ayarlar › Kadran Atölyesi › Bluetooth'u aç.", "exclamationmark.triangle.fill", .bad) }
+        if has("Bluetooth kapalı") { return ("Telefonun Bluetooth'u kapalıydı", "Açınca kendiliğinden devam eder.", "exclamationmark.triangle.fill", .bad) }
+        if has("Hava alınamadı") || has("hava verisi okunamadı") { return ("Hava bilgisi alınamadı", "İnternet ya da konum yanıt vermedi. Yeniden denenir.", "icloud.slash.fill", .bad) }
+        if has("Sinyal zayıf") { return ("Hava saate gitti, kadran bekliyor", "Telefon uzaktaydı. Yaklaşınca kadran da yenilenir.", "wifi.exclamationmark", .info) }
+        if has("sığmıyor") { return ("Kadran saate sığmadı", "Daha sade bir fotoğraf seç ya da birkaç öğe kaldır.", "exclamationmark.triangle.fill", .bad) }
+        if has("bağlantı kurulamadı") || has("saat bulunamadı") { return ("Saate ulaşılamadı", "Saat uzakta, kapalı ya da şarjı bitmiş olabilir. Yeniden denenir.", "applewatch.slash", .bad) }
+        if has("bağlantı koptu") || has("zaman aşımı") || has("yanıtsız") || has("yanıt vermedi (") || has("onaylamadı") || has("reddetti") { return ("Gönderim yarıda kaldı", "Saat bağlantısı koptu. Yeniden denenir.", "exclamationmark.triangle.fill", .bad) }
+        if has("Önceki iş takıldı") { return ("Uygulama takılmıştı, kendini düzeltti", "Bir şey yapman gerekmez.", "arrow.clockwise", .info) }
+        if has("Saatlik derece eksik") { return ("Saatlik tahmin eksik geldi", "Yeniden istendi.", "icloud", .info) }
+        // cevapsız ve uyarılar
+        if has("Cevapsız") && has("gitmedi") { return ("Cevapsız arama saate gidemedi", "", "phone.down.fill", .bad) }
+        if has("Cevapsız sıfırlandı") { return ("Cevapsız arama sayısı sıfırlandı", "", "phone.fill", .info) }
+        if has("canlı cevapsıza yer yok") { return ("Bu kadranda cevapsız yazısına yer yok", "", "phone.fill", .info) }
+        if has("Cevapsız") { return ("Cevapsız arama saate yazıldı", "", "phone.fill", .ok) }
+        if has("Pil uyarısı") { return has("gitmedi") ? ("Pil uyarısı saate gidemedi", "", "battery.25", .bad) : has("kapatma") || has("bitti") ? ("Pil uyarısı saatten kaldırıldı", "", "battery.75", .ok) : ("Pil uyarısı saate gönderildi", "", "battery.25", .ok) }
+        if has("Simgeli bildirim") { return has("gönderildi") ? ("Bildirim saate gitti", "", "bell.fill", .ok) : ("Bildirim saate gidemedi", "", "bell.slash.fill", .bad) }
+        if has("Saat titretme") { return has("gönderildi") ? ("Saatimi bul çalıştı", "", "applewatch.radiowaves.left.and.right", .ok) : ("Saatimi bul saate ulaşamadı", "", "applewatch.slash", .bad) }
+        // şarj ve ekran
+        if has("Saat şarja takıldı") { return ("Saat şarja takıldı", pct(t), "bolt.fill", .info) }
+        if has("Saat şarjdan alındı") { return ("Saat şarjdan alındı", pct(t), "bolt.slash.fill", .info) }
+        if has("Telefon şarja takıldı") { return ("Telefon şarja takıldı", "", "bolt.fill", .info) }
+        if has("Telefon şarjdan") { return ("Telefon şarjdan çıkarıldı", "", "bolt.slash.fill", .info) }
+        if has("Telefon pili") { return ("Telefonun pili azaldı", "", "battery.25", .info) }
+        if has("Daima açık ekran") { return (has("açıldı") ? "Daima açık ekran açıldı" : "Daima açık ekran kapandı", "Ayarladığın saate göre.", "sun.max.fill", .info) }
+        if has("Gece kadranına") { return ("Gece kadranına geçildi", tail(t), "moon.fill", .info) }
+        if has("Gündüz kadranına") { return ("Gündüz kadranına dönüldü", tail(t), "sun.max.fill", .info) }
+        // yer
+        if has("Çevredeki yerler") || has("Yeni semtler") { return ("Yakındaki semtler öğrenildi", tail(t), "mappin.and.ellipse", .info) }
+        if has("Meşhur yer:") { return ("Meşhur yer resmi değişti", tail(t), "photo", .info) }
+        if has("Semt: ") { return ("Semt adı bulunamadı", "İlçe adı yazılır.", "mappin.slash", .info) }
+        if has("Semt OpenStreetMap") { return ("Semt bulundu", tail(t), "mappin", .info) }
+        if has("3 dk aynı semtte") || has("Durdun (") || has("kadranda hazır") || has("listede yok") || has("hava gidiyor") || has("hava gönderiliyor") {
+            return ("Yer değişti, hava yenileniyor", place(t), "location.fill", .info)
+        }
+        // kadranın yenilenme nedeni
+        if has("Hava değişti") || has("Gökyüzü değişti") || has("tahmin eskidi") { return ("Hava değişti, kadran yenilenecek", "", "cloud.sun.fill", .info) }
+        if has("Gün değişti") { return ("Yeni gün, kadran yenilenecek", "", "calendar", .info) }
+        if has("yenilenecek") || has("kadran gönderiliyor") { return ("Kadran yenilenecek", "", "arrow.clockwise", .info) }
+        // başarı
+        if t.hasPrefix("Tamam") {
+            if has("Saat ayarlandı") { return ("Saatin saati ayarlandı", "", "clock.fill", .ok) }
+            return has(" KB") || has("Kadran") || has("kadran") ? ("Kadran saate yüklendi", "", "checkmark.circle.fill", .ok) : ("Hava saate gönderildi", "", "cloud.sun.fill", .ok)
+        }
+        return nil
+    }
+    private static func pct(_ t: String) -> String { t.range(of: "%[0-9]+", options: .regularExpression).map { "Pil " + t[$0] } ?? "" }
+    private static func clean(_ s: String) -> String { s.replacingOccurrences(of: " ·arka plan", with: "").replacingOccurrences(of: " · arka plan", with: "").trimmingCharacters(in: .whitespaces) }
+    private static func tail(_ t: String) -> String { t.range(of: ": ").map { clean(String(t[$0.upperBound...])) } ?? "" }
+    private static func place(_ t: String) -> String {
+        if let a = t.firstIndex(of: "("), let b = t.firstIndex(of: ")"), a < b, t.hasPrefix("Durdun") || t.hasPrefix("3 dk") { return String(t[t.index(after: a)..<b]) }
+        for k in [": ", " kadranda", " listede"] { if let r = t.range(of: k) { return clean(String(t[..<r.lowerBound])) } }
+        return ""
+    }
+    /// Bir günün satırları (en yeni üstte); art arda aynı olanlar tek satırda toplanır
+    static func plainDay(_ lines: [String]) -> [Plain] {
+        var o: [Plain] = []
+        for (i, l) in lines.enumerated() {
+            let body = String(l.dropFirst(6))
+            guard let p = plain(body) else { continue }
+            if let last = o.last, last.title == p.0, last.note == p.1 { o[o.count - 1].count += 1; continue }
+            o.append(Plain(id: i, time: String(l.prefix(5)), title: p.0, note: p.1, icon: p.2, kind: p.3, raw: body))
+        }
+        return o
+    }
+    static func summary(_ a: [Plain]) -> String {
+        func n(_ t: String) -> Int { a.filter { $0.title == t }.reduce(0) { $0 + $1.count } }
+        var o: [String] = []
+        let wx = n("Hava saate gönderildi"), f = n("Kadran saate yüklendi"), bad = a.filter { $0.kind == .bad }.reduce(0) { $0 + $1.count }
+        if wx > 0 { o.append("Hava \(wx) kez") }
+        if f > 0 { o.append("kadran \(f) kez gitti") } else if wx > 0 { o[0] += " gitti" }
+        o.append(bad == 0 ? "sorun yok" : "\(bad) sorun")
+        return o.joined(separator: ", ")
+    }
+}
+
+struct PlainRow: View {
+    let p: OpLog.Plain
+    var body: some View {
+        HStack(alignment: .top, spacing: 11) {
+            Image(systemName: p.icon).foregroundColor(p.color).frame(width: 24)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(p.title + (p.count > 1 ? " (\(p.count) kez)" : "")).font(.subheadline)
+                if !p.note.isEmpty { Text(p.note).font(.footnote).foregroundColor(.gray) }
+            }
+            Spacer(minLength: 6)
+            Text(p.time).font(.footnote.monospacedDigit()).foregroundColor(.gray)
+        }
+    }
+}
+
 // MARK: - sayfalar
 
 struct WxHistoryPage: View {
@@ -218,17 +321,40 @@ struct WxMonthPage: View {
     let month: WxHistory.Month
     var body: some View {
         Form {
+            Section { Text(story).font(.system(size: 16)).fixedSize(horizontal: false, vertical: true) } header: { Text("Bu ay ne oldu") }
             Section {
+                HStack(spacing: 14) { legend(.orange, "Gündüz"); legend(.blue, "Gece") }.font(.footnote)
                 chart.frame(height: 170).padding(.vertical, 6)
                 info("En sıcak", "\(month.hi.hi)° · \(day(month.hi.d))")
                 info("En soğuk", "\(month.lo.lo)° · \(day(month.lo.d))")
-                info("Ortalama", "\(month.avg)°")
+                info("Ortalama sıcaklık", "\(month.avg)°")
                 info("Yağmurlu / karlı", "\(month.wet) / \(month.snow) gün")
                 info("Toplam yağış", String(format: "%.0f mm", month.mm))
             }
             Section("Gün gün") { ForEach(month.days.reversed()) { row($0) } }
         }
         .navigationTitle(WxHistory.title(month.id)).navigationBarTitleDisplayMode(.inline)
+    }
+    private func legend(_ c: Color, _ t: String) -> some View { HStack(spacing: 5) { Circle().fill(c).frame(width: 8, height: 8); Text(t).foregroundColor(.gray) } }
+    /// Ayın özeti, düz cümlelerle
+    private var story: String {
+        let n = month.days.count
+        var o: [String] = []
+        var kinds: [String] = []
+        if month.clear > 0 { kinds.append("\(month.clear) günü açık") }
+        if month.wet > 0 { kinds.append("\(month.wet) günü yağmurlu") }
+        if month.snow > 0 { kinds.append("\(month.snow) günü karlı") }
+        let rest = n - month.clear - month.wet - month.snow
+        if rest > 0 { kinds.append("\(rest) günü bulutlu") }
+        o.append("Kayıtlı \(n) günün " + kinds.joined(separator: ", ") + " geçti.")
+        o.append("En sıcak gün \(month.hi.hi)° ile \(day(month.hi.d)), en soğuk gece \(month.lo.lo)° ile \(day(month.lo.d)).")
+        // önceki ayla karşılaştır (ikisinde de en az 20 gün varsa)
+        let all = WxHistory.months(WxHistory.all)
+        if n >= 20, let i = all.firstIndex(where: { $0.id == month.id }), i + 1 < all.count, all[i + 1].days.count >= 20 {
+            let d = month.avg - all[i + 1].avg, name = WxHistory.title(all[i + 1].id, year: false)
+            o.append(d == 0 ? "\(name) ayıyla aynı sıcaklıktaydı." : "\(name) ayından ortalama \(abs(d))° daha \(d > 0 ? "sıcaktı" : "soğuktu").")
+        }
+        return o.joined(separator: " ")
     }
     private var chart: some View {
         Chart {
@@ -264,17 +390,24 @@ struct WxMonthPage: View {
 struct OpMonthPage: View {
     let ym: String
     @State private var days: [OpLog.Group] = []
+    @State private var tech = false
     var body: some View {
         Form {
             ForEach(days) { g in
+                let a = OpLog.plainDay(g.lines)
                 Section {
                     DisclosureGroup {
-                        ForEach(Array(g.lines.enumerated()), id: \.offset) { x in Text(x.element).font(.footnote.monospacedDigit()) }
+                        if tech { ForEach(Array(g.lines.enumerated()), id: \.offset) { x in Text(x.element).font(.footnote.monospacedDigit()) } }
+                        else { ForEach(a) { PlainRow(p: $0) } }
                     } label: {
-                        HStack { Text("\(Int(g.id) ?? 0) \(WxHistory.title(ym, year: false))"); Spacer(); Text("\(g.lines.count) işlem").foregroundColor(.gray).font(.footnote) }
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("\(Int(g.id) ?? 0) \(WxHistory.title(ym, year: false))").font(.system(size: 17, weight: .semibold))
+                            Text(OpLog.summary(a)).font(.footnote).foregroundColor(.gray)
+                        }
                     }
                 }
             }
+            Section { Toggle("Teknik ayrıntıyı göster", isOn: $tech) } footer: { Text("Sorun olursa bunu açıp ekran görüntüsünü Claude'a gönder.") }
         }
         .navigationTitle(WxHistory.title(ym)).navigationBarTitleDisplayMode(.inline)
         .onAppear { days = OpLog.days(ym) }

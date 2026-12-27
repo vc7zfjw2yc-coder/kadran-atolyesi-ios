@@ -162,8 +162,9 @@ struct WeatherSettings: View {
         Form {
             Section("Son işlemler") {
                 let h = ud.stringArray(forKey: "keepHist") ?? []
-                if h.isEmpty { Text("Kayıt yok").foregroundColor(.gray) }
-                ForEach(Array(h.reversed().enumerated()), id: \.offset) { x in Text(x.element).font(.footnote.monospacedDigit()) }
+                let a = OpLog.plainDay(h.reversed())
+                if a.isEmpty { Text("Kayıt yok").foregroundColor(.gray) }
+                ForEach(a) { PlainRow(p: $0) }
             }
             Section {
                 ForEach(OpLog.months, id: \.self) { k in NavigationLink(WxHistory.title(k)) { OpMonthPage(ym: k) } }
@@ -334,7 +335,7 @@ struct SettingsShot: View {
         NavigationView {
             Group {
                 if name == "hava-ay" { WxMonthShot() }
-                else if name == "hava-islem" { OpMonthPage(ym: OpLog.months.first ?? "") }
+                else if name == "hava-islem" { OpShot() }
                 else if name.hasPrefix("hava") { WeatherSettings(m: Model.shared, acc: acc, only: WeatherSettings.Page(rawValue: sub)) }
                 else { WatchSettings(m: Model.shared, acc: acc, bgRev: $rev, only: WatchSettings.Page(rawValue: sub)) }
             }
@@ -353,5 +354,17 @@ private struct WxMonthShot: View {
                 let a = WxHistory.months(WxHistory.all)
                 m = a.count > 1 ? a[1] : a.first
             }
+    }
+}
+
+/// Denetim görüntüsü: örnek işlem kayıtları
+private struct OpShot: View {
+    static let lines = ["14:31 Tamam: Hava durumu saate gönderildi. ·arka plan", "14:31 Gönderim başladı (arka planda)", "14:02 Kayaş kadranda hazır: yalnız hava gönderiliyor ·arka plan",
+                        "13:40 Tamam: Kadran ve hava durumu saate gönderildi. [212 KB]", "13:38 Hava değişti: kadran yenilenecek", "13:05 Sinyal zayıf (-88 dBm): yalnız hava gitti, kadran telefon yaklaşınca · arka plan",
+                        "12:30 Hata: bağlantı kurulamadı (zaman aşımı). Saatin ekranını açıp tekrar dene", "12:01 Tamam: Hava durumu saate gönderildi.", "11:31 Tamam: Hava durumu saate gönderildi.",
+                        "10:12 Tamam: Cevapsız (2) gönderildi", "09:20 Saat şarjdan alındı (%96)", "08:05 Hava alınamadı (konum ya da internet yanıt vermedi)", "07:30 Gündüz kadranına dönülüyor: Uzun rakam", "23:59 Atlandı: meşgul"]
+    var body: some View {
+        let a = OpLog.plainDay(OpShot.lines)
+        return Form { Section { ForEach(a) { PlainRow(p: $0) } } header: { Text("27 Aralık") } footer: { Text(OpLog.summary(a)) } }
     }
 }
