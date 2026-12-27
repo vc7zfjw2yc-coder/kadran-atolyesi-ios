@@ -40,7 +40,7 @@ final class WatchSignals: ObservableObject {
         add(Line(id: next, at: Date(), text: text, code: code, ours: busy))
     }
 
-    static let marks = ["Saatte sayacı başlattım", "Saat çaldı", "Saatte Telefonu bul'a bastım"]
+    static let marks = ["Saatte sayacı başlattım", "Saat çaldı", "Saatte Telefonu bul'a bastım", "Saatte egzersizi başlattım", "Saatte egzersizi bitirdim"]
     /// İşaretin 10 saniye çevresinde gelip başka zaman gelmeyen sinyaller
     var verdict: [String] {
         var out: [String] = []
@@ -100,7 +100,8 @@ struct WatchSignalsPage: View {
             step(2, "Saatin kendi Sayaç uygulamasında 1 dakika kur, başlatınca alttaki ilk düğmeye bas.")
             step(3, "Saat çalınca \"Saat çaldı\"ya bas.")
             step(4, "Saatte Telefonu bul varsa ona da bas, sonra üçüncü düğmeye bas.")
-            step(5, "Durdur, sonucu kopyalayıp Claude'a gönder.")
+            step(5, "Bir egzersiz başlat ve bitir, ikisinde de düğmesine bas.")
+            step(6, "Durdur, sonucu kopyalayıp Claude'a gönder.")
         }
         .padding(14).frame(maxWidth: .infinity, alignment: .leading).background(RoundedRectangle(cornerRadius: 20).fill(ContentView.cardFill))
     }
