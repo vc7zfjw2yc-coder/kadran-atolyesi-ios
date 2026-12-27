@@ -139,7 +139,8 @@ enum OpLog {
     private static func file(_ ym: String) -> URL { dir.appendingPathComponent("islem-\(ym).txt") }
     static func add(_ t: String) {
         let k = WxHistory.key.string(from: Date()), c = Calendar.current.dateComponents([.hour, .minute], from: Date())
-        let line = k.suffix(2) + String(format: " %02d:%02d ", c.hour ?? 0, c.minute ?? 0) + t.replacingOccurrences(of: "\n", with: " ") + "\n"
+        let day = String(k.suffix(2)), at = String(format: "%02d:%02d", c.hour ?? 0, c.minute ?? 0)
+        let line: String = "\(day) \(at) \(t.replacingOccurrences(of: "\n", with: " "))\n"
         q.async {
             try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
             let u = file(String(k.prefix(7))), data = Data(line.utf8)

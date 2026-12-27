@@ -98,8 +98,7 @@ enum TallFace {
     }
     /// iPhone'un kendi yazısı (San Francisco). Rakam uzarken yatay çizgiler ve köşeler doğal kalır, yalnız aradaki dik yerler uzar.
     private static func apple(_ st: Int, h: Int, w: CGFloat, maxW: CGFloat) -> Tens {
-        var f = UIFont.systemFont(ofSize: 200, weight: st == 7 ? .light : .semibold)
-        if st == 8, let d = f.fontDescriptor.withDesign(.rounded) { f = UIFont(descriptor: d, size: 200) }
+        let f = UIFont.systemFont(ofSize: 200, weight: st == 7 ? .light : .semibold)
         let ct = f as CTFont
         func glyph(_ t: String) -> CGPath {
             var u = Array(t.utf16), g = [CGGlyph](repeating: 0, count: u.count)
@@ -118,29 +117,6 @@ enum TallFace {
             var keep: [(CGFloat, CGFloat)] = [(lo - 1, lo + ([1, 4, 7].contains(n) ? 0 : th))]
             if let m = mid[n] { keep.append((lo + full * m - th * 0.55, lo + full * m + th * 0.55)) }
             keep.append((hi - (n == 4 ? 0 : th), hi + 1))
-            // yuvarlak yazıda açık uçlar (2, 3, 5, 6, 9) sivrilmesin: ucun yuvarlağı da doğal kalır
-            if st == 8, n != 4 {
-                for c in flat[n] where c.count > 8 {
-                    let ys = c.map { $0.y }, m = ys.count
-                    for i in 0..<m {
-                        // 5 birim öteye bak: yan yana noktalar çok sık, fark görünmüyordu
-                        func far(_ step: Int) -> CGFloat {
-                            var k = i, run: CGFloat = 0
-                            for _ in 0..<m { let q = (k + step + m) % m; run += hypot(c[q].x - c[k].x, c[q].y - c[k].y); k = q; if run >= 5 { break } }
-                            return ys[k]
-                        }
-                        let y = ys[i], up = far(-1), dn = far(1)
-                        guard y > lo + th * 1.4, y < hi - th * 1.4 else { continue }
-                        if let q = mid[n], abs(y - lo - full * q) < th * 1.2 { continue }
-                        let lowTip = y < up - 0.2 && y < dn - 0.2, highTip = y > up + 0.2 && y > dn + 0.2
-                        if lowTip { keep.append((y - 1, y + th * 0.75)) } else if highTip { keep.append((y - th * 0.75, y + 1)) }
-                    }
-                }
-                keep.sort { $0.0 < $1.0 }
-                var one: [(CGFloat, CGFloat)] = []
-                for q in keep { if let l = one.last, q.0 <= l.1 + 2 { one[one.count - 1].1 = max(l.1, q.1) } else { one.append(q) } }
-                keep = one
-            }
             func weight(_ v: CGFloat) -> CGFloat {
                 for i in 1..<keep.count where v > keep[i - 1].1 && v < keep[i].0 {
                     let q = (v - keep[i - 1].1) / (keep[i].0 - keep[i - 1].1), e = min(1, min(q, 1 - q) / 0.42)
@@ -170,7 +146,10 @@ enum TallFace {
 
     // MARK: rakamlar
     /// Kendi rakamımız: w, h dış ölçü, s çizgi kalınlığı
-    private static func own(_ n: Int, _ w: CGFloat, _ h: CGFloat, _ s: CGFloat) -> CGPath {
+    private static func own(_ n: Int, _ w0: CGFloat, _ h0: CGFloat, _ s: CGFloat, round: Bool = false) -> CGPath {
+        let w = w0, h = h0
+        // yuvarlak uçta çizgi yarım kalınlık taşar: kenara dayanan uçlar içeride biter
+        let foot = round ? h0 - s / 2 : h0, side = round ? w0 - s / 2 : w0, zero = round ? s / 2 : 0
         let p = CGMutablePath(), a = s / 2, l = a, r = w - a, t = a, b = h - a, R = (r - l) / 2, m = h * 0.47, pi = CGFloat.pi
         func M(_ x: CGFloat, _ y: CGFloat) { p.move(to: CGPoint(x: x, y: y)) }
         func T(_ x: CGFloat, _ y: CGFloat) { p.addLine(to: CGPoint(x: x, y: y)) }
@@ -185,16 +164,16 @@ enum TallFace {
         func C(_ a: CGFloat, _ b: CGFloat, _ c: CGFloat, _ d: CGFloat, _ x: CGFloat, _ y: CGFloat) { p.addCurve(to: CGPoint(x: x, y: y), control1: CGPoint(x: a, y: b), control2: CGPoint(x: c, y: d)) }
         switch n {
         case 0: M(l, t + R); overLR(t + R); V(b - R); underRL(b - R); p.closeSubpath()
-        case 1: M(l + w * 0.06, t + h * 0.1 + a / 2); T(w * 0.66, t); V(h)
-        case 2: M(l, t + h * 0.27); V(t + R); overLR(t + R); V(max(t + R, t + h * 0.24)); C(r, t + h * 0.42, l + w * 0.04, h * 0.72, l, b); H(w)
+        case 1: M(l + w * 0.06, t + h * 0.1 + a / 2); T(w * 0.66, t); V(foot)
+        case 2: M(l, t + h * 0.27); V(t + R); overLR(t + R); V(max(t + R, t + h * 0.24)); C(r, t + h * 0.42, l + w * 0.04, h * 0.72, l, b); H(side)
         case 3: M(l, t + h * 0.2 + a); V(t + R); overLR(t + R); V(max(t + R, m - R * 0.9)); Q(r, m, l + w * 0.36, m); Q(r, m, r, min(b - R, m + R * 0.9)); V(b - R); underRL(b - R); V(b - h * 0.2 - a)
-        case 4: M(r - w * 0.16, h); V(t); H(r - w * 0.2); T(l, h * 0.72); H(w)
+        case 4: M(r - w * 0.16, foot); V(t); H(r - w * 0.2); T(l, h * 0.72); H(side)
         case 5:
-            M(w, t); H(l + w * 0.04); V(h * 0.42); Q(l + R * 0.7, h * 0.36, l + R, h * 0.36)
+            M(side, t); H(l + w * 0.04); V(h * 0.42); Q(l + R * 0.7, h * 0.36, l + R, h * 0.36)
             p.addArc(center: CGPoint(x: l + R, y: h * 0.36 + R), radius: R, startAngle: -pi / 2, endAngle: 0, clockwise: false)
             V(max(h * 0.36 + R, b - R)); underRL(max(h * 0.36 + R, b - R)); V(b - h * 0.18 - a)
         case 6: M(r, t + h * 0.2 + a); V(t + R); overRL(t + R); V(b - R); underLR(b - R); V(min(b - R, h * 0.42 + R)); overRL(min(b - R, h * 0.42 + R))
-        case 7: M(0, t); H(r); C(r - w * 0.05, h * 0.3, w * 0.42, h * 0.6, w * 0.36, h)
+        case 7: M(zero, t); H(r); C(r - w * 0.05, h * 0.3, w * 0.42, h * 0.6, w * 0.36, foot)
         case 8:
             M(l, t + R); overLR(t + R); V(max(t + R, m - R)); underRL(max(t + R, m - R)); p.closeSubpath()
             M(l, m + R); overLR(m + R); V(max(m + R, b - R)); underRL(max(m + R, b - R)); p.closeSubpath()
@@ -205,13 +184,13 @@ enum TallFace {
     struct Tens { var imgs: [Bitmap]; var cell: Int; var colon: Int; var dot: CGFloat }
     /// On rakam: aynı genişlikte hücreler. w, gap, strokes yalnız kendi rakamımız için; yazı tiplerinde maxW'ye sığdırılır
     static func digits(_ st: Int, h: Int, w: CGFloat, gap: CGFloat, colon: CGFloat, strokes: [CGFloat], maxW: CGFloat) -> Tens {
-        if st < 3 {
-            let s = strokes[st], cell = Int(w + gap)
+        if st < 3 || st == 8 {   // 8: iPhone yuvarlak
+            let s = st == 8 ? strokes[1] * 1.12 : strokes[st], cell = Int(w + gap)
             return Tens(imgs: (0..<10).map { n -> Bitmap in
                 let b = Bitmap(cell, h), c = b.ctx
-                c.setStrokeColor(UIColor.white.cgColor); c.setLineWidth(s); c.setLineJoin(.round); c.setLineCap(.butt)
+                c.setStrokeColor(UIColor.white.cgColor); c.setLineWidth(s); c.setLineJoin(.round); c.setLineCap(st == 8 ? .round : .butt)
                 c.translateBy(x: gap / 2, y: 0)
-                c.addPath(own(n, w, CGFloat(h), s)); c.strokePath()
+                c.addPath(own(n, w, CGFloat(h), s, round: st == 8)); c.strokePath()
                 return b
             }, cell: cell, colon: Int(colon), dot: s * 0.62)
         }
