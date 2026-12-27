@@ -205,13 +205,14 @@ struct WatchSettings: View {
     @State private var head = ""
     @State private var text = ""
 
-    enum Page: String, CaseIterable { case aod, ekran, alarm, bildirim, profil, simge, arkaplan, yedek, bulucu }
+    enum Page: String, CaseIterable { case aod, ekran, alarm, hazir, bildirim, profil, simge, arkaplan, yedek, bulucu }
 
     func title(_ p: Page) -> String {
         switch p {
         case .aod: return "Daima açık ekran saatleri"
         case .ekran: return "Ekran ve ölçümler"
         case .alarm: return "Saat alarmları"
+        case .hazir: return "Saatin hazır kadranları"
         case .bildirim: return "Bildirim ve mesaj"
         case .profil: return "Profil"
         case .simge: return "Uygulama simgesi"
@@ -232,6 +233,7 @@ struct WatchSettings: View {
                     link(.aod, "clock.fill", Color(red: 0.35, green: 0.34, blue: 0.84), ChargeClock.summary)
                     link(.ekran, "sun.max.fill", Color(red: 1, green: 0.62, blue: 0.04), "Parlaklık, ekran süresi, nabız, stres, SpO2")
                     link(.alarm, "alarm.fill", Color(red: 0.2, green: 0.74, blue: 0.36), "Telefon uzaktayken de çalar")
+                    link(.hazir, "square.grid.2x2.fill", Color(red: 0.6, green: 0.3, blue: 0.9), "Yükleme yapmadan geç")
                     link(.bildirim, "bell.fill", Color(red: 0.96, green: 0.26, blue: 0.35), "Bildirimleri aç, saate mesaj gönder")
                     link(.profil, "person.fill", Color(red: 0.1, green: 0.55, blue: 0.96), "Yaş, boy, kilo")
                 }
@@ -258,6 +260,7 @@ struct WatchSettings: View {
             case .aod: Form { ChargeClockRows(acc: acc) }
             case .ekran: WatchPrefsPage(acc: acc)
             case .alarm: WatchAlarmPage(acc: acc)
+            case .hazir: BuiltinFacesPage(acc: acc)
             case .bildirim: noticePage
             case .profil: Form { Section { ProfileView(m: m) } }
             case .simge: AppIconPage(acc: acc)
