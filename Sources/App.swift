@@ -1138,7 +1138,7 @@ struct ContentView: View {
                 card {
                     row("square.grid.2x2.fill", ContentView.violet, "Tema galerisi") { showGallery = true }
                     line
-                    row("textformat", .orange, "Yazı tipi ve renk", Renderer.fonts[min(m.d.font, Renderer.fonts.count - 1)]) { panel = .sablon }
+                    row("textformat", .orange, "Yazı tipi ve renk", TallFace.list.contains(Gallery.name(m.d.template) ?? "") ? TallFace.styles[TallFace.style(m.d)] : Renderer.fonts[min(m.d.font, Renderer.fonts.count - 1)]) { panel = .sablon }
                     line
                     row("eye.fill", .blue, "Kadranda görünenler") { panel = .goster }
                     line
@@ -1462,6 +1462,8 @@ struct ContentView: View {
 
     @ViewBuilder func panelContent(_ p: Panel) -> some View {
         switch p {
+        case .sablon where TallFace.list.contains(Gallery.name(m.d.template) ?? ""):
+            TallRows(m: m, acc: acc)
         case .sablon:
             section("Şablon")
             chips(Renderer.templates, m.d.template) { m.d.template = $0 }
