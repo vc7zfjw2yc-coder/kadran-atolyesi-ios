@@ -2,7 +2,7 @@ import PhotosUI
 import SwiftUI
 
 /// Pomodoro, Koşu programı ve Yapay zekâ kadranı sayfaları. Design: Ali Kıyak
-enum ExtraPage: String, Identifiable { case pomodoro, run, ai; var id: String { rawValue } }
+enum ExtraPage: String, Identifiable { case pomodoro, run, ai, timers; var id: String { rawValue } }
 
 struct ExtraPageView: View {
     let page: ExtraPage
@@ -16,13 +16,14 @@ struct ExtraPageView: View {
                     switch page {
                     case .pomodoro: PomodoroPage()
                     case .run: RunPage()
+                    case .timers: TimersPage()
                     case .ai: AIFacePage(m: m, close: { dismiss() })
                     }
                 }
                 .padding(18)
             }
             .background(Color.uiPage.ignoresSafeArea())
-            .navigationTitle(page == .pomodoro ? "Pomodoro" : page == .run ? "Koşu programı" : "Yapay zekâ kadranı").navigationBarTitleDisplayMode(.inline)
+            .navigationTitle(page == .pomodoro ? "Pomodoro" : page == .run ? "Koşu programı" : page == .timers ? "Sayaçlarım" : "Yapay zekâ kadranı").navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Bitti") { dismiss() } } }
         }
     }
@@ -64,7 +65,7 @@ private struct CoachControls: View {
                 Toggle("Geçişlerde saat titresin", isOn: $buzz).tint(ContentView.violet)
                 Text("Saatte titreşim kapalıyken de titrer, öbür bildirimlerin sessiz kalır. Titrerken saatin kendi \"Buradayım\" ekranı açılır, Dur'a basınca bizim ekran görünür.").font(.footnote).foregroundColor(.gray)
             }
-            if on {
+            if on, Coach.fixed {
                 Button("Durdur") { Coach.stop(); msg = "Durduruldu, kadranın geri yükleniyor." }.buttonStyle(Pill(fill: Color(red: 0.75, green: 0.22, blue: 0.25)))
             } else {
                 Button(working ? "Yükleniyor…" : "Başlat") { go(make) }.buttonStyle(Pill(fill: ContentView.violet)).disabled(working)
@@ -102,7 +103,7 @@ private struct PomodoroPage: View {
                 }
             }
             .frame(width: 200, height: 200).padding(.vertical, 10)
-            if !Coach.active {
+            if !Coach.fixed {
                 Box {
                     Stepper("Çalışma: \(work) dk", value: $work, in: 5...90, step: 5)
                     Stepper("Kısa mola: \(rest) dk", value: $rest, in: 1...30)
@@ -238,6 +239,147 @@ private struct AIFacePage: View {
                 } else { await MainActor.run { msg = "Bu resim açılamadı, başka bir resim seç." } }
             }
         }
+    }
+}
+
+/// Sayaçlarım: her satır ayrı başlar, ayrı durur
+private struct TimersPage: View {
+    @ObservedObject private var track = CoachTracker.shared
+    @AppStorage("coachBuzz") private var buzz = true
+    @AppStorage("coachOn") private var on = false
+    @AppStorage("timNote") private var note = ""
+    @AppStorage("timList") private var stored = Data()   // liste değişince sayfa yenilenir
+    @State private var edit: MyTimer?
+    @State private var working = false
+    init() {}
+
+    private func left(_ d: Date) -> String {
+        let s = max(0, Int(d.timeIntervalSince(track.now).rounded(.up)))
+        return s >= 3600 ? String(format: "%d:%02d:%02d", s / 3600, s / 60 % 60, s % 60) : String(format: "%02d:%02d", s / 60, s % 60)
+    }
+    private func row(_ t: MyTimer) -> some View {
+        HStack(spacing: 12) {
+            Button { if t.end == nil { edit = t } } label: {
+                HStack(spacing: 12) {
+                    Image(systemName: Timers.icons[t.icon % Timers.icons.count]).font(.system(size: 16, weight: .semibold)).foregroundColor(.white)
+                        .frame(width: 34, height: 34).background(RoundedRectangle(cornerRadius: 9).fill(Timers.solid[t.color % Timers.solid.count]))
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(t.name).font(.system(size: 17, weight: .medium)).foregroundColor(.uiInk).lineLimit(1)
+                        Text("\(t.minutes) dk" + (t.end.map { ", kalan " + left($0) } ?? "")).font(.system(size: 14)).monospacedDigit().foregroundColor(.gray)
+                    }
+                    Spacer(minLength: 0)
+                }.contentShape(Rectangle())
+            }.buttonStyle(.plain)
+            Button { if t.end == nil { Timers.start(t.id) } else { Timers.stop(t.id) } } label: {
+                Text(t.end == nil ? "Başlat" : "Durdur").font(.system(size: 15, weight: .semibold)).foregroundColor(t.end == nil ? .white : .uiInk)
+                    .padding(.horizontal, 15).frame(height: 36).background(Capsule().fill(t.end == nil ? ContentView.violet : Color.tone(0.22)))
+            }.buttonStyle(.plain)
+        }
+        .padding(.horizontal, 14).frame(height: 62)
+    }
+    var body: some View {
+        let all = Timers.list, busy = all.contains { $0.end != nil }
+        VStack(alignment: .leading, spacing: 12) {
+            VStack(spacing: 0) {
+                ForEach(all) { t in
+                    if t.id != all.first?.id { Rectangle().fill(Color.tone(0.24)).frame(height: 0.7).padding(.leading, 60) }
+                    row(t)
+                }
+            }
+            .background(RoundedRectangle(cornerRadius: 20).fill(ContentView.cardFill))
+            Button("Sayaç ekle") { edit = MyTimer() }.buttonStyle(Pill())
+            if !note.isEmpty { Text(note).font(.footnote).foregroundColor(.orange) }
+            Box { Toggle("Bitince saat titresin", isOn: $buzz).tint(ContentView.violet) }
+            if !busy {
+                if on, Coach.plan?.kind == .timers {
+                    Button("Saatteki ekranı kapat") { Coach.stop() }.buttonStyle(Pill())
+                } else if !on {
+                    Button(working ? "Yükleniyor…" : "Dene: ekranlar 15 saniyede bir geçsin") {
+                        working = true; note = "Deneme ekranları yükleniyor."
+                        Coach.begin({ Coach.trial(.timers) }) { _, t in working = false; note = t }
+                    }.buttonStyle(Pill()).disabled(working)
+                }
+            }
+            Text("Adını, süresini, simgesini değiştirmek ya da silmek için dururken üstüne dokun. Aynı anda en fazla \(Timers.most) sayaç çalışır. Sayaç başlatınca ve durdurunca saatte bir kez \"Yükseltiliyor\" çıkar, bitince çıkmaz. Uygulamayı yukarı kaydırıp kapatırsan saat titremez, telefona bildirim gelir.").font(.footnote).foregroundColor(.gray)
+        }
+        .sheet(item: $edit) { t in TimerEdit(t: t) }
+    }
+}
+
+struct TimerEdit: View {
+    @State var t: MyTimer
+    @Environment(\.dismiss) private var dismiss
+    init(t: MyTimer) { _t = State(initialValue: t) }
+    private var old: Bool { Timers.list.contains { $0.id == t.id } }
+    private var name: String { t.name.trimmingCharacters(in: .whitespacesAndNewlines) }
+    var body: some View {
+        NavigationView {
+            ScrollView {
+                VStack(spacing: 12) {
+                    Box {
+                        Text("Adı").foregroundColor(.gray)
+                        TextField("Örnek: Yumurta", text: Binding(get: { t.name }, set: { t.name = String($0.prefix(16)) })).font(.system(size: 19))
+                    }
+                    Box { Stepper("Süre: \(t.minutes) dk", value: $t.minutes, in: 1...600) }
+                    Box {
+                        Text("Simge").foregroundColor(.gray)
+                        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 6), spacing: 10) {
+                            ForEach(Timers.icons.indices, id: \.self) { i in
+                                Button { t.icon = i } label: {
+                                    Image(systemName: Timers.icons[i]).font(.system(size: 19)).foregroundColor(t.icon == i ? .white : .uiInk)
+                                        .frame(width: 44, height: 44).background(RoundedRectangle(cornerRadius: 12).fill(t.icon == i ? Timers.solid[t.color % Timers.solid.count] : Color.tone(0.22)))
+                                }.buttonStyle(.plain)
+                            }
+                        }
+                    }
+                    Box {
+                        Text("Renk").foregroundColor(.gray)
+                        HStack(spacing: 14) {
+                            ForEach(Timers.solid.indices, id: \.self) { i in
+                                Button { t.color = i } label: {
+                                    Circle().fill(Timers.solid[i]).frame(width: 34, height: 34).overlay(Circle().stroke(t.color == i ? Color.uiInk : Color.clear, lineWidth: 3))
+                                }.buttonStyle(.plain)
+                            }
+                        }
+                    }
+                    if old { Button("Sayacı sil") { Timers.delete(t.id); dismiss() }.buttonStyle(Pill(fill: Color(red: 0.75, green: 0.22, blue: 0.25))) }
+                }.padding(18)
+            }
+            .background(Color.uiPage.ignoresSafeArea())
+            .navigationTitle(old ? "Sayacı düzenle" : "Sayaç ekle").navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Vazgeç") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) { Button("Kaydet") { t.name = name; Timers.save(t); dismiss() }.disabled(name.isEmpty) }
+            }
+        }
+    }
+}
+
+extension FaceCheck {
+    /// (-sayaclar): sayaç ekranları, dosya boyu ve çizelge
+    static func timers(_ lines: inout [String], _ dir: URL) {
+        UserDefaults.standard.set(8, forKey: "cTemp"); UserDefaults.standard.set(3, forKey: "cCode")
+        let now = Date(), f = DateFormatter(); f.dateFormat = "HH:mm:ss"
+        func t(_ n: String, _ m: Double, _ i: Int, _ c: Int) -> MyTimer { MyTimer(id: n, name: n, minutes: Int(m), icon: i, color: c, end: now.addingTimeInterval(m * 60)) }
+        let sets: [(String, [MyTimer])] = [("bir", [t("Yumurta", 7, 4, 0)]), ("iki", [t("Çay", 15, 0, 0), t("Fırın", 40, 1, 1)]),
+                                          ("dort", [t("Çay", 15, 0, 0), t("Fırın", 15, 1, 1), t("Çamaşır makinesi", 90, 2, 2), t("İlaç", 90.5, 6, 5)])]
+        for (n, a) in sets {
+            let p = Coach.timers(a, now: now), d = Coach.file(p)
+            lines.append("SAYAC|\(n)|ekran=\(p.screens.count)|resim=\(FaceBuilder.lastImageCount)|bayt=\(d.count)|" + p.steps.map { "\($0.screen) \(f.string(from: $0.end)) \($0.spoken)" }.joined(separator: " · "))
+            for i in p.screens.indices { if let png = Coach.picture(p, i).pngData() { try? png.write(to: dir.appendingPathComponent("zz-say-\(n)-\(i).png")) } }
+        }
+        let p = Coach.trial(.timers)
+        lines.append("SAYAC|dene|" + p.steps.map { "\($0.screen) \(f.string(from: $0.end)) \($0.spoken)" }.joined(separator: " · "))
+        // çalışma sırası: başlat, sınır, bitiş, durdur
+        let old = UserDefaults.standard.data(forKey: "timList")
+        UserDefaults.standard.removeObject(forKey: "timList")
+        Timers.save(t("Beş", 5, 0, 0)); var b = Timers.list; for i in 0..<b.count { b[i].end = i < 4 ? now.addingTimeInterval(i == 0 ? -100 : 600) : nil }; Timers.list = b
+        Timers.start("Beş")
+        lines.append("SAYAC|sınır|çalışan=\(Timers.running.count)|\(Timers.note)")
+        Timers.tick()
+        lines.append("SAYAC|bitiş|çalışan=\(Timers.running.map { $0.name })")
+        Timers.delete("Beş"); lines.append("SAYAC|silme|\(Timers.list.map { $0.name })")
+        UserDefaults.standard.set(old, forKey: "timList")
     }
 }
 

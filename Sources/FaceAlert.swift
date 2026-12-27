@@ -103,7 +103,7 @@ enum FaceAlert {
     static func begin(end: Date, kind: BatteryForecast.Kind = .night, test: Bool, _ done: @escaping (Bool, String) -> Void) {
         let m = Model.shared
         guard let id = m.deviceId else { done(false, "Önce saati seç."); return }
-        guard !Coach.active else { done(false, "Pomodoro ya da koşu sürüyor."); return }
+        guard !Coach.active else { done(false, "Saatte Pomodoro, koşu ya da sayaç ekranı duruyor."); return }
         // kadranın içinde gizli uyarı varsa yükleme gerekmez
         if !hosts.isEmpty, LiveText.onFace.alert { beginLive(end: end, kind: kind, test: test, done); return }
         guard !m.busy, !m.up.busy else { done(false, "Saate başka bir şey gönderiliyor, biraz sonra yeniden dene."); return }

@@ -34,6 +34,8 @@ struct KadranApp: App {
                 if CommandLine.arguments[i + 1] == "secici" {
                     let v = SmartView(m: Model.shared)
                     NavigationView { FacePick(faces: v.faces, last: true, design: Model.shared.d, cache: ThumbCache(), pick: .constant(AutoFace.last)) }.navigationViewStyle(.stack)
+                } else if CommandLine.arguments[i + 1] == "sayacekle" {
+                    TimerEdit(t: MyTimer(id: "cay", name: "Yumurta", minutes: 7, icon: 4, color: 0))
                 } else if let p = ExtraPage(rawValue: CommandLine.arguments[i + 1]) {
                     ExtraPageView(page: p, m: Model.shared)
                 } else if SettingsShot.has(CommandLine.arguments[i + 1]) {
@@ -879,7 +881,7 @@ final class Model: ObservableObject {
         if Coach.active {
             busy = false
             UserDefaults.standard.set(true, forKey: "facePending")
-            status = "Pomodoro ya da koşu sürüyor. Bitince kadranın kendiliğinden gider; hemen istersen Araçlar'dan durdur."
+            status = "Saatte Pomodoro, koşu ya da sayaç ekranı duruyor. Bitince kadranın kendiliğinden gider; hemen istersen Araçlar'dan durdur."
             statusColor = Color.badText
             return
         }
@@ -1265,6 +1267,8 @@ struct ContentView: View {
                     row("hourglass", ContentView.violet, "Pomodoro", Coach.active && Coach.plan?.kind == .pomodoro ? "Çalışıyor" : "") { extra = .pomodoro }
                     line
                     row("figure.run", Color(red: 1, green: 0.45, blue: 0.1), "Koşu programı", Coach.active && Coach.plan?.kind == .run ? "Çalışıyor" : "") { extra = .run }
+                    line
+                    row("stopwatch.fill", Color(red: 0.14, green: 0.63, blue: 0.42), "Sayaçlarım", Timers.running.isEmpty ? "" : "\(Timers.running.count) çalışıyor") { extra = .timers }
                 }
                 group("Günlük")
                 card {

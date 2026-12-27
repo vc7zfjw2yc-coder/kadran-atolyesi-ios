@@ -6,13 +6,15 @@ import UserNotifications
 /// küçük hava paketiyle değişir (Gökyüzü hava 4'teki yöntem: tür 21 sayısının 10 değeri), bitince seçili kadran geri gelir.
 /// Bütün zamanlar mutlak saattir: uygulama kapanıp açılsa da doğru aşamadan devam eder. Design: Ali Kıyak
 enum Coach {
-    enum Kind: String, Codable { case pomodoro, run }
+    enum Kind: String, Codable { case pomodoro, run, timers
+        var name: String { self == .run ? "Koşu" : self == .timers ? "Sayaç" : "Pomodoro" }
+    }
     enum Look: Int, Codable { case work, rest, run, walk, done }
 
     /// Saatteki kadranın içinde hazır duran bir ekran
-    struct Screen: Codable, Equatable { var look: Look; var title: String; var sub: String; var part: Double }
+    struct Screen: Codable, Equatable { var look: Look; var title: String; var sub: String; var part: Double; var rows: [Row]? = nil }
     /// Zaman çizelgesi: hangi ekran, ne zaman biter
-    struct Step: Codable { var screen: Int; var end: Date; var spoken: String }
+    struct Step: Codable { var screen: Int; var end: Date; var spoken: String; var key: String? = nil }
     struct Plan: Codable {
         var kind: Kind, test: Bool, screens: [Screen], steps: [Step], start: Date
         var end: Date { steps.last?.end ?? start }
@@ -27,6 +29,8 @@ enum Coach {
     }
     /// Ekranımız saatte (ya da yükleniyor): başka kadran gönderilmez
     static var active: Bool { ud.bool(forKey: "coachOn") }
+    /// Saatte Pomodoro ya da koşu var (sayaç ekranının yerine bunlar gelebilir)
+    static var fixed: Bool { active && plan?.kind != .timers }
     /// Hava paketine konacak değer
     static var value: Int? { active ? ud.integer(forKey: "coachVal") : nil }
     static var vibrate: Bool { ud.object(forKey: "coachBuzz") as? Bool ?? true }
@@ -109,10 +113,11 @@ enum Coach {
 
     /// Dene: üç ekran 15'er saniye
     static func trial(_ kind: Kind) -> Plan {
-        var p = kind == .pomodoro ? pomodoro(Pomo(work: 25, rest: 5, long: 15, rounds: 4)) : running(0)
+        let list = [MyTimer(name: "Çay", minutes: 15, icon: 0, color: 0, end: Date().addingTimeInterval(900)), MyTimer(name: "Fırın", minutes: 40, icon: 1, color: 1, end: Date().addingTimeInterval(2400))]
+        var p = kind == .timers ? timers(list) : kind == .pomodoro ? pomodoro(Pomo(work: 25, rest: 5, long: 15, rounds: 4)) : running(0)
         p.test = true
-        let ids = kind == .pomodoro ? [2, 3, p.screens.count - 1] : [2, 6, 9]
-        p.steps = ids.enumerated().map { Step(screen: $0.element, end: Date().addingTimeInterval(Double($0.offset + 1) * 15), spoken: p.screens[$0.element].title) }
+        let ids = kind == .timers ? [0, 1, 2, 3] : kind == .pomodoro ? [2, 3, p.screens.count - 1] : [2, 6, 9]
+        p.steps = ids.enumerated().map { Step(screen: $0.element, end: Date().addingTimeInterval(Double($0.offset + 1) * 15), spoken: p.screens[$0.element].title, key: kind == .timers && p.screens[$0.element].look == .done ? "dene" : nil) }
         return p
     }
 
@@ -154,6 +159,15 @@ enum Coach {
         L.items.append(d.item(270 + Int(Renderer.advance(f, "%")), base, DataType.battery, Align.left, 82))
 
         // ortadaki üç parça: halka ve simge, başlık, alt yazı. Üçü de aynı sayıya bağlı, 10 hâli var
+        if p.kind == .timers {
+            let h = midH / strips, x = W / 2 - midW / 2
+            for k in 0..<strips {
+                let a = p.screens.map { (s: Screen) -> Bitmap in let b = Bitmap(midW, h); middle(b, s, CGFloat(k * h)); return b }
+                let it = Renderer.Item(6, (0..<10).map { a[min($0, a.count - 1)] }, x, midTop + k * h, type: LiveText.typeCity, align: Align.left, dw: midW, dh: h, sample: screen)
+                it.tag = "sabit_kocluk"
+                L.items.append(it)
+            }
+        } else {
         var rings: [Bitmap] = [], titles: [Bitmap] = [], subs: [Bitmap] = []
         var tz: CGFloat = 62, sz: CGFloat = 29
         while tz > 30, p.screens.contains(where: { Renderer.advance(font(tz, .semibold), $0.title) > 340 }) { tz -= 1 }
@@ -181,6 +195,7 @@ enum Coach {
         put(rings, 184 - R / 2, R, R)
         put(titles, 316 - 58, tw, th)
         put(subs, 358 - 29, tw, sh)
+        }
 
         // saat
         let big = Draw.Digits(font(74, .semibold), .white), colon = 26, x0 = W / 2 - (4 * big.w + colon) / 2
@@ -197,7 +212,9 @@ enum Coach {
     static func begin(_ make: @escaping () -> Plan, _ done: @escaping (Bool, String) -> Void) {
         let m = Model.shared
         guard let id = m.deviceId else { done(false, "Önce saati seç."); return }
-        guard !active, !FaceAlert.active, !FaceAlert.restoring else { done(false, "Saatte geçici bir ekran duruyor, kadranın geri gelince yeniden dene."); return }
+        // sayaç ekranının yerine Pomodoro ya da koşu gelebilir: sayaçlar titreşim ve bildirimle sürer
+        let was = active
+        guard !was || plan?.kind == .timers, !ud.bool(forKey: "coachLoading"), !FaceAlert.active, !FaceAlert.restoring else { done(false, "Saatte geçici bir ekran duruyor, kadranın geri gelince yeniden dene."); return }
         guard !m.busy, !m.up.busy else { done(false, "Saate başka bir şey gönderiliyor, biraz sonra yeniden dene."); return }
         guard let wx = ud.data(forKey: "lastWx") else { done(false, "Önce kadranını bir kez Saate gönder: ekranlar hava paketiyle değişiyor."); return }
         let first = make()
@@ -213,10 +230,10 @@ enum Coach {
                 m.up.upload(id: id, file: data, faceId: FaceBuilder.crc16(data), weather: pack) { ok, t in
                     m.busy = false
                     ud.set(false, forKey: "coachLoading")
-                    Model.keepLog((first.kind == .run ? "Koşu ekranı" : "Pomodoro ekranı") + (ok ? " gönderildi [\(data.count / 1024) KB]" : " gitmedi: " + t))
+                    Model.keepLog(first.kind.name + " ekranı" + (ok ? " gönderildi [\(data.count / 1024) KB]" : " gitmedi: " + t))
                     guard ok else {
                         if m.progress > 0 { ud.set(true, forKey: "faceBroken") }
-                        ud.set(false, forKey: "coachOn"); CoachTracker.shared.stop()
+                        if was { release() } else { ud.set(false, forKey: "coachOn"); quit() }
                         done(false, "Ekran gitmedi: " + t)
                         return
                     }
@@ -231,7 +248,8 @@ enum Coach {
                     plan = p
                     ud.set(p.steps.first?.screen ?? 0, forKey: "coachSent"); ud.set(0, forKey: "coachStep")
                     backup(p)
-                    if vibrate { m.buzzWatch() }
+                    Timers.notify(p.kind == .timers ? 25 : 0)
+                    if vibrate, p.kind != .timers { m.buzzWatch() }
                     CoachTracker.shared.tick()
                     done(true, p.test ? "Ekranlar saatte 15 saniyede bir değişecek, sonra kadranın geri gelir." : "Başladı.")
                 }
@@ -253,11 +271,12 @@ enum Coach {
         m.up.keep(id: id)
         m.up.upload(id: id, file: nil, faceId: 0, weather: LiveText.patch([UInt8](wx), LiveText.onFace)) { ok, t in
             m.busy = false
-            Model.keepLog((p.kind == .run ? "Koşu: " : "Pomodoro: ") + p.steps[i].spoken + (ok ? "" : " gitmedi: " + t))
+            Model.keepLog(p.kind.name + ": " + p.steps[i].spoken + (ok ? "" : " gitmedi: " + t))
             guard ok, active else { return }
             ud.set(v, forKey: "coachSent"); ud.set(i, forKey: "coachStep")
             UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: ["kocluk-\(i)"])
-            if vibrate { m.buzzWatch() }
+            if let k = p.steps[i].key { Timers.cancel([k]) }
+            if vibrate, p.kind != .timers || p.steps[i].key != nil { m.buzzWatch() }
         }
     }
     private static var lastTry = Date.distantPast
@@ -265,7 +284,7 @@ enum Coach {
     /// Yedek: geçiş 25 saniye içinde saate gidemezse telefon bildirimi düşer
     private static func backup(_ p: Plan) {
         let c = UNUserNotificationCenter.current()
-        guard !p.test else { return }
+        guard !p.test, p.kind != .timers else { return }
         c.requestAuthorization(options: [.alert, .sound]) { ok, _ in
             guard ok else { return }
             for i in p.steps.indices.dropFirst() {
@@ -281,7 +300,7 @@ enum Coach {
     static func stop() {
         if ud.bool(forKey: "coachLoading") { ud.set(false, forKey: "coachOn"); return }   // yükleme bitince geri alınır
         guard active else { return }
-        Model.keepLog((plan?.kind == .run ? "Koşu" : "Pomodoro") + " durduruldu")
+        Model.keepLog((plan?.kind.name ?? "Ekran") + " durduruldu")
         release()
     }
     private static func finish() {
@@ -300,10 +319,17 @@ enum Coach {
         ud.set(false, forKey: "coachOn")
         ud.set(true, forKey: "faRestore"); ud.set(Date(), forKey: "faReleased")
         for k in [0.5, 63, 128, 200] { DispatchQueue.main.asyncAfter(deadline: .now() + k) { if FaceAlert.restoring, !active { Model.shared.autoSync() } } }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 240) { if !active { CoachTracker.shared.stop() } }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 240) { if !active { quit() } }
+        if !Timers.running.isEmpty { Timers.notify(0) }
+    }
+    /// Çalışan sayaç varsa saniyelik saat sürer, yoksa konum ve saat kapanır
+    static func quit() {
+        guard !active else { return }
+        if Timers.running.isEmpty { CoachTracker.shared.stop() } else { CoachTracker.shared.start(.timers, route: false) }
     }
     /// Uygulama yeniden açıldı: yarım kalan yükleme sayılmaz, süren plan devam eder
     static func resume() {
+        if !Timers.running.isEmpty { CoachTracker.shared.ensure() }
         guard active else { return }
         if ud.bool(forKey: "coachLoading") || plan == nil { ud.set(false, forKey: "coachLoading"); release(); return }
         CoachTracker.shared.start(plan?.kind ?? .pomodoro, route: ud.object(forKey: "runRoute") as? Bool ?? true)
@@ -337,7 +363,9 @@ final class CoachTracker: NSObject, ObservableObject, CLLocationManagerDelegate 
         lm.allowsBackgroundLocationUpdates = true
         lm.startUpdatingLocation()
     }
-    func tick() { now = Date(); Coach.tick() }
+    /// Sayaç başladı: saat zaten işliyorsa (koşu sürerken) dokunma
+    func ensure() { if timer == nil { start(.timers, route: false) } }
+    func tick() { now = Date(); Coach.tick(); Timers.tick() }
     func stop() {
         timer?.cancel(); timer = nil
         lm.stopUpdatingLocation(); counting = false
