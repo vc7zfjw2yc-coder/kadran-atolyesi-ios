@@ -439,10 +439,10 @@ extension FaceCheck {
         if let u = Bundle.main.url(forResource: "hw_gunduz_parcali", withExtension: "jpg") { AIFace.testPhoto = UIImage(contentsOfFile: u.path) }
         guard let t = Gallery.all.first(where: { $0.name == AIFace.name })?.template else { lines.append("KOC|yapay|YOK"); return }
         for (i, v) in [8, -12, 24].enumerated() {
-            ud.set(v, forKey: "cTemp")
+            ud.set(v, forKey: "cTemp"); ud.set(Date(), forKey: "xAt")
             var d = Design(); d.template = t; d.aiPlace = i; d.showWxTime = false; d.showLoc = true; d.showMissed = true
             let L = Renderer.layout(d, photo: nil), size = Renderer.buildFile(d, photo: nil).count
-            lines.append("KOC|yapay|\(i)|no=\(FaceNumber.of(t) ?? 0)|öğe=\(live(L))|resim=\(FaceBuilder.lastImageCount)|bayt=\(size)|küçültme=\(Renderer.lastSqueeze)|düşen=\(Renderer.lastDropped.joined(separator: ","))")
+            lines.append("KOC|yapay|\(i)|no=\(FaceNumber.of(t) ?? 0)|öğe=\(live(L))|resim=\(FaceBuilder.lastImageCount)|bayt=\(size)|küçültme=\(Renderer.lastSqueeze)|düşen=\(Renderer.lastDropped.joined(separator: ","))|damga=\(WxStamp.isStamped(L))")
             save(L, "koc-yapay-\(i)")
         }
         AIFace.testPhoto = nil

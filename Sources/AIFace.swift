@@ -36,7 +36,7 @@ enum AIFace {
                 c.setFillColor(UIColor(white: 0, alpha: a * q * q * (3 - 2 * q)).cgColor); c.fill(CGRect(x: 0, y: y, width: W, height: 1))
             }
         }
-        shade(CGFloat(yb) - 18, 120, 0.42); shade(CGFloat(yr) - 10, 62, 0.36)
+        shade(CGFloat(yb) - 18, 120, 0.42); shade(CGFloat(yr) + (place == 0 ? -26 : 6), 80, 0.36)
 
         var L = Renderer.Layout(bg: bg)
         func font(_ z: CGFloat, _ w: UIFont.Weight) -> UIFont { UIFont.systemFont(ofSize: z, weight: w) }
@@ -71,6 +71,17 @@ enum AIFace {
         let tp = d.item(right, yr, Weather.typeTemp, Align.right, now)
         tp.tag = "sabit_hava"; L.items.append(tp)
         Renderer.drawText(bg, "°", f, CGFloat(right), CGFloat(yr), .white)
+        // havanın güncellendiği saat: havanın altında, hava en alttaysa üstünde. Kadran yüklenmeden değişir
+        if let at = ud.object(forKey: "xAt") as? Date {
+            let ws = WxStamp.timeParts(font(22, .medium), .white, split: true)
+            let mid = (82 - cold + right + 10) / 2, ux = mid - (22 + ws.w) / 2, uy = place == 0 ? yr - 45 : yr + 24
+            Gallery.symAny(bg, ["arrow.clockwise"], 17, .white, cx: CGFloat(ux + 9), cy: CGFloat(uy))
+            for p in ws.parts {
+                let it = Renderer.Item(5, p.imgs, ux + 22 + p.dx, uy - ws.h / 2, type: Weather.typeIcon, sample: WxStamp.slotAt(at, WxStamp.layoutStart))
+                it.tag = "havakisa"
+                L.items.append(it)
+            }
+        }
         c.setStrokeColor(UIColor.white.cgColor); c.setLineWidth(2.6)
         let by = CGFloat(yr) - 20
         c.addPath(UIBezierPath(roundedRect: CGRect(x: 217, y: by, width: 38, height: 20), cornerRadius: 6).cgPath); c.strokePath()
