@@ -132,7 +132,7 @@ enum Timers {
 
 /// Saatte Telefonu bul'a basılınca: telefonu çaldırır ya da seçilen sayacı başlatır (yeniden basınca durdurur)
 enum WatchFind {
-    static let ring = "cal", off = "yok"
+    static let ring = "cal", off = "yok", workout = "egzersiz"
     private static var ud: UserDefaults { .standard }
     static var action: String { ud.string(forKey: "findAct") ?? ring }
     private static var last = Date.distantPast
@@ -146,6 +146,7 @@ enum WatchFind {
         last = Date()
         let a = action
         guard a != off else { return }
+        if a == workout { WorkoutTracker.shared.toggle(); return }
         if let t = Timers.list.first(where: { $0.id == a }) {
             if t.end == nil { Timers.start(t.id) } else { Timers.stop(t.id) }
             return

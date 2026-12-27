@@ -34,6 +34,8 @@ struct KadranApp: App {
                 if CommandLine.arguments[i + 1] == "secici" {
                     let v = SmartView(m: Model.shared)
                     NavigationView { FacePick(faces: v.faces, last: true, design: Model.shared.d, cache: ThumbCache(), pick: .constant(AutoFace.last)) }.navigationViewStyle(.stack)
+                } else if CommandLine.arguments[i + 1] == "egzdetay", let w = WorkoutLog.all.first {
+                    NavigationView { WorkoutDetail(w: w) }.navigationViewStyle(.stack)
                 } else if CommandLine.arguments[i + 1] == "sinyal" {
                     NavigationView { WatchSignalsPage() }.navigationViewStyle(.stack).onAppear { WatchSignals.sample() }
                 } else if CommandLine.arguments[i + 1] == "sayacekle" {
@@ -243,7 +245,7 @@ final class Model: ObservableObject {
         }
         if followMap || followCity { follow.start() }
         render()
-        DispatchQueue.main.asyncAfter(deadline: .now() + 2) { Coach.resume() }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2) { Coach.resume(); WorkoutTracker.shared.resume() }
         DispatchQueue.main.asyncAfter(deadline: .now() + 3) { Nearby.refresh() }
     }
 
@@ -1271,6 +1273,8 @@ struct ContentView: View {
                     row("figure.run", Color(red: 1, green: 0.45, blue: 0.1), "Koşu programı", Coach.active && Coach.plan?.kind == .run ? "Çalışıyor" : "") { extra = .run }
                     line
                     row("stopwatch.fill", Color(red: 0.14, green: 0.63, blue: 0.42), "Sayaçlarım", Timers.running.isEmpty ? "" : "\(Timers.running.count) çalışıyor") { extra = .timers }
+                    line
+                    row("figure.walk.motion", .pink, "Egzersiz", WorkoutTracker.shared.on ? "Kaydediliyor" : "Rota ve mesafe") { extra = .workout }
                 }
                 group("Günlük")
                 card {

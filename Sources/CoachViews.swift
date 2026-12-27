@@ -2,7 +2,7 @@ import PhotosUI
 import SwiftUI
 
 /// Pomodoro, Koşu programı ve Yapay zekâ kadranı sayfaları. Design: Ali Kıyak
-enum ExtraPage: String, Identifiable { case pomodoro, run, ai, timers; var id: String { rawValue } }
+enum ExtraPage: String, Identifiable { case pomodoro, run, ai, timers, workout; var id: String { rawValue } }
 
 struct ExtraPageView: View {
     let page: ExtraPage
@@ -17,13 +17,14 @@ struct ExtraPageView: View {
                     case .pomodoro: PomodoroPage()
                     case .run: RunPage()
                     case .timers: TimersPage()
+                    case .workout: WorkoutPage()
                     case .ai: AIFacePage(m: m, close: { dismiss() })
                     }
                 }
                 .padding(18)
             }
             .background(Color.uiPage.ignoresSafeArea())
-            .navigationTitle(page == .pomodoro ? "Pomodoro" : page == .run ? "Koşu programı" : page == .timers ? "Sayaçlarım" : "Yapay zekâ kadranı").navigationBarTitleDisplayMode(.inline)
+            .navigationTitle(page == .pomodoro ? "Pomodoro" : page == .run ? "Koşu programı" : page == .timers ? "Sayaçlarım" : page == .workout ? "Egzersiz" : "Yapay zekâ kadranı").navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Bitti") { dismiss() } } }
         }
     }
@@ -299,9 +300,10 @@ private struct TimersPage: View {
                 HStack {
                     Text("Saatte Telefonu bul'a basınca").fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 8)
-                    Picker("Saatte Telefonu bul'a basınca", selection: Binding(get: { all.contains { $0.id == find } || find == WatchFind.off ? find : WatchFind.ring }, set: { find = $0 })) {
+                    Picker("Saatte Telefonu bul'a basınca", selection: Binding(get: { all.contains { $0.id == find } || find == WatchFind.off || find == WatchFind.workout ? find : WatchFind.ring }, set: { find = $0 })) {
                         Text("Telefon çalsın").tag(WatchFind.ring)
                         ForEach(all) { t in Text(t.name + " başlasın").tag(t.id) }
+                        Text("Egzersiz başlasın").tag(WatchFind.workout)
                         Text("Bir şey olmasın").tag(WatchFind.off)
                     }.labelsHidden().tint(ContentView.violet)
                 }
