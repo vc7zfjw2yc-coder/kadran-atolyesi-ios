@@ -40,6 +40,17 @@ struct HealthView: View {
             .background(RoundedRectangle(cornerRadius: 18).fill(HealthUI.cardBg))
             .overlay(RoundedRectangle(cornerRadius: 18).stroke(Color.uiInk.opacity(0.06)))
     }
+    func num(_ v: Int?) -> String { v.map { "\($0)" } ?? "--" }
+    /// En yüksek, en düşük ve son ölçümün zamanı
+    func marks(_ c: HealthLog.Card) -> [String] {
+        var o = ["Maks.: " + num(c.top), "Minimum: " + num(c.low)]
+        if let d = c.at {
+            let f = DateFormatter(); f.locale = Locale(identifier: "tr_TR")
+            f.dateFormat = Calendar.current.isDateInToday(d) ? "HH:mm" : "d MMM HH:mm"
+            o.append(f.string(from: d))
+        }
+        return o
+    }
     func title(_ icon: String, _ t: String, _ c: Color) -> some View {
         HStack(spacing: 8) {
             Image(systemName: icon).font(.system(size: 20, weight: .bold)).foregroundColor(c)
@@ -81,6 +92,7 @@ struct HealthView: View {
         let prevNight = HealthLog.night(endingOn: cal.date(byAdding: .day, value: -1, to: Date())!)
         let prevAsleep = prevNight.filter { $0.stage != 2 }.reduce(0.0) { $0 + $1.end.timeIntervalSince($1.start) }
         let sm = Int(asleep / 60)
+        let heart = HealthLog.heartCard, oxygen = HealthLog.oxygenCard, stress = HealthLog.stressCard
         NavigationView {
             ScrollView {
                 VStack(spacing: 0) {
@@ -126,19 +138,18 @@ struct HealthView: View {
 
                     // KARTLAR
                     LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
-                        gaugeCard("heart.fill", "Nabız", Color(red: 1, green: 0.27, blue: 0.2), value: "--", unit: "bpm", full: false,
-                                  lines: ["Maks.: --", "Minimum: --"])
+                        gaugeCard("heart.fill", "Nabız", Color(red: 1, green: 0.27, blue: 0.2), value: num(heart.last), unit: "bpm", full: false, lines: marks(heart))
                         Button { showSleep = true } label: {
                             gaugeCard("moon.fill", "Uyumak", HealthUI.deep, value: night.isEmpty ? "--" : "\(sm / 60):\(String(format: "%02d", sm % 60))", unit: "Saat", full: true,
                                       lines: night.isEmpty ? ["Kayıt yok"] : [prevAsleep > 0 ? (asleep >= prevAsleep ? "dünden daha fazla" : "dünden daha az") : "Dün gece",
                                                                                "\(sm / 60)saat\(sm % 60)dakika"])
                         }
                         .buttonStyle(.plain)
-                        gaugeCard("drop.fill", "SpO2", HealthUI.pink, value: "--", unit: "", full: true, lines: ["Maks.: --", "Minimum: --"])
-                        gaugeCard("gauge.medium", "Stres", Color(red: 0.2, green: 0.8, blue: 0.4), value: "--", unit: "", full: false, lines: ["Maks.: --", "Minimum: --"])
+                        gaugeCard("drop.fill", "SpO2", HealthUI.pink, value: oxygen.last.map { "%\($0)" } ?? "--", unit: "", full: true, lines: marks(oxygen))
+                        gaugeCard("gauge.medium", "Stres", Color(red: 0.2, green: 0.8, blue: 0.4), value: num(stress.last), unit: "", full: false, lines: marks(stress))
                     }
                     .padding(16)
-                    Text("Nabız, SpO2 ve stres geçmişi henüz saatten okunamıyor; KIE OS kaydı gelince dolacak.")
+                    Text("Saatte yapılan ölçümler buraya gelir. SpO2 ve stres için önce saatte ölçüm yap, sonra aşağıdaki düğmeye bas. Tıbbi ölçüm değildir.")
                         .font(.caption).foregroundColor(HealthUI.sub).padding(.horizontal, 20)
 
                     Button { m.readHealth() } label: {

@@ -350,6 +350,11 @@ extension FaceCheck {
         func hx(_ a: [UInt8]) -> String { a.map { String(format: "%02x", $0) }.joined() }
         lines.append("EGZ|başlat=\(hx(WatchSport.startPacket(2)) == "01010100010207020100")|bitir=\(hx(WatchSport.statePacket(2)) == "010102")")
         lines.append("EGZ|saniye=\(hx(WatchSport.tick(64)) == "020400000000030400000000050400000000060400000000040440000000")")
+        // KIE OS kaydındaki ölçümler: nabız 70…67, SpO2 98, stres 25
+        func bytes(_ s: String) -> [UInt8] { var o: [UInt8] = [], k = s.startIndex; while k < s.endIndex { let e = s.index(k, offsetBy: 2); o.append(UInt8(s[k..<e], radix: 16)!); k = e }; return o }
+        HealthLog.mergeBody(["01001f6d316b46", "02006a6d316b77", "07006f6d316b82", "0b00fa6d316b43"].map(bytes), ["01002e6d316b000000006200", "02004c6d316b000019000000"].map(bytes))
+        lines.append("EGZ|nabız|\(HealthLog.heartCard)")
+        lines.append("EGZ|spo2|\(HealthLog.oxygenCard)|stres|\(HealthLog.stressCard)")
         let raw = "0001020101050204906d316b0304000000000404b80b00000504000000000604310000000701720804000000000904000000"
         var by: [UInt8] = [], k = raw.startIndex
         while k < raw.endIndex { let e = raw.index(k, offsetBy: 2); by.append(UInt8(raw[k..<e], radix: 16)!); k = e }

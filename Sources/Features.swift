@@ -9,6 +9,9 @@ import PhotosUI
 struct StepRec: Codable, Identifiable { var t: Date; var steps: Int; var id: Date { t } }
 struct SleepRec: Codable, Identifiable { var t: Date; var stage: Int; var id: Date { t } }
 
+struct HeartRec: Codable { var t: Date; var bpm: Int }
+struct BodyRec: Codable { var t: Date; var stress: Int; var spo2: Int }
+
 enum HealthLog {
     static func load<T: Decodable>(_ k: String) -> [T] {
         guard let d = UserDefaults.standard.data(forKey: k), let v = try? JSONDecoder().decode([T].self, from: d) else { return [] }
@@ -38,6 +41,36 @@ enum HealthLog {
         save("hSleep", sl.values.filter { $0.t > cut }.sorted { $0.t < $1.t })
         UserDefaults.standard.set(Date(), forKey: "hAt")
     }
+
+    static var heart: [HeartRec] { load("hHeart") }
+    static var body: [BodyRec] { load("hBody") }
+    /// 0x5b: [sıra 2][zaman 4][nabız 1]   0x5f: [sıra 2][zaman 4][? 2][stres 1][? 1][SpO2 1][? 1]
+    static func mergeBody(_ rawHeart: [[UInt8]], _ rawBody: [[UInt8]]) {
+        let cut = Date().addingTimeInterval(-30 * 86400)
+        var h = Dictionary(heart.map { ($0.t, $0) }, uniquingKeysWith: { a, _ in a })
+        for r in rawHeart where r.count >= 7 && r[6] > 0 && r[6] < 255 {
+            let t = Date(timeIntervalSince1970: TimeInterval(le32(r, 2)))
+            h[t] = HeartRec(t: t, bpm: Int(r[6]))
+        }
+        save("hHeart", h.values.filter { $0.t > cut }.sorted { $0.t < $1.t })
+        var b = Dictionary(body.map { ($0.t, $0) }, uniquingKeysWith: { a, _ in a })
+        for r in rawBody where r.count >= 11 {
+            let t = Date(timeIntervalSince1970: TimeInterval(le32(r, 2)))
+            b[t] = BodyRec(t: t, stress: Int(r[8]), spo2: Int(r[10]) <= 100 ? Int(r[10]) : 0)
+        }
+        save("hBody", b.values.filter { $0.t > cut }.sorted { $0.t < $1.t })
+        Model.shared.objectWillChange.send()
+    }
+    /// Kart: son ölçüm, bugünün en yüksek ve en düşüğü, ölçümün saati
+    struct Card { var last: Int?, top: Int?, low: Int?, at: Date? }
+    static func card(_ a: [(Date, Int)], now: Date = Date()) -> Card {
+        guard let l = a.last else { return Card() }
+        let day = a.filter { Calendar.current.isDate($0.0, inSameDayAs: l.0) }.map { $0.1 }
+        return Card(last: l.1, top: day.max(), low: day.min(), at: l.0)
+    }
+    static var heartCard: Card { card(heart.map { ($0.t, $0.bpm) }) }
+    static var oxygenCard: Card { card(body.filter { $0.spo2 > 0 }.map { ($0.t, $0.spo2) }) }
+    static var stressCard: Card { card(body.filter { $0.stress > 0 }.map { ($0.t, $0.stress) }) }
 
     static func stageName(_ s: Int) -> String {
         switch s { case 0: return "Derin"; case 1: return "Hafif"; case 2: return "Uyanık"; case 5: return "REM"; default: return "Evre \(s)" }

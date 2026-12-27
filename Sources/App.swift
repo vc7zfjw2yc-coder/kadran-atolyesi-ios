@@ -36,6 +36,8 @@ struct KadranApp: App {
                     NavigationView { FacePick(faces: v.faces, last: true, design: Model.shared.d, cache: ThumbCache(), pick: .constant(AutoFace.last)) }.navigationViewStyle(.stack)
                 } else if CommandLine.arguments[i + 1] == "egzdetay", let w = WorkoutLog.all.first {
                     NavigationView { WorkoutDetail(w: w) }.navigationViewStyle(.stack)
+                } else if CommandLine.arguments[i + 1] == "saglik" {
+                    HealthView(m: Model.shared)
                 } else if CommandLine.arguments[i + 1] == "sinyal" {
                     NavigationView { WatchSignalsPage() }.navigationViewStyle(.stack).onAppear { WatchSignals.sample() }
                 } else if CommandLine.arguments[i + 1] == "sayacekle" {

@@ -393,7 +393,21 @@ final class Uploader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
                 try cmd(p, cw, 0x56, 0x70, [0, 0])
                 for _ in 0..<nSleep { guard let r = try? waitCmd(0x56, 4) else { break }; sleep.append(r) }
             }
-            DispatchQueue.main.async { self.onHealth?(steps, sleep) }
+            // kayıt 27.12.2026: 0x5b nabız, 0x5f stres ve SpO2 (sayıları 0x52'nin 5. ve 7. baytında)
+            let nHeart = cnt.count >= 6 ? Int(cnt[4]) | Int(cnt[5]) << 8 : 0
+            let nBody = cnt.count >= 8 ? Int(cnt[6]) | Int(cnt[7]) << 8 : 0
+            var heart: [[UInt8]] = [], body: [[UInt8]] = []
+            if nHeart > 0 {
+                log("Nabız kayıtları alınıyor… (\(nHeart))")
+                try cmd(p, cw, 0x5b, 0x70, [0, 0])
+                for _ in 0..<nHeart { guard let r = try? waitCmd(0x5b, 4) else { break }; heart.append(r) }
+            }
+            if nBody > 0 {
+                log("SpO2 ve stres kayıtları alınıyor… (\(nBody))")
+                try cmd(p, cw, 0x5f, 0x70, [0, 0])
+                for _ in 0..<nBody { guard let r = try? waitCmd(0x5f, 4) else { break }; body.append(r) }
+            }
+            DispatchQueue.main.async { self.onHealth?(steps, sleep); HealthLog.mergeBody(heart, body) }
         }
         if let file = file { try sendFile(p, cw, fc, fd, file, faceId) }
         if let w = weather {
