@@ -562,7 +562,7 @@ extension Gallery {
     static func eclipse(_ s: Design) -> Renderer.Layout {
         let b = Bitmap(W, H)
         let n = Themes.Fbm(30, 3, 221)
-        let cx = 205.0, cy = 220.0, r = 92.0
+        let cx = 205.0, cy = 172.0, r = 92.0
         Themes.paint(b) { x, y in
             let d = hypot(x - cx, y - cy)
             if d < r { return [2, 2, 4] }
@@ -574,7 +574,7 @@ extension Gallery {
             return [4 + 250 * v, 4 + 230 * v, 10 + 200 * v * 0.9]
         }
         Themes.stars(b, 60, 222) { x, y in hypot(x - cx, y - cy) < 200 }
-        return sceneFace(s, b, clockY: 340, top: .white, bottom: col(255, 230, 190), dayCol: col(255, 220, 160))
+        return sceneFace(s, b, clockY: 294, top: .white, bottom: col(255, 230, 190), dayCol: col(255, 220, 160))
     }
 
     static func mars(_ s: Design) -> Renderer.Layout {

@@ -123,7 +123,7 @@ enum LiveText {
         guard on, !list.isEmpty else { return false }
         var fs = size
         var ws = Renderer.wordSet(Renderer.font(2, fs), list, col)
-        while ws.w > maxW, fs > 20 { fs -= 2; ws = Renderer.wordSet(Renderer.font(2, fs), list, col) }
+        while ws.w > maxW, fs > 14 { fs -= 1; ws = Renderer.wordSet(Renderer.font(2, fs), list, col) }
         guard ws.w <= maxW else { return false }
         // kısa adlar da okun hemen yanında başlasın (hazır resimler ortalı çizilir)
         let f = Renderer.font(2, fs)

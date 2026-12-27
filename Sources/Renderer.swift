@@ -770,12 +770,16 @@ enum Renderer {
         defer { if phone { appleFonts = false } }
         // pil açık ama kadranda pil yüzdesi yoksa: simge + sayı ekle (diğer eklerden önce, öncelikli)
         if s.battery && !Renderer.bare(s.template) && !L.items.contains(where: { $0.kind == 6 && $0.type == DataType.battery }) {
-            let sp = L.batSpot ?? (right: W / 2 + 40, y: H - 48)
+            var sp = L.batSpot ?? (right: W / 2 + 40, y: H - 48)
             let firstBat = L.items.count
             let nd = digitSet(font(2, 26), .white, .white)
             let iz = 30
-            let ic = icon(2, iz, ui(s)), ix = sp.right - 3 * nd.w - iz - 6, iy = sp.y + nd.h / 2 - iz / 2
             let pc = textImage(font(2, 20), "%", .white)
+            if s.offset("pil") == (0, 0) {
+                let w = iz + 11 + pc.w + 3 * nd.w, r = CGRect(x: sp.right - 3 * nd.w - iz - 6, y: sp.y, width: w, height: nd.h), map = SpotMap(L, s)
+                if !map.free(r), let p = map.find(w, nd.h, near: CGPoint(x: r.midX, y: r.midY)) { sp = (right: p.x + 3 * nd.w + iz + 6, y: p.y) }
+            }
+            let ic = icon(2, iz, ui(s)), ix = sp.right - 3 * nd.w - iz - 6, iy = sp.y + nd.h / 2 - iz / 2
             if (s.batOrder ?? 0) == 1 {
                 // 85% [simge]: sayı sağa dayalı, ardından % ve simge (hane sayısı değişse de boşluk sola düşer, görünmez)
                 let nr = ix + 3 * nd.w
@@ -809,7 +813,13 @@ enum Renderer {
         }
         if s.showLink && !Renderer.bare(s.template) && !L.items.contains(where: { $0.type == typeLink }) {
             let ic = linkIcons()
-            L.items.append(Item(5, ic, 56, 30, type: typeLink, sample: 1))
+            // başka öğenin üstüne binecekse en yakın boş yere; hiç yer yoksa konmaz
+            var at: (x: Int, y: Int)? = (56, 30)
+            if s.offset("baglanti") == (0, 0) {
+                let map = SpotMap(L, s), r = CGRect(x: 56, y: 30, width: ic[0].w, height: ic[0].h)
+                if !map.free(r) { at = map.find(ic[0].w, ic[0].h, near: CGPoint(x: r.midX, y: r.midY)) }
+            }
+            if let p = at { L.items.append(Item(5, ic, p.x, p.y, type: typeLink, sample: 1)) } else { dropped.append("Bağlantı simgesi") }
         }
         if s.showCounter && !Renderer.bare(s.template) {
             let f = font(2, 24)
@@ -974,6 +984,7 @@ enum Renderer {
         for it in L.items where it.kind == 6 && it.type == Weather.typeTemp && it.minus == nil && it.imgs.count >= 10 {
             it.minus = minusFor(it.imgs[8], it.dw, it.dh)
         }
+        if !Renderer.bare(s.template) { fixContrast(L, s) }
         // öğe renkleri
         if let tints = s.cv?.tints, !tints.isEmpty, !Renderer.bare(s.template) {   // birebir kadranlarda tasarım renkleri kalır
             for g in groups(L) {

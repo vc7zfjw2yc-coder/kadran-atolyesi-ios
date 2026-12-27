@@ -39,7 +39,10 @@ extension Gallery {
         let t = Templates.now()
         let dayW = Renderer.wordSet(Renderer.font(2, size), Renderer.days, wordColor)
         L.items.append(Renderer.Item(5, dayW.imgs, x, y, type: DataType.weekday, sample: t.dow))
-        _ = numberItem(&L, size, numColor, x + dayW.w + 6, y, DataType.day, t.day, Align.left)
+        // sayının yazı çizgisi gün adınınkiyle aynı olsun (İ ve Ğ payı yüzünden sayı yukarıda kalıyordu)
+        let f = Renderer.font(2, size), zh = Renderer.glyphHeight(f, "0")
+        let dy = Int((4 + Renderer.glyphBounds(f, "ÇĞİŞÜAĞ").maxY - (ceil(zh) + 8 + zh) / 2).rounded())
+        _ = numberItem(&L, size, numColor, x + dayW.w + 6, y + dy, DataType.day, t.day, Align.left)
     }
 
     // MARK: İnfograf: ibreli kadran + dört köşede bilgi

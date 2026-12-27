@@ -420,7 +420,7 @@ enum Gallery {
         var L = Renderer.Layout(bg: bg)
         let ck = clk(4, 44, Int(lcd.width) - 24, acc, acc)
         putClock(&L, ck, Int(lcd.midY) - ck.dh / 2)
-        battery(&L, s, CX - 46, Int(lcd.maxY) + 22, UIColor(white: 1, alpha: 0.85))
+        battery(&L, s, CX - 46, 456, UIColor(white: 1, alpha: 0.85))
         hands(&L, hour: sword(16, 92, 18, UIColor(white: 0.9, alpha: 1)), hourLen: 92,
               minute: needle(176, 30, red, 7), minuteLen: 176, second: nil, secondLen: 0, cap: red)
         return L

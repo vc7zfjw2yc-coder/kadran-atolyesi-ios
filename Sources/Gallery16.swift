@@ -54,11 +54,11 @@ extension Gallery {
 
     /// Canlı sıcaklık (sağa dayalı sayı) ve ardından sabit "°C"
     static func liveTempC(_ L: inout Renderer.Layout, font: Int, size: CGFloat, unitSize: CGFloat, color: UIColor, x: Int, cy: Int) {
-        let td = Renderer.digitSet(Renderer.font(font, size), color, color)
+        let full = Renderer.digitSet(Renderer.font(font, size), color, color), td = Renderer.cold(full)
         let minus = Bitmap(td.w, td.h)
         minus.ctx.setFillColor(color.cgColor)
         minus.ctx.fill(CGRect(x: CGFloat(td.w) * 0.18, y: CGFloat(td.h) * 0.46, width: CGFloat(td.w) * 0.64, height: CGFloat(td.h) * 0.09))
-        let right = x + 2 * td.w
+        let right = x + 2 * full.w
         let t = Renderer.Item(6, td.imgs, right, cy - td.h / 2, type: Weather.typeTemp, align: Align.right, dw: td.w, dh: td.h, sample: 24)
         t.minus = minus
         L.items.append(t)
@@ -182,7 +182,7 @@ extension Gallery {
         c.move(to: CGPoint(x: 56, y: 184)); c.addLine(to: CGPoint(x: 354, y: 184)); c.strokePath()
         c.move(to: CGPoint(x: 54, y: 334)); c.addLine(to: CGPoint(x: 352, y: 334)); c.strokePath()
         // alt simgeler: adım ayakkabısı, nabız çizgili kalp
-        let xs: [CGFloat] = [125, CGFloat(CX), 287]
+        let xs: [CGFloat] = [106, CGFloat(CX), 296]   // %100 ve 5 haneli adım birbirine binmesin
         let iy: CGFloat = 364
         symAny(bg, ["shoe.fill", "shoeprints.fill", "figure.walk"], 26, .white, cx: xs[1], cy: iy)
         sym(bg, "heart.fill", 28, .white, cx: xs[2], cy: iy)

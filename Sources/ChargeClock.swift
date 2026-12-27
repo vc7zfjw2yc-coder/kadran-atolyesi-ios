@@ -158,7 +158,7 @@ enum ChargeClock {
         // 2 aralık: 21:00–07:30 ve 12:00–13:00; bütün gün; eski ayarın çevrilmesi
         let two = [Span(from: 1260, to: 450), Span(from: 720, to: 780)]
         r += [covers(two, 1300), covers(two, 60), covers(two, 750), !covers(two, 780), !covers(two, 450), !covers([], 60), covers([Span(from: 0, to: 0)], 900)]
-        r += [old(1, 1260, 450) == [Span(from: 1260, to: 450)], old(2, 1260, 450) == [Span(from: 450, to: 1260)], old(3, 1, 2)[0].has(5), old(0, 1, 2).isEmpty, two[0].text == "21:00–07:30"]
+        r += [ChargeClock.old(1, 1260, 450) == [Span(from: 1260, to: 450)], ChargeClock.old(2, 1260, 450) == [Span(from: 450, to: 1260)], ChargeClock.old(3, 1, 2)[0].has(5), ChargeClock.old(0, 1, 2).isEmpty, two[0].text == "21:00–07:30"]
         r += [inside(1290, 1260, 450), inside(100, 1260, 450), !inside(450, 1260, 450), !inside(800, 1260, 450)]
         return ["SARJSAAT|" + (r.allSatisfy { $0 } ? "tamam" : "HATA") + "|\(r.count)|" + r.map { $0 ? "1" : "0" }.joined()]
     }

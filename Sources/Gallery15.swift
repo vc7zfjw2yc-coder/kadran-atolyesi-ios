@@ -195,7 +195,9 @@ extension Gallery {
             c.move(to: p0); c.addLine(to: p1); c.strokePath()
         }
         // şehir
-        leftText(bg, e.city, 2, 22, UIColor(white: 1, alpha: 0.85), x: CGFloat(CX) - 20, cy: 166)
+        var cs: CGFloat = 22   // uzun semt sağdaki yayın üstüne taşmasın
+        while cs > 12, Renderer.advance(Renderer.font(2, cs), e.city) > 124 { cs -= 1 }
+        leftText(bg, e.city, 2, cs, UIColor(white: 1, alpha: 0.85), x: CGFloat(CX) - 20, cy: 166)
         // alt satır simgeleri
         sym(bg, "figure.walk", 18, col(60, 150, 255), cx: CGFloat(CX) - 120, cy: 352)
         sym(bg, "heart.fill", 18, col(230, 60, 80), cx: CGFloat(CX) - 22, cy: 352)
@@ -800,8 +802,9 @@ extension Gallery {
     static func mountainScale(_ s: Design) -> Renderer.Layout {
         let bg = black()
         let white = UIColor.white, grey = UIColor(white: 0.55, alpha: 1)
-        let dc = CGPoint(x: CGFloat(CX), y: 286)          // dönen ölçeğin merkezi
-        let R = 196, lr: CGFloat = 166                    // resim yarıçapı, rakam yarıçapı
+        let dc = CGPoint(x: CGFloat(CX), y: 346)          // dönen ölçeğin merkezi
+        // 196 yarıçaplı resim dosyayı 588 KB yapıyordu, saate sığmıyordu
+        let R = 136, lr: CGFloat = 106                    // resim yarıçapı, rakam yarıçapı
         // dönen dakika ölçeği: dakika ibresi olarak döner. k. dakika (180 - 6k)° konumda çizilir;
         // ibre m*6° dönünce o anki dakika tam alta (kapsülün içine) gelir, soldan sağa artarak okunur
         let disc = Bitmap(2 * R, 2 * R), dcx = disc.ctx
@@ -809,12 +812,12 @@ extension Gallery {
         for k in 0..<60 {
             let th = (180 - CGFloat(k) * 6) * .pi / 180
             let big = k % 5 == 0
-            let r0: CGFloat = big ? 174 : 180, r1: CGFloat = 192
+            let r0: CGFloat = big ? 114 : 120, r1: CGFloat = 132
             dcx.setStrokeColor((big ? white : grey).cgColor); dcx.setLineWidth(big ? 3 : 1.6)
             dcx.move(to: CGPoint(x: CGFloat(R) + sin(th) * r0, y: CGFloat(R) - cos(th) * r0))
             dcx.addLine(to: CGPoint(x: CGFloat(R) + sin(th) * r1, y: CGFloat(R) - cos(th) * r1)); dcx.strokePath()
             if big {
-                let img = Renderer.textImage(Renderer.font(2, 30), String(format: "%02d", k), grey)
+                let img = Renderer.textImage(Renderer.font(2, 26), String(format: "%02d", k), grey)
                 dcx.saveGState()
                 dcx.translateBy(x: CGFloat(R) + sin(th) * (lr - 22), y: CGFloat(R) - cos(th) * (lr - 22))
                 dcx.rotate(by: th - .pi)
@@ -1116,7 +1119,8 @@ extension Gallery {
     static func durText(_ mins: Int) -> String { mins >= 60 ? "\(mins / 60)SA \(mins % 60)DK" : "\(mins)DK" }
 
     static func liveTemp(_ L: inout Renderer.Layout, _ size: CGFloat, _ colr: UIColor, x: Int, y: Int, align: Int, deg: String? = "°", degSize: CGFloat? = nil) {
-        let td = Renderer.digitSet(Renderer.font(2, size), colr, colr)
+        let k = Renderer.coldScale, cold = k < 1
+        let td = Renderer.digitSet(Renderer.font(2, size * k), colr, colr)
         let minus = Bitmap(td.w, td.h)
         minus.ctx.setFillColor(colr.cgColor)
         minus.ctx.fill(CGRect(x: CGFloat(td.w) * 0.18, y: CGFloat(td.h) * 0.46, width: CGFloat(td.w) * 0.64, height: CGFloat(td.h) * 0.09))
@@ -1125,8 +1129,8 @@ extension Gallery {
         t.minus = minus
         L.items.append(t)
         if let d = deg {
-            let dx = align == Align.right ? x + 1 : (align == Align.center ? x + td.w + 1 : x + 2 * td.w + 1)
-            L.items.append(Renderer.Item(4, [Renderer.textImage(Renderer.font(2, degSize ?? size), d, colr)], dx, y - td.h / 2))
+            let dx = align == Align.right ? x + 1 : (align == Align.center ? x + (cold ? 3 * td.w / 2 : td.w) + 1 : x + (cold ? 3 : 2) * td.w + 1)
+            L.items.append(Renderer.Item(4, [Renderer.textImage(Renderer.font(2, (degSize ?? size) * k), d, colr)], dx, y - td.h / 2))
         }
         for it in L.items[n0...] { it.tag = "sabit_hava" }
     }

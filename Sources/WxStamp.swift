@@ -122,7 +122,7 @@ enum WxStamp {
                 let q = s.offset(g.key)
                 for it in g.items where (it.kind == 5 || it.kind == 6) && !skip.contains(ObjectIdentifier(it)) {
                     let b = Renderer.box(it)
-                    if b.width * b.height < 20000, b.offsetBy(dx: CGFloat(q.0), dy: CGFloat(q.1)).intersects(mine) { return addShortFree(&L, s, at) }
+                    if it.kind == 6 || b.width * b.height < 20000, b.offsetBy(dx: CGFloat(q.0), dy: CGFloat(q.1)).intersects(mine) { return addShortFree(&L, s, at) }
                 }
             }
         }

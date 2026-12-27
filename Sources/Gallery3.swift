@@ -70,6 +70,7 @@ extension Gallery {
     }
 
     static func liveTemp(_ L: inout Renderer.Layout, _ d: (imgs: [Bitmap], w: Int, h: Int), right: Int, y: Int, unitFont: UIFont, color: UIColor, unitDY: Int = 4) {
+        let h0 = d.h, d = Renderer.cold(d), y = y + (h0 - d.h) / 2
         let minus = Bitmap(d.w, d.h)
         minus.ctx.setFillColor(color.cgColor)
         minus.ctx.fill(CGRect(x: CGFloat(d.w) * 0.18, y: CGFloat(d.h) * 0.46, width: CGFloat(d.w) * 0.64, height: CGFloat(d.h) * 0.09))

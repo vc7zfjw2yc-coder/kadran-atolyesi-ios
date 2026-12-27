@@ -60,9 +60,9 @@ extension Gallery {
         for it in L.items[n0...] { it.tag = "sabit_hava" }
         // ortadaki iç içe halkalar
         let rc = (x: CX, y: 290)
-        L.items.append(Renderer.Item(5, sixFrames(fullRingFrames(176, 22, pink, pink.withAlphaComponent(0.22))), rc.x - 88, rc.y - 88, type: Templates.gaugeSteps, sample: 8))
-        L.items.append(Renderer.Item(5, sixFrames(fullRingFrames(124, 22, green, green.withAlphaComponent(0.22))), rc.x - 62, rc.y - 62, type: Templates.gaugeHeart, sample: 6))
-        L.items.append(Renderer.Item(5, sixFrames(fullRingFrames(72, 22, cyan, cyan.withAlphaComponent(0.22))), rc.x - 36, rc.y - 36, type: Templates.gaugeBattery, sample: 9))
+        L.items.append(Renderer.Item(5, sixFrames(fullRingFrames(160, 20, pink, pink.withAlphaComponent(0.22))), rc.x - 80, rc.y - 80, type: Templates.gaugeSteps, sample: 8))
+        L.items.append(Renderer.Item(5, sixFrames(fullRingFrames(114, 20, green, green.withAlphaComponent(0.22))), rc.x - 57, rc.y - 57, type: Templates.gaugeHeart, sample: 6))
+        L.items.append(Renderer.Item(5, sixFrames(fullRingFrames(68, 20, cyan, cyan.withAlphaComponent(0.22))), rc.x - 34, rc.y - 34, type: Templates.gaugeBattery, sample: 9))
         // sayılar
         L.items.append(Renderer.Item(6, nd.imgs, 22, 274 - nd.h / 2, type: DataType.steps, align: Align.left, dw: nd.w, dh: nd.h, sample: 4580))
         L.items.append(Renderer.Item(6, nd.imgs, W - 22, 274 - nd.h / 2, type: DataType.heart, align: Align.right, dw: nd.w, dh: nd.h, sample: 115))
