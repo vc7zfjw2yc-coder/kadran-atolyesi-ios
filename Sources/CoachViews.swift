@@ -208,10 +208,10 @@ private struct AIFacePage: View {
             }
             Box { Text("2. Tarz").foregroundColor(.gray); chips(AIFace.styles, style) { style = $0 } }
             Box { Text("3. Saatin yeri").foregroundColor(.gray); chips(AIFace.places, place) { place = $0; draw() } }
-            Button("Tarifi kopyala, ChatGPT'yi aç") {
+            Button("Tarifi kopyala, Gemini'yi aç") {
                 typing = false
                 UIPasteboard.general.string = AIFace.prompt(text.trimmingCharacters(in: .whitespacesAndNewlines), style, place)
-                msg = "Tarif kopyalandı. ChatGPT'ye yapıştır, çıkan resmi Fotoğraflar'a kaydet, sonra buraya dönüp seç."
+                msg = "Tarif kopyalandı. Gemini'ye yapıştır, çıkan resmi Fotoğraflar'a kaydet, sonra buraya dönüp seç."
                 ChatApp.open()
             }
             .buttonStyle(Pill()).disabled(text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
@@ -227,7 +227,7 @@ private struct AIFacePage: View {
             }
             .buttonStyle(Pill(fill: ContentView.violet)).disabled(!ready || m.busy).opacity(ready ? 1 : 0.5)
             if !msg.isEmpty { Text(msg).font(.footnote).foregroundColor(.orange) }
-            Text("Resmi ChatGPT yapar, uygulama yalnız tarifi hazırlar. Saat, tarih, hava ve pil resmin üstünde canlı durur. Kadran galeride \"\(AIFace.name)\" adıyla kalır.").font(.footnote).foregroundColor(.gray)
+            Text("Resmi Gemini yapar, uygulama yalnız tarifi hazırlar. Saat, tarih, hava ve pil resmin üstünde canlı durur. Kadran galeride \"\(AIFace.name)\" adıyla kalır.").font(.footnote).foregroundColor(.gray)
         }
         .onAppear { draw() }
         .onChange(of: item) { v in
@@ -424,10 +424,10 @@ extension FaceCheck {
     }
 }
 
-/// ChatGPT'nin telefon uygulamasını açar; yüklü değilse internet sayfası açılır
+/// Gemini'nin telefon uygulamasını açar; yüklü değilse internet sayfası açılır
 enum ChatApp {
     static func open() {
-        guard let app = URL(string: "chatgpt://chatgpt.com/"), let web = URL(string: "https://chatgpt.com/") else { return }
+        guard let app = URL(string: "googlegemini://"), let web = URL(string: "https://gemini.google.com/app") else { return }
         UIApplication.shared.open(app, options: [:]) { ok in
             if !ok { UIApplication.shared.open(web) }
         }

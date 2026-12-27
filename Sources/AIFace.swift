@@ -1,7 +1,7 @@
 import PhotosUI
 import SwiftUI
 
-/// Yapay zekâ kadranı: ChatGPT'de yaptırılan resim zemin olur; saat, tarih, hava ve pil üstünde canlı durur.
+/// Yapay zekâ kadranı: Gemini'de yaptırılan resim zemin olur; saat, tarih, hava ve pil üstünde canlı durur.
 /// Resmi uygulama üretmez: tarifi hazırlayıp kopyalar, kullanıcı çıkan resmi seçer. Design: Ali Kıyak
 enum AIFace {
     static let name = "Yapay zekâ kadranı"
