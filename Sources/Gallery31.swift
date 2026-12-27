@@ -54,8 +54,8 @@ extension Gallery {
             if let p = Bundle.main.url(forResource: "earth", withExtension: "jpg"),
                let d = try? Data(contentsOf: p), let im = UIImage(data: d)?.cgImage { memo = solid(im); return memo }
             guard let d = try? Data(contentsOf: file), let im = UIImage(data: d)?.cgImage else { return nil }
-            memo = im
-            return im
+            memo = solid(im)
+            return memo
         }
         static func fetch() {
             guard cached == nil, !busy else { return }

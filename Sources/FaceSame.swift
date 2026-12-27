@@ -164,6 +164,9 @@ extension FaceCheck {
         ud.set(["08:04", "08:04"], forKey: "xRise"); ud.set(["17:26", "17:27"], forKey: "xSet")
         ud.set(64, forKey: "xHum"); ud.set(9, forKey: "xWind"); ud.set("KB", forKey: "xWdir"); ud.set(2, forKey: "xUV"); ud.set(2, forKey: "cUV"); ud.set(30, forKey: "xPop")
         ud.set("Mamak, Misket", forKey: "xCity")
+        // denetim derlemesinde Dünya fotoğrafı yok: önce insin, yoksa ilk çizim farklı çıkar
+        if Gallery.EarthPhoto.cached == nil { Gallery.EarthPhoto.fetch(); for _ in 0..<20 where Gallery.EarthPhoto.cached == nil { Thread.sleep(forTimeInterval: 1) } }
+        lines.append("DUNYA|\(Gallery.EarthPhoto.cached != nil)")
         FaceSame.sunMin = 600
         var n = [0, 0, 0, 0]
         func why(_ a: Renderer.Layout, _ b: Renderer.Layout) -> String {
