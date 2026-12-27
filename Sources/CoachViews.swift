@@ -248,6 +248,8 @@ private struct TimersPage: View {
     @AppStorage("coachBuzz") private var buzz = true
     @AppStorage("coachOn") private var on = false
     @AppStorage("timNote") private var note = ""
+    @AppStorage("timPhone") private var phone = true
+    @AppStorage("findAct") private var find = WatchFind.ring
     @AppStorage("timList") private var stored = Data()   // liste değişince sayfa yenilenir
     @State private var edit: MyTimer?
     @State private var working = false
@@ -289,7 +291,23 @@ private struct TimersPage: View {
             .background(RoundedRectangle(cornerRadius: 20).fill(ContentView.cardFill))
             Button("Sayaç ekle") { edit = MyTimer() }.buttonStyle(Pill())
             if !note.isEmpty { Text(note).font(.footnote).foregroundColor(.orange) }
-            Box { Toggle("Bitince saat titresin", isOn: $buzz).tint(ContentView.violet) }
+            Box {
+                Toggle("Bitince saat titresin", isOn: $buzz).tint(ContentView.violet)
+                Toggle("Bitince telefon da çalsın", isOn: $phone).tint(ContentView.violet)
+            }
+            Box {
+                HStack {
+                    Text("Saatte Telefonu bul'a basınca").fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 8)
+                    Picker("Saatte Telefonu bul'a basınca", selection: Binding(get: { all.contains { $0.id == find } || find == WatchFind.off ? find : WatchFind.ring }, set: { find = $0 })) {
+                        Text("Telefon çalsın").tag(WatchFind.ring)
+                        ForEach(all) { t in Text(t.name + " başlasın").tag(t.id) }
+                        Text("Bir şey olmasın").tag(WatchFind.off)
+                    }.labelsHidden().tint(ContentView.violet)
+                }
+                Text("Sayaç seçersen Telefonu bul'a basınca o sayaç başlar, yeniden basınca durur. Telefon sessizdeyse çalmaz, yalnız bildirim görünür.").font(.footnote).foregroundColor(.gray)
+            }
+            .onChange(of: phone) { _ in Timers.notify(Timers.onWatch ? 25 : 0) }
             if !busy {
                 if on, Coach.plan?.kind == .timers {
                     Button("Saatteki ekranı kapat") { Coach.stop() }.buttonStyle(Pill())
@@ -383,6 +401,14 @@ extension FaceCheck {
         lines.append("SAYAC|sınır|çalışan=\(Timers.running.count)|\(Timers.note)")
         Timers.tick()
         lines.append("SAYAC|bitiş|çalışan=\(Timers.running.map { $0.name })")
+        let act = UserDefaults.standard.string(forKey: "findAct")
+        b = Timers.list; for i in 0..<b.count { b[i].end = nil }; Timers.list = b
+        UserDefaults.standard.set("cay", forKey: "findAct")
+        WatchFind.got(true); lines.append("SAYAC|telefonu bul|çalışan=\(Timers.running.map { $0.name })")
+        WatchFind.got(true); lines.append("SAYAC|hemen ikinci sinyal|çalışan=\(Timers.running.map { $0.name })")
+        Thread.sleep(forTimeInterval: 2.2); WatchFind.got(false); WatchFind.got(true)
+        lines.append("SAYAC|yeniden basınca|çalışan=\(Timers.running.map { $0.name })|ses=\(Bundle.main.url(forResource: "sayac-alarm", withExtension: "wav") != nil)")
+        UserDefaults.standard.set(act, forKey: "findAct")
         Timers.delete("Beş"); lines.append("SAYAC|silme|\(Timers.list.map { $0.name })")
         UserDefaults.standard.set(old, forKey: "timList")
     }

@@ -641,6 +641,11 @@ final class Uploader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
     func peripheral(_ p: CBPeripheral, didUpdateValueFor c: CBCharacteristic, error: Error?) {
         guard let v = c.value else { return }
         onRaw?(c.uuid.uuidString, [UInt8](v), busy)
+        // saatte Telefonu bul (27.12.2026'da ölçüldü): 6f d2 71 01 00 00 8f basıldı, … 01 8f kapatıldı
+        if v.count >= 7, v[v.startIndex] == 0x6f, v[v.startIndex + 1] == 0xd2, v[v.startIndex + 2] == 0x71 {
+            let on = v[v.startIndex + 5] == 0
+            DispatchQueue.main.async { WatchFind.got(on) }
+        }
         // boştayken saatten kendiliğinden gelenler (kamera deklanşörü, müzik vb. olaylar)
         if !busy && c.uuid != Uploader.cFileCtrl {
             let b = [UInt8](v)

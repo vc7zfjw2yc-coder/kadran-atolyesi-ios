@@ -275,7 +275,7 @@ enum Coach {
             guard ok, active else { return }
             ud.set(v, forKey: "coachSent"); ud.set(i, forKey: "coachStep")
             UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: ["kocluk-\(i)"])
-            if let k = p.steps[i].key { Timers.cancel([k]) }
+            if let k = p.steps[i].key, !Timers.phone { Timers.cancel([k]) }
             if vibrate, p.kind != .timers || p.steps[i].key != nil { m.buzzWatch() }
         }
     }

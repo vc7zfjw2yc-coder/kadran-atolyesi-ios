@@ -26,6 +26,9 @@ enum Timers {
         set { ud.set(try? JSONEncoder().encode(newValue), forKey: "timList") }
     }
     static var running: [MyTimer] { list.filter { $0.end != nil }.sorted { $0.end! < $1.end! } }
+    /// Bitince telefon da uzun çalsın (24 saniyelik bildirim sesi)
+    static var phone: Bool { ud.object(forKey: "timPhone") as? Bool ?? true }
+    static var alarm: UNNotificationSound { UNNotificationSound(named: UNNotificationSoundName("sayac-alarm.wav")) }
     private static var dirty: Bool { get { ud.bool(forKey: "timDirty") } set { ud.set(newValue, forKey: "timDirty") } }
     /// Sayfada görünen son bilgi
     static var note: String { get { ud.string(forKey: "timNote") ?? "" } set { ud.set(newValue, forKey: "timNote") } }
@@ -108,7 +111,8 @@ enum Timers {
     }
 
     /// Telefon bildirimi: sayaç saatte görünüyorsa yalnız saate gidemezse düşsün diye 25 saniye sonraya kurulur
-    static func notify(_ late: Double) {
+    static func notify(_ wait: Double) {
+        let late = phone ? 0 : wait
         let c = UNUserNotificationCenter.current(), r = running
         cancel(list.map { $0.id })
         guard !r.isEmpty else { return }
@@ -118,12 +122,42 @@ enum Timers {
                 let left = t.end!.addingTimeInterval(late).timeIntervalSinceNow
                 guard left > 1 else { continue }
                 let n = UNMutableNotificationContent()
-                n.title = "\(t.name) bitti"; n.body = "\(t.minutes) dakika doldu."; n.sound = .default
+                n.title = "\(t.name) bitti"; n.body = "\(t.minutes) dakika doldu."; n.sound = phone ? alarm : .default
                 c.add(UNNotificationRequest(identifier: "sayac-" + t.id, content: n, trigger: UNTimeIntervalNotificationTrigger(timeInterval: left, repeats: false)))
             }
         }
     }
     static func cancel(_ ids: [String]) { UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: ids.map { "sayac-" + $0 }) }
+}
+
+/// Saatte Telefonu bul'a basılınca: telefonu çaldırır ya da seçilen sayacı başlatır (yeniden basınca durdurur)
+enum WatchFind {
+    static let ring = "cal", off = "yok"
+    private static var ud: UserDefaults { .standard }
+    static var action: String { ud.string(forKey: "findAct") ?? ring }
+    private static var last = Date.distantPast
+    private static let note = "telefonu-bul"
+
+    static func got(_ on: Bool) {
+        guard !WatchSignals.shared.on else { return }
+        let c = UNUserNotificationCenter.current()
+        guard on else { c.removePendingNotificationRequests(withIdentifiers: [note]); c.removeDeliveredNotifications(withIdentifiers: [note]); return }
+        guard Date().timeIntervalSince(last) > 2 else { return }
+        last = Date()
+        let a = action
+        guard a != off else { return }
+        if let t = Timers.list.first(where: { $0.id == a }) {
+            if t.end == nil { Timers.start(t.id) } else { Timers.stop(t.id) }
+            return
+        }
+        Model.keepLog("Saatten telefon arandı")
+        c.requestAuthorization(options: [.alert, .sound]) { ok, _ in
+            guard ok else { return }
+            let n = UNMutableNotificationContent()
+            n.title = "Telefonun burada"; n.body = "Saatten arandı."; n.sound = Timers.alarm
+            c.add(UNNotificationRequest(identifier: note, content: n, trigger: nil))
+        }
+    }
 }
 
 extension Coach {
