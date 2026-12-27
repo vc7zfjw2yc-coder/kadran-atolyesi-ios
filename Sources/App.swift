@@ -34,6 +34,8 @@ struct KadranApp: App {
                 if CommandLine.arguments[i + 1] == "secici" {
                     let v = SmartView(m: Model.shared)
                     NavigationView { FacePick(faces: v.faces, last: true, design: Model.shared.d, cache: ThumbCache(), pick: .constant(AutoFace.last)) }.navigationViewStyle(.stack)
+                } else if let p = ExtraPage(rawValue: CommandLine.arguments[i + 1]) {
+                    ExtraPageView(page: p, m: Model.shared)
                 } else if SettingsShot.has(CommandLine.arguments[i + 1]) {
                     SettingsShot(name: CommandLine.arguments[i + 1])
                 } else {
@@ -237,6 +239,7 @@ final class Model: ObservableObject {
         }
         if followMap || followCity { follow.start() }
         render()
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2) { Coach.resume() }
         DispatchQueue.main.asyncAfter(deadline: .now() + 3) { Nearby.refresh() }
     }
 
@@ -527,7 +530,7 @@ final class Model: ObservableObject {
             up.rssi { [weak self] v in
                 guard let self = self, !self.busy, let id = self.deviceId else { return }
                 guard Model.strong(v) else { return }
-                Model.keepLog((restore ? "Pil uyarısı bitti" : ud.bool(forKey: "faceBroken") ? "Saat hazır kadrana düşmüştü" : "Sinyal güçlendi") + ", kadran gönderiliyor" + (v.map { " (\($0) dBm)" } ?? "") + (UIApplication.shared.applicationState == .background ? " (arka planda)" : ""))
+                Model.keepLog((restore ? "Geçici ekran bitti" : ud.bool(forKey: "faceBroken") ? "Saat hazır kadrana düşmüştü" : "Sinyal güçlendi") + ", kadran gönderiliyor" + (v.map { " (\($0) dBm)" } ?? "") + (UIApplication.shared.applicationState == .background ? " (arka planda)" : ""))
                 self.faceInBg = true
                 self.sendFace(id: id, file: nil, label: "Kadran gönderiliyor…", weather: nil)
             }
@@ -872,6 +875,14 @@ final class Model: ObservableObject {
     }
 
     private func sendFace(id: UUID, file: Data?, label: String, weather: [UInt8]?) {
+        // Pomodoro ya da koşu ekranı saatte: seçili kadran ancak o bitince gider
+        if Coach.active {
+            busy = false
+            UserDefaults.standard.set(true, forKey: "facePending")
+            status = "Pomodoro ya da koşu sürüyor. Bitince kadranın kendiliğinden gider; hemen istersen Araçlar'dan durdur."
+            statusColor = Color.badText
+            return
+        }
         busy = true; progress = 0; statusColor = Color.tone(0.6)
         status = label.isEmpty ? "Kadran hazırlanıyor…" : label
         let s = d, ph = photo
@@ -973,6 +984,7 @@ struct ContentView: View {
     @State var showHealth = false
     @State var showNotify = false
     @State var showSmart = false
+    @State var extra: ExtraPage?
     @State var showDaily = false
     @State var showKr = false
     @State var showQcy = false
@@ -1139,6 +1151,8 @@ struct ContentView: View {
                 card {
                     row("square.grid.2x2.fill", ContentView.violet, "Tema galerisi") { showGallery = true }
                     line
+                    row("wand.and.stars", .pink, "Yapay zekâ kadranı") { extra = .ai }
+                    line
                     row("textformat", .orange, "Yazı tipi ve renk", TallFace.list.contains(Gallery.name(m.d.template) ?? "") ? TallFace.styles[TallFace.style(m.d)] : Renderer.fonts[min(m.d.font, Renderer.fonts.count - 1)]) { panel = .sablon }
                     line
                     row("eye.fill", .blue, "Kadranda görünenler") { panel = .goster }
@@ -1243,6 +1257,10 @@ struct ContentView: View {
                     row("calendar", .red, "Takvim notları", "\(CalMarks.upcoming().count) yaklaşan") { panel = .takvim }
                     line
                     row("timer", .orange, "Sayaç ve zamanlayıcı", m.timerEnd != nil ? "Çalışıyor" : m.d.showCounter ? m.d.counterText : "Kapalı") { panel = .sayac }
+                    line
+                    row("hourglass", ContentView.violet, "Pomodoro", Coach.active && Coach.plan?.kind == .pomodoro ? "Çalışıyor" : "") { extra = .pomodoro }
+                    line
+                    row("figure.run", Color(red: 1, green: 0.45, blue: 0.1), "Koşu programı", Coach.active && Coach.plan?.kind == .run ? "Çalışıyor" : "") { extra = .run }
                 }
                 group("Günlük")
                 card {
@@ -1274,6 +1292,7 @@ struct ContentView: View {
         .sheet(isPresented: $showBattery) { BatteryView(m: m) }
         .sheet(isPresented: $showHealth) { HealthView(m: m) }
         .sheet(isPresented: $showSmart) { SmartView(m: m) }
+        .sheet(item: $extra) { p in ExtraPageView(page: p, m: m) }
         .sheet(isPresented: $showKr) { KrView(.kr) }
         .sheet(isPresented: $showQcy) { KrView(.qcy) }
         .sheet(isPresented: $showProbe) { WatchProbeView() }

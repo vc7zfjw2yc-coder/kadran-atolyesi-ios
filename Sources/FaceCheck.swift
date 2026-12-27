@@ -57,6 +57,11 @@ enum FaceCheck {
             try? lines.joined(separator: "\n").write(to: dir.appendingPathComponent("rapor.txt"), atomically: true, encoding: .utf8)
             return
         }
+        if CommandLine.arguments.contains("-kocluk") {   // hızlı: Pomodoro, koşu, yapay zekâ kadranı
+            coach(&lines, dir)
+            try? lines.joined(separator: "\n").write(to: dir.appendingPathComponent("rapor.txt"), atomically: true, encoding: .utf8)
+            return
+        }
         if CommandLine.arguments.contains("-serit") {   // hızlı: yalnız Renkli şerit
             stripes(&lines, dir)
             try? lines.joined(separator: "\n").write(to: dir.appendingPathComponent("rapor.txt"), atomically: true, encoding: .utf8)

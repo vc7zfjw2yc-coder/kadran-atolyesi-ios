@@ -103,6 +103,7 @@ enum FaceAlert {
     static func begin(end: Date, kind: BatteryForecast.Kind = .night, test: Bool, _ done: @escaping (Bool, String) -> Void) {
         let m = Model.shared
         guard let id = m.deviceId else { done(false, "Önce saati seç."); return }
+        guard !Coach.active else { done(false, "Pomodoro ya da koşu sürüyor."); return }
         // kadranın içinde gizli uyarı varsa yükleme gerekmez
         if !hosts.isEmpty, LiveText.onFace.alert { beginLive(end: end, kind: kind, test: test, done); return }
         guard !m.busy, !m.up.busy else { done(false, "Saate başka bir şey gönderiliyor, biraz sonra yeniden dene."); return }
@@ -164,6 +165,7 @@ enum FaceAlert {
 
     /// Uyarı kadranı dursun mu? Süre dolduysa ya da saat şarja takıldıysa geri yüklemeyi başlatır ve false döner
     static func holding() -> Bool {
+        if Coach.active { Coach.tick(); return true }
         if live || LiveText.onFace.alert { liveTick() }
         guard blocking else { return false }
         if !expired { return true }
@@ -185,7 +187,7 @@ enum FaceAlert {
 
     /// Dakikalık kontrol: bakılacak saatte pil yetmeyecekse uyarı kadranını gönderir. true: bu dakikayı kullandı
     static func timeTick() -> Bool {
-        guard on, !active, !restoring else { return false }
+        guard on, !active, !restoring, !Coach.active else { return false }
         let now = Date(), cal = Calendar.current, m = Model.shared, today = BatteryForecast.dayKey(now)
         for k in BatteryForecast.Kind.allCases where k.on {
             guard let at = cal.date(bySettingHour: k.at / 60, minute: k.at % 60, second: 0, of: now),

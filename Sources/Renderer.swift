@@ -122,6 +122,7 @@ struct Design: Codable {
     var wxShort: Bool { get { wxShortOn ?? false } set { wxShortOn = newValue } }
     var wxStampOn: Bool? = nil   // güncelleme saati kadran yüklenmeden, hava koduyla değişir (yalnız saat başı)
     var wxStamp: Bool { get { wxStampOn ?? false } set { wxStampOn = newValue } }
+    var aiPlace: Int? = nil, aiRev: Int? = nil   // Yapay zekâ kadranı: saatin yeri, resim değişti
     var glass: Int? = nil       // Liquid Glass kadranlarının arka planı (nil: kendi rengi, 1…: renkler, 9: fotoğraf)
     var tallStyle: Int? = nil, tallH: Double? = nil, tallRev: Int? = nil, tallBg: Int? = nil, tallDim: Double? = nil   // Uzun rakam, Gün batımı köyü: yazı stili, yükseklik, fotoğraf değişti
     var locOn: Bool? = nil      // her kadranda konum (semt) yazısı

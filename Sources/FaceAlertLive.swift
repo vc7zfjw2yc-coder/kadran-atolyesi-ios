@@ -16,7 +16,7 @@ extension FaceAlert {
     /// Saate gitmesi gereken değer: 0 yok, 8 akşama yetmez, 9 sabaha yetmez
     static var liveValue: Int { ud.integer(forKey: "faLive") }
     /// Uyarı kadranı yüklü: saate başka bir şey yüklenmesin (yüklemesiz uyarıda hava ve kadran gidebilir)
-    static var blocking: Bool { active && !live }
+    static var blocking: Bool { active && !live || Coach.active }
 
     // MARK: Kadrana yerleştirme
 

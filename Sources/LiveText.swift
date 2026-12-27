@@ -59,7 +59,7 @@ enum LiveText {
     // MARK: cevapsız
     /// Canlı cevapsız yeri boş mu: aynı satırda uzun hava yazısı, not ya da araba yazısı varken eski yöntem kullanılır
     /// Cevapsız aramayı hiç göstermeyen kadranlar: arama gelince kadran boşuna yüklenmesin (gece de uyandırmasın)
-    static func quiet(_ t: Int) -> Bool { let n = Gallery.name(t) ?? ""; return NightClock.names.contains(n) || PicFace.names.contains(n) || n == DinFace.sky || TallFace.list.contains(n) || StripeFace.list.contains(n) }
+    static func quiet(_ t: Int) -> Bool { let n = Gallery.name(t) ?? ""; return NightClock.names.contains(n) || PicFace.names.contains(n) || n == DinFace.sky || TallFace.list.contains(n) || StripeFace.list.contains(n) || n == AIFace.name }
     static func missedOK(_ s: Design) -> Bool {
         !quiet(s.template) && on && s.showMissed && !s.showWxTime && FaceLine.note == nil && !(Car.onFaceOn && Car.fresh && Car.text != nil)
             && ud.object(forKey: "missedNoRoom") as? Int != s.template && ![97, 98, 99].contains(s.template)
@@ -87,13 +87,14 @@ enum LiveText {
 
     /// Hava paketindeki "bugün" tahminine semt sırasını ve cevapsız sayısını koyar
     static func patch(_ p: [UInt8], _ st: State) -> [UInt8] {
-        guard st.any else { return p }
+        let coach = Coach.value   // Pomodoro ya da koşu ekranı saatteyken aynı sayı ekranı seçer
+        guard st.any || coach != nil else { return p }
         var o = p, i = 0
         while i + 1 < o.count {
             let n = Int(o[i + 1])
             if o[i] == 0x1d, n >= 5, i + 6 < o.count, o[i + 2] == 1 {
                 o[i + 3] = 0; o[i + 4] = 0
-                o[i + 5] = UInt8(st.sky ? LiveSky.index() : st.alert && FaceAlert.liveValue > 0 ? FaceAlert.liveValue : index(st.cities))
+                o[i + 5] = coach.map { UInt8(max(0, min(9, $0))) } ?? UInt8(st.sky ? LiveSky.index() : st.alert && FaceAlert.liveValue > 0 ? FaceAlert.liveValue : index(st.cities))
                 o[i + 6] = UInt8(st.wear ? PicFace.wearNow : st.v2 ? value(MissedCalls.count) : oldValue(MissedCalls.count))
                 return o
             }

@@ -115,6 +115,8 @@ extension Gallery {
             let make: Build = { (_: Design) -> Renderer.Layout in StripeFace.layout(n) }
             a.append((n, catNewApple7, make))
         }
+        let ai: Build = { (d: Design) -> Renderer.Layout in AIFace.layout(d) }
+        a.append((AIFace.name, catNewApple7, ai))
         return a
     }()
     static let extra38Names = extra38.map { $0.0 }

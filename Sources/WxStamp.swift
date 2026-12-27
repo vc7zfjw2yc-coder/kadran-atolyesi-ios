@@ -59,7 +59,7 @@ enum WxStamp {
     /// Yalnız hava gönderilirken: saatteki kadrana uygun paket
     static func outgoing(_ p: [UInt8], at: Date = Date()) -> [UInt8] {
         let q = LiveText.patch(p, LiveText.onFace)
-        guard onFace, let st = faceStart else { return q }
+        guard onFace, !Coach.active, let st = faceStart else { return q }
         return stamp(q, at, st)
     }
 
