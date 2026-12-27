@@ -1,0 +1,26 @@
+       cmd LC_MAIN
+   cmdsize 24
+  entryoff 465360
+ stacksize 1048576
+SONUC yok 0 ACIK
+SONUC goster 0 KAPANDI
+SONUC goster 1 KAPANDI
+SONUC goster 2 KAPANDI
+SONUC goster 3 KAPANDI
+SONUC sablon 0 ACIK
+SONUC ogeler 0 ACIK
+SONUC sayac 0 ACIK
+SONUC takvim 0 ACIK
+SONUC rehber 0 ACIK
+SONUC hava 0 ACIK
+SONUC ayar 0 ACIK
+Spotlight-2026-12-27-145129.ips
+com.apple.dock.extra-2026-12-27-145123.ips
+iconservicesagent-2026-12-27-145121.ips
+Spotlight-2026-12-27-144047.ips
+com.apple.dock.extra-2026-12-27-144043.ips
+iconservicesagent-2026-12-27-144039.ips
+Spotlight-2026-12-27-143525.ips
+com.apple.dock.extra-2026-12-27-143518.ips
+iconservicesagent-2026-12-27-143516.ips
+Spotlight-2026-12-27-143253.ips
