@@ -262,7 +262,7 @@ struct WatchSettings: View {
                 TextField("Başlık", text: $head)
                 TextField("Mesaj", text: $text)
                 Button("Gönder") { m.sendNotice(head.isEmpty ? "Kadran Atölyesi" : head, text) }.disabled(m.busy || text.isEmpty)
-                if !m.status.isEmpty { Text(m.status).font(.footnote).foregroundColor(m.statusColor) }
+                if !m.status.isEmpty, !m.status.hasPrefix("Göndermeden önce") { Text(m.status).font(.footnote).foregroundColor(m.statusColor) }
             }
             Section("Bildirimi başka simgeyle göster") { IconNoticeRow(m: m) }
         }
