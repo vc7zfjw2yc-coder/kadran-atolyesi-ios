@@ -42,11 +42,17 @@ extension Gallery {
         static var file: URL { FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("earth.jpg") }
         private static var memo: CGImage?
         private static var busy = false
+        /// Fotoğraf bir kez tam açılır: sonradan açılınca ilk çizim birkaç piksel farklı çıkıyor, kadran değişmiş sanılıyordu
+        private static func solid(_ im: CGImage) -> CGImage {
+            let b = Bitmap(im.width, im.height)
+            b.draw(im, CGRect(x: 0, y: 0, width: im.width, height: im.height))
+            return b.cgImage
+        }
         static var cached: CGImage? {
             if let m = memo { return m }
             // önce uygulamanın içine derlemede konan fotoğraf
             if let p = Bundle.main.url(forResource: "earth", withExtension: "jpg"),
-               let d = try? Data(contentsOf: p), let im = UIImage(data: d)?.cgImage { memo = im; return im }
+               let d = try? Data(contentsOf: p), let im = UIImage(data: d)?.cgImage { memo = solid(im); return memo }
             guard let d = try? Data(contentsOf: file), let im = UIImage(data: d)?.cgImage else { return nil }
             memo = im
             return im

@@ -80,7 +80,10 @@ enum FaceSame {
         checking = true
         DispatchQueue.global(qos: .userInitiated).async {
             sunMin = sun; drawnStart = start; drawnCities = towns.isEmpty ? nil : towns
-            let now = autoreleasepool { mark(Renderer.layout(s, photo: ph)) }
+            func draw() -> (look: String, geo: String) { autoreleasepool { mark(Renderer.layout(s, photo: ph)) } }
+            var now = draw()
+            // "değişti" kararı ikinci çizimle doğrulanır: tek seferlik piksel farkı kadranı yükletmesin
+            if now.look != look { now = draw() }
             sunMin = nil; drawnStart = nil; drawnCities = nil
             DispatchQueue.main.async {
                 checking = false
@@ -170,7 +173,8 @@ extension FaceCheck {
             for (x, y) in zip(p, q) where x.x != y.x || x.y != y.y || x.imgs.first?.pixels() != y.imgs.first?.pixels() { o.append(x.tag ?? "etiketsiz") }
             return o.joined(separator: ",")
         }
-        for t in Gallery.all {
+        let few: Set<String> = ["Turuncu pusula", "İnfograf saatlik hava", "Kronograf", "Rota", "Aktif halkalar", "Sade melez", "Tek kart hava", "Fiorino", "Nabız ve halkalar", "Hava odaklı", "Hava şeritli dijital", "Turuncu saniye", "Pusula halkası", DinFace.sky, PicFace.card, "Spor turuncu"]
+        for t in Gallery.all where !CommandLine.arguments.contains("-kisa") || few.contains(t.name) {
             autoreleasepool {
                 var d = Design(); d.template = t.template; d.wxShort = true; d.showLoc = true; d.showWxTime = false
                 func draw(_ at: Date, _ c: [String], _ kept: Bool) -> Renderer.Layout {
@@ -188,6 +192,6 @@ extension FaceCheck {
             }
         }
         FaceSame.sunMin = nil; LiveText.building = nil
-        lines.append("SAATTOPLAM|\(n[0])|tekrar=\(n[1])|eski=\(n[2])|yeni=\(n[3])")
+        lines.append("SAATTOPLAM|\(n[0])|kisa=\(CommandLine.arguments.contains("-kisa"))|tekrar=\(n[1])|eski=\(n[2])|yeni=\(n[3])")
     }
 }

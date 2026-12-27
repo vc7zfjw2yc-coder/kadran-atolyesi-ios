@@ -545,7 +545,7 @@ extension Gallery {
         c.setStrokeColor(or.cgColor); c.setLineWidth(2.5)
         c.strokeEllipse(in: CGRect(x: cen.x - 157, y: cen.y - 157, width: 314, height: 314))
         c.strokeEllipse(in: CGRect(x: cen.x - 131, y: cen.y - 131, width: 262, height: 262))
-        let hm: String = { let f = DateFormatter(); f.dateFormat = "HH:mm"; return f.string(from: UserDefaults.standard.object(forKey: "xAt") as? Date ?? Date()) }()
+        let hm: String = { let f = DateFormatter(); f.dateFormat = "HH:mm"; return f.string(from: WxStamp.layoutStart) }()
         arcText(bg, e.city.uppercased(with: Locale(identifier: "tr_TR")), cx: cen.x, cy: cen.y, r: 144, deg: -90, size: 15, color: or)
         arcText(bg, "GÜNCELLENDİ \(hm)", cx: cen.x, cy: cen.y, r: 144, deg: 90, size: 15, color: or)
         if e.wind >= 0 { arcText(bg, "RÜZGÂR \(e.wind) KM/SA", cx: cen.x, cy: cen.y, r: 144, deg: 180, size: 13, color: or) }
