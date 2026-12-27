@@ -58,6 +58,11 @@ enum FaceCheck {
             try? lines.joined(separator: "\n").write(to: dir.appendingPathComponent("rapor.txt"), atomically: true, encoding: .utf8)
             return
         }
+        if CommandLine.arguments.contains("-tam") {   // bütün kadranlar: sınırlar, taşma, üst üste binme (zor hava: -12°)
+            full(&lines, dir)
+            try? lines.joined(separator: "\n").write(to: dir.appendingPathComponent("rapor.txt"), atomically: true, encoding: .utf8)
+            return
+        }
         if CommandLine.arguments.contains("-saatsonra") {   // hava aynıyken saatler geçince kadran boşuna yüklenir mi
             later(&lines)
             try? lines.joined(separator: "\n").write(to: dir.appendingPathComponent("rapor.txt"), atomically: true, encoding: .utf8)
