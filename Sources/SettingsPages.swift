@@ -204,13 +204,14 @@ struct WatchSettings: View {
     @State private var head = ""
     @State private var text = ""
 
-    enum Page: String, CaseIterable { case aod, bildirim, profil, arkaplan, yedek, bulucu }
+    enum Page: String, CaseIterable { case aod, bildirim, profil, simge, arkaplan, yedek, bulucu }
 
     func title(_ p: Page) -> String {
         switch p {
         case .aod: return "Daima açık ekran saatleri"
         case .bildirim: return "Bildirim ve mesaj"
         case .profil: return "Profil"
+        case .simge: return "Uygulama simgesi"
         case .arkaplan: return "Uygulama arka planı"
         case .yedek: return "Yedekle ve paylaş"
         case .bulucu: return "Deneme araçları"
@@ -234,6 +235,7 @@ struct WatchSettings: View {
                     Button("Saatimi bul") { m.findWatch() }.disabled(m.busy)
                 } footer: { if m.status.isEmpty || m.status.hasPrefix("Göndermeden önce") { Text("Saatimi bul: saatte \"Merhaba, Buradayım\" ekranı açılır.") } else { Text(m.status).foregroundColor(m.statusColor) } }
                 Section {
+                    link(.simge, "app.fill", acc, AppIcons.summary)
                     link(.arkaplan, "paintbrush.fill", Color(red: 1, green: 0.62, blue: 0.04), AppBackground.names[min(max(0, appBg), AppBackground.names.count - 1)])
                     link(.yedek, "square.and.arrow.up", Color(red: 0.2, green: 0.74, blue: 0.36), "Kadranı dosyaya kaydet ya da gönder")
                 } header: { Text("Uygulama") } footer: {
@@ -251,6 +253,7 @@ struct WatchSettings: View {
             case .aod: Form { ChargeClockRows(acc: acc) }
             case .bildirim: noticePage
             case .profil: Form { Section { ProfileView(m: m) } }
+            case .simge: AppIconPage(acc: acc)
             case .arkaplan: backPage
             case .yedek: Form { Section { BackupView(m: m) } }
             case .bulucu: probePage
