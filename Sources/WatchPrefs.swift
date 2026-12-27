@@ -43,6 +43,11 @@ final class WatchPrefs: ObservableObject {
             done(ok)
         }
     }
+    /// 1a 71 [11]: KIE OS kaydında (28.12.2026 00:07) saat 10 saniye sonra koptu, 20 saniyede geri geldi. [24] fabrika ayarına döndürür, kullanılmaz
+    func restart() {
+        note = "Saate gönderiliyor…"
+        run([(0x1a, 0x71, [0x11])]) { ok in if ok { self.note = "Saat yeniden başlıyor, yarım dakika bekle." } }
+    }
     func read() {
         note = "Saatten okunuyor…"
         run([(0x07, 0x70, [0]), (0x25, 0x70, [0]), (0x5c, 0x70, [0]), (0x5d, 0x70, [0]), (0x90, 0x70, [WatchPrefs.wristKey])]) { ok in
@@ -68,6 +73,7 @@ struct WatchPrefsPage: View {
     let acc: Color
     @StateObject private var p = WatchPrefs()
     @State private var light: Double = 60
+    @State private var ask = false
     init(acc: Color) { self.acc = acc }
 
     private func pick(_ t: String, _ now: Int, _ list: [Int], _ name: @escaping (Int) -> String, _ set: @escaping (Int) -> Void) -> some View {
@@ -104,8 +110,12 @@ struct WatchPrefsPage: View {
         Form {
             if p.known { rows.disabled(p.note.hasSuffix("…")) }
             Section {
+                Button("Saati yeniden başlat") { ask = true }.disabled(p.note.hasSuffix("…"))
+                    .confirmationDialog("Saat yeniden başlatılsın mı?", isPresented: $ask, titleVisibility: .visible) { Button("Yeniden başlat") { p.restart() }; Button("Vazgeç", role: .cancel) {} }
+            } footer: { Text("Saat takılırsa kullan. Kadranlar ve ayarlar silinmez, bağlantı kısa süre kopar.") }
+            Section {
                 Button("Saatten yeniden oku") { p.read() }.disabled(p.note.hasSuffix("…"))
-            } footer: { if !p.note.isEmpty { Text(p.note).foregroundColor(p.note == "Saate gönderildi." ? .gray : .orange) } }
+            } footer: { if !p.note.isEmpty { Text(p.note).foregroundColor(p.note == "Saate gönderildi." || p.note.hasPrefix("Saat yeniden") ? .gray : .orange) } }
         }
         .onChange(of: p.v.light) { light = Double($0) }
         .onAppear { if CommandLine.arguments.contains("-sayfa") { p.known = true } else if !p.known { p.read() } }
