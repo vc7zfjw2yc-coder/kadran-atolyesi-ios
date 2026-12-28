@@ -51,12 +51,13 @@ enum WatchSport {
     // MARK: gönderme
     /// Saat o an meşgulse kısa aralıkla yeniden denenir
     private static func send(_ type: UInt8, _ p: [UInt8], left: Int = 20) {
+        if left == 20 { log("> 6e " + hex([type]) + " " + hex(p)) }
         Model.shared.up.quick(0x6e, type, p) { ok in
             if !ok, left > 0 { DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { send(type, p, left: left - 1) } }
         }
     }
     static func open(_ type: Int) {
-        opened = false; asked = nil; tries = 0
+        opened = false; asked = nil; tries = 0; trace = []; lastHead = ""; from = Date()
         guard wanted, let n = codes[type], let id = Model.shared.deviceId, !Coach.active, !FaceAlert.active else { return }
         Model.shared.up.keep(id: id)
         asked = Date(); tries = 1
@@ -67,13 +68,13 @@ enum WatchSport {
     static func beat(_ w: Workout) {
         if let a = asked, !opened, Date().timeIntervalSince(a) > 6 {
             if tries < 2, let n = codes[w.type] { tries += 1; asked = Date(); send(0x71, startPacket(n)) }
-            else { asked = nil; WorkoutTracker.shared.note = "Saatteki egzersiz ekranı açılmadı, kayıt telefonda sürüyor." }
+            else { asked = nil; WorkoutTracker.shared.note = "Saatteki egzersiz ekranı açılmadı, kayıt telefonda sürüyor."; WorkoutTracker.shared.started() }
         }
-        guard opened else { return }
+        guard opened, w.pausedAt == nil else { return }
         let s = w.seconds()
         guard s > 0 else { return }
         let p = Date() < probeEnd ? tick(s, 1234, 2345, 3456, 4567) : tick(s)
-        Model.shared.up.quick(0x6e, 0x71, p) { _ in }
+        Model.shared.up.quick(0x6e, 0x71, p) { ok in if !ok { log("saniye \(s) gitmedi") } else if s < 4 { log("> saniye \(s)") } }
     }
     static func close() {
         asked = nil
@@ -93,8 +94,45 @@ enum WatchSport {
             Model.keepLog("Saatte egzersiz ekranı açıldı")
         }
         guard opened else { return }
-        // saatten bitirildi
-        if r.state == 2 || r.state == 3 { t.stop(); return }
-        t.watch(r)
+        switch react(r.state, sec: t.live?.seconds() ?? 0, paused: t.live?.pausedAt != nil) {
+        case .pause: if Date() > hold { t.pause(true); Model.keepLog("Egzersiz saatte duraklatıldı") }
+        case .resume: t.pause(false); t.watch(r)
+        case .end: opened = false; asked = nil; t.stop()
+        case .leave:
+            opened = false; asked = nil
+            t.note = "Saat egzersiz ekranını kapattı, kayıt telefonda sürüyor."
+            Model.keepLog("Saat egzersizi hemen kapattı, telefonda sürüyor")
+        case .none: t.watch(r)
+        }
+    }
+    /// Telefondan devam edilince saatin eski "duraklatıldı" yanıtı kısa süre sayılmaz
+    static var hold = Date.distantPast
+    enum Act { case none, pause, resume, end, leave }
+    /// Saatin durumu: 1 başlıyor, 5 sürüyor, 2 duraklatıldı, 3 bitti (KIE OS: önce 2, onaylanınca 3).
+    /// İlk 20 saniyede gelen duraklatma ya da bitiş telefondaki kaydı durdurmaz
+    static func react(_ state: Int, sec: Int, paused: Bool) -> Act {
+        if state == 3 { return sec < 20 ? .leave : .end }
+        if state == 2 { return sec < 20 || paused ? .none : .pause }
+        return (state == 4 || state == 5) && paused ? .resume : .none
+    }
+
+    // MARK: son egzersizde saatle konuşulanlar (sorun olursa kopyalanır)
+    static var pending: Bool { asked != nil }
+    private(set) static var trace: [String] = []
+    private static var lastHead = "", from = Date.distantPast
+    static func hex(_ b: [UInt8]) -> String { b.map { String(format: "%02x", $0) }.joined() }
+    static func log(_ t: String) {
+        guard Date().timeIntervalSince(from) < 9 * 3600, trace.count < 200 else { return }
+        let f = DateFormatter(); f.dateFormat = "HH:mm:ss.SSS"
+        trace.append(f.string(from: Date()) + " " + t)
+    }
+    /// Saatten gelen her paket; süren egzersizin her saniyelik tekrarı yazılmaz
+    static func heard(_ b: [UInt8], _ busy: Bool) {
+        guard WorkoutTracker.shared.on, b.count > 5, b[0] == 0x6f else { return }
+        let ack = b[1] == 0x01 && b.count > 6 && b[5] == 0x6e
+        let head = b[1] == 0xe4 ? hex(Array(b.prefix(11))) : hex(b)
+        guard !ack, head != lastHead else { return }
+        lastHead = head
+        log("< " + hex(Array(b.prefix(60))) + (busy ? " (uygulama)" : ""))
     }
 }

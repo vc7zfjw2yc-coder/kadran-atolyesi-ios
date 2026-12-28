@@ -153,7 +153,7 @@ enum WatchFind {
     static var music: String { ud.string(forKey: "musicAct") ?? off }
     private static var lastMusic = Date.distantPast, rang = Date.distantPast
     static func musicOpened() {
-        guard !WatchSignals.shared.on, music != off, Date().timeIntervalSince(lastMusic) > 4 else { return }
+        guard !WatchSignals.shared.on, !WatchSport.active, !WatchSport.pending, music != off, Date().timeIntervalSince(lastMusic) > 4 else { return }
         lastMusic = Date()
         press(music)
     }
@@ -162,7 +162,7 @@ enum WatchFind {
     static var camera: String { ud.string(forKey: "cameraAct") ?? off }
     private static var lastCamera = Date.distantPast
     static func cameraUsed(now: Date = Date()) {
-        guard !WatchSignals.shared.on, camera != off, Model.shared.up.onEvent == nil else { return }
+        guard !WatchSignals.shared.on, !WatchSport.active, !WatchSport.pending, camera != off, Model.shared.up.onEvent == nil else { return }
         let fresh = now.timeIntervalSince(lastCamera) > 15
         lastCamera = now
         if fresh { press(camera) }

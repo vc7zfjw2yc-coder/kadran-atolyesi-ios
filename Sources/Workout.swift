@@ -15,13 +15,15 @@ struct Workout: Codable, Identifiable, Equatable {
     var points: [Point] = []
     /// Saatten gelen: ortalama ve en yüksek nabız için toplam, kalori (kcal), ekranın saatte açık olduğu
     var beats: Int?, beatSum: Int?, top: Int?, kcal: Double?, onWatch: Bool?
+    /// Duraklatılan toplam süre ve sürmekte olan duraklatmanın başı
+    var paused: Double?, pausedAt: Date?
     var average: Int? { guard let n = beats, let s = beatSum, n > 0 else { return nil }; return s / n }
 
     static let names = ["Yürüyüş", "Koşu", "Bisiklet"]
     static let icons = ["figure.walk", "figure.run", "bicycle"]
     var name: String { Workout.names[max(0, min(2, type))] }
     var icon: String { Workout.icons[max(0, min(2, type))] }
-    func seconds(_ now: Date = Date()) -> Int { max(0, Int((end ?? now).timeIntervalSince(start))) }
+    func seconds(_ now: Date = Date()) -> Int { max(0, Int((pausedAt ?? end ?? now).timeIntervalSince(start) - (paused ?? 0))) }
     static func clock(_ s: Int) -> String {
         s >= 3600 ? String(format: "%d:%02d:%02d", s / 3600, s / 60 % 60, s % 60) : String(format: "%02d:%02d", s / 60, s % 60)
     }
@@ -75,7 +77,14 @@ final class WorkoutTracker: NSObject, ObservableObject, CLLocationManagerDelegat
         run()
         bpm = 0; WatchSport.open(w.type)
         Model.keepLog("Egzersiz kaydı başladı: " + w.name)
-        tell("\(w.name) kaydı başladı", "Durdurmak için saatte yeniden Telefonu bul'a bas.")
+        // saatte egzersiz ekranı açılacaksa bildirim gönderilmez: geri sayımın üstüne çıkar
+        if !WatchSport.pending { started() }
+    }
+    func started() { if let w = live { tell("\(w.name) kaydı başladı", "Telefondan ya da başlattığın tuşla durdurabilirsin.") } }
+    func pause(_ on: Bool) {
+        guard var w = live, on != (w.pausedAt != nil) else { return }
+        if on { w.pausedAt = Date() } else { w.paused = (w.paused ?? 0) + Date().timeIntervalSince(w.pausedAt ?? Date()); w.pausedAt = nil; last = nil }
+        live = w; WorkoutLog.live = w
     }
     func stop() {
         guard var w = live else { return }
@@ -136,7 +145,7 @@ final class WorkoutTracker: NSObject, ObservableObject, CLLocationManagerDelegat
     func locationManager(_ m: CLLocationManager, didFailWithError error: Error) {}
 
     func add(_ l: CLLocation) {
-        guard var w = live, l.horizontalAccuracy > 0, l.horizontalAccuracy < 30, l.timestamp >= w.start.addingTimeInterval(-2) else { return }
+        guard var w = live, w.pausedAt == nil, l.horizontalAccuracy > 0, l.horizontalAccuracy < 30, l.timestamp >= w.start.addingTimeInterval(-2) else { return }
         let p = Workout.Point(lat: l.coordinate.latitude, lon: l.coordinate.longitude)
         guard let q = last else {
             last = l; w.points.append(p); live = w
@@ -225,6 +234,7 @@ struct WorkoutPage: View {
     @ObservedObject private var t = WorkoutTracker.shared
     @AppStorage("egzType") private var type = 0
     @AppStorage("egzWatch") private var watch = true
+    @State private var copied = false
     @AppStorage("findAct") private var find = WatchFind.ring
     init() {}
 
@@ -235,7 +245,7 @@ struct WorkoutPage: View {
     @ViewBuilder private var top: some View {
         if let w = t.live {
             box {
-                Label(w.name + " sürüyor", systemImage: w.icon).font(.system(size: 17, weight: .semibold))
+                Label(w.name + (w.pausedAt == nil ? " sürüyor" : " saatte duraklatıldı"), systemImage: w.icon).font(.system(size: 17, weight: .semibold))
                 Numbers(w: w, now: t.now, bpm: w.onWatch == true ? t.bpm : nil)
             }
             if w.points.isEmpty {
@@ -244,6 +254,7 @@ struct WorkoutPage: View {
                 RouteMap(points: w.points, follow: true).frame(height: 230).clipShape(RoundedRectangle(cornerRadius: 20))
             }
             if w.onWatch == true { Button(t.now < WatchSport.probeEnd ? "Saatin fotoğrafını çek" : "Deneme: saatteki yerleri bul") { WatchSport.probe() }.buttonStyle(Pill()) }
+            if w.pausedAt != nil { Button("Devam et") { WatchSport.hold = Date().addingTimeInterval(10); t.pause(false) }.buttonStyle(Pill()) }
             Button("Durdur ve kaydet") { t.stop() }.buttonStyle(Pill(fill: Color(red: 0.75, green: 0.22, blue: 0.25)))
         } else {
             Picker("Tür", selection: $type) { ForEach(0..<3, id: \.self) { Text(Workout.names[$0]).tag($0) } }.pickerStyle(.segmented)
@@ -275,6 +286,9 @@ struct WorkoutPage: View {
                 Toggle("Saatte de açılsın", isOn: $watch).tint(ContentView.violet)
                 Text("Saatin egzersiz ekranı açılır, nabız ve kalori kayda eklenir. Saatten bitirirsen kayıt da biter.").font(.footnote).foregroundColor(.gray)
             } }
+            if !t.on, !WatchSport.trace.isEmpty {
+                Button(copied ? "Kopyalandı" : "Son egzersizin saat kaydını kopyala") { UIPasteboard.general.string = WatchSport.trace.joined(separator: "\n"); copied = true }.buttonStyle(Pill())
+            }
             if !t.note.isEmpty { Text(t.note).font(.footnote).foregroundColor(.orange) }
             box {
                 Toggle("Saatte Telefonu bul'a basınca başlasın ve dursun", isOn: Binding(get: { find == WatchFind.workout }, set: { find = $0 ? WatchFind.workout : WatchFind.ring })).tint(ContentView.violet)
@@ -345,6 +359,10 @@ extension FaceCheck {
         WorkoutLog.all = [w]
         lines.append("EGZ|\(w.name)|\(Workout.clock(w.seconds()))|\(w.km)|\(w.pace())|okunan=\(WorkoutLog.all.first == w)")
         var b = w; b.type = 2; lines.append("EGZ|bisiklet hız|\(b.pace())")
+        // duraklatma süreden düşer
+        var pz = w; pz.end = nil; pz.start = Date().addingTimeInterval(-100); pz.paused = 30; pz.pausedAt = Date().addingTimeInterval(-20)
+        lines.append("EGZ|duraklatma 50=\(pz.seconds())")
+        lines.append("EGZ|saat durumu|" + [(2, 5), (3, 5), (2, 60), (3, 60), (5, 60), (1, 3)].map { "\(WatchSport.react($0.0, sec: $0.1, paused: false))" }.joined(separator: ",") + "|\(WatchSport.react(5, sec: 60, paused: true))")
         UserDefaults.standard.removeObject(forKey: "findAct")
         // KIE OS kaydındaki baytlarla karşılaştır
         func hx(_ a: [UInt8]) -> String { a.map { String(format: "%02x", $0) }.joined() }

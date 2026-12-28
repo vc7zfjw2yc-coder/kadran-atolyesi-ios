@@ -693,6 +693,7 @@ final class Uploader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
     func peripheral(_ p: CBPeripheral, didUpdateValueFor c: CBCharacteristic, error: Error?) {
         guard let v = c.value else { return }
         onRaw?(c.uuid.uuidString, [UInt8](v), busy)
+        if WorkoutTracker.shared.on { let b = [UInt8](v), bz = busy; DispatchQueue.main.async { WatchSport.heard(b, bz) } }
         // egzersiz sırasında saatin canlı verisi
         if v.count > 6, v[v.startIndex] == 0x6f, v[v.startIndex + 1] == 0xe4 {
             let b = [UInt8](v), n = min(b.count - 6, Int(b[3]) | (Int(b[4]) << 8))
