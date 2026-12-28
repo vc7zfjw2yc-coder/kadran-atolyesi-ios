@@ -653,7 +653,7 @@ enum Renderer {
     }
 
     struct Layout {
-        let bg: Bitmap
+        var bg: Bitmap
         var items: [Item] = []
         var wxTimeY: Int? = nil   // "Hava güncellendi" yazısının kadrana özel yeri
         var wxTimeSmall = false    // "Hava güncellendi" küçük, soluk bir satır olarak yazılsın
