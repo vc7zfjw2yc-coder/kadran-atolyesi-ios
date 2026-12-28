@@ -181,6 +181,7 @@ extension FaceCheck {
         var sheet = Bitmap(8 * 206, 5 * 252), at = 0, page = 0
         func flush() {
             if at == 0 { return }
+            try? lines.joined(separator: "\n").write(to: dir.appendingPathComponent("rapor.txt"), atomically: true, encoding: .utf8)
             if let jpg = UIImage(cgImage: sheet.cgImage).jpegData(compressionQuality: 0.85) { try? jpg.write(to: dir.appendingPathComponent(String(format: "zz-ek-%02d.jpg", page))) }
             sheet = Bitmap(8 * 206, 5 * 252); at = 0; page += 1
         }
