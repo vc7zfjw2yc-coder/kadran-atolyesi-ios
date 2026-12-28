@@ -101,7 +101,7 @@ enum AIFace {
     }
 
     /// Güncelleme saati iki parça: saat sağa, dakika sola dayalı (arada boşluk kalmaz, tek parçadan 35 KB küçük)
-    static func stamp(_ f: UIFont) -> (parts: [(imgs: [Bitmap], dx: Int)], w: Int, h: Int) {
+    static func stamp(_ f: UIFont, _ col: UIColor = .white) -> (parts: [(imgs: [Bitmap], dx: Int)], w: Int, h: Int) {
         let all = WxStamp.labels(WxStamp.layoutStart), h = Int(ceil(f.capHeight)) + 10
         func part(_ t: [String], right: Bool) -> (imgs: [Bitmap], w: Int) {
             let w = Int(ceil(t.map { Renderer.advance(f, $0) }.max() ?? 0)) + 4
@@ -109,7 +109,7 @@ enum AIFace {
             let imgs = t.map { (x: String) -> Bitmap in
                 if let b = made[x] { return b }
                 let b = Bitmap(w, h)
-                Renderer.drawText(b, x, f, right ? CGFloat(w - 2) - Renderer.advance(f, x) : 2, CGFloat(h) / 2 + f.capHeight / 2, .white)
+                Renderer.drawText(b, x, f, right ? CGFloat(w - 2) - Renderer.advance(f, x) : 2, CGFloat(h) / 2 + f.capHeight / 2, col)
                 made[x] = b
                 return b
             }
