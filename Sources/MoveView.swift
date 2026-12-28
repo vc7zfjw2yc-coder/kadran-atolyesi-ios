@@ -8,6 +8,8 @@ struct MoveView: View {
     @State private var what = 0
     @State private var back = 0
     init() {}
+    /// Her ölçünün kendi rengi
+    static let tints = [HealthUI.orange, HealthUI.blue, HealthUI.red, HealthUI.green]
     static let names = ["Adım", "Mesafe", "Kalori", "Süre"]
     private struct Bar: Identifiable { let id: Int; let label: String; let value: Double }
 
@@ -59,7 +61,7 @@ struct MoveView: View {
     }
     private func chart(_ b: [Bar]) -> some View {
         Chart(b) { x in
-            BarMark(x: .value("Zaman", x.id), y: .value(MoveView.names[what], x.value), width: .ratio(0.6)).foregroundStyle(HealthUI.orange).cornerRadius(3)
+            BarMark(x: .value("Zaman", x.id), y: .value(MoveView.names[what], x.value), width: .ratio(0.6)).foregroundStyle(MoveView.tints[what]).cornerRadius(3)
         }
         .chartXScale(domain: -0.6...(Double(b.count) - 0.4))
         .chartXAxis {
@@ -79,7 +81,7 @@ struct MoveView: View {
                         Button { back += 1 } label: { Image(systemName: "chevron.left").frame(width: 44, height: 36) }
                         Spacer(); Text(title).font(.headline); Spacer()
                         Button { back -= 1 } label: { Image(systemName: "chevron.right").frame(width: 44, height: 36) }.disabled(back == 0)
-                    }.tint(HealthUI.orange)
+                    }.tint(MoveView.tints[what])
                     VStack(alignment: .leading, spacing: 10) {
                         let top = b.max { $0.value < $1.value }
                         Text(top.map { $0.value > 0 ? "En çok: " + text($0.value) + (span == 0 ? ", saat " + $0.label : ", " + $0.label) : "Bu aralıkta kayıt yok" } ?? "").font(.subheadline).foregroundColor(.gray)
@@ -89,10 +91,10 @@ struct MoveView: View {
                         ForEach(0..<4, id: \.self) { i in
                             Button { what = i } label: {
                                 VStack(spacing: 4) {
-                                    Text(total(i, all)).font(.system(size: 22, weight: .semibold)).foregroundColor(what == i ? .white : .uiInk)
+                                    Text(total(i, all)).font(.system(size: 22, weight: .semibold)).foregroundColor(what == i ? .white : MoveView.tints[i])
                                     Text(MoveView.names[i]).font(.subheadline).foregroundColor(what == i ? .white : .gray)
                                 }.frame(maxWidth: .infinity).padding(.vertical, 14)
-                                .background(RoundedRectangle(cornerRadius: 16).fill(what == i ? HealthUI.orange : HealthUI.cardBg))
+                                .background(RoundedRectangle(cornerRadius: 16).fill(what == i ? MoveView.tints[i] : HealthUI.cardBg))
                             }.buttonStyle(.plain)
                         }
                     }

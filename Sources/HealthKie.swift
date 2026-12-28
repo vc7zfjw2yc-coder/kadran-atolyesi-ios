@@ -3,17 +3,18 @@ import SwiftUI
 /// Sağlık: KIE OS'taki Aktivite sayfası gibi. Turuncu üst bölüm (adım göstergesi, hedef, kalori/km/dakika),
 /// altında Nabız, Uyku, SpO2 ve Stres kartları. Uyku kartı ayrıntılı uyku sayfasını açar. Design: Ali Kıyak
 enum HealthUI {
-    // Kadran Atölyesi renkleri: koyu zemin, mor vurgu
-    static let orange = Color(red: 0.49, green: 0.4, blue: 1)          // ana vurgu (mor)
-    static let violet = Color(red: 0.36, green: 0.28, blue: 0.85)
-    static let pink = Color(red: 0.78, green: 0.42, blue: 1)
+    // Üst bölüm turuncu, her kart kendi renginde
+    static let orange = Color(red: 0.93, green: 0.42, blue: 0.04)      // ana vurgu
+    static let ember = Color(red: 0.84, green: 0.3, blue: 0.02), amber = Color(red: 0.98, green: 0.55, blue: 0.12)
+    static let red = Color(red: 1, green: 0.27, blue: 0.2), blue = Color(red: 0.2, green: 0.47, blue: 0.96)
+    static let teal = Color(red: 0.05, green: 0.67, blue: 0.76), green = Color(red: 0.2, green: 0.72, blue: 0.36)
     static let bgGray = Color.uiPage
     static let cardBg = Color.tone(0.1)
     static let ink = Color.uiInk
     static let sub = Color.tone(0.6)
     static let rem = Color(red: 0.99, green: 0.47, blue: 0.47)
-    static let light = Color(red: 0.76, green: 0.29, blue: 0.87)
-    static let deep = Color(red: 0.47, green: 0.2, blue: 0.85)
+    static let light = Color(red: 0.4, green: 0.7, blue: 1)
+    static let deep = Color(red: 0.13, green: 0.35, blue: 0.86)
     static let awake = Color(red: 1, green: 0.73, blue: 0.2)
     static func stageColor(_ s: Int) -> Color { s == 0 ? deep : s == 1 ? light : s == 5 ? rem : awake }
     /// grafikte satır: 0 uyanık (üst), 1 REM, 2 hafif, 3 derin (alt)
@@ -59,13 +60,17 @@ struct HealthView: View {
             Text(t).font(.system(size: 22, weight: .heavy)).foregroundColor(c)
         }
     }
-    func gaugeCard(_ icon: String, _ t: String, _ c: Color, value: String, unit: String, full: Bool, lines: [String]) -> some View {
+    func gaugeCard(_ icon: String, _ t: String, _ c: Color, part: Double?, value: String, unit: String, full: Bool, lines: [String]) -> some View {
         card {
             title(icon, t, c)
             HStack(spacing: 10) {
                 ZStack {
-                    Circle().trim(from: full ? 0 : 0.12, to: full ? 1 : 0.88).stroke(Color.tone(0.22), style: StrokeStyle(lineWidth: 10, lineCap: .round))
+                    Circle().trim(from: full ? 0 : 0.12, to: full ? 1 : 0.88).stroke(c.opacity(0.2), style: StrokeStyle(lineWidth: 10, lineCap: .round))
                         .rotationEffect(.degrees(90))
+                    if let q = part {
+                        Circle().trim(from: full ? 0 : 0.12, to: full ? max(0.02, min(1, q)) : 0.12 + 0.76 * max(0.02, min(1, q))).stroke(c, style: StrokeStyle(lineWidth: 10, lineCap: .round))
+                            .rotationEffect(.degrees(full ? -90 : 90))
+                    }
                     VStack(spacing: 2) {
                         Image(systemName: icon).font(.system(size: 13)).foregroundColor(c)
                         Text(value).font(.system(size: 20, weight: .heavy)).foregroundColor(HealthUI.ink)
@@ -104,7 +109,7 @@ struct HealthView: View {
                             ZStack {
                                 Circle().trim(from: 0.12, to: 0.88).stroke(Color.white.opacity(0.3), style: StrokeStyle(lineWidth: 14, lineCap: .round))
                                     .rotationEffect(.degrees(90))
-                                Circle().trim(from: 0.12, to: 0.12 + 0.76 * pct).stroke(Color(red: 0.7, green: 1, blue: 0.45), style: StrokeStyle(lineWidth: 14, lineCap: .round))
+                                Circle().trim(from: 0.12, to: 0.12 + 0.76 * pct).stroke(Color.white, style: StrokeStyle(lineWidth: 14, lineCap: .round))
                                     .rotationEffect(.degrees(90))
                                 Circle().stroke(Color.white.opacity(0.35), lineWidth: 2).padding(24)
                                 VStack(spacing: 4) {
@@ -138,26 +143,26 @@ struct HealthView: View {
                         Text("Saat saat ve gün gün görmek için dokun").font(.caption).foregroundColor(.white.opacity(0.8))
                     }
                     .padding(.horizontal, 16).padding(.top, 8).padding(.bottom, 22)
-                    .background(LinearGradient(colors: [HealthUI.violet, HealthUI.orange, HealthUI.pink], startPoint: .topLeading, endPoint: .bottomTrailing))
+                    .background(LinearGradient(colors: [HealthUI.ember, HealthUI.orange, HealthUI.amber], startPoint: .topLeading, endPoint: .bottomTrailing))
 
                     // KARTLAR
                     LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
                         Button { measure = .heart } label: {
-                            gaugeCard("heart.fill", "Nabız", Color(red: 1, green: 0.27, blue: 0.2), value: num(heart.last), unit: "bpm", full: false, lines: marks(heart))
+                            gaugeCard("heart.fill", "Nabız", HealthUI.red, part: heart.last.map { (Double($0) - 40) / 140 }, value: num(heart.last), unit: "bpm", full: false, lines: marks(heart))
                         }
                         .buttonStyle(.plain)
                         Button { showSleep = true } label: {
-                            gaugeCard("moon.fill", "Uyumak", HealthUI.deep, value: night.isEmpty ? "--" : "\(sm / 60):\(String(format: "%02d", sm % 60))", unit: "Saat", full: true,
+                            gaugeCard("moon.fill", "Uyumak", HealthUI.blue, part: night.isEmpty ? nil : asleep / 28800, value: night.isEmpty ? "--" : "\(sm / 60):\(String(format: "%02d", sm % 60))", unit: "Saat", full: true,
                                       lines: night.isEmpty ? ["Kayıt yok"] : [prevAsleep > 0 ? (asleep >= prevAsleep ? "dünden daha fazla" : "dünden daha az") : "Dün gece",
                                                                                "\(sm / 60)saat\(sm % 60)dakika"])
                         }
                         .buttonStyle(.plain)
                         Button { measure = .oxygen } label: {
-                            gaugeCard("drop.fill", "SpO2", HealthUI.pink, value: oxygen.last.map { "%\($0)" } ?? "--", unit: "", full: true, lines: marks(oxygen))
+                            gaugeCard("drop.fill", "SpO2", HealthUI.teal, part: oxygen.last.map { Double($0) / 100 }, value: oxygen.last.map { "%\($0)" } ?? "--", unit: "", full: true, lines: marks(oxygen))
                         }
                         .buttonStyle(.plain)
                         Button { measure = .stress } label: {
-                            gaugeCard("gauge.medium", "Stres", Color(red: 0.2, green: 0.8, blue: 0.4), value: num(stress.last), unit: "", full: false, lines: marks(stress))
+                            gaugeCard("gauge.medium", "Stres", HealthUI.green, part: stress.last.map { Double($0) / 100 }, value: num(stress.last), unit: "", full: false, lines: marks(stress))
                         }
                         .buttonStyle(.plain)
                     }

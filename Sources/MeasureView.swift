@@ -7,7 +7,7 @@ struct MeasureView: View {
         case heart, oxygen, stress
         var id: Int { rawValue }
         var name: String { ["Nabız", "SpO2", "Stres"][rawValue] }
-        var color: Color { [Color(red: 1, green: 0.27, blue: 0.2), HealthUI.pink, Color(red: 0.2, green: 0.8, blue: 0.4)][rawValue] }
+        var color: Color { [HealthUI.red, HealthUI.teal, HealthUI.green][rawValue] }
         func text(_ v: Int) -> String { self == .heart ? "\(v) bpm" : self == .oxygen ? "%\(v)" : "\(v)" }
         var points: [Point] {
             if CommandLine.arguments.contains("-sayfa") { return demo }
@@ -132,7 +132,7 @@ struct MeasureView: View {
                         Text(span == 0 ? MeasureView.date(r.from, "d MMMM") : MeasureView.date(r.from, "d MMMM") + " - " + MeasureView.date(r.to.addingTimeInterval(-3600), "d MMMM")).font(.headline)
                         Spacer()
                         Button { back -= 1 } label: { Image(systemName: "chevron.right").frame(width: 44, height: 36) }.disabled(back == 0)
-                    }.tint(HealthUI.orange)
+                    }.tint(kind.color)
                     if p.isEmpty {
                         Text("Bu aralıkta ölçüm yok.").foregroundColor(.gray).frame(maxWidth: .infinity).padding(.vertical, 40)
                             .background(RoundedRectangle(cornerRadius: 18).fill(HealthUI.cardBg))
