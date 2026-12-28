@@ -38,6 +38,12 @@ struct KadranApp: App {
                     NavigationView { WorkoutDetail(w: w) }.navigationViewStyle(.stack)
                 } else if CommandLine.arguments[i + 1] == "egzpaylas", let w = WorkoutLog.all.first {
                     WorkoutSharePage(w: { var x = w; x.beats = 10; x.beatSum = 1020; x.top = 107; x.kcal = 64; return x }())
+                } else if CommandLine.arguments[i + 1] == "halkalar" {
+                    let _ = RingFace.sample()
+                    ScrollView { RingCards(m: Model.shared, open: { _ in }, openSleep: {}).padding(16) }.background(Color.uiPage.ignoresSafeArea())
+                } else if CommandLine.arguments[i + 1] == "halkakadran" {
+                    let _ = RingFace.sample()
+                    RingFaceSheet(m: Model.shared, name: RingFace.sleep)
                 } else if CommandLine.arguments[i + 1] == "saglik" {
                     HealthView(m: Model.shared)
                 } else if CommandLine.arguments[i + 1] == "hareket" {

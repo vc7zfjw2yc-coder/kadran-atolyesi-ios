@@ -56,6 +56,7 @@ enum FaceLine {
         NightSwitch.tick()
         WatchLight.tick()
         SkyAuto.tick()
+        RingFace.tick()
         Glass.tick()
         LiveText.tick()
         let m = Model.shared

@@ -135,6 +135,10 @@ extension Gallery {
             let make: Build = { (d: Design) -> Renderer.Layout in NumFace.build(n, d) }
             a.append((n, catNewApple7, make))
         }
+        for n in RingFace.list {
+            let make: Build = { (_: Design) -> Renderer.Layout in RingFace.build(n) }
+            a.append((n, catNewApple7, make))
+        }
         return a
     }()
     static let extra38Names = extra38.map { $0.0 }
