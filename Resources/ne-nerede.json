@@ -130,41 +130,6 @@
   },
   {
    "tab": "Saatim",
-   "name": "Saat ayarları › Saat pili",
-   "go": "battery",
-   "what": "Pilin ne kadar gideceğini gösterir.",
-   "items": [
-    {
-     "n": "24 saat, 7 gün, 30 gün",
-     "d": "Pil grafiğinin süresi."
-    },
-    {
-     "n": "Kadranlara göre pil",
-     "d": "Hangi kadran ne kadar pil yiyor."
-    },
-    {
-     "n": "Pil nereye gitti?",
-     "d": "Son 24 saatte pilin ne zaman ve neden düştüğü."
-    },
-    {
-     "n": "Parlaklığa göre pil",
-     "d": "Hangi parlaklıkta pil ne hızla iniyor."
-    },
-    {
-     "n": "Bildirim deneyi",
-     "d": "Bildirim açıkken ve kapalıyken harcamayı kıyaslar."
-    }
-   ]
-  },
-  {
-   "tab": "Saatim",
-   "name": "Saat ayarları › Kilit ekranında pil",
-   "go": "panel:ayar",
-   "what": "Ayarların en üstündeki düğme. Saatin pilini iPhone'un kilit ekranında gösterir.",
-   "items": []
-  },
-  {
-   "tab": "Saatim",
    "name": "Saatimi bul",
    "go": "tab:1",
    "what": "Saatte “Merhaba, Buradayım” ekranını açar.",
@@ -255,122 +220,6 @@
     {
      "n": "Günün fotoğrafı",
      "d": "Her gün başka fotoğraf."
-    }
-   ]
-  },
-  {
-   "tab": "Saatim",
-   "name": "Saat ayarları",
-   "go": "panel:ayar",
-   "what": "Saatim sayfasında \"Saati seç\"in yanındaki dişli simgesi. Saatin ve uygulamanın ayarları.",
-   "items": [
-    {
-     "n": "Daima açık ekran",
-     "d": "Saatin ekranı sönmez, pil daha hızlı biter."
-    },
-    {
-     "n": "Daima açık ekran saatleri",
-     "d": "Hangi saatlerde kendiliğinden açılsın."
-    },
-    {
-     "n": "Bildirim ve mesaj",
-     "d": "Saatte bütün bildirimleri açar, saate mesaj yollar."
-    },
-    {
-     "n": "Profil",
-     "d": "Yaş, boy ve kiloyu saate yazar."
-    },
-    {
-     "n": "Saati şimdi ayarla",
-     "d": "Saatin saatini telefona göre düzeltir."
-    },
-    {
-     "n": "Uygulama rengi, simgesi ve arka planı",
-     "d": "Uygulamanın görünüşü. Aydınlık, karanlık ya da otomatik."
-    },
-    {
-     "n": "Yedekle ve paylaş",
-     "d": "Kadranı dosyaya kaydeder, paylaşır, geri yükler."
-    },
-    {
-     "n": "Deneme araçları",
-     "d": "Normal kullanımda gerekmez."
-    }
-   ]
-  },
-  {
-   "tab": "Saatim",
-   "name": "Saat ayarları › Ekran ve ölçümler",
-   "go": "panel:ayar",
-   "what": "Saatin ekranı ve otomatik ölçümleri. YENİ",
-   "items": [
-    {
-     "n": "Parlaklık",
-     "d": "%20 ile %100 arası. Yükleme yapmaz."
-    },
-    {
-     "n": "Ekran açık kalsın",
-     "d": "Ekran kaç saniye sonra sönsün."
-    },
-    {
-     "n": "Bileği kaldırınca açılsın",
-     "d": "Kolunu kaldırınca ekran açılır."
-    },
-    {
-     "n": "Otomatik nabız, stres, SpO2",
-     "d": "Kendiliğinden ölçüm. Sık ölçüm pili çabuk bitirir."
-    },
-    {
-     "n": "Nabız uyarısı",
-     "d": "Nabız seçtiğin sınırı geçince saat uyarır."
-    },
-    {
-     "n": "Otomatik parlaklık",
-     "d": "Gündüz, akşam ve gece için ayrı parlaklık."
-    },
-    {
-     "n": "Saati yeniden başlat",
-     "d": "Saat takılırsa kullan. Bir şey silmez."
-    },
-    {
-     "n": "Saatten yeniden oku",
-     "d": "Saatteki şimdiki ayarları getirir."
-    }
-   ]
-  },
-  {
-   "tab": "Saatim",
-   "name": "Saat ayarları › Saat alarmları",
-   "go": "panel:ayar",
-   "what": "Alarm saatin içinde durur, telefon uzaktayken de çalar. YENİ",
-   "items": [
-    {
-     "n": "Alarm ekle",
-     "d": "Yeni alarm kurar."
-    },
-    {
-     "n": "Alarma dokun",
-     "d": "Saatini ve adını değiştirir."
-    },
-    {
-     "n": "Sağdaki düğme",
-     "d": "Alarmı açar, kapatır. Silmek için saatin Alarm uygulamasını kullan."
-    }
-   ]
-  },
-  {
-   "tab": "Saatim",
-   "name": "Saat ayarları › Saatin hazır kadranları",
-   "go": "panel:ayar",
-   "what": "Saatin içindeki beş kadran. Yüklemeden değişir. YENİ",
-   "items": [
-    {
-     "n": "Kadran adı",
-     "d": "Saatte hemen o kadran açılır."
-    },
-    {
-     "n": "Kendi kadranıma dön",
-     "d": "Son yüklediğin kadranı yüklemeden geri açar."
     }
    ]
   },
@@ -607,20 +456,171 @@
      "d": "Araçlar sayfasında ayrı satır. Bilinmeyen saatten yalnız bilgi okur."
     }
    ]
+  },
+  {
+   "tab": "Ayarlar",
+   "name": "Ayarlar",
+   "go": "panel:ayar",
+   "what": "Alttaki beşinci sekme. Saatin ve uygulamanın ayarları.",
+   "items": [
+    {
+     "n": "Daima açık ekran",
+     "d": "Saatin ekranı sönmez, pil daha hızlı biter."
+    },
+    {
+     "n": "Daima açık ekran saatleri",
+     "d": "Hangi saatlerde kendiliğinden açılsın."
+    },
+    {
+     "n": "Bildirim ve mesaj",
+     "d": "Saatte bütün bildirimleri açar, saate mesaj yollar."
+    },
+    {
+     "n": "Profil",
+     "d": "Yaş, boy ve kiloyu saate yazar."
+    },
+    {
+     "n": "Saati şimdi ayarla",
+     "d": "Saatin saatini telefona göre düzeltir."
+    },
+    {
+     "n": "Uygulama rengi, simgesi ve arka planı",
+     "d": "Uygulamanın görünüşü. Aydınlık, karanlık ya da otomatik."
+    },
+    {
+     "n": "Yedekle ve paylaş",
+     "d": "Kadranı dosyaya kaydeder, paylaşır, geri yükler."
+    },
+    {
+     "n": "Deneme araçları",
+     "d": "Normal kullanımda gerekmez."
+    }
+   ]
+  },
+  {
+   "tab": "Ayarlar",
+   "name": "Saat pili",
+   "go": "battery",
+   "what": "Pilin ne kadar gideceğini gösterir.",
+   "items": [
+    {
+     "n": "24 saat, 7 gün, 30 gün",
+     "d": "Pil grafiğinin süresi."
+    },
+    {
+     "n": "Kadranlara göre pil",
+     "d": "Hangi kadran ne kadar pil yiyor."
+    },
+    {
+     "n": "Pil nereye gitti?",
+     "d": "Son 24 saatte pilin ne zaman ve neden düştüğü."
+    },
+    {
+     "n": "Parlaklığa göre pil",
+     "d": "Hangi parlaklıkta pil ne hızla iniyor."
+    },
+    {
+     "n": "Bildirim deneyi",
+     "d": "Bildirim açıkken ve kapalıyken harcamayı kıyaslar."
+    }
+   ]
+  },
+  {
+   "tab": "Ayarlar",
+   "name": "Kilit ekranında pil",
+   "go": "panel:ayar",
+   "what": "Ayarların en üstündeki düğme. Saatin pilini iPhone'un kilit ekranında gösterir.",
+   "items": []
+  },
+  {
+   "tab": "Ayarlar",
+   "name": "Ekran ve ölçümler",
+   "go": "panel:ayar",
+   "what": "Saatin ekranı ve otomatik ölçümleri. YENİ",
+   "items": [
+    {
+     "n": "Parlaklık",
+     "d": "%20 ile %100 arası. Yükleme yapmaz."
+    },
+    {
+     "n": "Ekran açık kalsın",
+     "d": "Ekran kaç saniye sonra sönsün."
+    },
+    {
+     "n": "Bileği kaldırınca açılsın",
+     "d": "Kolunu kaldırınca ekran açılır."
+    },
+    {
+     "n": "Otomatik nabız, stres, SpO2",
+     "d": "Kendiliğinden ölçüm. Sık ölçüm pili çabuk bitirir."
+    },
+    {
+     "n": "Nabız uyarısı",
+     "d": "Nabız seçtiğin sınırı geçince saat uyarır."
+    },
+    {
+     "n": "Otomatik parlaklık",
+     "d": "Gündüz, akşam ve gece için ayrı parlaklık."
+    },
+    {
+     "n": "Saati yeniden başlat",
+     "d": "Saat takılırsa kullan. Bir şey silmez."
+    },
+    {
+     "n": "Saatten yeniden oku",
+     "d": "Saatteki şimdiki ayarları getirir."
+    }
+   ]
+  },
+  {
+   "tab": "Ayarlar",
+   "name": "Saat alarmları",
+   "go": "panel:ayar",
+   "what": "Alarm saatin içinde durur, telefon uzaktayken de çalar. YENİ",
+   "items": [
+    {
+     "n": "Alarm ekle",
+     "d": "Yeni alarm kurar."
+    },
+    {
+     "n": "Alarma dokun",
+     "d": "Saatini ve adını değiştirir."
+    },
+    {
+     "n": "Sağdaki düğme",
+     "d": "Alarmı açar, kapatır. Silmek için saatin Alarm uygulamasını kullan."
+    }
+   ]
+  },
+  {
+   "tab": "Ayarlar",
+   "name": "Saatin hazır kadranları",
+   "go": "panel:ayar",
+   "what": "Saatin içindeki beş kadran. Yüklemeden değişir. YENİ",
+   "items": [
+    {
+     "n": "Kadran adı",
+     "d": "Saatte hemen o kadran açılır."
+    },
+    {
+     "n": "Kendi kadranıma dön",
+     "d": "Son yüklediğin kadranı yüklemeden geri açar."
+    }
+   ]
   }
  ],
  "quick": [
   {
    "q": "Parlaklığı değiştirmek",
-   "a": "Saatim › Saat ayarları › Ekran ve ölçümler"
+   "a": "Ayarlar › Ekran ve ölçümler"
   },
   {
    "q": "Saate alarm kurmak",
-   "a": "Saatim › Saat ayarları › Saat alarmları"
+   "a": "Ayarlar › Saat alarmları"
   },
   {
    "q": "Yüklemeden kadran değiştirmek",
-   "a": "Saatim › Saat ayarları › Saatin hazır kadranları"
+   "a": "Ayarlar › Saatin hazır kadranları"
   },
   {
    "q": "Kendi sayacımı kurmak",
@@ -652,7 +652,7 @@
   },
   {
    "q": "Saat takıldı",
-   "a": "Saatim › Saat ayarları › Ekran ve ölçümler › Saati yeniden başlat"
+   "a": "Ayarlar › Ekran ve ölçümler › Saati yeniden başlat"
   }
  ]
 }
