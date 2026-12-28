@@ -19,9 +19,9 @@ enum RingFace {
         c.strokePath(); c.setLineCap(.butt)
     }
     private static func mix(_ a: UIColor, _ b: UIColor, _ t: CGFloat) -> UIColor {
-        var p = [CGFloat](repeating: 0, count: 8)
-        a.getRed(&p[0], green: &p[1], blue: &p[2], alpha: &p[3]); b.getRed(&p[4], green: &p[5], blue: &p[6], alpha: &p[7])
-        return UIColor(red: p[0] + (p[4] - p[0]) * t, green: p[1] + (p[5] - p[1]) * t, blue: p[2] + (p[6] - p[2]) * t, alpha: 1)
+        var r0: CGFloat = 0, g0: CGFloat = 0, b0: CGFloat = 0, r1: CGFloat = 0, g1: CGFloat = 0, b1: CGFloat = 0, z: CGFloat = 0
+        a.getRed(&r0, green: &g0, blue: &b0, alpha: &z); b.getRed(&r1, green: &g1, blue: &b1, alpha: &z)
+        return UIColor(red: r0 + (r1 - r0) * t, green: g0 + (g1 - g0) * t, blue: b0 + (b1 - b0) * t, alpha: 1)
     }
     private static func fade(_ c: CGContext, _ x: CGFloat, _ y: CGFloat, _ r: CGFloat, _ a: CGFloat, _ b: CGFloat, _ w: CGFloat, _ from: UIColor, _ to: UIColor) {
         let n = max(1, Int(abs(b - a) / 3))
