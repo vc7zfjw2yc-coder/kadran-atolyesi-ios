@@ -14,7 +14,7 @@ enum NightClock {
         let a = isRed ? Draw.rgb(235, 62, 58) : Draw.rgb(40, 235, 125), d = isRed ? Draw.rgb(165, 48, 46) : Draw.rgb(30, 160, 90)
         let track = isRed ? Draw.rgb(58, 15, 14) : Draw.rgb(10, 58, 31)
         let bg = Bitmap(Renderer.W, Renderer.H), c = bg.ctx, t = Templates.now(), ud = UserDefaults.standard
-        c.setFillColor(UIColor.black.cgColor); c.fill(CGRect(x: 0, y: 0, width: Renderer.W, height: Renderer.H))
+        c.setFillColor(UIColor.black.cgColor); c.fillBox(CGRect(x: 0, y: 0, width: Renderer.W, height: Renderer.H))
         var L = Renderer.Layout(bg: bg)
 
         // saat üstte, dakika altta
@@ -30,7 +30,7 @@ enum NightClock {
         L.items.append(Draw.Digits(UltraFace.font(.semibold, 21), a).item(84, 106, DataType.battery, Align.center, 71))
         c.setStrokeColor(d.cgColor); c.setLineWidth(1.6)
         c.strokePart(UIBezierPath(roundedRect: CGRect(x: 71, y: 116, width: 23, height: 10), cornerRadius: 3))
-        c.setFillColor(d.cgColor); c.fill(CGRect(x: 73.5, y: 118.5, width: 13, height: 5)); c.fill(CGRect(x: 95.5, y: 119, width: 2, height: 4))
+        c.setFillColor(d.cgColor); c.fillBox(CGRect(x: 73.5, y: 118.5, width: 13, height: 5)); c.fillBox(CGRect(x: 95.5, y: 119, width: 2, height: 4))
 
         // CMT 26 ARA · semt (bugünkü genişliğe göre ortalanır)
         let f = UltraFace.font(.medium, 16), wd = Draw.words(Renderer.days, f, d, align: 1), mo = Draw.words(Renderer.months, f, d, align: -1), dd = Draw.Digits(f, d)

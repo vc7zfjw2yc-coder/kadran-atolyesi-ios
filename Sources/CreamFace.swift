@@ -30,7 +30,7 @@ enum CreamFace {
         let W = Renderer.W, H = Renderer.H, ud = UserDefaults.standard
         let ink = rgb(22, 21, 19), gray = rgb(92, 89, 82), soft = rgb(196, 191, 180), mid = rgb(70, 67, 61)
         let bg = Bitmap(W, H), c = bg.ctx
-        c.setFillColor(rgb(226, 221, 211).cgColor); c.fill(CGRect(x: 0, y: 0, width: W, height: H))
+        c.setFillColor(rgb(226, 221, 211).cgColor); c.fillBox(CGRect(x: 0, y: 0, width: W, height: H))
         var L = Renderer.Layout(bg: bg)
         let t = Templates.now()
 

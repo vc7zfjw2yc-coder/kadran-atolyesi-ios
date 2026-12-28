@@ -94,7 +94,7 @@ extension Gallery {
         let td = Renderer.digitSet(Renderer.font(2, 24), .white, .white)
         let minus = Bitmap(td.w, td.h)
         minus.ctx.setFillColor(UIColor.white.cgColor)
-        minus.ctx.fill(CGRect(x: CGFloat(td.w) * 0.18, y: CGFloat(td.h) * 0.46, width: CGFloat(td.w) * 0.64, height: CGFloat(td.h) * 0.09))
+        minus.ctx.fillBox(CGRect(x: CGFloat(td.w) * 0.18, y: CGFloat(td.h) * 0.46, width: CGFloat(td.w) * 0.64, height: CGFloat(td.h) * 0.09))
         let t = Renderer.Item(6, td.imgs, 15 + Int(colW / 2) + 4, Int(top) + 106 - td.h / 2, type: Weather.typeTemp, align: Align.right, dw: td.w, dh: td.h, sample: 9)
         t.minus = minus
         L.items.append(t)
@@ -235,7 +235,7 @@ extension Gallery {
         let td = Renderer.digitSet(Renderer.font(2, 44), .white, .white)
         let minus = Bitmap(td.w, td.h)
         minus.ctx.setFillColor(UIColor.white.cgColor)
-        minus.ctx.fill(CGRect(x: CGFloat(td.w) * 0.18, y: CGFloat(td.h) * 0.46, width: CGFloat(td.w) * 0.64, height: CGFloat(td.h) * 0.09))
+        minus.ctx.fillBox(CGRect(x: CGFloat(td.w) * 0.18, y: CGFloat(td.h) * 0.46, width: CGFloat(td.w) * 0.64, height: CGFloat(td.h) * 0.09))
         let t = Renderer.Item(6, td.imgs, CX - 20 + 2 * td.w, 108, type: Weather.typeTemp, align: Align.right, dw: td.w, dh: td.h, sample: 29)
         t.minus = minus
         L.items.append(t)
@@ -302,7 +302,7 @@ extension Gallery {
                 // üst yarı güneş, alt yarı koyu
                 let g = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: [col(255, 200, 60).cgColor, col(240, 130, 20).cgColor] as CFArray, locations: [0, 1])!
                 c.drawRadialGradient(g, startCenter: CGPoint(x: x, y: cy), startRadius: 0, endCenter: CGPoint(x: x, y: cy), endRadius: r, options: [])
-                c.setFillColor(col(40, 40, 44).cgColor); c.fill(CGRect(x: x - r, y: cy, width: r * 2, height: r))
+                c.setFillColor(col(40, 40, 44).cgColor); c.fillBox(CGRect(x: x - r, y: cy, width: r * 2, height: r))
                 c.setStrokeColor(UIColor(white: 0, alpha: 0.85).cgColor); c.setLineWidth(5); c.setLineCap(.round)
                 let up = i == 0
                 c.move(to: CGPoint(x: x - 14, y: cy - (up ? 14 : 26))); c.addLine(to: CGPoint(x: x, y: cy - (up ? 28 : 12))); c.addLine(to: CGPoint(x: x + 14, y: cy - (up ? 14 : 26))); c.strokePath()
@@ -331,7 +331,7 @@ extension Gallery {
         let td = Renderer.digitSet(Renderer.font(2, 46), .white, .white)
         let minus = Bitmap(td.w, td.h)
         minus.ctx.setFillColor(UIColor.white.cgColor)
-        minus.ctx.fill(CGRect(x: CGFloat(td.w) * 0.18, y: CGFloat(td.h) * 0.46, width: CGFloat(td.w) * 0.64, height: CGFloat(td.h) * 0.09))
+        minus.ctx.fillBox(CGRect(x: CGFloat(td.w) * 0.18, y: CGFloat(td.h) * 0.46, width: CGFloat(td.w) * 0.64, height: CGFloat(td.h) * 0.09))
         let t = Renderer.Item(6, td.imgs, CX - 4, Int(cy) - td.h / 2, type: Weather.typeTemp, align: Align.center, dw: td.w, dh: td.h, sample: 29)
         t.minus = minus
         L.items.append(t)
@@ -372,7 +372,7 @@ extension Gallery {
         let td = Renderer.digitSet(Renderer.font(3, 34), .white, .white)
         let minus = Bitmap(td.w, td.h)
         minus.ctx.setFillColor(UIColor.white.cgColor)
-        minus.ctx.fill(CGRect(x: CGFloat(td.w) * 0.18, y: CGFloat(td.h) * 0.46, width: CGFloat(td.w) * 0.64, height: CGFloat(td.h) * 0.06))
+        minus.ctx.fillBox(CGRect(x: CGFloat(td.w) * 0.18, y: CGFloat(td.h) * 0.46, width: CGFloat(td.w) * 0.64, height: CGFloat(td.h) * 0.06))
         let t = Renderer.Item(6, td.imgs, W - 44, 40, type: Weather.typeTemp, align: Align.right, dw: td.w, dh: td.h, sample: 23)
         t.minus = minus
         L.items.append(t)
@@ -391,7 +391,7 @@ extension Gallery {
         let minB = Analog.handImage(12, 110, 0, UIColor(white: 0.42, alpha: 1), outline: false)
         let secB = Bitmap(8, 150)
         secB.ctx.setFillColor(orange.cgColor)
-        secB.ctx.fill(CGRect(x: 3, y: 0, width: 2.5, height: 150))
+        secB.ctx.fillBox(CGRect(x: 3, y: 0, width: 2.5, height: 150))
         let cal = Calendar(identifier: .gregorian), d = Date()
         let h = cal.component(.hour, from: d) % 12, m = cal.component(.minute, from: d), sc = cal.component(.second, from: d)
         for (b, py, ty, a) in [(hourB, 70, DataType.handHour, h * 30 + m / 2), (minB, 110, DataType.handMinute, m * 6), (secB, 124, DataType.handSecond, sc * 6)] {
@@ -461,7 +461,7 @@ extension Gallery {
         let bw = gw / 24
         for (h, v) in hours.enumerated() where v > 0 {
             let bh = max(2, gh * CGFloat(v) / CGFloat(mx))
-            c.setFillColor(or.cgColor); c.fill(CGRect(x: gx + bw * CGFloat(h) + 1, y: gy0 - bh, width: bw - 2, height: bh))
+            c.setFillColor(or.cgColor); c.fillBox(CGRect(x: gx + bw * CGFloat(h) + 1, y: gy0 - bh, width: bw - 2, height: bh))
         }
         for (k, t) in ["00", "06", "12", "18"].enumerated() {
             text(bg, t, 2, 14, UIColor(white: 1, alpha: 0.6), cx: gx + gw * CGFloat(k) / 4 + bw, cy: gy0 + 14)
@@ -589,7 +589,7 @@ extension Gallery {
         let td = Renderer.digitSet(Renderer.font(2, 24), .white, .white)
         let minus = Bitmap(td.w, td.h)
         minus.ctx.setFillColor(UIColor.white.cgColor)
-        minus.ctx.fill(CGRect(x: CGFloat(td.w) * 0.18, y: CGFloat(td.h) * 0.46, width: CGFloat(td.w) * 0.64, height: CGFloat(td.h) * 0.09))
+        minus.ctx.fillBox(CGRect(x: CGFloat(td.w) * 0.18, y: CGFloat(td.h) * 0.46, width: CGFloat(td.w) * 0.64, height: CGFloat(td.h) * 0.09))
         let t = Renderer.Item(6, td.imgs, 40, 28 - td.h / 2, type: Weather.typeTemp, align: Align.left, dw: td.w, dh: td.h, sample: 4)
         t.minus = minus
         L.items.append(t)
@@ -785,7 +785,7 @@ extension Gallery {
         let td = Renderer.digitSet(Renderer.font(2, 26), or, or)
         let minus = Bitmap(td.w, td.h)
         minus.ctx.setFillColor(or.cgColor)
-        minus.ctx.fill(CGRect(x: CGFloat(td.w) * 0.18, y: CGFloat(td.h) * 0.46, width: CGFloat(td.w) * 0.64, height: CGFloat(td.h) * 0.09))
+        minus.ctx.fillBox(CGRect(x: CGFloat(td.w) * 0.18, y: CGFloat(td.h) * 0.46, width: CGFloat(td.w) * 0.64, height: CGFloat(td.h) * 0.09))
         let t = Renderer.Item(6, td.imgs, CX + 4, 456 - td.h / 2, type: Weather.typeTemp, align: Align.right, dw: td.w, dh: td.h, sample: 3)
         t.minus = minus
         L.items.append(t)
@@ -891,7 +891,7 @@ extension Gallery {
         let td = Renderer.digitSet(f, white, white)
         let minus = Bitmap(td.w, td.h)
         minus.ctx.setFillColor(white.cgColor)
-        minus.ctx.fill(CGRect(x: CGFloat(td.w) * 0.18, y: CGFloat(td.h) * 0.46, width: CGFloat(td.w) * 0.64, height: CGFloat(td.h) * 0.08))
+        minus.ctx.fillBox(CGRect(x: CGFloat(td.w) * 0.18, y: CGFloat(td.h) * 0.46, width: CGFloat(td.w) * 0.64, height: CGFloat(td.h) * 0.08))
         let t = Renderer.Item(6, td.imgs, 92, 24, type: Weather.typeTemp, align: Align.right, dw: td.w, dh: td.h, sample: 25)
         t.minus = minus
         L.items.append(t)
@@ -1091,7 +1091,7 @@ extension Gallery {
         let td = Renderer.digitSet(Renderer.font(2, 26), .white, .white)
         let minus = Bitmap(td.w, td.h)
         minus.ctx.setFillColor(UIColor.white.cgColor)
-        minus.ctx.fill(CGRect(x: CGFloat(td.w) * 0.18, y: CGFloat(td.h) * 0.46, width: CGFloat(td.w) * 0.64, height: CGFloat(td.h) * 0.09))
+        minus.ctx.fillBox(CGRect(x: CGFloat(td.w) * 0.18, y: CGFloat(td.h) * 0.46, width: CGFloat(td.w) * 0.64, height: CGFloat(td.h) * 0.09))
         let t1 = Renderer.Item(6, td.imgs, 92, 268 - td.h / 2, type: Weather.typeTemp, align: Align.right, dw: td.w, dh: td.h, sample: 27)
         t1.minus = minus
         L.items.append(t1)
@@ -1123,7 +1123,7 @@ extension Gallery {
         let td = Renderer.digitSet(Renderer.font(2, size * k), colr, colr)
         let minus = Bitmap(td.w, td.h)
         minus.ctx.setFillColor(colr.cgColor)
-        minus.ctx.fill(CGRect(x: CGFloat(td.w) * 0.18, y: CGFloat(td.h) * 0.46, width: CGFloat(td.w) * 0.64, height: CGFloat(td.h) * 0.09))
+        minus.ctx.fillBox(CGRect(x: CGFloat(td.w) * 0.18, y: CGFloat(td.h) * 0.46, width: CGFloat(td.w) * 0.64, height: CGFloat(td.h) * 0.09))
         let n0 = L.items.count
         let t = Renderer.Item(6, td.imgs, x, y - td.h / 2, type: Weather.typeTemp, align: align, dw: td.w, dh: td.h, sample: 21)
         t.minus = minus

@@ -51,7 +51,7 @@ enum Analog {
             Renderer.linear(c, [.white, UIColor(red: 0.78, green: 0.78, blue: 0.82, alpha: 1)], [0, 1], .zero, CGPoint(x: fw, y: 0))
             c.restoreGState()
             c.setFillColor(UIColor(red: 0.9, green: 0.9, blue: 0.93, alpha: 1).cgColor)
-            c.fill(CGRect(x: fw / 2 - 2.5, y: fl * 0.7, width: 5, height: fl * 0.3 + CGFloat(tail)))
+            c.fillBox(CGRect(x: fw / 2 - 2.5, y: fl * 0.7, width: 5, height: fl * 0.3 + CGFloat(tail)))
         } else {
             c.setFillColor(col.cgColor)
             c.addPath(UIBezierPath(roundedRect: CGRect(x: fw / 2 - 2, y: 0, width: 4, height: fl + CGFloat(tail)), cornerRadius: 2).cgPath)

@@ -22,7 +22,7 @@ enum CardFace {
     /// Zemin, saat, gün adı, kartlar ve başlıklar
     private static func base(_ h1: String, _ h2: String) -> Renderer.Layout {
         let bg = Bitmap(Renderer.W, Renderer.H), c = bg.ctx, t = Templates.now()
-        c.setFillColor(UIColor.black.cgColor); c.fill(CGRect(x: 0, y: 0, width: Renderer.W, height: Renderer.H))
+        c.setFillColor(UIColor.black.cgColor); c.fillBox(CGRect(x: 0, y: 0, width: Renderer.W, height: Renderer.H))
         for (y, h) in [(172, 107), (353, 103)] {
             Draw.fill(c, UIBezierPath(roundedRect: CGRect(x: 25, y: y, width: 360, height: h), cornerRadius: 24), Draw.rgb(34, 34, 36))
         }

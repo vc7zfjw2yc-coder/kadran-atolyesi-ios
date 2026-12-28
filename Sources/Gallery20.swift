@@ -19,7 +19,7 @@ extension Gallery {
         c.saveGState()
         c.addPath(UIBezierPath(roundedRect: card, cornerRadius: 26).cgPath); c.clip()
         c.setFillColor(paper.cgColor); c.fill(card)
-        c.setFillColor(red.cgColor); c.fill(CGRect(x: card.minX, y: card.minY, width: card.width, height: header))
+        c.setFillColor(red.cgColor); c.fillBox(CGRect(x: card.minX, y: card.minY, width: card.width, height: header))
         c.restoreGState()
         // takvim halkaları
         for x in [card.minX + 70, card.maxX - 70] {

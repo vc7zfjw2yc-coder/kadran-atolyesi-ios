@@ -386,8 +386,8 @@ extension Glass {
         let k = Sheet(s, dark: dark, open: [CGRect(x: 100, y: 25, width: 210, height: 34)], [R(17, 70, 182, 214, 40), R(211, 70, 182, 214, 40), R(24, 300, 362, 88, 44), R(56, 402, 298, 66, 33)])
         let c = k.bg.ctx, t = Templates.now()
         for x: CGFloat in [17, 211] {
-            c.setFillColor(UIColor(white: 0, alpha: 0.38).cgColor); c.fill(CGRect(x: x + 2, y: 175, width: 178, height: 4))
-            c.setFillColor(UIColor(white: 1, alpha: 0.3).cgColor); c.fill(CGRect(x: x + 2, y: 179, width: 178, height: 1))
+            c.setFillColor(UIColor(white: 0, alpha: 0.38).cgColor); c.fillBox(CGRect(x: x + 2, y: 175, width: 178, height: 4))
+            c.setFillColor(UIColor(white: 1, alpha: 0.3).cgColor); c.fillBox(CGRect(x: x + 2, y: 179, width: 178, height: 1))
             c.setFillColor(UIColor(white: 1, alpha: 0.75).cgColor)
             for h in [x - 3, x + 176] { c.addPath(UIBezierPath(roundedRect: CGRect(x: h, y: 163, width: 9, height: 28), cornerRadius: 4).cgPath) }
             c.fillPath()
@@ -624,7 +624,7 @@ extension Glass {
         var off = (Calendar.current.component(.hour, from: Date()) - start + 24) % 24
         if off > 11 { off = 0 }
         c.setFillColor(UIColor(white: 1, alpha: 0.2).cgColor)
-        for n in 1..<5 { c.fill(CGRect(x: 40 + 66 * n - 1, y: 240, width: 2, height: 104)) }
+        for n in 1..<5 { c.fillBox(CGRect(x: 40 + 66 * n - 1, y: 240, width: 2, height: 104)) }
         for n in 0..<5 {
             let i = off + n, x = CGFloat(73 + 66 * n)
             k.text(i < temps.count ? "\(temps[i])°" : "--", 23, x + (i < temps.count ? 3 : 0), 254)

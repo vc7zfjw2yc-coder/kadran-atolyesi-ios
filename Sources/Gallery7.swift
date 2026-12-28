@@ -67,8 +67,8 @@ extension Gallery {
             text(bg, k.2, 2, 12, UIColor(white: 1, alpha: 0.75), cx: k.0.maxX - 34, cy: k.0.minY + 19)
         }
         // saat arkası şerit
-        c.setFillColor(UIColor(white: 0, alpha: 0.45).cgColor); c.fill(CGRect(x: 0, y: 30, width: W, height: 150))
-        c.setFillColor(green.cgColor); c.fill(CGRect(x: 0, y: 30, width: 8, height: 150))
+        c.setFillColor(UIColor(white: 0, alpha: 0.45).cgColor); c.fillBox(CGRect(x: 0, y: 30, width: W, height: 150))
+        c.setFillColor(green.cgColor); c.fillBox(CGRect(x: 0, y: 30, width: 8, height: 150))
         var L = Renderer.Layout(bg: bg)
         let ck = clk(s.font, 112, W - 150, green, col(90, 200, 40))
         putClock(&L, ck, 50, x: W - 20 - (4 * ck.dw + ck.cw))

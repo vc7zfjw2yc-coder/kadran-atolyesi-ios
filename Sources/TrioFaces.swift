@@ -73,13 +73,13 @@ enum TrioFace {
     /// Bulanık gökyüzü, üstünde mavi perde: yazılar okunur
     static func sky(_ W: Int, _ H: Int) -> Bitmap {
         let b = Bitmap(W, H), day = WeatherFetcher.dayNow
-        b.ctx.setFillColor(Draw.rgb(60, 95, 140).cgColor); b.ctx.fill(CGRect(x: 0, y: 0, width: W, height: H))
+        b.ctx.setFillColor(Draw.rgb(60, 95, 140).cgColor); b.ctx.fillBox(CGRect(x: 0, y: 0, width: W, height: H))
         if let u = Bundle.main.url(forResource: skyPicture(), withExtension: "jpg"), let im = UIImage(contentsOfFile: u.path)?.cgImage {
             let s = Bitmap(W / 7, H / 7), k = max(CGFloat(s.w) / CGFloat(im.width), CGFloat(s.h) / CGFloat(im.height)), w = CGFloat(im.width) * k, h = CGFloat(im.height) * k
             s.draw(im, CGRect(x: (CGFloat(s.w) - w) / 2, y: (CGFloat(s.h) - h) / 2, width: w, height: h))
             b.draw(s.cgImage, CGRect(x: 0, y: 0, width: W, height: H))
         }
-        b.ctx.setFillColor((day ? Draw.rgb(62, 104, 158) : Draw.rgb(18, 32, 62)).withAlphaComponent(0.5).cgColor); b.ctx.fill(CGRect(x: 0, y: 0, width: W, height: H))
+        b.ctx.setFillColor((day ? Draw.rgb(62, 104, 158) : Draw.rgb(18, 32, 62)).withAlphaComponent(0.5).cgColor); b.ctx.fillBox(CGRect(x: 0, y: 0, width: W, height: H))
         return b
     }
     /// 12 saatlik çember: dışta hava, içte saat numaraları; şimdiki saat açık renkli
@@ -127,7 +127,7 @@ enum TrioFace {
     static func barlow(_ z: CGFloat) -> UIFont { FaceLook.fit(UIFont(name: "BarlowSemiCondensed-Light", size: z) ?? UIFont.systemFont(ofSize: z, weight: .light)) }
     private static func lionFace() -> Renderer.Layout {
         let W = Renderer.W, H = Renderer.H, bg = Bitmap(W, H), c = bg.ctx, t = Templates.now()
-        c.setFillColor(UIColor.black.cgColor); c.fill(CGRect(x: 0, y: 0, width: W, height: H))
+        c.setFillColor(UIColor.black.cgColor); c.fillBox(CGRect(x: 0, y: 0, width: W, height: H))
         if FaceLook.now?.look.bg != FaceLook.photo, let u = Bundle.main.url(forResource: "aslan_bg", withExtension: "png"), let im = UIImage(contentsOfFile: u.path)?.cgImage { bg.draw(im, CGRect(x: 0, y: 0, width: W, height: H)) }
         var L = Renderer.Layout(bg: bg)
         let f = barlow(27), d = Draw.Digits(f, white)
@@ -160,7 +160,7 @@ enum TrioFace {
     static func bold(_ z: CGFloat) -> UIFont { FaceLook.fit(UIFont(name: "Barlow-Bold", size: z) ?? UIFont.systemFont(ofSize: z, weight: .bold)) }
     static func shade(_ W: Int, _ H: Int) -> Bitmap {
         let b = Bitmap(W, H)
-        b.ctx.setFillColor(UIColor.black.cgColor); b.ctx.fill(CGRect(x: 0, y: 0, width: W, height: H))
+        b.ctx.setFillColor(UIColor.black.cgColor); b.ctx.fillBox(CGRect(x: 0, y: 0, width: W, height: H))
         Renderer.linear(b.ctx, [Draw.rgb(52, 52, 54), Draw.rgb(18, 18, 19), .black], [0, 0.42, 0.75], .zero, CGPoint(x: CGFloat(W) * 0.62, y: CGFloat(H)))
         return b
     }

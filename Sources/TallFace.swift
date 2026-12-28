@@ -40,10 +40,10 @@ enum TallFace {
             let k = max(CGFloat(W) / CGFloat(im.width), CGFloat(H) / CGFloat(im.height)), w = CGFloat(im.width) * k, h = CGFloat(im.height) * k
             b.draw(im, CGRect(x: (CGFloat(W) - w) / 2, y: (CGFloat(H) - h) / 2, width: w, height: h))
             c.setFillColor(UIColor(white: 0, alpha: CGFloat(min(0.8, max(0, s.tallDim ?? 0.25)))).cgColor)
-            c.fill(CGRect(x: 0, y: 0, width: W, height: H))
+            c.fillBox(CGRect(x: 0, y: 0, width: W, height: H))
         } else {
             let p = pals[pals.indices.contains(pick) ? pick : 0]
-            c.setFillColor(color(p.low).cgColor); c.fill(CGRect(x: 0, y: 0, width: W, height: H))
+            c.setFillColor(color(p.low).cgColor); c.fillBox(CGRect(x: 0, y: 0, width: W, height: H))
             if p.top != p.low { Renderer.linear(c, [color(p.top), color(p.low)], [0, 1], .zero, CGPoint(x: 0, y: H)) }
         }
         let px = b.pixels()
@@ -247,7 +247,7 @@ enum TallFace {
             } else {
                 c.setFillColor(plain ? Draw.rgb(32, 33, 37).cgColor : ink.withAlphaComponent(0.16).cgColor); c.fill(r)
                 c.setFillColor(plain ? Draw.rgb(96, 99, 107).cgColor : ink.withAlphaComponent(0.55).cgColor)
-                c.fill(CGRect(x: r.midX - 15, y: r.midY - 2, width: 30, height: 4)); c.fill(CGRect(x: r.midX - 2, y: r.midY - 15, width: 4, height: 30))
+                c.fillBox(CGRect(x: r.midX - 15, y: r.midY - 2, width: 30, height: 4)); c.fillBox(CGRect(x: r.midX - 2, y: r.midY - 15, width: 4, height: 30))
             }
             c.restoreGState()
         }
@@ -389,7 +389,7 @@ extension FaceCheck {
         // on rakam yan yana
         for s in [6, 7, 8] {
             let t = TallFace.digits(s, h: 250, w: 66, gap: 18, colon: 30, strokes: [9, 17, 24], maxW: 340), b = Bitmap(10 * t.cell, 250)
-            b.ctx.setFillColor(UIColor.black.cgColor); b.ctx.fill(CGRect(x: 0, y: 0, width: b.w, height: b.h))
+            b.ctx.setFillColor(UIColor.black.cgColor); b.ctx.fillBox(CGRect(x: 0, y: 0, width: b.w, height: b.h))
             for (i, im) in t.imgs.enumerated() { b.draw(im, CGFloat(i * t.cell), 0) }
             if let png = UIImage(cgImage: b.cgImage).pngData() { try? png.write(to: dir.appendingPathComponent("zz-tarz-r\(s).png")) }
         }

@@ -278,7 +278,7 @@ enum Renderer {
         let b = Bitmap(W, H)
         let c = b.ctx
         c.setFillColor(UIColor.black.cgColor)
-        c.fill(CGRect(x: 0, y: 0, width: W, height: H))
+        c.fillBox(CGRect(x: 0, y: 0, width: W, height: H))
         let k = CGFloat(s.glow) / 100
         switch s.style {
         case 0: liquid(b, s, k)
@@ -301,7 +301,7 @@ enum Renderer {
                 let w = pw * sc, h = phh * sc
                 b.draw(cg, CGRect(x: (CGFloat(W) - w) / 2, y: (CGFloat(H) - h) / 2, width: w, height: h))
                 c.setFillColor(UIColor(white: 0, alpha: (1 - k) * 0.9).cgColor)
-                c.fill(CGRect(x: 0, y: 0, width: W, height: H))
+                c.fillBox(CGRect(x: 0, y: 0, width: W, height: H))
             }
         default: break
         }
@@ -580,22 +580,22 @@ enum Renderer {
                     if lv > 0 { c.fillPart(UIBezierPath(roundedRect: CGRect(x: s * 0.06, y: s * 0.24, width: s * 0.80 * lv, height: s * 0.52), cornerRadius: s * 0.1)) }
                 } else {
                     c.fillPart(UIBezierPath(roundedRect: CGRect(x: s * 0.04, y: s * 0.24, width: s * 0.82, height: s * 0.52), cornerRadius: s * 0.13))
-                    c.fill(CGRect(x: s * 0.87, y: s * 0.39, width: s * 0.10, height: s * 0.22))
+                    c.fillBox(CGRect(x: s * 0.87, y: s * 0.39, width: s * 0.10, height: s * 0.22))
                 }
             case 2:   // dikey
                 shell(CGRect(x: s * 0.28, y: s * 0.14, width: s * 0.44, height: s * 0.80), CGRect(x: s * 0.40, y: s * 0.03, width: s * 0.20, height: s * 0.10))
                 let fh = s * 0.64 * (live ? lv : 0.6)
-                if fh > 0 { c.fill(CGRect(x: s * 0.37, y: s * 0.86 - fh, width: s * 0.26, height: fh)) }
+                if fh > 0 { c.fillBox(CGRect(x: s * 0.37, y: s * 0.86 - fh, width: s * 0.26, height: fh)) }
             case 3:   // şimşekli
                 shell(CGRect(x: s * 0.06, y: s * 0.24, width: s * 0.80, height: s * 0.52), CGRect(x: s * 0.86, y: s * 0.40, width: s * 0.11, height: s * 0.20))
                 if live && lv > 0 {
-                    c.saveGState(); c.setAlpha(0.45); c.fill(CGRect(x: s * 0.14, y: s * 0.32, width: s * 0.64 * lv, height: s * 0.36)); c.restoreGState()
+                    c.saveGState(); c.setAlpha(0.45); c.fillBox(CGRect(x: s * 0.14, y: s * 0.32, width: s * 0.64 * lv, height: s * 0.36)); c.restoreGState()
                 }
                 bolt(s * 0.46, s * 0.5, s * 0.42)
             case 4:   // bölmeli
                 shell(CGRect(x: s * 0.06, y: s * 0.26, width: s * 0.80, height: s * 0.48), CGRect(x: s * 0.86, y: s * 0.40, width: s * 0.11, height: s * 0.20))
                 let n = live ? Int((lv * 3).rounded(.up)) : 3
-                for k in 0..<n { c.fill(CGRect(x: s * (0.15 + CGFloat(k) * 0.22), y: s * 0.36, width: s * 0.16, height: s * 0.28)) }
+                for k in 0..<n { c.fillBox(CGRect(x: s * (0.15 + CGFloat(k) * 0.22), y: s * 0.36, width: s * 0.16, height: s * 0.28)) }
             case 5:   // yuvarlak
                 c.setLineWidth(s * 0.09)
                 if live {
@@ -616,7 +616,7 @@ enum Renderer {
             default:
                 shell(CGRect(x: s * 0.06, y: s * 0.26, width: s * 0.80, height: s * 0.48), CGRect(x: s * 0.86, y: s * 0.40, width: s * 0.11, height: s * 0.20))
                 let fw = s * 0.66 * (live ? lv : 0.7)
-                if fw > 0 { c.fill(CGRect(x: s * 0.16, y: s * 0.36, width: fw, height: s * 0.28)) }
+                if fw > 0 { c.fillBox(CGRect(x: s * 0.16, y: s * 0.36, width: fw, height: s * 0.28)) }
             }
         }
         return b
@@ -639,7 +639,7 @@ enum Renderer {
         let w = max(1, dw), h = max(1, dh)
         let m = Bitmap(w, h)
         m.ctx.setFillColor(UIColor(red: min(1, r), green: min(1, g), blue: min(1, b), alpha: 1).cgColor)
-        m.ctx.fill(CGRect(x: CGFloat(w) * 0.18, y: CGFloat(h) * 0.46, width: CGFloat(w) * 0.64, height: max(2, CGFloat(h) * 0.09)))
+        m.ctx.fillBox(CGRect(x: CGFloat(w) * 0.18, y: CGFloat(h) * 0.46, width: CGFloat(w) * 0.64, height: max(2, CGFloat(h) * 0.09)))
         return m
     }
 
@@ -1035,8 +1035,9 @@ enum Renderer {
         }
         // cevapsız ve alt yazı satırı en son yerleşir: sürüklenmiş saat, pil gibi öğelerin üstüne binmesin
         let all = groups(L)
-        shift(all.filter { $0.key != "cevapsiz" && $0.key != "havasaat" && $0.key != "telsimge" }, s)
-        shift(groups(L).filter { $0.key == "cevapsiz" || $0.key == "havasaat" || $0.key == "telsimge" }, s)
+        var went = Set<ObjectIdentifier>()
+        shift(all.filter { $0.key != "cevapsiz" && $0.key != "havasaat" && $0.key != "telsimge" }, s, &went)
+        shift(groups(L).filter { $0.key == "cevapsiz" || $0.key == "havasaat" || $0.key == "telsimge" }, s, &went)
         if Gallery.name(s.template) != HomeFace.name, Gallery.name(s.template) != CardFace.liveName, Gallery.name(s.template) != UltraFace.compass { unstack(L, "cevapsiz") }   // Ana ekranda rozet telefon simgesinin üstünde durur
         unstack(L, "havasaat")
         unstack(L, "telsimge")
@@ -1143,13 +1144,13 @@ enum Renderer {
     }
 
     /// Kullanıcının sürüklediği kadar kaydır (ekranın dışına taşmadan)
-    private static func shift(_ gs: [Group], _ s: Design) {
+    private static func shift(_ gs: [Group], _ s: Design, _ went: inout Set<ObjectIdentifier>) {
         for g in gs {
             let o = s.offset(g.key)
             guard o.0 != 0 || o.1 != 0 else { continue }
             let r = g.rect
             let dx = max(-Int(r.minX), min(W - Int(r.maxX), o.0)), dy = max(-Int(r.minY), min(H - Int(r.maxY), o.1))
-            for it in g.items { it.x += dx; it.y += dy }
+            for it in g.items where went.insert(ObjectIdentifier(it)).inserted { it.x += dx; it.y += dy }
         }
     }
 

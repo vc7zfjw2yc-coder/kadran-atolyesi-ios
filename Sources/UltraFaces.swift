@@ -69,7 +69,7 @@ enum UltraFace {
     }
     private static func black() -> Bitmap {
         let b = Bitmap(Renderer.W, Renderer.H)
-        b.ctx.setFillColor(UIColor.black.cgColor); b.ctx.fill(CGRect(x: 0, y: 0, width: Renderer.W, height: Renderer.H))
+        b.ctx.setFillColor(UIColor.black.cgColor); b.ctx.fillBox(CGRect(x: 0, y: 0, width: Renderer.W, height: Renderer.H))
         return b
     }
     private static var hasStamp: Bool { UserDefaults.standard.object(forKey: "xAt") != nil }
@@ -225,7 +225,7 @@ enum UltraFace {
             let x = CGFloat(78 + i * 46)
             for y in 348..<420 {
                 let k = CGFloat(y - 348) / 72
-                c.setFillColor(Draw.rgb(30 + 50 * k, 6 + 8 * k, 9 + 12 * k).cgColor); c.fill(CGRect(x: x - 6, y: CGFloat(y), width: 12, height: 1))
+                c.setFillColor(Draw.rgb(30 + 50 * k, 6 + 8 * k, 9 + 12 * k).cgColor); c.fillBox(CGRect(x: x - 6, y: CGFloat(y), width: 12, height: 1))
             }
             if i < uv.count {
                 let h = max(12, 72 * CGFloat(min(11, uv[i])) / 11)

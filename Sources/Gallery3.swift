@@ -35,9 +35,9 @@ extension Gallery {
     static func applied(_ c: CGContext, _ deg: CGFloat, _ r1: CGFloat, _ r2: CGFloat, _ w: CGFloat, _ light: UIColor, _ dark: UIColor) {
         c.saveGState()
         c.translateBy(x: CGFloat(CX), y: CGFloat(CY)); c.rotate(by: deg * .pi / 180)
-        c.setFillColor(UIColor(white: 0, alpha: 0.35).cgColor); c.fill(CGRect(x: -w / 2 + 2, y: -r1 + 2, width: w, height: r1 - r2))
-        c.setFillColor(light.cgColor); c.fill(CGRect(x: -w / 2, y: -r1, width: w / 2, height: r1 - r2))
-        c.setFillColor(dark.cgColor); c.fill(CGRect(x: 0, y: -r1, width: w / 2, height: r1 - r2))
+        c.setFillColor(UIColor(white: 0, alpha: 0.35).cgColor); c.fillBox(CGRect(x: -w / 2 + 2, y: -r1 + 2, width: w, height: r1 - r2))
+        c.setFillColor(light.cgColor); c.fillBox(CGRect(x: -w / 2, y: -r1, width: w / 2, height: r1 - r2))
+        c.setFillColor(dark.cgColor); c.fillBox(CGRect(x: 0, y: -r1, width: w / 2, height: r1 - r2))
         c.restoreGState()
     }
 
@@ -73,7 +73,7 @@ extension Gallery {
         let h0 = d.h, d = Renderer.cold(d), y = y + (h0 - d.h) / 2
         let minus = Bitmap(d.w, d.h)
         minus.ctx.setFillColor(color.cgColor)
-        minus.ctx.fill(CGRect(x: CGFloat(d.w) * 0.18, y: CGFloat(d.h) * 0.46, width: CGFloat(d.w) * 0.64, height: CGFloat(d.h) * 0.09))
+        minus.ctx.fillBox(CGRect(x: CGFloat(d.w) * 0.18, y: CGFloat(d.h) * 0.46, width: CGFloat(d.w) * 0.64, height: CGFloat(d.h) * 0.09))
         let temp = Renderer.Item(6, d.imgs, right, y, type: Weather.typeTemp, align: Align.right, dw: d.w, dh: d.h, sample: 24)
         temp.minus = minus
         L.items.append(temp)
@@ -283,7 +283,7 @@ extension Gallery {
             c.saveGState(); c.addPath(UIBezierPath(roundedRect: r, cornerRadius: 28).cgPath); c.clip()
             for y in Int(r.minY)..<Int(r.maxY) {
                 let k = (CGFloat(y) - r.minY) / r.height
-                c.setFillColor(uc(Themes.lerp(top, bot, Double(k))).cgColor); c.fill(CGRect(x: r.minX, y: CGFloat(y), width: r.width, height: 1))
+                c.setFillColor(uc(Themes.lerp(top, bot, Double(k))).cgColor); c.fillBox(CGRect(x: r.minX, y: CGFloat(y), width: r.width, height: 1))
             }
             c.restoreGState()
         }

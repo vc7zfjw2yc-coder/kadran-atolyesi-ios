@@ -41,7 +41,7 @@ extension Gallery {
     static func apModular(_ s: Design) -> Renderer.Layout {
         let bg = Bitmap(W, H)
         let c = bg.ctx
-        c.setFillColor(UIColor.black.cgColor); c.fill(CGRect(x: 0, y: 0, width: W, height: H))
+        c.setFillColor(UIColor.black.cgColor); c.fillBox(CGRect(x: 0, y: 0, width: W, height: H))
         let acc = Renderer.ui(s)
         let card = CGRect(x: 14, y: 96, width: W - 28, height: 176)
         c.setFillColor(col(30, 30, 33).cgColor); c.fillPart(UIBezierPath(roundedRect: card, cornerRadius: 24))
@@ -78,7 +78,7 @@ extension Gallery {
 
     static func apActivity(_ s: Design) -> Renderer.Layout {
         let bg = Bitmap(W, H)
-        bg.ctx.setFillColor(UIColor.black.cgColor); bg.ctx.fill(CGRect(x: 0, y: 0, width: W, height: H))
+        bg.ctx.setFillColor(UIColor.black.cgColor); bg.ctx.fillBox(CGRect(x: 0, y: 0, width: W, height: H))
         var L = Renderer.Layout(bg: bg)
         let red = col(250, 40, 80), green = col(160, 255, 40), cyan = col(40, 220, 255)
         let cy = 196
@@ -114,7 +114,7 @@ extension Gallery {
     static func apCalifornia(_ s: Design) -> Renderer.Layout {
         let bg = Bitmap(W, H)
         let c = bg.ctx
-        c.setFillColor(UIColor.black.cgColor); c.fill(CGRect(x: 0, y: 0, width: W, height: H))
+        c.setFillColor(UIColor.black.cgColor); c.fillBox(CGRect(x: 0, y: 0, width: W, height: H))
         let cream = col(245, 236, 215), acc = col(255, 150, 40)
         // dakika çizgileri ekran kenarı boyunca
         for i in 0..<60 {
@@ -168,7 +168,7 @@ extension Gallery {
 
     static func apNumerals(_ s: Design) -> Renderer.Layout {
         let bg = Bitmap(W, H)
-        bg.ctx.setFillColor(UIColor.black.cgColor); bg.ctx.fill(CGRect(x: 0, y: 0, width: W, height: H))
+        bg.ctx.setFillColor(UIColor.black.cgColor); bg.ctx.fillBox(CGRect(x: 0, y: 0, width: W, height: H))
         var L = Renderer.Layout(bg: bg)
         let acc = Renderer.ui(s)
         let hc = clk(s.font, 200, 2000, acc, acc)
@@ -244,7 +244,7 @@ extension Gallery {
         let c = bg.ctx
         if useMap, mapInto(bg) {
         } else {
-            c.setFillColor(col(30, 34, 40).cgColor); c.fill(CGRect(x: 0, y: 0, width: W, height: H))
+            c.setFillColor(col(30, 34, 40).cgColor); c.fillBox(CGRect(x: 0, y: 0, width: W, height: H))
             c.setStrokeColor(col(60, 66, 76).cgColor); c.setLineWidth(6)
             for k in 0..<6 { c.move(to: CGPoint(x: -40, y: 60 + k * 90)); c.addLine(to: CGPoint(x: W + 40, y: 20 + k * 80)); c.strokePath() }
             text(bg, "Harita için kadranı gönder", 2, 17, .white, cx: CGFloat(CX), cy: CGFloat(CY) + 60)

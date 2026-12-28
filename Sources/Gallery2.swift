@@ -70,11 +70,11 @@ extension Gallery {
             let k = CGFloat(y - Int(sc.y - sr)) / (2 * sr)
             let gap = k > 0.45 && Int((k - 0.45) * 40) % 3 == 0
             c.setFillColor((gap ? UIColor.clear : col(255, 230 - 160 * Double(k), 80 + 40 * Double(k))).cgColor)
-            if !gap { c.fill(CGRect(x: sc.x - sr, y: CGFloat(y), width: 2 * sr, height: 1)) }
+            if !gap { c.fillBox(CGRect(x: sc.x - sr, y: CGFloat(y), width: 2 * sr, height: 1)) }
         }
         c.restoreGState()
         // ızgara zemin
-        c.setFillColor(col(20, 4, 40).cgColor); c.fill(CGRect(x: 0, y: 300, width: W, height: H - 300))
+        c.setFillColor(col(20, 4, 40).cgColor); c.fillBox(CGRect(x: 0, y: 300, width: W, height: H - 300))
         c.setStrokeColor(col(255, 60, 200).cgColor); c.setLineWidth(2)
         for i in -10...10 { c.move(to: CGPoint(x: CGFloat(CX) + CGFloat(i) * 6, y: 300)); c.addLine(to: CGPoint(x: CGFloat(CX) + CGFloat(i) * 90, y: CGFloat(H))); c.strokePath() }
         var y: CGFloat = 304, d: CGFloat = 6
@@ -122,8 +122,8 @@ extension Gallery {
     static func split(_ s: Design) -> Renderer.Layout {
         let bg = Bitmap(W, H)
         let acc = Renderer.ui(s)
-        bg.ctx.setFillColor(acc.cgColor); bg.ctx.fill(CGRect(x: 0, y: 0, width: W, height: H / 2))
-        bg.ctx.setFillColor(col(14, 14, 18).cgColor); bg.ctx.fill(CGRect(x: 0, y: H / 2, width: W, height: H - H / 2))
+        bg.ctx.setFillColor(acc.cgColor); bg.ctx.fillBox(CGRect(x: 0, y: 0, width: W, height: H / 2))
+        bg.ctx.setFillColor(col(14, 14, 18).cgColor); bg.ctx.fillBox(CGRect(x: 0, y: H / 2, width: W, height: H - H / 2))
         var L = Renderer.Layout(bg: bg)
         let top = clk(1, 150, W - 60, col(14, 14, 18), col(14, 14, 18))
         let bot = clk(1, 150, W - 60, .white, .white)
@@ -174,7 +174,7 @@ extension Gallery {
 
     static func contrast(_ s: Design) -> Renderer.Layout {
         let bg = Bitmap(W, H)
-        bg.ctx.setFillColor(col(255, 214, 0).cgColor); bg.ctx.fill(CGRect(x: 0, y: 0, width: W, height: H))
+        bg.ctx.setFillColor(col(255, 214, 0).cgColor); bg.ctx.fillBox(CGRect(x: 0, y: 0, width: W, height: H))
         bg.ctx.setFillColor(UIColor.black.cgColor)
         poly(bg.ctx, [(0, CGFloat(H) * 0.62), (CGFloat(W), CGFloat(H) * 0.44), (CGFloat(W), CGFloat(H)), (0, CGFloat(H))], .black)
         var L = Renderer.Layout(bg: bg)
@@ -189,8 +189,8 @@ extension Gallery {
         let bg = Bitmap(W, H)
         let cols: [[Double]] = [[255, 90, 90], [255, 170, 60], [250, 220, 80], [90, 210, 140], [70, 160, 255], [150, 110, 255]]
         let sw = W / cols.count + 1
-        for (i, cc) in cols.enumerated() { bg.ctx.setFillColor(uc(cc).cgColor); bg.ctx.fill(CGRect(x: i * sw, y: 0, width: sw, height: H)) }
-        bg.ctx.setFillColor(UIColor(white: 0, alpha: 0.55).cgColor); bg.ctx.fill(CGRect(x: 0, y: 150, width: W, height: 200))
+        for (i, cc) in cols.enumerated() { bg.ctx.setFillColor(uc(cc).cgColor); bg.ctx.fillBox(CGRect(x: i * sw, y: 0, width: sw, height: H)) }
+        bg.ctx.setFillColor(UIColor(white: 0, alpha: 0.55).cgColor); bg.ctx.fillBox(CGRect(x: 0, y: 150, width: W, height: 200))
         var L = Renderer.Layout(bg: bg)
         let ck = clk(s.font, 130, W - 50, .white, .white)
         putClock(&L, ck, 250 - ck.dh / 2 - 12)
@@ -201,7 +201,7 @@ extension Gallery {
 
     static func matrix(_ s: Design) -> Renderer.Layout {
         let bg = Bitmap(W, H)
-        bg.ctx.setFillColor(UIColor.black.cgColor); bg.ctx.fill(CGRect(x: 0, y: 0, width: W, height: H))
+        bg.ctx.setFillColor(UIColor.black.cgColor); bg.ctx.fillBox(CGRect(x: 0, y: 0, width: W, height: H))
         let f = Renderer.font(4, 16)
         var seed: UInt64 = 77
         let glyphs = Array("01アイウエオカキクケコ0123456789ABCDEF")
@@ -215,7 +215,7 @@ extension Gallery {
             }
             x += 18
         }
-        bg.ctx.setFillColor(UIColor(white: 0, alpha: 0.7).cgColor); bg.ctx.fill(CGRect(x: 0, y: 170, width: W, height: 170))
+        bg.ctx.setFillColor(UIColor(white: 0, alpha: 0.7).cgColor); bg.ctx.fillBox(CGRect(x: 0, y: 170, width: W, height: 170))
         var L = Renderer.Layout(bg: bg)
         let ck = clk(4, 120, W - 50, col(120, 255, 150), col(40, 200, 90), glow: col(0, 255, 80))
         putClock(&L, ck, 255 - ck.dh / 2 - 12)
@@ -250,7 +250,7 @@ extension Gallery {
         let bg = Bitmap(W, H)
         for y in 0..<H {
             let d = abs(Double(y) - Double(CY)) / Double(CY)
-            bg.ctx.setFillColor(uc(Themes.lerp(a.bg, a.bg2, d)).cgColor); bg.ctx.fill(CGRect(x: 0, y: y, width: W, height: 1))
+            bg.ctx.setFillColor(uc(Themes.lerp(a.bg, a.bg2, d)).cgColor); bg.ctx.fillBox(CGRect(x: 0, y: y, width: W, height: 1))
         }
         let c = bg.ctx
         let ic = uc(a.idx)
@@ -301,10 +301,10 @@ extension Gallery {
             let (dx, dy) = ang(CGFloat(i) * 30)
             let x = CGFloat(CX) + dx * 160, y = CGFloat(CY) + dy * 160
             c.setFillColor(cs[i % 3].cgColor)
-            if i % 3 == 0 { c.fill(CGRect(x: x - 12, y: y - 12, width: 24, height: 24)) } else { c.fillDot(in: CGRect(x: x - 9, y: y - 9, width: 18, height: 18)) }
+            if i % 3 == 0 { c.fillBox(CGRect(x: x - 12, y: y - 12, width: 24, height: 24)) } else { c.fillDot(in: CGRect(x: x - 9, y: y - 9, width: 18, height: 18)) }
         }
         poly(c, [(60, CGFloat(H) - 40), (140, CGFloat(H) - 40), (100, CGFloat(H) - 110)], cs[2])
-        c.setFillColor(cs[1].cgColor); c.fill(CGRect(x: W - 120, y: 40, width: 80, height: 18))
+        c.setFillColor(cs[1].cgColor); c.fillBox(CGRect(x: W - 120, y: 40, width: 80, height: 18))
         var L = Renderer.Layout(bg: bg)
         if s.date { Analog.dateWindow(&L, s, CX - 60, CY + 54) }
         hands(&L, hour: baton(14, 100, 16, col(20, 20, 24)), hourLen: 100, minute: baton(10, 160, 20, col(20, 20, 24)), minuteLen: 160,
@@ -340,7 +340,7 @@ extension Gallery {
         let p = CGRect(x: 18, y: 160, width: W - 36, height: 150)
         c.setFillColor(UIColor.white.cgColor); c.fillPart(UIBezierPath(roundedRect: p, cornerRadius: 14))
         c.setStrokeColor(UIColor.black.cgColor); c.setLineWidth(5); c.strokePart(UIBezierPath(roundedRect: p.insetBy(dx: 5, dy: 5), cornerRadius: 10))
-        c.setFillColor(col(20, 60, 170).cgColor); c.fill(CGRect(x: p.minX + 8, y: p.minY + 8, width: 46, height: p.height - 16))
+        c.setFillColor(col(20, 60, 170).cgColor); c.fillBox(CGRect(x: p.minX + 8, y: p.minY + 8, width: 46, height: p.height - 16))
         text(bg, "TR", 1, 22, .white, cx: p.minX + 31, cy: p.maxY - 34)
         var L = Renderer.Layout(bg: bg)
         let ck = clk(1, 96, Int(p.width) - 100, .black, .black)
@@ -398,11 +398,11 @@ extension Gallery {
         let bg = Bitmap(W, H)
         for y in 0..<H {
             let v: Double = (y / 4) % 2 == 0 ? 26 : 18
-            bg.ctx.setFillColor(col(v, v, v + 2).cgColor); bg.ctx.fill(CGRect(x: 0, y: y, width: W, height: 1))
+            bg.ctx.setFillColor(col(v, v, v + 2).cgColor); bg.ctx.fillBox(CGRect(x: 0, y: y, width: W, height: 1))
         }
         let c = bg.ctx
         let red = col(230, 40, 40)
-        c.setFillColor(red.cgColor); c.fill(CGRect(x: 0, y: 120, width: W, height: 6)); c.fill(CGRect(x: 0, y: H - 126, width: W, height: 6))
+        c.setFillColor(red.cgColor); c.fillBox(CGRect(x: 0, y: 120, width: W, height: 6)); c.fillBox(CGRect(x: 0, y: H - 126, width: W, height: 6))
         var L = Renderer.Layout(bg: bg)
         let ck = clk(0, max(120, min(180, s.size + 20)), W - 40, .white, col(200, 200, 205), glow: red.withAlphaComponent(0.6))
         putClock(&L, ck, (H - ck.dh) / 2 - 10)
@@ -416,7 +416,7 @@ extension Gallery {
     static func lavender(_ s: Design) -> Renderer.Layout {
         let bg = rows([120, 140, 220], [255, 200, 180], 280)
         let c = bg.ctx
-        c.setFillColor(col(110, 80, 150).cgColor); c.fill(CGRect(x: 0, y: 280, width: W, height: H - 280))
+        c.setFillColor(col(110, 80, 150).cgColor); c.fillBox(CGRect(x: 0, y: 280, width: W, height: H - 280))
         for i in -14...14 {
             let x0 = CGFloat(CX) + CGFloat(i) * 8, x1 = CGFloat(CX) + CGFloat(i) * 120
             poly(c, [(x0 - 2, 280), (x0 + 2, 280), (x1 + 26, CGFloat(H)), (x1 - 26, CGFloat(H))], col(150, 110, 210))
@@ -531,7 +531,7 @@ extension Gallery {
 
     static func saturn(_ s: Design) -> Renderer.Layout {
         let bg = Bitmap(W, H)
-        bg.ctx.setFillColor(col(2, 2, 8).cgColor); bg.ctx.fill(CGRect(x: 0, y: 0, width: W, height: H))
+        bg.ctx.setFillColor(col(2, 2, 8).cgColor); bg.ctx.fillBox(CGRect(x: 0, y: 0, width: W, height: H))
         Themes.stars(bg, 120, 211)
         let c = bg.ctx
         let pc = CGPoint(x: 205, y: 330), pr: CGFloat = 95
@@ -552,7 +552,7 @@ extension Gallery {
             let k = Double(y - Int(pc.y - pr)) / Double(2 * pr)
             let band = 0.85 + 0.15 * sin(k * 40)
             c.setFillColor(col((220 - 60 * k) * band, (180 - 60 * k) * band, (120 - 40 * k) * band).cgColor)
-            c.fill(CGRect(x: pc.x - pr, y: CGFloat(y), width: 2 * pr, height: 1))
+            c.fillBox(CGRect(x: pc.x - pr, y: CGFloat(y), width: 2 * pr, height: 1))
         }
         c.restoreGState()
         ring(true)
@@ -601,7 +601,7 @@ extension Gallery {
         let units = Renderer.wordSet(Renderer.font(sf, tempSize * 0.5), ["°C", "°F"], color)
         let minus = Bitmap(td.w, td.h)
         minus.ctx.setFillColor(color.cgColor)
-        minus.ctx.fill(CGRect(x: CGFloat(minus.w) * 0.15, y: CGFloat(td.h) * 0.46, width: CGFloat(minus.w) * 0.7, height: CGFloat(td.h) * 0.1))
+        minus.ctx.fillBox(CGRect(x: CGFloat(minus.w) * 0.15, y: CGFloat(td.h) * 0.46, width: CGFloat(minus.w) * 0.7, height: CGFloat(td.h) * 0.1))
         let temp = Renderer.Item(6, td.imgs, tx, ty, type: Weather.typeTemp, align: Align.right, dw: td.w, dh: td.h, sample: 24)
         temp.minus = minus
         L.items.append(temp)

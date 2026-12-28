@@ -165,7 +165,7 @@ enum Weather {
         let units = Renderer.wordSet(Renderer.font(sf, 30), ["°C", "°F"], Renderer.ui(s))
         let minus = Bitmap(td.w, td.h)
         minus.ctx.setFillColor(UIColor.white.cgColor)
-        minus.ctx.fill(CGRect(x: CGFloat(minus.w) * 0.15, y: CGFloat(td.h) * 0.46, width: CGFloat(minus.w) * 0.7, height: CGFloat(td.h) * 0.1))
+        minus.ctx.fillBox(CGRect(x: CGFloat(minus.w) * 0.15, y: CGFloat(td.h) * 0.46, width: CGFloat(minus.w) * 0.7, height: CGFloat(td.h) * 0.1))
         let right = W - 34 - units.w
         let ty = 30 + (104 - td.h) / 2
         let temp = Renderer.Item(6, td.imgs, right, ty, type: typeTemp, align: Align.right, dw: td.w, dh: td.h, sample: 24)
@@ -241,7 +241,7 @@ enum Weather {
             let t = CGFloat(y) / CGFloat(max(1, h - 1))
             let (a, b, k) = t < 0.6 ? (p[0], p[1], t / 0.6) : (p[1], p[2], (t - 0.6) / 0.4)
             c.setFillColor(red: (a[0] + (b[0] - a[0]) * k) / 255, green: (a[1] + (b[1] - a[1]) * k) / 255, blue: (a[2] + (b[2] - a[2]) * k) / 255, alpha: 1)
-            c.fill(CGRect(x: r.minX, y: r.minY + CGFloat(y), width: r.width, height: 1))
+            c.fillBox(CGRect(x: r.minX, y: r.minY + CGFloat(y), width: r.width, height: 1))
         }
         if night {
             for (x, y) in [(300, 40), (340, 90), (250, 70), (200, 30), (360, 150)] as [(CGFloat, CGFloat)] { circle(c, r.minX + x, r.minY + y, 2, UIColor(white: 1, alpha: 0.7)) }
@@ -261,7 +261,7 @@ enum Weather {
             let a = p[0], m = p[1]
             let alpha = t < 0.55 ? 1 : max(0, 1 - (t - 0.55) / 0.45)
             c.setFillColor(red: (a[0] + (m[0] - a[0]) * k) / 255, green: (a[1] + (m[1] - a[1]) * k) / 255, blue: (a[2] + (m[2] - a[2]) * k) / 255, alpha: alpha)
-            c.fill(CGRect(x: 0, y: CGFloat(y), width: CGFloat(w), height: 1))
+            c.fillBox(CGRect(x: 0, y: CGFloat(y), width: CGFloat(w), height: 1))
         }
         if night {
             for (x, y) in [(60, 50), (110, 120), (330, 40), (370, 110), (300, 150), (40, 170)] as [(CGFloat, CGFloat)] { circle(c, x, y, 2, UIColor(white: 1, alpha: 0.7)) }
@@ -272,13 +272,13 @@ enum Weather {
     static let probeTypes = [14, 15, 16, 20, 22, 23, 240, 241, 242, 243, 244, 245, 246, 247, 249, 250]
     static func probe(_ s: Design) -> Renderer.Layout {
         let bg = Bitmap(W, H)
-        bg.ctx.setFillColor(UIColor.black.cgColor); bg.ctx.fill(CGRect(x: 0, y: 0, width: W, height: H))
+        bg.ctx.setFillColor(UIColor.black.cgColor); bg.ctx.fillBox(CGRect(x: 0, y: 0, width: W, height: H))
         Templates.label(bg, "VERİ TESTİ", 2, 26, .white, 20, 12)
         var L = Renderer.Layout(bg: bg)
         let nd = Renderer.digitSet(Renderer.font(2, 30), .white, .white)
         let minus = Bitmap(nd.w, nd.h)
         minus.ctx.setFillColor(UIColor.white.cgColor)
-        minus.ctx.fill(CGRect(x: CGFloat(minus.w) * 0.15, y: CGFloat(nd.h) * 0.46, width: CGFloat(minus.w) * 0.7, height: CGFloat(nd.h) * 0.1))
+        minus.ctx.fillBox(CGRect(x: CGFloat(minus.w) * 0.15, y: CGFloat(nd.h) * 0.46, width: CGFloat(minus.w) * 0.7, height: CGFloat(nd.h) * 0.1))
         for (i, t) in probeTypes.enumerated() {
             let col = i / 8, row = i % 8
             let x0 = 20 + col * 200, y = 56 + row * 54
@@ -298,7 +298,7 @@ enum Weather {
         let batch = UserDefaults.standard.integer(forKey: "linkBatch2")
         let types = Array(listTypes.dropFirst(batch * 20).prefix(20))
         let bg = Bitmap(W, H)
-        bg.ctx.setFillColor(UIColor.black.cgColor); bg.ctx.fill(CGRect(x: 0, y: 0, width: W, height: H))
+        bg.ctx.setFillColor(UIColor.black.cgColor); bg.ctx.fillBox(CGRect(x: 0, y: 0, width: W, height: H))
         Templates.label(bg, "LİSTE \(batch + 1)/2", 2, 30, .white, 20, 12)
         var L = Renderer.Layout(bg: bg)
         let nd = Renderer.digitSet(Renderer.font(2, 30), .white, .white)
@@ -322,7 +322,7 @@ enum Weather {
         // yazılar okunsun diye kartın üst kısmına hafif gölge
         for y in 0..<cb.h {
             let a = max(0, 0.28 * (1 - CGFloat(y) / CGFloat(cb.h)))
-            cb.ctx.setFillColor(UIColor(white: 0, alpha: a).cgColor); cb.ctx.fill(CGRect(x: 0, y: CGFloat(y), width: CGFloat(cb.w), height: 1))
+            cb.ctx.setFillColor(UIColor(white: 0, alpha: a).cgColor); cb.ctx.fillBox(CGRect(x: 0, y: CGFloat(y), width: CGFloat(cb.w), height: 1))
         }
         bg.ctx.saveGState()
         bg.ctx.addPath(UIBezierPath(roundedRect: card, cornerRadius: 30).cgPath)
@@ -338,7 +338,7 @@ enum Weather {
         let units = Renderer.wordSet(Renderer.font(sf, 32), ["°C", "°F"], .white)
         let minus = Bitmap(td.w, td.h)
         minus.ctx.setFillColor(UIColor.white.cgColor)
-        minus.ctx.fill(CGRect(x: CGFloat(minus.w) * 0.15, y: CGFloat(td.h) * 0.46, width: CGFloat(minus.w) * 0.7, height: CGFloat(td.h) * 0.1))
+        minus.ctx.fillBox(CGRect(x: CGFloat(minus.w) * 0.15, y: CGFloat(td.h) * 0.46, width: CGFloat(minus.w) * 0.7, height: CGFloat(td.h) * 0.1))
         let right = Int(card.maxX) - 26 - units.w
         let ty = 36
         let temp = Renderer.Item(6, td.imgs, right, ty, type: typeTemp, align: Align.right, dw: td.w, dh: td.h, sample: 24)
@@ -379,7 +379,7 @@ enum Weather {
     /// "Süper Hava": tam ekran canlı gökyüzü, ortada büyük hava resmi, durum satırı, büyük saat + saniye, altta bilgiler
     static func superWx(_ s: Design, photo: UIImage?) -> Renderer.Layout {
         let bg = Bitmap(W, H)
-        bg.ctx.setFillColor(UIColor.black.cgColor); bg.ctx.fill(CGRect(x: 0, y: 0, width: W, height: H))
+        bg.ctx.setFillColor(UIColor.black.cgColor); bg.ctx.fillBox(CGRect(x: 0, y: 0, width: W, height: H))
         paintFade(bg.ctx, W, 290, pal(s), night: s.color == 5)
         var L = Renderer.Layout(bg: bg)
         let sf = Templates.smallFont(s)
@@ -399,7 +399,7 @@ enum Weather {
         let units = Renderer.wordSet(Renderer.font(sf, 22), ["°C", "°F"], .white)
         let minus = Bitmap(td.w, td.h)
         minus.ctx.setFillColor(UIColor.white.cgColor)
-        minus.ctx.fill(CGRect(x: CGFloat(minus.w) * 0.15, y: CGFloat(td.h) * 0.46, width: CGFloat(minus.w) * 0.7, height: CGFloat(td.h) * 0.1))
+        minus.ctx.fillBox(CGRect(x: CGFloat(minus.w) * 0.15, y: CGFloat(td.h) * 0.46, width: CGFloat(minus.w) * 0.7, height: CGFloat(td.h) * 0.1))
         let tRight = 96
         let temp = Renderer.Item(6, td.imgs, tRight, rowY, type: typeTemp, align: Align.right, dw: td.w, dh: td.h, sample: 24)
         temp.minus = minus
@@ -493,7 +493,7 @@ enum Weather {
         let units = Renderer.wordSet(Renderer.font(sf, 26), ["°", "°F"], .white)
         let minus = Bitmap(td.w, td.h)
         minus.ctx.setFillColor(UIColor.white.cgColor)
-        minus.ctx.fill(CGRect(x: CGFloat(minus.w) * 0.15, y: CGFloat(td.h) * 0.46, width: CGFloat(minus.w) * 0.7, height: CGFloat(td.h) * 0.1))
+        minus.ctx.fillBox(CGRect(x: CGFloat(minus.w) * 0.15, y: CGFloat(td.h) * 0.46, width: CGFloat(minus.w) * 0.7, height: CGFloat(td.h) * 0.1))
         let tRight = Int(cx) + td.w - 6
         let temp = Renderer.Item(6, td.imgs, tRight, Int(cy) - 46, type: typeTemp, align: Align.right, dw: td.w, dh: td.h, sample: 24)
         temp.minus = minus
@@ -521,7 +521,7 @@ enum Weather {
             for y in 0..<H {
                 let k = CGFloat(y) / CGFloat(H - 1)
                 c.setFillColor(red: (a[0] + (b[0] - a[0]) * k) * dim / 255, green: (a[1] + (b[1] - a[1]) * k) * dim / 255, blue: (a[2] + (b[2] - a[2]) * k) * dim / 255, alpha: 1)
-                c.fill(CGRect(x: 0, y: CGFloat(y), width: CGFloat(W), height: 1))
+                c.fillBox(CGRect(x: 0, y: CGFloat(y), width: CGFloat(W), height: 1))
             }
         }
         func clouds(_ n: Int, _ alpha: CGFloat, _ y0: CGFloat, _ y1: CGFloat, _ shade: CGFloat = 1) {
@@ -622,7 +622,7 @@ enum Weather {
         for y in 0..<H {
             let dist = abs(CGFloat(y) - CGFloat(cy + ck.dh / 2)) / CGFloat(ck.dh + 60)
             let a = max(0, 0.32 * (1 - dist * dist))
-            if a > 0.005 { c.setFillColor(UIColor(white: 0, alpha: a).cgColor); c.fill(CGRect(x: 0, y: CGFloat(y), width: CGFloat(W), height: 1)) }
+            if a > 0.005 { c.setFillColor(UIColor(white: 0, alpha: a).cgColor); c.fillBox(CGRect(x: 0, y: CGFloat(y), width: CGFloat(W), height: 1)) }
         }
         Templates.hhmm(&L, ck, (W - (4 * ck.dw + ck.cw)) / 2, cy)
         if s.date { Templates.date(&L, s, sf, W / 2, cy + ck.dh + 16, 26, center: true, dayColor: UIColor(white: 1, alpha: 0.9)) }
@@ -631,7 +631,7 @@ enum Weather {
         let units = Renderer.wordSet(Renderer.font(sf, 24), ["°C", "°F"], .white)
         let minus = Bitmap(td.w, td.h)
         minus.ctx.setFillColor(UIColor.white.cgColor)
-        minus.ctx.fill(CGRect(x: CGFloat(minus.w) * 0.15, y: CGFloat(td.h) * 0.46, width: CGFloat(minus.w) * 0.7, height: CGFloat(td.h) * 0.1))
+        minus.ctx.fillBox(CGRect(x: CGFloat(minus.w) * 0.15, y: CGFloat(td.h) * 0.46, width: CGFloat(minus.w) * 0.7, height: CGFloat(td.h) * 0.1))
         L.items.append(Renderer.Item(5, (0..<24).map { liveIcon($0, 52) }, W / 2 - 92, 22, type: typeIcon, sample: 11))
         let tRight = W / 2 + 2 * td.w - 10
         let temp = Renderer.Item(6, td.imgs, tRight, 22 + (52 - td.h) / 2, type: typeTemp, align: Align.right, dw: td.w, dh: td.h, sample: 24)

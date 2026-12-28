@@ -161,7 +161,7 @@ extension Gallery {
         let td = Renderer.digitSet(Renderer.font(2, 40), .white, .white)
         let minus = Bitmap(td.w, td.h)
         minus.ctx.setFillColor(UIColor.white.cgColor)
-        minus.ctx.fill(CGRect(x: CGFloat(td.w) * 0.18, y: CGFloat(td.h) * 0.46, width: CGFloat(td.w) * 0.64, height: CGFloat(td.h) * 0.09))
+        minus.ctx.fillBox(CGRect(x: CGFloat(td.w) * 0.18, y: CGFloat(td.h) * 0.46, width: CGFloat(td.w) * 0.64, height: CGFloat(td.h) * 0.09))
         let u = Renderer.textImage(Renderer.font(2, 34), "°C", .white)
         let tr = CX + td.w - u.w / 2 + 4
         let t = Renderer.Item(6, td.imgs, tr, 200 - td.h / 2, type: Weather.typeTemp, align: Align.right, dw: td.w, dh: td.h, sample: 29)

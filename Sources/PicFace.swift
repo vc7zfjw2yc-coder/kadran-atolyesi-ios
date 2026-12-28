@@ -110,7 +110,7 @@ enum PicFace {
     }
     private static func black() -> Bitmap {
         let b = Bitmap(Renderer.W, Renderer.H)
-        b.ctx.setFillColor(UIColor.black.cgColor); b.ctx.fill(CGRect(x: 0, y: 0, width: Renderer.W, height: Renderer.H))
+        b.ctx.setFillColor(UIColor.black.cgColor); b.ctx.fillBox(CGRect(x: 0, y: 0, width: Renderer.W, height: Renderer.H))
         return b
     }
     private static func hand(_ L: inout Renderer.Layout, _ n: String, _ px: Int, _ py: Int, _ cx: Int, _ cy: Int, _ type: Int) {
@@ -183,7 +183,7 @@ enum PicFace {
     private static func battery(_ c: CGContext, _ x: CGFloat, _ y: CGFloat, _ col: UIColor) {
         c.setStrokeColor(col.cgColor); c.setLineWidth(2)
         c.strokePart(UIBezierPath(roundedRect: CGRect(x: x, y: y, width: 25, height: 13), cornerRadius: 4))
-        c.setFillColor(col.cgColor); c.fill(CGRect(x: x + 3, y: y + 3, width: 15, height: 7)); c.fill(CGRect(x: x + 27, y: y + 4, width: 2, height: 5))
+        c.setFillColor(col.cgColor); c.fillBox(CGRect(x: x + 3, y: y + 3, width: 15, height: 7)); c.fillBox(CGRect(x: x + 27, y: y + 4, width: 2, height: 5))
     }
 
     // MARK: 2 · Pamuk ve Arkadaşları: günün adı hangi karakterin çıkacağını seçer

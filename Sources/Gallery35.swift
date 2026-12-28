@@ -222,7 +222,7 @@ extension Gallery {
         let light = col(225, 230, 240), bx: CGFloat = CGFloat(W) - 104
         c.setStrokeColor(light.cgColor); c.setLineWidth(2)
         c.strokePart(UIBezierPath(roundedRect: CGRect(x: bx, y: 19, width: 56, height: 30), cornerRadius: 8))
-        c.setFillColor(light.cgColor); c.fill(CGRect(x: bx + 58, y: 29, width: 4, height: 10))
+        c.setFillColor(light.cgColor); c.fillBox(CGRect(x: bx + 58, y: 29, width: 4, height: 10))
     }
 
     /// Ortak üst bölüm: pil, cevapsız arama, bağlantı simgesi ve konum
@@ -293,7 +293,7 @@ extension Gallery {
         let td = Renderer.digitSet(hwSys(size, weight), white, white)
         let minus = Bitmap(td.w, td.h)
         minus.ctx.setFillColor(white.cgColor)
-        minus.ctx.fill(CGRect(x: CGFloat(td.w) * 0.2, y: CGFloat(td.h) * 0.47, width: CGFloat(td.w) * 0.6, height: max(3, CGFloat(td.h) * 0.05)))
+        minus.ctx.fillBox(CGRect(x: CGFloat(td.w) * 0.2, y: CGFloat(td.h) * 0.47, width: CGFloat(td.w) * 0.6, height: max(3, CGFloat(td.h) * 0.05)))
         let degImg = Renderer.textImage(hwSys(size, weight), "°", white)
         var right = CX + Int(CGFloat(td.w) * 0.75) - degImg.w / 2, now = 21
         if centered {

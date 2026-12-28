@@ -129,7 +129,7 @@ extension Gallery {
 
     static func naCalifornia(_ s: Design) -> Renderer.Layout {
         let bg = Bitmap(W, H)
-        bg.ctx.setFillColor(col(242, 234, 216).cgColor); bg.ctx.fill(CGRect(x: 0, y: 0, width: W, height: H))
+        bg.ctx.setFillColor(col(242, 234, 216).cgColor); bg.ctx.fillBox(CGRect(x: 0, y: 0, width: W, height: H))
         let ink = col(28, 28, 30)
         aRadialText(bg, [("XII", 0), ("III", 3), ("VI", 6), ("IX", 9)], r: 150, font: 5, size: 42) { _ in ink }
         aRadialText(bg, [1, 2, 4, 5, 7, 8, 10, 11].map { ("\($0)", $0) }, r: 156, font: 2, size: 32) { _ in ink }
@@ -209,7 +209,7 @@ extension Gallery {
     static func naSolar(_ s: Design) -> Renderer.Layout {
         let bg = black(), c = bg.ctx
         let e = wxExtra()
-        c.setFillColor(col(58, 58, 60).cgColor); c.fill(CGRect(x: 26, y: 281, width: W - 52, height: 2))
+        c.setFillColor(col(58, 58, 60).cgColor); c.fillBox(CGRect(x: 26, y: 281, width: W - 52, height: 2))
         let k: CGFloat = 1.88
         let p0 = CGPoint(x: 14 * k, y: 210 * k), p3 = CGPoint(x: 204 * k, y: 210 * k), top = CGPoint(x: 109 * k, y: 90 * k)
         c.setStrokeColor(col(99, 99, 102).cgColor); c.setLineWidth(4)
@@ -420,7 +420,7 @@ extension Gallery {
 
     static func naMetro(_ s: Design) -> Renderer.Layout {
         let bg = Bitmap(W, H)
-        bg.ctx.setFillColor(col(236, 230, 218).cgColor); bg.ctx.fill(CGRect(x: 0, y: 0, width: W, height: H))
+        bg.ctx.setFillColor(col(236, 230, 218).cgColor); bg.ctx.fillBox(CGRect(x: 0, y: 0, width: W, height: H))
         let ink = col(28, 28, 30)
         aRadialText(bg, (0..<12).map { ("\($0 == 0 ? 12 : $0)", $0) }, r: 165, font: 3, size: 56) { _ in ink }
         var L = Renderer.Layout(bg: bg)

@@ -271,7 +271,7 @@ extension Gallery {
         let start = d.integer(forKey: "hStart")
         let gx = 30, gw = W - 60, colW = gw / 5, gTop = 214
         c.setFillColor(col(58, 58, 64).cgColor)
-        for k in 1..<5 { c.fill(CGRect(x: gx + colW * k, y: gTop, width: 2, height: 118)) }
+        for k in 1..<5 { c.fillBox(CGRect(x: gx + colW * k, y: gTop, width: 2, height: 118)) }
         for k in 0..<5 {
             let cx = CGFloat(gx + colW * k + colW / 2)
             let t = k < temps.count ? "\(temps[k])°" : "--"
@@ -344,7 +344,7 @@ extension Gallery {
         let c = bg.ctx
         let d = UserDefaults.standard
         if !mapInto(bg) {
-            c.setFillColor(col(30, 34, 40).cgColor); c.fill(CGRect(x: 0, y: 0, width: W, height: H))
+            c.setFillColor(col(30, 34, 40).cgColor); c.fillBox(CGRect(x: 0, y: 0, width: W, height: H))
             text(bg, "Harita için kadranı gönder", 2, 17, .white, cx: CGFloat(CX), cy: CGFloat(CY) + 60)
         }
         // üst ve altta yazılar okunsun diye koyulaşma

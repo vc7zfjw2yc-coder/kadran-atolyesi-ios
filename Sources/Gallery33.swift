@@ -152,7 +152,7 @@ extension Gallery {
             c.setStrokeColor((long ? UIColor.white : col(130, 130, 135)).cgColor); c.setLineWidth(long ? 3 : 1.5)
             c.move(to: CGPoint(x: x, y: 318)); c.addLine(to: CGPoint(x: x, y: long ? 356 : 342)); c.strokePath()
         }
-        c.setFillColor(red.cgColor); c.fill(CGRect(x: CGFloat(CX) - 9, y: 346, width: 18, height: 12))
+        c.setFillColor(red.cgColor); c.fillBox(CGRect(x: CGFloat(CX) - 9, y: 346, width: 18, height: 12))
         for m in [("B", 26.0), ("KB", 120.0), ("K", 290.0), ("KD", 384.0)] as [(String, CGFloat)] { text(bg, m.0, 2, 18, .white, cx: m.1, cy: 384) }
         var L = Renderer.Layout(bg: bg)
         // pusula yönü saate gelmiyor: yerinde aynı kırmızıyla kısa tarih
@@ -291,7 +291,7 @@ extension Gallery {
             let sunny = skyOnly && (skyOverride == "gunesli" || (skyOverride == nil && skyPhotoName() == "acik_gunduz" && WeatherFetcher.sunnyNow))
             // alacakaranlık: ufuktaki turuncu kararmasın
             let twi = skyOnly && (skyOverride.map { $0.hasPrefix("alaca") } ?? WeatherFetcher.twilightNow)
-            c.setFillColor(UIColor(white: 0, alpha: sunny ? 0.08 : (twi ? 0.12 : (night ? 0.28 : 0.2))).cgColor); c.fill(CGRect(x: 0, y: 0, width: W, height: H))
+            c.setFillColor(UIColor(white: 0, alpha: sunny ? 0.08 : (twi ? 0.12 : (night ? 0.28 : 0.2))).cgColor); c.fillBox(CGRect(x: 0, y: 0, width: W, height: H))
             if let g = CGGradient(colorsSpace: cs, colors: [UIColor(white: 0, alpha: 0.55).cgColor, UIColor(white: 0, alpha: 0).cgColor] as CFArray, locations: [0, 1]) {
                 c.drawLinearGradient(g, start: CGPoint(x: 0, y: 0), end: CGPoint(x: 0, y: 170), options: [])
             }

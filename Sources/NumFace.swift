@@ -54,7 +54,7 @@ enum NumFace {
     // MARK: KS Pro
     static func build(_ n: String, _ s: Design) -> Renderer.Layout {
         let bg = Bitmap(Renderer.W, Renderer.H), W = Renderer.W, H = Renderer.H, t = Templates.now(), a = MarkFace.now(), cx = 205, cy = 251
-        bg.ctx.setFillColor(UIColor.black.cgColor); bg.ctx.fill(CGRect(x: 0, y: 0, width: W, height: H))
+        bg.ctx.setFillColor(UIColor.black.cgColor); bg.ctx.fillBox(CGRect(x: 0, y: 0, width: W, height: H))
         var L = Renderer.Layout(bg: bg), sec = Draw.rgb(240, 150, 40)
         if n == one {
             let st = style(s.numStyle), col = color(s.numColor, st), top = 28, h = 446

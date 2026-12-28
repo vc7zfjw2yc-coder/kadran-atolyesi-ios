@@ -75,10 +75,10 @@ enum FaceLook {
             let k = max(CGFloat(W) / CGFloat(im.width), CGFloat(H) / CGFloat(im.height)), w = CGFloat(im.width) * k, h = CGFloat(im.height) * k
             b.draw(im, CGRect(x: (CGFloat(W) - w) / 2, y: (CGFloat(H) - h) / 2, width: w, height: h))
             c.setFillColor(UIColor(white: 0, alpha: CGFloat(min(0.8, max(0, n.look.dim ?? 0.35)))).cgColor)
-            c.fill(CGRect(x: 0, y: 0, width: W, height: H))
+            c.fillBox(CGRect(x: 0, y: 0, width: W, height: H))
         } else {
             let p = pals[pals.indices.contains(pick) ? pick : 0]
-            c.setFillColor(TallFace.color(p.low).cgColor); c.fill(CGRect(x: 0, y: 0, width: W, height: H))
+            c.setFillColor(TallFace.color(p.low).cgColor); c.fillBox(CGRect(x: 0, y: 0, width: W, height: H))
             if p.top != p.low { Renderer.linear(c, [TallFace.color(p.top), TallFace.color(p.low)], [0, 1], .zero, CGPoint(x: 0, y: H)) }
         }
         return b
@@ -109,7 +109,7 @@ enum FaceLook {
         L.bg = L.bg.copy()   // zemin kadranlar arasında paylaşılıyor olabilir
         guard let pd = L.bg.ctx.data, let gd = g.ctx.data else { return }
         // zemini koyulaştır: gri ve renkli yazılar okunur kalsın (fotoğrafın koyuluğunu kendisi seçer)
-        if n.look.bg != photo { g.ctx.setFillColor(UIColor(white: 0, alpha: 0.28).cgColor); g.ctx.fill(CGRect(x: 0, y: 0, width: g.w, height: g.h)) }
+        if n.look.bg != photo { g.ctx.setFillColor(UIColor(white: 0, alpha: 0.28).cgColor); g.ctx.fillBox(CGRect(x: 0, y: 0, width: g.w, height: g.h)) }
         let c = L.bg.w * L.bg.h
         guard c == g.w * g.h else { return }
         let p = pd.bindMemory(to: UInt32.self, capacity: c), q = gd.bindMemory(to: UInt32.self, capacity: c)

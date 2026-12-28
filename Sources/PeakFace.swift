@@ -6,7 +6,7 @@ enum PeakFace {
     static let name = "Gece dağı"
     static func layout(_ s: Design) -> Renderer.Layout {
         let W = Renderer.W, H = Renderer.H, bg = Bitmap(W, H), c = bg.ctx, t = Templates.now(), ud = UserDefaults.standard
-        c.setFillColor(UIColor.black.cgColor); c.fill(CGRect(x: 0, y: 0, width: W, height: H))
+        c.setFillColor(UIColor.black.cgColor); c.fillBox(CGRect(x: 0, y: 0, width: W, height: H))
         // kendi fotoğrafı seçilince dağ çizilmez
         if FaceLook.now?.look.bg != FaceLook.photo, let u = Bundle.main.url(forResource: "dag_bg", withExtension: "png"), let im = UIImage(contentsOfFile: u.path)?.cgImage {
             bg.draw(im, CGRect(x: 0, y: 0, width: W, height: H))
@@ -100,7 +100,7 @@ enum RainModular {
         let W = Renderer.W, H = Renderer.H, t = Templates.now(), ud = UserDefaults.standard
         let bg: Bitmap = FaceLook.ground() ?? {
             let b = Bitmap(W, H)
-            b.ctx.setFillColor(Draw.rgb(42, 42, 43).cgColor); b.ctx.fill(CGRect(x: 0, y: 0, width: W, height: H))
+            b.ctx.setFillColor(Draw.rgb(42, 42, 43).cgColor); b.ctx.fillBox(CGRect(x: 0, y: 0, width: W, height: H))
             return b
         }()
         let c = bg.ctx, ink = Draw.rgb(222, 231, 246), own = FaceLook.now?.look.bg == nil
@@ -138,7 +138,7 @@ enum RainModular {
 
         // beş sütun
         c.setFillColor(UIColor(white: 1, alpha: 0.2).cgColor)
-        for i in 0..<6 { c.fill(CGRect(x: 25 + i * 72, y: 225, width: 1, height: 109)) }
+        for i in 0..<6 { c.fillBox(CGRect(x: 25 + i * 72, y: 225, width: 1, height: 109)) }
         let sf = FaceLook.sys(ofSize: 18, weight: .medium)
         for n in 0..<5 {
             let i = off + n, x = CGFloat(61 + 72 * n)

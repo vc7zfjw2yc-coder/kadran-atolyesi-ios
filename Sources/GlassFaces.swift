@@ -27,7 +27,7 @@ extension Glass {
             }.max() ?? 0
             if v > 0.58 {
                 b.ctx.setFillColor(UIColor(white: 0, alpha: min(0.6, 1 - 0.5 / v)).cgColor)
-                b.ctx.fill(CGRect(x: 0, y: 0, width: Renderer.W, height: Renderer.H))
+                b.ctx.fillBox(CGRect(x: 0, y: 0, width: Renderer.W, height: Renderer.H))
             }
             Glass.panes(b, rects, dark: dark, tint: tint)
             bg = b

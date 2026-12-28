@@ -57,7 +57,7 @@ extension Gallery {
         let full = Renderer.digitSet(Renderer.font(font, size), color, color), td = Renderer.cold(full)
         let minus = Bitmap(td.w, td.h)
         minus.ctx.setFillColor(color.cgColor)
-        minus.ctx.fill(CGRect(x: CGFloat(td.w) * 0.18, y: CGFloat(td.h) * 0.46, width: CGFloat(td.w) * 0.64, height: CGFloat(td.h) * 0.09))
+        minus.ctx.fillBox(CGRect(x: CGFloat(td.w) * 0.18, y: CGFloat(td.h) * 0.46, width: CGFloat(td.w) * 0.64, height: CGFloat(td.h) * 0.09))
         let right = x + 2 * full.w
         let t = Renderer.Item(6, td.imgs, right, cy - td.h / 2, type: Weather.typeTemp, align: Align.right, dw: td.w, dh: td.h, sample: 24)
         t.minus = minus
@@ -72,7 +72,7 @@ extension Gallery {
         let capH = CGFloat(h) * 0.1
         let body = CGRect(x: 1.5, y: capH + 1.5, width: CGFloat(w) - 3, height: CGFloat(h) - capH - 3)
         c.setFillColor(color.cgColor)
-        c.fill(CGRect(x: CGFloat(w) * 0.3, y: 0.5, width: CGFloat(w) * 0.4, height: capH + 1))
+        c.fillBox(CGRect(x: CGFloat(w) * 0.3, y: 0.5, width: CGFloat(w) * 0.4, height: capH + 1))
         c.setStrokeColor(color.cgColor); c.setLineWidth(2)
         c.strokePart(UIBezierPath(roundedRect: body, cornerRadius: 2.5))
         let n = Int((level * 3).rounded())
@@ -80,7 +80,7 @@ extension Gallery {
         let segH = (inner.height - 4) / 3
         for k in 0..<max(0, min(3, n)) {
             let y = inner.maxY - CGFloat(k + 1) * segH - CGFloat(k) * 2
-            c.fill(CGRect(x: inner.minX, y: y, width: inner.width, height: segH))
+            c.fillBox(CGRect(x: inner.minX, y: y, width: inner.width, height: segH))
         }
         return b
     }
@@ -95,7 +95,7 @@ extension Gallery {
             let ny = (CGFloat(yy) + 0.5 - r) / r
             let w = sqrt(max(0, 1 - ny * ny))
             let (a, z): (CGFloat, CGFloat) = p < 0.5 ? (w * k, w) : (-w, -w * k)
-            if z > a { c.fill(CGRect(x: 2 + r + a * r, y: 2 + CGFloat(yy), width: (z - a) * r, height: 1)) }
+            if z > a { c.fillBox(CGRect(x: 2 + r + a * r, y: 2 + CGFloat(yy), width: (z - a) * r, height: 1)) }
         }
         c.setStrokeColor(color.cgColor); c.setLineWidth(2.5)
         c.strokeEllipse(in: CGRect(x: 2, y: 2, width: r * 2, height: r * 2))
@@ -342,7 +342,7 @@ extension Gallery {
         let b = Bitmap(w, len + 4), c = b.ctx
         let cx = CGFloat(w) / 2, piv = CGFloat(len)
         c.setFillColor(color.cgColor)
-        c.fill(CGRect(x: cx - 1.5, y: piv - stem, width: 3, height: stem))
+        c.fillBox(CGRect(x: cx - 1.5, y: piv - stem, width: 3, height: stem))
         let bar = CGRect(x: cx - width / 2, y: 2, width: width, height: piv - stem - 2)
         c.fillPart(UIBezierPath(roundedRect: bar, cornerRadius: width / 2))
         return b
@@ -401,7 +401,7 @@ extension Gallery {
         let secLen = 140, tail = 24
         let secB = Bitmap(6, secLen + tail)
         secB.ctx.setFillColor(gold.cgColor)
-        secB.ctx.fill(CGRect(x: 2, y: 0, width: 2, height: secLen + tail))
+        secB.ctx.fillBox(CGRect(x: 2, y: 0, width: 2, height: secLen + tail))
         let d = Date()
         let h = cal.component(.hour, from: d) % 12, m = cal.component(.minute, from: d), sc = cal.component(.second, from: d)
         for (b, py, ty, a) in [(hourB, 82, DataType.handHour, h * 30 + m / 2), (minB, 130, DataType.handMinute, m * 6), (secB, secLen, DataType.handSecond, sc * 6)] {
@@ -477,7 +477,7 @@ extension Gallery {
         let td = Renderer.digitSet(Renderer.font(1, 34), .white, .white)
         let minus = Bitmap(td.w, td.h)
         minus.ctx.setFillColor(UIColor.white.cgColor)
-        minus.ctx.fill(CGRect(x: CGFloat(td.w) * 0.18, y: CGFloat(td.h) * 0.46, width: CGFloat(td.w) * 0.64, height: CGFloat(td.h) * 0.09))
+        minus.ctx.fillBox(CGRect(x: CGFloat(td.w) * 0.18, y: CGFloat(td.h) * 0.46, width: CGFloat(td.w) * 0.64, height: CGFloat(td.h) * 0.09))
         let right = 156 + 2 * td.w
         let tt = Renderer.Item(6, td.imgs, right, 52 - td.h / 2, type: Weather.typeTemp, align: Align.right, dw: td.w, dh: td.h, sample: 3)
         tt.minus = minus
@@ -555,7 +555,7 @@ extension Gallery {
         let secLen = 165, tail = 22
         let secB = Bitmap(6, secLen + tail)
         secB.ctx.setFillColor(yel.cgColor)
-        secB.ctx.fill(CGRect(x: 2, y: 0, width: 2, height: secLen + tail))
+        secB.ctx.fillBox(CGRect(x: 2, y: 0, width: 2, height: secLen + tail))
         let cal = Calendar(identifier: .gregorian), d = Date()
         let h = cal.component(.hour, from: d) % 12, m = cal.component(.minute, from: d), sc = cal.component(.second, from: d)
         Analog.addHand(&L, hourB, hourB.w / 2, hp, DataType.handHour, h * 30 + m / 2)
@@ -654,7 +654,7 @@ extension Gallery {
         let td = Renderer.digitSet(Renderer.font(1, 28), .white, .white)
         let minus = Bitmap(td.w, td.h)
         minus.ctx.setFillColor(UIColor.white.cgColor)
-        minus.ctx.fill(CGRect(x: CGFloat(td.w) * 0.18, y: CGFloat(td.h) * 0.46, width: CGFloat(td.w) * 0.64, height: CGFloat(td.h) * 0.09))
+        minus.ctx.fillBox(CGRect(x: CGFloat(td.w) * 0.18, y: CGFloat(td.h) * 0.46, width: CGFloat(td.w) * 0.64, height: CGFloat(td.h) * 0.09))
         let tt = Renderer.Item(6, td.imgs, Int(tc.x), Int(tc.y) - td.h / 2, type: Weather.typeTemp, align: Align.center, dw: td.w, dh: td.h, sample: 21)
         tt.minus = minus
         L.items.append(tt)
@@ -686,7 +686,7 @@ extension Gallery {
         let secLen = 172, tail = 24
         let secB = Bitmap(6, secLen + tail)
         secB.ctx.setFillColor(red.cgColor)
-        secB.ctx.fill(CGRect(x: 2, y: 0, width: 2, height: secLen + tail))
+        secB.ctx.fillBox(CGRect(x: 2, y: 0, width: 2, height: secLen + tail))
         let cal = Calendar(identifier: .gregorian), d = Date()
         let h = cal.component(.hour, from: d) % 12, m = cal.component(.minute, from: d), sec = cal.component(.second, from: d)
         Analog.addHand(&L, hourB, hourB.w / 2, 96, DataType.handHour, h * 30 + m / 2)
@@ -763,7 +763,7 @@ extension Gallery {
         let td = Renderer.digitSet(Renderer.font(font, size), color, color)
         let minus = Bitmap(td.w, td.h)
         minus.ctx.setFillColor(color.cgColor)
-        minus.ctx.fill(CGRect(x: CGFloat(td.w) * 0.18, y: CGFloat(td.h) * 0.46, width: CGFloat(td.w) * 0.64, height: CGFloat(td.h) * 0.09))
+        minus.ctx.fillBox(CGRect(x: CGFloat(td.w) * 0.18, y: CGFloat(td.h) * 0.46, width: CGFloat(td.w) * 0.64, height: CGFloat(td.h) * 0.09))
         let it = Renderer.Item(6, td.imgs, cx, cy - td.h / 2, type: Weather.typeTemp, align: Align.center, dw: td.w, dh: td.h, sample: 21)
         it.minus = minus; it.tag = tag
         L.items.append(it)
@@ -836,7 +836,7 @@ extension Gallery {
         let td = Renderer.digitSet(Renderer.font(2, 24), cyan, cyan)
         let tm = Bitmap(td.w, td.h)
         tm.ctx.setFillColor(cyan.cgColor)
-        tm.ctx.fill(CGRect(x: CGFloat(td.w) * 0.18, y: CGFloat(td.h) * 0.46, width: CGFloat(td.w) * 0.64, height: CGFloat(td.h) * 0.09))
+        tm.ctx.fillBox(CGRect(x: CGFloat(td.w) * 0.18, y: CGFloat(td.h) * 0.46, width: CGFloat(td.w) * 0.64, height: CGFloat(td.h) * 0.09))
         let t1 = Renderer.Item(6, td.imgs, 20 + 2 * td.w, 180 - td.h / 2, type: Weather.typeTemp, align: Align.right, dw: td.w, dh: td.h, sample: 21)
         t1.minus = tm; t1.tag = "sabit_hava"
         L.items.append(t1)
@@ -882,7 +882,7 @@ extension Gallery {
         // üst ortada kırmızı nokta
         c.setFillColor(red.cgColor); c.fillDot(in: CGRect(x: CGFloat(CX) - 9, y: 6, width: 18, height: 18))
         c.setFillColor(UIColor.white.cgColor)
-        for (k, hgt) in [CGFloat(5), 8, 6].enumerated() { c.fill(CGRect(x: CGFloat(CX) - 4.5 + CGFloat(k) * 3.2, y: 19 - hgt, width: 2, height: hgt)) }
+        for (k, hgt) in [CGFloat(5), 8, 6].enumerated() { c.fillBox(CGRect(x: CGFloat(CX) - 4.5 + CGFloat(k) * 3.2, y: 19 - hgt, width: 2, height: hgt)) }
         // gündüz küresi
         globe(bg, CGPoint(x: 60, y: 108), 38, night: false)
         // takvim kartı
@@ -937,7 +937,7 @@ extension Gallery {
         hc.setStrokeColor(gold.cgColor); hc.setLineWidth(3.5); hc.setLineCap(.round)
         hc.move(to: pc); hc.addLine(to: tip); hc.strokePath()
         let mb = Bitmap(6, 40)
-        mb.ctx.setFillColor(UIColor.white.cgColor); mb.ctx.fill(CGRect(x: 2, y: 0, width: 2, height: 40))
+        mb.ctx.setFillColor(UIColor.white.cgColor); mb.ctx.fillBox(CGRect(x: 2, y: 0, width: 2, height: 40))
         let cal = Calendar(identifier: .gregorian), d = Date()
         let h = cal.component(.hour, from: d) % 12, m = cal.component(.minute, from: d)
         Analog.addHand(&L, hb, side / 2, side / 2, DataType.handHour, h * 30 + m / 2)

@@ -83,7 +83,7 @@ extension Gallery {
     static func flagRed(_ s: Design) -> Renderer.Layout {
         let bg = Bitmap(W, H), c = bg.ctx
         let red = col(227, 10, 23)
-        c.setFillColor(red.cgColor); c.fill(CGRect(x: 0, y: 0, width: W, height: H))
+        c.setFillColor(red.cgColor); c.fillBox(CGRect(x: 0, y: 0, width: W, height: H))
         // hilal ve yıldız (bayrak oranlarıyla)
         let cc = CGPoint(x: 150, y: 132), r1: CGFloat = 49
         c.setFillColor(UIColor.white.cgColor); c.fillDot(in: CGRect(x: cc.x - r1, y: cc.y - r1, width: 2 * r1, height: 2 * r1))
@@ -112,7 +112,7 @@ extension Gallery {
         let rows: [(String, CGFloat)] = [("Gün", 196), ("Hava", 250), ("Adım", 304), ("Nabız", 358)]
         let left: CGFloat = 49, right = CGFloat(W - 49)
         for r in rows {
-            c.setFillColor(col(39, 39, 42).cgColor); c.fill(CGRect(x: left, y: r.1 - 27, width: right - left, height: 2))
+            c.setFillColor(col(39, 39, 42).cgColor); c.fillBox(CGRect(x: left, y: r.1 - 27, width: right - left, height: 2))
             label(bg, r.0, 24, col(113, 113, 122), x: left, cy: r.1)
         }
         var L = Renderer.Layout(bg: bg)

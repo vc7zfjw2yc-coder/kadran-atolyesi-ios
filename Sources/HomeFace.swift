@@ -83,9 +83,9 @@ enum HomeFace {
         let bg = Bitmap(W, H), c = bg.ctx, t = Templates.now()
         for y in 0..<H {
             let k = pow(CGFloat(y) / CGFloat(H), 1.2)
-            c.setFillColor(rgb(6 + 10 * k, 8 + 36 * k, 24 + 96 * k).cgColor); c.fill(CGRect(x: 0, y: y, width: W, height: 1))
+            c.setFillColor(rgb(6 + 10 * k, 8 + 36 * k, 24 + 96 * k).cgColor); c.fillBox(CGRect(x: 0, y: y, width: W, height: 1))
         }
-        c.setFillColor(rgb(236, 206, 214).cgColor); c.fill(CGRect(x: 0, y: 384, width: W, height: H - 384))
+        c.setFillColor(rgb(236, 206, 214).cgColor); c.fillBox(CGRect(x: 0, y: 384, width: W, height: H - 384))
         var L = Renderer.Layout(bg: bg)
         func font(_ z: CGFloat, _ w: UIFont.Weight) -> UIFont { FaceLook.sys(ofSize: z, weight: w) }
         /// Ortası y olan yazının çizgisi
@@ -243,7 +243,7 @@ enum GrayFace {
 
     static func layout(_ s: Design) -> Renderer.Layout {
         let W = Renderer.W, H = Renderer.H, ud = UserDefaults.standard, bg = Bitmap(W, H), c = bg.ctx, t = Templates.now()
-        c.setFillColor(UIColor.black.cgColor); c.fill(CGRect(x: 0, y: 0, width: W, height: H))
+        c.setFillColor(UIColor.black.cgColor); c.fillBox(CGRect(x: 0, y: 0, width: W, height: H))
         func g(_ v: CGFloat) -> UIColor { Draw.rgb(v, v, v) }
         let a = g(214), b = g(168), d = g(128)
         func font(_ cap: CGFloat) -> UIFont {

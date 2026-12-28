@@ -65,7 +65,7 @@ enum Themes {
             let x = r() * Double(W), y = r() * Double(H) * maxY, a = 0.4 + r() * 0.6, big = r() > 0.8
             if let sk = skip, sk(x, y) { continue }
             b.ctx.setFillColor(UIColor(white: 1, alpha: CGFloat(a)).cgColor)
-            b.ctx.fill(CGRect(x: x, y: y, width: big ? 2 : 1, height: big ? 2 : 1))
+            b.ctx.fillBox(CGRect(x: x, y: y, width: big ? 2 : 1, height: big ? 2 : 1))
         }
     }
 
@@ -181,7 +181,7 @@ enum Themes {
     /// Daima açık ekran denemesi: siyah zemin, ince gri saat, tarih
     static func aodTest(_ s: Design) -> Renderer.Layout {
         let bg = Bitmap(W, H)
-        bg.ctx.setFillColor(UIColor.black.cgColor); bg.ctx.fill(CGRect(x: 0, y: 0, width: W, height: H))
+        bg.ctx.setFillColor(UIColor.black.cgColor); bg.ctx.fillBox(CGRect(x: 0, y: 0, width: W, height: H))
         var L = Renderer.Layout(bg: bg)
         var t = s; t.color = 5; t.fill = 1
         let ck = Templates.clock(t, 3, 130, W - 40, 4, true)

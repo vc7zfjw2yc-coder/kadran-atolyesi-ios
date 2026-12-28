@@ -31,7 +31,7 @@ extension Gallery {
     }
 
     static func black() -> Bitmap {
-        let b = Bitmap(W, H); b.ctx.setFillColor(UIColor.black.cgColor); b.ctx.fill(CGRect(x: 0, y: 0, width: W, height: H)); return b
+        let b = Bitmap(W, H); b.ctx.setFillColor(UIColor.black.cgColor); b.ctx.fillBox(CGRect(x: 0, y: 0, width: W, height: H)); return b
     }
 
     /// Haftanın günü (kelime) + gün (sayı), sola dayalı
@@ -216,7 +216,7 @@ extension Gallery {
         let sw: CGFloat = 120
         for k in -4...4 {
             c.setFillColor(uc(cols[(k + 8) % cols.count]).cgColor)
-            c.fill(CGRect(x: CGFloat(k) * sw - sw / 2, y: -500, width: sw, height: 1000))
+            c.fillBox(CGRect(x: CGFloat(k) * sw - sw / 2, y: -500, width: sw, height: 1000))
         }
         c.restoreGState()
         var L = Renderer.Layout(bg: bg)
@@ -366,7 +366,7 @@ extension Gallery {
         // sol üst: canlı sıcaklık
         let nd = Renderer.digitSet(Renderer.font(2, 30), UIColor(white: 1, alpha: 0.9), UIColor(white: 1, alpha: 0.9))
         let minus = Bitmap(nd.w, nd.h)
-        minus.ctx.setFillColor(UIColor.white.cgColor); minus.ctx.fill(CGRect(x: CGFloat(nd.w) * 0.15, y: CGFloat(nd.h) * 0.46, width: CGFloat(nd.w) * 0.7, height: CGFloat(nd.h) * 0.1))
+        minus.ctx.setFillColor(UIColor.white.cgColor); minus.ctx.fillBox(CGRect(x: CGFloat(nd.w) * 0.15, y: CGFloat(nd.h) * 0.46, width: CGFloat(nd.w) * 0.7, height: CGFloat(nd.h) * 0.1))
         let wi = 48
         // önce simge, sonra sola dayalı sayı: "☁ 0", "☁ -4" — tek hanede de arada boşluk kalmaz
         let t = Renderer.Item(6, nd.imgs, 24 + wi + 8, 24, type: Weather.typeTemp, align: Align.left, dw: nd.w, dh: nd.h, sample: 22)

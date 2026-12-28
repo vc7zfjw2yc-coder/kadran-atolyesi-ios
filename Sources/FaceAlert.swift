@@ -74,7 +74,7 @@ enum FaceAlert {
         let red = UIColor(red: 1, green: 0.4, blue: 0.35, alpha: 1)
         c.setStrokeColor(UIColor(white: 0.6, alpha: 1).cgColor); c.setLineWidth(3)
         c.strokePart(UIBezierPath(roundedRect: CGRect(x: 136, y: 410, width: 58, height: 29), cornerRadius: 8))
-        c.setFillColor(UIColor(white: 0.6, alpha: 1).cgColor); c.fill(CGRect(x: 198, y: 419, width: 4, height: 11))
+        c.setFillColor(UIColor(white: 0.6, alpha: 1).cgColor); c.fillBox(CGRect(x: 198, y: 419, width: 4, height: 11))
         let pct = Renderer.textImage(font(style, 32, title: style != 4), "%", red)
         bg.draw(pct, 212, CGFloat(424 - pct.h / 2))
 

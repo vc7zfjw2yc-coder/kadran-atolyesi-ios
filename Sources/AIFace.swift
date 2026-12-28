@@ -22,12 +22,12 @@ enum AIFace {
     static func layout(_ s: Design, dark: Bool = false, fixedIcon: Bool = false) -> Renderer.Layout {
         let W = Renderer.W, H = Renderer.H, bg = Bitmap(W, H), c = bg.ctx, t = Templates.now(), ud = UserDefaults.standard
         if dark {
-            c.setFillColor(UIColor.black.cgColor); c.fill(CGRect(x: 0, y: 0, width: W, height: H))
+            c.setFillColor(UIColor.black.cgColor); c.fillBox(CGRect(x: 0, y: 0, width: W, height: H))
         } else if let im = photo?.cgImage, im.width > 0, im.height > 0 {
             let k = max(CGFloat(W) / CGFloat(im.width), CGFloat(H) / CGFloat(im.height)), w = CGFloat(im.width) * k, h = CGFloat(im.height) * k
             bg.draw(im, CGRect(x: (CGFloat(W) - w) / 2, y: (CGFloat(H) - h) / 2, width: w, height: h))
         } else {
-            c.setFillColor(Draw.rgb(24, 30, 52).cgColor); c.fill(CGRect(x: 0, y: 0, width: W, height: H))
+            c.setFillColor(Draw.rgb(24, 30, 52).cgColor); c.fillBox(CGRect(x: 0, y: 0, width: W, height: H))
         }
         let place = max(0, min(2, s.aiPlace ?? 2))
         // saatin yazı çizgisi, tarihin çizgisi, hava ve pil satırının çizgisi
@@ -36,7 +36,7 @@ enum AIFace {
         func shade(_ mid: CGFloat, _ half: CGFloat, _ a: CGFloat) {
             for y in max(0, Int(mid - half))..<min(H, Int(mid + half)) {
                 let q = 1 - abs(CGFloat(y) - mid) / half
-                c.setFillColor(UIColor(white: 0, alpha: a * q * q * (3 - 2 * q)).cgColor); c.fill(CGRect(x: 0, y: y, width: W, height: 1))
+                c.setFillColor(UIColor(white: 0, alpha: a * q * q * (3 - 2 * q)).cgColor); c.fillBox(CGRect(x: 0, y: y, width: W, height: 1))
             }
         }
         if !dark { shade(CGFloat(yb) - 18, 120, 0.42); shade(CGFloat(yr) + (place == 0 ? -26 : 6), 80, 0.36) }

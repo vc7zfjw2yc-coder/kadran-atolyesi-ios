@@ -91,7 +91,7 @@ extension Gallery {
             let ny = (CGFloat(yy) + 0.5 - r) / r
             let w = sqrt(max(0, 1 - ny * ny))
             let (a, z): (CGFloat, CGFloat) = p < 0.5 ? (w * k, w) : (-w, -w * k)
-            if z > a { c.fill(CGRect(x: r + a * r, y: CGFloat(yy), width: (z - a) * r, height: 1)) }
+            if z > a { c.fillBox(CGRect(x: r + a * r, y: CGFloat(yy), width: (z - a) * r, height: 1)) }
         }
         return b
     }
@@ -166,7 +166,7 @@ extension Gallery {
         let e = wxExtra()
         let bg = Bitmap(W, H)
         let c = bg.ctx
-        c.setFillColor(UIColor.black.cgColor); c.fill(CGRect(x: 0, y: 0, width: W, height: H))
+        c.setFillColor(UIColor.black.cgColor); c.fillBox(CGRect(x: 0, y: 0, width: W, height: H))
         let blue = col(80, 160, 235), sf = Templates.smallFont(s)
         let soft = col(225, 232, 245)
 
@@ -274,7 +274,7 @@ extension Gallery {
             let y0 = Int(base - amp - 2)
             for y in max(0, y0)..<H {
                 let k = Double(y - y0) / Double(H - y0)
-                c.setFillColor(g(Themes.lerp(top, bot, k)).cgColor); c.fill(CGRect(x: 0, y: y, width: W, height: 1))
+                c.setFillColor(g(Themes.lerp(top, bot, k)).cgColor); c.fillBox(CGRect(x: 0, y: y, width: W, height: 1))
             }
             c.restoreGState()
         }
@@ -312,7 +312,7 @@ extension Gallery {
         let sf = Templates.smallFont(s)
         // üst okunabilirlik gölgesi
         for y in 0..<250 {
-            c.setFillColor(UIColor(white: 0, alpha: 0.22 * (1 - CGFloat(y) / 250)).cgColor); c.fill(CGRect(x: 0, y: y, width: W, height: 1))
+            c.setFillColor(UIColor(white: 0, alpha: 0.22 * (1 - CGFloat(y) / 250)).cgColor); c.fillBox(CGRect(x: 0, y: y, width: W, height: 1))
         }
         // dört kutu: UV, yağış, ay evresi, en düşük/en yüksek (sabit)
         let ty: CGFloat = 268, th: CGFloat = 84
@@ -382,7 +382,7 @@ extension Gallery {
         for y in Int(r.minY)..<Int(ceil(r.maxY)) {
             let k = Double(CGFloat(y) - r.minY) / Double(max(1, r.height))
             let m = 1 - abs(k - 0.35) * 1.2
-            c.setFillColor(uc(Themes.lerp(bot, top, max(0, min(1, m)))).cgColor); c.fill(CGRect(x: r.minX, y: CGFloat(y), width: r.width, height: 1))
+            c.setFillColor(uc(Themes.lerp(bot, top, max(0, min(1, m)))).cgColor); c.fillBox(CGRect(x: r.minX, y: CGFloat(y), width: r.width, height: 1))
         }
         c.restoreGState()
     }

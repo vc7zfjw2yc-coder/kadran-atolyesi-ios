@@ -45,7 +45,7 @@ enum Gallery {
         for y in 0..<H {
             let k = min(1, Double(y) / Double(max(1, h - 1)))
             b.ctx.setFillColor(col(top[0] + (bot[0] - top[0]) * k, top[1] + (bot[1] - top[1]) * k, top[2] + (bot[2] - top[2]) * k).cgColor)
-            b.ctx.fill(CGRect(x: 0, y: y, width: W, height: 1))
+            b.ctx.fillBox(CGRect(x: 0, y: y, width: W, height: 1))
         }
         return b
     }
@@ -262,12 +262,12 @@ enum Gallery {
         let bg = Bitmap(W, H)
         for y in 0..<H {
             bg.ctx.setFillColor((y % 3 == 0 ? col(6, 16, 8) : col(0, 4, 0)).cgColor)
-            bg.ctx.fill(CGRect(x: 0, y: y, width: W, height: 1))
+            bg.ctx.fillBox(CGRect(x: 0, y: y, width: W, height: 1))
         }
         let green = col(60, 255, 120)
         Templates.label(bg, "ali@ks-pro:~$ saat", 4, 22, green, 24, 74)
         Templates.label(bg, "> sistem hazır", 4, 20, col(60, 255, 120, 0.6), 24, CGFloat(H - 70))
-        bg.ctx.setFillColor(green.cgColor); bg.ctx.fill(CGRect(x: 200, y: H - 66, width: 12, height: 22))
+        bg.ctx.setFillColor(green.cgColor); bg.ctx.fillBox(CGRect(x: 200, y: H - 66, width: 12, height: 22))
         var L = Renderer.Layout(bg: bg)
         let ck = clk(4, max(100, min(150, s.size)), W - 50, green, col(30, 200, 90), glow: col(0, 255, 90, 0.8))
         putClock(&L, ck, (H - ck.dh) / 2 - 20)
@@ -324,7 +324,7 @@ enum Gallery {
             let r: CGFloat = 140
             let x = CGFloat(CX) + dx * r, y = CGFloat(CY) + dy * r
             if i == 0 { poly(c, [(x, y + 16), (x - 14, y - 12), (x + 14, y - 12)], lume) }
-            else if i % 3 == 0 { c.saveGState(); c.translateBy(x: x, y: y); c.rotate(by: CGFloat(i) * .pi / 6); c.setFillColor(lume.cgColor); c.fill(CGRect(x: -6, y: -16, width: 12, height: 32)); c.restoreGState() }
+            else if i % 3 == 0 { c.saveGState(); c.translateBy(x: x, y: y); c.rotate(by: CGFloat(i) * .pi / 6); c.setFillColor(lume.cgColor); c.fillBox(CGRect(x: -6, y: -16, width: 12, height: 32)); c.restoreGState() }
             else { c.setFillColor(lume.cgColor); c.fillDot(in: CGRect(x: x - 9, y: y - 9, width: 18, height: 18)) }
         }
         text(bg, "DALGIÇ 200m", 2, 15, UIColor(white: 1, alpha: 0.7), cx: CGFloat(CX), cy: CGFloat(CY) + 70)
@@ -342,7 +342,7 @@ enum Gallery {
         for y in 0..<H {
             let d = abs(Double(y) - Double(CY)) / Double(CY)
             let v = 22 - 14 * d
-            bg.ctx.setFillColor(col(v, v * 0.92, v * 0.8).cgColor); bg.ctx.fill(CGRect(x: 0, y: y, width: W, height: 1))
+            bg.ctx.setFillColor(col(v, v * 0.92, v * 0.8).cgColor); bg.ctx.fillBox(CGRect(x: 0, y: y, width: W, height: 1))
         }
         let c = bg.ctx
         let gold = col(226, 186, 110), goldD = col(160, 120, 60)
@@ -394,7 +394,7 @@ enum Gallery {
         let bg = Bitmap(W, H)
         for y in 0..<H {
             let d = abs(Double(y) - Double(CY)) / Double(CY)
-            bg.ctx.setFillColor(col(26 - 16 * d, 28 - 17 * d, 34 - 20 * d).cgColor); bg.ctx.fill(CGRect(x: 0, y: y, width: W, height: 1))
+            bg.ctx.setFillColor(col(26 - 16 * d, 28 - 17 * d, 34 - 20 * d).cgColor); bg.ctx.fillBox(CGRect(x: 0, y: y, width: W, height: 1))
         }
         let c = bg.ctx
         let acc = tacho ? col(255, 200, 40) : col(60, 170, 255)
@@ -432,13 +432,13 @@ enum Gallery {
         let sq = 26
         for band in [0, H - 2 * sq] {
             for r in 0..<2 { for k in 0...(W / sq) where (k + r) % 2 == 0 {
-                c.setFillColor(UIColor.white.cgColor); c.fill(CGRect(x: k * sq, y: band + r * sq, width: sq, height: sq))
+                c.setFillColor(UIColor.white.cgColor); c.fillBox(CGRect(x: k * sq, y: band + r * sq, width: sq, height: sq))
             } }
             c.setFillColor(UIColor.black.cgColor)
-            for r in 0..<2 { for k in 0...(W / sq) where (k + r) % 2 == 1 { c.fill(CGRect(x: k * sq, y: band + r * sq, width: sq, height: sq)) } }
+            for r in 0..<2 { for k in 0...(W / sq) where (k + r) % 2 == 1 { c.fillBox(CGRect(x: k * sq, y: band + r * sq, width: sq, height: sq)) } }
         }
         c.setFillColor(UIColor(white: 1, alpha: 0.9).cgColor)
-        c.fill(CGRect(x: CX - 58, y: 2 * sq, width: 14, height: H - 4 * sq)); c.fill(CGRect(x: CX + 44, y: 2 * sq, width: 14, height: H - 4 * sq))
+        c.fillBox(CGRect(x: CX - 58, y: 2 * sq, width: 14, height: H - 4 * sq)); c.fillBox(CGRect(x: CX + 44, y: 2 * sq, width: 14, height: H - 4 * sq))
         var L = Renderer.Layout(bg: bg)
         let ck = clk(0, max(130, min(190, s.size + 30)), W - 40, .white, col(255, 220, 220), glow: UIColor(white: 0, alpha: 0.9))
         putClock(&L, ck, (H - ck.dh) / 2 - 16)
@@ -454,10 +454,10 @@ enum Gallery {
         // şehir ışıkları ufukta
         var seed: UInt64 = 5
         func r() -> CGFloat { seed = seed &* 6364136223846793005 &+ 1442695040888963407; return CGFloat((seed >> 33) % 10000) / 10000 }
-        for _ in 0..<40 { let x = r() * CGFloat(W), h = 8 + r() * 40; c.setFillColor(col(20, 16, 40).cgColor); c.fill(CGRect(x: x, y: 300 - h, width: 14 + r() * 20, height: h)) }
-        for _ in 0..<60 { c.setFillColor(col(255, 210, 120, 0.8).cgColor); c.fill(CGRect(x: r() * CGFloat(W), y: 262 + r() * 36, width: 2, height: 2)) }
+        for _ in 0..<40 { let x = r() * CGFloat(W), h = 8 + r() * 40; c.setFillColor(col(20, 16, 40).cgColor); c.fillBox(CGRect(x: x, y: 300 - h, width: 14 + r() * 20, height: h)) }
+        for _ in 0..<60 { c.setFillColor(col(255, 210, 120, 0.8).cgColor); c.fillBox(CGRect(x: r() * CGFloat(W), y: 262 + r() * 36, width: 2, height: 2)) }
         // yol
-        c.setFillColor(col(16, 16, 22).cgColor); c.fill(CGRect(x: 0, y: 300, width: W, height: H - 300))
+        c.setFillColor(col(16, 16, 22).cgColor); c.fillBox(CGRect(x: 0, y: 300, width: W, height: H - 300))
         poly(c, [(CGFloat(CX) - 6, 300), (CGFloat(CX) + 6, 300), (CGFloat(W) + 120, CGFloat(H)), (-120, CGFloat(H))], col(40, 40, 48))
         poly(c, [(CGFloat(CX) - 6, 300), (CGFloat(CX) - 3, 300), (-60, CGFloat(H)), (-84, CGFloat(H))], col(240, 200, 60))
         poly(c, [(CGFloat(CX) + 3, 300), (CGFloat(CX) + 6, 300), (CGFloat(W) + 84, CGFloat(H)), (CGFloat(W) + 60, CGFloat(H))], col(240, 200, 60))
@@ -499,7 +499,7 @@ enum Gallery {
         text(bg, "F", 1, 26, .white, cx: gc.x + cos(340 * .pi / 180) * (R - 42), cy: gc.y + sin(340 * .pi / 180) * (R - 42))
         // pompa simgesi
         c.setFillColor(col(255, 170, 60).cgColor)
-        c.fill(CGRect(x: gc.x - 12, y: gc.y - 62, width: 18, height: 26)); c.fill(CGRect(x: gc.x - 15, y: gc.y - 38, width: 24, height: 4))
+        c.fillBox(CGRect(x: gc.x - 12, y: gc.y - 62, width: 18, height: 26)); c.fillBox(CGRect(x: gc.x - 15, y: gc.y - 38, width: 24, height: 4))
         c.setStrokeColor(col(255, 170, 60).cgColor); c.setLineWidth(3)
         c.move(to: CGPoint(x: gc.x + 6, y: gc.y - 56)); c.addLine(to: CGPoint(x: gc.x + 14, y: gc.y - 50)); c.addLine(to: CGPoint(x: gc.x + 14, y: gc.y - 40)); c.strokePath()
         let needles: [Bitmap] = (0...10).map { i in
@@ -563,7 +563,7 @@ enum Gallery {
         func r() -> CGFloat { seed = seed &* 6364136223846793005 &+ 1442695040888963407; return CGFloat((seed >> 33) % 10000) / 10000 }
         let layers: [(CGFloat, CGFloat, UIColor)] = [(300, 90, col(70, 100, 90)), (350, 120, col(40, 70, 60)), (410, 150, col(22, 44, 38)), (470, 190, col(8, 20, 18))]
         for (base, hmax, colr) in layers {
-            c.setFillColor(colr.cgColor); c.fill(CGRect(x: 0, y: base, width: CGFloat(W), height: CGFloat(H) - base))
+            c.setFillColor(colr.cgColor); c.fillBox(CGRect(x: 0, y: base, width: CGFloat(W), height: CGFloat(H) - base))
             var x: CGFloat = -20
             while x < CGFloat(W) + 20 {
                 let h = hmax * (0.55 + r() * 0.45), w = h * 0.36

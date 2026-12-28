@@ -37,7 +37,7 @@ enum DinFace {
     static func layout(_ s: Design, sky: Bool = false) -> Renderer.Layout {
         let W = Renderer.W, H = Renderer.H
         let bg = Bitmap(W, H), c = bg.ctx, white = UIColor.white, ud = UserDefaults.standard
-        c.setFillColor(UIColor.black.cgColor); c.fill(CGRect(x: 0, y: 0, width: W, height: H))
+        c.setFillColor(UIColor.black.cgColor); c.fillBox(CGRect(x: 0, y: 0, width: W, height: H))
         let cx = 205, cy = 263, X = CGFloat(cx), Y = CGFloat(cy)
 
         // saat çizgileri
@@ -54,7 +54,7 @@ enum DinFace {
         // saat: iki nokta kare
         let big = digits(font("BarlowSemiCondensed-Light", 57), 57, cell: 42, white), x0 = 57, base = 132
         c.setFillColor(white.cgColor)
-        for y in [base - 7, base - 32] { c.fill(CGRect(x: x0 + 2 * big.w + 4, y: y, width: 7, height: 7)) }
+        for y in [base - 7, base - 32] { c.fillBox(CGRect(x: x0 + 2 * big.w + 4, y: y, width: 7, height: 7)) }
         L.items.append(Renderer.Item(6, big.imgs, x0, base - 61, type: DataType.hour, dw: big.w, dh: big.h, sample: t.h, pad2: true))
         L.items.append(Renderer.Item(6, big.imgs, x0 + 2 * big.w + 15, base - 61, type: DataType.minute, dw: big.w, dh: big.h, sample: t.m, pad2: true))
 
@@ -113,7 +113,7 @@ enum DinFace {
         let cal = Calendar(identifier: .gregorian), sec = cal.component(.second, from: Date())
         func hand(_ len: Int, _ w: CGFloat, _ col: UIColor, _ type: Int, _ angle: Int) {
             let b = Bitmap(8, len + 2)
-            b.ctx.setFillColor(col.cgColor); b.ctx.fill(CGRect(x: 4 - w / 2, y: 1, width: w, height: CGFloat(len)))
+            b.ctx.setFillColor(col.cgColor); b.ctx.fillBox(CGRect(x: 4 - w / 2, y: 1, width: w, height: CGFloat(len)))
             let it = Renderer.Item(8, [b], cx, cy, type: type, sample: angle)
             it.px = 4; it.py = len + 1
             L.items.append(it)

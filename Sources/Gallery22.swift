@@ -129,7 +129,7 @@ extension Gallery {
         let cw = (W - 52 - 24) / 3
         for (k, cc) in cols.enumerated() {
             let x = 26 + k * (cw + 12)
-            c.setFillColor(cc.0.cgColor); c.fill(CGRect(x: x, y: 300, width: cw, height: 6))
+            c.setFillColor(cc.0.cgColor); c.fillBox(CGRect(x: x, y: 300, width: cw, height: 6))
             text(bg, cc.1, 2, 17, cc.0, cx: CGFloat(x + cw / 2), cy: 384)
         }
         var L = Renderer.Layout(bg: bg)

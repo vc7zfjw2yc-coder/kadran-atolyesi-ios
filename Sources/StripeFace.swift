@@ -70,15 +70,15 @@ enum StripeFace {
             let k = 1 - 0.16 * CGFloat(y) / CGFloat(H)
             for i in 0..<5 {
                 c.setFillColor(Draw.rgb(cols[i][0] * k, cols[i][1] * k, cols[i][2] * k).cgColor)
-                c.fill(CGRect(x: edges[i], y: CGFloat(y), width: edges[i + 1] - edges[i], height: 1))
+                c.fillBox(CGRect(x: edges[i], y: CGFloat(y), width: edges[i + 1] - edges[i], height: 1))
             }
         }
         for e in edges[1...4] {
             for x in 0..<20 {
                 let a = 0.59 * 0.5 * erfc((Double(x) - 1.5) / (7 * 2.0.squareRoot()))
-                c.setFillColor(UIColor(white: 0, alpha: CGFloat(a)).cgColor); c.fill(CGRect(x: e + CGFloat(x), y: 0, width: 1, height: CGFloat(H)))
+                c.setFillColor(UIColor(white: 0, alpha: CGFloat(a)).cgColor); c.fillBox(CGRect(x: e + CGFloat(x), y: 0, width: 1, height: CGFloat(H)))
             }
-            c.setFillColor(UIColor(white: 1, alpha: 0.27).cgColor); c.fill(CGRect(x: e - 1, y: 0, width: 1, height: CGFloat(H)))
+            c.setFillColor(UIColor(white: 1, alpha: 0.27).cgColor); c.fillBox(CGRect(x: e - 1, y: 0, width: 1, height: CGFloat(H)))
         }
         var L = Renderer.Layout(bg: bg)
         let mid = (0..<5).map { (edges[$0] + edges[$0 + 1]) / 2 }

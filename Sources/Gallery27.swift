@@ -36,7 +36,7 @@ extension Gallery {
 
     static func radialBg(_ b: Bitmap, center: CGPoint, radius: CGFloat, inner: UIColor, outer: UIColor) {
         let c = b.ctx
-        c.setFillColor(outer.cgColor); c.fill(CGRect(x: 0, y: 0, width: W, height: H))
+        c.setFillColor(outer.cgColor); c.fillBox(CGRect(x: 0, y: 0, width: W, height: H))
         let cs = CGColorSpaceCreateDeviceRGB()
         if let g = CGGradient(colorsSpace: cs, colors: [inner.cgColor, outer.cgColor] as CFArray, locations: [0, 1]) {
             c.drawRadialGradient(g, startCenter: center, startRadius: 0, endCenter: center, endRadius: radius, options: [.drawsAfterEndLocation])
@@ -44,7 +44,7 @@ extension Gallery {
     }
 
     static func solid(_ color: UIColor) -> Bitmap {
-        let b = Bitmap(W, H); b.ctx.setFillColor(color.cgColor); b.ctx.fill(CGRect(x: 0, y: 0, width: W, height: H)); return b
+        let b = Bitmap(W, H); b.ctx.setFillColor(color.cgColor); b.ctx.fillBox(CGRect(x: 0, y: 0, width: W, height: H)); return b
     }
 
     /// Ortalı "CMT 19  ⛅ 4°"
@@ -212,7 +212,7 @@ extension Gallery {
         ticks(bg.ctx, 188, 38, 11, col(17, 17, 17), col(161, 161, 170), 11, 2)
         // 6 çizgisinin yerinde cevapsız çağrı (AppleMissed.manual)
         bg.ctx.setFillColor(col(250, 250, 250).cgColor)
-        bg.ctx.fill(CGRect(x: CGFloat(CX) - 9, y: CGFloat(CY) + 141, width: 18, height: 56))
+        bg.ctx.fillBox(CGRect(x: CGFloat(CX) - 9, y: CGFloat(CY) + 141, width: 18, height: 56))
         var L = Renderer.Layout(bg: bg)
         let ink = col(17, 17, 17)
         aHands(&L, hour: ink, minute: ink, second: aRed, cap: aRed)

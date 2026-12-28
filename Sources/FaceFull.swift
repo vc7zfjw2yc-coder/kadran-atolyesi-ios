@@ -15,7 +15,7 @@ extension FaceCheck {
         ud.set(100, forKey: "xHum"); ud.set(48, forKey: "xWind"); ud.set("KB", forKey: "xWdir"); ud.set(11, forKey: "xUV"); ud.set(11, forKey: "cUV"); ud.set(100, forKey: "xPop")
         ud.set([[75, -10, -18, dow], [61, -10, -13, (dow + 1) % 7], [95, -18, -22, (dow + 2) % 7], [0, -10, -11, (dow + 3) % 7], [2, 11, -13, (dow + 4) % 7]], forKey: "xFc")
         let W = Renderer.W, H = Renderer.H, back = Bitmap(W, H)
-        back.ctx.setFillColor(UIColor(red: 0.2, green: 0.6, blue: 0.4, alpha: 1).cgColor); back.ctx.fill(CGRect(x: 0, y: 0, width: W, height: H))
+        back.ctx.setFillColor(UIColor(red: 0.2, green: 0.6, blue: 0.4, alpha: 1).cgColor); back.ctx.fillBox(CGRect(x: 0, y: 0, width: W, height: H))
         let empty = back.pixels()
         let only = Set((ud.string(forKey: "no") ?? "").split(separator: ",").compactMap { Int($0) })   // -no 47,53: yalnız bu numaralar
         for t in Gallery.all where !FaceNumber.hidden(t.template) && (only.isEmpty || only.contains(FaceNumber.of(t.template) ?? 0)) {

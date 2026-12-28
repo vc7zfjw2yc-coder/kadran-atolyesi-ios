@@ -16,7 +16,7 @@ enum MarkFace {
     // MARK: zemin
     /// Üstten aşağı kararan gri; k: 1 KS Pro ölçüsü
     static func shade(_ b: Bitmap) {
-        b.ctx.setFillColor(UIColor.black.cgColor); b.ctx.fill(CGRect(x: 0, y: 0, width: b.w, height: b.h))
+        b.ctx.setFillColor(UIColor.black.cgColor); b.ctx.fillBox(CGRect(x: 0, y: 0, width: b.w, height: b.h))
         guard let d = b.ctx.data else { return }
         let p = d.bindMemory(to: UInt32.self, capacity: b.w * b.h), W = Double(b.w), H = Double(b.h), top = 60 * H / 502
         for y in 0..<b.h {

@@ -192,7 +192,7 @@ extension Gallery {
         let td = Renderer.digitSet(Renderer.font(2, 20), .white, .white)
         let minus = Bitmap(td.w, td.h)
         minus.ctx.setFillColor(UIColor.white.cgColor)
-        minus.ctx.fill(CGRect(x: CGFloat(td.w) * 0.2, y: CGFloat(td.h) * 0.46, width: CGFloat(td.w) * 0.6, height: max(2, CGFloat(td.h) * 0.09)))
+        minus.ctx.fillBox(CGRect(x: CGFloat(td.w) * 0.2, y: CGFloat(td.h) * 0.46, width: CGFloat(td.w) * 0.6, height: max(2, CGFloat(td.h) * 0.09)))
         let tt = Renderer.Item(6, td.imgs, Int(rc.x), Int(rc.y) - 6 - td.h / 2, type: Weather.typeTemp, align: Align.center, dw: td.w, dh: td.h, sample: 4)
         tt.minus = minus; tt.tag = "sabit_hava"
         L.items.append(tt)

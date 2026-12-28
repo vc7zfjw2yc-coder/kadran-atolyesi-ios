@@ -258,7 +258,7 @@ extension Gallery {
         let nd = Renderer.digitSet(Renderer.font(2, 30), orange, orange)
         let minus = Bitmap(nd.w, nd.h)
         minus.ctx.setFillColor(orange.cgColor)
-        minus.ctx.fill(CGRect(x: CGFloat(nd.w) * 0.18, y: CGFloat(nd.h) * 0.46, width: CGFloat(nd.w) * 0.64, height: CGFloat(nd.h) * 0.09))
+        minus.ctx.fillBox(CGRect(x: CGFloat(nd.w) * 0.18, y: CGFloat(nd.h) * 0.46, width: CGFloat(nd.w) * 0.64, height: CGFloat(nd.h) * 0.09))
         let top = Int(cy) - 12 - nd.h / 2
         let n0 = L.items.count
         let t = Renderer.Item(6, nd.imgs, Int(cxs[0]), top, type: Weather.typeTemp, align: Align.center, dw: nd.w, dh: nd.h, sample: 1)

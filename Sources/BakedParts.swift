@@ -16,7 +16,7 @@ enum BakedParts {
     struct Moved { let key: String, item: Renderer.Item, x: Int, y: Int, parts: [(img: Bitmap, x: Int, y: Int)] }
 
     private static let key = "kadran.parca"
-    private static let maxW = 230, maxH = 110
+    private static let maxW = 230, maxH = 220, most = 30_000
     /// f çizilirken küçük parçaları kaydeder
     static func record<T>(_ on: Bool, _ f: () -> T) -> (T, [Part]) {
         guard on else { return (f(), []) }
@@ -30,7 +30,7 @@ enum BakedParts {
     static func watch(_ c: CGContext, _ r: CGRect, _ draw: () -> Void) {
         guard c.width == Renderer.W, c.height == Renderer.H, let rec = Thread.current.threadDictionary[key] as? Recorder else { draw(); return }
         let m = c.ctm, x0 = max(0, Int(floor(r.minX)) - 1), y0 = max(0, Int(floor(r.minY)) - 1), x1 = min(c.width, Int(ceil(r.maxX)) + 1), y1 = min(c.height, Int(ceil(r.maxY)) + 1)
-        guard x1 > x0, y1 > y0, x1 - x0 <= maxW, y1 - y0 <= maxH, rec.list.count < 400,
+        guard x1 > x0, y1 > y0, x1 - x0 <= maxW, y1 - y0 <= maxH, (x1 - x0) * (y1 - y0) <= most, rec.list.count < 400,
               m.a == 1, m.d == -1, m.b == 0, m.c == 0, m.tx == 0, Int(m.ty) == c.height else { draw(); return }
         let b = grab(c, x0, y0, x1 - x0, y1 - y0)
         draw()
@@ -74,18 +74,21 @@ enum BakedParts {
         var mine: [String: [Piece]] = [:]
         for q in pieces {
             var best: (key: String, d: CGFloat)? = nil
-            for g in gs { for it in g.items where it.kind == 5 || it.kind == 6 {
+            var near = true
+            for g in gs where near { for it in g.items where it.kind == 5 || it.kind == 6 {
                 let r = Renderer.box(it), b = q.box
                 guard r.width * r.height < 40_000 else { continue }
+                // kart, daire, simge kutusu: değerin zemini, yerinde kalır (pil çerçevesi gibi küçükler gider)
+                if b.width * b.height > 2400, b.contains(CGPoint(x: r.midX, y: r.midY)) { near = false; break }
                 let gx = max(0, max(r.minX - b.maxX, b.minX - r.maxX)), gy = max(0, max(r.minY - b.maxY, b.minY - r.maxY))
                 let over = min(r.maxY, b.maxY) - max(r.minY, b.minY), low = min(r.height, b.height)
                 let row = over >= low * 0.5 && gx <= max(14, low * 0.6)
-                let label = gy <= 12 && b.midX > r.minX && b.midX < r.maxX && b.height <= r.height * 1.3 && b.width <= r.width * 2
+                let label = gy <= 10 && abs(b.midX - r.midX) <= max(8, r.width * 0.25) && b.height <= r.height * 1.3 && b.width <= r.width * 2
                 guard row || label else { continue }
                 let d = gx + gy + (row ? 0 : 4)
                 if best == nil || d < best!.d { best = (g.key, d) }
             } }
-            if let k = best?.key { mine[k, default: []].append(q) }
+            if near, let k = best?.key { mine[k, default: []].append(q) }
         }
         var out: [Moved] = [], bg = L.bg, copied = false
         for g in gs {
@@ -126,7 +129,13 @@ enum BakedParts {
         for m in list {
             let there = L.items.contains { $0 === m.item }, o = s.offset(m.key), plain = abs(s.size(m.key) - 1) < 0.01 || Renderer.bare(s.template)
             let dx = there && plain ? m.item.x - m.x : o.0, dy = there && plain ? m.item.y - m.y : o.1
-            for p in m.parts { L.bg.draw(p.img, CGFloat(p.x + dx), CGFloat(p.y + dy)) }
+            for p in m.parts {
+                let r = CGRect(x: p.x + dx, y: p.y + dy, width: p.img.w, height: p.img.h)
+                // yeni yer başka bir canlı resmin (Pamuk, çay bardağı) altında kalıyorsa ayrı öğe olur; yer yoksa zemine çizilir
+                let under = L.items.contains { ($0.kind == 5 || $0.kind == 4) && $0 !== m.item && $0.imgs[0].w * $0.imgs[0].h >= 3000 && Renderer.itemRect($0).intersects(r) }
+                if under, L.items.filter({ $0.kind != 8 }).count < 14 { let n = Renderer.Item(4, [p.img], p.x + dx, p.y + dy); n.tag = m.item.tag; L.items.append(n) }
+                else { L.bg.draw(p.img, CGFloat(p.x + dx), CGFloat(p.y + dy)) }
+            }
         }
     }
 }
@@ -134,6 +143,7 @@ enum BakedParts {
 extension CGContext {
     /// fillEllipse; küçükse kaydedilir
     func fillDot(in r: CGRect) { BakedParts.watch(self, r) { fillEllipse(in: r) } }
+    func fillBox(_ r: CGRect) { BakedParts.watch(self, r) { fill(r) } }
     /// Yolun çizgisi (pil çerçevesi gibi)
     func strokePart(_ p: UIBezierPath) { BakedParts.watch(self, p.bounds.insetBy(dx: -3, dy: -3)) { addPath(p.cgPath); strokePath() } }
     func fillPart(_ p: UIBezierPath) { BakedParts.watch(self, p.bounds) { addPath(p.cgPath); fillPath() } }

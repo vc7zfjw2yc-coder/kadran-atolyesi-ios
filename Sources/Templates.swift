@@ -197,7 +197,7 @@ enum Templates {
     static func minimal(_ s: Design) -> Renderer.Layout {
         let bg = Bitmap(W, H)
         bg.ctx.setFillColor(UIColor.black.cgColor)
-        bg.ctx.fill(CGRect(x: 0, y: 0, width: W, height: H))   // pil dostu: tamamen siyah
+        bg.ctx.fillBox(CGRect(x: 0, y: 0, width: W, height: H))   // pil dostu: tamamen siyah
         var L = Renderer.Layout(bg: bg)
         let c = clock(s, s.font, s.size, W - 30, 4, true)
         let y = (H - c.dh) / 2 - (s.date ? 20 : 0)
@@ -217,7 +217,7 @@ enum Templates {
         let bg = Bitmap(W, H)
         let c = bg.ctx
         c.setFillColor(UIColor.black.cgColor)
-        c.fill(CGRect(x: 0, y: 0, width: W, height: H))
+        c.fillBox(CGRect(x: 0, y: 0, width: W, height: H))
         let c1 = Renderer.ui(s), c2 = Renderer.mix(s, 0.75, 1)
         let k = CGFloat(s.glow) / 100
         for i in 0..<5 {

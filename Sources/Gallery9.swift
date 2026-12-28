@@ -111,7 +111,7 @@ extension Gallery {
                 text(bg, lbl, 2, 14, UIColor(white: 1, alpha: 0.75), cx: x, cy: sy - 36)
             }
         }
-        c.setFillColor(orange.cgColor); c.fill(CGRect(x: CGFloat(W) / 2 - 5, y: sy - 18, width: 10, height: 18))
+        c.setFillColor(orange.cgColor); c.fillBox(CGRect(x: CGFloat(W) / 2 - 5, y: sy - 18, width: 10, height: 18))
         var L = Renderer.Layout(bg: bg)
         hands(&L, hour: baton(10, 66, 12, .white), hourLen: 66, minute: baton(8, 104, 14, .white), minuteLen: 104,
               second: needle(112, 20, orange, 2), secondLen: 112, cap: orange)
@@ -140,7 +140,7 @@ extension Gallery {
         putClock(&L, ck, CY - ck.dh / 2 - 6)
         // sıcaklık
         let nd = Renderer.digitSet(Renderer.font(2, 28), .white, .white)
-        let minus = Bitmap(nd.w, nd.h); minus.ctx.setFillColor(UIColor.white.cgColor); minus.ctx.fill(CGRect(x: CGFloat(nd.w) * 0.15, y: CGFloat(nd.h) * 0.46, width: CGFloat(nd.w) * 0.7, height: CGFloat(nd.h) * 0.1))
+        let minus = Bitmap(nd.w, nd.h); minus.ctx.setFillColor(UIColor.white.cgColor); minus.ctx.fillBox(CGRect(x: CGFloat(nd.w) * 0.15, y: CGFloat(nd.h) * 0.46, width: CGFloat(nd.w) * 0.7, height: CGFloat(nd.h) * 0.1))
         let t = Renderer.Item(6, nd.imgs, Int(spots[0].x), Int(spots[0].y) - nd.h / 2, type: Weather.typeTemp, align: Align.center, dw: nd.w, dh: nd.h, sample: 4)
         t.minus = minus
         L.items.append(t)

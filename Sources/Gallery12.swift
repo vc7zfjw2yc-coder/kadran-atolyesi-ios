@@ -345,14 +345,14 @@ extension Gallery {
         // piksel bulutlar
         for (cx, cy) in [(60.0, 70.0), (260.0, 40.0), (180.0, 300.0)] {
             c.setFillColor(UIColor.white.cgColor)
-            for k in 0..<6 { c.fill(CGRect(x: cx + Double(k) * Double(px), y: cy, width: Double(px), height: Double(px))) }
-            for k in 1..<5 { c.fill(CGRect(x: cx + Double(k) * Double(px), y: cy - Double(px), width: Double(px), height: Double(px))) }
+            for k in 0..<6 { c.fillBox(CGRect(x: cx + Double(k) * Double(px), y: cy, width: Double(px), height: Double(px))) }
+            for k in 1..<5 { c.fillBox(CGRect(x: cx + Double(k) * Double(px), y: cy - Double(px), width: Double(px), height: Double(px))) }
         }
         // çimen ve toprak blokları
         for x in stride(from: 0, to: W, by: Int(px)) {
-            c.setFillColor(col(120, 80, 40).cgColor); c.fill(CGRect(x: CGFloat(x), y: 400, width: px, height: CGFloat(H - 400)))
-            if r() > 0.6 { c.setFillColor(col(90, 60, 30).cgColor); c.fill(CGRect(x: CGFloat(x), y: 420 + CGFloat(Int(r() * 6)) * px, width: px, height: px)) }
-            c.setFillColor(col(70, 170, 60).cgColor); c.fill(CGRect(x: CGFloat(x), y: 380, width: px, height: r() > 0.5 ? 20 : 30))
+            c.setFillColor(col(120, 80, 40).cgColor); c.fillBox(CGRect(x: CGFloat(x), y: 400, width: px, height: CGFloat(H - 400)))
+            if r() > 0.6 { c.setFillColor(col(90, 60, 30).cgColor); c.fillBox(CGRect(x: CGFloat(x), y: 420 + CGFloat(Int(r() * 6)) * px, width: px, height: px)) }
+            c.setFillColor(col(70, 170, 60).cgColor); c.fillBox(CGRect(x: CGFloat(x), y: 380, width: px, height: r() > 0.5 ? 20 : 30))
         }
         var L = Renderer.Layout(bg: bg)
         let dark = col(20, 30, 70)
@@ -372,7 +372,7 @@ extension Gallery {
         for layer in 0..<3 {
             let base = 300 + CGFloat(layer) * 60
             c.setFillColor(uc([60 - Double(layer) * 20, 90 - Double(layer) * 28, 80 - Double(layer) * 24]).cgColor)
-            c.fill(CGRect(x: 0, y: base, width: CGFloat(W), height: CGFloat(H) - base))
+            c.fillBox(CGRect(x: 0, y: base, width: CGFloat(W), height: CGFloat(H) - base))
             var x: CGFloat = -10
             while x < CGFloat(W) {
                 let h = CGFloat(60 + r() * 70), w = h * 0.45

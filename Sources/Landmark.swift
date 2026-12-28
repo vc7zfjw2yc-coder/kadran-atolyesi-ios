@@ -318,7 +318,7 @@ extension Gallery {
         // Fotoğraf yalnızca ortadaki kartta; üst ve alt düz siyah. Saat ve yazılar siyahın üstünde durur.
         // Böylece fotoğraf dosyada az yer tutar ve saate yumuşatılmadan, net sığar.
         let b = Bitmap(W, H), c = b.ctx
-        c.setFillColor(UIColor.black.cgColor); c.fill(CGRect(x: 0, y: 0, width: W, height: H))
+        c.setFillColor(UIColor.black.cgColor); c.fillBox(CGRect(x: 0, y: 0, width: W, height: H))
         // büyük: saat biraz küçük, kart daha uzun (172–392); hava ve pil en alt satırda yan yana
         let card = big ? CGRect(x: 4, y: 156, width: CGFloat(W) - 8, height: 250) : CGRect(x: 14, y: 190, width: CGFloat(W) - 28, height: 152)
         c.saveGState()

@@ -98,7 +98,7 @@ extension Gallery {
         for y in Int(r.minY)..<Int(r.maxY) {
             let t = Double(y - Int(r.minY)) / max(1, Double(r.height))
             c.setFillColor(col(top[0] + (bot[0] - top[0]) * t, top[1] + (bot[1] - top[1]) * t, top[2] + (bot[2] - top[2]) * t).cgColor)
-            c.fill(CGRect(x: r.minX, y: CGFloat(y), width: r.width, height: 1))
+            c.fillBox(CGRect(x: r.minX, y: CGFloat(y), width: r.width, height: 1))
         }
     }
 
@@ -179,7 +179,7 @@ extension Gallery {
         let td = Renderer.digitSet(Renderer.font(0, 290 * Renderer.coldScale), amber, amber), cells = Renderer.coldScale < 1 ? 3 : 2
         let minus = Bitmap(td.w, td.h)
         minus.ctx.setFillColor(amber.cgColor)
-        minus.ctx.fill(CGRect(x: CGFloat(td.w) * 0.18, y: CGFloat(td.h) * 0.46, width: CGFloat(td.w) * 0.64, height: CGFloat(td.h) * 0.09))
+        minus.ctx.fillBox(CGRect(x: CGFloat(td.w) * 0.18, y: CGFloat(td.h) * 0.46, width: CGFloat(td.w) * 0.64, height: CGFloat(td.h) * 0.09))
         let t = Renderer.Item(6, td.imgs, 24, 104, type: Weather.typeTemp, align: Align.left, dw: td.w, dh: td.h, sample: 4)
         t.minus = minus; t.tag = "sabit_hava"
         L.items.append(t)
@@ -221,7 +221,7 @@ extension Gallery {
 
     static func htNight(_ s: Design) -> Renderer.Layout {
         let bg = Bitmap(W, H), c = bg.ctx
-        c.setFillColor(col(11, 20, 55).cgColor); c.fill(CGRect(x: 0, y: 0, width: W, height: H))
+        c.setFillColor(col(11, 20, 55).cgColor); c.fillBox(CGRect(x: 0, y: 0, width: W, height: H))
         c.setFillColor(UIColor.white.cgColor)
         for p in [(56, 75), (113, 38), (188, 94), (75, 188), (368, 207), (38, 320), (357, 357)] {
             c.fillDot(in: CGRect(x: p.0 - 2, y: p.1 - 2, width: 4, height: 4))
@@ -267,7 +267,7 @@ extension Gallery {
 
     static func htRainy(_ s: Design) -> Renderer.Layout {
         let bg = Bitmap(W, H), c = bg.ctx
-        c.setFillColor(col(30, 41, 59).cgColor); c.fill(CGRect(x: 0, y: 0, width: W, height: H))
+        c.setFillColor(col(30, 41, 59).cgColor); c.fillBox(CGRect(x: 0, y: 0, width: W, height: H))
         c.setFillColor(col(100, 116, 139).cgColor); c.fillDot(in: CGRect(x: 150 - 94, y: 113 - 41, width: 188, height: 82))
         c.setFillColor(col(148, 163, 184).cgColor); c.fillDot(in: CGRect(x: 244 - 83, y: 98 - 45, width: 166, height: 90))
         c.setStrokeColor(col(125, 211, 252).cgColor); c.setLineWidth(4); c.setLineCap(.round)
@@ -310,7 +310,7 @@ extension Gallery {
 
     static func htPastel(_ s: Design) -> Renderer.Layout {
         let bg = Bitmap(W, H), c = bg.ctx
-        c.setFillColor(col(219, 234, 254).cgColor); c.fill(CGRect(x: 0, y: 0, width: W, height: H))
+        c.setFillColor(col(219, 234, 254).cgColor); c.fillBox(CGRect(x: 0, y: 0, width: W, height: H))
         let cardR = CGRect(x: 34, y: 233, width: W - 68, height: 180)
         card(c, cardR, .white, 45)
         let navy = col(30, 58, 138), gray = col(100, 116, 139)

@@ -14,7 +14,7 @@ extension Gallery {
     /// Gece: göz yormayan koyu kırmızı, saf siyah zemin (pil dostu)
     static func nightRed(_ s: Design) -> Renderer.Layout {
         let bg = Bitmap(W, H)
-        bg.ctx.setFillColor(UIColor.black.cgColor); bg.ctx.fill(CGRect(x: 0, y: 0, width: W, height: H))
+        bg.ctx.setFillColor(UIColor.black.cgColor); bg.ctx.fillBox(CGRect(x: 0, y: 0, width: W, height: H))
         var L = Renderer.Layout(bg: bg)
         let red = col(150, 22, 22), dim = col(95, 16, 16)
         let ck = clk(s.font, 150, W - 50, red, dim)
@@ -50,7 +50,7 @@ extension Gallery {
             text(b, "\"Fotoğraf seç\" düğmesine bas", 2, 15, .white, cx: CGFloat(CX), cy: 432)
         }
         // üst kısım okunabilsin: koyu geçiş
-        for y in 0..<240 { c.setFillColor(UIColor(white: 0, alpha: 0.55 * (1 - CGFloat(y) / 240)).cgColor); c.fill(CGRect(x: 0, y: y, width: W, height: 1)) }
+        for y in 0..<240 { c.setFillColor(UIColor(white: 0, alpha: 0.55 * (1 - CGFloat(y) / 240)).cgColor); c.fillBox(CGRect(x: 0, y: y, width: W, height: 1)) }
         return b
     }
 
@@ -88,7 +88,7 @@ extension Gallery {
         let iz = Int(size * 1.35)
         let minus = Bitmap(nd.w, nd.h)
         minus.ctx.setFillColor(color.cgColor)
-        minus.ctx.fill(CGRect(x: CGFloat(nd.w) * 0.18, y: CGFloat(nd.h) * 0.46, width: CGFloat(nd.w) * 0.64, height: CGFloat(nd.h) * 0.09))
+        minus.ctx.fillBox(CGRect(x: CGFloat(nd.w) * 0.18, y: CGFloat(nd.h) * 0.46, width: CGFloat(nd.w) * 0.64, height: CGFloat(nd.h) * 0.09))
         let t = Renderer.Item(6, nd.imgs, right, y, type: Weather.typeTemp, align: Align.right, dw: nd.w, dh: nd.h, sample: 24)
         t.minus = minus
         L.items.append(t)
