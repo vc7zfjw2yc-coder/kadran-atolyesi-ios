@@ -63,9 +63,9 @@ enum TopoFace {
 
 extension FaceCheck {
     /// (-topo): sıcak, soğuk, uzun hava adı; öğe, resim ve dosya boyu
-    static func topo(_ lines: inout [String]) {
+    static func topo(_ lines: inout [String], _ dir: URL) {
         guard let t = Gallery.all.first(where: { $0.name == TopoFace.name })?.template else { lines.append("TOPO|YOK"); return }
-        let ud = UserDefaults.standard, dir = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+        let ud = UserDefaults.standard
         for (i, v) in [(4, 61), (-12, 2), (24, 0), (8, 95)].enumerated() {
             ud.set(v.0, forKey: "cTemp"); ud.set(v.1, forKey: "cCode"); ud.set(Date(), forKey: "xAt")
             var d = Design(); d.template = t; d.showLoc = true; d.showMissed = true

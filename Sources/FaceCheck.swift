@@ -58,7 +58,7 @@ enum FaceCheck {
             return
         }
         if CommandLine.arguments.contains("-topo") {   // hızlı: Yükselti çizgileri
-            topo(&lines)
+            topo(&lines, dir)
             try? lines.joined(separator: "\n").write(to: dir.appendingPathComponent("rapor.txt"), atomically: true, encoding: .utf8)
             return
         }
