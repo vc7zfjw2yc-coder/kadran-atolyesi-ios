@@ -134,7 +134,7 @@
   },
   {
    "tab": "Saatim",
-   "name": "Saat pili",
+   "name": "Saat ayarları › Saat pili",
    "go": "battery",
    "what": "Pilin ne kadar gideceğini gösterir.",
    "items": [
@@ -186,9 +186,9 @@
   },
   {
    "tab": "Saatim",
-   "name": "Kilit ekranında pil",
-   "go": "tab:1",
-   "what": "Saatim sayfasındaki düğme. Saatin pilini iPhone'un kilit ekranında gösterir.",
+   "name": "Saat ayarları › Kilit ekranında pil",
+   "go": "panel:ayar",
+   "what": "Ayarların en üstündeki düğme. Saatin pilini iPhone'un kilit ekranında gösterir.",
    "items": []
   },
   {
@@ -249,9 +249,41 @@
   },
   {
    "tab": "Saatim",
+   "name": "Akıllı özellikler",
+   "go": "smart",
+   "what": "Kendiliğinden çalışan uyarılar.",
+   "items": [
+    {
+     "n": "Gece ve gündüz kadranı",
+     "d": "Seçtiğin saatte başka kadran yükler."
+    },
+    {
+     "n": "Sabah ve hava",
+     "d": "Sabah mesajı, hava özeti, yağmur uyarısı."
+    },
+    {
+     "n": "Pil ve şarj",
+     "d": "Telefonun ve saatin pili azalınca haber verir."
+    },
+    {
+     "n": "Sağlık",
+     "d": "Su içme, hareketsizlik, uyku özeti, haftalık rapor."
+    },
+    {
+     "n": "Bağlantı koptu uyarısı",
+     "d": "Telefonu ya da saati bir yerde unutunca bildirim gelir."
+    },
+    {
+     "n": "Günün fotoğrafı",
+     "d": "Her gün başka fotoğraf."
+    }
+   ]
+  },
+  {
+   "tab": "Saatim",
    "name": "Saat ayarları",
    "go": "panel:ayar",
-   "what": "Saatin kendi ayarları ve uygulamanın ayarları.",
+   "what": "Saatim sayfasında \"Saati seç\"in yanındaki dişli simgesi. Saatin ve uygulamanın ayarları.",
    "items": [
     {
      "n": "Daima açık ekran",
@@ -565,38 +597,6 @@
     {
      "n": "Uyarı günü",
      "d": "Son günden kaç gün önce uyarsın."
-    }
-   ]
-  },
-  {
-   "tab": "Araçlar",
-   "name": "Akıllı özellikler",
-   "go": "smart",
-   "what": "Kendiliğinden çalışan uyarılar.",
-   "items": [
-    {
-     "n": "Gece ve gündüz kadranı",
-     "d": "Seçtiğin saatte başka kadran yükler."
-    },
-    {
-     "n": "Sabah ve hava",
-     "d": "Sabah mesajı, hava özeti, yağmur uyarısı."
-    },
-    {
-     "n": "Pil ve şarj",
-     "d": "Telefonun ve saatin pili azalınca haber verir."
-    },
-    {
-     "n": "Sağlık",
-     "d": "Su içme, hareketsizlik, uyku özeti, haftalık rapor."
-    },
-    {
-     "n": "Bağlantı koptu uyarısı",
-     "d": "Telefonu ya da saati bir yerde unutunca bildirim gelir."
-    },
-    {
-     "n": "Günün fotoğrafı",
-     "d": "Her gün başka fotoğraf."
     }
    ]
   }

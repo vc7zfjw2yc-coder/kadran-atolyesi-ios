@@ -1225,9 +1225,15 @@ struct ContentView: View {
                 Text("Son hava: " + (m.lastSync.map { $0.formatted(date: .omitted, time: .shortened) } ?? "—")).font(.system(size: 14.5)).foregroundColor(Color.tone(0.77)).lineLimit(1).minimumScaleFactor(0.8)
             }
             Spacer(minLength: 0)
-            Button("Saati seç", action: pickWatch).font(.system(size: 14, weight: .medium)).foregroundColor(.uiInk)
-                .padding(.horizontal, 13).frame(height: 34).background(Capsule().fill(Color.tone(0.24))).buttonStyle(.plain)
-                .fixedSize().frame(maxHeight: .infinity, alignment: .top)
+            HStack(spacing: 8) {
+                Button("Saati seç", action: pickWatch).font(.system(size: 14, weight: .medium)).foregroundColor(.uiInk)
+                    .padding(.horizontal, 12).frame(height: 36).background(Capsule().fill(Color.tone(0.24))).buttonStyle(.plain)
+                Button { panel = .ayar } label: {
+                    Image(systemName: "gearshape.fill").font(.system(size: 17, weight: .medium)).foregroundColor(.uiInk)
+                        .frame(width: 36, height: 36).background(Circle().fill(Color.tone(0.24))).contentShape(Circle())
+                }.buttonStyle(.plain).accessibilityLabel("Saat ayarları")
+            }
+            .fixedSize().frame(maxHeight: .infinity, alignment: .top)
         }
         .fixedSize(horizontal: false, vertical: true)
     }
@@ -1242,28 +1248,16 @@ struct ContentView: View {
                 if m.busy || (shortStatus == nil && !m.status.isEmpty) { statusLine }
                 group("Durum")
                 card {
-                    row("battery.100", .green, "Saat pili", m.battery.map { "%\($0)" } ?? "—") { showBattery = true }
-                    line
                     row("heart.fill", .pink, "Sağlık", "Adım, uyku") { showHealth = true }
-                    line
-                    HStack(spacing: 13) {
-                        rowIcon("lock.fill", Color(white: 0.4))
-                        Toggle(isOn: Binding(get: { m.liveOn }, set: { m.setLive($0) })) {
-                            Text("Kilit ekranında pil").font(.system(size: 17, weight: .medium)).lineLimit(1).minimumScaleFactor(0.8)
-                        }.tint(ContentView.violet)
-                    }
-                    .padding(.horizontal, 14).frame(height: 56)
                 }
-                Text("Kilit ekranındaki pil, uygulama pili her okuduğunda güncellenir. iOS en fazla 8 saat gösterir, uygulamayı açınca yeniden başlar.")
-                    .font(.caption).foregroundColor(.gray).padding(.horizontal, 6)
                 group("Saate gidenler")
                 card {
                     row("cloud.fill", .blue, "Hava ve güncelleme", m.auto ? "Otomatik" : "Kapalı") { panel = .hava }
                     line
                     row("person.2.fill", .orange, "Rehber", "\(m.kisiler.count) kişi") { panel = .rehber }
                 }
-                group("Ayarlar")
-                card { row("gearshape.fill", Color(white: 0.5), "Saat ayarları", m.aod ? "Daima açık ekran" : "Ekran, bildirim, dil") { panel = .ayar } }
+                group("Otomatik")
+                card { row("sparkles", ContentView.violet, "Akıllı özellikler", "Uyarılar") { showSmart = true } }
                 credit
             }
             .padding(18)
@@ -1306,8 +1300,6 @@ struct ContentView: View {
                     line
                     row("cart.fill", .green, "Market ve faturalar", Money.bills.map { "Bu ay \(Money.tl($0.monthTotal))" } ?? "") { showMoney = true }
                 }
-                group("Otomatik")
-                card { row("sparkles", ContentView.violet, "Akıllı özellikler", "Uyarılar") { showSmart = true } }
                 credit
             }
             .padding(18)

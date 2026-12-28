@@ -202,6 +202,7 @@ struct WatchSettings: View {
     var only: Page? = nil
     @AppStorage("appBg") private var appBg = 0
     @State private var pick: PhotosPickerItem?
+    @State private var showBat = false
     @State private var head = ""
     @State private var text = ""
 
@@ -228,6 +229,12 @@ struct WatchSettings: View {
     var body: some View {
         if let p = only { page(p) } else {
             Form {
+                Section {
+                    Button { showBat = true } label: {
+                        HStack { SetRow(icon: "battery.100", color: Color(red: 0.2, green: 0.74, blue: 0.36), title: "Saat pili", note: m.battery.map { "%\($0) · grafik ve kalan süre" } ?? "Grafik ve kalan süre"); Spacer(minLength: 6); Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundColor(.gray) }.contentShape(Rectangle())
+                    }.buttonStyle(.plain).sheet(isPresented: $showBat) { BatteryView(m: m) }
+                    Toggle("Kilit ekranında pil", isOn: Binding(get: { m.liveOn }, set: { m.setLive($0) })).tint(acc)
+                } header: { Text("Pil") } footer: { Text("Kilit ekranındaki pil en fazla 8 saat görünür, uygulamayı açınca yeniden başlar.") }
                 Section("Saat") {
                     Toggle("Daima açık ekran", isOn: Binding(get: { m.aod }, set: { m.setAOD($0) })).tint(acc).disabled(m.busy)
                     link(.aod, "clock.fill", Color(red: 0.35, green: 0.34, blue: 0.84), ChargeClock.summary)
