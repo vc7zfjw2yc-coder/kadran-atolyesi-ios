@@ -384,6 +384,7 @@ struct SleepDetailView: View {
                     Picker("", selection: $tab) { Text("Gün").tag(0); Text("Hafta").tag(1); Text("Ay").tag(2) }
                         .pickerStyle(.segmented)
                     if tab == 0 { dayTab } else { rangeTab(tab == 1 ? 7 : 30) }
+                    AnyView(SleepSettings())
                 }
                 .padding(16)
             }

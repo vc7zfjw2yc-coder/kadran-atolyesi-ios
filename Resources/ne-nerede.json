@@ -172,11 +172,11 @@
     },
     {
      "n": "Nabız, SpO2 ve Stres kartları",
-     "d": "Dokununca ayrıntı açılır: gün, hafta ve ay. YENİ"
+     "d": "Dokununca gün, hafta, ay ve o ölçümün aç/kapat düğmesi ile ayarları açılır. YENİ"
     },
     {
      "n": "Uyumak",
-     "d": "Gece uykusunun ayrıntısı."
+     "d": "Gece uykusunun ayrıntısı ve sabah uyku özetinin düğmesi."
     }
    ]
   },

@@ -144,12 +144,15 @@ struct MeasureView: View {
                             tile("Ortalama", kind.text(MeasureView.mean(p)))
                             tile("En yüksek", kind.text(p.map { $0.v }.max() ?? 0))
                         }
+                    }
+                    AnyView(MeasureSettings(kind: kind))
+                    if !p.isEmpty {
                         VStack(alignment: .leading, spacing: 4) {
                             Text(span == 0 ? "Ölçümler (\(p.count))" : "Günler, ortalama").font(.headline)
                             AnyView(list(p))
                         }.padding(16).background(RoundedRectangle(cornerRadius: 18).fill(HealthUI.cardBg))
                     }
-                    Text("Daha sık ölçüm için: Saatim › Saat ayarları › Ekran ve ölçümler. Tıbbi ölçüm değildir.")
+                    Text("Tıbbi ölçüm değildir.")
                         .font(.footnote).foregroundColor(.gray).frame(maxWidth: .infinity, alignment: .leading)
                 }.padding(16)
             }

@@ -28,7 +28,7 @@ final class WatchPrefs: ObservableObject {
         return v
     }
 
-    private func run(_ list: [(UInt8, UInt8, [UInt8])], left: Int = 8, _ done: @escaping (Bool) -> Void) {
+    private func run(_ list: [(UInt8, UInt8, [UInt8])], left: Int = 25, _ done: @escaping (Bool) -> Void) {
         let m = Model.shared
         guard let id = m.deviceId else { note = "Önce saati seç."; done(false); return }
         guard !m.busy, !m.up.busy else {

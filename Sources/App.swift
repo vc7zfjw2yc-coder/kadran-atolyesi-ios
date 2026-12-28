@@ -40,6 +40,8 @@ struct KadranApp: App {
                     HealthView(m: Model.shared)
                 } else if CommandLine.arguments[i + 1] == "hareket" {
                     MoveView()
+                } else if CommandLine.arguments[i + 1] == "uyku" {
+                    SleepDetailView()
                 } else if CommandLine.arguments[i + 1] .hasPrefix("nabiz") {
                     MeasureView(kind: .heart, span: Int(CommandLine.arguments[i + 1].dropFirst(5)) ?? 0)
                 } else if CommandLine.arguments[i + 1] == "spo2" {
