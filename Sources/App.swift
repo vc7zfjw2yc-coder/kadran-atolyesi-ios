@@ -51,7 +51,7 @@ struct KadranApp: App {
                     MoveView(span: CommandLine.arguments.contains("-hafta") ? 1 : 0)
                 } else if CommandLine.arguments[i + 1] == "parlaklik" {
                     let _ = LightUse.sample()
-                    ScrollView { VStack(spacing: 18) { DrainCard(samples: BatteryLog.all()); LightUseCard() }.padding(18) }.background(Color.uiPage.ignoresSafeArea())
+                    ScrollView { VStack(spacing: 18) { DrainCard(samples: DrainCard.recent()); LightUseCard() }.padding(18) }.background(Color.uiPage.ignoresSafeArea())
                 } else if CommandLine.arguments[i + 1] == "egri" {
                     let _ = LightUse.sample()
                     ScrollView { BatteryCurveCard(samples: BatteryLog.all(), level: 54).padding(18) }.background(Color.uiPage.ignoresSafeArea())

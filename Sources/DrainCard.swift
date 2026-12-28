@@ -11,6 +11,13 @@ struct DrainCard: View {
     struct Slot: Identifiable { let id: Date, end: Date, drop: Int, blind: Bool }
     struct Part: Identifiable { let id: Date, name: String, range: String, sum: Int, slots: [Slot], levels: (Int, Int)? }
 
+    /// Denetim: örnek okumalar şu ana kaydırılır
+    static func recent() -> [BatterySample] {
+        var a = BatteryLog.all(); guard let z = a.last?.t else { return a }
+        let d = Date().addingTimeInterval(-600).timeIntervalSince(z)
+        for i in a.indices { a[i].t = a[i].t.addingTimeInterval(d) }
+        return a
+    }
     static func pct(_ v: Int) -> String { "%\(v)" }
     private static func hm(_ d: Date) -> String { let f = DateFormatter(); f.dateFormat = "HH:mm"; return f.string(from: d) }
 
