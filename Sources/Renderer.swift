@@ -605,6 +605,13 @@ enum Renderer {
                     }
                 } else { c.strokeEllipse(in: CGRect(x: s * 0.08, y: s * 0.08, width: s * 0.84, height: s * 0.84)) }
                 bolt(s * 0.5, s * 0.5, s * 0.5)
+            case 6:   // ince: Gece dağı ve Yükselti çizgileri kadranlarındaki pil
+                let k = s * 0.96 / 34.6, x = s * 0.02, y = s / 2 - 7.5 * k
+                c.setLineWidth(2 * k)
+                c.addPath(UIBezierPath(roundedRect: CGRect(x: x + k, y: y, width: 28.5 * k, height: 15 * k), cornerRadius: 4.5 * k).cgPath); c.strokePath()
+                c.addPath(UIBezierPath(roundedRect: CGRect(x: x + 32 * k, y: y + 4.5 * k, width: 2.6 * k, height: 6 * k), cornerRadius: 1.2 * k).cgPath); c.fillPath()
+                let fw = 21.5 * k * (live ? lv : 0.8)
+                if fw > 0 { c.addPath(UIBezierPath(roundedRect: CGRect(x: x + 4.5 * k, y: y + 3.6 * k, width: max(fw, 3 * k), height: 7.8 * k), cornerRadius: min(2 * k, max(fw, 3 * k) / 2)).cgPath); c.fillPath() }
             default:
                 shell(CGRect(x: s * 0.06, y: s * 0.26, width: s * 0.80, height: s * 0.48), CGRect(x: s * 0.86, y: s * 0.40, width: s * 0.11, height: s * 0.20))
                 let fw = s * 0.66 * (live ? lv : 0.7)
@@ -670,7 +677,7 @@ enum Renderer {
     static let linkColorNames = ["Yeşil", "Beyaz", "Mavi", "Turkuaz", "Sarı", "Turuncu", "Kırmızı", "Mor"]
     /// layout() sırasında kullanıcının seçtiği biçim ve renk
     static var linkStyle = 0, linkColor = 0
-    static let batStyles = ["Klasik", "Dolu", "Dikey", "Şimşekli", "Bölmeli", "Yuvarlak"]
+    static let batStyles = ["Klasik", "Dolu", "Dikey", "Şimşekli", "Bölmeli", "Yuvarlak", "İnce"]
     static var batStyle = 0, batColor: Int? = nil
     static let wxIconStyles = ["Renkli", "Tek renk", "Neon", "Daireli"]
     static let stepStyles = ["Ayak izi", "Oklar", "Daireli", "Yürüyüş"]
