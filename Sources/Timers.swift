@@ -138,14 +138,17 @@ enum WatchFind {
     static let ring = "cal", off = "yok", workout = "egzersiz"
     private static var ud: UserDefaults { .standard }
     static var action: String { ud.string(forKey: "findAct") ?? ring }
-    private static var last = Date.distantPast
+    private static var last = Date.distantPast, held = Date.distantPast
     private static let note = "telefonu-bul"
 
     static func got(_ on: Bool) {
         guard !WatchSignals.shared.on else { return }
         let c = UNUserNotificationCenter.current()
-        guard on else { c.removePendingNotificationRequests(withIdentifiers: [note]); c.removeDeliveredNotifications(withIdentifiers: [note]); return }
-        guard Date().timeIntervalSince(last) > 2 else { return }
+        guard on else { held = .distantPast; c.removePendingNotificationRequests(withIdentifiers: [note]); c.removeDeliveredNotifications(withIdentifiers: [note]); return }
+        // saat, Telefonu bul ekranı açık durdukça aynı sinyali yineleyebilir: kapanmadan gelen yeni basış sayılmaz
+        let again = Date().timeIntervalSince(held) < 60
+        held = Date()
+        guard !again, Date().timeIntervalSince(last) > 2 else { return }
         last = Date()
         run(action)
     }

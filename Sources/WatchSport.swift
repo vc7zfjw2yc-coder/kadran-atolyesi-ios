@@ -60,11 +60,23 @@ enum WatchSport {
     }
     static func open(_ type: Int) {
         opened = false; asked = nil; tries = 0; trace = []; lastHead = ""; from = Date()
-        guard wanted, !finding, let n = SportFinder.code(type), let id = Model.shared.deviceId, !Coach.active, !FaceAlert.active else { return }
+        log("başlat: tür \(type), numara \(SportFinder.code(type).map { String($0) } ?? "yok")")
+        guard wanted, let n = SportFinder.code(type) else { log("saatte açılmadı: " + (wanted ? "numara yok" : "ayar kapalı")); return }
+        if let b = blocked { log("saatte açılmadı: " + b); WorkoutTracker.shared.note = "Saatte açılmadı: " + b + ". Kayıt telefonda sürüyor."; return }
+        guard let id = Model.shared.deviceId else { return }
         Model.shared.up.keep(id: id)
         asked = Date(); tries = 1
         send(0x71, startPacket(n))
     }
+    /// Saatte egzersiz açılmasına engel olan şey
+    static var blocked: String? {
+        if Model.shared.deviceId == nil { return "saat seçili değil" }
+        if finding { return "Saatteki sporlar sayfası bir egzersiz açtı" }
+        if Coach.active { return "saatte sayaç ekranı var, önce Sayaçlarım'dan kapat" }
+        if FaceAlert.active { return "saatte uyarı ekranı var" }
+        return nil
+    }
+    static func startTrace() { trace = []; lastHead = ""; from = Date() }
     static func resume() { opened = true }
     /// Her saniye
     static func beat(_ w: Workout) {
@@ -100,7 +112,7 @@ enum WatchSport {
         switch react(r.state, sec: t.live?.seconds() ?? 0, paused: t.live?.pausedAt != nil) {
         case .pause: if Date() > hold { t.pause(true); Model.keepLog("Egzersiz saatte duraklatıldı") }
         case .resume: t.pause(false); t.watch(r)
-        case .end: opened = false; asked = nil; t.stop()
+        case .end: opened = false; asked = nil; t.stop("saatten bitirildi")
         case .leave:
             opened = false; asked = nil
             t.note = "Saat egzersiz ekranını kapattı, kayıt telefonda sürüyor."
@@ -131,7 +143,7 @@ enum WatchSport {
     }
     /// Saatten gelen her paket; süren egzersizin her saniyelik tekrarı yazılmaz
     static func heard(_ b: [UInt8], _ busy: Bool) {
-        guard WorkoutTracker.shared.on, b.count > 5, b[0] == 0x6f else { return }
+        guard WorkoutTracker.shared.on || finding, b.count > 5, b[0] == 0x6f else { return }
         let ack = b[1] == 0x01 && b.count > 6 && b[5] == 0x6e
         let head = b[1] == 0xe4 ? hex(Array(b.prefix(11))) : hex(b)
         guard !ack, head != lastHead else { return }

@@ -73,7 +73,7 @@ final class WorkoutTracker: NSObject, ObservableObject, CLLocationManagerDelegat
     static var type: Int { get { UserDefaults.standard.integer(forKey: "egzType") } set { UserDefaults.standard.set(newValue, forKey: "egzType") } }
     var on: Bool { live != nil }
 
-    func toggle() { if on { stop() } else { start() } }
+    func toggle() { if on { stop("saatteki tuş") } else { start() } }
     func start() {
         guard live == nil else { return }
         let w = Workout(type: WorkoutTracker.type)
@@ -90,8 +90,9 @@ final class WorkoutTracker: NSObject, ObservableObject, CLLocationManagerDelegat
         if on { w.pausedAt = Date() } else { w.paused = (w.paused ?? 0) + Date().timeIntervalSince(w.pausedAt ?? Date()); w.pausedAt = nil; last = nil }
         live = w; WorkoutLog.live = w
     }
-    func stop() {
+    func stop(_ why: String = "telefon") {
         guard var w = live else { return }
+        WatchSport.log("bitti: " + why + ", \(w.seconds()) sn")
         w.end = max(Date(), w.start)
         WatchSport.close(); bpm = 0
         halt(); live = nil; WorkoutLog.live = nil
@@ -274,7 +275,7 @@ struct WorkoutPage: View {
             if watch, SportFinder.code(type) == nil {
                 Text("\(Workout.names[max(0, min(Workout.names.count - 1, type))]) şimdilik yalnız telefonda sayılır. Saatte de açılsın diye alttaki \"Saatteki sporlar\"dan numarasını bul.").font(.footnote).foregroundColor(.orange)
             }
-            Button("Başlat") { t.start() }.buttonStyle(Pill(fill: ContentView.violet))
+            Button("Başlat") { copied = false; t.start() }.buttonStyle(Pill(fill: ContentView.violet))
         }
     }
     private func row(_ w: Workout) -> some View {
