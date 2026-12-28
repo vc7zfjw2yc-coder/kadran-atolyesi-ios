@@ -148,10 +148,16 @@ extension KrFace.Maker {
         func symbol(_ n: [String], _ x: Int, _ y: Int, _ col: UIColor) {
             for b in [bg, shot] { Gallery.symAny(b, n, CGFloat(cap) + 1, col, cx: CGFloat(x) + CGFloat(ic) / 2, cy: CGFloat(y) + CGFloat(cap + 6) / 2) }
         }
-        for (k, type, n, v, sy, col, near) in [("steps", KrDial.T.steps, 5, "6240", ["figure.walk"], Draw.rgb(90, 210, 110), CGPoint(x: 0.35, y: 0.88)), ("heart", KrDial.T.heart, 3, "72", ["heart.fill"], Draw.rgb(255, 80, 100), CGPoint(x: 0.66, y: 0.88)), ("battery", KrDial.T.batteryNum, 3, "82", ["bolt.fill"], Draw.rgb(90, 210, 110), CGPoint(x: 0.5, y: 0.1))] as [(String, Int, Int, String, [String], UIColor, CGPoint)] where need(k) {
-            guard let p = room(ic + n * w, cap + 6, near) else { continue }
-            symbol(sy, p.0, p.1, col)
-            number(type, set, p.0 + ic, p.1 + cap + 3, cap: cap, max: n, value: v)
+        struct Extra { let k: String, type: Int, n: Int, v: String, sy: String, col: UIColor, near: CGPoint }
+        var extras: [Extra] = []
+        extras.append(Extra(k: "steps", type: KrDial.T.steps, n: 5, v: "6240", sy: "figure.walk", col: Draw.rgb(90, 210, 110), near: CGPoint(x: 0.35, y: 0.88)))
+        extras.append(Extra(k: "heart", type: KrDial.T.heart, n: 3, v: "72", sy: "heart.fill", col: Draw.rgb(255, 80, 100), near: CGPoint(x: 0.66, y: 0.88)))
+        extras.append(Extra(k: "battery", type: KrDial.T.batteryNum, n: 3, v: "82", sy: "bolt.fill", col: Draw.rgb(90, 210, 110), near: CGPoint(x: 0.5, y: 0.1)))
+        for e in extras where need(e.k) {
+            let n = e.n
+            guard let p = room(ic + n * w, cap + 6, e.near) else { continue }
+            symbol([e.sy], p.0, p.1, e.col)
+            number(e.type, set, p.0 + ic, p.1 + cap + 3, cap: cap, max: n, value: e.v)
         }
         if need("date") {
             let wn = words(weekdays(true), f, CGFloat(cap), align: 1, ink), h = cap + 15
@@ -190,13 +196,15 @@ extension KrFace.Maker {
             return true
         }
         var best: (Double, Int, Int)? = nil
+        let tx: Double = Double(near.x) * Double(W), ty: Double = Double(near.y) * Double(H)
         for y in stride(from: 8, through: H - h - 8, by: 4) { for x in stride(from: 8, through: W - w - 8, by: 4) {
             if round {
-                let far = [(x, y), (x + w, y), (x, y + h), (x + w, y + h)].map { hypot(Double($0.0 - W / 2), Double($0.1 - H / 2)) }.max() ?? 999
-                if far > Double(W) / 2 - 6 { continue }
+                // en uzak köşe çemberin içinde kalsın
+                let fx: Int = max(abs(x - W / 2), abs(x + w - W / 2)), fy: Int = max(abs(y - H / 2), abs(y + h - H / 2)), lim: Int = W / 2 - 6
+                if fx * fx + fy * fy > lim * lim { continue }
             }
-            let d = hypot(Double(x + w / 2) - Double(near.x) * Double(W), Double(y + h / 2) - Double(near.y) * Double(H))
-            if best.map({ d < $0.0 }) ?? true, flat(x, y) { best = (d, x, y) }
+            let ax: Double = Double(x + w / 2) - tx, ay: Double = Double(y + h / 2) - ty, d: Double = ax * ax + ay * ay
+            if best == nil || d < best!.0, flat(x, y) { best = (d, x, y) }
         } }
         return best.map { ($0.1, $0.2) }
     }

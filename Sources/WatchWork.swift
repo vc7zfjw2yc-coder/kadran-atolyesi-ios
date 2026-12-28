@@ -58,36 +58,3 @@ enum WatchWork {
         return (a.reduce(0, +) / Double(a.count), b.reduce(0, +) / Double(b.count))
     }
 }
-
-/// "Saat saat pil harcaması"nın altında: turuncu saatlerde ne oldu
-struct DrainWhy: View {
-    let samples: [BatterySample], buckets: [Date: Double], peak: Double
-    private func pct(_ v: Double) -> String { "%" + String(format: "%.1f", v).replacingOccurrences(of: ".", with: ",") }
-    var body: some View {
-        let ev = WatchWork.all(), hot = buckets.filter { $0.value >= peak * 0.75 && $0.value >= 2 }.sorted { $0.value > $1.value }.prefix(4)
-        let f: DateFormatter = { let f = DateFormatter(); f.dateFormat = "HH:mm"; return f }()
-        VStack(alignment: .leading, spacing: 10) {
-            if !hot.isEmpty { Text("Turuncu saatlerde ne oldu?").font(.subheadline.weight(.semibold)) }
-            ForEach(Array(hot), id: \.key) { h in
-                HStack(alignment: .top, spacing: 10) {
-                    Circle().fill(Color(red: 1, green: 0.45, blue: 0.4)).frame(width: 9, height: 9).padding(.top, 5)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("\(f.string(from: h.key))–\(f.string(from: h.key.addingTimeInterval(3600))) · \(pct(h.value))").font(.subheadline.weight(.medium))
-                        if let t = WatchWork.text(h.key, ev) {
-                            Text(t.why).font(.footnote)
-                            Text(t.what).font(.caption).foregroundColor(.gray)
-                        } else {
-                            Text("O saatte kayıt henüz tutulmuyordu.").font(.footnote).foregroundColor(.gray)
-                        }
-                    }
-                    .fixedSize(horizontal: false, vertical: true)
-                }
-            }
-            if let c = WatchWork.compare(samples, ev) {
-                Text("Son 7 günde gündüz: kadran yüklenen saatlerde ortalama \(pct(c.with)), yüklenmeyenlerde \(pct(c.without)).")
-                    .font(.footnote).fixedSize(horizontal: false, vertical: true)
-            }
-        }
-        .padding(.horizontal, 14).padding(.top, 10)
-    }
-}

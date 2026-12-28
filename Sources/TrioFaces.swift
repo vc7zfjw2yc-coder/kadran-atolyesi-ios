@@ -141,7 +141,8 @@ enum TrioFace {
         L.items.append(Renderer.Item(5, wn.imgs, dx - sp - wn.w + 2, 172 - wn.up, type: DataType.weekday, sample: t.dow))
         // nabız, adım, kalori
         let sf = barlow(18), nf = barlow(30), nd = Draw.Digits(nf, white)
-        for (names, y, type, v, unit) in [(["heart.fill"], 214, DataType.heart, 72, "BPM"), (["shoe.fill", "figure.walk"], 303, DataType.steps, 6240, "ADIM"), (["flame.fill"], 394, DataType.kcal, 214, "KCAL")] as [([String], Int, Int, Int, String)] {
+        let info: [(names: [String], y: Int, type: Int, v: Int, unit: String)] = [(["heart.fill"], 214, DataType.heart, 72, "BPM"), (["shoe.fill", "figure.walk"], 303, DataType.steps, 6240, "ADIM"), (["flame.fill"], 394, DataType.kcal, 214, "KCAL")]
+        for (names, y, type, v, unit) in info {
             Gallery.symAny(bg, names, 22, white, cx: 54, cy: CGFloat(y))
             L.items.append(nd.item(54, y + 40, type, Align.center, v))
             mid(bg, unit, sf, 54, CGFloat(y + 61))
@@ -170,7 +171,8 @@ enum TrioFace {
         guard let p = p else { return }
         let r = pr - 3.5
         c.setLineWidth(7); c.setLineCap(.butt)
-        for (a, e, col) in [(0, 360, UIColor(white: 1, alpha: 0.17)), (100, 170, Draw.rgb(46, 92, 58)), (170, 205, Draw.rgb(110, 225, 80)), (205, 232, Draw.rgb(240, 160, 60)), (232, 280, Draw.rgb(226, 58, 58))] as [(CGFloat, CGFloat, UIColor)] {
+        let arcs: [(CGFloat, CGFloat, UIColor)] = [(0, 360, UIColor(white: 1, alpha: 0.17)), (100, 170, Draw.rgb(46, 92, 58)), (170, 205, Draw.rgb(110, 225, 80)), (205, 232, Draw.rgb(240, 160, 60)), (232, 280, Draw.rgb(226, 58, 58))]
+        for (a, e, col) in arcs {
             c.setStrokeColor(col.cgColor); c.addArc(center: p, radius: r, startAngle: a * .pi / 180, endAngle: e * .pi / 180, clockwise: false); c.strokePath()
         }
         Gallery.symAny(b, ["waveform.path.ecg"], pr * 0.62, white, cx: p.x, cy: p.y - pr * 0.24)

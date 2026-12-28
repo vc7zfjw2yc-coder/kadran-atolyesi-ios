@@ -143,6 +143,10 @@
      "d": "Hangi kadran ne kadar pil yiyor."
     },
     {
+     "n": "Pil nereye gitti?",
+     "d": "Son 24 saatte pilin ne zaman ve neden düştüğü."
+    },
+    {
      "n": "Parlaklığa göre pil",
      "d": "Hangi parlaklıkta pil ne hızla iniyor."
     },

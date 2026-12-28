@@ -323,7 +323,7 @@ struct BatteryView: View {
                     healthCard(a, drain: drain)
                     faceCard(a)
                     LightUseCard()
-                    hourCard(a)
+                    DrainCard(samples: a)
                     notifCard(a)
 
                     // grafik
@@ -425,53 +425,6 @@ struct BatteryView: View {
                 }
             }
             Text("Saatte hangi kadran durduysa o sürede düşen pil ona yazılır. Saatin kendi kadranlarına geçtiğinde uygulama bunu bilemez; o süre son gönderilen kadrana sayılır. Hareketli ve fotoğraflı kadranlar genelde daha çok harcar, ama kullanım (bildirim, ekran açma) da etkiler: ne kadar uzun kullanılırsa sonuç o kadar doğru.")
-                .font(.caption).foregroundColor(.gray).padding(14)
-        }
-        .background(RoundedRectangle(cornerRadius: 18).fill(Color.tone(0.11)))
-    }
-
-    @ViewBuilder func hourCard(_ a: [BatterySample]) -> some View {
-        let cal = Calendar.current
-        let start = cal.dateInterval(of: .hour, for: Date().addingTimeInterval(-23 * 3600))!.start
-        let b = HourDrain.buckets(a, since: start)
-        let hours = (0..<24).map { start.addingTimeInterval(Double($0) * 3600) }
-        let mx = b.values.max() ?? 0
-        let byH = HourDrain.byHourOfDay(a)
-        let top = byH.sorted { $0.value > $1.value }.prefix(3).filter { $0.value > 0 }
-        let f: DateFormatter = { let f = DateFormatter(); f.dateFormat = "HH:mm"; return f }()
-        VStack(alignment: .leading, spacing: 0) {
-            HStack {
-                Image(systemName: "chart.bar.xaxis").foregroundColor(acc)
-                Text("Saat saat pil harcaması").font(.headline)
-                Spacer()
-            }.padding(.horizontal, 14).padding(.top, 12).padding(.bottom, 8)
-            if b.isEmpty {
-                Text("Henüz yeterli kayıt yok. Pil 15 dakikada bir okunur; birkaç saat sonra burada çubuklar görünür.")
-                    .font(.footnote).foregroundColor(.gray).padding(14)
-            } else {
-                Chart(hours, id: \.self) { h in
-                    let v = b[h] ?? 0
-                    BarMark(x: .value("Saat", h, unit: .hour), y: .value("Düşüş", v))
-                        .foregroundStyle(v >= mx * 0.75 && v >= 2 ? Color(red: 1, green: 0.45, blue: 0.4) : acc)
-                }
-                .chartXAxis { AxisMarks(values: .stride(by: .hour, count: 6)) { _ in
-                    AxisValueLabel(format: .dateTime.hour())
-                    AxisGridLine()
-                } }
-                .chartYAxis { AxisMarks { v in
-                    AxisValueLabel { if let d = v.as(Double.self) { Text("%\(Int(d))") } }
-                    AxisGridLine()
-                } }
-                .frame(height: 150).padding(.horizontal, 14)
-                if let peak = b.max(by: { $0.value < $1.value }), peak.value > 0 {
-                    row("flame", "Son 24 saatte en çok", "\(f.string(from: peak.key))–\(f.string(from: peak.key.addingTimeInterval(3600))) · %" + String(format: "%.1f", peak.value).replacingOccurrences(of: ".", with: ","))
-                }
-                if !top.isEmpty {
-                    row("clock.arrow.circlepath", "7 günde çok harcayan saatler", top.map { String(format: "%02d:00", $0.key) }.joined(separator: ", "))
-                }
-                DrainWhy(samples: a, buckets: b, peak: mx)
-            }
-            Text("Her çubuk o saatte düşen pil yüzdesidir; turuncular en çok harcanan saatler. Mesajların yoğun geldiği, ekrana sık baktığın ya da antrenman yaptığın saatlerde çubuklar uzar. iPhone, bildirimlerin sayısını uygulamalara göstermediği için bildirimler ayrıca sayılamaz.")
                 .font(.caption).foregroundColor(.gray).padding(14)
         }
         .background(RoundedRectangle(cornerRadius: 18).fill(Color.tone(0.11)))
