@@ -82,7 +82,7 @@ extension Gallery {
         let bg = black(), c = bg.ctx
         let acc = Renderer.ui(s)
         let k1 = CGRect(x: 14, y: 100, width: W - 28, height: 180), k2 = CGRect(x: 14, y: 292, width: W - 28, height: 190)
-        for k in [k1, k2] { c.setFillColor(col(30, 30, 33).cgColor); c.addPath(UIBezierPath(roundedRect: k, cornerRadius: 24).cgPath); c.fillPath() }
+        for k in [k1, k2] { c.setFillColor(col(30, 30, 33).cgColor); c.fillPart(UIBezierPath(roundedRect: k, cornerRadius: 24)) }
         text(bg, "HAVA", 2, 15, acc, cx: k1.minX + 40, cy: k1.minY + 22)
         text(bg, "ETKİNLİK", 2, 15, col(255, 70, 90), cx: k2.minX + 56, cy: k2.minY + 22)
         text(bg, "adım", 2, 16, UIColor(white: 1, alpha: 0.6), cx: k2.maxX - 50, cy: k2.minY + 92)
@@ -255,7 +255,7 @@ extension Gallery {
             let r = CGFloat(330 - i * 48)
             let colr = Themes.lerp([a[0] * 0.25, a[1] * 0.25, a[2] * 0.3], [min(255, a[0] + 70), min(255, a[1] + 70), min(255, a[2] + 70)], k)
             c.setFillColor(uc(colr).cgColor)
-            c.addPath(UIBezierPath(roundedRect: CGRect(x: CGFloat(CX) - r * 0.82, y: CGFloat(CY) - r, width: r * 1.64, height: r * 2), cornerRadius: r * 0.5).cgPath); c.fillPath()
+            c.fillPart(UIBezierPath(roundedRect: CGRect(x: CGFloat(CX) - r * 0.82, y: CGFloat(CY) - r, width: r * 1.64, height: r * 2), cornerRadius: r * 0.5))
         }
         var L = Renderer.Layout(bg: bg)
         let ck = clk(s.font, 92, W - 70, .white, .white, glow: UIColor(white: 0, alpha: 0.35))
@@ -272,7 +272,7 @@ extension Gallery {
         func r() -> CGFloat { seed = seed &* 6364136223846793005 &+ 1442695040888963407; return CGFloat((seed >> 33) % 10000) / 10000 }
         for _ in 0..<60 {
             let x = r() * CGFloat(W), y = r() * CGFloat(H), z = 0.8 + r() * 1.4
-            c.setFillColor(UIColor(white: 1, alpha: 0.3 + r() * 0.6).cgColor); c.fillEllipse(in: CGRect(x: x, y: y, width: z, height: z))
+            c.setFillColor(UIColor(white: 1, alpha: 0.3 + r() * 0.6).cgColor); c.fillDot(in: CGRect(x: x, y: y, width: z, height: z))
         }
         let mp = moonPhase()
         let md = moonDisk(250, mp)
@@ -305,9 +305,9 @@ extension Gallery {
         let k = CGFloat(cal.component(.hour, from: now) * 60 + cal.component(.minute, from: now)) / 1440
         let sx = k * CGFloat(W), sy = base - amp * sin((k - 0.25) * 2 * .pi)
         let up = sy < base
-        c.setFillColor(UIColor(red: 1, green: 0.8, blue: 0.3, alpha: up ? 0.3 : 0.15).cgColor); c.fillEllipse(in: CGRect(x: sx - 22, y: sy - 22, width: 44, height: 44))
+        c.setFillColor(UIColor(red: 1, green: 0.8, blue: 0.3, alpha: up ? 0.3 : 0.15).cgColor); c.fillDot(in: CGRect(x: sx - 22, y: sy - 22, width: 44, height: 44))
         c.setFillColor((up ? UIColor(red: 1, green: 0.85, blue: 0.35, alpha: 1) : UIColor(white: 0.6, alpha: 1)).cgColor)
-        c.fillEllipse(in: CGRect(x: sx - 12, y: sy - 12, width: 24, height: 24))
+        c.fillDot(in: CGRect(x: sx - 12, y: sy - 12, width: 24, height: 24))
         sunHalf(c, 70, 410, 10, rising: true); text(bg, e.rise, 2, 20, .white, cx: 70, cy: 446)
         sunHalf(c, CGFloat(W) - 70, 410, 10, rising: false); text(bg, e.set, 2, 20, .white, cx: CGFloat(W) - 70, cy: 446)
         var L = Renderer.Layout(bg: bg)
@@ -408,7 +408,7 @@ extension Gallery {
         let acc = Renderer.ui(s)
         edgeTicks(c, acc, UIColor(white: 1, alpha: 0.3))
         let cards: [CGRect] = [CGRect(x: 40, y: 300, width: 160, height: 70), CGRect(x: 210, y: 300, width: 160, height: 70)]
-        for k in cards { c.setFillColor(col(24, 24, 28).cgColor); c.addPath(UIBezierPath(roundedRect: k, cornerRadius: 16).cgPath); c.fillPath() }
+        for k in cards { c.setFillColor(col(24, 24, 28).cgColor); c.fillPart(UIBezierPath(roundedRect: k, cornerRadius: 16)) }
         bg.draw(Renderer.icon(0, 22, acc), Int(cards[0].minX) + 12, Int(cards[0].midY) - 11)
         bg.draw(Renderer.icon(2, 22, col(80, 230, 110)), Int(cards[1].minX) + 12, Int(cards[1].midY) - 11)
         var L = Renderer.Layout(bg: bg)
@@ -447,7 +447,7 @@ extension Gallery {
         }
         for i in 1...12 where i % 3 != 0 {
             let (dx, dy) = ang(CGFloat(i) * 30)
-            c.setFillColor(UIColor.white.cgColor); c.fillEllipse(in: CGRect(x: cen.x + dx * 130 - 5, y: cen.y + dy * 130 - 5, width: 10, height: 10))
+            c.setFillColor(UIColor.white.cgColor); c.fillDot(in: CGRect(x: cen.x + dx * 130 - 5, y: cen.y + dy * 130 - 5, width: 10, height: 10))
         }
         for i in [12, 3, 6, 9] {
             let (dx, dy) = ang(CGFloat(i % 12) * 30)
@@ -480,7 +480,7 @@ extension Gallery {
         // sinyal noktaları (süs)
         for k in 0..<4 {
             c.setFillColor(green.withAlphaComponent(k < 3 ? 1 : 0.3).cgColor)
-            c.fillEllipse(in: CGRect(x: cen.x - 36 + CGFloat(k) * 20, y: cen.y - 92, width: 12, height: 12))
+            c.fillDot(in: CGRect(x: cen.x - 36 + CGFloat(k) * 20, y: cen.y - 92, width: 12, height: 12))
         }
         var L = Renderer.Layout(bg: bg)
         if s.date { Templates.date(&L, s, 2, CX, CY + 62, 20, center: true, dayColor: green) }
@@ -537,7 +537,7 @@ extension Gallery {
                 c.addPath(p); c.setFillColor(col0.withAlphaComponent(0.85).cgColor); c.fillPath()
             }
         }
-        c.setFillColor(UIColor(white: 0, alpha: 0.82).cgColor); c.fillEllipse(in: CGRect(x: cen.x - 140, y: cen.y - 80, width: 280, height: 160))
+        c.setFillColor(UIColor(white: 0, alpha: 0.82).cgColor); c.fillDot(in: CGRect(x: cen.x - 140, y: cen.y - 80, width: 280, height: 160))
         var L = Renderer.Layout(bg: bg)
         let ck = clk(s.font, 84, 240, .white, .white)
         putClock(&L, ck, CY - ck.dh / 2 - 8)

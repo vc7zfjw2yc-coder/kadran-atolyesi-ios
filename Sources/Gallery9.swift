@@ -44,7 +44,7 @@ extension Gallery {
         let bg = black(), c = bg.ctx
         let lime = col(170, 255, 60), cyan = col(60, 230, 230)
         // sol üst: aktivite simgesi dairesi
-        c.setFillColor(col(34, 34, 36).cgColor); c.fillEllipse(in: CGRect(x: 18, y: 22, width: 96, height: 96))
+        c.setFillColor(col(34, 34, 36).cgColor); c.fillDot(in: CGRect(x: 18, y: 22, width: 96, height: 96))
         bg.draw(Renderer.icon(0, 50, lime), 43, 45)
         // ay evresi adı ve hafta şeridi (bugünden başlayarak 7 gün)
         let cal = Calendar.current
@@ -79,7 +79,7 @@ extension Gallery {
         let cen = CGPoint(x: CGFloat(CX), y: CGFloat(CY)), acc = Renderer.ui(s)
         let orange = col(255, 110, 40)
         // kadran (ortada, ibreler ortadan döner)
-        c.setFillColor(col(22, 22, 24).cgColor); c.fillEllipse(in: CGRect(x: cen.x - 128, y: cen.y - 128, width: 256, height: 256))
+        c.setFillColor(col(22, 22, 24).cgColor); c.fillDot(in: CGRect(x: cen.x - 128, y: cen.y - 128, width: 256, height: 256))
         for i in 0..<60 {
             let (dx, dy) = ang(CGFloat(i) * 6)
             let big = i % 5 == 0
@@ -89,7 +89,7 @@ extension Gallery {
         // sol üst: müzik ve hareket simgeleri
         for (k, ic) in [(0, 1), (1, 0)] {
             let y = 24 + CGFloat(k) * 84
-            c.setFillColor(col(34, 34, 36).cgColor); c.fillEllipse(in: CGRect(x: 16, y: y, width: 70, height: 70))
+            c.setFillColor(col(34, 34, 36).cgColor); c.fillDot(in: CGRect(x: 16, y: y, width: 70, height: 70))
             bg.draw(Renderer.icon(ic, 34, k == 0 ? .white : col(170, 255, 60)), 34, Int(y) + 18)
         }
         // alt: rüzgâr yönü şeridi (son alınan havadan)

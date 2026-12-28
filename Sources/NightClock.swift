@@ -29,7 +29,7 @@ enum NightClock {
         L.items.append(Renderer.Item(5, Gallery.fullRing(90, 9, a, track), 84 - 45, 98 - 45, type: Templates.gaugeBattery, sample: 7))
         L.items.append(Draw.Digits(UltraFace.font(.semibold, 21), a).item(84, 106, DataType.battery, Align.center, 71))
         c.setStrokeColor(d.cgColor); c.setLineWidth(1.6)
-        c.addPath(UIBezierPath(roundedRect: CGRect(x: 71, y: 116, width: 23, height: 10), cornerRadius: 3).cgPath); c.strokePath()
+        c.strokePart(UIBezierPath(roundedRect: CGRect(x: 71, y: 116, width: 23, height: 10), cornerRadius: 3))
         c.setFillColor(d.cgColor); c.fill(CGRect(x: 73.5, y: 118.5, width: 13, height: 5)); c.fill(CGRect(x: 95.5, y: 119, width: 2, height: 4))
 
         // CMT 26 ARA · semt (bugünkü genişliğe göre ortalanır)

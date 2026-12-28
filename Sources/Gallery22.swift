@@ -198,7 +198,7 @@ extension Gallery {
         for (t, cc) in [(CGFloat(0), colAt(0)), (CGFloat(1), colAt(1))] {   // yuvarlak uçlar
             let a = CGFloat.pi + t * .pi
             c.setFillColor(cc.cgColor)
-            c.fillEllipse(in: CGRect(x: cen.x + cos(a) * rr - 11, y: cen.y + sin(a) * rr - 11, width: 22, height: 22))
+            c.fillDot(in: CGRect(x: cen.x + cos(a) * rr - 11, y: cen.y + sin(a) * rr - 11, width: 22, height: 22))
         }
         text(bg, "STRES", 2, 18, hGray, cx: CGFloat(CX), cy: 362)
         sym(bg, "heart.fill", 22, hRed, cx: 64, cy: 452)

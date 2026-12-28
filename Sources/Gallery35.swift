@@ -52,7 +52,7 @@ extension Gallery {
         for bl in blobs {
             for _ in 0..<bl.4 {
                 let x = bl.0 + rnd.r(-bl.2 / 2, bl.2 / 2), y = bl.1 + rnd.r(-bl.3 / 2, bl.3 / 2) * 0.6, r = rnd.r(bl.3 * 0.25, bl.3 * 0.55)
-                small.ctx.fillEllipse(in: CGRect(x: (x - r) / k, y: (y - r * 0.8) / k, width: 2 * r / k, height: 1.6 * r / k))
+                small.ctx.fillDot(in: CGRect(x: (x - r) / k, y: (y - r * 0.8) / k, width: 2 * r / k, height: 1.6 * r / k))
             }
         }
         // gerçek bulanıklaştırma (Gauss): yumuşak kenar, köşeli leke olmasın
@@ -94,7 +94,7 @@ extension Gallery {
         for _ in 0..<n {
             let x = rnd.r(0, CGFloat(W)), y = rnd.r(0, 250), r = rnd.r(0.4, 1.1), a = rnd.r(0.35, 0.86)
             b.ctx.setFillColor(UIColor(white: 1, alpha: a).cgColor)
-            b.ctx.fillEllipse(in: CGRect(x: x - r, y: y - r, width: 2 * r, height: 2 * r))
+            b.ctx.fillDot(in: CGRect(x: x - r, y: y - r, width: 2 * r, height: 2 * r))
         }
     }
 
@@ -103,9 +103,9 @@ extension Gallery {
         let m = Bitmap(Int(4 * r), Int(4 * r)), c = m.ctx
         let o = 2 * r
         c.setFillColor(UIColor(red: 0.96, green: 0.96, blue: 0.94, alpha: 1).cgColor)
-        c.fillEllipse(in: CGRect(x: o - r, y: o - r, width: 2 * r, height: 2 * r))
+        c.fillDot(in: CGRect(x: o - r, y: o - r, width: 2 * r, height: 2 * r))
         c.setBlendMode(.clear)
-        c.fillEllipse(in: CGRect(x: o - r * 0.45, y: o - r * 1.05, width: r * 1.9, height: r * 1.9))
+        c.fillDot(in: CGRect(x: o - r * 0.45, y: o - r * 1.05, width: r * 1.9, height: r * 1.9))
         b.draw(m, x - o, y - o)
     }
 
@@ -209,7 +209,7 @@ extension Gallery {
         let imgs = (1...4).map { (n: Int) -> Bitmap in
             let b = Bitmap(maxW, d)
             b.ctx.setFillColor(AppleMissed.red.cgColor)
-            b.ctx.fillEllipse(in: CGRect(x: 0, y: 0, width: d, height: d))
+            b.ctx.fillDot(in: CGRect(x: 0, y: 0, width: d, height: d))
             symAny(b, ["phone.fill"], 15, .white, cx: CGFloat(d) / 2, cy: CGFloat(d) / 2)
             hwText(b, n == 4 ? "4+" : "\(n)", f, CGFloat(d + 6), CGFloat(d) / 2, .white, align: Align.left)
             return b
@@ -221,7 +221,7 @@ extension Gallery {
     static func hwBatteryFrame(_ c: CGContext) {
         let light = col(225, 230, 240), bx: CGFloat = CGFloat(W) - 104
         c.setStrokeColor(light.cgColor); c.setLineWidth(2)
-        c.addPath(UIBezierPath(roundedRect: CGRect(x: bx, y: 19, width: 56, height: 30), cornerRadius: 8).cgPath); c.strokePath()
+        c.strokePart(UIBezierPath(roundedRect: CGRect(x: bx, y: 19, width: 56, height: 30), cornerRadius: 8))
         c.setFillColor(light.cgColor); c.fill(CGRect(x: bx + 58, y: 29, width: 4, height: 10))
     }
 
@@ -382,7 +382,7 @@ extension Gallery {
                 hwText(bg, "\(r[2])°", nf, 192, y, dim)
                 // çubuk: haftanın en soğuğundan en sıcağına, bu günün aralığı renkli
                 c.setFillColor(UIColor(white: 0, alpha: 0.22).cgColor)
-                c.addPath(UIBezierPath(roundedRect: CGRect(x: x0, y: y - 2.5, width: x1 - x0, height: 5), cornerRadius: 2.5).cgPath); c.fillPath()
+                c.fillPart(UIBezierPath(roundedRect: CGRect(x: x0, y: y - 2.5, width: x1 - x0, height: 5), cornerRadius: 2.5))
                 let a = px(r[2]), b = max(px(r[1]), a + 4)
                 c.saveGState()
                 c.addPath(UIBezierPath(roundedRect: CGRect(x: a, y: y - 2.5, width: b - a, height: 5), cornerRadius: 2.5).cgPath); c.clip()
@@ -393,7 +393,7 @@ extension Gallery {
                 // bugün: şu anki sıcaklığın yeri
                 if k == 0, off < temps.count {
                     let nx = min(max(px(temps[off]), a), b)
-                    c.setFillColor(UIColor.white.cgColor); c.fillEllipse(in: CGRect(x: nx - 4, y: y - 4, width: 8, height: 8))
+                    c.setFillColor(UIColor.white.cgColor); c.fillDot(in: CGRect(x: nx - 4, y: y - 4, width: 8, height: 8))
                 }
                 hwText(bg, "\(r[1])°", nf, 374, y, white, align: Align.right)
             }

@@ -56,18 +56,18 @@ extension Glass {
             let b = Bitmap(w, len + 4), g = b.ctx
             g.setFillColor(UIColor.white.cgColor)
             g.fill(CGRect(x: CGFloat(w) / 2 - 2.5, y: CGFloat(len - stem) - 6, width: 5, height: CGFloat(stem) + 8))
-            g.addPath(UIBezierPath(roundedRect: CGRect(x: 1, y: 1, width: CGFloat(w) - 2, height: CGFloat(len - stem)), cornerRadius: CGFloat(w) / 2 - 1).cgPath); g.fillPath()
+            g.fillPart(UIBezierPath(roundedRect: CGRect(x: 1, y: 1, width: CGFloat(w) - 2, height: CGFloat(len - stem)), cornerRadius: CGFloat(w) / 2 - 1))
             return b
         }
         add(bar(hour.0, hour.1), hour.1, DataType.handHour, h * 30 + m / 2)
         add(bar(minute.0, minute.1), minute.1, DataType.handMinute, m * 6)
         let sb = Bitmap(6, second.0 + second.1)
         sb.ctx.setFillColor(sc.cgColor)
-        sb.ctx.addPath(UIBezierPath(roundedRect: CGRect(x: 1.5, y: 0, width: 3, height: CGFloat(sb.h)), cornerRadius: 1.5).cgPath); sb.ctx.fillPath()
+        sb.ctx.fillPart(UIBezierPath(roundedRect: CGRect(x: 1.5, y: 0, width: 3, height: CGFloat(sb.h)), cornerRadius: 1.5))
         add(sb, second.0, DataType.handSecond, s * 6)
         let c = Bitmap(cap, cap), q = CGFloat(cap)
-        c.ctx.setFillColor(sc.cgColor); c.ctx.fillEllipse(in: CGRect(x: 0, y: 0, width: q, height: q))
-        c.ctx.setFillColor(UIColor(white: 0.12, alpha: 1).cgColor); c.ctx.fillEllipse(in: CGRect(x: q / 3, y: q / 3, width: q / 3, height: q / 3))
+        c.ctx.setFillColor(sc.cgColor); c.ctx.fillDot(in: CGRect(x: 0, y: 0, width: q, height: q))
+        c.ctx.setFillColor(UIColor(white: 0.12, alpha: 1).cgColor); c.ctx.fillDot(in: CGRect(x: q / 3, y: q / 3, width: q / 3, height: q / 3))
         k.top.append(Renderer.Item(4, [c], cx - cap / 2, cy - cap / 2))
     }
     private static func ticks(_ b: Bitmap, cx: CGFloat, cy: CGFloat, outer: CGFloat, short: (CGFloat, CGFloat), long: (CGFloat, CGFloat)) {
@@ -221,8 +221,8 @@ extension Glass {
         let up = now >= a && now <= z, q = CGFloat.pi * CGFloat(min(1, max(0, (now - a) / (z - a))))
         let sun = CGPoint(x: cx - rx * cos(q), y: base - ry * sin(q))
         let col = up ? color(0xFFD23C) : color(0xC9D2E6)
-        c.setFillColor(col.withAlphaComponent(0.3).cgColor); c.fillEllipse(in: CGRect(x: sun.x - 23, y: sun.y - 23, width: 46, height: 46))
-        c.setFillColor(col.cgColor); c.fillEllipse(in: CGRect(x: sun.x - 14, y: sun.y - 14, width: 28, height: 28))
+        c.setFillColor(col.withAlphaComponent(0.3).cgColor); c.fillDot(in: CGRect(x: sun.x - 23, y: sun.y - 23, width: 46, height: 46))
+        c.setFillColor(col.cgColor); c.fillDot(in: CGRect(x: sun.x - 14, y: sun.y - 14, width: 28, height: 28))
         k.text(rise, 20, 52, 356, Align.left); k.text(set, 20, 358, 356, Align.right)
         k.stamp(19, cx: 205, cy: 356)
         k.temp(50, cx: 205, cy: 286)
@@ -283,10 +283,10 @@ extension Glass {
             let c = b.ctx
             for d in drops {
                 let e = CGRect(x: d.0 - d.2, y: d.1 - d.2, width: 2 * d.2, height: 2.1 * d.2)
-                c.setFillColor(UIColor(white: 0, alpha: 0.25).cgColor); c.fillEllipse(in: e.offsetBy(dx: 0, dy: d.2 * 0.22))
-                c.setFillColor(color(0x5E8598).cgColor); c.fillEllipse(in: e)
+                c.setFillColor(UIColor(white: 0, alpha: 0.25).cgColor); c.fillDot(in: e.offsetBy(dx: 0, dy: d.2 * 0.22))
+                c.setFillColor(color(0x5E8598).cgColor); c.fillDot(in: e)
                 c.setStrokeColor(UIColor(white: 1, alpha: 0.5).cgColor); c.setLineWidth(max(1, d.2 * 0.13)); c.strokeEllipse(in: e.insetBy(dx: d.2 * 0.08, dy: d.2 * 0.08))
-                c.setFillColor(UIColor(white: 1, alpha: 0.9).cgColor); c.fillEllipse(in: CGRect(x: d.0 - d.2 * 0.5, y: d.1 - d.2 * 0.62, width: d.2 * 0.42, height: d.2 * 0.36))
+                c.setFillColor(UIColor(white: 1, alpha: 0.9).cgColor); c.fillDot(in: CGRect(x: d.0 - d.2 * 0.5, y: d.1 - d.2 * 0.62, width: d.2 * 0.42, height: d.2 * 0.36))
             }
         }, [R(40, 334, 330, 88, 44), R(92, 430, 226, 52, 26)])
         k.weatherIconFirst(icon: 52, 42, cx: 130, cy: 378)
@@ -308,16 +308,16 @@ extension Glass {
             for _ in 0..<100 {
                 let z = r.next(0.8, 1.9)
                 b.ctx.setFillColor(UIColor(white: 1, alpha: r.next(0.3, 0.95)).cgColor)
-                b.ctx.fillEllipse(in: CGRect(x: r.next(0, 410), y: r.next(0, 502), width: 2 * z, height: 2 * z))
+                b.ctx.fillDot(in: CGRect(x: r.next(0, 410), y: r.next(0, 502), width: 2 * z, height: 2 * z))
             }
             // o günkü gerçek evre; kraterler yalnız aydınlık yüzü koyultur
             let m = Gallery.moonDisk(192, Gallery.moonPhase())
             m.ctx.setBlendMode(.multiply)
-            m.ctx.setFillColor(color(0xF3EFE0).cgColor); m.ctx.fillEllipse(in: CGRect(x: 0.5, y: 0.5, width: 191, height: 191))
+            m.ctx.setFillColor(color(0xF3EFE0).cgColor); m.ctx.fillDot(in: CGRect(x: 0.5, y: 0.5, width: 191, height: 191))
             let spots: [(CGFloat, CGFloat, CGFloat)] = [(62, 66, 21), (130, 52, 13), (112, 112, 25), (44, 118, 12), (154, 92, 10), (88, 34, 8), (76, 148, 14), (142, 142, 9)]
             for q in spots {
-                m.ctx.setFillColor(color(0xD9D4C2).cgColor); m.ctx.fillEllipse(in: CGRect(x: q.0 - q.2, y: q.1 - q.2, width: 2 * q.2, height: 2 * q.2))
-                m.ctx.setFillColor(color(0xF0EDE2).cgColor); m.ctx.fillEllipse(in: CGRect(x: q.0 - q.2 * 0.55, y: q.1 - q.2 * 0.5, width: 1.2 * q.2, height: 1.2 * q.2))
+                m.ctx.setFillColor(color(0xD9D4C2).cgColor); m.ctx.fillDot(in: CGRect(x: q.0 - q.2, y: q.1 - q.2, width: 2 * q.2, height: 2 * q.2))
+                m.ctx.setFillColor(color(0xF0EDE2).cgColor); m.ctx.fillDot(in: CGRect(x: q.0 - q.2 * 0.55, y: q.1 - q.2 * 0.5, width: 1.2 * q.2, height: 1.2 * q.2))
             }
             m.ctx.setBlendMode(.normal)
             b.draw(m, 109, 26)
@@ -343,7 +343,7 @@ extension Glass {
             let x = CGFloat(55 + i * 50), on = i == t.dow
             if on {
                 c.setFillColor(UIColor(white: 1, alpha: 0.93).cgColor)
-                c.addPath(UIBezierPath(roundedRect: CGRect(x: x - 23, y: 227, width: 46, height: 80), cornerRadius: 23).cgPath); c.fillPath()
+                c.fillPart(UIBezierPath(roundedRect: CGRect(x: x - 23, y: 227, width: 46, height: 80), cornerRadius: 23))
             }
             let ink = on ? color(0x1B2233) : UIColor.white
             let day = cal.component(.day, from: cal.date(byAdding: .day, value: i - t.dow, to: now) ?? now)
@@ -368,7 +368,7 @@ extension Glass {
         ticks(k.bg, cx: CGFloat(cx), cy: CGFloat(cy), outer: 168, short: (18, 6), long: (28, 11))
         for y in [120, 286] {
             let r = CGRect(x: cx - 39, y: y - 39, width: 78, height: 78)
-            k.bg.ctx.setFillColor(UIColor(white: 1, alpha: 0.10).cgColor); k.bg.ctx.fillEllipse(in: r)
+            k.bg.ctx.setFillColor(UIColor(white: 1, alpha: 0.10).cgColor); k.bg.ctx.fillDot(in: r)
             k.bg.ctx.setStrokeColor(UIColor(white: 1, alpha: 0.5).cgColor); k.bg.ctx.setLineWidth(1.5); k.bg.ctx.strokeEllipse(in: r)
         }
         k.icon(32, cx, 105)

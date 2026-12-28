@@ -47,7 +47,7 @@ extension Gallery {
         let hc = CGPoint(x: 262, y: 158), R: CGFloat = 132
         // kadran zemini ve çentikler
         c.setFillColor(col(28, 28, 30).cgColor)
-        c.fillEllipse(in: CGRect(x: hc.x - R, y: hc.y - R, width: 2 * R, height: 2 * R))
+        c.fillDot(in: CGRect(x: hc.x - R, y: hc.y - R, width: 2 * R, height: 2 * R))
         c.setLineCap(.round)
         for i in 0..<60 {
             let (dx, dy) = ang(CGFloat(i) * 6)
@@ -59,7 +59,7 @@ extension Gallery {
         }
         // sol daireler
         let c1 = CGPoint(x: 66, y: 78), c2 = CGPoint(x: 66, y: 204), cr: CGFloat = 52
-        for p in [c1, c2] { c.setFillColor(disc.cgColor); c.fillEllipse(in: CGRect(x: p.x - cr, y: p.y - cr, width: 2 * cr, height: 2 * cr)) }
+        for p in [c1, c2] { c.setFillColor(disc.cgColor); c.fillDot(in: CGRect(x: p.x - cr, y: p.y - cr, width: 2 * cr, height: 2 * cr)) }
         // yağış başlığı ve saatlik sütunlar
         let hrs = hourlyRain(5)
         let p0 = hrs.first?.1 ?? 0
@@ -107,8 +107,8 @@ extension Gallery {
             L.items.last!.x = Int(hc.x); L.items.last!.y = Int(hc.y)
         }
         let capB = Bitmap(12, 12)
-        capB.ctx.setFillColor(red.cgColor); capB.ctx.fillEllipse(in: CGRect(x: 0, y: 0, width: 12, height: 12))
-        capB.ctx.setFillColor(UIColor.black.cgColor); capB.ctx.fillEllipse(in: CGRect(x: 4, y: 4, width: 4, height: 4))
+        capB.ctx.setFillColor(red.cgColor); capB.ctx.fillDot(in: CGRect(x: 0, y: 0, width: 12, height: 12))
+        capB.ctx.setFillColor(UIColor.black.cgColor); capB.ctx.fillDot(in: CGRect(x: 4, y: 4, width: 4, height: 4))
         L.items.append(Renderer.Item(4, [capB], Int(hc.x) - 6, Int(hc.y) - 6))
         L.wxTimeY = 300
         L.wxTimeSmall = true
@@ -213,7 +213,7 @@ extension Gallery {
         // alt kart: üç sütun
         let low = CGRect(x: 14, y: 330, width: CGFloat(W) - 28, height: 146)
         c.setFillColor(col(30, 36, 50).cgColor)
-        c.addPath(UIBezierPath(roundedRect: low, cornerRadius: 22).cgPath); c.fillPath()
+        c.fillPart(UIBezierPath(roundedRect: low, cornerRadius: 22))
         let cw = low.width / 3
         c.setStrokeColor(UIColor(white: 1, alpha: 0.16).cgColor); c.setLineWidth(1.5)
         for k in 1...2 { let x = low.minX + cw * CGFloat(k); c.move(to: CGPoint(x: x, y: low.minY + 22)); c.addLine(to: CGPoint(x: x, y: low.maxY - 22)); c.strokePath() }

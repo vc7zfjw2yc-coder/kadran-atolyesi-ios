@@ -86,9 +86,9 @@ extension Gallery {
         c.setFillColor(red.cgColor); c.fill(CGRect(x: 0, y: 0, width: W, height: H))
         // hilal ve yıldız (bayrak oranlarıyla)
         let cc = CGPoint(x: 150, y: 132), r1: CGFloat = 49
-        c.setFillColor(UIColor.white.cgColor); c.fillEllipse(in: CGRect(x: cc.x - r1, y: cc.y - r1, width: 2 * r1, height: 2 * r1))
+        c.setFillColor(UIColor.white.cgColor); c.fillDot(in: CGRect(x: cc.x - r1, y: cc.y - r1, width: 2 * r1, height: 2 * r1))
         let ic = CGPoint(x: cc.x + r1 * 0.25, y: cc.y), r2 = r1 * 0.8
-        c.setFillColor(red.cgColor); c.fillEllipse(in: CGRect(x: ic.x - r2, y: ic.y - r2, width: 2 * r2, height: 2 * r2))
+        c.setFillColor(red.cgColor); c.fillDot(in: CGRect(x: ic.x - r2, y: ic.y - r2, width: 2 * r2, height: 2 * r2))
         let sc = CGPoint(x: ic.x + r2 + r1 * 0.33, y: cc.y), sr = r1 * 0.5
         var pts: [CGPoint] = []
         for k in 0..<10 {

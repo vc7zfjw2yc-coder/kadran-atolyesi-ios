@@ -187,8 +187,8 @@ enum Gallery {
         Analog.addHand(&L, minute, minute.w / 2, minuteLen, DataType.handMinute, m * 6)
         if let s2 = second { Analog.addHand(&L, s2, s2.w / 2, secondLen, DataType.handSecond, sc * 6) }
         let capB = Bitmap(20, 20)
-        capB.ctx.setFillColor(cap.cgColor); capB.ctx.fillEllipse(in: CGRect(x: 0, y: 0, width: 20, height: 20))
-        capB.ctx.setFillColor(UIColor(white: 0.1, alpha: 1).cgColor); capB.ctx.fillEllipse(in: CGRect(x: 7, y: 7, width: 6, height: 6))
+        capB.ctx.setFillColor(cap.cgColor); capB.ctx.fillDot(in: CGRect(x: 0, y: 0, width: 20, height: 20))
+        capB.ctx.setFillColor(UIColor(white: 0.1, alpha: 1).cgColor); capB.ctx.fillDot(in: CGRect(x: 7, y: 7, width: 6, height: 6))
         L.items.append(Renderer.Item(4, [capB], CX - 10, CY - 10))
     }
 
@@ -248,7 +248,7 @@ enum Gallery {
         let c = bg.ctx
         c.setShadow(offset: .zero, blur: 14, color: col(255, 60, 170).cgColor)
         c.setStrokeColor(col(255, 120, 200).cgColor); c.setLineWidth(4)
-        c.addPath(UIBezierPath(roundedRect: CGRect(x: 26, y: 26, width: W - 52, height: H - 52), cornerRadius: 40).cgPath); c.strokePath()
+        c.strokePart(UIBezierPath(roundedRect: CGRect(x: 26, y: 26, width: W - 52, height: H - 52), cornerRadius: 40))
         c.setShadow(offset: .zero, blur: 0, color: nil)
         var L = Renderer.Layout(bg: bg)
         let ck = clk(3, max(110, min(160, s.size)), W - 80, col(180, 250, 255), col(120, 230, 255), glow: col(0, 220, 255), colon: col(255, 120, 200))
@@ -281,9 +281,9 @@ enum Gallery {
         let c = bg.ctx
         let panel = CGRect(x: 22, y: 110, width: W - 44, height: 230)
         c.setFillColor(col(152, 172, 122).cgColor)
-        c.addPath(UIBezierPath(roundedRect: panel, cornerRadius: 18).cgPath); c.fillPath()
+        c.fillPart(UIBezierPath(roundedRect: panel, cornerRadius: 18))
         c.setStrokeColor(col(70, 80, 60).cgColor); c.setLineWidth(4)
-        c.addPath(UIBezierPath(roundedRect: panel.insetBy(dx: 2, dy: 2), cornerRadius: 16).cgPath); c.strokePath()
+        c.strokePart(UIBezierPath(roundedRect: panel.insetBy(dx: 2, dy: 2), cornerRadius: 16))
         var L = Renderer.Layout(bg: bg)
         let dark = col(34, 44, 26)
         let ck = clk(4, 120, Int(panel.width) - 40, dark, dark)
@@ -325,7 +325,7 @@ enum Gallery {
             let x = CGFloat(CX) + dx * r, y = CGFloat(CY) + dy * r
             if i == 0 { poly(c, [(x, y + 16), (x - 14, y - 12), (x + 14, y - 12)], lume) }
             else if i % 3 == 0 { c.saveGState(); c.translateBy(x: x, y: y); c.rotate(by: CGFloat(i) * .pi / 6); c.setFillColor(lume.cgColor); c.fill(CGRect(x: -6, y: -16, width: 12, height: 32)); c.restoreGState() }
-            else { c.setFillColor(lume.cgColor); c.fillEllipse(in: CGRect(x: x - 9, y: y - 9, width: 18, height: 18)) }
+            else { c.setFillColor(lume.cgColor); c.fillDot(in: CGRect(x: x - 9, y: y - 9, width: 18, height: 18)) }
         }
         text(bg, "DALGIÇ 200m", 2, 15, UIColor(white: 1, alpha: 0.7), cx: CGFloat(CX), cy: CGFloat(CY) + 70)
         var L = Renderer.Layout(bg: bg)
@@ -379,7 +379,7 @@ enum Gallery {
         }
         poly(c, [(CGFloat(CX), CGFloat(CY) - 132), (CGFloat(CX) - 18, CGFloat(CY) - 168), (CGFloat(CX) + 18, CGFloat(CY) - 168)], .white)
         c.setFillColor(UIColor.white.cgColor)
-        c.fillEllipse(in: CGRect(x: CX - 30, y: CY - 176, width: 7, height: 7)); c.fillEllipse(in: CGRect(x: CX + 23, y: CY - 176, width: 7, height: 7))
+        c.fillDot(in: CGRect(x: CX - 30, y: CY - 176, width: 7, height: 7)); c.fillDot(in: CGRect(x: CX + 23, y: CY - 176, width: 7, height: 7))
         text(bg, "PİLOT", 1, 16, UIColor(white: 1, alpha: 0.6), cx: CGFloat(CX), cy: CGFloat(CY) - 70)
         var L = Renderer.Layout(bg: bg)
         if s.date { Analog.dateWindow(&L, s, CX - 60, CY + 60) }
@@ -415,8 +415,8 @@ enum Gallery {
         text(bg, tacho ? "x1000 d/dk" : "km/s", 2, 17, UIColor(white: 1, alpha: 0.6), cx: CGFloat(CX), cy: CGFloat(CY) - 64)
         // dijital ekran
         let lcd = CGRect(x: CX - 90, y: CY + 52, width: 180, height: 70)
-        c.setFillColor(col(6, 8, 12).cgColor); c.addPath(UIBezierPath(roundedRect: lcd, cornerRadius: 12).cgPath); c.fillPath()
-        c.setStrokeColor(acc.withAlphaComponent(0.6).cgColor); c.setLineWidth(2); c.addPath(UIBezierPath(roundedRect: lcd, cornerRadius: 12).cgPath); c.strokePath()
+        c.setFillColor(col(6, 8, 12).cgColor); c.fillPart(UIBezierPath(roundedRect: lcd, cornerRadius: 12))
+        c.setStrokeColor(acc.withAlphaComponent(0.6).cgColor); c.setLineWidth(2); c.strokePart(UIBezierPath(roundedRect: lcd, cornerRadius: 12))
         var L = Renderer.Layout(bg: bg)
         let ck = clk(4, 44, Int(lcd.width) - 24, acc, acc)
         putClock(&L, ck, Int(lcd.midY) - ck.dh / 2)
@@ -508,7 +508,7 @@ enum Gallery {
             let lc = CGPoint(x: CGFloat(gw) / 2, y: CGFloat(gh) - 20)
             b.ctx.setStrokeColor(col(255, 80, 60).cgColor); b.ctx.setLineWidth(6); b.ctx.setLineCap(.round)
             b.ctx.move(to: lc); b.ctx.addLine(to: CGPoint(x: lc.x + cos(a) * (R - 10), y: lc.y + sin(a) * (R - 10))); b.ctx.strokePath()
-            b.ctx.setFillColor(UIColor(white: 0.85, alpha: 1).cgColor); b.ctx.fillEllipse(in: CGRect(x: lc.x - 12, y: lc.y - 12, width: 24, height: 24))
+            b.ctx.setFillColor(UIColor(white: 0.85, alpha: 1).cgColor); b.ctx.fillDot(in: CGRect(x: lc.x - 12, y: lc.y - 12, width: 24, height: 24))
             return b
         }
         L.items.append(Renderer.Item(5, needles, gx, gy, type: Templates.gaugeBattery, sample: 8))

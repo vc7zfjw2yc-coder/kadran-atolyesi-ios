@@ -143,12 +143,12 @@ enum Coach {
         let tp = d.item(right, base, Weather.typeTemp, Align.right, now)
         let minus = Bitmap(d.w, d.h)
         minus.ctx.setFillColor(soft.cgColor)
-        minus.ctx.addPath(UIBezierPath(roundedRect: CGRect(x: CGFloat(d.w) * 0.2, y: CGFloat(d.up) - f.capHeight * 0.5 - 1.5, width: CGFloat(d.w) * 0.6, height: 3), cornerRadius: 1.5).cgPath); minus.ctx.fillPath()
+        minus.ctx.fillPart(UIBezierPath(roundedRect: CGRect(x: CGFloat(d.w) * 0.2, y: CGFloat(d.up) - f.capHeight * 0.5 - 1.5, width: CGFloat(d.w) * 0.6, height: 3), cornerRadius: 1.5))
         tp.minus = minus
         L.items.append(tp)
         Renderer.drawText(bg, "°", f, CGFloat(right), CGFloat(base), soft)
         c.setStrokeColor(soft.cgColor); c.setLineWidth(2.6)
-        c.addPath(UIBezierPath(roundedRect: CGRect(x: 217, y: 57, width: 38, height: 20), cornerRadius: 6).cgPath); c.strokePath()
+        c.strokePart(UIBezierPath(roundedRect: CGRect(x: 217, y: 57, width: 38, height: 20), cornerRadius: 6))
         Draw.fill(c, UIBezierPath(roundedRect: CGRect(x: 258, y: 63, width: 3.5, height: 8), cornerRadius: 1.5), soft)
         L.items.append(Renderer.Item(5, (0...10).map { (i: Int) -> Bitmap in
             let q = Bitmap(28, 10)

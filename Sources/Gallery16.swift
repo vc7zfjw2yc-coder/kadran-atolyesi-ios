@@ -74,7 +74,7 @@ extension Gallery {
         c.setFillColor(color.cgColor)
         c.fill(CGRect(x: CGFloat(w) * 0.3, y: 0.5, width: CGFloat(w) * 0.4, height: capH + 1))
         c.setStrokeColor(color.cgColor); c.setLineWidth(2)
-        c.addPath(UIBezierPath(roundedRect: body, cornerRadius: 2.5).cgPath); c.strokePath()
+        c.strokePart(UIBezierPath(roundedRect: body, cornerRadius: 2.5))
         let n = Int((level * 3).rounded())
         let inner = body.insetBy(dx: 3, dy: 3)
         let segH = (inner.height - 4) / 3
@@ -169,7 +169,7 @@ extension Gallery {
         }
         let ha = end * .pi / 180
         c.setFillColor(col(60, 160, 255).cgColor)
-        c.fillEllipse(in: CGRect(x: cen.x + cos(ha) * R - lw / 2, y: cen.y + sin(ha) * R - lw / 2, width: lw, height: lw))
+        c.fillDot(in: CGRect(x: cen.x + cos(ha) * R - lw / 2, y: cen.y + sin(ha) * R - lw / 2, width: lw, height: lw))
         // şehir
         text(bg, e.city, 2, 17, blue, cx: CGFloat(CX), cy: 86)
         // en yüksek / en düşük (gönderirken)
@@ -246,7 +246,7 @@ extension Gallery {
                 // yuvarlak uçlar
                 for (a, cc) in [(a0, c0), (a0 + end, c1)] {
                     c.setFillColor(cc.cgColor)
-                    c.fillEllipse(in: CGRect(x: cen.x + cos(a) * r - lw / 2, y: cen.y + sin(a) * r - lw / 2, width: lw, height: lw))
+                    c.fillDot(in: CGRect(x: cen.x + cos(a) * r - lw / 2, y: cen.y + sin(a) * r - lw / 2, width: lw, height: lw))
                 }
             }
             return b
@@ -310,7 +310,7 @@ extension Gallery {
         // alttaki orta daire ve yazılar
         let xs = [84, 208, 332], ry = 420, d = 100
         c.setFillColor(col(70, 18, 14).cgColor)
-        c.fillEllipse(in: CGRect(x: xs[1] - 48, y: ry - 48, width: 96, height: 96))
+        c.fillDot(in: CGRect(x: xs[1] - 48, y: ry - 48, width: 96, height: 96))
         text(bg, "adım", 2, 14, col(170, 170, 170), cx: CGFloat(xs[0]), cy: CGFloat(ry + 38))
         text(bg, "kcal", 2, 14, col(170, 170, 170), cx: CGFloat(xs[1]), cy: CGFloat(ry + 30))
         text(bg, "pil", 2, 14, col(170, 170, 170), cx: CGFloat(xs[2]), cy: CGFloat(ry + 38))
@@ -344,7 +344,7 @@ extension Gallery {
         c.setFillColor(color.cgColor)
         c.fill(CGRect(x: cx - 1.5, y: piv - stem, width: 3, height: stem))
         let bar = CGRect(x: cx - width / 2, y: 2, width: width, height: piv - stem - 2)
-        c.addPath(UIBezierPath(roundedRect: bar, cornerRadius: width / 2).cgPath); c.fillPath()
+        c.fillPart(UIBezierPath(roundedRect: bar, cornerRadius: width / 2))
         return b
     }
 
@@ -389,7 +389,7 @@ extension Gallery {
             let x = x0 + cw * (CGFloat(k % 7) + 0.5), y = top + rh * (CGFloat(k / 7) + 0.5)
             if d == today {
                 let rr = min(rh / 2 + 1, 15)
-                c.setFillColor(red.cgColor); c.fillEllipse(in: CGRect(x: x - rr, y: y - rr, width: rr * 2, height: rr * 2))
+                c.setFillColor(red.cgColor); c.fillDot(in: CGRect(x: x - rr, y: y - rr, width: rr * 2, height: rr * 2))
             }
             text(bg, "\(d)", 2, rh < 25 ? 19 : 21, .white, cx: x, cy: y)
         }
@@ -410,8 +410,8 @@ extension Gallery {
         }
         // göbek: altın halka, ortası siyah
         let capB = Bitmap(16, 16)
-        capB.ctx.setFillColor(gold.cgColor); capB.ctx.fillEllipse(in: CGRect(x: 0, y: 0, width: 16, height: 16))
-        capB.ctx.setFillColor(UIColor.black.cgColor); capB.ctx.fillEllipse(in: CGRect(x: 5, y: 5, width: 6, height: 6))
+        capB.ctx.setFillColor(gold.cgColor); capB.ctx.fillDot(in: CGRect(x: 0, y: 0, width: 16, height: 16))
+        capB.ctx.setFillColor(UIColor.black.cgColor); capB.ctx.fillDot(in: CGRect(x: 5, y: 5, width: 6, height: 6))
         L.items.append(Renderer.Item(4, [capB], Int(hc.x) - 8, Int(hc.y) - 8))
         return L
     }
@@ -429,25 +429,25 @@ extension Gallery {
         // en yüksek / en düşük (gönderirken)
         if e.hasLoHi { leftText(bg, "\(e.hi)°/\(e.lo)°", 2, 30, soft, x: 252, cy: 52) }
         // kişi düğmesi
-        c.setFillColor(col(60, 120, 230).cgColor); c.fillEllipse(in: CGRect(x: 58, y: 89, width: 72, height: 72))
+        c.setFillColor(col(60, 120, 230).cgColor); c.fillDot(in: CGRect(x: 58, y: 89, width: 72, height: 72))
         c.setStrokeColor(col(150, 190, 255).cgColor); c.setLineWidth(4); c.strokeEllipse(in: CGRect(x: 60, y: 91, width: 68, height: 68))
         sym(bg, "person.fill", 30, .white, cx: 94, cy: 125)
         // telefon düğmesi
-        c.setFillColor(col(70, 200, 80).cgColor); c.fillEllipse(in: CGRect(x: 148, y: 89, width: 72, height: 72))
+        c.setFillColor(col(70, 200, 80).cgColor); c.fillDot(in: CGRect(x: 148, y: 89, width: 72, height: 72))
         sym(bg, "phone.fill", 30, .white, cx: 184, cy: 125)
         // müzik kartı
         let pill = CGRect(x: 236, y: 98, width: 160, height: 54)
         c.setFillColor(UIColor(white: 1, alpha: 0.16).cgColor)
-        c.addPath(UIBezierPath(roundedRect: pill, cornerRadius: 27).cgPath); c.fillPath()
+        c.fillPart(UIBezierPath(roundedRect: pill, cornerRadius: 27))
         leftText(bg, "Müzik", 2, 16, .white, x: 250, cy: 116)
         leftText(bg, "Çalmıyor", 2, 15, soft, x: 250, cy: 136)
-        c.setFillColor(col(232, 80, 95).cgColor); c.fillEllipse(in: CGRect(x: 342, y: 99, width: 52, height: 52))
+        c.setFillColor(col(232, 80, 95).cgColor); c.fillDot(in: CGRect(x: 342, y: 99, width: 52, height: 52))
         c.setFillColor(UIColor.white.cgColor)
         c.move(to: CGPoint(x: 362, y: 113)); c.addLine(to: CGPoint(x: 380, y: 125)); c.addLine(to: CGPoint(x: 362, y: 137)); c.closePath(); c.fillPath()
         // tarih ve hafta kartı
         let card = CGRect(x: 14, y: 172, width: CGFloat(W) - 28, height: 196)
         c.setFillColor(UIColor(white: 1, alpha: 0.13).cgColor)
-        c.addPath(UIBezierPath(roundedRect: card, cornerRadius: 30).cgPath); c.fillPath()
+        c.fillPart(UIBezierPath(roundedRect: card, cornerRadius: 30))
         let cal = Calendar(identifier: .gregorian), now = Date()
         let t = Templates.now()
         text(bg, "\(t.day) \(fullMonthsTitle[t.month]) \(cal.component(.year, from: now))", 1, 28, .white, cx: CGFloat(CX), cy: 204)
@@ -463,7 +463,7 @@ extension Gallery {
             }
             text(bg, "\(cal.component(.day, from: d))", 1, 27, .white, cx: x, cy: 278)
             let dot: UIColor = CalMarks.get(d).map { CalMarks.uiColor($0) } ?? col(70, 150, 255)
-            c.setFillColor(dot.cgColor); c.fillEllipse(in: CGRect(x: x - 4, y: 318, width: 8, height: 8))
+            c.setFillColor(dot.cgColor); c.fillDot(in: CGRect(x: x - 4, y: 318, width: 8, height: 8))
         }
         // alt: bugünün işareti (Takvim işaretlerinden), yoksa boş gün
         let mark = CalMarks.get(now).map { CalMarks.types[min($0, CalMarks.types.count - 1)].name }
@@ -563,8 +563,8 @@ extension Gallery {
         Analog.addHand(&L, secB, secB.w / 2, secLen, DataType.handSecond, sc * 6)
         // göbek: sarı halka, ortası siyah
         let capB = Bitmap(14, 14)
-        capB.ctx.setFillColor(yel.cgColor); capB.ctx.fillEllipse(in: CGRect(x: 0, y: 0, width: 14, height: 14))
-        capB.ctx.setFillColor(UIColor.black.cgColor); capB.ctx.fillEllipse(in: CGRect(x: 4, y: 4, width: 6, height: 6))
+        capB.ctx.setFillColor(yel.cgColor); capB.ctx.fillDot(in: CGRect(x: 0, y: 0, width: 14, height: 14))
+        capB.ctx.setFillColor(UIColor.black.cgColor); capB.ctx.fillDot(in: CGRect(x: 4, y: 4, width: 6, height: 6))
         L.items.append(Renderer.Item(4, [capB], CX - 7, CY - 7))
         return L
     }
@@ -640,7 +640,7 @@ extension Gallery {
         }
         // sağ alt alt kadran: rüzgâr
         let wc = CGPoint(x: 286, y: 334)
-        c.setFillColor(col(38, 40, 46).cgColor); c.fillEllipse(in: CGRect(x: wc.x - 44, y: wc.y - 44, width: 88, height: 88))
+        c.setFillColor(col(38, 40, 46).cgColor); c.fillDot(in: CGRect(x: wc.x - 44, y: wc.y - 44, width: 88, height: 88))
         text(bg, e.wdir.isEmpty ? "RÜZGÂR" : e.wdir, 2, 15, cyan, cx: wc.x, cy: wc.y - 24)
         text(bg, e.wind >= 0 ? "\(e.wind)" : "-", 1, 30, .white, cx: wc.x, cy: wc.y + 2)
         text(bg, "KM/SA", 1, 12, .white, cx: wc.x, cy: wc.y + 26)
@@ -693,8 +693,8 @@ extension Gallery {
         Analog.addHand(&L, minB, minB.w / 2, 160, DataType.handMinute, m * 6)
         Analog.addHand(&L, secB, secB.w / 2, secLen, DataType.handSecond, sec * 6)
         let capB = Bitmap(16, 16)
-        capB.ctx.setFillColor(UIColor.white.cgColor); capB.ctx.fillEllipse(in: CGRect(x: 0, y: 0, width: 16, height: 16))
-        capB.ctx.setFillColor(red.cgColor); capB.ctx.fillEllipse(in: CGRect(x: 5, y: 5, width: 6, height: 6))
+        capB.ctx.setFillColor(UIColor.white.cgColor); capB.ctx.fillDot(in: CGRect(x: 0, y: 0, width: 16, height: 16))
+        capB.ctx.setFillColor(red.cgColor); capB.ctx.fillDot(in: CGRect(x: 5, y: 5, width: 6, height: 6))
         L.items.append(Renderer.Item(4, [capB], CX - 8, CY - 8))
         return L
     }
@@ -714,17 +714,17 @@ extension Gallery {
         c.setFillColor(land.cgColor)
         let blobs: [(CGFloat, CGFloat, CGFloat, CGFloat)] = [(-0.55, -0.45, 0.5, 0.35), (-0.25, -0.1, 0.35, 0.55), (0.15, -0.55, 0.6, 0.3), (0.3, 0.1, 0.35, 0.45), (-0.6, 0.35, 0.3, 0.25)]
         for (x, y, w, h) in blobs {
-            c.fillEllipse(in: CGRect(x: cen.x + x * r, y: cen.y + y * r, width: w * r, height: h * r))
+            c.fillDot(in: CGRect(x: cen.x + x * r, y: cen.y + y * r, width: w * r, height: h * r))
         }
         if !night {
             c.setFillColor(UIColor(white: 1, alpha: 0.55).cgColor)
-            c.fillEllipse(in: CGRect(x: cen.x - 0.2 * r, y: cen.y - 0.95 * r, width: 0.5 * r, height: 0.18 * r))
-            c.fillEllipse(in: CGRect(x: cen.x + 0.1 * r, y: cen.y + 0.55 * r, width: 0.45 * r, height: 0.15 * r))
+            c.fillDot(in: CGRect(x: cen.x - 0.2 * r, y: cen.y - 0.95 * r, width: 0.5 * r, height: 0.18 * r))
+            c.fillDot(in: CGRect(x: cen.x + 0.1 * r, y: cen.y + 0.55 * r, width: 0.45 * r, height: 0.15 * r))
         }
         c.restoreGState()
         if night {
             c.setFillColor(col(80, 230, 230).cgColor)
-            c.fillEllipse(in: CGRect(x: cen.x + r + 2, y: cen.y - 3, width: 6, height: 6))
+            c.fillDot(in: CGRect(x: cen.x + r + 2, y: cen.y - 3, width: 6, height: 6))
         }
     }
 
@@ -741,7 +741,7 @@ extension Gallery {
         if let m = mark {
             let a = st + span * max(0, min(1, m))
             let p = CGPoint(x: cen.x + cos(a) * r, y: cen.y + sin(a) * r)
-            c.setFillColor(UIColor.black.cgColor); c.fillEllipse(in: CGRect(x: p.x - lw * 0.8, y: p.y - lw * 0.8, width: lw * 1.6, height: lw * 1.6))
+            c.setFillColor(UIColor.black.cgColor); c.fillDot(in: CGRect(x: p.x - lw * 0.8, y: p.y - lw * 0.8, width: lw * 1.6, height: lw * 1.6))
             c.setStrokeColor(UIColor.white.cgColor); c.setLineWidth(2)
             c.strokeEllipse(in: CGRect(x: p.x - lw * 0.6, y: p.y - lw * 0.6, width: lw * 1.2, height: lw * 1.2))
         }
@@ -776,7 +776,7 @@ extension Gallery {
         let e = wxExtra()
         let red = col(250, 70, 60), cyan = col(90, 210, 240)
         // üst ortada kırmızı nokta
-        c.setFillColor(red.cgColor); c.fillEllipse(in: CGRect(x: CGFloat(CX) - 5, y: 10, width: 10, height: 10))
+        c.setFillColor(red.cgColor); c.fillDot(in: CGRect(x: CGFloat(CX) - 5, y: 10, width: 10, height: 10))
         // gece küresi
         globe(bg, CGPoint(x: 58, y: 110), 34, night: true)
         // hava satırı: en yüksek / en düşük
@@ -807,7 +807,7 @@ extension Gallery {
         }
         // pusula (rüzgâr yönü)
         let pc = CGPoint(x: CGFloat(CX), y: ry)
-        c.setFillColor(col(30, 32, 36).cgColor); c.fillEllipse(in: CGRect(x: pc.x - 46, y: pc.y - 46, width: 92, height: 92))
+        c.setFillColor(col(30, 32, 36).cgColor); c.fillDot(in: CGRect(x: pc.x - 46, y: pc.y - 46, width: 92, height: 92))
         c.setStrokeColor(UIColor(white: 1, alpha: 0.6).cgColor); c.setLineWidth(1.2)
         for i in 0..<36 {
             let (dx, dy) = ang(CGFloat(i) * 10)
@@ -880,7 +880,7 @@ extension Gallery {
         let e = wxExtra()
         let red = col(250, 70, 60), blue = col(110, 170, 255)
         // üst ortada kırmızı nokta
-        c.setFillColor(red.cgColor); c.fillEllipse(in: CGRect(x: CGFloat(CX) - 9, y: 6, width: 18, height: 18))
+        c.setFillColor(red.cgColor); c.fillDot(in: CGRect(x: CGFloat(CX) - 9, y: 6, width: 18, height: 18))
         c.setFillColor(UIColor.white.cgColor)
         for (k, hgt) in [CGFloat(5), 8, 6].enumerated() { c.fill(CGRect(x: CGFloat(CX) - 4.5 + CGFloat(k) * 3.2, y: 19 - hgt, width: 2, height: hgt)) }
         // gündüz küresi
@@ -888,7 +888,7 @@ extension Gallery {
         // takvim kartı
         let card = CGRect(x: 10, y: 168, width: CGFloat(W) - 20, height: 168)
         c.setFillColor(col(26, 26, 30).cgColor)
-        c.addPath(UIBezierPath(roundedRect: card, cornerRadius: 24).cgPath); c.fillPath()
+        c.fillPart(UIBezierPath(roundedRect: card, cornerRadius: 24))
         let mark = CalMarks.get(Date()).map { CalMarks.types[min($0, CalMarks.types.count - 1)].name }
         leftText(bg, mark ?? "Başka etkinlik yok", 2, 27, .white, x: 26, cy: 252)
         leftText(bg, mark == nil ? "Günün boş" : "Tüm gün", 2, 27, blue, x: 26, cy: 294)
@@ -897,7 +897,7 @@ extension Gallery {
         let lc = CGPoint(x: 70, y: ry)
         rainbowGauge(bg, lc, 38, 6, hue0: 0.33, hue1: 0.0)
         let nc = CGPoint(x: CGFloat(CX), y: ry)
-        c.setFillColor(col(14, 20, 40).cgColor); c.fillEllipse(in: CGRect(x: nc.x - 46, y: nc.y - 46, width: 92, height: 92))
+        c.setFillColor(col(14, 20, 40).cgColor); c.fillDot(in: CGRect(x: nc.x - 46, y: nc.y - 46, width: 92, height: 92))
         c.setStrokeColor(blue.cgColor); c.setLineCap(.round)
         for i in 0..<12 {
             let (dx, dy) = ang(CGFloat(i) * 30)
@@ -945,7 +945,7 @@ extension Gallery {
         Analog.addHand(&L, mb, 3, 40, DataType.handMinute, m * 6)
         L.items.last!.x = Int(nc.x); L.items.last!.y = Int(nc.y)
         let capB = Bitmap(8, 8)
-        capB.ctx.setFillColor(gold.cgColor); capB.ctx.fillEllipse(in: CGRect(x: 0, y: 0, width: 8, height: 8))
+        capB.ctx.setFillColor(gold.cgColor); capB.ctx.fillDot(in: CGRect(x: 0, y: 0, width: 8, height: 8))
         L.items.append(Renderer.Item(4, [capB], Int(nc.x) - 4, Int(nc.y) - 4))
         return L
     }

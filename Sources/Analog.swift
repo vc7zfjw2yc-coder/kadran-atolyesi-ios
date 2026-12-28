@@ -56,7 +56,7 @@ enum Analog {
             c.setFillColor(col.cgColor)
             c.addPath(UIBezierPath(roundedRect: CGRect(x: fw / 2 - 2, y: 0, width: 4, height: fl + CGFloat(tail)), cornerRadius: 2).cgPath)
             c.fillPath()
-            c.fillEllipse(in: CGRect(x: 0, y: fl + CGFloat(tail) - fw, width: fw, height: fw))
+            c.fillDot(in: CGRect(x: 0, y: fl + CGFloat(tail) - fw, width: fw, height: fw))
         }
         return b
     }
@@ -80,8 +80,8 @@ enum Analog {
         addHand(&L, sb, sb.w / 2, sl, DataType.handSecond, sec * 6)
         // ortadaki kapak ibrelerin üstünde kalsın diye en sona eklenir
         let cap = Bitmap(18, 18)
-        cap.ctx.setFillColor(acc.cgColor); cap.ctx.fillEllipse(in: CGRect(x: 0, y: 0, width: 18, height: 18))
-        cap.ctx.setFillColor(UIColor(white: 0.08, alpha: 1).cgColor); cap.ctx.fillEllipse(in: CGRect(x: 5.5, y: 5.5, width: 7, height: 7))
+        cap.ctx.setFillColor(acc.cgColor); cap.ctx.fillDot(in: CGRect(x: 0, y: 0, width: 18, height: 18))
+        cap.ctx.setFillColor(UIColor(white: 0.08, alpha: 1).cgColor); cap.ctx.fillDot(in: CGRect(x: 5.5, y: 5.5, width: 7, height: 7))
         L.items.append(Renderer.Item(4, [cap], CX - 9, CY - 9))
     }
 

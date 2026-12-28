@@ -22,12 +22,12 @@ extension Gallery {
         (0...10).map { i in
             let b = Bitmap(w, h), c = b.ctx
             let r = CGFloat(min(w, h)) / 2
-            c.setFillColor(track.cgColor); c.addPath(UIBezierPath(roundedRect: CGRect(x: 0, y: 0, width: w, height: h), cornerRadius: r).cgPath); c.fillPath()
+            c.setFillColor(track.cgColor); c.fillPart(UIBezierPath(roundedRect: CGRect(x: 0, y: 0, width: w, height: h), cornerRadius: r))
             if i > 0 {
                 let k = CGFloat(i) / 10
                 let f = vertical ? CGRect(x: 0, y: CGFloat(h) * (1 - k), width: CGFloat(w), height: CGFloat(h) * k)
                                  : CGRect(x: 0, y: 0, width: CGFloat(w) * k, height: CGFloat(h))
-                c.setFillColor(color.cgColor); c.addPath(UIBezierPath(roundedRect: f, cornerRadius: min(r, min(f.width, f.height) / 2)).cgPath); c.fillPath()
+                c.setFillColor(color.cgColor); c.fillPart(UIBezierPath(roundedRect: f, cornerRadius: min(r, min(f.width, f.height) / 2)))
             }
             return b
         }
@@ -74,7 +74,7 @@ extension Gallery {
         }
         card(c, CGRect(x: W - 104, y: CY - 20, width: 60, height: 40), col(10, 10, 12), 8)
         c.setStrokeColor(acc.cgColor); c.setLineWidth(2)
-        c.addPath(UIBezierPath(roundedRect: CGRect(x: W - 104, y: CY - 20, width: 60, height: 40), cornerRadius: 8).cgPath); c.strokePath()
+        c.strokePart(UIBezierPath(roundedRect: CGRect(x: W - 104, y: CY - 20, width: 60, height: 40), cornerRadius: 8))
         bg.draw(Renderer.icon(0, 20, acc), CX - 10, CY - 112)
         bg.draw(Renderer.icon(2, 20, col(90, 230, 120)), CX - 10, CY + 72)
         var L = Renderer.Layout(bg: bg)
@@ -139,7 +139,7 @@ extension Gallery {
         let acc = Renderer.ui(s), pink = col(255, 60, 170)
         for (w, al) in [(14.0, 0.12), (8.0, 0.25), (3.0, 1.0)] {
             c.setStrokeColor(acc.withAlphaComponent(al).cgColor); c.setLineWidth(w)
-            c.addPath(UIBezierPath(roundedRect: CGRect(x: 14, y: 14, width: W - 28, height: H - 28), cornerRadius: 64).cgPath); c.strokePath()
+            c.strokePart(UIBezierPath(roundedRect: CGRect(x: 14, y: 14, width: W - 28, height: H - 28), cornerRadius: 64))
         }
         bg.draw(Renderer.icon(0, 26, acc), 44, 352)
         bg.draw(Renderer.icon(2, 26, pink), 44, 416)
@@ -247,7 +247,7 @@ extension Gallery {
         let bg = black(), c = bg.ctx
         let cols = [col(80, 200, 255), col(255, 90, 110), col(120, 230, 140)]
         let ys = [326, 382, 438]
-        for (k, y) in ys.enumerated() { c.setFillColor(cols[k].cgColor); c.fillEllipse(in: CGRect(x: 34, y: y - 7, width: 14, height: 14)) }
+        for (k, y) in ys.enumerated() { c.setFillColor(cols[k].cgColor); c.fillDot(in: CGRect(x: 34, y: y - 7, width: 14, height: 14)) }
         var L = Renderer.Layout(bg: bg)
         dayDate(&L, 34, 60, 26, UIColor(white: 1, alpha: 0.7))
         let ck = clk(3, 150, W - 60, .white, .white)

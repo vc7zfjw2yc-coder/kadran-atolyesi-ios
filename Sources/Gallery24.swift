@@ -224,10 +224,10 @@ extension Gallery {
         c.setFillColor(col(11, 20, 55).cgColor); c.fill(CGRect(x: 0, y: 0, width: W, height: H))
         c.setFillColor(UIColor.white.cgColor)
         for p in [(56, 75), (113, 38), (188, 94), (75, 188), (368, 207), (38, 320), (357, 357)] {
-            c.fillEllipse(in: CGRect(x: p.0 - 2, y: p.1 - 2, width: 4, height: 4))
+            c.fillDot(in: CGRect(x: p.0 - 2, y: p.1 - 2, width: 4, height: 4))
         }
-        c.setFillColor(col(254, 249, 195).cgColor); c.fillEllipse(in: CGRect(x: 301 - 41, y: 102 - 41, width: 82, height: 82))
-        c.setFillColor(col(11, 20, 55).cgColor); c.fillEllipse(in: CGRect(x: 320 - 38, y: 90 - 38, width: 76, height: 76))
+        c.setFillColor(col(254, 249, 195).cgColor); c.fillDot(in: CGRect(x: 301 - 41, y: 102 - 41, width: 82, height: 82))
+        c.setFillColor(col(11, 20, 55).cgColor); c.fillDot(in: CGRect(x: 320 - 38, y: 90 - 38, width: 76, height: 76))
         let lav = col(199, 210, 254)
         var L = Renderer.Layout(bg: bg)
         let ck = whiteClock(80, 300, col(224, 231, 255))
@@ -268,8 +268,8 @@ extension Gallery {
     static func htRainy(_ s: Design) -> Renderer.Layout {
         let bg = Bitmap(W, H), c = bg.ctx
         c.setFillColor(col(30, 41, 59).cgColor); c.fill(CGRect(x: 0, y: 0, width: W, height: H))
-        c.setFillColor(col(100, 116, 139).cgColor); c.fillEllipse(in: CGRect(x: 150 - 94, y: 113 - 41, width: 188, height: 82))
-        c.setFillColor(col(148, 163, 184).cgColor); c.fillEllipse(in: CGRect(x: 244 - 83, y: 98 - 45, width: 166, height: 90))
+        c.setFillColor(col(100, 116, 139).cgColor); c.fillDot(in: CGRect(x: 150 - 94, y: 113 - 41, width: 188, height: 82))
+        c.setFillColor(col(148, 163, 184).cgColor); c.fillDot(in: CGRect(x: 244 - 83, y: 98 - 45, width: 166, height: 90))
         c.setStrokeColor(col(125, 211, 252).cgColor); c.setLineWidth(4); c.setLineCap(.round)
         for p in [(60, 92), (84, 100), (108, 90), (132, 102), (156, 92), (72, 118), (120, 120)] {
             let x = CGFloat(p.0) * 1.88, y = CGFloat(p.1) * 1.88

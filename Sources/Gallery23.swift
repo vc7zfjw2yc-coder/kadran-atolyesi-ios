@@ -195,7 +195,7 @@ extension Gallery {
         if let a = mins(e.rise), let b = mins(e.set), b > a { f = min(1, max(0, CGFloat(now - a) / CGFloat(b - a))) }
         let ang = CGFloat.pi + f * .pi
         c.setFillColor(col(251, 191, 36).cgColor)
-        c.fillEllipse(in: CGRect(x: cen.x + cos(ang) * rr - 17, y: cen.y + sin(ang) * rr - 17, width: 34, height: 34))
+        c.fillDot(in: CGRect(x: cen.x + cos(ang) * rr - 17, y: cen.y + sin(ang) * rr - 17, width: 34, height: 34))
         let yellow = col(251, 191, 36), orange = col(251, 146, 60)
         sym(bg, "arrow.up", 16, yellow, cx: 50, cy: 186)
         leftText(bg, e.rise, 2, 19, yellow, x: 62, cy: 186)

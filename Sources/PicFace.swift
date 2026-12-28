@@ -182,7 +182,7 @@ enum PicFace {
     }
     private static func battery(_ c: CGContext, _ x: CGFloat, _ y: CGFloat, _ col: UIColor) {
         c.setStrokeColor(col.cgColor); c.setLineWidth(2)
-        c.addPath(UIBezierPath(roundedRect: CGRect(x: x, y: y, width: 25, height: 13), cornerRadius: 4).cgPath); c.strokePath()
+        c.strokePart(UIBezierPath(roundedRect: CGRect(x: x, y: y, width: 25, height: 13), cornerRadius: 4))
         c.setFillColor(col.cgColor); c.fill(CGRect(x: x + 3, y: y + 3, width: 15, height: 7)); c.fill(CGRect(x: x + 27, y: y + 4, width: 2, height: 5))
     }
 

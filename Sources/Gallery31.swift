@@ -25,7 +25,7 @@ extension Gallery {
         EarthPhoto.fetch()
         let c = b.ctx
         c.setFillColor(col(76, 160, 70).cgColor)
-        c.fillEllipse(in: CGRect(x: cx - r + 2, y: cy - r + 2, width: 2 * r - 4, height: 2 * r - 4))
+        c.fillDot(in: CGRect(x: cx - r + 2, y: cy - r + 2, width: 2 * r - 4, height: 2 * r - 4))
         symAny(b, ["globe.europe.africa.fill", "globe"], r * 1.62, col(28, 92, 200), cx: cx, cy: cy)
         c.saveGState()
         c.addEllipse(in: CGRect(x: cx - r, y: cy - r, width: 2 * r, height: 2 * r)); c.clip()
@@ -74,7 +74,7 @@ extension Gallery {
     /// Alt yuvarlak gösterge: koyu daire, açık alt kısımlı renk geçişli yay (sabit)
     static func gradientGauge(_ b: Bitmap, cx: CGFloat, cy: CGFloat, r: CGFloat, colors: [UIColor]) {
         let c = b.ctx
-        c.setFillColor(aTile.cgColor); c.fillEllipse(in: CGRect(x: cx - r, y: cy - r, width: 2 * r, height: 2 * r))
+        c.setFillColor(aTile.cgColor); c.fillDot(in: CGRect(x: cx - r, y: cy - r, width: 2 * r, height: 2 * r))
         let a0 = CGFloat.pi * 0.75, sweep = CGFloat.pi * 1.5, n = 48
         c.setLineWidth(6); c.setLineCap(.round)
         for i in 0..<n {
@@ -104,7 +104,7 @@ extension Gallery {
     static func nfHourly(_ s: Design) -> Renderer.Layout {
         let bg = black(), c = bg.ctx
         earth(bg, cx: 62, cy: 122, r: 40)
-        c.setFillColor(col(48, 209, 160).cgColor); c.fillEllipse(in: CGRect(x: 104, y: 118, width: 9, height: 9))
+        c.setFillColor(col(48, 209, 160).cgColor); c.fillDot(in: CGRect(x: 104, y: 118, width: 9, height: 9))
         let e = wxExtra()
         if e.hasLoHi { leftText(bg, "Y:\(e.hi)° D:\(e.lo)°", 2, 24, .white, x: 102, cy: 207) }
         // saatlik sütunlar (gönderildiği andaki tahmin)
@@ -121,7 +121,7 @@ extension Gallery {
         }
         // alt orta: nabız kadranı (pusula yerine)
         let mc = CGPoint(x: 216, y: 386), mr: CGFloat = 42
-        c.setFillColor(aTile.cgColor); c.fillEllipse(in: CGRect(x: mc.x - mr, y: mc.y - mr, width: 2 * mr, height: 2 * mr))
+        c.setFillColor(aTile.cgColor); c.fillDot(in: CGRect(x: mc.x - mr, y: mc.y - mr, width: 2 * mr, height: 2 * mr))
         c.setStrokeColor(UIColor(white: 1, alpha: 0.5).cgColor); c.setLineWidth(1.5)
         for i in 0..<24 {
             let (dx, dy) = ang(CGFloat(i) * 15)
@@ -162,7 +162,7 @@ extension Gallery {
         gradientGauge(bg, cx: 113, cy: 379, r: 44, colors: [col(48, 209, 88), col(255, 214, 10), col(255, 55, 95), col(191, 90, 242)])
         // alt orta: çentikli kadran (dünya saati yerine adım)
         let mc = CGPoint(x: 229, y: 370), mr: CGFloat = 44
-        c.setFillColor(aTile.cgColor); c.fillEllipse(in: CGRect(x: mc.x - mr, y: mc.y - mr, width: 2 * mr, height: 2 * mr))
+        c.setFillColor(aTile.cgColor); c.fillDot(in: CGRect(x: mc.x - mr, y: mc.y - mr, width: 2 * mr, height: 2 * mr))
         c.setStrokeColor(UIColor.white.cgColor); c.setLineWidth(2); c.setLineCap(.round)
         for i in 0..<12 {
             let (dx, dy) = ang(CGFloat(i) * 30)

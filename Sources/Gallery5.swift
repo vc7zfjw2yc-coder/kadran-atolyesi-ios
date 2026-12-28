@@ -44,7 +44,7 @@ extension Gallery {
         c.setFillColor(UIColor.black.cgColor); c.fill(CGRect(x: 0, y: 0, width: W, height: H))
         let acc = Renderer.ui(s)
         let card = CGRect(x: 14, y: 96, width: W - 28, height: 176)
-        c.setFillColor(col(30, 30, 33).cgColor); c.addPath(UIBezierPath(roundedRect: card, cornerRadius: 24).cgPath); c.fillPath()
+        c.setFillColor(col(30, 30, 33).cgColor); c.fillPart(UIBezierPath(roundedRect: card, cornerRadius: 24))
         text(bg, "HAVA DURUMU", 2, 15, acc, cx: card.minX + 72, cy: card.minY + 22)
         var L = Renderer.Layout(bg: bg)
         // sol üst tarih, sağ üst saat
@@ -256,12 +256,12 @@ extension Gallery {
         outer.addPath(UIBezierPath(roundedRect: card, cornerRadius: 30).cgPath)
         c.addPath(outer); c.setFillColor(UIColor.black.cgColor); c.fillPath(using: .evenOdd)
         c.setStrokeColor(UIColor(white: 1, alpha: 0.25).cgColor); c.setLineWidth(2)
-        c.addPath(UIBezierPath(roundedRect: card, cornerRadius: 30).cgPath); c.strokePath()
+        c.strokePart(UIBezierPath(roundedRect: card, cornerRadius: 30))
         // konum noktası
         let blue = col(10, 132, 255)
-        c.setFillColor(blue.withAlphaComponent(0.22).cgColor); c.fillEllipse(in: CGRect(x: CX - 34, y: CY - 34, width: 68, height: 68))
-        c.setFillColor(UIColor.white.cgColor); c.fillEllipse(in: CGRect(x: CX - 13, y: CY - 13, width: 26, height: 26))
-        c.setFillColor(blue.cgColor); c.fillEllipse(in: CGRect(x: CX - 9, y: CY - 9, width: 18, height: 18))
+        c.setFillColor(blue.withAlphaComponent(0.22).cgColor); c.fillDot(in: CGRect(x: CX - 34, y: CY - 34, width: 68, height: 68))
+        c.setFillColor(UIColor.white.cgColor); c.fillDot(in: CGRect(x: CX - 13, y: CY - 13, width: 26, height: 26))
+        c.setFillColor(blue.cgColor); c.fillDot(in: CGRect(x: CX - 9, y: CY - 9, width: 18, height: 18))
         let city = UserDefaults.standard.string(forKey: "xCity") ?? ""
         if !city.isEmpty { text(bg, city, 2, 16, UIColor(white: 1, alpha: 0.9), cx: CGFloat(CX), cy: CGFloat(CY) + 50) }
         var L = Renderer.Layout(bg: bg)

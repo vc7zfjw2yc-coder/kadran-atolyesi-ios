@@ -187,7 +187,7 @@ enum TrioFace {
         // pil simgesi
         let k: CGFloat = 1.35, x: CGFloat = 320, y: CGFloat = 79
         c.setStrokeColor(white.cgColor); c.setLineWidth(2.7)
-        c.addPath(UIBezierPath(roundedRect: CGRect(x: x, y: y, width: 30 * k, height: 15 * k), cornerRadius: 4.5 * k).cgPath); c.strokePath()
+        c.strokePart(UIBezierPath(roundedRect: CGRect(x: x, y: y, width: 30 * k, height: 15 * k), cornerRadius: 4.5 * k))
         Draw.fill(c, UIBezierPath(roundedRect: CGRect(x: x + 32.6 * k, y: y + 4.5 * k, width: 2.6 * k, height: 6 * k), cornerRadius: 1.6), white)
         L.items.append(Renderer.Item(5, (0...10).map { (i: Int) -> Bitmap in
             let q = Bitmap(33, 12)

@@ -48,7 +48,7 @@ extension Gallery {
     /// Küçük yuvarlak gösterge: koyu daire, canlı halka (gauge) ya da yalnız iz
     static func aComp(_ L: inout Renderer.Layout, _ bg: Bitmap, cx: Int, cy: Int, r: Int, color: UIColor, gauge: Int?, lw: CGFloat = 7) {
         let c = bg.ctx
-        c.setFillColor(aTile.cgColor); c.fillEllipse(in: CGRect(x: cx - r, y: cy - r, width: 2 * r, height: 2 * r))
+        c.setFillColor(aTile.cgColor); c.fillDot(in: CGRect(x: cx - r, y: cy - r, width: 2 * r, height: 2 * r))
         if let g = gauge {
             let d = 2 * r + 2
             let it = Renderer.Item(5, fullRing(d, lw, color, color.withAlphaComponent(0.2)), cx - d / 2, cy - d / 2, type: g, sample: 7)
@@ -227,7 +227,7 @@ extension Gallery {
         let f = CGFloat(cal.component(.hour, from: Date()) * 60 + cal.component(.minute, from: Date())) / 1440
         let sp = f < 0.5 ? bez(p0, CGPoint(x: 60 * k, y: 210 * k), CGPoint(x: 70 * k, y: 90 * k), top, f * 2)
                          : bez(top, CGPoint(x: 148 * k, y: 90 * k), CGPoint(x: 158 * k, y: 210 * k), p3, (f - 0.5) * 2)
-        c.setFillColor(aYellow.cgColor); c.fillEllipse(in: CGRect(x: sp.x - 19, y: sp.y - 19, width: 38, height: 38))
+        c.setFillColor(aYellow.cgColor); c.fillDot(in: CGRect(x: sp.x - 19, y: sp.y - 19, width: 38, height: 38))
         sym(bg, "arrow.up", 16, aYellow, cx: 50, cy: 440)
         leftText(bg, e.rise, 2, 21, aYellow, x: 62, cy: 440)
         let sf = Renderer.font(2, 21)

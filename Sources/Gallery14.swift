@@ -36,7 +36,7 @@ extension Gallery {
         for k in 0..<6 {
             let a = CGFloat(k) * .pi / 3
             c.setFillColor(col(90, 210, 190, 0.55).cgColor)
-            c.fillEllipse(in: CGRect(x: 78 + cos(a) * 16 - 20, y: by + sin(a) * 16 - 20, width: 40, height: 40))
+            c.fillDot(in: CGRect(x: 78 + cos(a) * 16 - 20, y: by + sin(a) * 16 - 20, width: 40, height: 40))
         }
         sym(bg, "book.fill", 46, .white, cx: CGFloat(W) / 2, cy: by)
         sym(bg, "heart", 52, redDay, cx: CGFloat(W) - 78, cy: by)
@@ -89,7 +89,7 @@ extension Gallery {
         }
         b.draw(gb, Int(cx) - n / 2, Int(cy) - n / 2)
         let c = b.ctx
-        c.setFillColor(col(60, 220, 110).cgColor); c.fillEllipse(in: CGRect(x: cx + r * 0.1 - 8, y: cy - 8, width: 16, height: 16))
+        c.setFillColor(col(60, 220, 110).cgColor); c.fillDot(in: CGRect(x: cx + r * 0.1 - 8, y: cy - 8, width: 16, height: 16))
         c.setStrokeColor(UIColor.white.cgColor); c.setLineWidth(2); c.strokeEllipse(in: CGRect(x: cx + r * 0.1 - 8, y: cy - 8, width: 16, height: 16))
     }
 
@@ -123,7 +123,7 @@ extension Gallery {
         }
         if e.hum >= 0 {
             let a = CGFloat.pi * 0.75 + CGFloat(e.hum) / 100 * CGFloat.pi * 1.5
-            c.setFillColor(UIColor.white.cgColor); c.fillEllipse(in: CGRect(x: gc.x + cos(a) * gr - 7, y: gc.y + sin(a) * gr - 7, width: 14, height: 14))
+            c.setFillColor(UIColor.white.cgColor); c.fillDot(in: CGRect(x: gc.x + cos(a) * gr - 7, y: gc.y + sin(a) * gr - 7, width: 14, height: 14))
             text(bg, "\(e.hum)", 2, 34, .white, cx: gc.x, cy: gc.y - 4)
         }
         text(bg, "NEM", 2, 14, col(120, 220, 140), cx: gc.x, cy: gc.y + 32)
@@ -200,7 +200,7 @@ extension Gallery {
         // güneş: gün içindeki yerine göre yayın üstünde
         let sp = bez(max(0.04, min(0.96, e.sunFrac)))
         let sun = CGPoint(x: sp.x - 8, y: sp.y - 34)
-        c.setFillColor(col(255, 214, 60).cgColor); c.fillEllipse(in: CGRect(x: sun.x - 11, y: sun.y - 11, width: 22, height: 22))
+        c.setFillColor(col(255, 214, 60).cgColor); c.fillDot(in: CGRect(x: sun.x - 11, y: sun.y - 11, width: 22, height: 22))
         c.setStrokeColor(col(255, 214, 60).cgColor); c.setLineWidth(2.5)
         for k in 0..<8 {
             let a = CGFloat(k) * .pi / 4
@@ -230,7 +230,7 @@ extension Gallery {
         let cxs: [CGFloat] = [76, CGFloat(CX), CGFloat(W) - 76]
         for (i, cx) in cxs.enumerated() {
             if i == 1 {
-                c.setFillColor(col(28, 28, 30).cgColor); c.fillEllipse(in: CGRect(x: cx - r, y: cy - r, width: r * 2, height: r * 2))
+                c.setFillColor(col(28, 28, 30).cgColor); c.fillDot(in: CGRect(x: cx - r, y: cy - r, width: r * 2, height: r * 2))
             }
             for k in 0..<(i == 1 ? 72 : 24) {
                 let n = i == 1 ? 72 : 24
@@ -245,8 +245,8 @@ extension Gallery {
         text(bg, "PİL", 2, 18, UIColor(white: 1, alpha: 0.75), cx: cxs[1], cy: cy + 22)
         text(bg, "NABIZ", 2, 18, UIColor(white: 1, alpha: 0.75), cx: cxs[2], cy: cy + 22)
         c.setFillColor(col(255, 69, 58).cgColor)
-        c.fillEllipse(in: CGRect(x: cxs[0] - r - 6, y: cy - 6, width: 12, height: 12))
-        c.fillEllipse(in: CGRect(x: cxs[2] + r - 6, y: cy - 6, width: 12, height: 12))
+        c.fillDot(in: CGRect(x: cxs[0] - r - 6, y: cy - 6, width: 12, height: 12))
+        c.fillDot(in: CGRect(x: cxs[2] + r - 6, y: cy - 6, width: 12, height: 12))
         var L = Renderer.Layout(bg: bg)
         // sağ üst: gün adı kırmızı + gün
         let dw = Renderer.wordSet(Renderer.font(2, 32), Renderer.days, redDay)

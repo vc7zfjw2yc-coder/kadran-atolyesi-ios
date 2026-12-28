@@ -52,7 +52,7 @@ extension Gallery {
         // hava kartı çerçevesi
         let card = CGRect(x: 20, y: 194, width: 236, height: 212)
         c.setStrokeColor(UIColor(white: 1, alpha: 0.32).cgColor); c.setLineWidth(2)
-        c.addPath(UIBezierPath(roundedRect: card, cornerRadius: 26).cgPath); c.strokePath()
+        c.strokePart(UIBezierPath(roundedRect: card, cornerRadius: 26))
         sym(bg, "location.fill", 17, teal, cx: 40, cy: 224)
         var city = e.city
         if city.count > 12 { city = String(city.prefix(11)) + "…" }
@@ -108,7 +108,7 @@ extension Gallery {
         for i in 0..<60 where i % 5 != 0 {
             let (dx, dy) = ang(CGFloat(i) * 6)
             c.setFillColor(UIColor(white: 1, alpha: 0.3).cgColor)
-            c.fillEllipse(in: CGRect(x: cen.x + dx * (rx + 14) - 2, y: cen.y + dy * (ry + 12) - 2, width: 4, height: 4))
+            c.fillDot(in: CGRect(x: cen.x + dx * (rx + 14) - 2, y: cen.y + dy * (ry + 12) - 2, width: 4, height: 4))
         }
         for h in 1...12 {
             let (dx, dy) = ang(CGFloat(h) * 30)
@@ -118,8 +118,8 @@ extension Gallery {
         let top = CGRect(x: CGFloat(CX) - 74, y: 92, width: 148, height: 56)
         let bot = CGRect(x: CGFloat(CX) - 80, y: 352, width: 160, height: 46)
         c.setFillColor(box.cgColor)
-        c.addPath(UIBezierPath(roundedRect: top, cornerRadius: 14).cgPath); c.fillPath()
-        c.addPath(UIBezierPath(roundedRect: bot, cornerRadius: 14).cgPath); c.fillPath()
+        c.fillPart(UIBezierPath(roundedRect: top, cornerRadius: 14))
+        c.fillPart(UIBezierPath(roundedRect: bot, cornerRadius: 14))
         // küçük kadranlar: çerçeve ve simgeler
         let left = CGPoint(x: cen.x - 84, y: cen.y), right = CGPoint(x: cen.x + 84, y: cen.y)
         for p in [left, right] {

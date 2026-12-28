@@ -88,7 +88,7 @@ enum AIFace {
         }
         c.setStrokeColor(UIColor.white.cgColor); c.setLineWidth(2.6)
         let by = CGFloat(yr) - 20
-        c.addPath(UIBezierPath(roundedRect: CGRect(x: 217, y: by, width: 38, height: 20), cornerRadius: 6).cgPath); c.strokePath()
+        c.strokePart(UIBezierPath(roundedRect: CGRect(x: 217, y: by, width: 38, height: 20), cornerRadius: 6))
         Draw.fill(c, UIBezierPath(roundedRect: CGRect(x: 258, y: by + 6, width: 3.5, height: 8), cornerRadius: 1.5), .white)
         L.items.append(Renderer.Item(5, (0...10).map { (i: Int) -> Bitmap in
             let q = Bitmap(28, 10)

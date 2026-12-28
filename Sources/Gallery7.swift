@@ -9,8 +9,8 @@ extension Gallery {
     ]
 
     static func card(_ c: CGContext, _ r: CGRect, _ fill: UIColor, _ radius: CGFloat = 16, stroke: UIColor? = nil) {
-        c.setFillColor(fill.cgColor); c.addPath(UIBezierPath(roundedRect: r, cornerRadius: radius).cgPath); c.fillPath()
-        if let s = stroke { c.setStrokeColor(s.cgColor); c.setLineWidth(2); c.addPath(UIBezierPath(roundedRect: r, cornerRadius: radius).cgPath); c.strokePath() }
+        c.setFillColor(fill.cgColor); c.fillPart(UIBezierPath(roundedRect: r, cornerRadius: radius))
+        if let s = stroke { c.setStrokeColor(s.cgColor); c.setLineWidth(2); c.strokePart(UIBezierPath(roundedRect: r, cornerRadius: radius)) }
     }
 
     // MARK: Spor turuncu: büyük saat, adım halkası, veri ızgarası
@@ -101,11 +101,11 @@ extension Gallery {
         p.addCurve(to: CGPoint(x: 350, y: 190), control1: CGPoint(x: 260, y: 250), control2: CGPoint(x: 300, y: 230))
         c.addPath(p); c.setStrokeColor(blue.withAlphaComponent(0.35).cgColor); c.setLineWidth(14); c.setLineCap(.round); c.strokePath()
         c.addPath(p); c.setStrokeColor(blue.cgColor); c.setLineWidth(5); c.strokePath()
-        c.setFillColor(UIColor.white.cgColor); c.fillEllipse(in: CGRect(x: 52, y: 372, width: 16, height: 16))
-        c.setFillColor(blue.cgColor); c.fillEllipse(in: CGRect(x: 340, y: 180, width: 20, height: 20))
+        c.setFillColor(UIColor.white.cgColor); c.fillDot(in: CGRect(x: 52, y: 372, width: 16, height: 16))
+        c.setFillColor(blue.cgColor); c.fillDot(in: CGRect(x: 340, y: 180, width: 20, height: 20))
         // alt iki daire
         for (x, i) in [(100, 0), (W - 100, 1)] {
-            c.setFillColor(col(28, 32, 40).cgColor); c.fillEllipse(in: CGRect(x: x - 48, y: 404, width: 96, height: 96))
+            c.setFillColor(col(28, 32, 40).cgColor); c.fillDot(in: CGRect(x: x - 48, y: 404, width: 96, height: 96))
             bg.draw(Renderer.icon(i, 20, i == 1 ? col(255, 80, 100) : blue), x - 10, 416)
         }
         var L = Renderer.Layout(bg: bg)

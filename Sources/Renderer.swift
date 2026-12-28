@@ -24,7 +24,8 @@ final class Bitmap {
     }
 
     /// Flip edilmiş bağlamda CGImage'i ters çevirmeden çizer
-    func draw(_ img: CGImage, _ r: CGRect) {
+    func draw(_ img: CGImage, _ r: CGRect) { BakedParts.watch(ctx, r) { put(img, r) } }
+    private func put(_ img: CGImage, _ r: CGRect) {
         ctx.saveGState()
         ctx.translateBy(x: r.minX, y: r.maxY)
         ctx.scaleBy(x: 1, y: -1)
@@ -397,7 +398,7 @@ enum Renderer {
             c.setFillColor(UIColor(white: 1, alpha: b * (0.4 + 0.6 * k)).cgColor)
             let rad = 0.6 + CGFloat(rng.next(1000)) / 1000 * 1.1
             let x = CGFloat(rng.next(1000)) / 1000 * CGFloat(W), y = CGFloat(rng.next(1000)) / 1000 * CGFloat(H)
-            c.fillEllipse(in: CGRect(x: x - rad, y: y - rad, width: 2 * rad, height: 2 * rad))
+            c.fillDot(in: CGRect(x: x - rad, y: y - rad, width: 2 * rad, height: 2 * rad))
         }
     }
 
@@ -419,10 +420,8 @@ enum Renderer {
 
     /// Metni, yazı çizgisi (baseline) by olacak şekilde çizer
     static func drawText(_ b: Bitmap, _ t: String, _ f: UIFont, _ x: CGFloat, _ baseline: CGFloat, _ col: UIColor) {
-        b.withUIKit {
-            NSAttributedString(string: t, attributes: [.font: f, .foregroundColor: col])
-                .draw(at: CGPoint(x: x, y: baseline - f.ascender))
-        }
+        let at = NSAttributedString(string: t, attributes: [.font: f, .foregroundColor: col]), go = { b.withUIKit { at.draw(at: CGPoint(x: x, y: baseline - f.ascender)) } }
+        if b.w == W, b.h == H { let z = at.size(); BakedParts.watch(b.ctx, CGRect(x: x - 2, y: baseline - f.ascender, width: z.width + 4, height: z.height), go) } else { go() }
     }
 
     static func tint(_ b: Bitmap, _ top: UIColor, _ bottom: UIColor) {
@@ -497,10 +496,10 @@ enum Renderer {
         if which == 0, let sc = stepColor { c.setFillColor(pal(sc).cgColor); c.setStrokeColor(pal(sc).cgColor) }
         if which == 1, let hc = heartColor { c.setFillColor(pal(hc).cgColor); c.setStrokeColor(pal(hc).cgColor) }
         func feet(_ k: CGFloat, _ ox: CGFloat, _ oy: CGFloat) {
-            c.fillEllipse(in: CGRect(x: ox + s * 0.12 * k, y: oy + s * 0.30 * k, width: s * 0.30 * k, height: s * 0.48 * k))
-            c.fillEllipse(in: CGRect(x: ox + s * 0.16 * k, y: oy + s * 0.80 * k, width: s * 0.22 * k, height: s * 0.18 * k))
-            c.fillEllipse(in: CGRect(x: ox + s * 0.56 * k, y: oy + s * 0.04 * k, width: s * 0.30 * k, height: s * 0.48 * k))
-            c.fillEllipse(in: CGRect(x: ox + s * 0.60 * k, y: oy + s * 0.54 * k, width: s * 0.22 * k, height: s * 0.18 * k))
+            c.fillDot(in: CGRect(x: ox + s * 0.12 * k, y: oy + s * 0.30 * k, width: s * 0.30 * k, height: s * 0.48 * k))
+            c.fillDot(in: CGRect(x: ox + s * 0.16 * k, y: oy + s * 0.80 * k, width: s * 0.22 * k, height: s * 0.18 * k))
+            c.fillDot(in: CGRect(x: ox + s * 0.56 * k, y: oy + s * 0.04 * k, width: s * 0.30 * k, height: s * 0.48 * k))
+            c.fillDot(in: CGRect(x: ox + s * 0.60 * k, y: oy + s * 0.54 * k, width: s * 0.22 * k, height: s * 0.18 * k))
         }
         func heartPath(_ k: CGFloat, _ ox: CGFloat, _ oy: CGFloat) {
             c.move(to: CGPoint(x: ox + s * 0.5 * k, y: oy + s * 0.92 * k))
@@ -526,7 +525,7 @@ enum Renderer {
                 feet(0.6, s * 0.2, s * 0.2)
             default:  // yürüyüş: çöp adam
                 c.setLineWidth(s * 0.1); c.setLineCap(.round); c.setLineJoin(.round)
-                c.fillEllipse(in: CGRect(x: s * 0.44, y: s * 0.02, width: s * 0.2, height: s * 0.2))
+                c.fillDot(in: CGRect(x: s * 0.44, y: s * 0.02, width: s * 0.2, height: s * 0.2))
                 c.move(to: CGPoint(x: s * 0.52, y: s * 0.28)); c.addLine(to: CGPoint(x: s * 0.46, y: s * 0.6)); c.strokePath()
                 c.move(to: CGPoint(x: s * 0.46, y: s * 0.6)); c.addLine(to: CGPoint(x: s * 0.28, y: s * 0.95)); c.strokePath()
                 c.move(to: CGPoint(x: s * 0.46, y: s * 0.6)); c.addLine(to: CGPoint(x: s * 0.62, y: s * 0.76)); c.addLine(to: CGPoint(x: s * 0.66, y: s * 0.96)); c.strokePath()
@@ -546,10 +545,10 @@ enum Renderer {
         }
         switch which {
         case 0:
-            c.fillEllipse(in: CGRect(x: s * 0.12, y: s * 0.30, width: s * 0.30, height: s * 0.48))
-            c.fillEllipse(in: CGRect(x: s * 0.16, y: s * 0.80, width: s * 0.22, height: s * 0.18))
-            c.fillEllipse(in: CGRect(x: s * 0.56, y: s * 0.04, width: s * 0.30, height: s * 0.48))
-            c.fillEllipse(in: CGRect(x: s * 0.60, y: s * 0.54, width: s * 0.22, height: s * 0.18))
+            c.fillDot(in: CGRect(x: s * 0.12, y: s * 0.30, width: s * 0.30, height: s * 0.48))
+            c.fillDot(in: CGRect(x: s * 0.16, y: s * 0.80, width: s * 0.22, height: s * 0.18))
+            c.fillDot(in: CGRect(x: s * 0.56, y: s * 0.04, width: s * 0.30, height: s * 0.48))
+            c.fillDot(in: CGRect(x: s * 0.60, y: s * 0.54, width: s * 0.22, height: s * 0.18))
         case 1:
             c.move(to: CGPoint(x: s * 0.5, y: s * 0.92))
             c.addCurve(to: CGPoint(x: s * 0.5, y: s * 0.28), control1: CGPoint(x: -s * 0.15, y: s * 0.45), control2: CGPoint(x: s * 0.18, y: -s * 0.1))
@@ -565,7 +564,7 @@ enum Renderer {
             if let bc = batColor { let k = linkColors[min(bc, linkColors.count - 1)]; let u = UIColor(red: k[0] / 255, green: k[1] / 255, blue: k[2] / 255, alpha: 1); c.setFillColor(u.cgColor); c.setStrokeColor(u.cgColor) }
             func shell(_ r: CGRect, _ tip: CGRect) {
                 c.setLineWidth(s * 0.09)
-                c.addPath(UIBezierPath(roundedRect: r, cornerRadius: s * 0.1).cgPath); c.strokePath()
+                c.strokePart(UIBezierPath(roundedRect: r, cornerRadius: s * 0.1))
                 c.fill(tip)
             }
             func bolt(_ cx: CGFloat, _ cy: CGFloat, _ h: CGFloat) {
@@ -578,9 +577,9 @@ enum Renderer {
             case 1:   // dolu
                 if live {
                     shell(CGRect(x: s * 0.06, y: s * 0.24, width: s * 0.80, height: s * 0.52), CGRect(x: s * 0.87, y: s * 0.39, width: s * 0.10, height: s * 0.22))
-                    if lv > 0 { c.addPath(UIBezierPath(roundedRect: CGRect(x: s * 0.06, y: s * 0.24, width: s * 0.80 * lv, height: s * 0.52), cornerRadius: s * 0.1).cgPath); c.fillPath() }
+                    if lv > 0 { c.fillPart(UIBezierPath(roundedRect: CGRect(x: s * 0.06, y: s * 0.24, width: s * 0.80 * lv, height: s * 0.52), cornerRadius: s * 0.1)) }
                 } else {
-                    c.addPath(UIBezierPath(roundedRect: CGRect(x: s * 0.04, y: s * 0.24, width: s * 0.82, height: s * 0.52), cornerRadius: s * 0.13).cgPath); c.fillPath()
+                    c.fillPart(UIBezierPath(roundedRect: CGRect(x: s * 0.04, y: s * 0.24, width: s * 0.82, height: s * 0.52), cornerRadius: s * 0.13))
                     c.fill(CGRect(x: s * 0.87, y: s * 0.39, width: s * 0.10, height: s * 0.22))
                 }
             case 2:   // dikey
@@ -610,10 +609,10 @@ enum Renderer {
             case 6:   // ince: Gece dağı ve Yükselti çizgileri kadranlarındaki pil
                 let k = s * 0.96 / 34.6, x = s * 0.02, y = s / 2 - 7.5 * k
                 c.setLineWidth(2 * k)
-                c.addPath(UIBezierPath(roundedRect: CGRect(x: x + k, y: y, width: 28.5 * k, height: 15 * k), cornerRadius: 4.5 * k).cgPath); c.strokePath()
-                c.addPath(UIBezierPath(roundedRect: CGRect(x: x + 32 * k, y: y + 4.5 * k, width: 2.6 * k, height: 6 * k), cornerRadius: 1.2 * k).cgPath); c.fillPath()
+                c.strokePart(UIBezierPath(roundedRect: CGRect(x: x + k, y: y, width: 28.5 * k, height: 15 * k), cornerRadius: 4.5 * k))
+                c.fillPart(UIBezierPath(roundedRect: CGRect(x: x + 32 * k, y: y + 4.5 * k, width: 2.6 * k, height: 6 * k), cornerRadius: 1.2 * k))
                 let fw = 21.5 * k * (live ? lv : 0.8)
-                if fw > 0 { c.addPath(UIBezierPath(roundedRect: CGRect(x: x + 4.5 * k, y: y + 3.6 * k, width: max(fw, 3 * k), height: 7.8 * k), cornerRadius: min(2 * k, max(fw, 3 * k) / 2)).cgPath); c.fillPath() }
+                if fw > 0 { c.fillPart(UIBezierPath(roundedRect: CGRect(x: x + 4.5 * k, y: y + 3.6 * k, width: max(fw, 3 * k), height: 7.8 * k), cornerRadius: min(2 * k, max(fw, 3 * k) / 2))) }
             default:
                 shell(CGRect(x: s * 0.06, y: s * 0.26, width: s * 0.80, height: s * 0.48), CGRect(x: s * 0.86, y: s * 0.40, width: s * 0.11, height: s * 0.20))
                 let fw = s * 0.66 * (live ? lv : 0.7)
@@ -702,7 +701,7 @@ enum Renderer {
         case 3:
             let o = Bitmap(b.w, b.h)
             o.ctx.setFillColor((wxIconColor.map { pal($0) } ?? UIColor(white: 1, alpha: 1)).withAlphaComponent(0.22).cgColor)
-            o.ctx.fillEllipse(in: CGRect(x: 0, y: 0, width: b.w, height: b.h))
+            o.ctx.fillDot(in: CGRect(x: 0, y: 0, width: b.w, height: b.h))
             let k = 0.78, sm = b.scaled(Int(Double(b.w) * k), Int(Double(b.h) * k))
             o.draw(sm, (b.w - sm.w) / 2, (b.h - sm.h) / 2)
             return o
@@ -738,8 +737,8 @@ enum Renderer {
                 let b = Bitmap(w, h), x = b.ctx
                 let r = CGRect(x: 1.2, y: 1.2, width: CGFloat(w) - 2.4, height: fh - 2.4)
                 x.setStrokeColor(c.cgColor); x.setLineWidth(2.2)
-                x.addPath(UIBezierPath(roundedRect: r, cornerRadius: fh * 0.14).cgPath); x.strokePath()
-                if connected { x.setFillColor(c.withAlphaComponent(0.35).cgColor); x.addPath(UIBezierPath(roundedRect: r.insetBy(dx: 1.5, dy: 1.5), cornerRadius: fh * 0.1).cgPath); x.fillPath() }
+                x.strokePart(UIBezierPath(roundedRect: r, cornerRadius: fh * 0.14))
+                if connected { x.setFillColor(c.withAlphaComponent(0.35).cgColor); x.fillPart(UIBezierPath(roundedRect: r.insetBy(dx: 1.5, dy: 1.5), cornerRadius: fh * 0.1)) }
                 x.setFillColor(c.cgColor); x.fill(CGRect(x: CGFloat(w) * 0.35, y: fh - 5, width: CGFloat(w) * 0.3, height: 1.8))
                 return b
             case 3: // zincir
@@ -747,16 +746,16 @@ enum Renderer {
                 let b = Bitmap(w, h), x = b.ctx
                 x.setStrokeColor(c.cgColor); x.setLineWidth(max(2, fh * 0.14))
                 let lw = CGFloat(w) * 0.56
-                x.addPath(UIBezierPath(roundedRect: CGRect(x: 1.5, y: fh * 0.22, width: lw, height: fh * 0.56), cornerRadius: fh * 0.28).cgPath); x.strokePath()
+                x.strokePart(UIBezierPath(roundedRect: CGRect(x: 1.5, y: fh * 0.22, width: lw, height: fh * 0.56), cornerRadius: fh * 0.28))
                 if connected {
-                    x.addPath(UIBezierPath(roundedRect: CGRect(x: CGFloat(w) - lw - 1.5, y: fh * 0.22, width: lw, height: fh * 0.56), cornerRadius: fh * 0.28).cgPath); x.strokePath()
+                    x.strokePart(UIBezierPath(roundedRect: CGRect(x: CGFloat(w) - lw - 1.5, y: fh * 0.22, width: lw, height: fh * 0.56), cornerRadius: fh * 0.28))
                 } else {
-                    x.addPath(UIBezierPath(roundedRect: CGRect(x: CGFloat(w) - lw * 0.7 - 1.5, y: fh * 0.22, width: lw * 0.7, height: fh * 0.56), cornerRadius: fh * 0.28).cgPath); x.strokePath()
+                    x.strokePart(UIBezierPath(roundedRect: CGRect(x: CGFloat(w) - lw * 0.7 - 1.5, y: fh * 0.22, width: lw * 0.7, height: fh * 0.56), cornerRadius: fh * 0.28))
                 }
                 return b
             case 4: // nokta
                 let b = Bitmap(h, h), x = b.ctx
-                if connected { x.setFillColor(c.cgColor); x.fillEllipse(in: CGRect(x: 2, y: 2, width: fh - 4, height: fh - 4)) }
+                if connected { x.setFillColor(c.cgColor); x.fillDot(in: CGRect(x: 2, y: 2, width: fh - 4, height: fh - 4)) }
                 else { x.setStrokeColor(c.cgColor); x.setLineWidth(2); x.strokeEllipse(in: CGRect(x: 2, y: 2, width: fh - 4, height: fh - 4)) }
                 return b
             default: // kapsül
@@ -764,8 +763,8 @@ enum Renderer {
                 let b = Bitmap(w, h), x = b.ctx
                 let r = CGRect(x: 1.5, y: 1.5, width: CGFloat(w) - 3, height: fh - 3)
                 x.setStrokeColor(c.cgColor); x.setLineWidth(2.4)
-                x.addPath(UIBezierPath(roundedRect: r, cornerRadius: r.height / 2).cgPath); x.strokePath()
-                if connected { x.setFillColor(c.withAlphaComponent(0.35).cgColor); x.addPath(UIBezierPath(roundedRect: r.insetBy(dx: 1.2, dy: 1.2), cornerRadius: r.height / 2).cgPath); x.fillPath() }
+                x.strokePart(UIBezierPath(roundedRect: r, cornerRadius: r.height / 2))
+                if connected { x.setFillColor(c.withAlphaComponent(0.35).cgColor); x.fillPart(UIBezierPath(roundedRect: r.insetBy(dx: 1.2, dy: 1.2), cornerRadius: r.height / 2)) }
                 x.setFillColor(c.cgColor); x.fill(CGRect(x: CGFloat(w) * 0.28, y: fh / 2 - 1.2, width: CGFloat(w) * 0.44, height: 2.4))
                 return b
             }
@@ -781,7 +780,10 @@ enum Renderer {
         stepStyle = s.stepStyle ?? 0; stepColor = s.stepColor; heartStyle = s.heartStyle ?? 0; heartColor = s.heartColor
         batteryIcons = [:]
         var dropped: [String] = []
-        var L = baseLayout(s, photo: photo)
+        // öğe sürüklenmiş ya da silinmişse zemine çizili parçaları da onunla gider (BakedParts)
+        let kept = BakedParts.record(!s.hidden.isEmpty || (s.clockOffsets ?? [:]).keys.contains { $0 == String(s.template) || $0.hasPrefix("\(s.template):") }) { baseLayout(s, photo: photo) }
+        var L = kept.0
+        let moved = BakedParts.lift(&L, s, kept.1)
         FaceLook.paint(&L)
         // Kendi kadranında iPhone yazısı seçiliyse semt, güncelleme saati gibi eklenen yazılar da onunla yazılır
         let phone = isPhone(s.font) && Gallery.name(s.template) == "Boş tuval"
@@ -930,7 +932,7 @@ enum Renderer {
         if open(s, "tel", s.showTel) {
             let b = Bitmap(38, 38)
             b.ctx.setFillColor(UIColor(red: 0.19, green: 0.82, blue: 0.35, alpha: 1).cgColor)
-            b.ctx.fillEllipse(in: CGRect(x: 1, y: 1, width: 36, height: 36))
+            b.ctx.fillDot(in: CGRect(x: 1, y: 1, width: 36, height: 36))
             Gallery.symAny(b, ["phone.fill"], 20, .white, cx: 19, cy: 19)
             let it = Item(4, [b], W - 50, 345)
             it.tag = "telsimge"
@@ -1090,6 +1092,7 @@ enum Renderer {
         for it in L.items where it.kind != 8 && !done.contains(ObjectIdentifier(it)) {
             let d = push(box(it)); it.x += d.0; it.y += d.1
         }
+        BakedParts.drop(&L, s, moved)
         return L
     }
 
@@ -1286,11 +1289,16 @@ enum Renderer {
             DataType.kcal: ("kalori", "Kalori"),
             Weather.typeTemp: ("hava", "Hava"), Weather.typeIcon: ("hava", "Hava"), Weather.typeUnit: ("hava", "Hava"),
             typeLink: ("baglanti", "Bağlantı")]
+        let percents = L.items.filter { $0.kind == 6 && $0.type == DataType.battery && $0.tag == nil }.map { box($0) }
         var gs: [String: Group] = [:]
         var order: [String] = []
         for it in L.items where (it.kind == 5 || it.kind == 6) && it.tag == nil {
             guard var m = map[it.type] else { continue }
             if it.batIcon { m = ("pil", "Pil") }   // küçük pil simgesi: pil grubunda
+            if it.type == Templates.gaugeBattery, it.imgs[0].w <= 44, it.imgs[0].h <= 24 {   // sayının yanındaki pil simgesi sayıyla birlikte taşınır
+                let q = box(it)
+                if percents.contains(where: { q.midY > $0.minY && q.midY < $0.maxY && q.insetBy(dx: -48, dy: 0).intersects($0) }) { m = ("pil", "Pil") }
+            }
             let b = box(it)
             if gs[m.0] == nil { gs[m.0] = Group(key: m.0, name: m.1, rect: b, items: [it]); order.append(m.0) }
             else { gs[m.0]!.items.append(it); gs[m.0]!.rect = gs[m.0]!.rect.union(b) }

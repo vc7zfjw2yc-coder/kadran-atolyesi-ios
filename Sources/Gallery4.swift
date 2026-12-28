@@ -84,7 +84,7 @@ extension Gallery {
         let b = Bitmap(size, size)
         let c = b.ctx
         let r = CGFloat(size) / 2
-        c.setFillColor(UIColor(white: 0.18, alpha: 1).cgColor); c.fillEllipse(in: CGRect(x: 0, y: 0, width: r * 2, height: r * 2))
+        c.setFillColor(UIColor(white: 0.18, alpha: 1).cgColor); c.fillDot(in: CGRect(x: 0, y: 0, width: r * 2, height: r * 2))
         let k = CGFloat(cos(2 * .pi * p))
         c.setFillColor(UIColor(white: 0.97, alpha: 1).cgColor)
         for yy in 0..<size {
@@ -102,7 +102,7 @@ extension Gallery {
         let y = UIColor(red: 1, green: 0.8, blue: 0.25, alpha: 1)
         c.saveGState()
         c.clip(to: CGRect(x: cx - r * 2.2, y: cy - r * 2.2, width: r * 4.4, height: r * 2.2))
-        c.setFillColor(y.cgColor); c.fillEllipse(in: CGRect(x: cx - r, y: cy - r, width: r * 2, height: r * 2))
+        c.setFillColor(y.cgColor); c.fillDot(in: CGRect(x: cx - r, y: cy - r, width: r * 2, height: r * 2))
         c.setStrokeColor(y.cgColor); c.setLineWidth(2); c.setLineCap(.round)
         for i in 0...4 {
             let a = CGFloat.pi + CGFloat(i) * .pi / 4
@@ -180,7 +180,7 @@ extension Gallery {
         // yaydaki güneş: gün içindeki konumu (gece ay)
         let sa = CGFloat.pi + e.sunFrac * .pi
         let sp = CGPoint(x: ac.x + cos(sa) * ar, y: ac.y + sin(sa) * ar)
-        c.setFillColor(UIColor.black.cgColor); c.fillEllipse(in: CGRect(x: sp.x - 16, y: sp.y - 16, width: 32, height: 32))
+        c.setFillColor(UIColor.black.cgColor); c.fillDot(in: CGRect(x: sp.x - 16, y: sp.y - 16, width: 32, height: 32))
         bg.draw(Weather.icon(e.day ? 18 : 1, 30), Int(sp.x) - 15, Int(sp.y) - 15)
 
         // şehir, doğum/batım, nem, rüzgâr (sabit)
@@ -297,11 +297,11 @@ extension Gallery {
             let x = tx + cos(a) * d * 62, y = ty - 72 + sin(a) * d * 40
             let rr = 9 + r() * 9
             c.setFillColor(g(leaf[Int(r() * 4.99)]).cgColor)
-            c.fillEllipse(in: CGRect(x: x - rr, y: y - rr, width: rr * 2, height: rr * 2))
+            c.fillDot(in: CGRect(x: x - rr, y: y - rr, width: rr * 2, height: rr * 2))
         }
         // ağacın gölgesi
         c.setFillColor(UIColor(white: 0, alpha: 0.18).cgColor)
-        c.fillEllipse(in: CGRect(x: tx - 50, y: ty + 34, width: 100, height: 14))
+        c.fillDot(in: CGRect(x: tx - 50, y: ty + 34, width: 100, height: 14))
         return bg
     }
 
@@ -320,7 +320,7 @@ extension Gallery {
                                CGRect(x: 154, y: ty, width: 112, height: th), CGRect(x: 272, y: ty, width: 128, height: th)]
         for b in boxes {
             c.setFillColor(UIColor(white: 0.1, alpha: 0.38).cgColor)
-            c.addPath(UIBezierPath(roundedRect: b, cornerRadius: 14).cgPath); c.fillPath()
+            c.fillPart(UIBezierPath(roundedRect: b, cornerRadius: 14))
         }
         let lab = UIColor(white: 1, alpha: 0.85)
         text(bg, "UV", sf, 15, lab, cx: boxes[0].midX, cy: ty + 16)
@@ -343,7 +343,7 @@ extension Gallery {
         // üç halka
         let circ: [(CGFloat, CGFloat)] = [(88, 408), (CGFloat(CX), 452), (322, 408)]
         for (x, y) in circ {
-            c.setFillColor(UIColor(white: 0.05, alpha: 0.28).cgColor); c.fillEllipse(in: CGRect(x: x - 46, y: y - 46, width: 92, height: 92))
+            c.setFillColor(UIColor(white: 0.05, alpha: 0.28).cgColor); c.fillDot(in: CGRect(x: x - 46, y: y - 46, width: 92, height: 92))
             c.setStrokeColor(col(250, 248, 235).cgColor); c.setLineWidth(4)
             c.addEllipse(in: CGRect(x: x - 46, y: y - 46, width: 92, height: 92)); c.strokePath()
         }
@@ -394,9 +394,9 @@ extension Gallery {
         // dış çerçeve ve dişler
         let frame = CGRect(x: 4, y: 4, width: W - 8, height: H - 8)
         c.setStrokeColor(col(120, 122, 128).cgColor); c.setLineWidth(10)
-        c.addPath(UIBezierPath(roundedRect: frame.insetBy(dx: 5, dy: 5), cornerRadius: 70).cgPath); c.strokePath()
+        c.strokePart(UIBezierPath(roundedRect: frame.insetBy(dx: 5, dy: 5), cornerRadius: 70))
         c.setStrokeColor(col(70, 72, 78).cgColor); c.setLineWidth(3)
-        c.addPath(UIBezierPath(roundedRect: frame.insetBy(dx: 14, dy: 14), cornerRadius: 62).cgPath); c.strokePath()
+        c.strokePart(UIBezierPath(roundedRect: frame.insetBy(dx: 14, dy: 14), cornerRadius: 62))
         for i in 0..<12 {
             let x = 60 + CGFloat(i) * 26
             metal(c, CGRect(x: x, y: 6, width: 12, height: 22), 2, [200, 202, 208], [110, 112, 118])
@@ -419,7 +419,7 @@ extension Gallery {
         }
         gp.closeSubpath()
         c.addPath(gp); c.setFillColor(col(56, 57, 62).cgColor); c.fillPath()
-        c.setFillColor(col(44, 45, 50).cgColor); c.fillEllipse(in: CGRect(x: dc.x - 128, y: dc.y - 128, width: 256, height: 256))
+        c.setFillColor(col(44, 45, 50).cgColor); c.fillDot(in: CGRect(x: dc.x - 128, y: dc.y - 128, width: 256, height: 256))
 
         // sağdaki kapsüller
         let rx: CGFloat = 196, rw: CGFloat = CGFloat(W) - 36 - rx
@@ -428,25 +428,25 @@ extension Gallery {
         for r in [stepR, kcalR] {
             metal(c, r, 26, [210, 212, 218], [120, 122, 130])
             c.setFillColor(col(30, 30, 34).cgColor)
-            c.addPath(UIBezierPath(roundedRect: r.insetBy(dx: 4, dy: 4), cornerRadius: 22).cgPath); c.fillPath()
+            c.fillPart(UIBezierPath(roundedRect: r.insetBy(dx: 4, dy: 4), cornerRadius: 22))
         }
         metal(c, clockR, 45, [245, 246, 248], [165, 168, 176])
         c.setStrokeColor(orange.cgColor); c.setLineWidth(3)
-        c.addPath(UIBezierPath(roundedRect: clockR.insetBy(dx: 2, dy: 2), cornerRadius: 43).cgPath); c.strokePath()
+        c.strokePart(UIBezierPath(roundedRect: clockR.insetBy(dx: 2, dy: 2), cornerRadius: 43))
         text(bg, "ADIM", sf, 13, col(200, 200, 205), cx: stepR.maxX - 34, cy: stepR.midY + 6)
         text(bg, "KCAL", sf, 13, col(200, 200, 205), cx: kcalR.maxX - 34, cy: kcalR.midY + 6)
 
         // turuncu sekmeler (tarih ve pil)
         let topTab = CGRect(x: dc.x - 46, y: dc.y - 132, width: 92, height: 40), botTab = CGRect(x: dc.x - 52, y: dc.y + 92, width: 104, height: 40)
         for t in [topTab, botTab] {
-            c.setFillColor(orange.cgColor); c.addPath(UIBezierPath(roundedRect: t, cornerRadius: 18).cgPath); c.fillPath()
+            c.setFillColor(orange.cgColor); c.fillPart(UIBezierPath(roundedRect: t, cornerRadius: 18))
         }
         // gün halkası
         let ringR: CGFloat = 106
-        c.setFillColor(col(16, 16, 18).cgColor); c.fillEllipse(in: CGRect(x: dc.x - ringR, y: dc.y - ringR, width: ringR * 2, height: ringR * 2))
+        c.setFillColor(col(16, 16, 18).cgColor); c.fillDot(in: CGRect(x: dc.x - ringR, y: dc.y - ringR, width: ringR * 2, height: ringR * 2))
         c.setStrokeColor(col(90, 92, 98).cgColor); c.setLineWidth(3)
         c.addEllipse(in: CGRect(x: dc.x - ringR, y: dc.y - ringR, width: ringR * 2, height: ringR * 2)); c.strokePath()
-        c.setFillColor(col(36, 37, 42).cgColor); c.fillEllipse(in: CGRect(x: dc.x - 60, y: dc.y - 60, width: 120, height: 120))
+        c.setFillColor(col(36, 37, 42).cgColor); c.fillDot(in: CGRect(x: dc.x - 60, y: dc.y - 60, width: 120, height: 120))
         c.setStrokeColor(col(110, 112, 120).cgColor); c.setLineWidth(2)
         c.addEllipse(in: CGRect(x: dc.x - 60, y: dc.y - 60, width: 120, height: 120)); c.strokePath()
         func dayPos(_ i: Int) -> CGPoint {
@@ -498,9 +498,9 @@ extension Gallery {
         let sf = Templates.smallFont(s)
         // tahmin paneli
         let panel = CGRect(x: 16, y: 192, width: W - 32, height: 250)
-        c.setFillColor(col(28, 28, 34).cgColor); c.addPath(UIBezierPath(roundedRect: panel, cornerRadius: 28).cgPath); c.fillPath()
+        c.setFillColor(col(28, 28, 34).cgColor); c.fillPart(UIBezierPath(roundedRect: panel, cornerRadius: 28))
         c.setStrokeColor(UIColor(white: 1, alpha: 0.08).cgColor); c.setLineWidth(1.5)
-        c.addPath(UIBezierPath(roundedRect: panel, cornerRadius: 28).cgPath); c.strokePath()
+        c.strokePart(UIBezierPath(roundedRect: panel, cornerRadius: 28))
         c.setStrokeColor(UIColor(white: 1, alpha: 0.12).cgColor); c.setLineWidth(1)
         c.move(to: CGPoint(x: panel.minX + 20, y: panel.minY + 100)); c.addLine(to: CGPoint(x: panel.maxX - 20, y: panel.minY + 100)); c.strokePath()
         let colW = panel.width / 4

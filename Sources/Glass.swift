@@ -366,8 +366,8 @@ extension FaceCheck {
         // örnek fotoğraf: parlak gökyüzü, güneş, çimen
         let ph = Bitmap(900, 1200)
         Gallery.hwGrad(ph, [(0, Glass.color(0x8FC7F5)), (1, Glass.color(0xF6FAFF))])
-        ph.ctx.setFillColor(UIColor.white.cgColor); ph.ctx.fillEllipse(in: CGRect(x: 560, y: 120, width: 220, height: 220))
-        ph.ctx.setFillColor(Glass.color(0x4F9A3C).cgColor); ph.ctx.fillEllipse(in: CGRect(x: -300, y: 720, width: 1500, height: 900))
+        ph.ctx.setFillColor(UIColor.white.cgColor); ph.ctx.fillDot(in: CGRect(x: 560, y: 120, width: 220, height: 220))
+        ph.ctx.setFillColor(Glass.color(0x4F9A3C).cgColor); ph.ctx.fillDot(in: CGRect(x: -300, y: 720, width: 1500, height: 900))
         let photo = UIImage(cgImage: ph.cgImage), dow = Templates.now().dow
         ud.set([[61, 13, 4, dow], [61, 9, 2, (dow + 1) % 7], [2, 8, 3, (dow + 2) % 7]], forKey: "xFc")
         ud.set(["08:04"], forKey: "xRise"); ud.set(["17:26"], forKey: "xSet")

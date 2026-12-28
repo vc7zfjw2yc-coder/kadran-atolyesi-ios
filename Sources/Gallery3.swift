@@ -115,7 +115,7 @@ extension Gallery {
         let on = [s.steps, s.battery, s.heart]
         for (i, sb) in subs.enumerated() where on[i] {
             let size = 84
-            c.setFillColor(col(14, 14, 16).cgColor); c.fillEllipse(in: CGRect(x: sb.0 - 46, y: sb.1 - 46, width: 92, height: 92))
+            c.setFillColor(col(14, 14, 16).cgColor); c.fillDot(in: CGRect(x: sb.0 - 46, y: sb.1 - 46, width: 92, height: 92))
             c.setStrokeColor(UIColor(white: 1, alpha: 0.2).cgColor); c.setLineWidth(1)
             c.addEllipse(in: CGRect(x: sb.0 - 46, y: sb.1 - 46, width: 92, height: 92)); c.strokePath()
             L.items.append(Renderer.Item(5, Templates.ring(size, sb.4, UIColor(white: 1, alpha: 0.12)), sb.0 - size / 2, sb.1 - size / 2, type: sb.2, sample: 7))
@@ -153,7 +153,7 @@ extension Gallery {
         ticks(c, 186, 0, 8, cream, cream.withAlphaComponent(0.6), 3, 1.5)
         for i in 0..<60 where i % 5 == 0 {
             let (dx, dy) = ang(CGFloat(i) * 6)
-            c.setFillColor(cream.cgColor); c.fillEllipse(in: CGRect(x: CGFloat(CX) + dx * 182 - 3, y: CGFloat(CY) + dy * 182 - 3, width: 6, height: 6))
+            c.setFillColor(cream.cgColor); c.fillDot(in: CGRect(x: CGFloat(CX) + dx * 182 - 3, y: CGFloat(CY) + dy * 182 - 3, width: 6, height: 6))
         }
         for (i, t) in [(0, "12"), (3, "3"), (6, "6"), (9, "9")] {
             let (dx, dy) = ang(CGFloat(i) * 30)
@@ -186,10 +186,10 @@ extension Gallery {
         path.closeSubpath()
         c.addPath(path); c.setFillColor(color.cgColor); c.fillPath()
         c.setFillColor(col(8, 8, 10).cgColor)
-        c.fillEllipse(in: CGRect(x: cx - r * 0.55, y: cy - r * 0.55, width: r * 1.1, height: r * 1.1))
+        c.fillDot(in: CGRect(x: cx - r * 0.55, y: cy - r * 0.55, width: r * 1.1, height: r * 1.1))
         c.setStrokeColor(color.cgColor); c.setLineWidth(max(3, r * 0.12))
         for k in 0..<4 { let a = rot + CGFloat(k) * .pi / 2; c.move(to: CGPoint(x: cx, y: cy)); c.addLine(to: CGPoint(x: cx + cos(a) * r * 0.6, y: cy + sin(a) * r * 0.6)); c.strokePath() }
-        c.setFillColor(color.cgColor); c.fillEllipse(in: CGRect(x: cx - r * 0.14, y: cy - r * 0.14, width: r * 0.28, height: r * 0.28))
+        c.setFillColor(color.cgColor); c.fillDot(in: CGRect(x: cx - r * 0.14, y: cy - r * 0.14, width: r * 0.28, height: r * 0.28))
     }
 
     static func skeleton(_ s: Design) -> Renderer.Layout {
@@ -262,8 +262,8 @@ extension Gallery {
         for i in 0..<12 where i != 0 { applied(c, CGFloat(i) * 30, 186, i % 3 == 0 ? 150 : 160, 10, silver, steel) }
         // üstte hava penceresi
         let win = CGRect(x: CX - 74, y: CY - 160, width: 148, height: 92)
-        c.setFillColor(UIColor(white: 0, alpha: 0.35).cgColor); c.addPath(UIBezierPath(roundedRect: win, cornerRadius: 22).cgPath); c.fillPath()
-        c.setStrokeColor(UIColor(white: 1, alpha: 0.25).cgColor); c.setLineWidth(1.5); c.addPath(UIBezierPath(roundedRect: win, cornerRadius: 22).cgPath); c.strokePath()
+        c.setFillColor(UIColor(white: 0, alpha: 0.35).cgColor); c.fillPart(UIBezierPath(roundedRect: win, cornerRadius: 22))
+        c.setStrokeColor(UIColor(white: 1, alpha: 0.25).cgColor); c.setLineWidth(1.5); c.strokePart(UIBezierPath(roundedRect: win, cornerRadius: 22))
         var L = Renderer.Layout(bg: bg)
         liveIcon(&L, 58, Int(win.minX) + 8, Int(win.midY) - 29)
         let sf = Templates.smallFont(s)
@@ -317,9 +317,9 @@ extension Gallery {
         Weather.scene(bg.ctx, dd.object(forKey: "cCode") as? Int ?? 2, WeatherFetcher.dayNow)
         let c = bg.ctx
         let glass = CGRect(x: 16, y: H - 236, width: W - 32, height: 220)
-        c.setFillColor(UIColor(white: 1, alpha: 0.16).cgColor); c.addPath(UIBezierPath(roundedRect: glass, cornerRadius: 34).cgPath); c.fillPath()
-        c.setFillColor(UIColor(white: 0, alpha: 0.28).cgColor); c.addPath(UIBezierPath(roundedRect: glass, cornerRadius: 34).cgPath); c.fillPath()
-        c.setStrokeColor(UIColor(white: 1, alpha: 0.4).cgColor); c.setLineWidth(1.5); c.addPath(UIBezierPath(roundedRect: glass, cornerRadius: 34).cgPath); c.strokePath()
+        c.setFillColor(UIColor(white: 1, alpha: 0.16).cgColor); c.fillPart(UIBezierPath(roundedRect: glass, cornerRadius: 34))
+        c.setFillColor(UIColor(white: 0, alpha: 0.28).cgColor); c.fillPart(UIBezierPath(roundedRect: glass, cornerRadius: 34))
+        c.setStrokeColor(UIColor(white: 1, alpha: 0.4).cgColor); c.setLineWidth(1.5); c.strokePart(UIBezierPath(roundedRect: glass, cornerRadius: 34))
         var L = Renderer.Layout(bg: bg)
         let sf = Templates.smallFont(s)
         let ck = clk(s.font, 96, Int(glass.width) - 40, .white, col(230, 235, 245))

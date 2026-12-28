@@ -157,7 +157,7 @@ extension Gallery {
             let (dx, dy) = ang(CGFloat(i) * 30)
             let r: CGFloat = i % 3 == 0 ? 13 : 8.5
             c.setFillColor(UIColor(hue: CGFloat(i) / 12, saturation: 0.8, brightness: 1, alpha: 1).cgColor)
-            c.fillEllipse(in: CGRect(x: CGFloat(CX) + dx * 173 - r, y: CGFloat(CY) + dy * 173 - r, width: 2 * r, height: 2 * r))
+            c.fillDot(in: CGRect(x: CGFloat(CX) + dx * 173 - r, y: CGFloat(CY) + dy * 173 - r, width: 2 * r, height: 2 * r))
         }
         var L = Renderer.Layout(bg: bg)
         aHands(&L, second: nil, cap: .white)

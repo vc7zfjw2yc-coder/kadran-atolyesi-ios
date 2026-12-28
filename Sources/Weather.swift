@@ -17,7 +17,7 @@ enum Weather {
     }
 
     static func circle(_ c: CGContext, _ x: CGFloat, _ y: CGFloat, _ r: CGFloat, _ col: UIColor) {
-        c.setFillColor(col.cgColor); c.fillEllipse(in: CGRect(x: x - r, y: y - r, width: 2 * r, height: 2 * r))
+        c.setFillColor(col.cgColor); c.fillDot(in: CGRect(x: x - r, y: y - r, width: 2 * r, height: 2 * r))
     }
 
     static func sun(_ c: CGContext, _ cx: CGFloat, _ cy: CGFloat, _ r: CGFloat) {
@@ -36,7 +36,7 @@ enum Weather {
         c.addEllipse(in: CGRect(x: cx + r * 0.5 - k, y: cy - r * 0.35 - k, width: 2 * k, height: 2 * k))
         c.clip(using: .evenOdd)
         c.setFillColor(moonC.cgColor)
-        c.fillEllipse(in: disk)
+        c.fillDot(in: disk)
         c.restoreGState()
     }
 

@@ -35,7 +35,7 @@ enum CreamFace {
         let t = Templates.now()
 
         // tarih
-        c.setFillColor(rgb(205, 201, 189).cgColor); c.fillEllipse(in: CGRect(x: 41, y: 35, width: 96, height: 96))
+        c.setFillColor(rgb(205, 201, 189).cgColor); c.fillDot(in: CGRect(x: 41, y: 35, width: 96, height: 96))
         let df = font(.semibold, 14.5), dw = 62
         let days = Renderer.days.map { (n: String) -> Bitmap in
             let b = Bitmap(dw, 34)
@@ -53,7 +53,7 @@ enum CreamFace {
 
         // kadran
         let cx = 277, cy = 150, X = CGFloat(cx), Y = CGFloat(cy)
-        c.setFillColor(rgb(188, 185, 172).cgColor); c.fillEllipse(in: CGRect(x: X - 121, y: Y - 121, width: 242, height: 242))
+        c.setFillColor(rgb(188, 185, 172).cgColor); c.fillDot(in: CGRect(x: X - 121, y: Y - 121, width: 242, height: 242))
         for i in 0..<60 {
             let big = i % 5 == 0, a = CGFloat(i) * .pi / 30, r1: CGFloat = big ? 118 : 119, r2: CGFloat = big ? 99 : 111
             c.setStrokeColor((big ? ink : rgb(112, 109, 99)).cgColor); c.setLineWidth(big ? 4.6 : 2.2)
@@ -128,7 +128,7 @@ enum CreamFace {
         let ws = at == nil ? nil : WxStamp.timeParts(uf, gray, split: true)
         let x0 = 205 - (4 * hd.w + colon + (ws == nil ? 0 : 28 + 22 + ws!.w)) / 2
         c.setFillColor(ink.cgColor)
-        for y in [yb - 6, yb - 24] { c.fillEllipse(in: CGRect(x: x0 + 2 * hd.w + (colon - 6) / 2, y: y, width: 6, height: 6)) }
+        for y in [yb - 6, yb - 24] { c.fillDot(in: CGRect(x: x0 + 2 * hd.w + (colon - 6) / 2, y: y, width: 6, height: 6)) }
         L.items.append(Renderer.Item(6, hd.imgs, x0, yb - 38, type: DataType.hour, dw: hd.w, dh: hd.h, sample: t.h, pad2: true))
         L.items.append(Renderer.Item(6, hd.imgs, x0 + 2 * hd.w + colon, yb - 38, type: DataType.minute, dw: hd.w, dh: hd.h, sample: t.m, pad2: true))
         if let w = ws, let d = at {
@@ -150,7 +150,7 @@ enum CreamFace {
         }
         func bar(_ b: Bitmap, _ w: CGFloat, _ y1: CGFloat, _ y2: CGFloat, _ col: UIColor) {
             b.ctx.setFillColor(col.cgColor)
-            b.ctx.addPath(UIBezierPath(roundedRect: CGRect(x: CGFloat(b.w) / 2 - w / 2, y: y1, width: w, height: y2 - y1), cornerRadius: w / 2).cgPath); b.ctx.fillPath()
+            b.ctx.fillPart(UIBezierPath(roundedRect: CGRect(x: CGFloat(b.w) / 2 - w / 2, y: y1, width: w, height: y2 - y1), cornerRadius: w / 2))
         }
         let white = rgb(250, 250, 248)
         func hand(_ len: Int, _ type: Int, _ angle: Int) {
@@ -162,7 +162,7 @@ enum CreamFace {
         hand(108, DataType.handMinute, t.m * 6)
         let sb = Bitmap(12, 134)
         bar(sb, 2.6, 1, 131, rgb(60, 58, 53))
-        sb.ctx.setFillColor(rgb(60, 58, 53).cgColor); sb.ctx.fillEllipse(in: CGRect(x: 1, y: 109, width: 10, height: 10))
+        sb.ctx.setFillColor(rgb(60, 58, 53).cgColor); sb.ctx.fillDot(in: CGRect(x: 1, y: 109, width: 10, height: 10))
         add(sb, 114, DataType.handSecond, sec * 6)
         return L
     }

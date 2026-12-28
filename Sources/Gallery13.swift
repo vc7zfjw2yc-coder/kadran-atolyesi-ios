@@ -28,7 +28,7 @@ extension Gallery {
         }
         // sağda tarih kapsülü
         let cap = CGRect(x: CX + 70, y: CY - 26, width: 104, height: 52)
-        c.setFillColor(yellow.cgColor); c.addPath(UIBezierPath(roundedRect: cap, cornerRadius: 26).cgPath); c.fillPath()
+        c.setFillColor(yellow.cgColor); c.fillPart(UIBezierPath(roundedRect: cap, cornerRadius: 26))
         var L = Renderer.Layout(bg: bg)
         let ck = clk(2, 34, 120, yellow, yellow)
         putClock(&L, ck, 120, x: CX - 100)
@@ -42,7 +42,8 @@ extension Gallery {
     static func sym(_ b: Bitmap, _ name: String, _ size: CGFloat, _ color: UIColor, cx: CGFloat, cy: CGFloat) {
         guard let im = UIImage(systemName: name, withConfiguration: UIImage.SymbolConfiguration(pointSize: size, weight: .semibold))?
             .withTintColor(color, renderingMode: .alwaysOriginal) else { return }
-        b.withUIKit { im.draw(in: CGRect(x: cx - im.size.width / 2, y: cy - im.size.height / 2, width: im.size.width, height: im.size.height)) }
+        let r = CGRect(x: cx - im.size.width / 2, y: cy - im.size.height / 2, width: im.size.width, height: im.size.height)
+        BakedParts.watch(b.ctx, r) { b.withUIKit { im.draw(in: r) } }
     }
 
     /// Kare kare bilgi kutuları: büyük saat, tarih, mor gün kapsülü, uyku/adım/kalori/nabız kutuları, alt sırada uygulama simgeleri
@@ -87,7 +88,7 @@ extension Gallery {
         let bottom: [(UIColor, String, String)] = [(col(240, 60, 60), "music.note", "MÜZİK"), (col(60, 200, 90), "person.crop.circle.fill", "REHBER"), (col(70, 80, 240), "message.fill", "SMS")]
         for (k, a) in bottom.enumerated() {
             let cx = CGFloat(CX) + CGFloat(k - 1) * 100, cy: CGFloat = 436
-            c.setFillColor(a.0.cgColor); c.addPath(UIBezierPath(roundedRect: CGRect(x: cx - 26, y: cy - 26, width: 52, height: 52), cornerRadius: 16).cgPath); c.fillPath()
+            c.setFillColor(a.0.cgColor); c.fillPart(UIBezierPath(roundedRect: CGRect(x: cx - 26, y: cy - 26, width: 52, height: 52), cornerRadius: 16))
             sym(bg, a.1, 24, .white, cx: cx, cy: cy)
             text(bg, a.2, 2, 13, .white, cx: cx, cy: cy + 40)
         }
@@ -129,7 +130,7 @@ extension Gallery {
             let a = CGFloat.pi + CGFloat(i) / 10 * .pi
             if i > 0 { c.setStrokeColor(color.cgColor); c.addArc(center: cen, radius: r, startAngle: .pi, endAngle: a, clockwise: false); c.strokePath() }
             let kp = CGPoint(x: cen.x + cos(a) * r, y: cen.y + sin(a) * r)
-            c.setFillColor(color.cgColor); c.fillEllipse(in: CGRect(x: kp.x - lw * 0.75, y: kp.y - lw * 0.75, width: lw * 1.5, height: lw * 1.5))
+            c.setFillColor(color.cgColor); c.fillDot(in: CGRect(x: kp.x - lw * 0.75, y: kp.y - lw * 0.75, width: lw * 1.5, height: lw * 1.5))
             return b
         }
     }
@@ -141,7 +142,7 @@ extension Gallery {
         // sağ üst daire: çentikler (takvimli sürümde yerine aylık takvim)
         let dc = CGPoint(x: 290, y: 128), dr: CGFloat = 104
         do {
-        c.setFillColor(col(18, 18, 20).cgColor); c.fillEllipse(in: CGRect(x: dc.x - dr, y: dc.y - dr, width: dr * 2, height: dr * 2))
+        c.setFillColor(col(18, 18, 20).cgColor); c.fillDot(in: CGRect(x: dc.x - dr, y: dc.y - dr, width: dr * 2, height: dr * 2))
         c.setLineCap(.round)
         for i in 0..<60 {
             let (dx, dy) = ang(CGFloat(i) * 6)
@@ -162,7 +163,7 @@ extension Gallery {
         c.drawLinearGradient(grad, start: CGPoint(x: 0, y: cardR.minY), end: CGPoint(x: 0, y: cardR.maxY), options: [])
         c.restoreGState()
         c.setStrokeColor(UIColor(white: 1, alpha: 0.15).cgColor); c.setLineWidth(1.5)
-        c.addPath(UIBezierPath(roundedRect: cardR, cornerRadius: 26).cgPath); c.strokePath()
+        c.strokePart(UIBezierPath(roundedRect: cardR, cornerRadius: 26))
         leftText(bg, "Adım", 2, 26, .white, x: 196, cy: cardR.minY + 52)
         leftText(bg, "Hedefe doğru", 2, 22, mint, x: 196, cy: cardR.minY + 90)
         }
@@ -213,7 +214,7 @@ extension Gallery {
             p.move(to: CGPoint(x: ox + w / 2, y: oy + h))
             p.addCurve(to: CGPoint(x: ox + w / 2, y: oy + h * 0.22), controlPoint1: CGPoint(x: ox - w * 0.25, y: oy + h * 0.5), controlPoint2: CGPoint(x: ox + w * 0.15, y: oy - h * 0.2))
             p.addCurve(to: CGPoint(x: ox + w / 2, y: oy + h), controlPoint1: CGPoint(x: ox + w * 0.85, y: oy - h * 0.2), controlPoint2: CGPoint(x: ox + w * 1.25, y: oy + h * 0.5))
-            c.setFillColor(color.cgColor); c.addPath(p.cgPath); c.fillPath()
+            c.setFillColor(color.cgColor); c.fillPart(p)
         }
         heart(1.25, col(150, 20, 28, 0.35)); heart(1.1, col(185, 28, 36, 0.55)); heart(0.95, col(215, 40, 46)); heart(0.8, col(235, 60, 60))
         text(bg, "v/dk.", 2, 22, .white, cx: CGFloat(cx), cy: CGFloat(cy) + 52)
@@ -227,7 +228,7 @@ extension Gallery {
         let pts: [CGFloat] = [-30, -22, -12, -4, 2, 6, -2, -10, -6, 4, 12, 8, 2, -6, -12, -8, 0, 6, 10, 4, -4, -10, -14, -8, -2, 4, 8]
         for (i, v) in pts.enumerated() {
             let x = 24 + CGFloat(i) * 12.5
-            c.setFillColor(col(255, 80, 70).cgColor); c.fillEllipse(in: CGRect(x: x - 3.5, y: base - 15 + v - 3.5, width: 7, height: 7))
+            c.setFillColor(col(255, 80, 70).cgColor); c.fillDot(in: CGRect(x: x - 3.5, y: base - 15 + v - 3.5, width: 7, height: 7))
         }
         leftText(bg, "Dakikalık geçmiş", 2, 18, UIColor(white: 1, alpha: 0.8), x: 20, cy: base + 40)
         var L = Renderer.Layout(bg: bg)
@@ -259,7 +260,7 @@ extension Gallery {
             let nm = CalMarks.types[min(t, CalMarks.types.count - 1)].name
             let im = Renderer.textImage(Renderer.font(2, min(17, 13 * k)), nm, UIColor(white: 1, alpha: 0.85))
             lx -= CGFloat(im.w); bg.draw(im, Int(lx), Int(r.minY + 20) - im.h / 2)
-            lx -= 14; c.setFillColor(CalMarks.uiColor(t).cgColor); c.fillEllipse(in: CGRect(x: lx, y: r.minY + 15, width: 10, height: 10))
+            lx -= 14; c.setFillColor(CalMarks.uiColor(t).cgColor); c.fillDot(in: CGRect(x: lx, y: r.minY + 15, width: 10, height: 10))
             lx -= 12
         }
         let fs = 15 * k                       // gün rakamları
@@ -280,11 +281,11 @@ extension Gallery {
             let mark = CalMarks.get(dd)
             if let mk = mark, d != today {
                 c.setFillColor(CalMarks.uiColor(mk).cgColor)
-                c.fillEllipse(in: CGRect(x: x - rr, y: y - rr, width: rr * 2, height: rr * 2))
+                c.fillDot(in: CGRect(x: x - rr, y: y - rr, width: rr * 2, height: rr * 2))
             }
             if d == today {
                 c.setFillColor(acc.cgColor)
-                c.fillEllipse(in: CGRect(x: x - rr, y: y - rr, width: rr * 2, height: rr * 2))
+                c.fillDot(in: CGRect(x: x - rr, y: y - rr, width: rr * 2, height: rr * 2))
                 if let mk = mark { c.setStrokeColor(CalMarks.uiColor(mk).cgColor); c.setLineWidth(3); c.strokeEllipse(in: CGRect(x: x - rr - 2, y: y - rr - 2, width: rr * 2 + 4, height: rr * 2 + 4)) }
             }
             let wk = k % 7 >= 5

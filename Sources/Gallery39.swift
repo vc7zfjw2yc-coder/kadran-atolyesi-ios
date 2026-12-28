@@ -160,7 +160,7 @@ extension Gallery {
         let full: [Bitmap] = LiveSky.states.enumerated().map { i, st in
             let b = LiveSky.images[i].copy()
             b.ctx.setFillColor(UIColor(white: 1, alpha: 0.18).cgColor)
-            b.ctx.fillEllipse(in: CGRect(x: CGFloat(W) - 102, y: 20, width: 76, height: 76))
+            b.ctx.fillDot(in: CGRect(x: CGFloat(W) - 102, y: 20, width: 76, height: 76))
             b.draw(Weather.icon(Weather.iconFor(st.code, st.day), 48), CGFloat(W - 64 - 24), CGFloat(58 - 24))
             for d in degs { b.draw(d.imgs[0], CGFloat(d.x), CGFloat(d.y)) }
             return b

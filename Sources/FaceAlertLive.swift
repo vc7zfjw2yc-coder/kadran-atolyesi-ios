@@ -65,9 +65,9 @@ extension FaceAlert {
         Gallery.hwBatteryFrame(c)
         if let i = colon { b.draw(i.imgs[0], CGFloat(i.x), CGFloat(i.y)) }
         c.setFillColor(UIColor(red: 0.48, green: 0.36, blue: 1, alpha: 1).cgColor)
-        c.addPath(UIBezierPath(roundedRect: CGRect(x: mid - 60, y: 112, width: 120, height: 120), cornerRadius: 31).cgPath); c.fillPath()
+        c.fillPart(UIBezierPath(roundedRect: CGRect(x: mid - 60, y: 112, width: 120, height: 120), cornerRadius: 31))
         c.setStrokeColor(UIColor.white.cgColor); c.setLineWidth(7.5)
-        c.addPath(UIBezierPath(roundedRect: CGRect(x: mid - 26, y: 142, width: 52, height: 60), cornerRadius: 16).cgPath); c.strokePath()
+        c.strokePart(UIBezierPath(roundedRect: CGRect(x: mid - 26, y: 142, width: 52, height: 60), cornerRadius: 16))
         c.setLineWidth(7); c.setLineCap(.round); c.setLineJoin(.round)
         c.move(to: CGPoint(x: mid, y: 157)); c.addLine(to: CGPoint(x: mid, y: 173)); c.addLine(to: CGPoint(x: mid + 10, y: 179)); c.strokePath()
         let st = style, big: CGFloat = st == 2 ? 1.28 : 1

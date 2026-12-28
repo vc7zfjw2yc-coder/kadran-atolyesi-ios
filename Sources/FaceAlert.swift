@@ -54,9 +54,9 @@ enum FaceAlert {
         let bg = Gallery.black(), c = bg.ctx, mid = CGFloat(Renderer.W) / 2
         // mor simge
         c.setFillColor(UIColor(red: 0.48, green: 0.36, blue: 1, alpha: 1).cgColor)
-        c.addPath(UIBezierPath(roundedRect: CGRect(x: mid - 48, y: 112, width: 96, height: 96), cornerRadius: 25).cgPath); c.fillPath()
+        c.fillPart(UIBezierPath(roundedRect: CGRect(x: mid - 48, y: 112, width: 96, height: 96), cornerRadius: 25))
         c.setStrokeColor(UIColor.white.cgColor); c.setLineWidth(6)
-        c.addPath(UIBezierPath(roundedRect: CGRect(x: mid - 21, y: 136, width: 42, height: 48), cornerRadius: 13).cgPath); c.strokePath()
+        c.strokePart(UIBezierPath(roundedRect: CGRect(x: mid - 21, y: 136, width: 42, height: 48), cornerRadius: 13))
         c.setLineWidth(5.5); c.setLineCap(.round); c.setLineJoin(.round)
         c.move(to: CGPoint(x: mid, y: 148)); c.addLine(to: CGPoint(x: mid, y: 161)); c.addLine(to: CGPoint(x: mid + 8, y: 166)); c.strokePath()
         // yazılar kenara taşmasın
@@ -73,7 +73,7 @@ enum FaceAlert {
         // pil çerçevesi ve "%"
         let red = UIColor(red: 1, green: 0.4, blue: 0.35, alpha: 1)
         c.setStrokeColor(UIColor(white: 0.6, alpha: 1).cgColor); c.setLineWidth(3)
-        c.addPath(UIBezierPath(roundedRect: CGRect(x: 136, y: 410, width: 58, height: 29), cornerRadius: 8).cgPath); c.strokePath()
+        c.strokePart(UIBezierPath(roundedRect: CGRect(x: 136, y: 410, width: 58, height: 29), cornerRadius: 8))
         c.setFillColor(UIColor(white: 0.6, alpha: 1).cgColor); c.fill(CGRect(x: 198, y: 419, width: 4, height: 11))
         let pct = Renderer.textImage(font(style, 32, title: style != 4), "%", red)
         bg.draw(pct, 212, CGFloat(424 - pct.h / 2))

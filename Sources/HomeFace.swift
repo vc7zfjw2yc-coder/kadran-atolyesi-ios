@@ -65,9 +65,9 @@ enum Draw {
         u.close()
         return u
     }
-    static func fill(_ c: CGContext, _ p: UIBezierPath, _ col: UIColor) { c.setFillColor(col.cgColor); c.addPath(p.cgPath); c.fillPath() }
+    static func fill(_ c: CGContext, _ p: UIBezierPath, _ col: UIColor) { c.setFillColor(col.cgColor); c.fillPart(p) }
     static func dot(_ c: CGContext, _ x: CGFloat, _ y: CGFloat, _ rx: CGFloat, _ ry: CGFloat, _ col: UIColor) {
-        c.setFillColor(col.cgColor); c.fillEllipse(in: CGRect(x: x - rx, y: y - ry, width: 2 * rx, height: 2 * ry))
+        c.setFillColor(col.cgColor); c.fillDot(in: CGRect(x: x - rx, y: y - ry, width: 2 * rx, height: 2 * ry))
     }
     static let heart: [[CGFloat]] = [[0, -15, -4, -25, -18, -23, -17, -11], [-17, -11, -16, -3, -6, 3, 0, 9], [0, 9, 6, 3, 16, -3, 17, -11], [17, -11, 18, -23, 4, -25, 0, -15]]
 }
@@ -105,7 +105,7 @@ enum HomeFace {
             }
             c.restoreGState()
             c.setStrokeColor(UIColor(white: 1, alpha: 0.27).cgColor); c.setLineWidth(1)
-            c.addPath(UIBezierPath(roundedRect: box.insetBy(dx: 1, dy: 1), cornerRadius: r - 1).cgPath); c.strokePath()
+            c.strokePart(UIBezierPath(roundedRect: box.insetBy(dx: 1, dy: 1), cornerRadius: r - 1))
         }
         func line(_ a: CGPoint, _ b: CGPoint, _ w: CGFloat, _ col: UIColor) {
             c.setStrokeColor(col.cgColor); c.setLineWidth(w); c.setLineCap(.round); c.move(to: a); c.addLine(to: b); c.strokePath()
@@ -169,7 +169,7 @@ enum HomeFace {
         line(CGPoint(x: 140, y: 290), CGPoint(x: 170, y: 290), 2, rgb(190, 184, 232))
         app(2, 2, [190, 72, 88], (ud.stringArray(forKey: "xSet") ?? []).first ?? "--:--")
         let sun = rgb(255, 214, 120)
-        c.setFillColor(sun.cgColor); c.saveGState(); c.clip(to: CGRect(x: 235, y: 270, width: 40, height: 28)); c.fillEllipse(in: CGRect(x: 242, y: 285, width: 26, height: 26)); c.restoreGState()
+        c.setFillColor(sun.cgColor); c.saveGState(); c.clip(to: CGRect(x: 235, y: 270, width: 40, height: 28)); c.fillDot(in: CGRect(x: 242, y: 285, width: 26, height: 26)); c.restoreGState()
         line(CGPoint(x: 232, y: 300), CGPoint(x: 278, y: 300), 3, white)
         for a in [-60, -20, 20, 60] as [CGFloat] {
             let q = a * .pi / 180
@@ -254,7 +254,7 @@ enum GrayFace {
 
         // pil
         c.setStrokeColor(d.cgColor); c.setLineWidth(2)
-        c.addPath(UIBezierPath(roundedRect: CGRect(x: 161, y: 89, width: 33, height: 20), cornerRadius: 4.5).cgPath); c.strokePath()
+        c.strokePart(UIBezierPath(roundedRect: CGRect(x: 161, y: 89, width: 33, height: 20), cornerRadius: 4.5))
         Draw.fill(c, UIBezierPath(roundedRect: CGRect(x: 196, y: 95, width: 2.6, height: 8), cornerRadius: 1), d)
         L.items.append(Renderer.Item(5, (0...10).map { (i: Int) -> Bitmap in
             let q = Bitmap(27, 14)

@@ -173,10 +173,10 @@ extension Glass {
                 bg.draw(Weather.icon(Weather.iconFor(r[0], true), iz), iconX - CGFloat(iz) / 2, y - CGFloat(iz) / 2)
                 text("\(r[2])°", size, lowX, y, Align.right)
                 c.setFillColor(UIColor(white: 1, alpha: 0.22).cgColor)
-                c.addPath(UIBezierPath(roundedRect: CGRect(x: x0, y: y - 3, width: x1 - x0, height: 6), cornerRadius: 3).cgPath); c.fillPath()
+                c.fillPart(UIBezierPath(roundedRect: CGRect(x: x0, y: y - 3, width: x1 - x0, height: 6), cornerRadius: 3))
                 let a = min(px(r[2]), x1 - 8), b = max(px(r[1]), a + 8)
                 c.setFillColor(Glass.color(0xFFD166).cgColor)
-                c.addPath(UIBezierPath(roundedRect: CGRect(x: a, y: y - 3, width: b - a, height: 6), cornerRadius: 3).cgPath); c.fillPath()
+                c.fillPart(UIBezierPath(roundedRect: CGRect(x: a, y: y - 3, width: b - a, height: 6), cornerRadius: 3))
                 text("\(r[1])°", size, highX, y, Align.right)
             }
         }
@@ -230,7 +230,7 @@ extension Glass {
         func pill(_ w: Int, cx: Int, cy: Int) {
             let h = w / 2, r = CGRect(x: cx - w / 2, y: cy - h / 2, width: w, height: h), c = bg.ctx
             c.setStrokeColor(white.cgColor); c.setLineWidth(2.5)
-            c.addPath(UIBezierPath(roundedRect: r.insetBy(dx: 1.25, dy: 1.25), cornerRadius: CGFloat(w) / 6).cgPath); c.strokePath()
+            c.strokePart(UIBezierPath(roundedRect: r.insetBy(dx: 1.25, dy: 1.25), cornerRadius: CGFloat(w) / 6))
             let fw = w - 11, fh = h - 11
             let fills = (0...10).map { (i: Int) -> Bitmap in
                 let b = Bitmap(fw, fh)
@@ -318,21 +318,21 @@ extension Glass {
             let b = Bitmap(w, len + 4), g = b.ctx
             g.setFillColor(UIColor.white.cgColor)
             g.fill(CGRect(x: CGFloat(w) / 2 - 2.5, y: CGFloat(len) - 26, width: 5, height: 28))
-            g.addPath(UIBezierPath(roundedRect: CGRect(x: 1, y: 1, width: CGFloat(w) - 2, height: CGFloat(len) - 20), cornerRadius: CGFloat(w) / 2 - 1).cgPath); g.fillPath()
+            g.fillPart(UIBezierPath(roundedRect: CGRect(x: 1, y: 1, width: CGFloat(w) - 2, height: CGFloat(len) - 20), cornerRadius: CGFloat(w) / 2 - 1))
             return b
         }
         let orange = color(0xFF9F3C)
         let sec = Bitmap(6, 168)
         sec.ctx.setFillColor(orange.cgColor)
-        sec.ctx.addPath(UIBezierPath(roundedRect: CGRect(x: 1.5, y: 0, width: 3, height: 168), cornerRadius: 1.5).cgPath); sec.ctx.fillPath()
+        sec.ctx.fillPart(UIBezierPath(roundedRect: CGRect(x: 1.5, y: 0, width: 3, height: 168), cornerRadius: 1.5))
         var H = Renderer.Layout(bg: k.bg)
         let hb = bar(17, 88), mb = bar(13, 128)
         Analog.addHand(&H, hb, hb.w / 2, 88, DataType.handHour, h * 30 + m / 2)
         Analog.addHand(&H, mb, mb.w / 2, 128, DataType.handMinute, m * 6)
         Analog.addHand(&H, sec, 3, 140, DataType.handSecond, sc * 6)
         let cap = Bitmap(18, 18)
-        cap.ctx.setFillColor(orange.cgColor); cap.ctx.fillEllipse(in: CGRect(x: 0, y: 0, width: 18, height: 18))
-        cap.ctx.setFillColor(UIColor(white: 0.12, alpha: 1).cgColor); cap.ctx.fillEllipse(in: CGRect(x: 6, y: 6, width: 6, height: 6))
+        cap.ctx.setFillColor(orange.cgColor); cap.ctx.fillDot(in: CGRect(x: 0, y: 0, width: 18, height: 18))
+        cap.ctx.setFillColor(UIColor(white: 0.12, alpha: 1).cgColor); cap.ctx.fillDot(in: CGRect(x: 6, y: 6, width: 6, height: 6))
         k.top = H.items + [Renderer.Item(4, [cap], cx - 9, cy - 9)]
         return k.layout
     }

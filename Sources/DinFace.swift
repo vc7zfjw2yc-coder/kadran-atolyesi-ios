@@ -123,8 +123,8 @@ enum DinFace {
         hand(103, 4, dark, DataType.handMinute, t.m * 6)
         hand(118, 2.6, orange, DataType.handSecond, sec * 6)
         let hub = Bitmap(26, 26), h = hub.ctx
-        h.setFillColor(UIColor(red: 0.18, green: 0.16, blue: 0.15, alpha: 1).cgColor); h.fillEllipse(in: CGRect(x: 1, y: 1, width: 24, height: 24))
-        h.setFillColor(orange.cgColor); h.fillEllipse(in: CGRect(x: 5, y: 5, width: 16, height: 16))
+        h.setFillColor(UIColor(red: 0.18, green: 0.16, blue: 0.15, alpha: 1).cgColor); h.fillDot(in: CGRect(x: 1, y: 1, width: 24, height: 24))
+        h.setFillColor(orange.cgColor); h.fillDot(in: CGRect(x: 5, y: 5, width: 16, height: 16))
         L.items.append(Renderer.Item(4, [hub], cx - 13, cy - 13))
         return L
     }

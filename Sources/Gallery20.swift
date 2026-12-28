@@ -24,7 +24,7 @@ extension Gallery {
         // takvim halkaları
         for x in [card.minX + 70, card.maxX - 70] {
             c.setFillColor(UIColor.black.cgColor)
-            c.fillEllipse(in: CGRect(x: x - 7, y: card.minY + 8, width: 14, height: 14))
+            c.fillDot(in: CGRect(x: x - 7, y: card.minY + 8, width: 14, height: 14))
         }
 
         var L = Renderer.Layout(bg: bg)

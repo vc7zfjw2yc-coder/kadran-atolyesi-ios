@@ -24,7 +24,7 @@ enum PeakFace {
         // pil: solda, günün hizasında
         let py = 62, bx: CGFloat = 36, by = CGFloat(py) - 16
         c.setStrokeColor(ink.cgColor); c.setLineWidth(2)
-        c.addPath(UIBezierPath(roundedRect: CGRect(x: bx, y: by, width: 30, height: 15), cornerRadius: 4.5).cgPath); c.strokePath()
+        c.strokePart(UIBezierPath(roundedRect: CGRect(x: bx, y: by, width: 30, height: 15), cornerRadius: 4.5))
         Draw.fill(c, UIBezierPath(roundedRect: CGRect(x: bx + 32.4, y: by + 4.5, width: 2.6, height: 6), cornerRadius: 1.2), ink)
         L.items.append(Renderer.Item(5, (0...10).map { (i: Int) -> Bitmap in
             let q = Bitmap(24, 9)

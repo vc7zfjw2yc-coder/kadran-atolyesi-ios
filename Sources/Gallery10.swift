@@ -27,7 +27,7 @@ extension Gallery {
     }
 
     static func card(_ c: CGContext, _ r: CGRect, _ color: UIColor, _ radius: CGFloat = 18) {
-        c.setFillColor(color.cgColor); c.addPath(UIBezierPath(roundedRect: r, cornerRadius: radius).cgPath); c.fillPath()
+        c.setFillColor(color.cgColor); c.fillPart(UIBezierPath(roundedRect: r, cornerRadius: radius))
     }
 
     // MARK: Huawei — GT klasik: koyu kadran, kenarda dakika sayıları, dört küçük bilgi
@@ -157,7 +157,7 @@ extension Gallery {
             text(bg, "\(i)", 0, 46, .white, cx: CGFloat(CX) + dx * 158, cy: CGFloat(CY) + dy * 158)
         }
         let spots: [CGPoint] = [CGPoint(x: CX, y: CY - 82), CGPoint(x: CX - 84, y: CY), CGPoint(x: CX + 84, y: CY), CGPoint(x: CX, y: CY + 82)]
-        for p in spots { c.setFillColor(UIColor(white: 1, alpha: 0.08).cgColor); c.fillEllipse(in: CGRect(x: p.x - 36, y: p.y - 36, width: 72, height: 72)) }
+        for p in spots { c.setFillColor(UIColor(white: 1, alpha: 0.08).cgColor); c.fillDot(in: CGRect(x: p.x - 36, y: p.y - 36, width: 72, height: 72)) }
         bg.draw(Renderer.icon(2, 18, col(90, 230, 120)), Int(spots[1].x) - 9, Int(spots[1].y) - 28)
         bg.draw(Renderer.icon(0, 18, acc), Int(spots[2].x) - 9, Int(spots[2].y) - 28)
         var L = Renderer.Layout(bg: bg)

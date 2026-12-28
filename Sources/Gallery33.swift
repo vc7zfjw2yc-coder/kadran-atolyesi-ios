@@ -71,14 +71,14 @@ extension Gallery {
         add(roundBar(7, minLen, 10, color), minLen, DataType.handMinute, m * 6)
         add(needle(secLen, 16, second, 2.5), secLen, DataType.handSecond, sc * 6)
         let cap = Bitmap(12, 12)
-        cap.ctx.setFillColor(second.cgColor); cap.ctx.fillEllipse(in: CGRect(x: 0, y: 0, width: 12, height: 12))
+        cap.ctx.setFillColor(second.cgColor); cap.ctx.fillDot(in: CGRect(x: 0, y: 0, width: 12, height: 12))
         L.items.append(Renderer.Item(4, [cap], cx - 6, cy - 6))
     }
 
     /// Daire içinde sembol (köşe simgeleri)
     static func roundIcon(_ bg: Bitmap, cx: CGFloat, cy: CGFloat, r: CGFloat, fill: UIColor, symbols: [String], symColor: UIColor, symSize: CGFloat) {
         bg.ctx.setFillColor(fill.cgColor)
-        bg.ctx.fillEllipse(in: CGRect(x: cx - r, y: cy - r, width: 2 * r, height: 2 * r))
+        bg.ctx.fillDot(in: CGRect(x: cx - r, y: cy - r, width: 2 * r, height: 2 * r))
         symAny(bg, symbols, symSize, symColor, cx: cx, cy: cy)
     }
 
@@ -92,7 +92,7 @@ extension Gallery {
         // iki küçük kadran
         func sub(_ cy: CGFloat, _ labels: [(String, CGFloat)]) {
             let r: CGFloat = 46
-            c.setFillColor(col(18, 32, 64).cgColor); c.fillEllipse(in: CGRect(x: CGFloat(CX) - r, y: cy - r, width: 2 * r, height: 2 * r))
+            c.setFillColor(col(18, 32, 64).cgColor); c.fillDot(in: CGRect(x: CGFloat(CX) - r, y: cy - r, width: 2 * r, height: 2 * r))
             c.setStrokeColor(col(70, 90, 130).cgColor); c.setLineWidth(1.5)
             c.strokeEllipse(in: CGRect(x: CGFloat(CX) - r, y: cy - r, width: 2 * r, height: 2 * r))
             c.setStrokeColor(col(170, 180, 205).cgColor); c.setLineWidth(1.5)
@@ -132,7 +132,7 @@ extension Gallery {
         roundIcon(bg, cx: 62, cy: 162, r: 40, fill: aTile, symbols: ["figure.run"], symColor: aGreen, symSize: 36)
         // sağ üstte küçük analog kadran
         let ax: CGFloat = 288, ay: CGFloat = 116, ar: CGFloat = 104
-        c.setFillColor(col(36, 36, 38).cgColor); c.fillEllipse(in: CGRect(x: ax - ar, y: ay - ar, width: 2 * ar, height: 2 * ar))
+        c.setFillColor(col(36, 36, 38).cgColor); c.fillDot(in: CGRect(x: ax - ar, y: ay - ar, width: 2 * ar, height: 2 * ar))
         c.setLineCap(.round)
         for i in 0..<60 {
             let (dx, dy) = ang(CGFloat(i) * 6)
@@ -170,7 +170,7 @@ extension Gallery {
         for i in 0..<12 {
             c.saveGState()
             c.translateBy(x: CGFloat(CX), y: CGFloat(CY)); c.rotate(by: CGFloat(i) * .pi / 6)
-            c.addPath(UIBezierPath(roundedRect: CGRect(x: -5, y: -182, width: 10, height: 34), cornerRadius: 5).cgPath); c.fillPath()
+            c.fillPart(UIBezierPath(roundedRect: CGRect(x: -5, y: -182, width: 10, height: 34), cornerRadius: 5))
             c.restoreGState()
         }
         let orange = col(255, 99, 71)
@@ -203,7 +203,7 @@ extension Gallery {
         for i in 0..<12 {
             c.saveGState()
             c.translateBy(x: CGFloat(CX), y: CGFloat(CY)); c.rotate(by: CGFloat(i) * .pi / 6)
-            c.addPath(UIBezierPath(roundedRect: CGRect(x: -4.5, y: -outer, width: 9, height: 32), cornerRadius: 4.5).cgPath); c.fillPath()
+            c.fillPart(UIBezierPath(roundedRect: CGRect(x: -4.5, y: -outer, width: 9, height: 32), cornerRadius: 4.5))
             c.restoreGState()
         }
         bg.draw(moonDisk(34, moonPhase()), W - 26 - 34, 24)
@@ -305,15 +305,15 @@ extension Gallery {
         let glass = UIColor(white: 1, alpha: 0.18)
         // sol üst: pil (canlı halka ve yüzde)
         bg.ctx.setFillColor(glass.cgColor)
-        bg.ctx.fillEllipse(in: CGRect(x: 26, y: 20, width: 76, height: 76))
+        bg.ctx.fillDot(in: CGRect(x: 26, y: 20, width: 76, height: 76))
         bg.ctx.setFillColor(glass.cgColor)
-        if !live { bg.ctx.fillEllipse(in: CGRect(x: CGFloat(W) - 102, y: 20, width: 76, height: 76)) }
+        if !live { bg.ctx.fillDot(in: CGRect(x: CGFloat(W) - 102, y: 20, width: 76, height: 76)) }
         if e.hasLoHi { text(bg, "Y:\(e.hi)° D:\(e.lo)°", 2, 24, .white, cx: CGFloat(CX), cy: 298) }
         // alttaki üç gösterge: UV, rüzgâr, nem (gönderildiği andaki değerler)
         let soft = UIColor(white: 0, alpha: 0.45)
         for (i, cx) in [85, CX, W - 85].enumerated() {
             let r: CGFloat = 40
-            c.setFillColor(soft.cgColor); c.fillEllipse(in: CGRect(x: CGFloat(cx) - r, y: 430 - r, width: 2 * r, height: 2 * r))
+            c.setFillColor(soft.cgColor); c.fillDot(in: CGRect(x: CGFloat(cx) - r, y: 430 - r, width: 2 * r, height: 2 * r))
             c.setLineCap(.round)
             switch i {
             case 0:

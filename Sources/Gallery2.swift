@@ -145,9 +145,9 @@ extension Gallery {
         }
         let card = CGRect(x: 30, y: 130, width: W - 60, height: 230)
         b.ctx.setFillColor(UIColor(white: 1, alpha: 0.16).cgColor)
-        b.ctx.addPath(UIBezierPath(roundedRect: card, cornerRadius: 34).cgPath); b.ctx.fillPath()
+        b.ctx.fillPart(UIBezierPath(roundedRect: card, cornerRadius: 34))
         b.ctx.setStrokeColor(UIColor(white: 1, alpha: 0.45).cgColor); b.ctx.setLineWidth(2)
-        b.ctx.addPath(UIBezierPath(roundedRect: card, cornerRadius: 34).cgPath); b.ctx.strokePath()
+        b.ctx.strokePart(UIBezierPath(roundedRect: card, cornerRadius: 34))
         var L = Renderer.Layout(bg: b)
         let ck = clk(s.font, 120, Int(card.width) - 40, .white, UIColor(white: 0.92, alpha: 1))
         putClock(&L, ck, Int(card.midY) - ck.dh / 2 - 18)
@@ -242,7 +242,7 @@ extension Gallery {
     static func baton(_ w: Int, _ len: Int, _ tail: Int, _ c: UIColor) -> Bitmap {
         let b = Bitmap(w, len + tail)
         b.ctx.setFillColor(c.cgColor)
-        b.ctx.addPath(UIBezierPath(roundedRect: CGRect(x: 0, y: 0, width: w, height: len + tail), cornerRadius: CGFloat(w) / 2).cgPath); b.ctx.fillPath()
+        b.ctx.fillPart(UIBezierPath(roundedRect: CGRect(x: 0, y: 0, width: w, height: len + tail), cornerRadius: CGFloat(w) / 2))
         return b
     }
 
@@ -267,8 +267,8 @@ extension Gallery {
                     c.move(to: CGPoint(x: CGFloat(CX) + dx * 182 - dy * o, y: CGFloat(CY) + dy * 182 + dx * o))
                     c.addLine(to: CGPoint(x: CGFloat(CX) + dx * (i % 3 == 0 ? 146 : 156) - dy * o, y: CGFloat(CY) + dy * (i % 3 == 0 ? 146 : 156) + dx * o)); c.strokePath()
                 }
-                if a.lume { c.setFillColor(col(230, 245, 210).cgColor); c.fillEllipse(in: CGRect(x: CGFloat(CX) + dx * 136 - 5, y: CGFloat(CY) + dy * 136 - 5, width: 10, height: 10)) }
-            case 1: c.setFillColor(ic.cgColor); let r: CGFloat = i % 3 == 0 ? 11 : 7; c.fillEllipse(in: CGRect(x: x - r, y: y - r, width: 2 * r, height: 2 * r))
+                if a.lume { c.setFillColor(col(230, 245, 210).cgColor); c.fillDot(in: CGRect(x: CGFloat(CX) + dx * 136 - 5, y: CGFloat(CY) + dy * 136 - 5, width: 10, height: 10)) }
+            case 1: c.setFillColor(ic.cgColor); let r: CGFloat = i % 3 == 0 ? 11 : 7; c.fillDot(in: CGRect(x: x - r, y: y - r, width: 2 * r, height: 2 * r))
             case 2: text(bg, "\(i == 0 ? 12 : i)", 1, 38, ic, cx: CGFloat(CX) + dx * 150, cy: CGFloat(CY) + dy * 150)
             case 3:
                 let rom = ["XII", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI"]
@@ -301,7 +301,7 @@ extension Gallery {
             let (dx, dy) = ang(CGFloat(i) * 30)
             let x = CGFloat(CX) + dx * 160, y = CGFloat(CY) + dy * 160
             c.setFillColor(cs[i % 3].cgColor)
-            if i % 3 == 0 { c.fill(CGRect(x: x - 12, y: y - 12, width: 24, height: 24)) } else { c.fillEllipse(in: CGRect(x: x - 9, y: y - 9, width: 18, height: 18)) }
+            if i % 3 == 0 { c.fill(CGRect(x: x - 12, y: y - 12, width: 24, height: 24)) } else { c.fillDot(in: CGRect(x: x - 9, y: y - 9, width: 18, height: 18)) }
         }
         poly(c, [(60, CGFloat(H) - 40), (140, CGFloat(H) - 40), (100, CGFloat(H) - 110)], cs[2])
         c.setFillColor(cs[1].cgColor); c.fill(CGRect(x: W - 120, y: 40, width: 80, height: 18))
@@ -323,7 +323,7 @@ extension Gallery {
         c.move(to: CGPoint(x: CX, y: CY - 190)); c.addLine(to: CGPoint(x: CX, y: CY + 190)); c.strokePath()
         ticks(c, 190, 12, 5, g, g.withAlphaComponent(0.5), 3, 1)
         var seed: UInt64 = 9
-        for _ in 0..<6 { let r = 40 + rnd(&seed) * 140, a = rnd(&seed) * 6.28; c.setFillColor(g.cgColor); c.fillEllipse(in: CGRect(x: CGFloat(CX) + cos(a) * r - 4, y: CGFloat(CY) + sin(a) * r - 4, width: 8, height: 8)) }
+        for _ in 0..<6 { let r = 40 + rnd(&seed) * 140, a = rnd(&seed) * 6.28; c.setFillColor(g.cgColor); c.fillDot(in: CGRect(x: CGFloat(CX) + cos(a) * r - 4, y: CGFloat(CY) + sin(a) * r - 4, width: 8, height: 8)) }
         var L = Renderer.Layout(bg: bg)
         let sweep = Bitmap(40, 190)
         for k in 0..<20 { sweep.ctx.setFillColor(g.withAlphaComponent(0.05 + CGFloat(k) * 0.02).cgColor); poly(sweep.ctx, [(20, 190), (CGFloat(k) * 1.0, 0), (CGFloat(k) * 1.0 + 2, 0)], g.withAlphaComponent(0.04 + CGFloat(k) * 0.025)) }
@@ -338,8 +338,8 @@ extension Gallery {
         let bg = rows([40, 44, 52], [14, 16, 20])
         let c = bg.ctx
         let p = CGRect(x: 18, y: 160, width: W - 36, height: 150)
-        c.setFillColor(UIColor.white.cgColor); c.addPath(UIBezierPath(roundedRect: p, cornerRadius: 14).cgPath); c.fillPath()
-        c.setStrokeColor(UIColor.black.cgColor); c.setLineWidth(5); c.addPath(UIBezierPath(roundedRect: p.insetBy(dx: 5, dy: 5), cornerRadius: 10).cgPath); c.strokePath()
+        c.setFillColor(UIColor.white.cgColor); c.fillPart(UIBezierPath(roundedRect: p, cornerRadius: 14))
+        c.setStrokeColor(UIColor.black.cgColor); c.setLineWidth(5); c.strokePart(UIBezierPath(roundedRect: p.insetBy(dx: 5, dy: 5), cornerRadius: 10))
         c.setFillColor(col(20, 60, 170).cgColor); c.fill(CGRect(x: p.minX + 8, y: p.minY + 8, width: 46, height: p.height - 16))
         text(bg, "TR", 1, 22, .white, cx: p.minX + 31, cy: p.maxY - 34)
         var L = Renderer.Layout(bg: bg)
@@ -361,7 +361,7 @@ extension Gallery {
         // iki gösterge: pil ve nabız (seviye halkaları)
         for (i, (gauge, t, colr)) in [(Templates.gaugeBattery, 2, col(80, 220, 120)), (Templates.gaugeHeart, 1, col(255, 80, 90))].enumerated() {
             let size = 170, cx = i == 0 ? CX - 98 : CX + 98, cy = H - 140
-            c.setFillColor(col(6, 6, 10).cgColor); c.fillEllipse(in: CGRect(x: cx - size / 2 - 6, y: cy - size / 2 - 6, width: size + 12, height: size + 12))
+            c.setFillColor(col(6, 6, 10).cgColor); c.fillDot(in: CGRect(x: cx - size / 2 - 6, y: cy - size / 2 - 6, width: size + 12, height: size + 12))
             L.items.append(Renderer.Item(5, Templates.ring(size, colr, UIColor(white: 1, alpha: 0.15)), cx - size / 2, cy - size / 2, type: gauge, sample: 7))
             L.items.append(Renderer.Item(4, [Renderer.icon(t, 30, colr)], cx - 15, cy - 26))
             let nd = Renderer.digitSet(Renderer.font(2, 26), .white, .white)
@@ -385,7 +385,7 @@ extension Gallery {
         c.move(to: CGPoint(x: ox - 70, y: oy)); c.addLine(to: CGPoint(x: ox + 70, y: oy)); c.strokePath()
         let labels: [(String, CGFloat, CGFloat)] = [("1", -70, -84), ("2", -70, 84), ("3", 0, -84), ("4", 0, 84), ("5", 70, -84), ("R", 70, 84)]
         for l in labels { text(bg, l.0, 1, 26, l.0 == "R" ? col(240, 60, 50) : .white, cx: ox + l.1, cy: oy + l.2) }
-        c.setFillColor(col(240, 60, 50).cgColor); c.fillEllipse(in: CGRect(x: ox - 12, y: oy - 12, width: 24, height: 24))
+        c.setFillColor(col(240, 60, 50).cgColor); c.fillDot(in: CGRect(x: ox - 12, y: oy - 12, width: 24, height: 24))
         var L = Renderer.Layout(bg: bg)
         let ck = clk(s.font, max(90, min(130, s.size)), W - 60, .white, col(210, 210, 220))
         putClock(&L, ck, 40)
@@ -421,7 +421,7 @@ extension Gallery {
             let x0 = CGFloat(CX) + CGFloat(i) * 8, x1 = CGFloat(CX) + CGFloat(i) * 120
             poly(c, [(x0 - 2, 280), (x0 + 2, 280), (x1 + 26, CGFloat(H)), (x1 - 26, CGFloat(H))], col(150, 110, 210))
         }
-        c.setFillColor(col(255, 240, 200).cgColor); c.fillEllipse(in: CGRect(x: 280, y: 200, width: 60, height: 60))
+        c.setFillColor(col(255, 240, 200).cgColor); c.fillDot(in: CGRect(x: 280, y: 200, width: 60, height: 60))
         return sceneFace(s, bg, clockY: 40, top: .white, bottom: col(250, 240, 255), dayCol: .white)
     }
 
@@ -436,9 +436,9 @@ extension Gallery {
             let a = rnd(&seed) * 6.28, r = rnd(&seed) * 170
             let x = CGFloat(CX) + cos(a) * r, y = 250 + sin(a) * r * 0.7
             c.setFillColor(leaves[Int(rnd(&seed) * 4) % 4].withAlphaComponent(0.9).cgColor)
-            c.fillEllipse(in: CGRect(x: x - 9, y: y - 6, width: 18, height: 12))
+            c.fillDot(in: CGRect(x: x - 9, y: y - 6, width: 18, height: 12))
         }
-        for _ in 0..<40 { c.setFillColor(leaves[Int(rnd(&seed) * 4) % 4].cgColor); c.fillEllipse(in: CGRect(x: rnd(&seed) * CGFloat(W), y: 420 + rnd(&seed) * 80, width: 14, height: 8)) }
+        for _ in 0..<40 { c.setFillColor(leaves[Int(rnd(&seed) * 4) % 4].cgColor); c.fillDot(in: CGRect(x: rnd(&seed) * CGFloat(W), y: 420 + rnd(&seed) * 80, width: 14, height: 8)) }
         return sceneFace(s, bg, clockY: 30, top: .white, bottom: col(255, 240, 220), dayCol: .white)
     }
 
@@ -451,14 +451,14 @@ extension Gallery {
             let x2 = x + cos(a) * l, y2 = y + sin(a) * l
             c.setLineWidth(w); c.move(to: CGPoint(x: x, y: y)); c.addLine(to: CGPoint(x: x2, y: y2)); c.strokePath()
             if d == 0 {
-                for _ in 0..<5 { c.setFillColor(col(255, 170 + 40 * Double(rnd(&seed)), 200, 0.9).cgColor); c.fillEllipse(in: CGRect(x: x2 + rnd(&seed) * 30 - 15, y: y2 + rnd(&seed) * 30 - 15, width: 14, height: 14)) }
+                for _ in 0..<5 { c.setFillColor(col(255, 170 + 40 * Double(rnd(&seed)), 200, 0.9).cgColor); c.fillDot(in: CGRect(x: x2 + rnd(&seed) * 30 - 15, y: y2 + rnd(&seed) * 30 - 15, width: 14, height: 14)) }
                 return
             }
             branch(x2, y2, a - 0.4 - rnd(&seed) * 0.3, l * 0.72, w * 0.68, d - 1)
             branch(x2, y2, a + 0.3 + rnd(&seed) * 0.3, l * 0.68, w * 0.68, d - 1)
         }
         branch(CGFloat(W) + 10, 40, .pi * 0.85, 120, 16, 5)
-        for _ in 0..<30 { c.setFillColor(col(255, 180, 210, 0.8).cgColor); c.fillEllipse(in: CGRect(x: rnd(&seed) * CGFloat(W), y: 250 + rnd(&seed) * 250, width: 10, height: 7)) }
+        for _ in 0..<30 { c.setFillColor(col(255, 180, 210, 0.8).cgColor); c.fillDot(in: CGRect(x: rnd(&seed) * CGFloat(W), y: 250 + rnd(&seed) * 250, width: 10, height: 7)) }
         var L = Renderer.Layout(bg: bg)
         let ink = col(90, 50, 70)
         let ck = clk(5, max(100, min(150, s.size)), W - 60, ink, col(160, 70, 110))
@@ -510,7 +510,7 @@ extension Gallery {
         poly(c, [(0, 390), (120, 330), (230, 380), (330, 320), (CGFloat(W), 370), (CGFloat(W), CGFloat(H)), (0, CGFloat(H))], col(10, 14, 24))
         poly(c, [(150, 460), (230, 360), (310, 460)], col(255, 160, 60))
         poly(c, [(205, 460), (230, 400), (255, 460)], col(255, 220, 140))
-        c.setFillColor(col(255, 200, 80, 0.15).cgColor); c.fillEllipse(in: CGRect(x: 120, y: 380, width: 220, height: 120))
+        c.setFillColor(col(255, 200, 80, 0.15).cgColor); c.fillDot(in: CGRect(x: 120, y: 380, width: 220, height: 120))
         return sceneFace(s, bg, clockY: 40, top: .white, bottom: col(220, 230, 255), dayCol: col(255, 190, 110))
     }
 
@@ -588,7 +588,7 @@ extension Gallery {
             }
             return Themes.lerp([60, 30, 30], [230, 150, 110], y / 330)
         }
-        b.ctx.setFillColor(col(200, 210, 230).cgColor); b.ctx.fillEllipse(in: CGRect(x: 300, y: 70, width: 26, height: 26))
+        b.ctx.setFillColor(col(200, 210, 230).cgColor); b.ctx.fillDot(in: CGRect(x: 300, y: 70, width: 26, height: 26))
         return sceneFace(s, b, clockY: 40, top: .white, bottom: col(255, 220, 200), dayCol: col(255, 200, 170))
     }
 
@@ -626,7 +626,7 @@ extension Gallery {
     static func wxStrip(_ s: Design) -> Renderer.Layout {
         let bg = rows([30, 40, 70], [10, 12, 24])
         bg.ctx.setFillColor(UIColor(white: 1, alpha: 0.1).cgColor)
-        bg.ctx.addPath(UIBezierPath(roundedRect: CGRect(x: 16, y: H - 130, width: W - 32, height: 110), cornerRadius: 26).cgPath); bg.ctx.fillPath()
+        bg.ctx.fillPart(UIBezierPath(roundedRect: CGRect(x: 16, y: H - 130, width: W - 32, height: 110), cornerRadius: 26))
         var L = Renderer.Layout(bg: bg)
         let ck = clk(s.font, max(120, min(190, s.size + 30)), W - 40, .white, col(200, 220, 255))
         putClock(&L, ck, 70)

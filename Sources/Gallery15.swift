@@ -399,8 +399,8 @@ extension Gallery {
             L.items.last!.x = Int(hc.x); L.items.last!.y = Int(hc.y)
         }
         let capB = Bitmap(16, 16)
-        capB.ctx.setFillColor(orange.cgColor); capB.ctx.fillEllipse(in: CGRect(x: 0, y: 0, width: 16, height: 16))
-        capB.ctx.setFillColor(UIColor.black.cgColor); capB.ctx.fillEllipse(in: CGRect(x: 6, y: 6, width: 4, height: 4))
+        capB.ctx.setFillColor(orange.cgColor); capB.ctx.fillDot(in: CGRect(x: 0, y: 0, width: 16, height: 16))
+        capB.ctx.setFillColor(UIColor.black.cgColor); capB.ctx.fillDot(in: CGRect(x: 6, y: 6, width: 4, height: 4))
         L.items.append(Renderer.Item(4, [capB], Int(hc.x) - 8, Int(hc.y) - 8))
         return L
     }
@@ -447,7 +447,7 @@ extension Gallery {
         // nabız kartı
         let card = CGRect(x: 40, y: 196, width: CGFloat(W) - 80, height: 140)
         c.setFillColor(col(60, 30, 10).cgColor)
-        c.addPath(UIBezierPath(roundedRect: card, cornerRadius: 16).cgPath); c.fillPath()
+        c.fillPart(UIBezierPath(roundedRect: card, cornerRadius: 16))
         sym(bg, "heart.fill", 18, or, cx: card.minX + 22, cy: card.minY + 22)
         leftText(bg, "NABIZ", 2, 20, or, x: card.minX + 92, cy: card.minY + 22)
         // bugünkü adımlar: saatlik çubuklar (gönderildiği ana kadar)
@@ -470,7 +470,7 @@ extension Gallery {
         // alt daireler
         let cy: CGFloat = 418, r: CGFloat = 44
         let xs: [CGFloat] = [CGFloat(CX) - 104, CGFloat(CX), CGFloat(CX) + 104]
-        for x in xs { c.setFillColor(col(34, 22, 12).cgColor); c.fillEllipse(in: CGRect(x: x - r, y: cy - r, width: r * 2, height: r * 2)) }
+        for x in xs { c.setFillColor(col(34, 22, 12).cgColor); c.fillDot(in: CGRect(x: x - r, y: cy - r, width: r * 2, height: r * 2)) }
         sym(bg, "figure.run", 34, or, cx: xs[2], cy: cy)
         var L = Renderer.Layout(bg: bg)
         // tarih: gün adı, gün, ay
@@ -562,7 +562,7 @@ extension Gallery {
         text(bg, e.wdir.isEmpty ? "--" : e.wdir, 2, 20, .white, cx: cen.x, cy: cen.y - 82)
         for k in 0..<4 {
             c.setFillColor(green.withAlphaComponent(k < 3 ? 1 : 0.3).cgColor)
-            c.fillEllipse(in: CGRect(x: cen.x - 34 + CGFloat(k) * 18, y: cen.y - 62, width: 10, height: 10))
+            c.fillDot(in: CGRect(x: cen.x - 34 + CGFloat(k) * 18, y: cen.y - 62, width: 10, height: 10))
         }
         // küçük kadranlar: sol hava, sağ nabız, alt pil
         let subs: [CGPoint] = [CGPoint(x: cen.x - 62, y: cen.y + 4), CGPoint(x: cen.x + 62, y: cen.y + 4), CGPoint(x: cen.x, y: cen.y + 66)]
@@ -699,7 +699,7 @@ extension Gallery {
         // üst sıra: nabız göstergesi, pusula, çadır
         let hg = CGPoint(x: 119, y: 104), cp = CGPoint(x: 206, y: 102), tp = CGPoint(x: 292, y: 102)
         rainbowArc(c, hg, 32, 7, from: .pi * 0.72, to: .pi * 2.28)
-        c.setFillColor(UIColor.white.cgColor); c.fillEllipse(in: CGRect(x: hg.x + 22, y: hg.y - 28, width: 8, height: 8))
+        c.setFillColor(UIColor.white.cgColor); c.fillDot(in: CGRect(x: hg.x + 22, y: hg.y - 28, width: 8, height: 8))
         for (k, t) in ["K", "KD", "D", "GD", "G", "GB", "B", "KB"].enumerated() {
             let a = CGFloat(k) * .pi / 4 - .pi / 8
             text(bg, t, 2, k % 2 == 0 ? 10 : 7, UIColor(white: 1, alpha: 0.85), cx: cp.x + sin(a) * 26, cy: cp.y - cos(a) * 26)
@@ -758,12 +758,12 @@ extension Gallery {
         c.move(to: CGPoint(x: px, y: ty - 10)); c.addLine(to: CGPoint(x: px - 8, y: ty + 2)); c.addLine(to: CGPoint(x: px + 8, y: ty + 2)); c.fillPath()
         // alt sıra: gün batımı ve UV
         let sc = CGPoint(x: 206, y: 395)
-        c.setFillColor(col(30, 30, 32).cgColor); c.fillEllipse(in: CGRect(x: sc.x - 38, y: sc.y - 38, width: 76, height: 76))
+        c.setFillColor(col(30, 30, 32).cgColor); c.fillDot(in: CGRect(x: sc.x - 38, y: sc.y - 38, width: 76, height: 76))
         sym(bg, e.nextIsSet ? "sunset.fill" : "sunrise.fill", 20, col(255, 150, 40), cx: sc.x, cy: sc.y - 13)
         text(bg, e.nextTime, 2, 19, .white, cx: sc.x, cy: sc.y + 12)
         let uc = CGPoint(x: 294, y: 392)
         rainbowArc(c, uc, 32, 7, from: .pi * 0.72, to: .pi * 2.28)
-        c.setFillColor(UIColor.white.cgColor); c.fillEllipse(in: CGRect(x: uc.x - 4 - 22, y: uc.y - 30, width: 8, height: 8))
+        c.setFillColor(UIColor.white.cgColor); c.fillDot(in: CGRect(x: uc.x - 4 - 22, y: uc.y - 30, width: 8, height: 8))
         text(bg, e.uv >= 0 ? "\(e.uv)" : "-", 2, 30, .white, cx: uc.x, cy: uc.y - 2)
         sym(bg, "sun.max.fill", 14, col(255, 220, 40), cx: uc.x, cy: uc.y + 26)
         var L = Renderer.Layout(bg: bg)
@@ -881,7 +881,7 @@ extension Gallery {
         let pw = 112, py0 = 318
         let pill = Bitmap(pw, H - py0 + 20), pc = pill.ctx
         pc.setStrokeColor(UIColor(white: 0.75, alpha: 1).cgColor); pc.setLineWidth(5)
-        pc.addPath(UIBezierPath(roundedRect: CGRect(x: 3, y: 3, width: CGFloat(pw) - 6, height: CGFloat(H - py0) + 40), cornerRadius: CGFloat(pw) / 2 - 3).cgPath); pc.strokePath()
+        pc.strokePart(UIBezierPath(roundedRect: CGRect(x: 3, y: 3, width: CGFloat(pw) - 6, height: CGFloat(H - py0) + 40), cornerRadius: CGFloat(pw) / 2 - 3))
         L.items.append(Renderer.Item(4, [pill], CX - pw / 2, py0))
         // kapsülde saat (24 saat, iki hane)
         let hd = Renderer.digitSet(Renderer.font(2, 54), white, white)
@@ -1142,12 +1142,12 @@ extension Gallery {
         let e = wxExtra()
         let blue = col(80, 150, 255), red = col(255, 59, 48)
         // üst ortada kırmızı etkinlik simgesi
-        c.setFillColor(red.cgColor); c.fillEllipse(in: CGRect(x: CGFloat(CX) - 14, y: 12, width: 28, height: 28))
+        c.setFillColor(red.cgColor); c.fillDot(in: CGRect(x: CGFloat(CX) - 14, y: 12, width: 28, height: 28))
         sym(bg, "chart.bar.fill", 13, .white, cx: CGFloat(CX), cy: 26)
         globe(bg, 76, 126, 52)
         // ajanda kartı: Takvim notlarından yaklaşan ilk not; yoksa "Başka etkinlik yok / Günün boş"
         c.setFillColor(col(22, 22, 26).cgColor)
-        c.addPath(UIBezierPath(roundedRect: CGRect(x: 14, y: 196, width: CGFloat(W) - 28, height: 128), cornerRadius: 18).cgPath); c.fillPath()
+        c.fillPart(UIBezierPath(roundedRect: CGRect(x: 14, y: 196, width: CGFloat(W) - 28, height: 128), cornerRadius: 18))
         var l2 = "Başka etkinlik yok", l3 = "Günün boş"
         if let up = CalMarks.upcoming().first {
             let f = DateFormatter(); f.locale = Locale(identifier: "tr_TR"); f.dateFormat = "d MMMM EEEE"
@@ -1224,9 +1224,9 @@ extension Gallery {
         }
         // ay (sol alt)
         let moon = CGPoint(x: 34, y: CGFloat(H) - 34)
-        c.setFillColor(col(225, 225, 220).cgColor); c.fillEllipse(in: CGRect(x: moon.x - 18, y: moon.y - 18, width: 36, height: 36))
+        c.setFillColor(col(225, 225, 220).cgColor); c.fillDot(in: CGRect(x: moon.x - 18, y: moon.y - 18, width: 36, height: 36))
         c.setFillColor(col(190, 190, 185).cgColor)
-        for (dx, dy, r) in [(-6.0, -5.0, 4.0), (5.0, 3.0, 5.0), (-3.0, 8.0, 3.0)] as [(CGFloat, CGFloat, CGFloat)] { c.fillEllipse(in: CGRect(x: moon.x + dx - r, y: moon.y + dy - r, width: 2 * r, height: 2 * r)) }
+        for (dx, dy, r) in [(-6.0, -5.0, 4.0), (5.0, 3.0, 5.0), (-3.0, 8.0, 3.0)] as [(CGFloat, CGFloat, CGFloat)] { c.fillDot(in: CGRect(x: moon.x + dx - r, y: moon.y + dy - r, width: 2 * r, height: 2 * r)) }
         // üst: zamanlayıcı simgesi ve adım çubuğunun izi
         sym(bg, "timer", 20, orange, cx: CGFloat(CX), cy: 20)
         c.setLineCap(.round); c.setLineWidth(9); c.setStrokeColor(orange.withAlphaComponent(0.25).cgColor)
@@ -1243,14 +1243,14 @@ extension Gallery {
         }
         text(bg, e.uv >= 0 ? "\(e.uv)" : "-", 2, 32, .white, cx: uc.x, cy: uc.y - 2)
         text(bg, "UV", 2, 12, col(40, 180, 240), cx: uc.x, cy: uc.y + 26)
-        c.setFillColor(col(20, 30, 60).cgColor); c.fillEllipse(in: CGRect(x: wc.x - 36, y: wc.y - 36, width: 72, height: 72))
+        c.setFillColor(col(20, 30, 60).cgColor); c.fillDot(in: CGRect(x: wc.x - 36, y: wc.y - 36, width: 72, height: 72))
         text(bg, e.wdir.isEmpty ? "--" : e.wdir, 2, 15, col(120, 170, 255), cx: wc.x, cy: wc.y - 20)
         text(bg, e.wind >= 0 ? "\(e.wind)" : "-", 2, 28, .white, cx: wc.x, cy: wc.y + 2)
         text(bg, "KM/SA", 2, 11, .white, cx: wc.x, cy: wc.y + 24)
         // sağ alt: halka noktaları (kalori • pil • nabız)
         let dots = CGPoint(x: CGFloat(W) - 96, y: CGFloat(H) - 22)
         c.setFillColor(UIColor(white: 1, alpha: 0.6).cgColor)
-        c.fillEllipse(in: CGRect(x: dots.x - 22, y: dots.y - 2, width: 4, height: 4)); c.fillEllipse(in: CGRect(x: dots.x + 18, y: dots.y - 2, width: 4, height: 4))
+        c.fillDot(in: CGRect(x: dots.x - 22, y: dots.y - 2, width: 4, height: 4)); c.fillDot(in: CGRect(x: dots.x + 18, y: dots.y - 2, width: 4, height: 4))
         var L = Renderer.Layout(bg: bg)
         // adım çubuğu (canlı) ve adım sayısı
         let frames: [Bitmap] = (0...10).map { i in

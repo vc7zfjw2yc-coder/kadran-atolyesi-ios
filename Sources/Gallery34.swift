@@ -128,7 +128,7 @@ extension Gallery {
                         for (k, al) in [(1.0, 0.18), (0.75, 0.38), (0.5, 0.95)] as [(CGFloat, CGFloat)] {   // dışı saydam, ortası beyaz: yumuşak tane
                             let rr = r * k
                             c.setFillColor(UIColor(white: 1, alpha: al).cgColor)
-                            c.fillEllipse(in: CGRect(x: d.x + sway - rr, y: yy - rr, width: 2 * rr, height: 2 * rr))
+                            c.fillDot(in: CGRect(x: d.x + sway - rr, y: yy - rr, width: 2 * rr, height: 2 * rr))
                         }
                         c.setShouldAntialias(false)
                     } else {
@@ -213,7 +213,7 @@ extension Gallery {
         c.strokePath()
         // güneş
         c.setFillColor((up ? UIColor.white : col(150, 170, 200)).cgColor)
-        c.fillEllipse(in: CGRect(x: sun.x - 9, y: sun.y - 9, width: 18, height: 18))
+        c.fillDot(in: CGRect(x: sun.x - 9, y: sun.y - 9, width: 18, height: 18))
         // batış / doğuş saati
         let blue = col(64, 156, 255)
         let next = (t > rise && t < set) ? ("BATIŞ", set) : ("DOĞUŞ", rise)
@@ -287,7 +287,7 @@ extension Gallery {
         // altta: nabız (sol), kendi fotoğrafın (orta), rüzgâr (sağ)
         let by: CGFloat = 418, br: CGFloat = 44
         c.setFillColor(col(96, 20, 34).cgColor)
-        c.fillEllipse(in: CGRect(x: 88 - br, y: by - br, width: 2 * br, height: 2 * br))
+        c.fillDot(in: CGRect(x: 88 - br, y: by - br, width: 2 * br, height: 2 * br))
         symAny(bg, ["heart"], 40, red, cx: 88, cy: by)
         c.saveGState()
         c.addEllipse(in: CGRect(x: CGFloat(CX) - br, y: by - br, width: 2 * br, height: 2 * br)); c.clip()
@@ -369,9 +369,9 @@ extension Gallery {
             }
             c.restoreGState()
         }
-        c.setFillColor(blue.withAlphaComponent(0.22).cgColor); c.fillEllipse(in: CGRect(x: cx - 30, y: cy - 30, width: 60, height: 60))
-        c.setFillColor(UIColor.white.cgColor); c.fillEllipse(in: CGRect(x: cx - 13, y: cy - 13, width: 26, height: 26))
-        c.setFillColor(blue.cgColor); c.fillEllipse(in: CGRect(x: cx - 9, y: cy - 9, width: 18, height: 18))
+        c.setFillColor(blue.withAlphaComponent(0.22).cgColor); c.fillDot(in: CGRect(x: cx - 30, y: cy - 30, width: 60, height: 60))
+        c.setFillColor(UIColor.white.cgColor); c.fillDot(in: CGRect(x: cx - 13, y: cy - 13, width: 26, height: 26))
+        c.setFillColor(blue.cgColor); c.fillDot(in: CGRect(x: cx - 9, y: cy - 9, width: 18, height: 18))
         // altta cadde ve semt
         let street = d.string(forKey: "mapStreet") ?? ""
         if !street.isEmpty { text(bg, street, 2, 24, .white, cx: cx, cy: 420) }

@@ -137,7 +137,7 @@ enum UltraFace {
         let path = UIBezierPath(); path.move(to: curve(0)); for i in 1...80 { path.addLine(to: curve(CGFloat(i) / 80)) }
         c.saveGState(); c.setShadow(offset: .zero, blur: 26, color: Draw.rgb(96, 60, 250).cgColor)
         c.setStrokeColor(Draw.rgb(70, 40, 190).cgColor); c.setLineWidth(5); c.setLineCap(.round)
-        for _ in 0..<2 { c.addPath(path.cgPath); c.strokePath() }
+        for _ in 0..<2 { c.strokePart(path) }
         c.restoreGState()
         for i in 0..<80 {
             let u = CGFloat(i) / 79
