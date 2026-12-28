@@ -147,7 +147,24 @@ enum WatchFind {
         guard on else { c.removePendingNotificationRequests(withIdentifiers: [note]); c.removeDeliveredNotifications(withIdentifiers: [note]); return }
         guard Date().timeIntervalSince(last) > 2 else { return }
         last = Date()
-        let a = action
+        run(action)
+    }
+    /// Saatte Müzik açılınca (28.12.2026'da ölçüldü: 6f d0 70 01 00 00 8f). Hızlı menüye konabildiği için tek dokunuşluk tuş olur; başta kapalı
+    static var music: String { ud.string(forKey: "musicAct") ?? off }
+    private static var lastMusic = Date.distantPast, rang = Date.distantPast
+    static func musicOpened() {
+        guard !WatchSignals.shared.on, music != off, Date().timeIntervalSince(lastMusic) > 4 else { return }
+        lastMusic = Date()
+        if music == ring, Date().timeIntervalSince(rang) < 60 {
+            rang = .distantPast
+            got(false)
+            return
+        }
+        if music == ring { rang = Date() }
+        run(music)
+    }
+    private static func run(_ a: String) {
+        let c = UNUserNotificationCenter.current()
         guard a != off else { return }
         if a == workout { WorkoutTracker.shared.toggle(); return }
         if let t = Timers.list.first(where: { $0.id == a }) {

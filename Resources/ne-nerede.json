@@ -475,6 +475,10 @@
      "d": "Saatteki o tuşun ne yapacağı: telefon çalsın, bir sayaç başlasın ya da egzersiz başlasın."
     },
     {
+     "n": "Saatte Müzik'i açınca",
+     "d": "Hızlı menüdeki Müzik tek dokunuşla telefonu çaldırır ya da sayaç başlatır. YENİ"
+    },
+    {
      "n": "Saatteki ekranı kapat",
      "d": "Sayaç ekranını kapatır, kadranına döner."
     }

@@ -275,6 +275,7 @@ private struct TimersPage: View {
     @AppStorage("timNote") private var note = ""
     @AppStorage("timPhone") private var phone = true
     @AppStorage("findAct") private var find = WatchFind.ring
+    @AppStorage("musicAct") private var music = WatchFind.off
     @AppStorage("timAlarm") private var alarm = false
     @AppStorage("timList") private var stored = Data()   // liste değişince sayfa yenilenir
     @State private var edit: MyTimer?
@@ -305,6 +306,20 @@ private struct TimersPage: View {
         }
         .padding(.horizontal, 14).frame(height: 62)
     }
+    private func actRow(_ title: String, _ v: Binding<String>, _ none: String) -> some View {
+        let all = Timers.list, known = [WatchFind.ring, WatchFind.off, WatchFind.workout]
+        let safe = Binding<String>(get: { all.contains { $0.id == v.wrappedValue } || known.contains(v.wrappedValue) ? v.wrappedValue : none }, set: { v.wrappedValue = $0 })
+        return HStack {
+            Text(title).fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 8)
+            Picker(title, selection: safe) {
+                Text("Telefon çalsın").tag(WatchFind.ring)
+                ForEach(all) { t in Text(t.name + " başlasın").tag(t.id) }
+                Text("Egzersiz başlasın").tag(WatchFind.workout)
+                Text("Bir şey olmasın").tag(WatchFind.off)
+            }.labelsHidden().tint(ContentView.violet)
+        }
+    }
     var body: some View {
         let all = Timers.list, busy = all.contains { $0.end != nil }
         VStack(alignment: .leading, spacing: 12) {
@@ -324,17 +339,11 @@ private struct TimersPage: View {
                 Text("Sayaç başlayınca saate alarm da kurulur. Telefon yakındaysa bitince kapatılır, uzaktaysa saat en geç 1 dakika içinde kendisi çalar.").font(.footnote).foregroundColor(.gray)
             }
             Box {
-                HStack {
-                    Text("Saatte Telefonu bul'a basınca").fixedSize(horizontal: false, vertical: true)
-                    Spacer(minLength: 8)
-                    Picker("Saatte Telefonu bul'a basınca", selection: Binding(get: { all.contains { $0.id == find } || find == WatchFind.off || find == WatchFind.workout ? find : WatchFind.ring }, set: { find = $0 })) {
-                        Text("Telefon çalsın").tag(WatchFind.ring)
-                        ForEach(all) { t in Text(t.name + " başlasın").tag(t.id) }
-                        Text("Egzersiz başlasın").tag(WatchFind.workout)
-                        Text("Bir şey olmasın").tag(WatchFind.off)
-                    }.labelsHidden().tint(ContentView.violet)
-                }
+                actRow("Saatte Telefonu bul'a basınca", $find, WatchFind.ring)
                 Text("Sayaç seçersen Telefonu bul'a basınca o sayaç başlar, yeniden basınca durur. Telefon sessizdeyse çalmaz, yalnız bildirim görünür.").font(.footnote).foregroundColor(.gray)
+                Divider()
+                actRow("Saatte Müzik'i açınca", $music, WatchFind.off)
+                Text("Saatin hızlı menüsüne Müzik'i eklersen tek dokunuşluk tuş olur. Müziği saatten kullanıyorsan \"Bir şey olmasın\" kalsın.").font(.footnote).foregroundColor(.gray)
             }
             .onChange(of: alarm) { _ in TimerAlarm.resume() }
             .onChange(of: phone) { _ in Timers.notify(Timers.onWatch ? 25 : 0) }
@@ -438,6 +447,16 @@ extension FaceCheck {
         WatchFind.got(true); lines.append("SAYAC|hemen ikinci sinyal|çalışan=\(Timers.running.map { $0.name })")
         Thread.sleep(forTimeInterval: 2.2); WatchFind.got(false); WatchFind.got(true)
         lines.append("SAYAC|yeniden basınca|çalışan=\(Timers.running.map { $0.name })|ses=\(Bundle.main.url(forResource: "sayac-alarm", withExtension: "wav") != nil)")
+        // Müzik: başta kapalı, seçilince sayacı başlatır ve durdurur
+        let run0 = Timers.running.count
+        WatchFind.musicOpened(); lines.append("SAYAC|müzik kapalı|değişmedi=\(Timers.running.count == run0)")
+        if let id = Timers.list.last(where: { $0.end == nil })?.id {
+            UserDefaults.standard.set(id, forKey: "musicAct")
+            WatchFind.musicOpened(); lines.append("SAYAC|müzik başlat=\(Timers.running.contains { $0.id == id })")
+            WatchFind.musicOpened(); lines.append("SAYAC|müzik hemen ikinci=\(Timers.running.contains { $0.id == id })")
+            Thread.sleep(forTimeInterval: 4.2); WatchFind.musicOpened(); lines.append("SAYAC|müzik durdur=\(!Timers.running.contains { $0.id == id })")
+            UserDefaults.standard.removeObject(forKey: "musicAct")
+        }
         UserDefaults.standard.set(act, forKey: "findAct")
         Timers.delete("Beş"); lines.append("SAYAC|silme|\(Timers.list.map { $0.name })")
         UserDefaults.standard.set(old, forKey: "timList")

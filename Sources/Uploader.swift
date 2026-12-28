@@ -704,6 +704,8 @@ final class Uploader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
             let on = v[v.startIndex + 5] == 0
             DispatchQueue.main.async { WatchFind.got(on) }
         }
+        // saatte Müzik açıldı
+        if v.count >= 7, v[v.startIndex] == 0x6f, v[v.startIndex + 1] == 0xd0, v[v.startIndex + 2] == 0x70 { DispatchQueue.main.async { WatchFind.musicOpened() } }
         // boştayken saatten kendiliğinden gelenler (kamera deklanşörü, müzik vb. olaylar)
         if !busy && c.uuid != Uploader.cFileCtrl {
             let b = [UInt8](v)
