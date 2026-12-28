@@ -101,6 +101,8 @@ enum RingFace {
             fade(c, x, y, 146, from, to, 13, Draw.rgb(110, 96, 235), Draw.rgb(70, 205, 225))
         }
         for (a, t) in [(0, "00"), (90, "06"), (180, "12"), (270, "18")] as [(CGFloat, String)] {
+            // yatak simgesinin altında kalan saat yazılmaz
+            if asleep > 0, let b = night.first?.start { let q = abs(turn(b) - a); if min(q, 360 - q) < 17 { continue } }
             let p = pol(x, y, 146, a)
             Draw.dot(c, p.x, p.y, 18, 18, .black); Draw.text(L.bg, t, f(19), p.x, p.y + 7, .white)
         }
@@ -308,7 +310,7 @@ struct RingCards: View {
             }
             HStack(alignment: .top, spacing: 12) {
                 card("Oksijen", when(oxy.at), RingFace.oxygen, { open(.oxygen) }) { mini(oxy.last.map { Double($0 - 70) / 30 } ?? 0, [Color(red: 0.24, green: 0.43, blue: 0.94), Color(red: 0.35, green: 0.78, blue: 1)], oxy.last.map { "%\($0)" } ?? "--", "SpO2") }
-                card("Stres", when(stress.at), RingFace.day, { open(.stress) }) { mini(stress.last.map { Double($0) / 100 } ?? 0, [Color(red: 1, green: 0.82, blue: 0.35), Color(red: 1, green: 0.6, blue: 0.16)], num(stress.last), level) }
+                card("Stres", when(stress.at), RingFace.heart, { open(.stress) }) { mini(stress.last.map { Double($0) / 100 } ?? 0, [Color(red: 1, green: 0.82, blue: 0.35), Color(red: 1, green: 0.6, blue: 0.16)], num(stress.last), level) }
             }
             card("Uyku", n.asleep > 0 ? "dün gece" : "kayıt yok", RingFace.sleep, openSleep) {
                 HStack(spacing: 16) {
@@ -337,13 +339,14 @@ struct RingCards: View {
 /// Kartın kadranı: önizleme ve saate gönder
 struct RingFaceSheet: View {
     @ObservedObject var m: Model
-    let name: String
+    @State var name: String
     @Environment(\.dismiss) private var dismiss
     @State private var pic: UIImage?
     @State private var sent = false
     var body: some View {
         VStack(spacing: 18) {
             HStack { Text(name).font(.system(size: 24, weight: .bold)); Spacer(); Button("Kapat") { dismiss() }.tint(ContentView.violet) }
+            Picker("Kadran", selection: $name) { ForEach(RingFace.list, id: \.self) { Text($0.replacingOccurrences(of: " halkası", with: "")).tag($0) } }.pickerStyle(.segmented)
             ZStack { Color.black; if let p = pic { Image(uiImage: p).resizable() } else { ProgressView().tint(.white) } }.frame(width: 230, height: 282).clipShape(RoundedRectangle(cornerRadius: 50))
             Button {
                 guard let t = Gallery.all.first(where: { $0.name == name })?.template else { return }
@@ -355,10 +358,12 @@ struct RingFaceSheet: View {
             Spacer(minLength: 0)
         }
         .padding(22).background(Color.uiPage.ignoresSafeArea())
-        .onAppear {
-            var d = m.d; d.template = Gallery.all.first { $0.name == name }?.template ?? d.template
-            DispatchQueue.global(qos: .userInitiated).async { let p = UIImage(cgImage: Renderer.compose(Renderer.layout(d, photo: nil)).cgImage); DispatchQueue.main.async { pic = p } }
-        }
+        .onAppear { draw() }.onChange(of: name) { _ in sent = false; draw() }
+    }
+    private func draw() {
+        let n = name
+        var d = m.d; d.template = Gallery.all.first { $0.name == n }?.template ?? d.template
+        DispatchQueue.global(qos: .userInitiated).async { let p = UIImage(cgImage: Renderer.compose(Renderer.layout(d, photo: nil)).cgImage); DispatchQueue.main.async { if n == name { pic = p } } }
     }
 }
 
