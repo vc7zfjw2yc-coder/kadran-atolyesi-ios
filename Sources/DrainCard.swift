@@ -77,7 +77,7 @@ struct DrainCard: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading).padding(14).background(RoundedRectangle(cornerRadius: 18).fill(Color.tone(0.11)))
-        .onAppear { if CommandLine.arguments.contains("parlaklik") { open = list.dropLast().last?.id } }   // denetim resmi
+        .onAppear { if CommandLine.arguments.contains("parlaklik") { open = list.last?.id } }   // denetim resmi
     }
     private func row(_ p: Part, _ top: Double, _ ev: [WatchWork.Event], _ blind: Set<Date>) -> some View {
         let on = open == p.id, big = p.sum >= top

@@ -512,6 +512,10 @@
      "d": "Hangi kadran ne kadar pil yiyor."
     },
     {
+     "n": "Pil hangi aralıkta hızlı düşüyor?",
+     "d": "Her %10'un kaç saat gittiği. YENİ"
+    },
+    {
      "n": "Pil nereye gitti?",
      "d": "Son 24 saatte pilin ne zaman ve neden düştüğü."
     },

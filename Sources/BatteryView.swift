@@ -324,6 +324,7 @@ struct BatteryView: View {
                                 let f = DateFormatter(); f.locale = Locale(identifier: "tr_TR"); f.dateFormat = "HH:mm"
                                 return "yaklaşık " + fmtDuration(h) + " (" + f.string(from: end) + "'de dolu)"
                             }
+                            if let e = BatteryForecast.end(a), e > Date() { return "yaklaşık " + fmtDuration(e.timeIntervalSinceNow / 3600) }
                             guard let d = drain, d > 0 else { return "Biraz daha veri gerekiyor" }
                             return "yaklaşık " + fmtDuration(Double(level) / d)
                         }())
@@ -337,6 +338,7 @@ struct BatteryView: View {
                     // pil sağlığı tahmini
                     healthCard(a, drain: drain)
                     faceCard(a)
+                    BatteryCurveCard(samples: a, level: level)
                     LightUseCard()
                     DrainCard(samples: a)
                     notifCard(a)

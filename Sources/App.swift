@@ -46,6 +46,9 @@ struct KadranApp: App {
                 } else if CommandLine.arguments[i + 1] == "parlaklik" {
                     let _ = LightUse.sample()
                     ScrollView { VStack(spacing: 18) { DrainCard(samples: BatteryLog.all()); LightUseCard() }.padding(18) }.background(Color.uiPage.ignoresSafeArea())
+                } else if CommandLine.arguments[i + 1] == "egri" {
+                    let _ = LightUse.sample()
+                    ScrollView { BatteryCurveCard(samples: BatteryLog.all(), level: 54).padding(18) }.background(Color.uiPage.ignoresSafeArea())
                 } else if CommandLine.arguments[i + 1] == "pil" {
                     let _ = LightUse.sample()
                     BatteryView(m: Model.shared)

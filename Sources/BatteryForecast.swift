@@ -32,7 +32,10 @@ enum BatteryForecast {
 
     /// Pilin biteceği an (son okumadan hesaplanır); şarjdayken ya da kayıt azken nil
     static func end(_ a: [BatterySample]) -> Date? {
-        guard let l = a.last, !BatteryLog.charging(a), let d = drain(a) else { return nil }
+        guard let l = a.last, !BatteryLog.charging(a) else { return nil }
+        // pil her aralıkta aynı hızla inmiyor: önce harita, yoksa ortalama hız
+        if let h = BatteryCurve.hours(a, from: l.v) { return l.t.addingTimeInterval(h * 3600) }
+        guard let d = drain(a) else { return nil }
         return l.t.addingTimeInterval(Double(l.v) / d * 3600)
     }
 

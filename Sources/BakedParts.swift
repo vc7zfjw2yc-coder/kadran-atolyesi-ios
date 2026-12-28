@@ -131,13 +131,21 @@ enum BakedParts {
         for m in list {
             let there = L.items.contains { $0 === m.item }, o = s.offset(m.key), plain = abs(s.size(m.key) - 1) < 0.01 || Renderer.bare(s.template)
             let dx = there && plain ? m.item.x - m.x : o.0, dy = there && plain ? m.item.y - m.y : o.1
+            // yeni yer başka bir canlı resmin (Pamuk, çay bardağı) altında kalıyorsa parçalar tek öğe olur; yer yoksa zemine çizilir
+            var hidden: [(img: Bitmap, x: Int, y: Int)] = [], area = CGRect.null
             for p in m.parts {
                 let r = CGRect(x: p.x + dx, y: p.y + dy, width: p.img.w, height: p.img.h)
-                // yeni yer başka bir canlı resmin (Pamuk, çay bardağı) altında kalıyorsa ayrı öğe olur; yer yoksa zemine çizilir
                 let under = L.items.contains { ($0.kind == 5 || $0.kind == 4) && $0 !== m.item && $0.imgs[0].w * $0.imgs[0].h >= 3000 && Renderer.itemRect($0).intersects(r) }
-                if under, L.items.filter({ $0.kind != 8 }).count < 14 { let n = Renderer.Item(4, [p.img], p.x + dx, p.y + dy); n.tag = m.item.tag; L.items.append(n) }
-                else { L.bg.draw(p.img, CGFloat(p.x + dx), CGFloat(p.y + dy)) }
+                if under { hidden.append(p); area = area.union(r) } else { L.bg.draw(p.img, CGFloat(p.x + dx), CGFloat(p.y + dy)) }
             }
+            guard !hidden.isEmpty else { continue }
+            area = area.intersection(CGRect(x: 0, y: 0, width: Renderer.W, height: Renderer.H))
+            let b = Renderer.bakeSet(L), n = L.items.filter { $0.kind != 8 && !b.contains(ObjectIdentifier($0)) }.count
+            if n < 15, !area.isNull, area.width >= 1, area.height >= 1 {
+                let all = Bitmap(Int(area.width), Int(area.height))
+                for p in hidden { all.draw(p.img, CGFloat(p.x + dx) - area.minX, CGFloat(p.y + dy) - area.minY) }
+                let it = Renderer.Item(4, [all], Int(area.minX), Int(area.minY)); it.tag = m.item.tag; L.items.append(it)
+            } else { for p in hidden { L.bg.draw(p.img, CGFloat(p.x + dx), CGFloat(p.y + dy)) } }
         }
     }
 }
@@ -164,7 +172,7 @@ extension FaceCheck {
             try? lines.joined(separator: "\n").write(to: dir.appendingPathComponent("rapor.txt"), atomically: true, encoding: .utf8)
             sheet = Bitmap(10 * 164, 6 * 202); at = 0; page += 1
         }
-        for t in Gallery.all.filter({ $0.template >= 100 && FaceNumber.of($0.template) != nil }).sorted(by: { $0.template > $1.template }) {
+        for t in Gallery.all.filter({ $0.template >= 100 && FaceNumber.of($0.template) != nil }).sorted(by: { $0.template > $1.template }).prefix(CommandLine.arguments.contains("-hizli") ? 30 : 999) {
             autoreleasepool {
                 var d = Design(); d.template = t.template
                 let A = Renderer.layout(d, photo: nil)

@@ -77,7 +77,7 @@ enum LightUse {
         for k in 0..<192 {
             let hour = k / 2 % 24, night = hour >= 22 || hour < 7
             s.append(BatterySample(t: start.addingTimeInterval(Double(k) * 1800), v: Int(v)))
-            v -= (night ? 0.4 : k < 96 ? 1.0 : 1.4) / 2
+            v -= (night ? 0.4 : k < 96 ? 1.0 : 1.4) / 2 * (v > 45 && v <= 60 ? 3 : v > 38 && v <= 45 ? 0.5 : 1)
             if v < 20 { v = 99 }
         }
         if let d = try? JSONEncoder().encode(s) { UserDefaults.standard.set(d, forKey: "batteryLog") }
