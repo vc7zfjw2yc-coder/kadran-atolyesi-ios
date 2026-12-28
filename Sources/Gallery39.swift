@@ -125,6 +125,10 @@ extension Gallery {
         a.append((PeakFace.name, catNewApple7, peak))
         let rain: Build = { (d: Design) -> Renderer.Layout in RainModular.layout(d) }
         a.append((RainModular.name, catNewApple7, rain))
+        for n in TrioFace.list {
+            let make: Build = { (d: Design) -> Renderer.Layout in TrioFace.build(n, d) }
+            a.append((n, catNewApple7, make))
+        }
         return a
     }()
     static let extra38Names = extra38.map { $0.0 }

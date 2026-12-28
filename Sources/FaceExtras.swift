@@ -8,6 +8,7 @@ enum FaceExtras {
         Kind(key: "link", name: "Bağlantı", icon: "link", color: .blue, group: "baglanti"), Kind(key: "battery", name: "Pil", icon: "battery.100", color: .green, group: "pil"),
         Kind(key: "date", name: "Tarih", icon: "calendar", color: .red, group: "ektarih"), Kind(key: "steps", name: "Adım", icon: "figure.walk", color: .green, group: "ekadim"),
         Kind(key: "heart", name: "Nabız", icon: "heart.fill", color: .pink, group: "eknabiz"), Kind(key: "wx", name: "Hava durumu", icon: "cloud.fill", color: .blue, group: "ekhava"),
+        Kind(key: "wxtext", name: "Hava yazısı", icon: "text.bubble.fill", color: .cyan, group: "ekyazi"),
         Kind(key: "wxshort", name: "Güncelleme saati", icon: "arrow.clockwise", color: .indigo, group: "havakisa"), Kind(key: "rain", name: "İlk yağış saati", icon: "cloud.rain.fill", color: .cyan, group: "yagmur"),
         Kind(key: "loc", name: "Semt", icon: "location.fill", color: .blue, group: "konum"), Kind(key: "missed", name: "Cevapsız arama", icon: "phone.arrow.down.left.fill", color: .red, group: "cevapsiz"),
         Kind(key: "tel", name: "Telefon simgesi", icon: "phone.fill", color: .green, group: "telsimge"), Kind(key: "telpil", name: "Telefonun pili", icon: "iphone", color: .gray, group: "telpil"),
@@ -15,7 +16,7 @@ enum FaceExtras {
         Kind(key: "note", name: "Kendi notum", icon: "note.text", color: .yellow, group: "not"),
     ]
     /// Öbür kadranlarda genel düğmelerle açılmayanlar
-    static let always = ["date", "steps", "heart"]
+    static let always = ["date", "steps", "heart", "wxtext"]
     /// "Hepsini ekle" bunları açar (yazılı olanlar tek tek seçilir)
     static let icons = ["link", "battery", "date", "steps", "heart", "wx", "wxshort", "missed", "tel"]
     /// Aynı bilgi kadranın kendi çiziminde var mı
@@ -28,6 +29,7 @@ enum FaceExtras {
         case "steps": return live([DataType.steps])
         case "heart": return live([DataType.heart])
         case "wx": return live([Weather.typeTemp])
+        case "wxtext": return L.items.contains { $0.type == Weather.typeIcon && $0.kind == 5 && !["havakisa", "havasaat"].contains($0.tag ?? "") && $0.imgs[0].w > $0.imgs[0].h * 2 }
         case "wxshort": return L.items.contains { $0.tag == "havakisa" }
         case "loc": return live([LiveText.typeCity])
         case "missed": return L.items.contains { $0.tag == "cevapsiz" }
@@ -74,6 +76,11 @@ enum FaceExtras {
             let ic = Renderer.Item(5, (0..<24).map { Weather.liveIcon($0, z) }, 0, 0, type: Weather.typeIcon, sample: WxStamp.nowSlot)
             return [ic, Renderer.Item(6, d.imgs, z + 4 + 2 * d.w, y, type: Weather.typeTemp, align: Align.right, dw: d.w, dh: d.h, sample: now), Renderer.Item(4, [dg], z + 4 + 2 * d.w, y)]
         }
+        // güncelleme saati de canlıysa ad çizili olur, hava değişince kadran kendiliğinden yenilenir (WxStamp.tick)
+        put("wxtext", "Hava yazısı", near: CGPoint(x: 205, y: 420)) {
+            let ws = Renderer.wordSet(Renderer.font(2, 21), Weather.liveNames, .white)
+            return [Renderer.Item(5, ws.imgs, 0, 0, type: Weather.typeIcon, sample: WxStamp.nowSlot)]
+        }
         guard Renderer.bare(s.template) else { return }
         // yeri sabit ekler bir şeyin üstüne geliyorsa en yakın boş yere
         for k in ["not", "doviz", "harcama", "telsimge"] where s.offset(k) == (0, 0) {
@@ -91,7 +98,7 @@ enum FaceExtras {
             }
         }
         // açık zeminde beyaz yazı görünmez
-        for k in ["pil", "ektarih", "ekadim", "eknabiz", "ekhava", "not"] {
+        for k in ["pil", "ektarih", "ekadim", "eknabiz", "ekhava", "ekyazi", "not"] {
             for it in L.items where it.tag == k && !(k == "ekhava" && it.kind == 5) {
                 let r = Renderer.box(it), m = AppleMissed.bgColor(L.bg, r)
                 guard 0.3 * m.0 + 0.59 * m.1 + 0.11 * m.2 > 0.62 else { continue }
@@ -103,7 +110,7 @@ enum FaceExtras {
         }
     }
     /// 15 öğe sınırı aşılırsa sondan çıkarılacaklar
-    static let removable = [("ekhava", "Hava durumu"), ("eknabiz", "Nabız"), ("ekadim", "Adım"), ("ektarih", "Tarih")]
+    static let removable = [("ekyazi", "Hava yazısı"), ("ekhava", "Hava durumu"), ("eknabiz", "Nabız"), ("ekadim", "Adım"), ("ektarih", "Tarih")]
 }
 
 extension Design {
@@ -153,7 +160,7 @@ struct ExtraCard: View {
                         }))
                     }
                 }))
-            } else { Text("Tarih, adım ve nabız bu kadranda zaten var.").font(.footnote).foregroundColor(.gray).padding(.horizontal, 6) }
+            } else { Text("Tarih, adım, nabız ve hava yazısı bu kadranda zaten var.").font(.footnote).foregroundColor(.gray).padding(.horizontal, 6) }
             if !m.dropped.isEmpty { Text("Kadranda yer kalmadı: " + m.dropped.joined(separator: ", ") + ". Yer açmak için \"Silinen\" bölümünden bir şey kapat.").font(.caption).foregroundColor(.orange).padding(.horizontal, 6) }
             Text("Yalnız bu kadrana eklenir ve boş yere yerleşir. Ana ekrandaki önizlemede sürükleyebilirsin.").font(.caption).foregroundColor(.gray).padding(.horizontal, 6)
         }

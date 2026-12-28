@@ -95,7 +95,7 @@ enum FaceLook {
     }
     static let enough = 0.4
     /// Zeminini kendi çizenler (siyahı boyamaya gerek yok)
-    static func own(_ name: String) -> Bool { name == RainModular.name }
+    static func own(_ name: String) -> Bool { [RainModular.name, TrioFace.ring, TrioFace.plain].contains(name) }
     /// Kendi arka plan ayarı olanlar ya da zemini saatte kendiliğinden değişenler
     static func apart(_ t: Int) -> Bool {
         let n = Gallery.name(t) ?? ""
@@ -122,7 +122,7 @@ enum FaceLook {
         }
         // siyah zeminli büyük canlı resimler (Pamuk, çay bardağı) kutu gibi durmasın
         var made: [ObjectIdentifier: Bitmap] = [:]
-        for it in L.items where (it.kind == 4 || it.kind == 5) && it.imgs[0].w * it.imgs[0].h >= 3000 {
+        for it in L.items where (it.kind == 4 || it.kind == 5 || it.kind == 6) && it.imgs[0].w * it.imgs[0].h >= 3000 {
             it.imgs = it.imgs.map { (b: Bitmap) -> Bitmap in
                 if let m = made[ObjectIdentifier(b)] { return m }
                 let m = cut(b); made[ObjectIdentifier(b)] = m; return m
@@ -262,7 +262,7 @@ extension FaceCheck {
         LiveText.building = ["Mamak", "Çankaya", "Mamak, Misket"]
         if let u = Bundle.main.url(forResource: "hw_gunduz_parcali", withExtension: "jpg") { FaceLook.test = UIImage(contentsOfFile: u.path) }
         // iki yeni kadran büyük resimle: kendi hali, yazılar, renkler, fotoğraf, uç değerler
-        for name in [PeakFace.name, RainModular.name] {
+        for name in [PeakFace.name, RainModular.name] + TrioFace.list {
             guard let t = Gallery.all.first(where: { $0.name == name })?.template else { lines.append("GOR|\(name)|YOK"); continue }
             let list: [(Look1, Int, String)] = [(Look1(), 4, "Mamak"), (Look1(font: 2, bg: 1), 4, "Mamak"), (Look1(font: 6, bg: FaceLook.photo), -12, "Mamak, Misket"), (Look1(font: 9, bg: 5), 24, "Çankaya"), (Look1(font: 5, bg: 0), 0, "Mamak"), (Look1(font: 10, bg: 6), 11, "Mamak")]
             for (i, v) in list.enumerated() {
@@ -270,7 +270,7 @@ extension FaceCheck {
                 var d = Design(); d.template = t; d.look = v.0; d.showLoc = true; d.showMissed = true
                 let L = Renderer.layout(d, photo: nil), size = Renderer.buildFile(d, photo: nil).count, b = Renderer.bakeSet(L)
                 lines.append("GOR|yeni|\(name)|\(i)|no=\(FaceNumber.of(t) ?? 0)|öğe=\(L.items.filter { $0.kind != 8 && !b.contains(ObjectIdentifier($0)) }.count)|resim=\(FaceBuilder.lastImageCount)|bayt=\(size)|küçültme=\(Renderer.lastSqueeze)|düşen=\(Renderer.lastDropped.joined(separator: ","))|damga=\(WxStamp.isStamped(L))")
-                if let png = UIImage(cgImage: Renderer.compose(L).cgImage).pngData() { try? png.write(to: dir.appendingPathComponent("zz-gor-\(name == PeakFace.name ? "dag" : "yagmur")-\(i).png")) }
+                if let png = UIImage(cgImage: Renderer.compose(L).cgImage).pngData() { try? png.write(to: dir.appendingPathComponent("zz-gor-\(["dag", "yagmur", "cember", "aslan", "sade"][([PeakFace.name, RainModular.name] + TrioFace.list).firstIndex(of: name) ?? 0])-\(i).png")) }
             }
         }
         ud.set(4, forKey: "cTemp"); ud.set("Mamak", forKey: "xCity")
@@ -284,7 +284,9 @@ extension FaceCheck {
         func put(_ L: Renderer.Layout) {
             sheet.draw(Renderer.compose(L).cgImage, CGRect(x: at % 8 * 206, y: at / 8 * 252, width: 203, height: 249)); at += 1
         }
-        for (k, t) in Gallery.all.filter({ $0.template >= 100 && FaceNumber.of($0.template) != nil }).enumerated() {
+        let quick = CommandLine.arguments.contains("-hizli")   // yalnız yeniler ve Pamuk
+        let some = Gallery.all.filter { $0.template >= 100 && FaceNumber.of($0.template) != nil && (!quick || TrioFace.list.contains($0.name) || PicFace.list.contains($0.name)) }
+        for (k, t) in some.enumerated() {
             autoreleasepool {
                 var d = Design(); d.template = t.template; d.wxShort = true
                 let a = Renderer.layout(d, photo: nil), dk = FaceLook.dark(a.bg), pick = k % 5 == 4 ? FaceLook.photo : 1 + k % 8
@@ -301,6 +303,6 @@ extension FaceCheck {
         }
         flush()
         FaceLook.test = nil
-        reloads(&lines, only: [PeakFace.name, RainModular.name])
+        reloads(&lines, only: Set([PeakFace.name, RainModular.name] + TrioFace.list))
     }
 }

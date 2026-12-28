@@ -44,6 +44,15 @@ struct KrView: View {
                     title("Kadran")
                     LazyVGrid(columns: [GridItem(.flexible(), spacing: 14, alignment: .top), GridItem(.flexible(), alignment: .top)], spacing: 18) { ForEach(model.faces) { f in card(f) } }
 
+                    title("Simgeler: \(face.name)")
+                    KrIconCard(face: face, accent: accent) {
+                        let f = face
+                        DispatchQueue.global(qos: .userInitiated).async {
+                            let im = UIImage(cgImage: f.make().preview.cgImage)
+                            DispatchQueue.main.async { pics[f.rawValue] = im }
+                        }
+                    }
+
                     Button { link.send(face) } label: {
                         Text(link.busy ? "Gönderiliyor…" : model == .kr ? "Kr'ye gönder" : "QCY'ye gönder").font(.system(size: 17, weight: .semibold)).foregroundColor(.white)
                             .frame(maxWidth: .infinity).frame(height: 52).background(RoundedRectangle(cornerRadius: 17).fill(link.busy || link.chosen == nil ? Color.gray : accent))
@@ -139,6 +148,13 @@ extension FaceCheck {
             lines.append("KR|\(f.name)|bayt=\(m.file.count)|sorun=\(KrDial.problem(m.file, f.model) ?? "yok")")
             if let png = UIImage(cgImage: m.preview.cgImage).pngData() { try? png.write(to: dir.appendingPathComponent("zz-kr-\(f.rawValue).png")) }
             try? m.file.write(to: dir.appendingPathComponent("zz-kr-\(f.rawValue).bin"))
+            // simgelerin hepsi açık
+            let own = f.native()
+            for k in KrIcons.kinds { KrIcons.set(f, k.key, true) }
+            let x = f.make()
+            KrIcons.reset(f)
+            lines.append("KR|\(f.name)|hepsi|kendinde=\(own.sorted().joined(separator: ","))|bayt=\(x.file.count)|sorun=\(KrDial.problem(x.file, f.model) ?? "yok")")
+            if let png = UIImage(cgImage: x.preview.cgImage).pngData() { try? png.write(to: dir.appendingPathComponent("zz-kr-\(f.rawValue)-hepsi.png")) }
         }
     }
 }

@@ -78,7 +78,7 @@ enum RainModular {
     static let name = "Saatlik yağmur"
     private static let tr = Locale(identifier: "tr_TR")
 
-    private static func icon(_ code: Int, _ day: Bool) -> (String, Bool) {
+    static func icon(_ code: Int, _ day: Bool) -> (String, Bool) {
         switch code {
         case 0: return (day ? "sun.max.fill" : "moon.stars.fill", false)
         case 1, 2: return (day ? "cloud.sun.fill" : "cloud.moon.fill", false)
@@ -90,7 +90,7 @@ enum RainModular {
         default: return ("cloud.bolt.rain.fill", true)
         }
     }
-    private static func symbol(_ b: Bitmap, _ n: String, _ cols: [UIColor], _ size: CGFloat, _ x: CGFloat, _ y: CGFloat) {
+    static func symbol(_ b: Bitmap, _ n: String, _ cols: [UIColor], _ size: CGFloat, _ x: CGFloat, _ y: CGFloat) {
         let conf = UIImage.SymbolConfiguration(pointSize: size, weight: .medium).applying(UIImage.SymbolConfiguration(paletteColors: cols))
         guard let im = UIImage(systemName: n, withConfiguration: conf) else { return }
         b.withUIKit { im.draw(in: CGRect(x: x - im.size.width / 2, y: y - im.size.height / 2, width: im.size.width, height: im.size.height)) }

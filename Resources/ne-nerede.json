@@ -104,7 +104,7 @@
    "items": [
     {
      "n": "Göster › Bu kadrana ekle",
-     "d": "Bağlantı, pil, adım, nabız gibi simgeleri yalnız o kadrana ekler. YENİ"
+     "d": "Bağlantı, pil, adım, nabız, “Yağmurlu” gibi hava yazısı… Yalnız o kadrana eklenir. YENİ"
     },
     {
      "n": "Göster",
@@ -589,6 +589,10 @@
     {
      "n": "Kr'ye gönder, QCY'ye gönder",
      "d": "Seçtiğin kadranı yükler."
+    },
+    {
+     "n": "Simgeler",
+     "d": "Seçili kadrana pil, adım, nabız, tarih, derece ya da hava yazısı ekler. YENİ"
     },
     {
      "n": "Yalnız havayı gönder",

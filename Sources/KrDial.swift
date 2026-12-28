@@ -154,8 +154,9 @@ enum KrDial {
 enum KrFace: Int, CaseIterable, Identifiable {
     case orange = 1, sky = 2, graf = 3, unity, tea, pamuk, sun, cards, cream
     case qOrange = 11, qSky = 12, qBig = 13, qScreen = 14, qGraf = 15, qUnity, qTea, qPamuk, qSun, qCards, qCream
+    case kRing = 21, kLion, kPlain
     var id: Int { rawValue }
-    var model: KrModel { rawValue < 10 ? .kr : .qcy }
+    var model: KrModel { rawValue < 10 || rawValue > 20 ? .kr : .qcy }
     var name: String {
         switch self {
         case .orange, .qOrange: return "Turuncu saniye"
@@ -169,6 +170,9 @@ enum KrFace: Int, CaseIterable, Identifiable {
         case .sun, .qSun: return "Güneş yolu"
         case .cards, .qCards: return CardFace.liveName
         case .cream, .qCream: return CreamFace.name
+        case .kRing: return TrioFace.ring
+        case .kLion: return TrioFace.lion
+        case .kPlain: return TrioFace.plain
         }
     }
     var info: String {
@@ -184,6 +188,9 @@ enum KrFace: Int, CaseIterable, Identifiable {
         case .sun, .qSun: return "Saat canlı; güneş gönderdiğin andaki yerinde"
         case .cards, .qCards: return "Hava, adım, nabız ve pil canlı"
         case .cream, .qCream: return "Saat, hava, tarih ve pil canlı"
+        case .kRing: return "Saat, derece ve pil canlı; çember gönderdiğin andaki"
+        case .kLion: return "Saat, tarih, nabız, adım, derece ve pil canlı"
+        case .kPlain: return "Saat, tarih, nabız, derece ve pil canlı"
         }
     }
     private var dialId: Int { 990_000_000 + rawValue }
@@ -198,6 +205,8 @@ enum KrFace: Int, CaseIterable, Identifiable {
         case .pamuk, .qPamuk: return "\(day)"
         case .cards, .qCards: return "\(date)|" + range
         case .cream, .qCream: return "\(date)|\(day)|" + range
+        case .kRing: return "\(date)|\(h / 3)|" + sky
+        case .kLion, .kPlain: return ""
         case .sun, .qSun: return day ? "\(date)|\(h / 2)" : "gece"
         case .qScreen: return "\(date)|\(h / 3)|" + sky
         case .graf, .qGraf: return "\(date)|\(h / 6)|\(day)"
@@ -208,6 +217,13 @@ enum KrFace: Int, CaseIterable, Identifiable {
     struct Made { let file: Data; let preview: Bitmap }
 
     func make() -> Made { Maker(self).run(dialId) }
+    /// Kadranın kendinde bulunan simgeler (KrIcons anahtarları)
+    func native() -> Set<String> {
+        let m = Maker(self); m.bare = true
+        _ = m.run(dialId)
+        let t = Set(m.items.map { $0.type })
+        return Set(KrIcons.kinds.filter { !t.isDisjoint(with: $0.types) }.map { $0.key })
+    }
 
     static var city: String {
         let c = UserDefaults.standard.string(forKey: "xCity") ?? ""
@@ -220,6 +236,7 @@ enum KrFace: Int, CaseIterable, Identifiable {
         let bg: Bitmap
         var shot: Bitmap
         var items: [KrDial.Entry] = []
+        var bare = false   // yalnız kadranın kendi parçaları
         init(_ f: KrFace) { face = f; W = f.model.w; H = f.model.h; bg = Bitmap(f.model.w, f.model.h); shot = Bitmap(1, 1) }
 
         /// Büyük harf yüksekliği cap olan yazı tipi
@@ -302,8 +319,10 @@ enum KrFace: Int, CaseIterable, Identifiable {
             case .qSky: qSky(hh, mm, dd, wd, mo, temp)
             case .qBig: qBig(hh, mm, dd, wd, mo)
             case .qScreen: qScreen(hh, mm, temp, cal, now)
+            case .kRing, .kLion, .kPlain: trio(hh, mm, dd, wd, mo, temp)
             default: more(hh, mm, dd, wd, mo, temp, cal, now)
             }
+            if !bare { extraIcons(dd, wd, temp) }
             items.append(KrDial.Entry(type: KrDial.T.background, w: W, h: H, x: 0, y: 0, frames: [KrDial.raw(bg, under: nil)]))
             items.append(KrDial.Entry(type: KrDial.T.preview, w: W, h: H, x: 0, y: 0, frames: [KrDial.raw(shot, under: nil)]))
             return Made(file: KrDial.build(id: id, items, face.model), preview: shot)
