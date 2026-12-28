@@ -199,7 +199,7 @@ extension FaceCheck {
         // önce birebir kadranlar: asıl değişen onlar
         let all = Gallery.all.filter { $0.template >= 100 && FaceNumber.of($0.template) != nil }
         let quick = CommandLine.arguments.contains("-hizli")
-        for t in quick ? all.filter({ TrioFace.list.contains($0.name) }) : all.filter({ Renderer.bare($0.template) }) + all.filter({ !Renderer.bare($0.template) }) {
+        for t in quick ? all.filter({ (NumFace.list + [MarkFace.name]).contains($0.name) }) : all.filter({ Renderer.bare($0.template) }) + all.filter({ !Renderer.bare($0.template) }) {
             autoreleasepool {
                 var d = Design(); d.template = t.template; d.showMissed = true
                 let have = FaceExtras.present(d, nil)

@@ -131,6 +131,10 @@ extension Gallery {
         }
         let mark: Build = { (d: Design) -> Renderer.Layout in MarkFace.layout(d) }
         a.append((MarkFace.name, catNewApple7, mark))
+        for n in NumFace.list {
+            let make: Build = { (d: Design) -> Renderer.Layout in NumFace.build(n, d) }
+            a.append((n, catNewApple7, make))
+        }
         return a
     }()
     static let extra38Names = extra38.map { $0.0 }

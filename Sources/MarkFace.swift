@@ -101,18 +101,13 @@ enum MarkFace {
 extension KrFace.Maker {
     /// Aynı kadranın yuvarlak Kr ve küçük QCY hali
     func markDial() {
-        let t = MarkFace.text(face), qcy = face == .qMark, k: CGFloat = qcy ? 0.57 : 0.88, cx = W / 2, cy = H / 2
+        let t = MarkFace.text(face), qcy = face == .qMark, k: CGFloat = qcy ? 0.57 : 0.88, cx = W / 2
         MarkFace.shade(bg); MarkFace.pattern(bg, t, k, alpha: 0.55)
         MarkFace.word(bg, t, qcy ? 14 : 18.5, CGFloat(cx), qcy ? 73 : 82, maxW: qcy ? 160 : 190)
         shot = bg.copy()
         let a = MarkFace.now()
         let set: [(MarkFace.Hand, Int, Int)] = [(MarkFace.white(118 * k, from: 85 * k, k), KrDial.T.hourHand, a.h), (MarkFace.white(154 * k, from: 83 * k, k), KrDial.T.minuteHand, a.m), (MarkFace.second(k), KrDial.T.secondHand, a.s)]
-        for (h, type, angle) in set {
-            items.append(KrDial.Entry(type: type, w: h.b.w, h: h.b.h, x: cx, y: cy, frames: [KrDial.raw(h.b, under: .black)], pivot: h.py))
-            let c = shot.ctx
-            c.saveGState(); c.translateBy(x: CGFloat(cx), y: CGFloat(cy)); c.rotate(by: CGFloat(angle) * .pi / 180)
-            shot.draw(h.b, -CGFloat(h.px), -CGFloat(h.py)); c.restoreGState()
-        }
+        needles(set)
     }
 }
 

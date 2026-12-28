@@ -170,15 +170,23 @@ struct LookRows: View {
     let acc: Color
     @State private var pick: PhotosPickerItem? = nil
     @State private var paintable = true
+    /// Üstünde yazı olmayan kadranlar
+    private var wordless: Bool { NumFace.list.contains(Gallery.name(m.d.template) ?? "") }
+    private var styleGrid: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Text("Yazı stili").font(.system(size: 15, weight: .semibold))
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 3), spacing: 8) {
+                ForEach(FaceLook.styles.indices, id: \.self) { i in styleButton(i) }
+            }
+        }
+    }
     private var own: Bool { FaceLook.own(Gallery.name(m.d.template) ?? "") }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             if Gallery.name(m.d.template) == MarkFace.name { MarkField(text: Binding(get: { m.d.markText ?? MarkFace.first }, set: { m.d.markText = $0 })) }
-            Text("Yazı stili").font(.system(size: 15, weight: .semibold))
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 3), spacing: 8) {
-                ForEach(FaceLook.styles.indices, id: \.self) { i in styleButton(i) }
-            }
+            if Gallery.name(m.d.template) == NumFace.one { NumField(style: Binding(get: { NumFace.style(m.d.numStyle) }, set: { m.d.numStyle = $0 }), color: Binding(get: { m.d.numColor }, set: { m.d.numColor = $0 }), accent: acc) }
+            if !wordless { AnyView(styleGrid) }
             if !FaceLook.apart(m.d.template) { AnyView(grounds) }
             if !m.d.look.empty {
                 Button { m.d.look = Look1() } label: { Label("Kadranı kendi haline döndür", systemImage: "arrow.uturn.backward").font(.system(size: 15, weight: .medium)) }.tint(acc).padding(.top, 2)
@@ -287,7 +295,7 @@ extension FaceCheck {
             sheet.draw(Renderer.compose(L).cgImage, CGRect(x: at % 8 * 206, y: at / 8 * 252, width: 203, height: 249)); at += 1
         }
         let quick = CommandLine.arguments.contains("-hizli")   // yalnız yeniler ve Pamuk
-        let some = Gallery.all.filter { $0.template >= 100 && FaceNumber.of($0.template) != nil && (!quick || TrioFace.list.contains($0.name) || PicFace.list.contains($0.name)) }
+        let some = Gallery.all.filter { $0.template >= 100 && FaceNumber.of($0.template) != nil && (!quick || (NumFace.list + [MarkFace.name]).contains($0.name) || PicFace.list.contains($0.name)) }
         for (k, t) in some.enumerated() {
             autoreleasepool {
                 var d = Design(); d.template = t.template; d.wxShort = true
