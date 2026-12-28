@@ -1226,21 +1226,25 @@ struct ContentView: View {
                 .frame(width: 84, height: 84)
             }
             .buttonStyle(.plain)
-            VStack(alignment: .leading, spacing: 5) {
-                Text(watchName).font(.system(size: 21, weight: .bold)).lineLimit(1).minimumScaleFactor(0.7)
-                HStack(spacing: 7) { dot; Text(linked ? "Bağlı" : "Bağlı değil") }.font(.system(size: 14.5)).foregroundColor(Color.tone(0.77))
-                Text("Son hava: " + (m.lastSync.map { $0.formatted(date: .omitted, time: .shortened) } ?? "—")).font(.system(size: 14.5)).foregroundColor(Color.tone(0.77)).lineLimit(1).minimumScaleFactor(0.8)
+            VStack(alignment: .leading, spacing: 7) {
+                HStack(alignment: .top, spacing: 8) {
+                    VStack(alignment: .leading, spacing: 5) {
+                        Text(watchName).font(.system(size: 21, weight: .bold)).lineLimit(1).minimumScaleFactor(0.7)
+                        HStack(spacing: 7) { dot; Text(linked ? "Bağlı" : "Bağlı değil").lineLimit(1).minimumScaleFactor(0.8) }.font(.system(size: 14.5)).foregroundColor(Color.tone(0.77))
+                    }
+                    Spacer(minLength: 0)
+                    HStack(spacing: 8) {
+                        Button("Saati seç", action: pickWatch).font(.system(size: 14, weight: .medium)).foregroundColor(.uiInk)
+                            .padding(.horizontal, 12).frame(height: 36).background(Capsule().fill(Color.tone(0.24))).buttonStyle(.plain)
+                        Button { panel = .ayar } label: {
+                            Image(systemName: "gearshape.fill").font(.system(size: 17, weight: .medium)).foregroundColor(.uiInk)
+                                .frame(width: 36, height: 36).background(Circle().fill(Color.tone(0.24))).contentShape(Circle())
+                        }.buttonStyle(.plain).accessibilityLabel("Saat ayarları")
+                    }.fixedSize()
+                }
+                // düğmelerin altında, satırın tamamını kullanır: saat kesilmesin
+                Text("Hava güncellendi: " + (m.lastSync.map { $0.formatted(date: .omitted, time: .shortened) } ?? "—")).font(.system(size: 14.5)).foregroundColor(Color.tone(0.77)).lineLimit(1).minimumScaleFactor(0.8)
             }
-            Spacer(minLength: 0)
-            HStack(spacing: 8) {
-                Button("Saati seç", action: pickWatch).font(.system(size: 14, weight: .medium)).foregroundColor(.uiInk)
-                    .padding(.horizontal, 12).frame(height: 36).background(Capsule().fill(Color.tone(0.24))).buttonStyle(.plain)
-                Button { panel = .ayar } label: {
-                    Image(systemName: "gearshape.fill").font(.system(size: 17, weight: .medium)).foregroundColor(.uiInk)
-                        .frame(width: 36, height: 36).background(Circle().fill(Color.tone(0.24))).contentShape(Circle())
-                }.buttonStyle(.plain).accessibilityLabel("Saat ayarları")
-            }
-            .fixedSize().frame(maxHeight: .infinity, alignment: .top)
         }
         .fixedSize(horizontal: false, vertical: true)
     }
