@@ -9,9 +9,9 @@ struct MoveView: View {
     @State private var back = 0
     init(span: Int = 0) { _span = State(initialValue: span) }
     /// Yalnız ekran görüntüsü denetimi için örnek adımlar
-    static func sample() {
+    static func sample(_ days: Int = 7) {
         let day = Calendar.current.startOfDay(for: Date())
-        HealthLog.save("hSteps", (0..<7).flatMap { d in [(7, 120), (8, 414), (9, 230), (10, 65), (11, 150)].map { StepRec(t: day.addingTimeInterval(Double($0.0 * 3600 + 600 - d * 86400)), steps: $0.1 + d * 40, cal: $0.1 * 36, meters: $0.1 * 7 / 10, mins: $0.1 / 110) } })
+        HealthLog.save("hSteps", (0..<days).flatMap { (d: Int) -> [StepRec] in [(7, 120), (8, 414), (9, 230), (10, 65), (11, 150)].map { StepRec(t: day.addingTimeInterval(Double($0.0 * 3600 + 600 - d * 86400)), steps: $0.1 + d * 397 % 900, cal: $0.1 * 36, meters: $0.1 * 7 / 10, mins: $0.1 / 110) } })
         var w = Workout(type: 0); w.start = day.addingTimeInterval(11 * 3600 + 1080); w.end = w.start.addingTimeInterval(62); w.meters = 52
         WorkoutLog.all = [w]
     }

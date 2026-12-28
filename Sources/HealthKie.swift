@@ -30,6 +30,7 @@ struct HealthView: View {
     @State var editGoal = false
     @State var showSleep = false
     @State var showMoves = false
+    @State var showSum = false
     @State var measure: MeasureView.Kind?
 
     func dayTotal(_ d: Date) -> Int {
@@ -145,6 +146,15 @@ struct HealthView: View {
                     .padding(.horizontal, 16).padding(.top, 8).padding(.bottom, 22)
                     .background(LinearGradient(colors: [HealthUI.ember, HealthUI.orange, HealthUI.amber], startPoint: .topLeading, endPoint: .bottomTrailing))
 
+                    // özet: gün, ay, yıl
+                    Button { showSum = true } label: {
+                        HStack(spacing: 12) {
+                            Image(systemName: "calendar").font(.system(size: 20, weight: .semibold)).foregroundColor(HealthUI.orange)
+                            VStack(alignment: .leading, spacing: 2) { Text("Özet").font(.headline).foregroundColor(HealthUI.ink); Text("Günün, ayın ve yılın toplamı").font(.subheadline).foregroundColor(HealthUI.sub) }
+                            Spacer(); Image(systemName: "chevron.right").font(.system(size: 14, weight: .semibold)).foregroundColor(HealthUI.sub)
+                        }.padding(16).background(RoundedRectangle(cornerRadius: 18).fill(HealthUI.cardBg)).contentShape(Rectangle())
+                    }.buttonStyle(.plain).padding(.horizontal, 16).padding(.top, 16)
+
                     // KARTLAR
                     LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
                         Button { measure = .heart } label: {
@@ -192,6 +202,7 @@ struct HealthView: View {
             }
             .sheet(isPresented: $showSleep) { SleepDetailView() }
             .sheet(isPresented: $showMoves) { MoveView() }
+            .sheet(isPresented: $showSum) { SummaryView() }
             .sheet(item: $measure) { k in MeasureView(kind: k) }
             .alert("Günlük adım hedefi", isPresented: $editGoal) {
                 Button("6.000") { setGoal(6000) }; Button("7.000") { setGoal(7000) }; Button("8.000") { setGoal(8000) }

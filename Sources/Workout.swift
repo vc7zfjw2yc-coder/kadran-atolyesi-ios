@@ -383,6 +383,11 @@ extension FaceCheck {
         lines.append("EGZ|\(w.name)|\(Workout.clock(w.seconds()))|\(w.km)|\(w.pace())|okunan=\(WorkoutLog.all.first == w)")
         var b = w; b.type = 2; lines.append("EGZ|bisiklet hız|\(b.pace())")
         var yg = w; yg.type = 7; yg.points = []; lines.append("EGZ|spor|\(yg.name)|\(yg.sum)|simge=\(Workout.icons.filter { UIImage(systemName: $0) == nil })|adet=\(Workout.names.count == Workout.icons.count)|sıradaki=\(SportFinder.next(4, used: [1, 2, 5, 6]))")
+        // özet: iki ay, hedef, en iyi gün, önceki dönem
+        let c0 = Calendar.current, d0 = c0.date(from: DateComponents(year: 2026, month: 12, day: 28))!
+        let rec: [DayRec] = [(0, 5000), (1, 8000), (27, 9000), (28, 3000)].map { var r = DayRec(day: c0.date(byAdding: .day, value: -$0.0, to: d0)!); r.steps = $0.1; r.km = 1.5; return r }
+        let dg = (0..<3).map { Digest.make($0, 0, rec, [], goal: 7000, now: d0.addingTimeInterval(50000)) }, pm = Digest.make(1, 1, rec, [], goal: 7000, now: d0)
+        lines.append("EGZ|özet|gün=\(dg[0].steps)|ay=\(dg[1].steps),\(dg[1].average),\(dg[1].reached),\(dg[1].best?.steps ?? 0)|yıl=\(dg[2].steps)|önceki ay=\(pm.steps)")
         // duraklatma süreden düşer
         var pz = w; pz.end = nil; pz.start = Date().addingTimeInterval(-100); pz.paused = 30; pz.pausedAt = Date().addingTimeInterval(-20)
         lines.append("EGZ|duraklatma 50=\(pz.seconds())")

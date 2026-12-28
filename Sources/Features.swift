@@ -68,6 +68,7 @@ enum HealthLog {
             b[t] = BodyRec(t: t, stress: Int(r[8]), spo2: Int(r[10]) <= 100 ? Int(r[10]) : 0)
         }
         save("hBody", b.values.filter { $0.t > cut }.sorted { $0.t < $1.t })
+        DayLog.refresh()
         Model.shared.objectWillChange.send()
     }
     /// Kart: son ölçüm, bugünün en yüksek ve en düşüğü, ölçümün saati

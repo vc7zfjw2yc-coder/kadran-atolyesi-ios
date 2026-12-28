@@ -45,6 +45,9 @@ struct KadranApp: App {
                     MoveView(span: CommandLine.arguments.contains("-hafta") ? 1 : 0)
                 } else if CommandLine.arguments[i + 1] == "sporlar" {
                     NavigationView { SportFinderPage() }.navigationViewStyle(.stack)
+                } else if CommandLine.arguments[i + 1].hasPrefix("ozet") {
+                    let _ = MoveView.sample(40)
+                    SummaryView(span: Int(CommandLine.arguments[i + 1].dropFirst(4)) ?? 0)
                 } else if CommandLine.arguments[i + 1] == "uyku" {
                     SleepDetailView()
                 } else if CommandLine.arguments[i + 1] .hasPrefix("nabiz") {
