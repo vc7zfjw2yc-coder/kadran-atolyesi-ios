@@ -225,6 +225,18 @@ enum Coach {
         CoachTracker.shared.start(first.kind, route: ud.object(forKey: "runRoute") as? Bool ?? true)
         ud.set(first.steps.first?.screen ?? 0, forKey: "coachVal")
         ud.set(true, forKey: "coachOn"); ud.set(true, forKey: "coachLoading")
+        // kadranın içinde hazır duran sayaç: hiçbir şey yüklenmez, ekranı tick açar
+        if HideTimer.can(first), !was || HideTimer.running {
+            ud.set(true, forKey: "coachSoft"); ud.set(false, forKey: "coachLoading"); ud.set(false, forKey: "hideBack")
+            plan = first; ud.set(-1, forKey: "coachSent"); ud.set(0, forKey: "coachStep"); lastTry = .distantPast
+            Model.keepLog(first.kind.name + ": yüklemesiz sayaç")
+            backup(first); Timers.notify(first.kind == .timers ? 25 : 0)
+            if vibrate, first.kind != .timers, (first.at ?? 0) == 0 { buzzSoon = true }
+            CoachTracker.shared.tick()
+            done(true, "Başladı, saatte birazdan görünür.")
+            return
+        }
+        ud.set(false, forKey: "coachSoft")
         m.busy = true; m.progress = 0
         m.up.keep(id: id)
         DispatchQueue.global(qos: .userInitiated).async {
@@ -268,17 +280,20 @@ enum Coach {
         guard active, !ud.bool(forKey: "coachLoading") else { return }
         guard let p = plan else { finish(); return }
         guard let i = p.index() else { finish(); return }
-        let m = Model.shared, v = p.steps[i].screen
-        ud.set(v, forKey: "coachVal")
+        let soft = HideTimer.running, m = Model.shared, v = soft ? HideTimer.values().map { $0.0 * 100 + $0.1 } ?? 0 : p.steps[i].screen
+        if !soft { ud.set(v, forKey: "coachVal") }
         guard ud.integer(forKey: "coachStep") != i || ud.integer(forKey: "coachSent") != v else { return }
         guard !m.busy, !m.up.busy, Date().timeIntervalSince(lastTry) > 3, let id = m.deviceId, let wx = ud.data(forKey: "lastWx") else { return }
         lastTry = Date()
         m.busy = true
         m.up.keep(id: id)
-        m.up.upload(id: id, file: nil, faceId: 0, weather: LiveText.patch([UInt8](wx), LiveText.onFace)) { ok, t in
+        let turn = ud.integer(forKey: "coachStep") != i, pack = soft ? WxStamp.outgoing([UInt8](wx), at: ud.object(forKey: "xAt") as? Date ?? Date()) : LiveText.patch([UInt8](wx), LiveText.onFace)
+        m.up.upload(id: id, file: nil, faceId: 0, weather: pack) { ok, t in
             m.busy = false
-            Model.keepLog(p.kind.name + ": " + p.steps[i].spoken + (ok ? "" : " gitmedi: " + t))
+            if !soft || turn || !ok { Model.keepLog(p.kind.name + ": " + p.steps[i].spoken + (ok ? "" : " gitmedi: " + t)) }
             guard ok, active else { return }
+            if buzzSoon { buzzSoon = false; m.buzzWatch() }
+            if soft, !turn { ud.set(v, forKey: "coachSent"); return }
             ud.set(v, forKey: "coachSent"); ud.set(i, forKey: "coachStep")
             UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: ["kocluk-\(p.count == true ? (p.steps[i].key == nil ? -1 : (p.at ?? 0) + 1) : i)"])
             if let k = p.steps[i].key, !Timers.phone { Timers.cancel([k]) }
@@ -286,6 +301,7 @@ enum Coach {
         }
     }
     private static var lastTry = Date.distantPast
+    private static var buzzSoon = false
 
     /// Yedek: geçiş 25 saniye içinde saate gidemezse telefon bildirimi düşer
     private static func backup(_ p: Plan) {
@@ -352,6 +368,13 @@ enum Coach {
         c.removePendingNotificationRequests(withIdentifiers: (0..<14).map { "kocluk-\($0)" })
         plan = nil
         ud.set(false, forKey: "coachOn")
+        if ud.bool(forKey: "coachSoft") {   // kadran yerinde duruyor: yalnız örtüsü kapanır
+            ud.set(false, forKey: "coachSoft")
+            HideTimer.close()
+            DispatchQueue.main.asyncAfter(deadline: .now() + 160) { if !active { quit() } }
+            if !Timers.running.isEmpty { Timers.notify(0) }
+            return
+        }
         ud.set(true, forKey: "faRestore"); ud.set(Date(), forKey: "faReleased")
         for k in [0.5, 63, 128, 200] { DispatchQueue.main.asyncAfter(deadline: .now() + k) { if FaceAlert.restoring, !active { Model.shared.autoSync() } } }
         DispatchQueue.main.asyncAfter(deadline: .now() + 240) { if !active { quit() } }

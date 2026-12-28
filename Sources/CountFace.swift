@@ -131,10 +131,10 @@ extension Coach {
     struct Phase: Codable { var title: String; var sub: String; var spoken: String; var end: Date; var rest: Bool }
     private static var pref: UserDefaults { .standard }
     /// Saniyeli ekran mı (yoksa eskisi)
-    static var countTimers: Bool { pref.integer(forKey: "timView") > 0 }
+    static var countTimers: Bool { HideTimer.ready || pref.integer(forKey: "timView") > 0 }
     /// Düz rakam: bitiş tam dakikada. Dakik: 10 saniyenin katında, rakamlar ince çizgili
-    static func goal(_ d: Date) -> Date { pref.integer(forKey: "timView") == 2 ? CountFace.upMinute(d) : CountFace.near(d) }
-    static var countPomo: Bool { pref.integer(forKey: "pomoView") == 1 }
+    static func goal(_ d: Date) -> Date { (HideTimer.ready || pref.integer(forKey: "timView") == 2) ? CountFace.upMinute(d) : CountFace.near(d) }
+    static var countPomo: Bool { HideTimer.ready || pref.integer(forKey: "pomoView") == 1 }
 
     /// Tek geri sayım: ekran numarası kalan dakikanın onlar basamağı, sonuncusu "bitti"
     static func count(_ kind: Kind, _ title: String, _ sub: String, _ done: String, goal: Date, rest: Bool = false, tint: Int? = nil, key: String?, hold: Double, now: Date) -> Plan {

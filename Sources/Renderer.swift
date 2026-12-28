@@ -771,7 +771,7 @@ enum Renderer {
         }
     }
 
-    static func layout(_ s: Design, photo: UIImage?) -> Layout { FaceLook.with(s) { layoutAll(s, photo: photo) } }
+    static func layout(_ s: Design, photo: UIImage?) -> Layout { let was = HideTimer.drawing; HideTimer.drawing = s.template; defer { HideTimer.drawing = was }; return FaceLook.with(s) { layoutAll(s, photo: photo) } }
     private static func layoutAll(_ s: Design, photo: UIImage?) -> Layout {
         Gallery.photo = photo
         linkStyle = s.linkStyle ?? 0; linkColor = s.linkColor ?? 0; linkScale = 1.5
@@ -1074,6 +1074,7 @@ enum Renderer {
         if cnt() > 15, L.items.contains(where: { $0.kind == 5 && $0.type == typeLink }) { L.items.removeAll { $0.kind == 5 && $0.type == typeLink }; dropped.append("Bağlantı simgesi") }
         if cnt() > 15, L.items.contains(where: { $0.tag == "havasaat" }) { L.items.removeAll { $0.tag == "havasaat" }; dropped.append("Hava güncellendi") }
         if cnt() > 15, L.items.contains(where: { $0.tag == "havakisa" }) { L.items.removeAll { $0.tag == "havakisa" }; dropped.append("Hava saati") }
+        if !HideTimer.embed(&L, s) { dropped.append("Yüklemesiz sayaç") }
         FaceAlert.embed(&L, s)   // pil uyarısı kadranın içinde gizli bekler (yer varsa)
         lastDropped = dropped
         // ekranın kendisinden büyük öğe itmekle sığmaz (saat kadranı bırakıp hazır kadranına dönüyor): önce küçült

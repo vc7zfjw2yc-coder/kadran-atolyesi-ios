@@ -111,7 +111,7 @@ struct PomodoroPage: View {
                     Stepper("Tur sayısı: \(rounds)", value: $rounds, in: 1...4)
                 }
             }
-            if !Coach.fixed { Box { CountPicker(key: "pomoView") } }
+            if !Coach.fixed { Box { HideTimerRow() }; Box { CountPicker(key: "pomoView") } }
             CoachControls(kind: .pomodoro) { Coach.countPomo && work <= 85 ? Coach.phase(Coach.phases(Coach.pomo), 0) : Coach.pomodoro(Coach.pomo) }
         }
     }
@@ -333,6 +333,7 @@ struct TimersPage: View {
             .background(RoundedRectangle(cornerRadius: 20).fill(ContentView.cardFill))
             Button("Sayaç ekle") { edit = MyTimer() }.buttonStyle(Pill())
             if !note.isEmpty { Text(note).font(.footnote).foregroundColor(.orange) }
+            Box { HideTimerRow() }
             Box { CountPicker(key: "timView") }
             Box {
                 Toggle("Bitince saat titresin", isOn: $buzz).tint(ContentView.violet)

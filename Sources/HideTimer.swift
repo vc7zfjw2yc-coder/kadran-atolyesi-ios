@@ -1,0 +1,207 @@
+import SwiftUI
+import UIKit
+
+/// Yüklemesiz geri sayım (Ali'nin isteği, 28.12.2026): sayaç, kadranın alt bölümünün altında gizli durur. Üstünü iki parça örter;
+/// parçaların resmini tür 21 sayısı seçer (semt adını seçen sayı), dakikayı tür 20 gösterir, saniyeyi saat kendi sayar.
+/// Başlatınca, her dakikada ve bitince yalnız küçük hava paketi gider, "Yükseltiliyor" çıkmaz. Şimdilik yalnız Gece dağı:
+/// benzer yol 24.12.2026'da Hava ekranı'nda saati hazır kadranına düşürmüştü. Design: Ali Kıyak
+enum HideTimer {
+    static let hosts: Set<String> = [PeakFace.name], tag = "sabit_sayac", most = 5, cityMax = 4, over = 9
+    private static var ud: UserDefaults { .standard }
+    static var on: Bool { get { ud.bool(forKey: "hideTimer") } set { ud.set(newValue, forKey: "hideTimer") } }
+    static func wanted(_ t: Int) -> Bool { on && hosts.contains(Gallery.name(t) ?? "") }
+    /// Saatteki kadranda hazır mı
+    static var ready: Bool { on && LiveText.onFace.timer }
+    /// Süren geri sayım bu yolla mı gösteriliyor
+    static var running: Bool { Coach.active && ud.bool(forKey: "coachSoft") }
+
+    /// Kadrana konan adlar: Pomodoro'nun iki bölümü, genel ad ve ilk iki sayaç
+    static func names() -> [(String, UIColor)] {
+        var o: [(String, UIColor)] = [("Sayaç", Draw.rgb(160, 140, 255)), ("Çalış", Draw.rgb(160, 140, 255)), ("Mola", Draw.rgb(240, 84, 78))]
+        for t in Timers.list where o.count < most && t.name.count <= 12 && !o.contains(where: { $0.0 == t.name }) { o.append((t.name, Timers.bright[t.color % Timers.bright.count])) }
+        return o
+    }
+    static func slot(_ title: String) -> Int {
+        let a = ud.stringArray(forKey: "liveTimerNames") ?? [], n = title == "Uzun mola" ? "Mola" : title
+        return over - 1 - (a.firstIndex(of: n) ?? 0)
+    }
+    /// Pakete konacak iki sayı: örtünün resmi ve kalan dakika
+    static func values() -> (Int, Int)? {
+        guard running, let p = Coach.plan, let g = p.goal else { return nil }
+        // paket yoldayken geçen süre
+        let left = g.timeIntervalSince(Date().addingTimeInterval(0.6))
+        return left > 0 ? (slot(p.screens[0].title), max(0, min(99, Int(ceil(left / 60)) - 1))) : (over, 0)
+    }
+    static func can(_ p: Coach.Plan) -> Bool { ready && p.count == true && p.goal.map { CountFace.whole($0) } == true }
+
+    // MARK: çizim
+    static let box = (x: 0, y: 236, w: 410, h: 250)
+    private static let cx: CGFloat = 205, cy: CGFloat = 361, R: CGFloat = 119, disc = Draw.rgb(20, 20, 22), w = 41, h = 58
+    private static var m1: Int { Int(cx) - 8 - 2 * w }
+    private static var s1: Int { Int(cx) + 8 }
+    private static var top: Int { Int(cy) - 30 }
+
+    /// Geri sayımın zemini: halka, iki nokta, dk ve sn
+    private static func base(_ from: Bitmap) -> Bitmap {
+        let b = from.copy(), c = b.ctx
+        c.setFillColor(UIColor.black.cgColor); c.fill(CGRect(x: box.x, y: box.y, width: box.w, height: box.h))
+        Draw.dot(c, cx, cy, R, R, disc)
+        for i in 0..<120 {
+            let a = CGFloat(i) * .pi / 60, big = i % 10 == 0
+            c.setStrokeColor((big ? Draw.rgb(205, 205, 212) : Draw.rgb(92, 92, 98)).cgColor); c.setLineWidth(big ? 2.4 : 1.4)
+            c.move(to: CGPoint(x: cx + sin(a) * (R - 13), y: cy - cos(a) * (R - 13))); c.addLine(to: CGPoint(x: cx + sin(a) * (R - 1), y: cy - cos(a) * (R - 1))); c.strokePath()
+        }
+        for y in [-10, 16] as [CGFloat] { Draw.dot(c, cx, cy + y, 2.8, 2.8, .white) }
+        let f = UIFont.systemFont(ofSize: 18, weight: .regular), g = Draw.rgb(170, 170, 178)
+        Draw.text(b, "dk", f, cx - 8 - CGFloat(w), cy + 58, g); Draw.text(b, "sn", f, cx + 8 + CGFloat(w), cy + 58, g)
+        return b
+    }
+
+    static func embed(_ L: inout Renderer.Layout, _ s: Design) -> Bool {
+        guard wanted(s.template) else { return true }
+        let live = Renderer.bakeSet(L), n = L.items.filter { $0.kind != 8 && !live.contains(ObjectIdentifier($0)) }.count
+        // dakika cevapsız sayısının kanalını kullanır; ikisi birlikte olmaz
+        guard n + 5 <= 15, !L.items.contains(where: { $0.type == LiveText.typeMissed && $0.kind == 6 }) else { return false }
+        // sabit yazılar örtünün resmine girsin
+        let old = L.bg.copy()
+        for it in L.items where live.contains(ObjectIdentifier(it)) { old.draw(it.imgs[0], CGFloat(it.x), CGFloat(it.y)) }
+        let down = base(old), t = Templates.now(), sec = Calendar(identifier: .gregorian).component(.second, from: Date())
+        let f = UIFont.systemFont(ofSize: 66, weight: .thin)
+        func glyph(_ v: Int?, _ wide: Int = HideTimer.w) -> Bitmap {
+            let b = Bitmap(wide, h)
+            b.ctx.setFillColor(disc.cgColor); b.ctx.fill(CGRect(x: 0, y: 0, width: w, height: h))
+            if let v = v { Renderer.drawText(b, "\(v)", f, (CGFloat(w) - Renderer.advance(f, "\(v)")) / 2, 53, .white) }
+            return b
+        }
+        let ten = (0..<10).map { glyph($0) }
+        var a = [Renderer.Item(6, (0..<10).map { ten[9 - $0] }, s1, top, type: 14, align: Align.left, dw: w, dh: h, sample: sec, pad2: true),
+                 Renderer.Item(6, (0..<10).map { glyph($0 < 6 ? 5 - $0 : nil, 2 * w) }, s1, top, type: 14, align: Align.left, dw: 2 * w, dh: h, sample: sec, pad2: true),
+                 Renderer.Item(6, ten, m1 + 2 * w, top, type: LiveText.typeMissed, align: Align.right, dw: w, dh: h, sample: 12)]
+        // açık örtü: ad ve saniyenin sağa taşan ikinci hanesini kapatan zemin
+        let list = names(), spill = CGRect(x: s1 + 2 * w, y: top, width: 2 * w, height: h)
+        func face(_ k: Int) -> Bitmap {
+            let b = Bitmap(Renderer.W, Renderer.H)
+            b.ctx.setFillColor(disc.cgColor)
+            if k < list.count {
+                b.draw(Gallery.crop(down, spill), spill.minX, spill.minY)
+                var z: CGFloat = 28
+                while z > 15, Renderer.advance(UIFont.systemFont(ofSize: z, weight: .semibold), list[k].0) > 150 { z -= 1 }
+                Draw.text(b, list[k].0, UIFont.systemFont(ofSize: z, weight: .semibold), cx, cy - 44, list[k].1)
+            } else {
+                Draw.dot(b.ctx, cx, cy, R - 14, R - 14, disc)
+                b.draw(Gallery.crop(down, spill), spill.minX, spill.minY)
+                Gallery.symAny(b, ["checkmark"], 44, Draw.rgb(255, 150, 50), cx: cx, cy: cy - 24)
+                Draw.text(b, "Bitti", UIFont.systemFont(ofSize: 42, weight: .semibold), cx, cy + 46, .white)
+            }
+            return b
+        }
+        let open = (0...list.count).map { face($0) }, half = box.w / 2, now = LiveText.index(LiveText.cities)
+        for x in [0, half] {
+            let r = CGRect(x: x, y: box.y, width: half, height: box.h), shut = Gallery.crop(old, r), o = open.map { Gallery.crop($0, r) }
+            // 9 bitti, 8'den aşağı adlar, kalanı kapalı
+            let it = Renderer.Item(6, (0..<10).map { k in k == over ? o[list.count] : over - 1 - k < list.count ? o[over - 1 - k] : shut }, x, box.y, type: LiveText.typeCity, align: Align.left, dw: half, dh: box.h, sample: show ?? now)
+            it.tag = tag; a.append(it)
+        }
+        for it in a { it.tag = tag }
+        var N = Renderer.Layout(bg: down)
+        // yalnız örtünün dışındaki sabitler zeminde kalır: hepsi eski zemine çizildi
+        N.items = a + L.items.filter { !live.contains(ObjectIdentifier($0)) }
+        N.batSpot = L.batSpot; N.wxTimeY = L.wxTimeY
+        L = N
+        return true
+    }
+    /// Önizleme ve denetim: örtünün hangi resmi görünsün
+    static var show: Int?
+    /// Çizilmekte olan kadran (başka iş parçacığında çizilen küçük resimler karışmasın diye iş parçacığına yazılır)
+    static var drawing: Int? {
+        get { Thread.current.threadDictionary["gizliKadran"] as? Int }
+        set { Thread.current.threadDictionary["gizliKadran"] = newValue }
+    }
+
+    // MARK: saatten geri alma
+    /// Geri sayım bitti: kadranın kendi resmi geri gelsin. Gitmezse yeniden denenir
+    static func close() { ud.set(true, forKey: "hideBack"); for k in [0.3, 6, 15, 30, 70, 150] { DispatchQueue.main.asyncAfter(deadline: .now() + k) { back() } } }
+    static func back() {
+        let m = Model.shared
+        guard ud.bool(forKey: "hideBack"), !Coach.active, !m.busy, !m.up.busy, let id = m.deviceId, let wx = ud.data(forKey: "lastWx") else { return }
+        m.busy = true; m.up.keep(id: id)
+        m.up.upload(id: id, file: nil, faceId: 0, weather: WxStamp.outgoing([UInt8](wx), at: ud.object(forKey: "xAt") as? Date ?? Date())) { ok, t in
+            m.busy = false
+            if ok { ud.set(false, forKey: "hideBack") }
+            Model.keepLog("Yüklemesiz sayaç kapandı" + (ok ? "" : ", gitmedi: " + t))
+        }
+    }
+}
+
+/// Sayaçlarım ve Pomodoro sayfasındaki tuş
+struct HideTimerRow: View {
+    @ObservedObject private var m = Model.shared
+    @State private var on = HideTimer.on
+    @State private var note = ""
+    @State private var pic: UIImage?
+    private var set: Bool { m.busy ? false : LiveText.onFace.timer }
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Toggle(isOn: $on) {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("Yüklemesiz sayaç").font(.system(size: 16, weight: .semibold))
+                    Text("Sayaç kadranının içinde açılır, \"Yükseltiliyor\" ekranı çıkmaz. Deneme: şimdilik yalnız Gece dağı kadranında.").font(.footnote).foregroundColor(.gray).fixedSize(horizontal: false, vertical: true)
+                }
+            }.tint(ContentView.violet).onChange(of: on) { v in HideTimer.on = v; note = ""; draw() }
+            if on {
+                HStack(alignment: .top, spacing: 14) {
+                    ZStack { Color.black; if let p = pic { Image(uiImage: p).resizable() } }.frame(width: 92, height: 112).clipShape(RoundedRectangle(cornerRadius: 19))
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text(set ? "Kadranında hazır. Sayacı ya da Pomodoro'yu başlat." : "Bir kez Gece dağı kadranını gönder, sonra sayaçlar yüklemeden açılır.").font(.footnote).foregroundColor(.uiInk).fixedSize(horizontal: false, vertical: true)
+                        Button(set ? "Kadranı yeniden gönder" : "Gece dağı'nı gönder") {
+                            guard !Coach.active else { note = "Önce çalışan sayacı durdur."; return }
+                            guard let t = Gallery.all.first(where: { $0.name == PeakFace.name })?.template else { return }
+                            m.d.template = t; m.send(); note = "Gönderiliyor…"
+                        }.font(.system(size: 15, weight: .semibold)).tint(ContentView.violet).disabled(m.busy)
+                        if !note.isEmpty { Text(m.busy ? note : m.status).font(.footnote).foregroundColor(.orange) }
+                    }
+                }
+                Text("Bitiş tam dakikaya yuvarlanır, en çok 1 dakika uzar. Dakikayı telefon yollar, telefon yakında dursun. Yeni sayaç eklersen adının görünmesi için kadranı yeniden gönder. Saat hazır bir kadrana düşerse bunu kapatıp kadranını yeniden gönder.").font(.footnote).foregroundColor(.gray).fixedSize(horizontal: false, vertical: true)
+            }
+        }.onAppear { draw() }
+    }
+    private func draw() {
+        guard on, let t = Gallery.all.first(where: { $0.name == PeakFace.name })?.template else { return }
+        DispatchQueue.main.async {
+            var d = m.d; d.template = t
+            HideTimer.show = HideTimer.over - 1
+            pic = UIImage(cgImage: Renderer.compose(Renderer.layout(d, photo: nil)).cgImage)
+            HideTimer.show = nil
+        }
+    }
+}
+
+extension FaceCheck {
+    /// (-gizli) Gece dağı: kapalı, sayaç, mola, bitti; öğe, resim ve bayt sayıları
+    static func hidden(_ lines: inout [String], _ dir: URL) {
+        guard let t = Gallery.all.first(where: { $0.name == PeakFace.name })?.template else { return }
+        let ud = UserDefaults.standard
+        if ud.object(forKey: "xAt") == nil { ud.set(Date(), forKey: "xAt") }
+        if ud.string(forKey: "xCity") == nil { ud.set("Mamak", forKey: "xCity") }
+        Timers.list = [MyTimer(name: "Çay", minutes: 12, icon: 0, color: 0), MyTimer(name: "Çamaşır", minutes: 40, icon: 1, color: 2)]
+        for q in [false, true] {
+            HideTimer.on = q
+            for k in q ? [nil, 9, 8, 6, 5] as [Int?] : [nil] {
+                HideTimer.show = k
+                var d = Design(); d.template = t
+                let L = Renderer.layout(d, photo: nil), b = Renderer.bakeSet(L)
+                if k == nil { lines.append("GİZLİ|\(q)|öğe=\(L.items.filter { $0.kind != 8 && !b.contains(ObjectIdentifier($0)) }.count)|düşen=\(Renderer.lastDropped)|bayt=\(Renderer.buildFile(d, photo: nil).count)|resim=\(FaceBuilder.lastImageCount)|\(Renderer.lastSqueeze)|durum=\(LiveText.state(L).timer)|semt=\(LiveText.cities.count)") }
+                if let png = UIImage(cgImage: Renderer.compose(L).cgImage).pngData() { try? png.write(to: dir.appendingPathComponent("zz-gizli-\(q)-\(k ?? -1).png")) }
+            }
+            HideTimer.show = nil
+        }
+        // paket: seçilen sayı ve dakika yerine oturuyor mu
+        ud.set(HideTimer.names().map { $0.0 }, forKey: "liveTimerNames")
+        let g = CountFace.upMinute(Date().addingTimeInterval(12 * 60)), old = Coach.plan
+        ud.set(true, forKey: "coachOn"); ud.set(true, forKey: "coachSoft")
+        Coach.plan = Coach.count(.timers, "Çay", "", "Bitti", goal: g, key: nil, hold: 20, now: Date())
+        var st = LiveText.State(); st.timer = true
+        lines.append("GİZLİ|değer=\(HideTimer.values().map { "\($0.0),\($0.1)" } ?? "yok")|paket=\(LiveText.patch([0x1d, 5, 1, 7, 7, 7, 7], st))")
+        ud.set(false, forKey: "coachOn"); ud.set(false, forKey: "coachSoft"); Coach.plan = old; HideTimer.on = false
+    }
+}
