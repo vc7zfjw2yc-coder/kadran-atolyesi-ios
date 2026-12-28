@@ -140,17 +140,20 @@ struct ExtraCard: View {
                     if m.d.anyExtra { button("Hepsini kaldır") { m.d.extras?[String(m.d.template)] = nil } }
                 }
             }
-            wrap(AnyView(VStack(spacing: 0) {
-                ForEach(list.indices, id: \.self) { i in
-                    if i > 0 { line }
-                    row(list[i], Binding(get: { m.d.extra(list[i].key) }, set: { v in
-                        m.d.setExtra(list[i].key, v)
-                        if v, list[i].key == "fx" { FX.fetch { m.render() } }
-                        if v, list[i].key == "telpil" { UIDevice.current.isBatteryMonitoringEnabled = true }
-                        if list[i].key == "missed" { m.missedChanged() }
-                    }))
-                }
-            }))
+            let shown = list   // sayfa açıkken kısalabilir: satırlar sırayla değil adla tutulur
+            if !shown.isEmpty {
+                wrap(AnyView(VStack(spacing: 0) {
+                    ForEach(shown, id: \.key) { k in
+                        if k.key != shown.first?.key { line }
+                        row(k, Binding(get: { m.d.extra(k.key) }, set: { v in
+                            m.d.setExtra(k.key, v)
+                            if v, k.key == "fx" { FX.fetch { m.render() } }
+                            if v, k.key == "telpil" { UIDevice.current.isBatteryMonitoringEnabled = true }
+                            if k.key == "missed" { m.missedChanged() }
+                        }))
+                    }
+                }))
+            } else { Text("Tarih, adım ve nabız bu kadranda zaten var.").font(.footnote).foregroundColor(.gray).padding(.horizontal, 6) }
             if !m.dropped.isEmpty { Text("Kadranda yer kalmadı: " + m.dropped.joined(separator: ", ") + ". Yer açmak için \"Silinen\" bölümünden bir şey kapat.").font(.caption).foregroundColor(.orange).padding(.horizontal, 6) }
             Text("Yalnız bu kadrana eklenir ve boş yere yerleşir. Ana ekrandaki önizlemede sürükleyebilirsin.").font(.caption).foregroundColor(.gray).padding(.horizontal, 6)
         }
