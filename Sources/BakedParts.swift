@@ -11,7 +11,7 @@ enum BakedParts {
         init(_ x: Int, _ y: Int, _ w: Int, _ h: Int, _ b: [UInt32], _ a: [UInt32], _ c: CGContext) { self.x = x; self.y = y; self.w = w; self.h = h; before = b; after = a; ctx = c }
         var rect: CGRect { CGRect(x: x, y: y, width: w, height: h) }
     }
-    final class Recorder { var list: [Part] = [] }
+    final class Recorder { var list: [Part] = [], area = 0 }
     /// Yerinden oynayan bir öğe ve parçaları
     struct Moved { let key: String, item: Renderer.Item, x: Int, y: Int, parts: [(img: Bitmap, x: Int, y: Int)] }
 
@@ -30,8 +30,10 @@ enum BakedParts {
     static func watch(_ c: CGContext, _ r: CGRect, _ draw: () -> Void) {
         guard c.width == Renderer.W, c.height == Renderer.H, let rec = Thread.current.threadDictionary[key] as? Recorder else { draw(); return }
         let m = c.ctm, x0 = max(0, Int(floor(r.minX)) - 1), y0 = max(0, Int(floor(r.minY)) - 1), x1 = min(c.width, Int(ceil(r.maxX)) + 1), y1 = min(c.height, Int(ceil(r.maxY)) + 1)
-        guard x1 > x0, y1 > y0, x1 - x0 <= maxW, y1 - y0 <= maxH, (x1 - x0) * (y1 - y0) <= most, rec.list.count < 400,
+        guard x1 > x0, y1 > y0, x1 - x0 <= maxW, y1 - y0 <= maxH, (x1 - x0) * (y1 - y0) <= most, rec.area < 3_000_000, r.width > 2.5, r.height > 2.5,   // ince çizgiler (geçişli zemin satırları) parça değildir
+             
               m.a == 1, m.d == -1, m.b == 0, m.c == 0, m.tx == 0, Int(m.ty) == c.height else { draw(); return }
+        rec.area += (x1 - x0) * (y1 - y0)
         let b = grab(c, x0, y0, x1 - x0, y1 - y0)
         draw()
         // iç içe çizimde (yazı kendi içinde simge çizerse) yalnız dıştaki kalsın diye sonuncular zaten aynı alanı tutar
