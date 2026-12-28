@@ -48,6 +48,7 @@ targets:
           - BarlowSemiCondensed-Light.ttf
           - Barlow-Bold.ttf
           - Gidole-Regular.ttf
+          - KadranGenis-SemiBold.ttf
           - KadranGri-Regular.ttf
           - KadranSerit-Regular.ttf
         UILaunchScreen: {}

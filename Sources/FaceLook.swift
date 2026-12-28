@@ -96,7 +96,7 @@ enum FaceLook {
     }
     static let enough = 0.4
     /// Zeminini kendi çizenler (siyahı boyamaya gerek yok)
-    static func own(_ name: String) -> Bool { [RainModular.name, TrioFace.ring, TrioFace.plain].contains(name) }
+    static func own(_ name: String) -> Bool { [RainModular.name, TrioFace.ring, TrioFace.plain, MarkFace.name].contains(name) }
     /// Kendi arka plan ayarı olanlar ya da zemini saatte kendiliğinden değişenler
     static func apart(_ t: Int) -> Bool {
         let n = Gallery.name(t) ?? ""
@@ -174,6 +174,7 @@ struct LookRows: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
+            if Gallery.name(m.d.template) == MarkFace.name { MarkField(text: Binding(get: { m.d.markText ?? MarkFace.first }, set: { m.d.markText = $0 })) }
             Text("Yazı stili").font(.system(size: 15, weight: .semibold))
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 3), spacing: 8) {
                 ForEach(FaceLook.styles.indices, id: \.self) { i in styleButton(i) }

@@ -129,6 +129,8 @@ extension Gallery {
             let make: Build = { (d: Design) -> Renderer.Layout in TrioFace.build(n, d) }
             a.append((n, catNewApple7, make))
         }
+        let mark: Build = { (d: Design) -> Renderer.Layout in MarkFace.layout(d) }
+        a.append((MarkFace.name, catNewApple7, mark))
         return a
     }()
     static let extra38Names = extra38.map { $0.0 }

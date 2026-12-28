@@ -59,7 +59,7 @@ enum LiveText {
     // MARK: cevapsız
     /// Canlı cevapsız yeri boş mu: aynı satırda uzun hava yazısı, not ya da araba yazısı varken eski yöntem kullanılır
     /// Cevapsız aramayı hiç göstermeyen kadranlar: arama gelince kadran boşuna yüklenmesin (gece de uyandırmasın)
-    static func quiet(_ t: Int) -> Bool { let n = Gallery.name(t) ?? ""; return NightClock.names.contains(n) || PicFace.names.contains(n) || n == DinFace.sky || TallFace.list.contains(n) || StripeFace.list.contains(n) || n == AIFace.name || n == AIFace.dual || n == TopoFace.name || n == PeakFace.name || n == RainModular.name || TrioFace.list.contains(n) }
+    static func quiet(_ t: Int) -> Bool { let n = Gallery.name(t) ?? ""; return NightClock.names.contains(n) || PicFace.names.contains(n) || n == DinFace.sky || TallFace.list.contains(n) || StripeFace.list.contains(n) || n == AIFace.name || n == AIFace.dual || n == TopoFace.name || n == PeakFace.name || n == RainModular.name || TrioFace.list.contains(n) || n == MarkFace.name }
     static func missedOK(_ s: Design) -> Bool {
         (!quiet(s.template) || s.extra("missed")) && on && s.showMissed && (!s.showWxTime || Renderer.bare(s.template)) && FaceLine.note == nil && !(Car.onFaceOn && Car.fresh && Car.text != nil)
             && ud.object(forKey: "missedNoRoom") as? Int != s.template && ![97, 98, 99].contains(s.template)

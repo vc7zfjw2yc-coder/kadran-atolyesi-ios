@@ -125,6 +125,7 @@ struct Design: Codable {
     var aiPlace: Int? = nil, aiRev: Int? = nil   // Yapay zekâ kadranı: saatin yeri, resim değişti
     var glass: Int? = nil       // Liquid Glass kadranlarının arka planı (nil: kendi rengi, 1…: renkler, 9: fotoğraf)
     var tallStyle: Int? = nil, tallH: Double? = nil, tallRev: Int? = nil, tallBg: Int? = nil, tallDim: Double? = nil   // Uzun rakam, Gün batımı köyü: yazı stili, yükseklik, fotoğraf değişti
+    var markText: String? = nil   // "Yazılı analog" kadranının yazısı
     var looks: [String: Look1]? = nil   // kadran başına yazı stili ve arka plan (FaceLook)
     var extras: [String: [String]]? = nil   // kadran başına eklenen simge ve yazılar (FaceExtras)
     var locOn: Bool? = nil      // her kadranda konum (semt) yazısı
