@@ -78,7 +78,7 @@ private struct CoachControls: View {
     }
 }
 
-private struct PomodoroPage: View {
+struct PomodoroPage: View {
     @ObservedObject private var track = CoachTracker.shared
     @AppStorage("pomoWork") private var work = 25
     @AppStorage("pomoRest") private var rest = 5
@@ -268,7 +268,7 @@ private struct AIFacePage: View {
 }
 
 /// Sayaçlarım: her satır ayrı başlar, ayrı durur
-private struct TimersPage: View {
+struct TimersPage: View {
     @ObservedObject private var track = CoachTracker.shared
     @AppStorage("coachBuzz") private var buzz = true
     @AppStorage("coachOn") private var on = false

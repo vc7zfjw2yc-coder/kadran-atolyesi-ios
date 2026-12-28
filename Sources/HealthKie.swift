@@ -31,6 +31,7 @@ struct HealthView: View {
     @State var showSleep = false
     @State var showMoves = false
     @State var showSum = false
+    @State var extra: ExtraPage?
     @State var measure: MeasureView.Kind?
 
     func dayTotal(_ d: Date) -> Int {
@@ -54,6 +55,15 @@ struct HealthView: View {
             o.append(f.string(from: d))
         }
         return o
+    }
+    private func menuRow(_ icon: String, _ c: Color, _ t: String, _ sub: String, _ go: @escaping () -> Void) -> some View {
+        Button(action: go) {
+            HStack(spacing: 14) {
+                Image(systemName: icon).font(.system(size: 20, weight: .semibold)).foregroundColor(c).frame(width: 28)
+                VStack(alignment: .leading, spacing: 2) { Text(t).font(.headline).foregroundColor(HealthUI.ink); Text(sub).font(.subheadline).foregroundColor(HealthUI.sub) }
+                Spacer(minLength: 6); Image(systemName: "chevron.right").font(.system(size: 14, weight: .semibold)).foregroundColor(HealthUI.sub)
+            }.padding(.horizontal, 14).padding(.vertical, 12).contentShape(Rectangle())
+        }.buttonStyle(.plain)
     }
     func title(_ icon: String, _ t: String, _ c: Color) -> some View {
         HStack(spacing: 8) {
@@ -147,13 +157,14 @@ struct HealthView: View {
                     .background(LinearGradient(colors: [HealthUI.ember, HealthUI.orange, HealthUI.amber], startPoint: .topLeading, endPoint: .bottomTrailing))
 
                     // özet: gün, ay, yıl
-                    Button { showSum = true } label: {
-                        HStack(spacing: 12) {
-                            Image(systemName: "calendar").font(.system(size: 20, weight: .semibold)).foregroundColor(HealthUI.orange)
-                            VStack(alignment: .leading, spacing: 2) { Text("Özet").font(.headline).foregroundColor(HealthUI.ink); Text("Günün, ayın ve yılın toplamı").font(.subheadline).foregroundColor(HealthUI.sub) }
-                            Spacer(); Image(systemName: "chevron.right").font(.system(size: 14, weight: .semibold)).foregroundColor(HealthUI.sub)
-                        }.padding(16).background(RoundedRectangle(cornerRadius: 18).fill(HealthUI.cardBg)).contentShape(Rectangle())
-                    }.buttonStyle(.plain).padding(.horizontal, 16).padding(.top, 16)
+                    VStack(spacing: 0) {
+                        menuRow("calendar", HealthUI.orange, "Özet", "Günün, ayın ve yılın toplamı") { showSum = true }
+                        Divider().padding(.leading, 56)
+                        menuRow("figure.walk.motion", HealthUI.red, "Egzersiz", WorkoutTracker.shared.on ? "Kaydediliyor" : "Rota, mesafe ve kayıtlar") { extra = .workout }
+                        Divider().padding(.leading, 56)
+                        menuRow("figure.run", HealthUI.green, "Koşu programı", Coach.active && Coach.plan?.kind == .run ? "Çalışıyor" : "Haftalık yürü ve koş") { extra = .run }
+                    }
+                    .background(RoundedRectangle(cornerRadius: 18).fill(HealthUI.cardBg)).padding(.horizontal, 16).padding(.top, 16)
 
                     // KARTLAR
                     LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
@@ -194,7 +205,7 @@ struct HealthView: View {
                 }
             }
             .background(HealthUI.bgGray.ignoresSafeArea())
-            .navigationTitle("Aktivite").navigationBarTitleDisplayMode(.inline)
+            .navigationTitle("Sağlık").navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button { m.readHealth() } label: { Image(systemName: "arrow.triangle.2.circlepath") }
@@ -203,6 +214,7 @@ struct HealthView: View {
             .sheet(isPresented: $showSleep) { SleepDetailView() }
             .sheet(isPresented: $showMoves) { MoveView() }
             .sheet(isPresented: $showSum) { SummaryView() }
+            .sheet(item: $extra) { p in ExtraPageView(page: p, m: m) }
             .sheet(item: $measure) { k in MeasureView(kind: k) }
             .alert("Günlük adım hedefi", isPresented: $editGoal) {
                 Button("6.000") { setGoal(6000) }; Button("7.000") { setGoal(7000) }; Button("8.000") { setGoal(8000) }
@@ -210,7 +222,7 @@ struct HealthView: View {
                 Button("Vazgeç", role: .cancel) {}
             }
         }
-        .onAppear { m.readHealth() }
+        .onAppear { if Date().timeIntervalSince(UserDefaults.standard.object(forKey: "hAt") as? Date ?? .distantPast) > 600 { m.readHealth() } }
     }
 }
 

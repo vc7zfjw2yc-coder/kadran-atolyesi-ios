@@ -25,10 +25,6 @@
     {
      "n": "İleri oku",
      "d": "Sıradaki favori kadrana geçer. Yalnız favorin varsa görünür."
-    },
-    {
-     "n": "Saatimi bul",
-     "d": "Saatte “Merhaba, Buradayım” ekranını açar."
     }
    ]
   },
@@ -154,41 +150,16 @@
   },
   {
    "tab": "Saatim",
-   "name": "Sağlık",
-   "go": "health",
-   "what": "Adım, uyku, nabız, SpO2 ve stres.",
-   "items": [
-    {
-     "n": "Saatten verileri al",
-     "d": "Saatteki ölçümleri telefona çeker."
-    },
-    {
-     "n": "Hedef/adımlar",
-     "d": "Günlük adım hedefini değiştirir."
-    },
-    {
-     "n": "Özet",
-     "d": "Günün, ayın ve yılın toplamı. Hangi saatte ne kadar yürüdüğün de burada. YENİ"
-    },
-    {
-     "n": "Adım kartı",
-     "d": "Dokununca Aktif zaman açılır: saat saat ve gün gün. YENİ"
-    },
-    {
-     "n": "Nabız, SpO2 ve Stres kartları",
-     "d": "Dokununca gün, hafta, ay ve o ölçümün aç/kapat düğmesi ile ayarları açılır. YENİ"
-    },
-    {
-     "n": "Uyumak",
-     "d": "Gece uykusunun ayrıntısı ve sabah uyku özetinin düğmesi."
-    }
-   ]
-  },
-  {
-   "tab": "Saatim",
    "name": "Saat ayarları › Kilit ekranında pil",
    "go": "panel:ayar",
    "what": "Ayarların en üstündeki düğme. Saatin pilini iPhone'un kilit ekranında gösterir.",
+   "items": []
+  },
+  {
+   "tab": "Saatim",
+   "name": "Saatimi bul",
+   "go": "tab:1",
+   "what": "Saatte “Merhaba, Buradayım” ekranını açar.",
    "items": []
   },
   {
@@ -306,8 +277,8 @@
      "d": "Saatin saatini telefona göre düzeltir."
     },
     {
-     "n": "Uygulama simgesi ve arka planı",
-     "d": "Uygulamanın görünüşü."
+     "n": "Uygulama rengi, simgesi ve arka planı",
+     "d": "Uygulamanın görünüşü. Aydınlık, karanlık ya da otomatik."
     },
     {
      "n": "Yedekle ve paylaş",
@@ -396,84 +367,67 @@
    ]
   },
   {
-   "tab": "Araçlar",
-   "name": "Ne nerede",
-   "go": "tab:2",
-   "what": "Bu rehberin uygulamadaki hâli. Arayıp dokununca sayfa açılır. YENİ",
-   "items": []
-  },
-  {
-   "tab": "Araçlar",
-   "name": "Uygulama rengi",
-   "go": "tab:2",
-   "what": "Araçlar sayfasının üst kısmında. Aydınlık, karanlık ya da otomatik.",
-   "items": []
-  },
-  {
-   "tab": "Araçlar",
-   "name": "Kr saat, QCY saat",
-   "go": "kr",
-   "what": "Öbür saatlerine kadran ve hava yollar.",
+   "tab": "Sağlık",
+   "name": "Sağlık",
+   "go": "health",
+   "what": "Adım, uyku, nabız, SpO2 ve stres.",
    "items": [
     {
-     "n": "Kr'ye gönder, QCY'ye gönder",
-     "d": "Seçtiğin kadranı yükler."
+     "n": "Saatten verileri al",
+     "d": "Saatteki ölçümleri telefona çeker."
     },
     {
-     "n": "Yalnız havayı gönder",
-     "d": "Kadrana dokunmadan havayı yeniler."
+     "n": "Hedef/adımlar",
+     "d": "Günlük adım hedefini değiştirir."
     },
     {
-     "n": "Başka saat tanı",
-     "d": "Araçlar sayfasında ayrı satır. Bilinmeyen saatten yalnız bilgi okur."
+     "n": "Özet",
+     "d": "Günün, ayın ve yılın toplamı. Hangi saatte ne kadar yürüdüğün de burada. YENİ"
+    },
+    {
+     "n": "Adım kartı",
+     "d": "Dokununca Aktif zaman açılır: saat saat ve gün gün. YENİ"
+    },
+    {
+     "n": "Nabız, SpO2 ve Stres kartları",
+     "d": "Dokununca gün, hafta, ay ve o ölçümün aç/kapat düğmesi ile ayarları açılır. YENİ"
+    },
+    {
+     "n": "Uyumak",
+     "d": "Gece uykusunun ayrıntısı ve sabah uyku özetinin düğmesi."
     }
    ]
   },
   {
-   "tab": "Araçlar",
-   "name": "Takvim notları",
-   "go": "panel:takvim",
-   "what": "Günlere not yazarsın.",
-   "items": []
-  },
-  {
-   "tab": "Araçlar",
-   "name": "Sayaç ve zamanlayıcı",
-   "go": "panel:sayac",
-   "what": "Kaç gün kaldı sayacı ve tek seferlik zamanlayıcı.",
+   "tab": "Sağlık",
+   "name": "Egzersiz",
+   "go": "workout",
+   "what": "On bir spor: yürüyüş, koşu, bisiklet, dağcılık, kuvvet, yoga ve ötekiler. YENİ",
    "items": [
     {
-     "n": "Sayacı kadranda göster",
-     "d": "“Yılbaşına 4 gün” gibi yazar."
+     "n": "Başlat",
+     "d": "Kaydı başlatır."
     },
     {
-     "n": "Kalan gün kadranı",
-     "d": "“Kalan gün” kadranındaki iki günü ayarlar."
+     "n": "Durdur ve kaydet",
+     "d": "Kaydı bitirir, listeye yazar."
     },
     {
-     "n": "Zamanlayıcı",
-     "d": "Süre dolunca saate mesaj gelir."
+     "n": "Saatte de açılsın",
+     "d": "Saatin egzersiz ekranı da açılır, nabız ve kalori kayda eklenir."
+    },
+    {
+     "n": "Saatteki sporlar",
+     "d": "Sporların saatteki numarasını bulur. Bir kez yapman yeter. YENİ"
+    },
+    {
+     "n": "Kayıtlar",
+     "d": "Dokununca harita ve ayrıntı açılır. Oradan paylaşabilir ya da silebilirsin."
     }
    ]
   },
   {
-   "tab": "Araçlar",
-   "name": "Pomodoro",
-   "go": "pomodoro",
-   "what": "Çalışma ve mola sayacı, saatin ekranında görünür.",
-   "items": [
-    {
-     "n": "Çalışma, mola ve tur",
-     "d": "Süreleri buradan değiştirirsin."
-    },
-    {
-     "n": "Geçişlerde saat titresin",
-     "d": "Mola başlayınca ve bitince titrer."
-    }
-   ]
-  },
-  {
-   "tab": "Araçlar",
+   "tab": "Sağlık",
    "name": "Koşu programı",
    "go": "run",
    "what": "Haftalık yürü ve koş programı.",
@@ -490,8 +444,15 @@
   },
   {
    "tab": "Araçlar",
-   "name": "Sayaçlarım",
-   "go": "timers",
+   "name": "Ne nerede",
+   "go": "tab:3",
+   "what": "Bu rehberin uygulamadaki hâli. Arayıp dokununca sayfa açılır. YENİ",
+   "items": []
+  },
+  {
+   "tab": "Araçlar",
+   "name": "Sayaçlar › Sayaçlarım",
+   "go": "counters",
    "what": "Birbirinden bağımsız kendi sayaçların. YENİ",
    "items": [
     {
@@ -522,31 +483,46 @@
   },
   {
    "tab": "Araçlar",
-   "name": "Egzersiz",
-   "go": "workout",
-   "what": "On bir spor: yürüyüş, koşu, bisiklet, dağcılık, kuvvet, yoga ve ötekiler. YENİ",
+   "name": "Sayaçlar › Pomodoro",
+   "go": "counters",
+   "what": "Çalışma ve mola sayacı, saatin ekranında görünür.",
    "items": [
     {
-     "n": "Başlat",
-     "d": "Kaydı başlatır."
+     "n": "Çalışma, mola ve tur",
+     "d": "Süreleri buradan değiştirirsin."
     },
     {
-     "n": "Durdur ve kaydet",
-     "d": "Kaydı bitirir, listeye yazar."
-    },
-    {
-     "n": "Saatte de açılsın",
-     "d": "Saatin egzersiz ekranı da açılır, nabız ve kalori kayda eklenir."
-    },
-    {
-     "n": "Saatteki sporlar",
-     "d": "Sporların saatteki numarasını bulur. Bir kez yapman yeter. YENİ"
-    },
-    {
-     "n": "Kayıtlar",
-     "d": "Dokununca harita ve ayrıntı açılır. Oradan paylaşabilir ya da silebilirsin."
+     "n": "Geçişlerde saat titresin",
+     "d": "Mola başlayınca ve bitince titrer."
     }
    ]
+  },
+  {
+   "tab": "Araçlar",
+   "name": "Sayaçlar › Kaç gün kaldı ve zamanlayıcı",
+   "go": "counters",
+   "what": "Kaç gün kaldı sayacı ve tek seferlik zamanlayıcı.",
+   "items": [
+    {
+     "n": "Sayacı kadranda göster",
+     "d": "“Yılbaşına 4 gün” gibi yazar."
+    },
+    {
+     "n": "Kalan gün kadranı",
+     "d": "“Kalan gün” kadranındaki iki günü ayarlar."
+    },
+    {
+     "n": "Zamanlayıcı",
+     "d": "Süre dolunca saate mesaj gelir."
+    }
+   ]
+  },
+  {
+   "tab": "Araçlar",
+   "name": "Takvim notları",
+   "go": "panel:takvim",
+   "what": "Günlere not yazarsın.",
+   "items": []
   },
   {
    "tab": "Araçlar",
@@ -599,6 +575,26 @@
      "d": "Son günden kaç gün önce uyarsın."
     }
    ]
+  },
+  {
+   "tab": "Araçlar",
+   "name": "Kr saat, QCY saat",
+   "go": "kr",
+   "what": "Öbür saatlerine kadran ve hava yollar.",
+   "items": [
+    {
+     "n": "Kr'ye gönder, QCY'ye gönder",
+     "d": "Seçtiğin kadranı yükler."
+    },
+    {
+     "n": "Yalnız havayı gönder",
+     "d": "Kadrana dokunmadan havayı yeniler."
+    },
+    {
+     "n": "Başka saat tanı",
+     "d": "Araçlar sayfasında ayrı satır. Bilinmeyen saatten yalnız bilgi okur."
+    }
+   ]
   }
  ],
  "quick": [
@@ -616,15 +612,15 @@
   },
   {
    "q": "Kendi sayacımı kurmak",
-   "a": "Araçlar › Sayaçlarım"
+   "a": "Araçlar › Sayaçlar › Sayaçlarım"
   },
   {
    "q": "Telefonu bul tuşunu ayarlamak",
-   "a": "Araçlar › Sayaçlarım, sayfanın altında"
+   "a": "Araçlar › Sayaçlar › Sayaçlarım, sayfanın altında"
   },
   {
    "q": "Yürüyüş ya da koşu kaydetmek",
-   "a": "Araçlar › Egzersiz"
+   "a": "Sağlık › Egzersiz"
   },
   {
    "q": "Gece siyah, gündüz resimli kadran",
@@ -637,6 +633,10 @@
   {
    "q": "Bir şey gitmedi, neden?",
    "a": "Saatim › Hava ve güncelleme › Kayıtlar"
+  },
+  {
+   "q": "Bugün hangi saatte ne kadar yürüdüm",
+   "a": "Sağlık › Özet"
   },
   {
    "q": "Saat takıldı",

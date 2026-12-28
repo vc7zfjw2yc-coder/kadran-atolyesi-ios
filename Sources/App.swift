@@ -30,7 +30,7 @@ struct KadranApp: App {
     var body: some Scene {
         WindowGroup {
             // denetimde sayfa görüntüsü: -sayfa ana / faces / morning …
-            if let i = CommandLine.arguments.firstIndex(of: "-sayfa"), i + 1 < CommandLine.arguments.count {
+            if let i = CommandLine.arguments.firstIndex(of: "-sayfa"), i + 1 < CommandLine.arguments.count, !CommandLine.arguments[i + 1].hasPrefix("sekme") {
                 if CommandLine.arguments[i + 1] == "secici" {
                     let v = SmartView(m: Model.shared)
                     NavigationView { FacePick(faces: v.faces, last: true, design: Model.shared.d, cache: ThumbCache(), pick: .constant(AutoFace.last)) }.navigationViewStyle(.stack)
@@ -1009,7 +1009,6 @@ struct ContentView: View {
     func dist(_ r: CGRect, _ p: CGPoint) -> CGFloat { hypot(max(r.minX - p.x, 0, p.x - r.maxX), max(r.minY - p.y, 0, p.y - r.maxY)) }
     @State var showGallery = false
     @State var showBattery = false
-    @State var showHealth = false
     @State var showNotify = false
     @State var showSmart = false
     @State var extra: ExtraPage?
@@ -1052,6 +1051,7 @@ struct ContentView: View {
     @State var iconTab = 0
     @State var customMin = 25
     @State var showHelp = false
+    @State var showCounters = false
 
     static let violet = Color(red: 0.48, green: 0.36, blue: 1)
     static let cardFill = Color.tone(0.13).opacity(0.94)
@@ -1081,7 +1081,8 @@ struct ContentView: View {
         AnyView(VStack(spacing: 0, content: v).background(RoundedRectangle(cornerRadius: 20).fill(ContentView.cardFill)))
     }
 
-    @State var tab = 0
+    /// Denetim: -sayfa sekme2 (sekme numarası)
+    @State var tab = CommandLine.arguments.firstIndex(of: "-sayfa").flatMap { i in i + 1 < CommandLine.arguments.count ? Int(CommandLine.arguments[i + 1].replacingOccurrences(of: "sekme", with: "")) : nil } ?? 0
 
     func header(_ t: String) -> some View { Text(t).font(.system(size: 31, weight: .bold)) }
     func group(_ t: String) -> some View {
@@ -1189,8 +1190,6 @@ struct ContentView: View {
                     row("eye.fill", .blue, "Kadranda görünenler") { panel = .goster }
                     line
                     row("arrow.uturn.backward", .red, "Silinen öğeler", m.d.hidden.isEmpty ? "Yok" : "\(m.d.hidden.count)") { panel = .ogeler }
-                    line
-                    row("applewatch.radiowaves.left.and.right", Color(red: 1, green: 0.45, blue: 0.1), "Saatimi bul") { if !m.busy { m.findWatch() } }
                 }
                 credit
             }
@@ -1246,10 +1245,8 @@ struct ContentView: View {
                 header("Saatim")
                 heroCard
                 if m.busy || (shortStatus == nil && !m.status.isEmpty) { statusLine }
-                group("Durum")
-                card {
-                    row("heart.fill", .pink, "Sağlık", "Adım, uyku") { showHealth = true }
-                }
+                group("Saat")
+                card { row("applewatch.radiowaves.left.and.right", Color(red: 1, green: 0.45, blue: 0.1), "Saatimi bul", "Saatte ekran açılır") { if !m.busy { m.findWatch() } } }
                 group("Saate gidenler")
                 card {
                     row("cloud.fill", .blue, "Hava ve güncelleme", m.auto ? "Otomatik" : "Kapalı") { panel = .hava }
@@ -1264,41 +1261,51 @@ struct ContentView: View {
         }
     }
 
-    // 3. sekme: günlük işler
+    /// Sayaçlarım, Pomodoro ve gün sayacı bir arada
+    var countersPage: some View {
+        NavigationView {
+            Form {
+                Section {
+                    NavigationLink { counterPage("Sayaçlarım") { AnyView(TimersPage()) } } label: { SetRow(icon: "stopwatch.fill", color: Color(red: 0.14, green: 0.63, blue: 0.42), title: "Sayaçlarım", note: Timers.running.isEmpty ? "Çay, fırın, çamaşır gibi kendi sayaçların" : "\(Timers.running.count) çalışıyor") }
+                    NavigationLink { counterPage("Pomodoro") { AnyView(PomodoroPage()) } } label: { SetRow(icon: "hourglass", color: ContentView.violet, title: "Pomodoro", note: Coach.active && Coach.plan?.kind == .pomodoro ? "Çalışıyor" : "Çalışma ve mola") }
+                    NavigationLink { counterPage("Kaç gün kaldı") { AnyView(VStack(alignment: .leading, spacing: 12) { panelContent(.sayac) }) } } label: { SetRow(icon: "calendar.badge.clock", color: .orange, title: "Kaç gün kaldı ve zamanlayıcı", note: m.timerEnd != nil ? "Zamanlayıcı çalışıyor" : m.d.showCounter ? m.d.counterText : "Kadranda gün sayar") }
+                }
+            }
+            .navigationTitle("Sayaçlar").navigationBarTitleDisplayMode(.inline)
+            .toolbar { Button("Bitti") { showCounters = false } }
+        }.navigationViewStyle(.stack)
+    }
+    private func counterPage(_ t: String, _ v: () -> AnyView) -> some View {
+        ScrollView { v().padding(18) }.background(Color.uiPage.ignoresSafeArea()).navigationTitle(t).navigationBarTitleDisplayMode(.inline)
+    }
+
+    // 4. sekme: günlük işler
     var toolsTab: AnyView { AnyView(toolsTabBody) }
     private var toolsTabBody: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 10) {
                 header("Araçlar")
                 card { row("questionmark.circle.fill", ContentView.violet, "Ne nerede", "Düğmeleri bul") { showHelp = true } }.sheet(isPresented: $showHelp) { HelpPage(open: openPage) }
-                lookCard
-                group("Diğer saatim")
+                group("Zaman")
+                card {
+                    row("stopwatch.fill", Color(red: 0.14, green: 0.63, blue: 0.42), "Sayaçlar", !Timers.running.isEmpty ? "\(Timers.running.count) çalışıyor" : Coach.active && Coach.plan?.kind == .pomodoro ? "Pomodoro çalışıyor" : "") { showCounters = true }
+                    line
+                    row("calendar", .red, "Takvim notları", "\(CalMarks.upcoming().count) yaklaşan") { panel = .takvim }
+                }
+                .sheet(isPresented: $showCounters) { countersPage }
+                group("Günlük")
+                card {
+                    row("sun.max.fill", Color(red: 1, green: 0.72, blue: 0), "Günlük hayat", "Kamera, liste, namaz") { showDaily = true }
+                    line
+                    row("cart.fill", .green, "Market ve faturalar", Money.bills.map { "Bu ay \(Money.tl($0.monthTotal))" } ?? "") { showMoney = true }
+                }
+                group("Diğer saatlerim")
                 card {
                     row("circle.circle", .orange, "Kr saat", "Yuvarlak kadranlar") { showKr = true }
                     line
                     row("applewatch", .green, "QCY saat", "QCY Watch GTS") { showQcy = true }
                     line
                     row("questionmark.circle", .blue, "Başka saat tanı", "Yalnız bilgi okur") { showProbe = true }
-                }
-                group("Zaman")
-                card {
-                    row("calendar", .red, "Takvim notları", "\(CalMarks.upcoming().count) yaklaşan") { panel = .takvim }
-                    line
-                    row("timer", .orange, "Sayaç ve zamanlayıcı", m.timerEnd != nil ? "Çalışıyor" : m.d.showCounter ? m.d.counterText : "Kapalı") { panel = .sayac }
-                    line
-                    row("hourglass", ContentView.violet, "Pomodoro", Coach.active && Coach.plan?.kind == .pomodoro ? "Çalışıyor" : "") { extra = .pomodoro }
-                    line
-                    row("figure.run", Color(red: 1, green: 0.45, blue: 0.1), "Koşu programı", Coach.active && Coach.plan?.kind == .run ? "Çalışıyor" : "") { extra = .run }
-                    line
-                    row("stopwatch.fill", Color(red: 0.14, green: 0.63, blue: 0.42), "Sayaçlarım", Timers.running.isEmpty ? "" : "\(Timers.running.count) çalışıyor") { extra = .timers }
-                    line
-                    row("figure.walk.motion", .pink, "Egzersiz", WorkoutTracker.shared.on ? "Kaydediliyor" : "Rota ve mesafe") { extra = .workout }
-                }
-                group("Günlük")
-                card {
-                    row("sun.max.fill", Color(red: 1, green: 0.72, blue: 0), "Günlük hayat", "Kamera, liste, namaz") { showDaily = true }
-                    line
-                    row("cart.fill", .green, "Market ve faturalar", Money.bills.map { "Bu ay \(Money.tl($0.monthTotal))" } ?? "") { showMoney = true }
                 }
                 credit
             }
@@ -1312,15 +1319,16 @@ struct ContentView: View {
                 .tabItem { Label("Kadran", systemImage: "applewatch.watchface") }.tag(0)
             watchTab.background(AppBackground(index: appBg, rev: appBgRev).ignoresSafeArea())
                 .tabItem { Label("Saatim", systemImage: "applewatch") }.tag(1)
+            AnyView(HealthView(m: m))
+                .tabItem { Label("Sağlık", systemImage: "heart.fill") }.tag(2)
             toolsTab.background(AppBackground(index: appBg, rev: appBgRev).ignoresSafeArea())
-                .tabItem { Label("Araçlar", systemImage: "square.grid.2x2") }.tag(2)
+                .tabItem { Label("Araçlar", systemImage: "square.grid.2x2") }.tag(3)
         }
         .tint(acc)
         .preferredColorScheme(Look.scheme(look))
         .onChange(of: look) { _ in DispatchQueue.main.async { Look.apply() } }
         .sheet(isPresented: $showDevices) { deviceSheet }
         .sheet(isPresented: $showBattery) { BatteryView(m: m) }
-        .sheet(isPresented: $showHealth) { HealthView(m: m) }
         .sheet(isPresented: $showSmart) { SmartView(m: m) }
         .sheet(item: $extra) { p in ExtraPageView(page: p, m: m) }
         .sheet(isPresented: $showKr) { KrView(.kr) }
@@ -1337,7 +1345,7 @@ struct ContentView: View {
             guard let msg = Money.handle(url) else { return }
             m.status = msg; m.statusColor = .green
             if m.d.showMoney { m.render(); m.send() }
-            tab = 2; showMoney = true
+            tab = 3; showMoney = true
         }
         .sheet(isPresented: $showEditor) { EditorView(m: m) }
         .sheet(isPresented: $showGallery) {
@@ -1384,7 +1392,8 @@ struct ContentView: View {
         switch go {
         case "gallery": showGallery = true
         case "battery": showBattery = true
-        case "health": showHealth = true
+        case "health": tab = 2
+        case "counters": tab = 3; showCounters = true
         case "kr": showKr = true
         case "daily": showDaily = true
         case "money": showMoney = true

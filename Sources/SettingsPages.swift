@@ -2,7 +2,7 @@ import SwiftUI
 import PhotosUI
 
 /// Ayar satırı: simge, ad ve altında neyin seçili olduğu
-private struct SetRow: View {
+struct SetRow: View {
     let icon: String, color: Color, title: String, note: String
     var body: some View {
         HStack(spacing: 13) {
@@ -201,6 +201,7 @@ struct WatchSettings: View {
     var testFile: () -> Void = {}
     var only: Page? = nil
     @AppStorage("appBg") private var appBg = 0
+    @AppStorage("look") private var look = 2
     @State private var pick: PhotosPickerItem?
     @State private var showBat = false
     @State private var head = ""
@@ -246,9 +247,9 @@ struct WatchSettings: View {
                 }
                 Section {
                     Button("Saati şimdi ayarla") { m.syncTime() }.disabled(m.busy)
-                    Button("Saatimi bul") { m.findWatch() }.disabled(m.busy)
-                } footer: { if m.status.isEmpty || m.status.hasPrefix("Göndermeden önce") { Text("Saatimi bul: saatte \"Merhaba, Buradayım\" ekranı açılır.") } else { Text(m.status).foregroundColor(m.statusColor) } }
+                } footer: { if m.status.isEmpty || m.status.hasPrefix("Göndermeden önce") { Text("Saatin saatini telefona göre düzeltir.") } else { Text(m.status).foregroundColor(m.statusColor) } }
                 Section {
+                    Picker("Uygulama rengi", selection: $look) { ForEach(Look.names.indices, id: \.self) { Text(Look.names[$0]).tag($0) } }
                     link(.simge, "app.fill", acc, AppIcons.summary)
                     link(.arkaplan, "paintbrush.fill", Color(red: 1, green: 0.62, blue: 0.04), AppBackground.names[min(max(0, appBg), AppBackground.names.count - 1)])
                     link(.yedek, "square.and.arrow.up", Color(red: 0.2, green: 0.74, blue: 0.36), "Kadranı dosyaya kaydet ya da gönder")
