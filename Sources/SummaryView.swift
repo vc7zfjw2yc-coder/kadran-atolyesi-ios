@@ -7,6 +7,8 @@ struct DayRec: Codable, Equatable {
     var steps = 0, km = 0.0, kcal = 0.0, mins = 0.0
     /// Uyku (dakika), nabız, SpO2 ve stres: 0 ölçüm yok
     var sleep = 0, bpm = 0, bpmLow = 0, bpmTop = 0, oxygen = 0, stress = 0
+    /// Saat saat adım ve metre (24'er sayı)
+    var hours: [Int]?, meters: [Int]?
 }
 
 enum DayLog {
@@ -27,6 +29,9 @@ enum DayLog {
             let s = st[d] ?? [], hb = (h[d] ?? []).map { $0.bpm }, bo = b[d] ?? []
             r.steps = s.reduce(0) { $0 + $1.steps }; r.km = s.reduce(0) { $0 + $1.km }
             r.kcal = s.reduce(0) { $0 + $1.kcal }; r.mins = s.reduce(0) { $0 + $1.minutes }
+            var hs = [Int](repeating: 0, count: 24), hm = hs
+            for x in s { let k = cal.component(.hour, from: x.t); hs[k] += x.steps; hm[k] += Int((x.km * 1000).rounded()) }
+            if r.steps > 0 { r.hours = hs; r.meters = hm }
             r.bpm = mean(hb); r.bpmLow = hb.min() ?? 0; r.bpmTop = hb.max() ?? 0
             r.oxygen = mean(bo.map { $0.spo2 }.filter { $0 > 0 }); r.stress = mean(bo.map { $0.stress }.filter { $0 > 0 })
             let n = HealthLog.night(endingOn: d).filter { $0.stage != 2 }
@@ -48,6 +53,16 @@ struct Digest {
     var average: Int { walked.isEmpty ? 0 : steps / walked.count }
     var best: DayRec? { walked.max { $0.steps < $1.steps } }
     var reached: Int { walked.filter { $0.steps >= goal }.count }
+    struct Hour: Identifiable, Equatable { let id: Int; let steps: Int; let km: Double }
+    /// Saat saat yürüyüş; ay ve yılda kaydı olan günlerin ortalaması
+    var hours: [Hour] {
+        let a = days.filter { $0.hours?.count == 24 }
+        guard !a.isEmpty else { return [] }
+        return (0..<24).map { h in
+            let n = a.reduce(0) { $0 + ($1.hours?[h] ?? 0) }, m = a.reduce(0) { t, x in t + (x.meters?.count == 24 ? x.meters![h] : 0) }
+            return Hour(id: h, steps: Int((Double(n) / Double(a.count)).rounded()), km: Double(m) / 1000 / Double(a.count))
+        }
+    }
     private func mean(_ v: (DayRec) -> Int) -> Int { let a = days.map(v).filter { $0 > 0 }; return a.isEmpty ? 0 : Int((Double(a.reduce(0, +)) / Double(a.count)).rounded()) }
     var sleep: Int { mean { $0.sleep } }
     var bpm: Int { mean { $0.bpm } }
@@ -145,6 +160,30 @@ struct SummaryView: View {
         }
         .frame(height: 190)
     }
+    private func hourly(_ x: [Digest.Hour]) -> some View {
+        let some = x.filter { $0.steps > 0 }, top = some.max { $0.steps < $1.steps }
+        return box {
+            Text(span == 0 ? "Hangi saatte ne kadar yürüdün" : "Hangi saatlerde yürüyorsun").font(.headline)
+            if let t = top { Text((span == 0 ? "En çok " : "Günlük ortalama. En çok ") + MoveView.hour(t.id) + " arası.").font(.subheadline).foregroundColor(.gray) }
+            Chart(x) { h in
+                BarMark(x: .value("Saat", h.id), y: .value("Adım", h.steps), width: .fixed(8)).foregroundStyle(h.id == top?.id ? HealthUI.orange : HealthUI.orange.opacity(0.5)).cornerRadius(3)
+            }
+            .chartXScale(domain: -0.6...23.6)
+            .chartXAxis {
+                AxisMarks(values: [0, 3, 6, 9, 12, 15, 18, 21]) { v in AxisValueLabel { if let i = v.as(Int.self) { Text(String(format: "%02d", i)) } } }
+            }
+            .frame(height: 160)
+            ForEach(some) { h in
+                Divider()
+                HStack {
+                    Text(MoveView.hour(h.id)).foregroundColor(.uiInk)
+                    Spacer(minLength: 8)
+                    Text(String(format: "%.2f km", h.km).replacingOccurrences(of: ".", with: ",")).font(.subheadline).foregroundColor(.gray)
+                    Text(HealthUI.fmt(h.steps) + " adım").font(.body.weight(.semibold)).foregroundColor(.uiInk).frame(minWidth: 104, alignment: .trailing)
+                }
+            }
+        }
+    }
     private func rows(_ d: Digest) -> some View {
         box {
             row("figure.walk", HealthUI.blue, "Mesafe", SummaryView.km(d.km))
@@ -192,6 +231,7 @@ struct SummaryView: View {
                         AnyView(head(d, p))
                         if span > 0 { AnyView(box { Text(span == 1 ? "Gün gün adım" : "Ay ay adım").font(.headline); chart(bars(d)) }) }
                         AnyView(rows(d))
+                        if d.hours.contains(where: { $0.steps > 0 }) { AnyView(hourly(d.hours)) }
                         if !d.sports.isEmpty { AnyView(sports(d)) }
                     }
                     if span > 0, let f = all.first { Text("Kayıtlar " + SummaryView.date(f.day, "d MMMM yyyy") + " gününden başlıyor. Ortalamalar yalnız kayıt olan günlerden hesaplanır.").font(.footnote).foregroundColor(.gray).frame(maxWidth: .infinity, alignment: .leading) }
