@@ -242,6 +242,10 @@
      "d": "Günün, ayın ve yılın toplamı. Hangi saatte ne kadar yürüdüğün de burada. YENİ"
     },
     {
+     "n": "Karttaki saat simgesi",
+     "d": "O kartın kadranını açar: Nabız, Oksijen, Günüm ya da Uyku halkası. Oradan saate gönderirsin. YENİ"
+    },
+    {
      "n": "Adım kartı",
      "d": "Dokununca Aktif zaman açılır: saat saat ve gün gün. YENİ"
     },
@@ -250,7 +254,7 @@
      "d": "Dokununca gün, hafta, ay ve o ölçümün aç/kapat düğmesi ile ayarları açılır. YENİ"
     },
     {
-     "n": "Uyumak",
+     "n": "Uyku kartı",
      "d": "Gece uykusunun ayrıntısı ve sabah uyku özetinin düğmesi."
     }
    ]
@@ -331,6 +335,10 @@
     {
      "n": "Saatte Müzik'i açınca, Kamera'ya basınca",
      "d": "Hızlı menüdeki Müzik ya da Kamera telefonu çaldırır ya da sayaç başlatır. YENİ"
+    },
+    {
+     "n": "Yüklemesiz sayaç",
+     "d": "Sayaç ve mola kadranın içinde açılır, “Yükseltiliyor” çıkmaz. Şimdilik Gece dağı kadranında. YENİ"
     },
     {
      "n": "Saatteki ekran",
@@ -633,6 +641,14 @@
   {
    "q": "Kendi sayacımı kurmak",
    "a": "Araçlar › Sayaçlar › Sayaçlarım"
+  },
+  {
+   "q": "Sayacı yüklemeden açmak",
+   "a": "Araçlar › Sayaçlar › Sayaçlarım › Yüklemesiz sayaç"
+  },
+  {
+   "q": "Nabız, uyku, oksijen kadranı",
+   "a": "Sağlık sayfasında kartın köşesindeki saat simgesi"
   },
   {
    "q": "Telefonu bul tuşunu ayarlamak",
