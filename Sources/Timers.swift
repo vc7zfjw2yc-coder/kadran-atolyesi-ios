@@ -155,13 +155,27 @@ enum WatchFind {
     static func musicOpened() {
         guard !WatchSignals.shared.on, music != off, Date().timeIntervalSince(lastMusic) > 4 else { return }
         lastMusic = Date()
-        if music == ring, Date().timeIntervalSince(rang) < 60 {
+        press(music)
+    }
+    /// Saatin Kamera uygulaması (28.12.2026'da ölçüldü: 6f d1 71 01 00 01 8f, bir denemede dört kez). Başta kapalı.
+    /// Açma, çekim ve kapama ayrı ayrı sinyal gönderebilir: aralarında 15 saniyeden az olanlar tek basış sayılır
+    static var camera: String { ud.string(forKey: "cameraAct") ?? off }
+    private static var lastCamera = Date.distantPast
+    static func cameraUsed(now: Date = Date()) {
+        guard !WatchSignals.shared.on, camera != off, Model.shared.up.onEvent == nil else { return }
+        let fresh = now.timeIntervalSince(lastCamera) > 15
+        lastCamera = now
+        if fresh { press(camera) }
+    }
+    /// Telefon çalarken yeniden basınca susar
+    private static func press(_ a: String) {
+        if a == ring, Date().timeIntervalSince(rang) < 60 {
             rang = .distantPast
             got(false)
             return
         }
-        if music == ring { rang = Date() }
-        run(music)
+        if a == ring { rang = Date() }
+        run(a)
     }
     private static func run(_ a: String) {
         let c = UNUserNotificationCenter.current()

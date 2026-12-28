@@ -276,6 +276,7 @@ private struct TimersPage: View {
     @AppStorage("timPhone") private var phone = true
     @AppStorage("findAct") private var find = WatchFind.ring
     @AppStorage("musicAct") private var music = WatchFind.off
+    @AppStorage("cameraAct") private var camera = WatchFind.off
     @AppStorage("timAlarm") private var alarm = false
     @AppStorage("timList") private var stored = Data()   // liste değişince sayfa yenilenir
     @State private var edit: MyTimer?
@@ -343,7 +344,8 @@ private struct TimersPage: View {
                 Text("Sayaç seçersen Telefonu bul'a basınca o sayaç başlar, yeniden basınca durur. Telefon sessizdeyse çalmaz, yalnız bildirim görünür.").font(.footnote).foregroundColor(.gray)
                 Divider()
                 actRow("Saatte Müzik'i açınca", $music, WatchFind.off)
-                Text("Saatin hızlı menüsüne Müzik'i eklersen tek dokunuşluk tuş olur. Müziği saatten kullanıyorsan \"Bir şey olmasın\" kalsın.").font(.footnote).foregroundColor(.gray)
+                actRow("Saatte Kamera'ya basınca", $camera, WatchFind.off)
+                Text("Saatin hızlı menüsüne Müzik'i ya da Kamera'yı ekle, kısa yoldan basarsın. Kamera'da çekim tuşuna basman gerekebilir. İkisini de kendi işinde kullanıyorsan \"Bir şey olmasın\" kalsın.").font(.footnote).foregroundColor(.gray)
             }
             .onChange(of: alarm) { _ in TimerAlarm.resume() }
             .onChange(of: phone) { _ in Timers.notify(Timers.onWatch ? 25 : 0) }
@@ -456,6 +458,12 @@ extension FaceCheck {
             WatchFind.musicOpened(); lines.append("SAYAC|müzik hemen ikinci=\(Timers.running.contains { $0.id == id })")
             Thread.sleep(forTimeInterval: 4.2); WatchFind.musicOpened(); lines.append("SAYAC|müzik durdur=\(!Timers.running.contains { $0.id == id })")
             UserDefaults.standard.removeObject(forKey: "musicAct")
+            UserDefaults.standard.set(id, forKey: "cameraAct")
+            let n = Date(), on = { Timers.running.contains { $0.id == id } }
+            WatchFind.cameraUsed(now: n); WatchFind.cameraUsed(now: n.addingTimeInterval(9)); WatchFind.cameraUsed(now: n.addingTimeInterval(20))
+            lines.append("SAYAC|kamera üç sinyal tek basış=\(on())")
+            WatchFind.cameraUsed(now: n.addingTimeInterval(40)); lines.append("SAYAC|kamera durdur=\(!on())")
+            UserDefaults.standard.removeObject(forKey: "cameraAct")
         }
         UserDefaults.standard.set(act, forKey: "findAct")
         Timers.delete("Beş"); lines.append("SAYAC|silme|\(Timers.list.map { $0.name })")
