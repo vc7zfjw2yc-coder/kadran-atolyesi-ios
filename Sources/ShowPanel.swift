@@ -205,6 +205,13 @@ extension ContentView {
     private var noteOn: Binding<Bool> {
         Binding(get: { Renderer.open(m.d, "note", m.d.showNote) }, set: { v in if Renderer.bare(m.d.template) { m.d.setExtra("note", v) } else { m.d.showNote = v } })
     }
+    private func noteStyle(_ i: Int) -> some View {
+        let on = (m.d.noteFont ?? 0) == i
+        return Button { m.d.noteFont = i == 0 ? nil : i } label: {
+            Text(i == 0 ? "Kadranın yazısı" : FaceLook.styles[i]).font(.system(size: 14.5, weight: .medium)).padding(.horizontal, 13).frame(height: 36)
+                .background(Capsule().fill(on ? ContentView.violet : Color.tone(0.2))).foregroundColor(on ? .white : .uiInk)
+        }.buttonStyle(.plain)
+    }
     @ViewBuilder private var noteFields: some View {
         VStack(alignment: .leading, spacing: 10) {
             TextField("Örn. Bugün dişçi 15:00", text: Binding(get: { m.d.noteText ?? "" }, set: { m.d.noteText = String($0.replacingOccurrences(of: "\n", with: " ").prefix(FaceNote.limit)) }), axis: .vertical)
@@ -212,6 +219,16 @@ extension ContentView {
             Text("\((m.d.noteText ?? "").count) / \(FaceNote.limit)").font(.caption).foregroundColor(.gray)
             Text("Rengi").font(.subheadline)
             colorRow(Renderer.linkColors, m.d.noteColor ?? 1, 32) { m.d.noteColor = $0 == 1 ? nil : $0 }
+            Text("Boyutu").font(.subheadline)
+            HStack(spacing: 12) {
+                Text("A").font(.system(size: 13, weight: .semibold)).foregroundColor(.gray)
+                Slider(value: Binding(get: { m.d.noteSize ?? 1 }, set: { m.d.noteSize = $0 }), in: 0.6...1.8, step: 0.1).tint(ContentView.violet)
+                Text("A").font(.system(size: 22, weight: .semibold)).foregroundColor(.gray)
+            }
+            Text("Yazı stili").font(.subheadline)
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) { ForEach(FaceLook.styles.indices, id: \.self) { i in noteStyle(i) } }.padding(.vertical, 2)
+            }
         }
     }
 

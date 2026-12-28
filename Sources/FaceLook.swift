@@ -50,8 +50,9 @@ enum FaceLook {
         }
     }
     /// İstenen yazının yerine seçilen stil: aynı büyük harf boyu, rakam ve harfler eskisinden geniş olmaz
-    static func fit(_ f: UIFont) -> UIFont {
-        guard let i = now?.look.font, i > 0, let g = make(i, f.pointSize, weight(f)), g.capHeight > 0 else { return f }
+    static func fit(_ f: UIFont) -> UIFont { fit(f, now?.look.font ?? 0) }
+    static func fit(_ f: UIFont, _ i: Int) -> UIFont {
+        guard i > 0, let g = make(i, f.pointSize, weight(f)), g.capHeight > 0 else { return f }
         var k = f.capHeight / g.capHeight
         for t in ["0", "MAKNE", "ankesr"] {   // iki nokta sayılmaz: "Dijital" yazıda her harf eşit genişlikte
             let a = Renderer.advance(f, t), b = Renderer.advance(g, t) * k

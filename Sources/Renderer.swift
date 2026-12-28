@@ -106,7 +106,7 @@ struct Design: Codable {
     var wxTimeOn: Bool? = nil   // kadranda "Hava 13:05" (havanın en son güncellendiği saat)
     var showWxTime: Bool { get { wxTimeOn ?? false } set { wxTimeOn = newValue } }
     // kendi notun ve döviz/altın
-    var noteOn: Bool? = nil, noteText: String? = nil, noteColor: Int? = nil, fxOn: Bool? = nil
+    var noteOn: Bool? = nil, noteText: String? = nil, noteColor: Int? = nil, noteFont: Int? = nil, noteSize: Double? = nil, fxOn: Bool? = nil
     var moneyOn: Bool? = nil
     var showMoney: Bool { get { moneyOn ?? false } set { moneyOn = newValue } }
     var telPilOn: Bool? = nil, rainOn: Bool? = nil   // kadranda telefonun pili, ilk yağış saati
