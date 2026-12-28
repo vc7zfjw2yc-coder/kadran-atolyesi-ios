@@ -8,8 +8,10 @@ enum WatchLight {
     static func level(_ i: Int) -> Int { ud.object(forKey: keys[i]) as? Int ?? first[i] }
     static var from: Int { ud.object(forKey: "lightFrom") as? Int ?? 22 * 60 }
     static var to: Int { ud.object(forKey: "lightTo") as? Int ?? 7 * 60 }
-    /// 0 gündüz, 1 akşam, 2 gece. Seçilen gece saatleri güneşten önce gelir
-    static func part(_ minute: Int, day: Bool, _ a: Int, _ b: Int) -> Int { NightSwitch.night(minute, a, b) ? 2 : day ? 0 : 1 }
+    /// 0 gündüz, 1 akşam, 2 gece. Gece saatleri önce gelir; gece bitince gündüz, güneş batınca akşam
+    static func part(_ minute: Int, day: Bool, _ a: Int, _ b: Int) -> Int { NightSwitch.night(minute, a, b) ? 2 : day || minute < 720 ? 0 : 1 }
+    /// Bugünkü gün batımı ("17:28")
+    static var sunset: String { (ud.stringArray(forKey: "xSet") ?? []).first.map { String($0.suffix(5)) } ?? "gün batımı" }
     static var now: Int {
         let c = Calendar.current.dateComponents([.hour, .minute], from: Date())
         return part((c.hour ?? 0) * 60 + (c.minute ?? 0), day: WeatherFetcher.dayNow, from, to)
@@ -39,8 +41,13 @@ struct WatchLightRows: View {
     @AppStorage("lightFrom") private var from = 22 * 60
     @AppStorage("lightTo") private var to = 7 * 60
     init(acc: Color) { self.acc = acc }
-    private func pick(_ t: String, _ v: Binding<Int>) -> some View {
-        Picker(t, selection: v) { ForEach([20, 40, 60, 80, 100], id: \.self) { Text("%\($0)").tag($0) } }
+    private func hm(_ m: Int) -> String { String(format: "%02d:%02d", m / 60, m % 60) }
+    private func pick(_ t: String, _ sub: String, _ v: Binding<Int>) -> some View {
+        HStack {
+            VStack(alignment: .leading, spacing: 2) { Text(t); Text(sub).font(.subheadline).foregroundColor(.gray) }
+            Spacer(minLength: 8)
+            Picker(t, selection: v) { ForEach([20, 40, 60, 80, 100], id: \.self) { Text("%\($0)").tag($0) } }.labelsHidden()
+        }
     }
     private func clock(_ m: Binding<Int>) -> Binding<Date> {
         Binding(get: { Calendar.current.date(bySettingHour: m.wrappedValue / 60, minute: m.wrappedValue % 60, second: 0, of: Date()) ?? Date() }, set: { d in
@@ -53,13 +60,20 @@ struct WatchLightRows: View {
             Toggle("Otomatik parlaklık", isOn: $on).tint(acc)
                 .onChange(of: on) { v in UserDefaults.standard.removeObject(forKey: "lightSent"); if v { WatchLight.tick() } }
             if on {
-                pick("Gündüz", $day)
-                pick("Akşam", $eve)
-                pick("Gece", $night)
-                DatePicker("Gece başlasın", selection: clock($from), displayedComponents: .hourAndMinute)
-                DatePicker("Gece bitsin", selection: clock($to), displayedComponents: .hourAndMinute)
+                pick("Gündüz", hm(to) + " ile " + WatchLight.sunset + " arası", $day)
+                pick("Akşam", WatchLight.sunset + " ile " + hm(from) + " arası", $eve)
+                pick("Gece", hm(from) + " ile " + hm(to) + " arası", $night)
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("Gece saatleri")
+                    HStack(spacing: 10) {
+                        DatePicker("Gecenin başı", selection: clock($from), displayedComponents: .hourAndMinute).labelsHidden()
+                        Text("ile").foregroundColor(.gray)
+                        DatePicker("Gecenin sonu", selection: clock($to), displayedComponents: .hourAndMinute).labelsHidden()
+                        Text("arası").foregroundColor(.gray)
+                    }
+                }.padding(.vertical, 2)
             }
-        } footer: { Text("Güneş doğunca gündüz, batınca akşam değerine geçer. Elle ayarlarsan bir sonraki geçişe kadar öyle kalır. Telefon saate yakın olmalı.") }
+        } header: { if on { Text("Şu an: \(WatchLight.names[WatchLight.now]), %\(WatchLight.level(WatchLight.now))") } } footer: { Text(on ? "Akşam, güneş batınca kendiliğinden başlar. Parlaklığı elle değiştirirsen sonraki geçişe kadar öyle kalır. Telefon saate yakın olmalı." : "Parlaklık gündüz, akşam ve gece kendiliğinden değişir.") }
         .onChange(of: "\(day) \(eve) \(night) \(from) \(to)") { _ in WatchLight.tick() }
     }
 }
