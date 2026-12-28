@@ -29,6 +29,7 @@ struct HealthView: View {
     @State var editGoal = false
     @State var showSleep = false
     @State var showMoves = false
+    @State var measure: MeasureView.Kind?
 
     func dayTotal(_ d: Date) -> Int {
         let cal = Calendar.current
@@ -44,7 +45,7 @@ struct HealthView: View {
     func num(_ v: Int?) -> String { v.map { "\($0)" } ?? "--" }
     /// En yüksek, en düşük ve son ölçümün zamanı
     func marks(_ c: HealthLog.Card) -> [String] {
-        var o = ["Maks.: " + num(c.top), "Minimum: " + num(c.low)]
+        var o = ["Maks.: " + num(c.top), "Min.: " + num(c.low)]
         if let d = c.at {
             let f = DateFormatter(); f.locale = Locale(identifier: "tr_TR")
             f.dateFormat = Calendar.current.isDateInToday(d) ? "HH:mm" : "d MMM HH:mm"
@@ -141,18 +142,27 @@ struct HealthView: View {
 
                     // KARTLAR
                     LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
-                        gaugeCard("heart.fill", "Nabız", Color(red: 1, green: 0.27, blue: 0.2), value: num(heart.last), unit: "bpm", full: false, lines: marks(heart))
+                        Button { measure = .heart } label: {
+                            gaugeCard("heart.fill", "Nabız", Color(red: 1, green: 0.27, blue: 0.2), value: num(heart.last), unit: "bpm", full: false, lines: marks(heart))
+                        }
+                        .buttonStyle(.plain)
                         Button { showSleep = true } label: {
                             gaugeCard("moon.fill", "Uyumak", HealthUI.deep, value: night.isEmpty ? "--" : "\(sm / 60):\(String(format: "%02d", sm % 60))", unit: "Saat", full: true,
                                       lines: night.isEmpty ? ["Kayıt yok"] : [prevAsleep > 0 ? (asleep >= prevAsleep ? "dünden daha fazla" : "dünden daha az") : "Dün gece",
                                                                                "\(sm / 60)saat\(sm % 60)dakika"])
                         }
                         .buttonStyle(.plain)
-                        gaugeCard("drop.fill", "SpO2", HealthUI.pink, value: oxygen.last.map { "%\($0)" } ?? "--", unit: "", full: true, lines: marks(oxygen))
-                        gaugeCard("gauge.medium", "Stres", Color(red: 0.2, green: 0.8, blue: 0.4), value: num(stress.last), unit: "", full: false, lines: marks(stress))
+                        Button { measure = .oxygen } label: {
+                            gaugeCard("drop.fill", "SpO2", HealthUI.pink, value: oxygen.last.map { "%\($0)" } ?? "--", unit: "", full: true, lines: marks(oxygen))
+                        }
+                        .buttonStyle(.plain)
+                        Button { measure = .stress } label: {
+                            gaugeCard("gauge.medium", "Stres", Color(red: 0.2, green: 0.8, blue: 0.4), value: num(stress.last), unit: "", full: false, lines: marks(stress))
+                        }
+                        .buttonStyle(.plain)
                     }
                     .padding(16)
-                    Text("Saatte yapılan ölçümler buraya gelir. SpO2 ve stres için önce saatte ölçüm yap, sonra aşağıdaki düğmeye bas. Tıbbi ölçüm değildir.")
+                    Text("Ayrıntı için karta dokun. Saatte yapılan ölçümler buraya gelir. SpO2 ve stres için önce saatte ölçüm yap, sonra aşağıdaki düğmeye bas. Tıbbi ölçüm değildir.")
                         .font(.caption).foregroundColor(HealthUI.sub).padding(.horizontal, 20)
 
                     Button { m.readHealth() } label: {
@@ -177,6 +187,7 @@ struct HealthView: View {
             }
             .sheet(isPresented: $showSleep) { SleepDetailView() }
             .sheet(isPresented: $showMoves) { MoveView() }
+            .sheet(item: $measure) { k in MeasureView(kind: k) }
             .alert("Günlük adım hedefi", isPresented: $editGoal) {
                 Button("6.000") { setGoal(6000) }; Button("7.000") { setGoal(7000) }; Button("8.000") { setGoal(8000) }
                 Button("10.000") { setGoal(10000) }; Button("12.000") { setGoal(12000) }
