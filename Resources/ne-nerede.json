@@ -488,7 +488,7 @@
    "tab": "Araçlar",
    "name": "Egzersiz",
    "go": "workout",
-   "what": "Yürüyüş, koşu ve bisiklette rota ve mesafe kaydı. YENİ",
+   "what": "On bir spor: yürüyüş, koşu, bisiklet, dağcılık, kuvvet, yoga ve ötekiler. YENİ",
    "items": [
     {
      "n": "Başlat",
@@ -501,6 +501,10 @@
     {
      "n": "Saatte de açılsın",
      "d": "Saatin egzersiz ekranı da açılır, nabız ve kalori kayda eklenir."
+    },
+    {
+     "n": "Saatteki sporlar",
+     "d": "Sporların saatteki numarasını bulur. Bir kez yapman yeter. YENİ"
     },
     {
      "n": "Kayıtlar",

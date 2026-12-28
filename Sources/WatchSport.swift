@@ -8,7 +8,9 @@ enum WatchSport {
     /// Uygulamadaki türün saatteki numarası. Kayıtta 1, 2 ve 5 (bisiklet) görüldü
     static let codes: [Int: UInt8] = [1: 1, 0: 2, 2: 5]
     /// Egzersiz ekranı saatte: kadran gönderilmez
-    static var active: Bool { opened }
+    static var active: Bool { opened || finding }
+    /// Numara arama sayfası saatte egzersiz açtı
+    static var finding = false
     private(set) static var opened = false
     private static var asked: Date?, tries = 0
     /// Deneme: bu ana kadar ayırt edilebilir sayılar gönderilir
@@ -58,7 +60,7 @@ enum WatchSport {
     }
     static func open(_ type: Int) {
         opened = false; asked = nil; tries = 0; trace = []; lastHead = ""; from = Date()
-        guard wanted, let n = codes[type], let id = Model.shared.deviceId, !Coach.active, !FaceAlert.active else { return }
+        guard wanted, !finding, let n = SportFinder.code(type), let id = Model.shared.deviceId, !Coach.active, !FaceAlert.active else { return }
         Model.shared.up.keep(id: id)
         asked = Date(); tries = 1
         send(0x71, startPacket(n))
@@ -67,7 +69,7 @@ enum WatchSport {
     /// Her saniye
     static func beat(_ w: Workout) {
         if let a = asked, !opened, Date().timeIntervalSince(a) > 6 {
-            if tries < 2, let n = codes[w.type] { tries += 1; asked = Date(); send(0x71, startPacket(n)) }
+            if tries < 2, let n = SportFinder.code(w.type) { tries += 1; asked = Date(); send(0x71, startPacket(n)) }
             else { asked = nil; WorkoutTracker.shared.note = "Saatteki egzersiz ekranı açılmadı, kayıt telefonda sürüyor."; WorkoutTracker.shared.started() }
         }
         guard opened, w.pausedAt == nil else { return }
@@ -87,6 +89,7 @@ enum WatchSport {
     /// Saatten canlı veri (ana iş parçacığında)
     static func got(_ p: [UInt8]) {
         let r = parse(p), t = WorkoutTracker.shared
+        if finding { SportFinder.shared.heard(); return }
         guard t.on else { return }
         if asked != nil, !opened {
             opened = true; asked = nil

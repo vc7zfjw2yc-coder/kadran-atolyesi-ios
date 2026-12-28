@@ -19,10 +19,14 @@ struct Workout: Codable, Identifiable, Equatable {
     var paused: Double?, pausedAt: Date?
     var average: Int? { guard let n = beats, let s = beatSum, n > 0 else { return nil }; return s / n }
 
-    static let names = ["Yürüyüş", "Koşu", "Bisiklet"]
-    static let icons = ["figure.walk", "figure.run", "bicycle"]
-    var name: String { Workout.names[max(0, min(2, type))] }
-    var icon: String { Workout.icons[max(0, min(2, type))] }
+    static let names = ["Yürüyüş", "Koşu", "Bisiklet", "Dağcılık", "Kuvvet", "Dövüş", "Badminton", "Yoga", "Golf", "Dans", "Diğer"]
+    static let icons = ["figure.walk", "figure.run", "bicycle", "figure.hiking", "dumbbell.fill", "figure.martial.arts", "figure.badminton", "figure.yoga", "figure.golf", "figure.dance", "figure.mixed.cardio"]
+    /// Yürüyerek ya da sürerek yapılanlarda mesafe ve rota da tutulur
+    static func moves(_ t: Int) -> Bool { t < 4 || t == 8 }
+    var moving: Bool { Workout.moves(type) }
+    var sum: String { moving ? "\(Workout.clock(seconds())), \(km)" : Workout.clock(seconds()) }
+    var name: String { Workout.names[max(0, min(Workout.names.count - 1, type))] }
+    var icon: String { Workout.icons[max(0, min(Workout.icons.count - 1, type))] }
     func seconds(_ now: Date = Date()) -> Int { max(0, Int((pausedAt ?? end ?? now).timeIntervalSince(start) - (paused ?? 0))) }
     static func clock(_ s: Int) -> String {
         s >= 3600 ? String(format: "%d:%02d:%02d", s / 3600, s / 60 % 60, s % 60) : String(format: "%02d:%02d", s / 60, s % 60)
@@ -93,9 +97,9 @@ final class WorkoutTracker: NSObject, ObservableObject, CLLocationManagerDelegat
         halt(); live = nil; WorkoutLog.live = nil
         guard w.seconds() >= 20 else { note = "20 saniyeden kısa olduğu için kaydedilmedi."; tell("Egzersiz durdu", note); return }
         var a = WorkoutLog.all; a.insert(w, at: 0); WorkoutLog.all = a
-        note = w.points.count < 2 ? "Süre kaydedildi, konum gelmediği için rota yok." : "Kaydedildi."
-        Model.keepLog("Egzersiz kaydı bitti: \(w.name), \(w.km)")
-        tell("\(w.name) kaydedildi", "\(Workout.clock(w.seconds())), \(w.km)")
+        note = w.moving && w.points.count < 2 ? "Süre kaydedildi, konum gelmediği için rota yok." : "Kaydedildi."
+        Model.keepLog("Egzersiz kaydı bitti: \(w.name), \(w.sum)")
+        tell("\(w.name) kaydedildi", w.sum)
     }
     /// Uygulama yeniden açıldı
     func resume() {
@@ -145,7 +149,7 @@ final class WorkoutTracker: NSObject, ObservableObject, CLLocationManagerDelegat
     func locationManager(_ m: CLLocationManager, didFailWithError error: Error) {}
 
     func add(_ l: CLLocation) {
-        guard var w = live, w.pausedAt == nil, l.horizontalAccuracy > 0, l.horizontalAccuracy < 30, l.timestamp >= w.start.addingTimeInterval(-2) else { return }
+        guard var w = live, w.moving, w.pausedAt == nil, l.horizontalAccuracy > 0, l.horizontalAccuracy < 30, l.timestamp >= w.start.addingTimeInterval(-2) else { return }
         let p = Workout.Point(lat: l.coordinate.latitude, lon: l.coordinate.longitude)
         guard let q = last else {
             last = l; w.points.append(p); live = w
@@ -223,8 +227,7 @@ private struct Numbers: View {
         }
         HStack(spacing: 6) {
             cell("Süre", Workout.clock(w.seconds(now)))
-            cell("Mesafe", w.km)
-            cell(w.type == 2 ? "Hız" : "Tempo", w.pace(now))
+            if w.moving { cell("Mesafe", w.km); cell(w.type == 2 ? "Hız" : "Tempo", w.pace(now)) }
         }
         }
     }
@@ -248,7 +251,7 @@ struct WorkoutPage: View {
                 Label(w.name + (w.pausedAt == nil ? " sürüyor" : " saatte duraklatıldı"), systemImage: w.icon).font(.system(size: 17, weight: .semibold))
                 Numbers(w: w, now: t.now, bpm: w.onWatch == true ? t.bpm : nil)
             }
-            if w.points.isEmpty {
+            if !w.moving { EmptyView() } else if w.points.isEmpty {
                 Text("Konum bekleniyor. Açık havada birkaç saniye sürebilir.").font(.footnote).foregroundColor(.orange)
             } else {
                 RouteMap(points: w.points, follow: true).frame(height: 230).clipShape(RoundedRectangle(cornerRadius: 20))
@@ -257,7 +260,20 @@ struct WorkoutPage: View {
             if w.pausedAt != nil { Button("Devam et") { WatchSport.hold = Date().addingTimeInterval(10); t.pause(false) }.buttonStyle(Pill()) }
             Button("Durdur ve kaydet") { t.stop() }.buttonStyle(Pill(fill: Color(red: 0.75, green: 0.22, blue: 0.25)))
         } else {
-            Picker("Tür", selection: $type) { ForEach(0..<3, id: \.self) { Text(Workout.names[$0]).tag($0) } }.pickerStyle(.segmented)
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 3), spacing: 10) {
+                ForEach(Workout.names.indices, id: \.self) { i in
+                    Button { type = i } label: {
+                        VStack(spacing: 5) {
+                            Image(systemName: Workout.icons[i]).font(.system(size: 22, weight: .medium)).frame(height: 26)
+                            Text(Workout.names[i]).font(.system(size: 14, weight: .medium)).lineLimit(1).minimumScaleFactor(0.8)
+                        }.foregroundColor(type == i ? .white : .uiInk).frame(maxWidth: .infinity).frame(height: 68)
+                        .background(RoundedRectangle(cornerRadius: 16).fill(type == i ? ContentView.violet : ContentView.cardFill))
+                    }.buttonStyle(.plain)
+                }
+            }
+            if watch, SportFinder.code(type) == nil {
+                Text("\(Workout.names[max(0, min(Workout.names.count - 1, type))]) şimdilik yalnız telefonda sayılır. Saatte de açılsın diye alttaki \"Saatteki sporlar\"dan numarasını bul.").font(.footnote).foregroundColor(.orange)
+            }
             Button("Başlat") { t.start() }.buttonStyle(Pill(fill: ContentView.violet))
         }
     }
@@ -266,7 +282,7 @@ struct WorkoutPage: View {
             Image(systemName: w.icon).font(.system(size: 17, weight: .semibold)).foregroundColor(.white)
                 .frame(width: 34, height: 34).background(RoundedRectangle(cornerRadius: 9).fill(ContentView.violet))
             VStack(alignment: .leading, spacing: 1) {
-                Text("\(w.name), \(w.km)").font(.system(size: 17, weight: .medium)).foregroundColor(.uiInk)
+                Text(w.moving ? "\(w.name), \(w.km)" : w.name).font(.system(size: 17, weight: .medium)).foregroundColor(.uiInk)
                 Text(WorkoutPage.day(w.start) + ", " + Workout.clock(w.seconds())).font(.system(size: 14)).foregroundColor(.gray)
             }
             Spacer(minLength: 0)
@@ -284,6 +300,9 @@ struct WorkoutPage: View {
             top
             if !t.on { box {
                 Toggle("Saatte de açılsın", isOn: $watch).tint(ContentView.violet)
+                NavigationLink { SportFinderPage() } label: {
+                    HStack { Text("Saatteki sporlar").foregroundColor(.uiInk); Spacer(); Text("\(Workout.names.indices.filter { SportFinder.code($0) != nil }.count)/\(Workout.names.count)").foregroundColor(.gray); Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundColor(.gray) }.frame(minHeight: 34).contentShape(Rectangle())
+                }.buttonStyle(.plain)
                 Text("Saatin egzersiz ekranı açılır, nabız ve kalori kayda eklenir. Saatten bitirirsen kayıt da biter.").font(.footnote).foregroundColor(.gray)
             } }
             if !t.on, !WatchSport.trace.isEmpty {
@@ -359,6 +378,7 @@ extension FaceCheck {
         WorkoutLog.all = [w]
         lines.append("EGZ|\(w.name)|\(Workout.clock(w.seconds()))|\(w.km)|\(w.pace())|okunan=\(WorkoutLog.all.first == w)")
         var b = w; b.type = 2; lines.append("EGZ|bisiklet hız|\(b.pace())")
+        var yg = w; yg.type = 7; yg.points = []; lines.append("EGZ|spor|\(yg.name)|\(yg.sum)|simge=\(Workout.icons.filter { UIImage(systemName: $0) == nil })|adet=\(Workout.names.count == Workout.icons.count)|sıradaki=\(SportFinder.next(4, used: [1, 2, 5, 6]))")
         // duraklatma süreden düşer
         var pz = w; pz.end = nil; pz.start = Date().addingTimeInterval(-100); pz.paused = 30; pz.pausedAt = Date().addingTimeInterval(-20)
         lines.append("EGZ|duraklatma 50=\(pz.seconds())")
