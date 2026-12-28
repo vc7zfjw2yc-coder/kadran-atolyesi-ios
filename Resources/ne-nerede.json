@@ -333,6 +333,10 @@
      "d": "Hızlı menüdeki Müzik ya da Kamera telefonu çaldırır ya da sayaç başlatır. YENİ"
     },
     {
+     "n": "Saatteki ekran",
+     "d": "Şimdiki ekran ya da saniye saniye geri sayan ekran. YENİ"
+    },
+    {
      "n": "Saatteki ekranı kapat",
      "d": "Sayaç ekranını kapatır, kadranına döner."
     }

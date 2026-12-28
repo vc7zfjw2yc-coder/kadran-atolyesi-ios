@@ -47,6 +47,8 @@ enum Timers {
         guard let i = a.firstIndex(where: { $0.id == id }), a[i].end == nil else { return }
         guard running.count < most else { note = "Aynı anda en fazla \(most) sayaç çalışır. Birini durdurup yeniden dene."; return }
         a[i].end = Date().addingTimeInterval(Double(a[i].minutes) * 60)
+        // saniyeli ekran tam dakikada biter
+        if Coach.countTimers, a[i].minutes < CountFace.most { a[i].end = CountFace.upMinute(a[i].end!) }
         list = a
         note = "\(a[i].name) başladı."
         Model.keepLog("Sayaç başladı: \(a[i].name), \(a[i].minutes) dk")
@@ -83,8 +85,10 @@ enum Timers {
             note = "Sayaç çalışıyor. Saat şu an meşgul, ekranı birazdan gidecek."
             return
         }
+        // görünen geri sayım yine en erken biten sayaçsa yeniden yükleme
+        if onWatch, let p = Coach.plan, p.count == true, !p.test, let n = Coach.countTimers ? Coach.countdown(r) : nil, n.goal == p.goal, n.steps.last?.key == p.steps.last?.key { note = "Saatte görünüyor."; return }
         note = "Sayaç çalışıyor, ekranı saate yükleniyor. Telefon saate yakın dursun."
-        Coach.begin({ Coach.timers(running) }) { ok, t in
+        Coach.begin({ (Coach.countTimers ? Coach.countdown(running) : nil) ?? Coach.timers(running) }) { ok, t in
             note = ok ? "Saatte görünüyor." : dirty ? "" : t + " Sayaç yine çalışıyor, bitince telefona bildirim gelir."
             CoachTracker.shared.ensure()
         }

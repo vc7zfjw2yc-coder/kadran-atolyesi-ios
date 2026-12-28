@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// Ali'nin gönderdiği iki ibreli kadran (28.12.2026). Tek rakam: yalnız o saatin rakamı, akrebin yanında; saat başı yer değiştirir.
-/// Sade ibre: siyah zemin, ibreler ve pilin rengini gösteren şimşek. Kr ve QCY'de rakam üstte sabit durur, sayısı canlıdır.
+/// Ali'nin gönderdiği iki ibreli kadran (28.12.2026). Tek rakam: üstte yalnız o saatin rakamı.
+/// Sade ibre: siyah zemin, ibreler ve pilin rengini gösteren şimşek.
 /// Rakam resimleri tek_*.png (kendi çizimimiz, Inter yazısından). Design: Ali Kıyak
 enum NumFace {
     static let one = "Tek rakam", plain = "Sade ibre"
@@ -24,8 +24,6 @@ enum NumFace {
         Renderer.tint(b, c, c)
         return b
     }
-    /// 1…12 rakamlarının merkeze göre yeri
-    static let places: [(x: Int, y: Int)] = [(92, -148), (128, -101), (138, 0), (128, 101), (88, 148), (0, 152), (-88, 148), (-128, 101), (-138, 0), (-98, -101), (-88, -148), (0, -150)]
 
     // MARK: ibreler
     static func white(_ len: CGFloat, _ k: CGFloat) -> MarkFace.Hand {
@@ -57,13 +55,10 @@ enum NumFace {
         bg.ctx.setFillColor(UIColor.black.cgColor); bg.ctx.fillBox(CGRect(x: 0, y: 0, width: W, height: H))
         var L = Renderer.Layout(bg: bg), sec = Draw.rgb(240, 150, 40)
         if n == one {
-            let st = style(s.numStyle), col = color(s.numColor, st), top = 28, h = 446
+            // saat resim listelerini saate göre değiştirmiyor (28.12.2026'da saatte görüldü): rakam üstte sabit durur, sayısı canlıdır
+            let st = style(s.numStyle), col = color(s.numColor, st), d = (0..<10).map { cell("tek_\(st)", $0, 10, col) }
             sec = col
-            let pics = (1...12).map { (k: Int) -> Bitmap in
-                let g = cell("tek_\(st)", k - 1, 12, col), b = Bitmap(W, h), p = places[k - 1]
-                b.draw(g, CGFloat(cx + p.x - g.w / 2), CGFloat(cy + p.y - g.h / 2 - top)); return b
-            }
-            L.items.append(Renderer.Item(5, (0..<24).map { pics[($0 + 11) % 12] }, 0, top, type: DataType.hour, sample: t.h))
+            L.items.append(Renderer.Item(6, d, cx - d[0].w, 34, type: DataType.hour, align: Align.left, dw: d[0].w, dh: d[0].h, sample: t.h, pad2: true))
         } else {
             let f = (0...10).map { bolt(13, $0 * 10) }
             L.items.append(Renderer.Item(5, f, 207 - f[0].w / 2, 48 - f[0].h / 2, type: Templates.gaugeBattery, sample: 8))
@@ -186,7 +181,7 @@ extension FaceCheck {
         for h in 0..<12 {
             var d = Design(); d.template = t; d.numStyle = h % 4
             let L = Renderer.layout(d, photo: nil)
-            L.items[0].sample = h
+            L.items[0].sample = h * 2
             sheet.draw(Renderer.compose(L).cgImage, CGRect(x: h % 6 * 206, y: h / 6 * 252, width: 203, height: 249))
         }
         if let png = UIImage(cgImage: sheet.cgImage).pngData() { try? png.write(to: dir.appendingPathComponent("zz-rakam-hepsi.png")) }

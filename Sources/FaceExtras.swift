@@ -34,7 +34,7 @@ enum FaceExtras {
         case "wxshort": return L.items.contains { $0.tag == "havakisa" }
         case "loc": return live([LiveText.typeCity])
         case "missed": return L.items.contains { $0.tag == "cevapsiz" }
-        case "digi": return L.items.contains { $0.kind == 6 && $0.type == DataType.hour }   // "Tek rakam"daki gezen rakam sayılmaz
+        case "digi": return L.items.contains { $0.kind == 6 && $0.type == DataType.minute }   // "Tek rakam"da yalnız saat var
         default: return false
         }
     }

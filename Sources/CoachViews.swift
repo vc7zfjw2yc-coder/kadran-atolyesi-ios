@@ -70,7 +70,7 @@ private struct CoachControls: View {
                 Button("Durdur") { Coach.stop(); msg = "Durduruldu, kadranın geri yükleniyor." }.buttonStyle(Pill(fill: Color(red: 0.75, green: 0.22, blue: 0.25)))
             } else {
                 Button(working ? "Yükleniyor…" : "Başlat") { go(make) }.buttonStyle(Pill(fill: ContentView.violet)).disabled(working)
-                Button("Dene: ekranlar 15 saniyede bir geçsin") { go { Coach.trial(kind) } }.buttonStyle(Pill()).disabled(working)
+                Button(kind == .pomodoro ? "Saatte dene" : "Dene: ekranlar 15 saniyede bir geçsin") { go { kind == .pomodoro && Coach.countPomo ? Coach.countTrial(kind) : Coach.trial(kind) } }.buttonStyle(Pill()).disabled(working)
             }
             if !msg.isEmpty { Text(msg).font(.footnote).foregroundColor(.orange) }
             Text("Başlarken ve bitince saatte birer kez \"Yükseltiliyor\" çıkar, aradaki geçişlerde çıkmaz. Telefon saate yakın olmalı. Uygulamayı yukarı kaydırıp kapatırsan geçişler saate gitmez, telefon bildirimi gelir.").font(.footnote).foregroundColor(.gray)
@@ -88,9 +88,8 @@ struct PomodoroPage: View {
 
     private var state: (text: String, sub: String, part: Double) {
         guard Coach.active, let p = Coach.plan, p.kind == .pomodoro, let i = p.index(track.now) else { return (String(format: "%d:00", work), "Çalışma 1 / \(rounds)", 1) }
-        let left = max(0, Int(p.steps[i].end.timeIntervalSince(track.now).rounded(.up)))
-        let from = i == 0 ? p.start : p.steps[i - 1].end
-        return (String(format: "%d:%02d", left / 60, left % 60), p.steps[i].spoken, Double(left) / max(1, p.steps[i].end.timeIntervalSince(from)))
+        let q = Coach.span(p, i), left = max(0, Int(q.to.timeIntervalSince(track.now).rounded(.up)))
+        return (String(format: "%d:%02d", left / 60, left % 60), p.steps[i].spoken, Double(left) / max(1, q.to.timeIntervalSince(q.from)))
     }
     var body: some View {
         let s = state
@@ -112,7 +111,8 @@ struct PomodoroPage: View {
                     Stepper("Tur sayısı: \(rounds)", value: $rounds, in: 1...4)
                 }
             }
-            CoachControls(kind: .pomodoro) { Coach.pomodoro(Coach.pomo) }
+            if !Coach.fixed { Box { CountPicker(key: "pomoView", old: "Şimdiki") } }
+            CoachControls(kind: .pomodoro) { Coach.countPomo && work <= 85 ? Coach.phase(Coach.phases(Coach.pomo), 0) : Coach.pomodoro(Coach.pomo) }
         }
     }
 }
@@ -333,6 +333,7 @@ struct TimersPage: View {
             .background(RoundedRectangle(cornerRadius: 20).fill(ContentView.cardFill))
             Button("Sayaç ekle") { edit = MyTimer() }.buttonStyle(Pill())
             if !note.isEmpty { Text(note).font(.footnote).foregroundColor(.orange) }
+            Box { CountPicker(key: "timView", old: "Şimdiki") }
             Box {
                 Toggle("Bitince saat titresin", isOn: $buzz).tint(ContentView.violet)
                 Toggle("Bitince telefon da çalsın", isOn: $phone).tint(ContentView.violet)
@@ -353,9 +354,9 @@ struct TimersPage: View {
                 if on, Coach.plan?.kind == .timers {
                     Button("Saatteki ekranı kapat") { Coach.stop() }.buttonStyle(Pill())
                 } else if !on {
-                    Button(working ? "Yükleniyor…" : "Dene: ekranlar 15 saniyede bir geçsin") {
+                    Button(working ? "Yükleniyor…" : "Saatte dene") {
                         working = true; note = "Deneme ekranları yükleniyor."
-                        Coach.begin({ Coach.trial(.timers) }) { _, t in working = false; note = t }
+                        Coach.begin({ Coach.countTimers ? Coach.countTrial(.timers) : Coach.trial(.timers) }) { _, t in working = false; note = t }
                     }.buttonStyle(Pill()).disabled(working)
                 }
             }
@@ -432,6 +433,7 @@ extension FaceCheck {
             lines.append("SAYAC|\(n)|ekran=\(p.screens.count)|resim=\(FaceBuilder.lastImageCount)|bayt=\(d.count)|" + p.steps.map { "\($0.screen) \(f.string(from: $0.end)) \($0.spoken)" }.joined(separator: " · "))
             for i in p.screens.indices { if let png = Coach.picture(p, i).pngData() { try? png.write(to: dir.appendingPathComponent("zz-say-\(n)-\(i).png")) } }
         }
+        count(&lines, dir)
         let p = Coach.trial(.timers)
         lines.append("SAYAC|dene|" + p.steps.map { "\($0.screen) \(f.string(from: $0.end)) \($0.spoken)" }.joined(separator: " · "))
         // çalışma sırası: başlat, sınır, bitiş, durdur

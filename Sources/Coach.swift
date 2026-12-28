@@ -17,6 +17,8 @@ enum Coach {
     struct Step: Codable { var screen: Int; var end: Date; var spoken: String; var key: String? = nil }
     struct Plan: Codable {
         var kind: Kind, test: Bool, screens: [Screen], steps: [Step], start: Date
+        /// Saniyeli geri sayım (CountFace): bitiş anı, renk, Pomodoro bölümleri ve kaçıncısı olduğu
+        var count: Bool? = nil, goal: Date? = nil, tint: Int? = nil, phases: [Phase]? = nil, at: Int? = nil
         var end: Date { steps.last?.end ?? start }
         /// Şu anki aşama; bittiyse nil
         func index(_ now: Date = Date()) -> Int? { steps.firstIndex { now < $0.end } }
@@ -124,6 +126,7 @@ enum Coach {
     // MARK: Kadran
 
     static func layout(_ p: Plan, at screen: Int) -> Renderer.Layout {
+        if p.count == true { return CountFace.layout(p, at: screen) }
         let W = Renderer.W, H = Renderer.H, bg = Bitmap(W, H), c = bg.ctx, t = Templates.now()
         c.setFillColor(UIColor.black.cgColor); c.fillBox(CGRect(x: 0, y: 0, width: W, height: H))
         var L = Renderer.Layout(bg: bg)
@@ -215,7 +218,7 @@ enum Coach {
         // sayaç ekranının yerine Pomodoro ya da koşu gelebilir: sayaçlar titreşim ve bildirimle sürer
         let was = active
         guard !WatchSport.active else { done(false, "Saatte egzersiz sürüyor."); return }
-        guard !was || plan?.kind == .timers, !ud.bool(forKey: "coachLoading"), !FaceAlert.active, !FaceAlert.restoring else { done(false, "Saatte geçici bir ekran duruyor, kadranın geri gelince yeniden dene."); return }
+        guard !was || plan?.kind == .timers || plan?.phases != nil, !ud.bool(forKey: "coachLoading"), !FaceAlert.active, !FaceAlert.restoring else { done(false, "Saatte geçici bir ekran duruyor, kadranın geri gelince yeniden dene."); return }
         guard !m.busy, !m.up.busy else { done(false, "Saate başka bir şey gönderiliyor, biraz sonra yeniden dene."); return }
         guard let wx = ud.data(forKey: "lastWx") else { done(false, "Önce kadranını bir kez Saate gönder: ekranlar hava paketiyle değişiyor."); return }
         let first = make()
@@ -234,6 +237,8 @@ enum Coach {
                     Model.keepLog(first.kind.name + " ekranı" + (ok ? " gönderildi [\(data.count / 1024) KB]" : " gitmedi: " + t))
                     guard ok else {
                         if m.progress > 0 { ud.set(true, forKey: "faceBroken") }
+                        // Pomodoro sürüyor: ekran gitmezse bölüm yine işler, birazdan yeniden denenir
+                        if was, first.phases != nil, (first.at ?? 0) > 0 { done(false, "Ekran gitmedi: " + t); return }
                         if was { release() } else { ud.set(false, forKey: "coachOn"); quit() }
                         done(false, "Ekran gitmedi: " + t)
                         return
@@ -241,18 +246,18 @@ enum Coach {
                     guard active else { release(); done(false, "Durduruldu."); return }   // yüklenirken Durdur'a basıldı
                     // koşunun ve denemenin süreleri ekran gelince başlar; Pomodoro'da bitiş saatleri ekrana yazılıdır
                     var p = first
-                    if p.kind == .run || p.test {
+                    if p.count != true, p.kind == .run || p.test {
                         let shift = Date().timeIntervalSince(p.start)
                         p.steps = p.steps.map { var s = $0; s.end = s.end.addingTimeInterval(shift); return s }
                         p.start = Date()
                     }
                     plan = p
-                    ud.set(p.steps.first?.screen ?? 0, forKey: "coachSent"); ud.set(0, forKey: "coachStep")
+                    ud.set(first.steps.first?.screen ?? 0, forKey: "coachSent"); ud.set(0, forKey: "coachStep")
                     backup(p)
                     Timers.notify(p.kind == .timers ? 25 : 0)
-                    if vibrate, p.kind != .timers { m.buzzWatch() }
+                    if vibrate, p.kind != .timers, (p.at ?? 0) == 0 { m.buzzWatch() }
                     CoachTracker.shared.tick()
-                    done(true, p.test ? "Ekranlar saatte 15 saniyede bir değişecek, sonra kadranın geri gelir." : "Başladı.")
+                    done(true, p.count == true && p.test ? "Saatte bir dakika geriye sayar, sonra kadranın geri gelir." : p.test ? "Ekranlar saatte 15 saniyede bir değişecek, sonra kadranın geri gelir." : "Başladı.")
                 }
             }
         }
@@ -275,9 +280,9 @@ enum Coach {
             Model.keepLog(p.kind.name + ": " + p.steps[i].spoken + (ok ? "" : " gitmedi: " + t))
             guard ok, active else { return }
             ud.set(v, forKey: "coachSent"); ud.set(i, forKey: "coachStep")
-            UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: ["kocluk-\(i)"])
+            UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: ["kocluk-\(p.count == true ? (p.steps[i].key == nil ? -1 : (p.at ?? 0) + 1) : i)"])
             if let k = p.steps[i].key, !Timers.phone { Timers.cancel([k]) }
-            if vibrate, p.kind != .timers || p.steps[i].key != nil { m.buzzWatch() }
+            if vibrate, p.count == true || p.kind == .timers ? p.steps[i].key != nil : true { m.buzzWatch() }
         }
     }
     private static var lastTry = Date.distantPast
@@ -288,6 +293,16 @@ enum Coach {
         guard !p.test, p.kind != .timers else { return }
         c.requestAuthorization(options: [.alert, .sound]) { ok, _ in
             guard ok else { return }
+            if let a = p.phases {
+                for i in a.indices where i >= (p.at ?? 0) {
+                    let left = a[i].end.addingTimeInterval(25).timeIntervalSinceNow
+                    guard left > 1 else { continue }
+                    let n = UNMutableNotificationContent(), more = i + 1 < a.count
+                    n.title = more ? a[i + 1].title : "Tamam"; n.body = more ? a[i + 1].sub : "Pomodoro bitti"; n.sound = .default
+                    c.add(UNNotificationRequest(identifier: "kocluk-\(i + 1)", content: n, trigger: UNTimeIntervalNotificationTrigger(timeInterval: left, repeats: false)))
+                }
+                return
+            }
             for i in p.steps.indices.dropFirst() {
                 let left = p.steps[i - 1].end.addingTimeInterval(25).timeIntervalSinceNow
                 guard left > 1 else { continue }
@@ -304,7 +319,26 @@ enum Coach {
         Model.keepLog((plan?.kind.name ?? "Ekran") + " durduruldu")
         release()
     }
+    private static var lastNext = Date.distantPast
+    /// Geri sayım bitti: sıradaki bölüm ya da sayaç varsa onun ekranı. true: bekleniyor
+    private static func next(_ p: Plan) -> Bool {
+        let now = Date(), wait = now.timeIntervalSince(lastNext) < 6
+        if let a = p.phases {
+            guard let i = a.firstIndex(where: { $0.end.timeIntervalSince(now) > 20 }), i > (p.at ?? 0) else {
+                // kalan bölüm 20 saniyeden kısa: bitmesini bekle
+                return a.contains { $0.end > now }
+            }
+            if wait { return true }
+            lastNext = now
+            begin({ phase(a, i) }) { ok, _ in if !ok { lastNext = Date().addingTimeInterval(9) } }
+            return true
+        }
+        guard p.kind == .timers, !p.test, !Timers.running.isEmpty, now.timeIntervalSince(p.end) < 90 else { return false }
+        if !wait { lastNext = now; Timers.sync() }
+        return true
+    }
     private static func finish() {
+        if let p = plan, p.count == true, next(p) { return }
         if let p = plan, p.kind == .run, !p.test {
             let l = ud.integer(forKey: "runLevel")
             ud.set(doneCount(l) + 1, forKey: "runDone\(l)")
