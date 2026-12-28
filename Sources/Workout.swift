@@ -39,7 +39,7 @@ struct Workout: Codable, Identifiable, Equatable {
         if type == 2 { return String(format: "%.1f km/sa", meters / s * 3.6).replacingOccurrences(of: ".", with: ",") }
         let p = Int(s / (meters / 1000))
         guard p < 6000 else { return "—" }
-        return String(format: "%d:%02d /km", p / 60, p % 60)
+        return "\(p / 60) dk \(p % 60) sn"
     }
 }
 
@@ -228,7 +228,7 @@ private struct Numbers: View {
         }
         HStack(spacing: 6) {
             cell("Süre", Workout.clock(w.seconds(now)))
-            if w.moving { cell("Mesafe", w.km); cell(w.type == 2 ? "Hız" : "Tempo", w.pace(now)) }
+            if w.moving { cell("Mesafe", w.km); cell(w.type == 2 ? "Hız" : "1 km süresi", w.pace(now)) }
         }
         }
     }

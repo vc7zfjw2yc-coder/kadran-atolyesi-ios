@@ -6,7 +6,7 @@ enum WorkoutCard {
     static let W: CGFloat = 1080, mapH: CGFloat = 760
     static func stats(_ w: Workout) -> [(String, String)] {
         var a = [("Süre", Workout.clock(w.seconds()))]
-        if w.moving { a.append(("Mesafe", w.km)); a.append((w.type == 2 ? "Hız" : "Tempo", w.pace())) }
+        if w.moving { a.append(("Mesafe", w.km)); a.append((w.type == 2 ? "Hız" : "1 km süresi", w.pace())) }
         if let v = w.average { a.append(("Ortalama nabız", "\(v)")) }
         if let v = w.top { a.append(("En yüksek nabız", "\(v)")) }
         if let v = w.kcal { a.append(("Kalori", "\(Int(v)) kcal")) }
