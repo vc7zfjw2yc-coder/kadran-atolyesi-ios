@@ -7,7 +7,14 @@ struct MoveView: View {
     @State private var span = 0
     @State private var what = 0
     @State private var back = 0
-    init() {}
+    init(span: Int = 0) { _span = State(initialValue: span) }
+    /// Yalnız ekran görüntüsü denetimi için örnek adımlar
+    static func sample() {
+        let day = Calendar.current.startOfDay(for: Date())
+        HealthLog.save("hSteps", (0..<7).flatMap { d in [(7, 120), (8, 414), (9, 230), (10, 65), (11, 150)].map { StepRec(t: day.addingTimeInterval(Double($0.0 * 3600 + 600 - d * 86400)), steps: $0.1 + d * 40, cal: $0.1 * 36, meters: $0.1 * 7 / 10, mins: $0.1 / 110) } })
+        var w = Workout(type: 0); w.start = day.addingTimeInterval(11 * 3600 + 1080); w.end = w.start.addingTimeInterval(62); w.meters = 52
+        WorkoutLog.all = [w]
+    }
     /// Her ölçünün kendi rengi
     static let tints = [HealthUI.orange, HealthUI.blue, HealthUI.red, HealthUI.green]
     static let names = ["Adım", "Mesafe", "Kalori", "Süre"]
@@ -59,20 +66,58 @@ struct MoveView: View {
         default: return "\(Int(all.reduce(0.0) { $0 + $1.minutes }.rounded())) dk"
         }
     }
+    /// "08:00 - 09:00"
+    static func hour(_ h: Int) -> String { String(format: "%02d:00 - %02d:00", h, (h + 1) % 24) }
+    private func dayName(_ i: Int, _ from: Date) -> String {
+        let f = DateFormatter(); f.locale = Locale(identifier: "tr_TR"); f.dateFormat = "d MMMM EEEE"
+        return f.string(from: Calendar.current.date(byAdding: .day, value: i, to: from) ?? from)
+    }
+    private struct Line: Identifiable { let id: Int; let title: String; let steps: Int; let detail: String; let sports: [Workout] }
+    /// Saat saat ya da gün gün yapılanlar; en yenisi üstte, boş olanlar yazılmaz
+    private func lines(_ all: [StepRec], _ r: (from: Date, to: Date)) -> [Line] {
+        let cal = Calendar.current
+        func slot(_ d: Date) -> Int { span == 0 ? cal.component(.hour, from: d) : cal.dateComponents([.day], from: r.from, to: d).day ?? 0 }
+        let g = Dictionary(grouping: all) { slot($0.t) }
+        let w = Dictionary(grouping: WorkoutLog.all.filter { $0.start >= r.from && $0.start < r.to }) { slot($0.start) }
+        return Set(g.keys).union(w.keys).sorted(by: >).compactMap { k in
+            let a = g[k] ?? [], n = a.reduce(0) { $0 + $1.steps }, sp = (w[k] ?? []).sorted { $0.start < $1.start }
+            guard n > 0 || !sp.isEmpty else { return nil }
+            return Line(id: k, title: span == 0 ? MoveView.hour(k) : dayName(k, r.from), steps: n, detail: [total(1, a), total(2, a), total(3, a)].joined(separator: " · "), sports: sp)
+        }
+    }
+    private func list(_ x: [Line]) -> some View {
+        LazyVStack(alignment: .leading, spacing: 0) {
+            Text(span == 0 ? "Saat saat" : "Gün gün").font(.headline).padding(.bottom, 6)
+            ForEach(x) { l in
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack {
+                        Text(l.title).foregroundColor(.uiInk)
+                        Spacer(minLength: 8)
+                        if l.steps > 0 { Text(HealthUI.fmt(l.steps) + " adım").font(.body.weight(.semibold)).foregroundColor(MoveView.tints[0]) }
+                    }
+                    if l.steps > 0 { Text(l.detail).font(.subheadline).foregroundColor(.gray) }
+                    ForEach(l.sports) { w in
+                        Label(w.name + ", " + HealthUI.hm(w.start) + ", " + w.sum, systemImage: w.icon).font(.subheadline.weight(.medium)).foregroundColor(MoveView.tints[3])
+                    }
+                }.padding(.vertical, 10)
+                if l.id != x.last?.id { Divider() }
+            }
+        }.padding(16).background(RoundedRectangle(cornerRadius: 18).fill(HealthUI.cardBg))
+    }
     private func chart(_ b: [Bar]) -> some View {
         Chart(b) { x in
-            BarMark(x: .value("Zaman", x.id), y: .value(MoveView.names[what], x.value), width: .ratio(0.6)).foregroundStyle(MoveView.tints[what]).cornerRadius(3)
+            BarMark(x: .value("Zaman", x.id), y: .value(MoveView.names[what], x.value), width: .fixed(span == 0 ? 8 : span == 1 ? 26 : 6)).foregroundStyle(MoveView.tints[what]).cornerRadius(3)
         }
         .chartXScale(domain: -0.6...(Double(b.count) - 0.4))
         .chartXAxis {
-            AxisMarks(values: b.map { $0.id }.filter { span == 1 || $0 % (span == 0 ? 6 : 5) == 0 }) { v in
+            AxisMarks(values: b.map { $0.id }.filter { span == 1 || $0 % (span == 0 ? 3 : 5) == 0 }) { v in
                 AxisValueLabel { if let i = v.as(Int.self), i < b.count { Text(b[i].label) } }
             }
         }
         .frame(height: 210)
     }
     var body: some View {
-        let r = range, all = HealthLog.steps.filter { $0.t >= r.from && $0.t < r.to }, b = bars(all)
+        let r = range, all = HealthLog.steps.filter { $0.t >= r.from && $0.t < r.to }, b = bars(all), hours = lines(all, r)
         NavigationView {
             ScrollView {
                 VStack(spacing: 14) {
@@ -84,7 +129,7 @@ struct MoveView: View {
                     }.tint(MoveView.tints[what])
                     VStack(alignment: .leading, spacing: 10) {
                         let top = b.max { $0.value < $1.value }
-                        Text(top.map { $0.value > 0 ? "En çok: " + text($0.value) + (span == 0 ? ", saat " + $0.label : ", " + $0.label) : "Bu aralıkta kayıt yok" } ?? "").font(.subheadline).foregroundColor(.gray)
+                        Text(top.map { $0.value > 0 ? "En çok: " + text($0.value) + (what == 0 ? " adım" : "") + (span == 0 ? ", " + MoveView.hour($0.id) : ", " + dayName($0.id, r.from)) : "Bu aralıkta kayıt yok" } ?? "").font(.subheadline).foregroundColor(.gray)
                         chart(b)
                     }.padding(16).background(RoundedRectangle(cornerRadius: 18).fill(HealthUI.cardBg))
                     LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
@@ -98,6 +143,7 @@ struct MoveView: View {
                             }.buttonStyle(.plain)
                         }
                     }
+                    if !hours.isEmpty { AnyView(list(hours)) }
                 }.padding(16)
             }
             .background(HealthUI.bgGray.ignoresSafeArea())

@@ -41,7 +41,8 @@ struct KadranApp: App {
                 } else if CommandLine.arguments[i + 1] == "saglik" {
                     HealthView(m: Model.shared)
                 } else if CommandLine.arguments[i + 1] == "hareket" {
-                    MoveView()
+                    let _ = MoveView.sample()
+                    MoveView(span: CommandLine.arguments.contains("-hafta") ? 1 : 0)
                 } else if CommandLine.arguments[i + 1] == "sporlar" {
                     NavigationView { SportFinderPage() }.navigationViewStyle(.stack)
                 } else if CommandLine.arguments[i + 1] == "uyku" {
