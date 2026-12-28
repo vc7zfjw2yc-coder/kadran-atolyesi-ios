@@ -54,8 +54,8 @@ enum TrioFace {
     // MARK: 1 · Hava çemberi
     static func hours() -> (hour: Int, codes: [Int], days: [Int]) {
         let codes = ud.array(forKey: "hCodes") as? [Int] ?? [], days = ud.array(forKey: "hDay") as? [Int] ?? [], start = ud.integer(forKey: "hStart"), h = Calendar.current.component(.hour, from: Date())
-        var off = (h - start + 24) % 24
-        if off > 11 { off = 0 }
+        let off = (h - start + 24) % 24
+        if off > 11 || codes.isEmpty { return (h, [], []) }   // tahmin eski ya da yok: yalnız saatler
         return ((start + off) % 24, Array(codes.dropFirst(off)), Array(days.dropFirst(off)))
     }
     static func skyPicture() -> String {
@@ -181,7 +181,7 @@ enum TrioFace {
         let bg = FaceLook.ground() ?? shade(Renderer.W, Renderer.H), c = bg.ctx, t = Templates.now()
         var L = Renderer.Layout(bg: bg)
         let sys: (CGFloat) -> UIFont = { FaceLook.sys(ofSize: $0, weight: .medium) }, f = sys(24), d = Draw.Digits(f, white)
-        place(&L, sys, 24, d, f, 40, 96, maxW: 216, align: -1)
+        place(&L, sys, 24, d, f, 40, 96, maxW: 200, align: -1)
         stamp(&L, sys(22), 41, 130, align: -1)
         link(&L, 284, 88)
         // pil simgesi
