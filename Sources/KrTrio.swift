@@ -186,12 +186,13 @@ extension KrFace.Maker {
     /// İstenen yere en yakın düz alan; yuvarlak ekranda çemberin içinde
     private func room(_ w: Int, _ h: Int, _ near: CGPoint) -> (Int, Int)? {
         let px = shot.pixels(), W = self.W, H = self.H, round = face.model == .kr
+        let most = face == .kNum || face == .qNum ? 12 : 46   // rakamın koyu kenar çizgisi de dolu sayılsın
         func lum(_ x: Int, _ y: Int) -> Int { let v = px[y * W + x]; return (Int((v >> 16) & 0xff) * 30 + Int((v >> 8) & 0xff) * 59 + Int(v & 0xff) * 11) / 100 }
         func flat(_ x: Int, _ y: Int) -> Bool {
             var lo = 255, hi = 0
             for yy in stride(from: y - 2, to: y + h + 2, by: 2) { for xx in stride(from: x - 3, to: x + w + 3, by: 2) {
                 let l = lum(xx, yy); lo = min(lo, l); hi = max(hi, l)
-                if hi - lo > 46 { return false }
+                if hi - lo > most { return false }
             } }
             return true
         }

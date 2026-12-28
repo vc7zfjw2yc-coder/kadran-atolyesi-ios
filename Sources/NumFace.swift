@@ -169,6 +169,17 @@ extension FaceCheck {
         }
         for s in 0..<4 { one(NumFace.one, "\(s)", s, s == 3 ? 7 : nil) }
         one(NumFace.plain, "sade", nil, nil)
+        // arka plan seçilince dosya sığıyor mu
+        FaceLook.test = UIImage(cgImage: MarkFace.layout(Design()).bg.cgImage)
+        for (n, v) in [(1, 3), (3, 7), (1, FaceLook.photo), (3, FaceLook.photo), (0, FaceLook.photo)].enumerated() {
+            guard let t = Gallery.all.first(where: { $0.name == NumFace.one })?.template else { break }
+            var d = Design(); d.template = t; d.numStyle = v.0; d.look.bg = v.1
+            if v.1 == FaceLook.photo { FaceLook.test = UIImage(named: "aslan_bg.png") ?? FaceLook.test }
+            let size = Renderer.buildFile(d, photo: nil).count
+            lines.append("RAKAM|zemin|\(v.0)|\(v.1)|bayt=\(size)|\(Renderer.lastSqueeze)|küçülme=\(Renderer.lastShrink)|foto=\(Renderer.lastPhotoReduced)")
+            if let png = UIImage(cgImage: Renderer.compose(Renderer.layout(d, photo: nil)).cgImage).pngData() { try? png.write(to: dir.appendingPathComponent("zz-rakam-zemin-\(n).png")) }
+        }
+        FaceLook.test = nil
         // bütün rakamlar yerinde
         guard let t = Gallery.all.first(where: { $0.name == NumFace.one })?.template else { return }
         let sheet = Bitmap(6 * 206, 2 * 252)
