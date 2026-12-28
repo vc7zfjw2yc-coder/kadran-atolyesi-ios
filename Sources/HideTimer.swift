@@ -67,13 +67,24 @@ enum HideTimer {
             let k = L.items[i], one = Renderer.Item(4, [k.imgs[max(0, min(9, k.sample))]], k.x, k.y)
             one.tag = k.tag; L.items[i] = one
         }
+        // yine sığmıyorsa sonradan eklenen öğeler bu kadrana konmaz (ayarı silinmez: sayaç kapatılınca geri gelirler)
+        cut = []
+        func drop(_ n: String, _ f: (Renderer.Item) -> Bool) {
+            guard count() > 10, L.items.contains(where: f) else { return }
+            L.items.removeAll(where: f); cut.append(n)
+        }
+        for (g, n) in FaceExtras.removable { drop(n) { $0.tag == g } }
+        drop("Bağlantı simgesi") { $0.kind == 5 && $0.type == Renderer.typeLink }
+        drop("Hava saati") { $0.tag == "havakisa" }
         let live = Renderer.bakeSet(L)
         // dakika cevapsız sayısının kanalını kullanır; ikisi birlikte olmaz
-        guard count() <= 10, !L.items.contains(where: { $0.type == LiveText.typeMissed && $0.kind == 6 }) else { extra = count() - 10; L.items = before; return false }
+        guard count() <= 10, !L.items.contains(where: { $0.type == LiveText.typeMissed && $0.kind == 6 }) else { extra = count() - 10; L.items = before; cut = []; return false }
         extra = 0
         // sabit yazılar örtünün resmine girsin
         let old = L.bg.copy()
         for it in L.items where live.contains(ObjectIdentifier(it)) { old.draw(it.imgs[0], CGFloat(it.x), CGFloat(it.y)) }
+        // gece göğünün çok koyu mavisi, canlı resimde yatay çizgili ve parlak çıkıyordu (29.12.2026, saatte): siyaha çekilir
+        if FaceLook.now?.look.bg != FaceLook.photo { sink(old) }
         let down = base(old), t = Templates.now(), sec = Calendar(identifier: .gregorian).component(.second, from: Date())
         let f = UIFont.systemFont(ofSize: 66, weight: .thin)
         func glyph(_ v: Int?, _ wide: Int = HideTimer.w) -> Bitmap {
@@ -125,6 +136,20 @@ enum HideTimer {
     }
     /// Son çizimde sayaca yer açmak için kadrandan kaç öğe kaldırılmalı
     static var extra = 0
+    /// Son çizimde sayaca yer açmak için konmayan öğeler
+    static var cut: [String] = []
+    /// Çok koyu tonları yumuşakça siyaha indirir; dağ ve yazılar aynı kalır
+    private static func sink(_ b: Bitmap) {
+        guard let d = b.ctx.data else { return }
+        let p = d.bindMemory(to: UInt32.self, capacity: b.w * b.h)
+        for i in 0..<(b.w * b.h) {
+            let v = p[i], c0 = v & 0xff, c1 = (v >> 8) & 0xff, c2 = (v >> 16) & 0xff, m = max(c0, max(c1, c2))
+            if m >= 40 { continue }
+            let t: Float = max(0, (Float(m) - 19) / 21), k: Float = t * t * (3 - 2 * t)
+            let r0 = UInt32(Float(c0) * k), r1 = UInt32(Float(c1) * k), r2 = UInt32(Float(c2) * k)
+            p[i] = (v & 0xff000000) | (r2 << 16) | (r1 << 8) | r0
+        }
+    }
     /// Kadran hazır olmadan başlatılmış sayaçlar da tam dakikada bitsin: yoksa yüklemesiz açılamaz
     static func align() {
         guard ready else { return }
@@ -162,6 +187,7 @@ struct HideTimerRow: View {
     @State private var note = ""
     @State private var pic: UIImage?
     @State private var tight = 0
+    @State private var gone: [String] = []
     private var set: Bool { m.busy ? false : LiveText.onFace.timer }
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -176,6 +202,7 @@ struct HideTimerRow: View {
                     ZStack { Color.black; if let p = pic { Image(uiImage: p).resizable() } }.frame(width: 92, height: 112).clipShape(RoundedRectangle(cornerRadius: 19))
                     VStack(alignment: .leading, spacing: 8) {
                         if tight > 0 { Text("Sayaca yer yok. Gece dağı kadranından \(tight) öğe kaldır (bağlantı, adım, nabız gibi), sonra yeniden gönder.").font(.footnote.weight(.semibold)).foregroundColor(.red).fixedSize(horizontal: false, vertical: true) }
+                        if !gone.isEmpty { Text("Yer açmak için bu kadrandan çıkarıldı: " + gone.joined(separator: ", ") + ". Yüklemesiz sayacı kapatınca geri gelir.").font(.footnote).foregroundColor(.orange).fixedSize(horizontal: false, vertical: true) }
                         Text(set ? "Kadranında hazır. Sayacı ya da Pomodoro'yu başlat." : "Henüz saatte yok. Gece dağı kadranını bir kez gönder, sonra sayaçlar yüklemeden açılır.").font(.footnote).foregroundColor(.uiInk).fixedSize(horizontal: false, vertical: true)
                         Button(set ? "Kadranı yeniden gönder" : "Gece dağı'nı gönder") {
                             guard !Coach.active else { note = "Önce çalışan sayacı durdur."; return }
@@ -195,7 +222,7 @@ struct HideTimerRow: View {
             var d = m.d; d.template = t
             HideTimer.show = HideTimer.over - 1
             pic = UIImage(cgImage: Renderer.compose(Renderer.layout(d, photo: m.photo)).cgImage)
-            tight = max(0, HideTimer.extra)
+            tight = max(0, HideTimer.extra); gone = HideTimer.cut
             HideTimer.show = nil
         }
     }
@@ -226,7 +253,7 @@ extension FaceCheck {
             var d = Design(); d.template = t
             for k in ["link", "steps", "heart", "missed"].prefix(n) { d.setExtra(k, true) }
             let L = Renderer.layout(d, photo: nil), b = Renderer.bakeSet(L)
-            lines.append("GİZLİ|ek=\(n)|öğe=\(L.items.filter { $0.kind != 8 && !b.contains(ObjectIdentifier($0)) }.count)|düşen=\(Renderer.lastDropped)|fazla=\(HideTimer.extra)|bayt=\(Renderer.buildFile(d, photo: nil).count)|resim=\(FaceBuilder.lastImageCount)|\(Renderer.lastSqueeze)|durum=\(LiveText.state(L).timer)")
+            lines.append("GİZLİ|ek=\(n)|öğe=\(L.items.filter { $0.kind != 8 && !b.contains(ObjectIdentifier($0)) }.count)|düşen=\(Renderer.lastDropped)|fazla=\(HideTimer.extra)|çıkan=\(HideTimer.cut)|bayt=\(Renderer.buildFile(d, photo: nil).count)|resim=\(FaceBuilder.lastImageCount)|\(Renderer.lastSqueeze)|durum=\(LiveText.state(L).timer)")
             if n < 3, let png = UIImage(cgImage: Renderer.compose(L).cgImage).pngData() { try? png.write(to: dir.appendingPathComponent("zz-gizli-ek\(n).png")) }
         }
         // paket: seçilen sayı ve dakika yerine oturuyor mu

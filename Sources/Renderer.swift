@@ -1075,6 +1075,7 @@ enum Renderer {
         if cnt() > 15, L.items.contains(where: { $0.tag == "havasaat" }) { L.items.removeAll { $0.tag == "havasaat" }; dropped.append("Hava güncellendi") }
         if cnt() > 15, L.items.contains(where: { $0.tag == "havakisa" }) { L.items.removeAll { $0.tag == "havakisa" }; dropped.append("Hava saati") }
         if !HideTimer.embed(&L, s) { dropped.append("Yüklemesiz sayaç") }
+        if HideTimer.wanted(s.template) { dropped += HideTimer.cut }
         FaceAlert.embed(&L, s)   // pil uyarısı kadranın içinde gizli bekler (yer varsa)
         lastDropped = dropped
         // ekranın kendisinden büyük öğe itmekle sığmaz (saat kadranı bırakıp hazır kadranına dönüyor): önce küçült
@@ -1691,7 +1692,7 @@ enum Renderer {
             if ids == nil {
                 ids = it.imgs.map { bm -> Int in
                     // Gökyüzü hava 4 parçaları hazır renklerle gelir, dokunulmaz. Saydamlıklı biçim şart: saat 16 bitlik canlı resmi göstermedi
-                    let skyTile = it.tag == LiveSky.tag || it.tag == AIFace.dualTag
+                    let skyTile = it.tag == LiveSky.tag || it.tag == AIFace.dualTag || it.tag == HideTimer.tag
                     var im = bm.faceImage(alpha: true)
                     if (qItems || liveSky) && it.kind != 8 && !skyTile { im = quantItem(im) }
                     if it.kind == 8 { im.raw = true; im.dither = 0 }
