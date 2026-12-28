@@ -76,6 +76,7 @@ extension ContentView {
         case 1: textPage
         case 2: sizePage
         case 3: card { VStack(alignment: .leading, spacing: 12) { simgelerContent }.padding(14).frame(maxWidth: .infinity, alignment: .leading) }.padding(.top, 8)
+        case 4: card { VStack(alignment: .leading, spacing: 12) { panelContent(.ogeler) }.padding(14).frame(maxWidth: .infinity, alignment: .leading) }.padding(.top, 8)
         default: showToggles
         }
     }

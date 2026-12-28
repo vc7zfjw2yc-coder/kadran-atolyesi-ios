@@ -1197,9 +1197,7 @@ struct ContentView: View {
                     line
                     row("textformat", .orange, "Yazı tipi ve renk", TallFace.list.contains(Gallery.name(m.d.template) ?? "") ? TallFace.styles[TallFace.style(m.d)] : Renderer.fonts[min(m.d.font, Renderer.fonts.count - 1)]) { panel = .sablon }
                     line
-                    row("eye.fill", .blue, "Kadranda görünenler") { panel = .goster }
-                    line
-                    row("arrow.uturn.backward", .red, "Silinen öğeler", m.d.hidden.isEmpty ? "Yok" : "\(m.d.hidden.count)") { panel = .ogeler }
+                    row("eye.fill", .blue, "Kadranda görünenler", m.d.hidden.isEmpty ? "" : "\(m.d.hidden.count) silinen") { panel = .goster }
                 }
                 credit
             }
@@ -1441,7 +1439,7 @@ struct ContentView: View {
                         .frame(maxWidth: .infinity)
                         .padding(.top, 8).padding(.bottom, 10)
                     if p == .goster {
-                        seg(["Göster", "Yazı", "Boyut", "Simge"], showTab) { showTab = $0 }.padding(.horizontal, 18).padding(.bottom, 6)
+                        seg(["Göster", "Yazı", "Boyut", "Simge", "Silinen"], showTab) { showTab = $0 }.padding(.horizontal, 18).padding(.bottom, 6)
                     } else { Divider().opacity(0.4) }
                 }
                 ScrollView {
@@ -1518,7 +1516,7 @@ struct ContentView: View {
                 colorRow(Renderer.linkColors, m.d.digiColor ?? 1, 36) { m.d.digiColor = $0 }
                 section("Boyut")
                 sizeRow("dijital", "Boyut")
-                if m.itemCount > 16 { Text("Bu kadranda yer kalmadı; dijital saat eklenemiyor. Birkaç öğeyi \"Silinen öğeler\" sayfasından kaldır.").font(.footnote).foregroundColor(.orange) }
+                if m.itemCount > 16 { Text("Bu kadranda yer kalmadı; dijital saat eklenemiyor. Birkaç öğeyi \"Kadranda görünenler\" sayfasının \"Silinen\" bölümünden kaldır.").font(.footnote).foregroundColor(.orange) }
                 Text("Önizlemede sürükleyerek istediğin yere koy. Her kadranda yeri ayrı saklanır.").font(.footnote).foregroundColor(.gray)
             }
         default:

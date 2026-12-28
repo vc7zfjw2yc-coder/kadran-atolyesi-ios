@@ -109,22 +109,10 @@
     {
      "n": "Simge",
      "d": "Pil, bağlantı ve öbür simgelerin biçimi ve rengi."
-    }
-   ]
-  },
-  {
-   "tab": "Kadran",
-   "name": "Silinen öğeler",
-   "go": "panel:ogeler",
-   "what": "Kadrandan bir öğeyi kaldırır ya da geri getirir.",
-   "items": [
-    {
-     "n": "Öğe düğmeleri",
-     "d": "Kapatınca o öğe kadrandan silinir."
     },
     {
-     "n": "Hepsini geri yükle",
-     "d": "Sildiğin her şeyi geri getirir."
+     "n": "Silinen",
+     "d": "Kapattığın öğe kadrandan silinir. Hepsini geri yükle, sildiğin her şeyi getirir. YENİ"
     }
    ]
   },
