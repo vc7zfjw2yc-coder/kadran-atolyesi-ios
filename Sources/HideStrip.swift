@@ -16,7 +16,8 @@ enum HideStrip {
         if count(L) > room { WxStamp.mergeShort(&L) }
         for (g, n) in FaceExtras.removable where count(L) > room && L.items.contains(where: { $0.tag == g }) { L.items.removeAll { $0.tag == g }; HideTimer.cut.append(n) }
         if count(L) > room, L.items.contains(where: { $0.kind == 5 && $0.type == Renderer.typeLink }) { L.items.removeAll { $0.kind == 5 && $0.type == Renderer.typeLink }; HideTimer.cut.append("Bağlantı simgesi") }
-        for (g, n) in [("havasaat", "Hava güncellendi"), ("havakisa", "Hava saati")] where count(L) > room && L.items.contains(where: { $0.tag == g }) { L.items.removeAll { $0.tag == g }; HideTimer.cut.append(n) }
+        // yazısı ya da oku zemine çizili olan kadranda saat silinirse yarım kalır: orada sayaç yüklemeli açılsın
+        for (g, n) in [("havasaat", "Hava güncellendi"), ("havakisa", "Hava saati")] where count(L) > room && L.items.contains(where: { $0.tag == g && $0.kind == 4 }) { L.items.removeAll { $0.tag == g }; HideTimer.cut.append(n) }
         guard count(L) <= room else { return fail(count(L) - room) }
         // resim sınırı (110): sayaç en çok 23 resim ekler
         guard images(L) + 23 <= 110 else { return fail(1) }

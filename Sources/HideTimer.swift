@@ -9,8 +9,8 @@ enum HideTimer {
     static let tag = "sabit_sayac", most = 5, cityMax = 2, over = 9
     private static var ud: UserDefaults { .standard }
     static var on: Bool { get { ud.bool(forKey: "hideTimer") } set { ud.set(newValue, forKey: "hideTimer") } }
-    /// Aynı komutu başka iş için kullanan kadranlar
-    static func apart(_ t: Int) -> Bool { let n = Gallery.name(t) ?? ""; return n == LiveSky.faceName || n == RingFace.oxygen || n == AIFace.dual || PicFace.names.contains(n) || [97, 98, 99].contains(t) }
+    /// Aynı komutu başka iş için kullanan ya da sayaç eklenince renkleri bozulan kadranlar
+    static func apart(_ t: Int) -> Bool { let n = Gallery.name(t) ?? ""; return n == LiveSky.faceName || n == RingFace.oxygen || n == AIFace.dual || PicFace.names.contains(n) || ["Sayılar tek", "Hareketli hava"].contains(n) || [97, 98, 99].contains(t) }
     static func wanted(_ t: Int) -> Bool { on && !apart(t) }
     /// Saatteki kadranda hazır mı
     static var ready: Bool { on && LiveText.onFace.timer }
@@ -81,7 +81,6 @@ enum HideTimer {
         }
         for (g, n) in FaceExtras.removable { drop(n) { $0.tag == g } }
         drop("Bağlantı simgesi") { $0.kind == 5 && $0.type == Renderer.typeLink }
-        drop("Hava saati") { $0.tag == "havakisa" }
         let live = Renderer.bakeSet(L)
         // dakika cevapsız sayısının kanalını kullanır; ikisi birlikte olmaz
         guard count() <= 10, !L.items.contains(where: { $0.type == LiveText.typeMissed && $0.kind == 6 }) else { extra = count() - 10; L.items = before; cut = []; return false }
