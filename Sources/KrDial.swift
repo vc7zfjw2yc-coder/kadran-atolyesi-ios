@@ -154,9 +154,9 @@ enum KrDial {
 enum KrFace: Int, CaseIterable, Identifiable {
     case orange = 1, sky = 2, graf = 3, unity, tea, pamuk, sun, cards, cream
     case qOrange = 11, qSky = 12, qBig = 13, qScreen = 14, qGraf = 15, qUnity, qTea, qPamuk, qSun, qCards, qCream
-    case kRing = 21, kLion, kPlain
+    case kRing = 31, kLion, kPlain
     var id: Int { rawValue }
-    var model: KrModel { rawValue < 10 || rawValue > 20 ? .kr : .qcy }
+    var model: KrModel { rawValue < 10 || rawValue > 30 ? .kr : .qcy }
     var name: String {
         switch self {
         case .orange, .qOrange: return "Turuncu saniye"
