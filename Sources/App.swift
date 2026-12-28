@@ -1236,10 +1236,6 @@ struct ContentView: View {
                     HStack(spacing: 8) {
                         Button("Saati seç", action: pickWatch).font(.system(size: 14, weight: .medium)).foregroundColor(.uiInk)
                             .padding(.horizontal, 12).frame(height: 36).background(Capsule().fill(Color.tone(0.24))).buttonStyle(.plain)
-                        Button { panel = .ayar } label: {
-                            Image(systemName: "gearshape.fill").font(.system(size: 17, weight: .medium)).foregroundColor(.uiInk)
-                                .frame(width: 36, height: 36).background(Circle().fill(Color.tone(0.24))).contentShape(Circle())
-                        }.buttonStyle(.plain).accessibilityLabel("Saat ayarları")
                     }.fixedSize()
                 }
                 // düğmelerin altında, satırın tamamını kullanır: saat kesilmesin
@@ -1247,6 +1243,14 @@ struct ContentView: View {
             }
         }
         .fixedSize(horizontal: false, vertical: true)
+    }
+
+    // 5. sekme: saatin ve uygulamanın ayarları (eskiden Saatim'deki dişlide)
+    private var settingsTab: some View {
+        NavigationView {
+            WatchSettings(m: m, acc: acc, bgRev: $appBgRev, testFile: { showTest = true })
+                .navigationTitle("Ayarlar").navigationBarTitleDisplayMode(.large)
+        }.navigationViewStyle(.stack)
     }
 
     // 2. sekme: saatin kendisi
@@ -1335,6 +1339,8 @@ struct ContentView: View {
                 .tabItem { Label("Sağlık", systemImage: "heart.fill") }.tag(2)
             toolsTab.background(AppBackground(index: appBg, rev: appBgRev).ignoresSafeArea())
                 .tabItem { Label("Araçlar", systemImage: "square.grid.2x2") }.tag(3)
+            AnyView(settingsTab)
+                .tabItem { Label("Ayarlar", systemImage: "gearshape.fill") }.tag(4)
         }
         .tint(acc)
         .preferredColorScheme(Look.scheme(look))
@@ -1400,6 +1406,7 @@ struct ContentView: View {
     func openPage(_ go: String) {
         let a = go.split(separator: ":").map(String.init)
         if a.count == 2, a[0] == "tab" { tab = Int(a[1]) ?? 0; return }
+        if go == "panel:ayar" { tab = 4; return }
         if a.count == 2, a[0] == "panel" { panel = Panel(rawValue: a[1]); return }
         switch go {
         case "gallery": showGallery = true
