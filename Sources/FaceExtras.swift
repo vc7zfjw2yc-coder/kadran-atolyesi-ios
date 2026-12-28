@@ -1,0 +1,205 @@
+import SwiftUI
+
+/// "Bu kadrana ekle": fotoğrafla birebir yapılan kadranlar ek kabul etmiyordu. Artık her kadranda bağlantı, pil, adım gibi simgeler
+/// tek tek açılır; seçim yalnız o kadranındır. Boş yere kendiliğinden yerleşir, önizlemede sürüklenir. Design: Ali Kıyak
+enum FaceExtras {
+    struct Kind { let key: String, name: String, icon: String, color: Color, group: String }
+    static let kinds: [Kind] = [
+        Kind(key: "link", name: "Bağlantı", icon: "link", color: .blue, group: "baglanti"), Kind(key: "battery", name: "Pil", icon: "battery.100", color: .green, group: "pil"),
+        Kind(key: "date", name: "Tarih", icon: "calendar", color: .red, group: "ektarih"), Kind(key: "steps", name: "Adım", icon: "figure.walk", color: .green, group: "ekadim"),
+        Kind(key: "heart", name: "Nabız", icon: "heart.fill", color: .pink, group: "eknabiz"), Kind(key: "wx", name: "Hava durumu", icon: "cloud.fill", color: .blue, group: "ekhava"),
+        Kind(key: "wxshort", name: "Güncelleme saati", icon: "arrow.clockwise", color: .indigo, group: "havakisa"), Kind(key: "rain", name: "İlk yağış saati", icon: "cloud.rain.fill", color: .cyan, group: "yagmur"),
+        Kind(key: "loc", name: "Semt", icon: "location.fill", color: .blue, group: "konum"), Kind(key: "missed", name: "Cevapsız arama", icon: "phone.arrow.down.left.fill", color: .red, group: "cevapsiz"),
+        Kind(key: "tel", name: "Telefon simgesi", icon: "phone.fill", color: .green, group: "telsimge"), Kind(key: "telpil", name: "Telefonun pili", icon: "iphone", color: .gray, group: "telpil"),
+        Kind(key: "fx", name: "Döviz ve altın", icon: "turkishlirasign", color: .teal, group: "doviz"), Kind(key: "money", name: "Market ve faturalar", icon: "cart.fill", color: .green, group: "harcama"),
+        Kind(key: "note", name: "Kendi notum", icon: "note.text", color: .yellow, group: "not"),
+    ]
+    /// Öbür kadranlarda genel düğmelerle açılmayanlar
+    static let always = ["date", "steps", "heart"]
+    /// "Hepsini ekle" bunları açar (yazılı olanlar tek tek seçilir)
+    static let icons = ["link", "battery", "date", "steps", "heart", "wx", "wxshort", "missed", "tel"]
+    /// Aynı bilgi kadranın kendi çiziminde var mı
+    static func has(_ key: String, _ L: Renderer.Layout) -> Bool {
+        func live(_ t: [Int]) -> Bool { L.items.contains { ($0.kind == 5 || $0.kind == 6) && t.contains($0.type) && !($0.tag ?? "").hasPrefix("ek") } }
+        switch key {
+        case "link": return live([Renderer.typeLink])
+        case "battery": return live([DataType.battery])
+        case "date": return live([DataType.day])
+        case "steps": return live([DataType.steps])
+        case "heart": return live([DataType.heart])
+        case "wx": return live([Weather.typeTemp])
+        case "wxshort": return L.items.contains { $0.tag == "havakisa" }
+        case "loc": return live([LiveText.typeCity])
+        case "missed": return L.items.contains { $0.tag == "cevapsiz" }
+        default: return false
+        }
+    }
+    /// Seçimsiz çizilen kadranda zaten bulunanlar
+    static func present(_ s: Design, _ photo: UIImage?) -> [String] {
+        var d = s; d.extras = nil
+        return autoreleasepool { () -> [String] in let L = Renderer.layout(d, photo: photo); return kinds.map { $0.key }.filter { has($0, L) } }
+    }
+
+    /// Tarih, adım, nabız ve hava: simge + değer, boş yere
+    static func add(_ L: inout Renderer.Layout, _ s: Design, _ dropped: inout [String]) {
+        guard s.anyExtra else { return }
+        let f = Renderer.font(2, 24), t = Templates.now()
+        lazy var d = Renderer.digitSet(f, .white, .white)
+        func put(_ key: String, _ name: String, near: CGPoint, _ make: () -> [Renderer.Item]) {
+            guard s.extra(key), !has(key, L) else { return }
+            let list = make(), tag = kinds.first { $0.key == key }?.group ?? key
+            for it in list { it.tag = tag }
+            var r = CGRect.null
+            for it in list { r = r.union(Renderer.box(it)) }
+            let w = Int(ceil(r.width)), h = Int(ceil(r.height)), map = SpotMap(L, s, reserve: false)
+            var to = (x: Int(near.x) - w / 2, y: Int(near.y) - h / 2)
+            if s.offset(tag) == (0, 0) {
+                guard let p = map.find(w, h, near: near) else { dropped.append(name); return }
+                to = p
+            }
+            for it in list { it.x += to.x - Int(r.minX); it.y += to.y - Int(r.minY) }
+            L.items += list
+        }
+        func value(_ ic: Bitmap, _ type: Int, _ sample: Int) -> [Renderer.Item] {
+            [Renderer.Item(4, [ic], 0, max(0, (d.h - ic.h) / 2)), Renderer.Item(6, d.imgs, ic.w + 5, max(0, (ic.h - d.h) / 2), type: type, align: Align.left, dw: d.w, dh: d.h, sample: sample)]
+        }
+        put("date", "Tarih", near: CGPoint(x: 205, y: 40)) {
+            let ws = Renderer.wordSet(f, Renderer.days, .white)
+            return [Renderer.Item(5, ws.imgs, 0, (d.h - ws.h) / 2, type: DataType.weekday, sample: t.dow), Renderer.Item(6, d.imgs, ws.w + 2, 0, type: DataType.day, align: Align.left, dw: d.w, dh: d.h, sample: t.day)]
+        }
+        put("steps", "Adım", near: CGPoint(x: 110, y: 455)) { value(Renderer.icon(0, 26, UIColor(red: 0.45, green: 0.9, blue: 0.5, alpha: 1)), DataType.steps, 6240) }
+        put("heart", "Nabız", near: CGPoint(x: 300, y: 455)) { value(Renderer.icon(1, 26, UIColor(red: 1, green: 0.36, blue: 0.42, alpha: 1)), DataType.heart, 72) }
+        put("wx", "Hava durumu", near: CGPoint(x: 330, y: 60)) {
+            let now = UserDefaults.standard.object(forKey: "cTemp") as? Int ?? 21, z = 34, dg = Renderer.textImage(f, "°", .white), y = max(0, (z - d.h) / 2)
+            let ic = Renderer.Item(5, (0..<24).map { Weather.liveIcon($0, z) }, 0, 0, type: Weather.typeIcon, sample: WxStamp.nowSlot)
+            return [ic, Renderer.Item(6, d.imgs, z + 4 + 2 * d.w, y, type: Weather.typeTemp, align: Align.right, dw: d.w, dh: d.h, sample: now), Renderer.Item(4, [dg], z + 4 + 2 * d.w, y)]
+        }
+        guard Renderer.bare(s.template) else { return }
+        // yeri sabit ekler bir şeyin üstüne geliyorsa en yakın boş yere
+        for k in ["not", "doviz", "harcama", "telsimge"] where s.offset(k) == (0, 0) {
+            let own = L.items.filter { $0.tag == k }
+            guard !own.isEmpty else { continue }
+            var r = CGRect.null
+            for it in own { r = r.union(Renderer.box(it)) }
+            let map = SpotMap(L, s, reserve: false, skip: Set(own.map { ObjectIdentifier($0) }))
+            if map.free(r) { continue }
+            if let p = map.find(Int(ceil(r.width)), Int(ceil(r.height)), near: CGPoint(x: r.midX, y: r.midY)) {
+                for it in own { it.x += p.x - Int(r.minX); it.y += p.y - Int(r.minY) }
+            } else {
+                L.items.removeAll { $0.tag == k }
+                dropped.append(kinds.first { $0.group == k }?.name ?? k)
+            }
+        }
+        // açık zeminde beyaz yazı görünmez
+        for k in ["pil", "ektarih", "ekadim", "eknabiz", "not"] {
+            for it in L.items where it.tag == k {
+                let r = Renderer.box(it), m = AppleMissed.bgColor(L.bg, r)
+                guard 0.3 * m.0 + 0.59 * m.1 + 0.11 * m.2 > 0.62 else { continue }
+                if it.kind == 4, let meta = Renderer.batteryIcons[ObjectIdentifier(it.imgs[0])] {
+                    let b = it.imgs[0].tinted(UIColor(white: 0.1, alpha: 1))
+                    Renderer.batteryIcons[ObjectIdentifier(b)] = (meta.0, UIColor(white: 0.1, alpha: 1)); it.imgs = [b]
+                } else { it.imgs = it.imgs.map { $0.tinted(UIColor(white: 0.1, alpha: 1)) } }
+            }
+        }
+    }
+    /// 15 öğe sınırı aşılırsa sondan çıkarılacaklar
+    static let removable = [("ekhava", "Hava durumu"), ("eknabiz", "Nabız"), ("ekadim", "Adım"), ("ektarih", "Tarih")]
+}
+
+extension Design {
+    func extra(_ k: String) -> Bool { extras?[String(template)]?.contains(k) ?? false }
+    var anyExtra: Bool { !(extras?[String(template)] ?? []).isEmpty }
+    mutating func setExtra(_ k: String, _ on: Bool) {
+        var m = extras ?? [:], a = m[String(template)] ?? []
+        a.removeAll { $0 == k }; if on { a.append(k) }
+        m[String(template)] = a.isEmpty ? nil : a; extras = m.isEmpty ? nil : m
+        // daha önce "Silinen" yapıldıysa geri gelsin
+        if on, let g = FaceExtras.kinds.first(where: { $0.key == k })?.group { setHidden(g, false) }
+    }
+}
+extension Renderer {
+    /// Birebir kadranda yalnız o kadrana eklenen, öbürlerinde genel ayar geçerli
+    static func open(_ s: Design, _ key: String, _ all: Bool) -> Bool { bare(s.template) ? s.extra(key) : all }
+}
+
+/// "Kadranda görünenler › Göster" sayfasındaki kart
+struct ExtraCard: View {
+    @ObservedObject var m: Model
+    let row: (FaceExtras.Kind, Binding<Bool>) -> AnyView
+    let line: AnyView
+    let wrap: (AnyView) -> AnyView
+    @State private var have: [String] = []
+    private var bare: Bool { Renderer.bare(m.d.template) }
+    private var list: [FaceExtras.Kind] { FaceExtras.kinds.filter { (bare || FaceExtras.always.contains($0.key)) && !have.contains($0.key) } }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            if bare {
+                HStack(spacing: 10) {
+                    button("Simgelerin hepsini ekle") { for k in list where FaceExtras.icons.contains(k.key) { m.d.setExtra(k.key, true) } }
+                    if m.d.anyExtra { button("Hepsini kaldır") { m.d.extras?[String(m.d.template)] = nil } }
+                }
+            }
+            wrap(AnyView(VStack(spacing: 0) {
+                ForEach(list.indices, id: \.self) { i in
+                    if i > 0 { line }
+                    row(list[i], Binding(get: { m.d.extra(list[i].key) }, set: { v in
+                        m.d.setExtra(list[i].key, v)
+                        if v, list[i].key == "fx" { FX.fetch { m.render() } }
+                        if v, list[i].key == "telpil" { UIDevice.current.isBatteryMonitoringEnabled = true }
+                        if list[i].key == "missed" { m.missedChanged() }
+                    }))
+                }
+            }))
+            if !m.dropped.isEmpty { Text("Kadranda yer kalmadı: " + m.dropped.joined(separator: ", ") + ". Yer açmak için \"Silinen\" bölümünden bir şey kapat.").font(.caption).foregroundColor(.orange).padding(.horizontal, 6) }
+            Text("Yalnız bu kadrana eklenir ve boş yere yerleşir. Ana ekrandaki önizlemede sürükleyebilirsin.").font(.caption).foregroundColor(.gray).padding(.horizontal, 6)
+        }
+        .onAppear { look() }
+        .onChange(of: m.d.template) { _ in look() }
+    }
+    private func button(_ t: String, _ go: @escaping () -> Void) -> some View {
+        Button(action: go) { Text(t).font(.system(size: 14.5, weight: .medium)).lineLimit(1).minimumScaleFactor(0.75).foregroundColor(.uiInk).frame(maxWidth: .infinity).frame(height: 40).background(Capsule().fill(Color.tone(0.2))) }.buttonStyle(.plain)
+    }
+    private func look() {
+        let d = m.d, ph = m.photo
+        DispatchQueue.global(qos: .userInitiated).async {
+            let h = FaceExtras.present(d, ph)
+            DispatchQueue.main.async { if m.d.template == d.template { have = h } }
+        }
+    }
+}
+
+extension FaceCheck {
+    /// (-ekle): bütün kadranlarda simgelerin hepsi açık; öğe sınırı, yer kalmayanlar
+    static func extras(_ lines: inout [String], _ dir: URL) {
+        let ud = UserDefaults.standard
+        ud.set(61, forKey: "cCode"); ud.set(4, forKey: "cTemp"); ud.set("Mamak", forKey: "xCity"); ud.set(Date(), forKey: "xAt")
+        ud.set([61, 61, 3, 2, 0, 0, 0, 0, 0, 0, 0, 0], forKey: "hCodes"); ud.set([Int](repeating: 1, count: 12), forKey: "hDay"); ud.set([65, 60, 35, 20, 5, 0, 0, 0, 0, 0, 0, 0], forKey: "hPop")
+        ud.set([4, 4, 5, 6, 6, 5, 4, 3, 2, 1, 0, -1], forKey: "hTemp"); ud.set(Calendar.current.component(.hour, from: Date()), forKey: "hStart"); ud.set(-1, forKey: "dLo"); ud.set(6, forKey: "dHi")
+        ud.set(13, forKey: "xWind"); ud.set("KKD", forKey: "xWdir")
+        LiveText.building = ["Mamak", "Çankaya", "Mamak, Misket"]
+        var sheet = Bitmap(8 * 206, 5 * 252), at = 0, page = 0
+        func flush() {
+            if at == 0 { return }
+            if let jpg = UIImage(cgImage: sheet.cgImage).jpegData(compressionQuality: 0.85) { try? jpg.write(to: dir.appendingPathComponent(String(format: "zz-ek-%02d.jpg", page))) }
+            sheet = Bitmap(8 * 206, 5 * 252); at = 0; page += 1
+        }
+        // önce birebir kadranlar: asıl değişen onlar
+        let all = Gallery.all.filter { $0.template >= 100 && FaceNumber.of($0.template) != nil }
+        for t in all.filter({ Renderer.bare($0.template) }) + all.filter({ !Renderer.bare($0.template) }) {
+            autoreleasepool {
+                var d = Design(); d.template = t.template; d.showMissed = true
+                let have = FaceExtras.present(d, nil)
+                for k in FaceExtras.icons where !have.contains(k) { d.setExtra(k, true) }
+                let L = Renderer.layout(d, photo: nil), drop = Renderer.lastDropped, b = Renderer.bakeSet(L)
+                let n = L.items.filter { $0.kind != 8 && !b.contains(ObjectIdentifier($0)) }.count
+                let out = L.items.contains { let r = Renderer.box($0); return $0.kind != 8 && (r.minX < 0 || r.minY < 0 || r.maxX > CGFloat(Renderer.W) || r.maxY > CGFloat(Renderer.H)) }
+                let size = Renderer.bare(t.template) ? Renderer.buildFile(d, photo: nil).count : 0
+                lines.append("EK|\(page)-\(at)|\(FaceNumber.of(t.template) ?? 0)|\(t.name)|birebir=\(Renderer.bare(t.template))|öğe=\(n)|resim=\(FaceBuilder.lastImageCount)|bayt=\(size)|vardı=\(have.joined(separator: ","))|düşen=\(drop.joined(separator: ","))|\(out ? "TAŞTI" : "")")
+                sheet.draw(Renderer.compose(L).cgImage, CGRect(x: at % 8 * 206, y: at / 8 * 252, width: 203, height: 249)); at += 1
+                if at == 40 { flush() }
+            }
+        }
+        flush()
+    }
+}

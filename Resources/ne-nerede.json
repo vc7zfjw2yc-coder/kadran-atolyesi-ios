@@ -103,6 +103,10 @@
    "what": "Kadranda ne yazacağını seçersin.",
    "items": [
     {
+     "n": "Göster › Bu kadrana ekle",
+     "d": "Bağlantı, pil, adım, nabız gibi simgeleri yalnız o kadrana ekler. YENİ"
+    },
+    {
      "n": "Göster",
      "d": "Tarih, adım, nabız, pil, hava, cevapsız arama, semt, arabanın yeri, döviz ve market."
     },

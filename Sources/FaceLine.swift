@@ -11,7 +11,7 @@ enum FaceLine {
     static func current(_ s: Design) -> (text: String, color: UIColor)? {
         // araba kartında satır yok; yeni park yeri kadranı bir kez yeniletir
         if Gallery.name(s.template) == PicFace.car { return Car.last.map { ("Kart: \($0.place) \(Int($0.at.timeIntervalSince1970))", .white) } }
-        if LiveText.quiet(s.template) { return nil }
+        if LiveText.quiet(s.template), !s.extra("missed") { return nil }
         // canlı cevapsız kadranda hazır bekler, bu satıra yazılmaz
         // Gökyüzü hava 4: cevapsız canlıdır; canlı olamadığında sayı değişince kadran boşuna yeniden gitmesin
         if s.showMissed, MissedCalls.count > 0, !LiveText.missedOK(s), Gallery.name(s.template) != LiveSky.faceName { return (MissedCalls.text, UIColor(red: 1, green: 0.42, blue: 0.38, alpha: 1)) }

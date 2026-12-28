@@ -117,7 +117,7 @@ struct Design: Codable {
     var showTel: Bool { get { telOn ?? false } set { telOn = newValue } }
     var showMissed: Bool { get { missedOn ?? true } set { missedOn = newValue } }
     /// kadranın içine yazılı, zamanla değişen bilgiler: kadran 30 dakikada bir yeniden gönderilir
-    var liveFace: Bool { (showWxTime && !wxStamp) || showTelPil || showRain }
+    var liveFace: Bool { (showWxTime && !wxStamp) || showTelPil || showRain || extra("telpil") || extra("rain") || extra("fx") }
     var wxShortOn: Bool? = nil   // güncelleme saati yalnız sayı olarak, hava durumunun altında
     var wxShort: Bool { get { wxShortOn ?? false } set { wxShortOn = newValue } }
     var wxStampOn: Bool? = nil   // güncelleme saati kadran yüklenmeden, hava koduyla değişir (yalnız saat başı)
@@ -126,6 +126,7 @@ struct Design: Codable {
     var glass: Int? = nil       // Liquid Glass kadranlarının arka planı (nil: kendi rengi, 1…: renkler, 9: fotoğraf)
     var tallStyle: Int? = nil, tallH: Double? = nil, tallRev: Int? = nil, tallBg: Int? = nil, tallDim: Double? = nil   // Uzun rakam, Gün batımı köyü: yazı stili, yükseklik, fotoğraf değişti
     var looks: [String: Look1]? = nil   // kadran başına yazı stili ve arka plan (FaceLook)
+    var extras: [String: [String]]? = nil   // kadran başına eklenen simge ve yazılar (FaceExtras)
     var locOn: Bool? = nil      // her kadranda konum (semt) yazısı
     var showLoc: Bool { get { locOn ?? false } set { locOn = newValue } }
     var showNote: Bool { get { noteOn ?? false } set { noteOn = newValue } }
@@ -778,7 +779,7 @@ enum Renderer {
         if phone { appleFonts = true }
         defer { if phone { appleFonts = false } }
         // pil açık ama kadranda pil yüzdesi yoksa: simge + sayı ekle (diğer eklerden önce, öncelikli)
-        if s.battery && !Renderer.bare(s.template) && !L.items.contains(where: { $0.kind == 6 && $0.type == DataType.battery }) {
+        if open(s, "battery", s.battery) && !L.items.contains(where: { $0.kind == 6 && $0.type == DataType.battery }) {
             var sp = L.batSpot ?? (right: W / 2 + 40, y: H - 48)
             let firstBat = L.items.count
             let nd = digitSet(font(2, 26), .white, .white)
@@ -823,7 +824,7 @@ enum Renderer {
         if s.showWeather && !Renderer.bare(s.template) && !Gallery.hasWeather(L) && L.items.count + 3 <= 16 {
             Gallery.weatherChip(&L, right: W - 40, y: 18, size: 26)
         }
-        if s.showLink && !Renderer.bare(s.template) && !L.items.contains(where: { $0.type == typeLink }) {
+        if open(s, "link", s.showLink) && !L.items.contains(where: { $0.type == typeLink }) {
             let ic = linkIcons()
             // başka öğenin üstüne binecekse en yakın boş yere; hiç yer yoksa konmaz
             var at: (x: Int, y: Int)? = (56, 30)
@@ -840,20 +841,20 @@ enum Renderer {
             it.tag = "sayac"
             L.items.append(it)
         }
-        if s.showNote, let t = s.noteText?.trimmingCharacters(in: .whitespaces), !t.isEmpty, !Renderer.bare(s.template) {
+        if open(s, "note", s.showNote), let t = s.noteText?.trimmingCharacters(in: .whitespaces), !t.isEmpty {
             let img = textImage(font(2, 22), t, .white)
             let it = Item(4, [img], W / 2 - img.w / 2, 46)
             it.tag = "not"
             L.items.append(it)
         }
-        if s.showFx, !Renderer.bare(s.template) {
+        if open(s, "fx", s.showFx) {
             let t = UserDefaults.standard.string(forKey: "fxText") ?? "Kurlar alınamadı"
             let img = textImage(font(2, 20), t, UIColor(red: 1, green: 0.85, blue: 0.4, alpha: 1))
             let it = Item(4, [img], W / 2 - img.w / 2, H - 96)
             it.tag = "doviz"
             L.items.append(it)
         }
-        if s.showMoney, !Renderer.bare(s.template) {
+        if open(s, "money", s.showMoney) {
             let lines = Money.faceLines()
             var y = H - (s.showFx ? 126 : 96) - max(0, lines.count - 1) * 26
             for (t, c) in lines {
@@ -919,7 +920,7 @@ enum Renderer {
         LiveText.addMissed(&L, s)
         AppleMissed.add(&L, s)   // Apple tarzı kadranlar: boş bir yer bulunursa
         // telefon simgesi: saatin sağdaki alt tuşunun hizasında (dokunma yok, tuşun yerini gösterir)
-        if s.showTel, !Renderer.bare(s.template) {
+        if open(s, "tel", s.showTel) {
             let b = Bitmap(38, 38)
             b.ctx.setFillColor(UIColor(red: 0.19, green: 0.82, blue: 0.35, alpha: 1).cgColor)
             b.ctx.fillEllipse(in: CGRect(x: 1, y: 1, width: 36, height: 36))
@@ -929,7 +930,7 @@ enum Renderer {
             L.items.append(it)
         }
         // konum (semt): her kadranda; zaten konum yazan kadranlarda iki kez yazılmaz
-        if s.showLoc, !Renderer.bare(s.template), !Renderer.hasOwnCity(s.template) {
+        if open(s, "loc", s.showLoc), bare(s.template) ? !FaceExtras.has("loc", L) : !Renderer.hasOwnCity(s.template) {
             let city = UserDefaults.standard.string(forKey: "xCity") ?? ""
             let cf = font(2, 20 * CGFloat(s.size("konum"))), cc = UIColor(red: 0.55, green: 0.8, blue: 1, alpha: 1)
             if let it = LiveText.cityItem(L, s, cf, cc) { L.items.append(it) } else {
@@ -941,7 +942,7 @@ enum Renderer {
             }
         }
         // telefonun pili ve ilk yağış saati: boş bir satıra yerleşir
-        if s.showTelPil, !Renderer.bare(s.template) {
+        if open(s, "telpil", s.showTelPil) {
             UIDevice.current.isBatteryMonitoringEnabled = true
             let lv = Int((UIDevice.current.batteryLevel * 100).rounded())
             let st = UIDevice.current.batteryState
@@ -953,7 +954,7 @@ enum Renderer {
             it.tag = "telpil"
             L.items.append(it)
         }
-        if s.showRain, !Renderer.bare(s.template) {
+        if open(s, "rain", s.showRain) {
             let r = Renderer.rainText()
             let img = textImage(font(2, 18 * CGFloat(s.size("yagmur"))), r.0, r.1 ? UIColor(red: 0.55, green: 0.8, blue: 1, alpha: 1) : UIColor(white: 1, alpha: 0.55))
             let spot = Renderer.freeSpot(L, img.w, img.h, prefY: H - 100)
@@ -970,6 +971,7 @@ enum Renderer {
                 L.items.append(it)
             }
         }
+        FaceExtras.add(&L, s, &dropped)
         // pil simgeleri canlı göstergeye: saatte pil seviyesine göre dolar (öğe sayısı değişmez)
         for (i, it) in L.items.enumerated() where it.kind == 4 {
             guard let meta = batteryIcons[ObjectIdentifier(it.imgs[0])] else { continue }
@@ -1058,6 +1060,7 @@ enum Renderer {
                 L.items = full.filter { $0.tag != "cevapsiz" }
             }
         }
+        for (g, n) in FaceExtras.removable where cnt() > 15 && L.items.contains(where: { $0.tag == g }) { L.items.removeAll { $0.tag == g }; dropped.append(n) }
         if cnt() > 15, L.items.contains(where: { $0.kind == 5 && $0.type == typeLink }) { L.items.removeAll { $0.kind == 5 && $0.type == typeLink }; dropped.append("Bağlantı simgesi") }
         if cnt() > 15, L.items.contains(where: { $0.tag == "havasaat" }) { L.items.removeAll { $0.tag == "havasaat" }; dropped.append("Hava güncellendi") }
         if cnt() > 15, L.items.contains(where: { $0.tag == "havakisa" }) { L.items.removeAll { $0.tag == "havakisa" }; dropped.append("Hava saati") }
@@ -1285,7 +1288,7 @@ enum Renderer {
             if gs[m.0] == nil { gs[m.0] = Group(key: m.0, name: m.1, rect: b, items: [it]); order.append(m.0) }
             else { gs[m.0]!.items.append(it); gs[m.0]!.rect = gs[m.0]!.rect.union(b) }
         }
-        let tagNames = ["sayac": "Sayaç", "not": "Not", "doviz": "Döviz ve altın", "harcama": "Market ve fatura", "namaz": "Namaz vakti", "vardiya": "Vardiya", "havasaat": "Hava saati", "havakisa": "Hava saati (kısa)", "konum": "Konum", "sabit_konum": "Konum", "cevapsiz": "Cevapsız", "telsimge": "Telefon simgesi", "telpil": "Telefon pili", "yagmur": "Yağmur saati", "halka": "Halkalar", "dijital": "Dijital saat", "pil": "Pil", "kart": "Adım kartı", "sabit_hava": "Hava", "sabit_halka": "Halkalar", "sabit_pil": "Pil halkası"]
+        let tagNames = ["sayac": "Sayaç", "not": "Not", "doviz": "Döviz ve altın", "harcama": "Market ve fatura", "namaz": "Namaz vakti", "vardiya": "Vardiya", "havasaat": "Hava saati", "havakisa": "Hava saati (kısa)", "ektarih": "Tarih", "ekadim": "Adım", "eknabiz": "Nabız", "ekhava": "Hava", "konum": "Konum", "sabit_konum": "Konum", "cevapsiz": "Cevapsız", "telsimge": "Telefon simgesi", "telpil": "Telefon pili", "yagmur": "Yağmur saati", "halka": "Halkalar", "dijital": "Dijital saat", "pil": "Pil", "kart": "Adım kartı", "sabit_hava": "Hava", "sabit_halka": "Halkalar", "sabit_pil": "Pil halkası"]
         for it in L.items {
             guard let tg = it.tag, tg != FaceAlert.tag else { continue }
             if gs[tg] != nil { gs[tg]!.items.append(it); gs[tg]!.rect = gs[tg]!.rect.union(box(it)); continue }

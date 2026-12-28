@@ -61,7 +61,7 @@ enum LiveText {
     /// Cevapsız aramayı hiç göstermeyen kadranlar: arama gelince kadran boşuna yüklenmesin (gece de uyandırmasın)
     static func quiet(_ t: Int) -> Bool { let n = Gallery.name(t) ?? ""; return NightClock.names.contains(n) || PicFace.names.contains(n) || n == DinFace.sky || TallFace.list.contains(n) || StripeFace.list.contains(n) || n == AIFace.name || n == AIFace.dual || n == TopoFace.name || n == PeakFace.name || n == RainModular.name }
     static func missedOK(_ s: Design) -> Bool {
-        !quiet(s.template) && on && s.showMissed && !s.showWxTime && FaceLine.note == nil && !(Car.onFaceOn && Car.fresh && Car.text != nil)
+        (!quiet(s.template) || s.extra("missed")) && on && s.showMissed && (!s.showWxTime || Renderer.bare(s.template)) && FaceLine.note == nil && !(Car.onFaceOn && Car.fresh && Car.text != nil)
             && ud.object(forKey: "missedNoRoom") as? Int != s.template && ![97, 98, 99].contains(s.template)
     }
     /// Onlar basamağı hep 1 (boş resim), birler basamağı cevapsız (0: yok, 6…9: 1…4+).
@@ -141,7 +141,7 @@ enum LiveText {
     }
 
     static func addMissed(_ L: inout Renderer.Layout, _ s: Design) {
-        guard missedOK(s), !Renderer.bare(s.template), !L.items.contains(where: { $0.tag == "cevapsiz" }) else { return }
+        guard missedOK(s), Renderer.open(s, "missed", true), !L.items.contains(where: { $0.tag == "cevapsiz" }) else { return }
         let W = FaceBuilder.W, f = Renderer.font(2, 20 * CGFloat(s.size("havasaat")))
         let red = UIColor(red: 1, green: 0.42, blue: 0.38, alpha: 1)
         let a = Renderer.wordSet(f, (1...4).map { "\u{260E}\u{FE0E} \($0)" + ($0 == 4 ? "+" : "") }, red)

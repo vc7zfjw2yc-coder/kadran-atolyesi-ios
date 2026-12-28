@@ -86,6 +86,15 @@ extension ContentView {
         if (Gallery.name(m.d.template) ?? "").hasPrefix("Meşhur yer") { landmarkCard }
         if Glass.isGlass(m.d.template), !Glass.scenes.contains(Gallery.name(m.d.template) ?? "") { glassCard }
         VStack(alignment: .leading, spacing: 10) {
+            group("Bu kadrana ekle")
+            ExtraCard(m: m, row: { k, on in tg(k.icon, k.color, k.name, on) }, line: AnyView(line), wrap: { v in card { v } })
+        }
+        if Renderer.bare(m.d.template) { AnyView(DisclosureGroup("Öbür kadranların ayarı") { AnyView(commonCards) }.tint(ContentView.violet)) } else { AnyView(commonCards) }
+        Text("Kalabalık kadranlarda hepsi birden açıkken saat siyah ekranda kalabilir; öyle olursa birini kapat.")
+            .font(.caption).foregroundColor(.gray).padding(.horizontal, 6)
+    }
+    @ViewBuilder private var commonCards: some View {
+        VStack(alignment: .leading, spacing: 10) {
             group("Temel")
             baseCard
             group("Hava")
@@ -99,8 +108,6 @@ extension ContentView {
             group("Para")
             moneyCard
         }
-        Text("Kalabalık kadranlarda hepsi birden açıkken saat siyah ekranda kalabilir; öyle olursa birini kapat.")
-            .font(.caption).foregroundColor(.gray).padding(.horizontal, 6)
     }
 
     var landmarkCard: AnyView { AnyView(landmarkCardBody) }
