@@ -74,8 +74,9 @@ enum HideTimer {
             return b
         }
         let ten = (0..<10).map { glyph($0) }
-        var a = [Renderer.Item(6, (0..<10).map { ten[9 - $0] }, s1, top, type: 14, align: Align.left, dw: w, dh: h, sample: sec, pad2: true),
-                 Renderer.Item(6, (0..<10).map { glyph($0 < 6 ? 5 - $0 : nil, 2 * w) }, s1, top, type: 14, align: Align.left, dw: 2 * w, dh: h, sample: sec, pad2: true),
+        let units: [Bitmap] = Array(ten.reversed()), tens: [Bitmap] = (0..<10).map { (i: Int) -> Bitmap in glyph(i < 6 ? 5 - i : nil, 2 * w) }
+        var a: [Renderer.Item] = [Renderer.Item(6, units, s1, top, type: 14, align: Align.left, dw: w, dh: h, sample: sec, pad2: true),
+                 Renderer.Item(6, tens, s1, top, type: 14, align: Align.left, dw: 2 * w, dh: h, sample: sec, pad2: true),
                  Renderer.Item(6, ten, m1 + 2 * w, top, type: LiveText.typeMissed, align: Align.right, dw: w, dh: h, sample: 12)]
         // açık örtü: ad ve saniyenin sağa taşan ikinci hanesini kapatan zemin
         let list = names(), spill = CGRect(x: s1 + 2 * w, y: top, width: 2 * w, height: h)
@@ -99,7 +100,10 @@ enum HideTimer {
         for x in [0, half] {
             let r = CGRect(x: x, y: box.y, width: half, height: box.h), shut = Gallery.crop(old, r), o = open.map { Gallery.crop($0, r) }
             // 9 bitti, 8'den aşağı adlar, kalanı kapalı
-            let it = Renderer.Item(6, (0..<10).map { k in k == over ? o[list.count] : over - 1 - k < list.count ? o[over - 1 - k] : shut }, x, box.y, type: LiveText.typeCity, align: Align.left, dw: half, dh: box.h, sample: show ?? now)
+            var all = [Bitmap](repeating: shut, count: 10)
+            all[over] = o[list.count]
+            for k in list.indices { all[over - 1 - k] = o[k] }
+            let it = Renderer.Item(6, all, x, box.y, type: LiveText.typeCity, align: Align.left, dw: half, dh: box.h, sample: show ?? now)
             it.tag = tag; a.append(it)
         }
         for it in a { it.tag = tag }
