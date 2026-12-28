@@ -3,13 +3,15 @@ import UIKit
 
 /// Yüklemesiz geri sayım (Ali'nin isteği, 28.12.2026): sayaç, kadranın alt bölümünün altında gizli durur. Üstünü iki parça örter;
 /// parçaların resmini tür 21 sayısı seçer (semt adını seçen sayı), dakikayı tür 20 gösterir, saniyeyi saat kendi sayar.
-/// Başlatınca, her dakikada ve bitince yalnız küçük hava paketi gider, "Yükseltiliyor" çıkmaz. Şimdilik yalnız Gece dağı:
-/// benzer yol 24.12.2026'da Hava ekranı'nda saati hazır kadranına düşürmüştü. Design: Ali Kıyak
+/// Başlatınca, her dakikada ve bitince yalnız küçük hava paketi gider, "Yükseltiliyor" çıkmaz. Gece dağı'nda saatte denendi (29.12.2026).
+/// Öbür kadranlarda sayaç en boş yere küçük bir şerit olarak konur (HideStrip). Design: Ali Kıyak
 enum HideTimer {
-    static let hosts: Set<String> = [PeakFace.name], tag = "sabit_sayac", most = 5, cityMax = 2, over = 9
+    static let tag = "sabit_sayac", most = 5, cityMax = 2, over = 9
     private static var ud: UserDefaults { .standard }
     static var on: Bool { get { ud.bool(forKey: "hideTimer") } set { ud.set(newValue, forKey: "hideTimer") } }
-    static func wanted(_ t: Int) -> Bool { on && hosts.contains(Gallery.name(t) ?? "") }
+    /// Aynı komutu başka iş için kullanan kadranlar
+    static func apart(_ t: Int) -> Bool { let n = Gallery.name(t) ?? ""; return n == LiveSky.faceName || n == AIFace.dual || PicFace.names.contains(n) || [97, 98, 99].contains(t) }
+    static func wanted(_ t: Int) -> Bool { on && !apart(t) }
     /// Saatteki kadranda hazır mı
     static var ready: Bool { on && LiveText.onFace.timer }
     /// Süren geri sayım bu yolla mı gösteriliyor
@@ -59,6 +61,7 @@ enum HideTimer {
 
     static func embed(_ L: inout Renderer.Layout, _ s: Design) -> Bool {
         guard wanted(s.template) else { return true }
+        if Gallery.name(s.template) != PeakFace.name { return HideStrip.embed(&L, s) }
         func count() -> Int { let b = Renderer.bakeSet(L); return L.items.filter { $0.kind != 8 && !b.contains(ObjectIdentifier($0)) }.count }
         let before = L.items
         // yer yoksa önce hava saati tek parçaya iner, yetmezse semt adı çizili olur (yer değişince kadran bir kez yenilenir)
@@ -135,9 +138,9 @@ enum HideTimer {
         return true
     }
     /// Son çizimde sayaca yer açmak için kadrandan kaç öğe kaldırılmalı
-    static var extra = 0
+    static var extra: Int { get { slotOf("extra") as? Int ?? 0 } set { put("extra", newValue) } }
     /// Son çizimde sayaca yer açmak için konmayan öğeler
-    static var cut: [String] = []
+    static var cut: [String] { get { slotOf("cut") as? [String] ?? [] } set { put("cut", newValue) } }
     /// Çok koyu tonları yumuşakça siyaha indirir; dağ ve yazılar aynı kalır
     private static func sink(_ b: Bitmap) {
         guard let d = b.ctx.data else { return }
@@ -158,7 +161,9 @@ enum HideTimer {
         if moved { Timers.list = a }
     }
     /// Önizleme ve denetim: örtünün hangi resmi görünsün
-    static var show: Int?
+    static var show: Int? { get { slotOf("show") as? Int } set { put("show", newValue) } }
+    private static func slotOf(_ k: String) -> Any? { Thread.current.threadDictionary["gizli." + k] }
+    private static func put(_ k: String, _ v: Any?) { if let v = v { Thread.current.threadDictionary["gizli." + k] = v } else { Thread.current.threadDictionary.removeObject(forKey: "gizli." + k) } }
     /// Çizilmekte olan kadran (başka iş parçacığında çizilen küçük resimler karışmasın diye iş parçacığına yazılır)
     static var drawing: Int? {
         get { Thread.current.threadDictionary["gizliKadran"] as? Int }
@@ -187,6 +192,7 @@ struct HideTimerRow: View {
     @State private var note = ""
     @State private var pic: UIImage?
     @State private var tight = 0
+    private var face: String { Gallery.name(m.d.template) ?? "Bu" }
     @State private var gone: [String] = []
     private var set: Bool { m.busy ? false : LiveText.onFace.timer }
     var body: some View {
@@ -194,35 +200,34 @@ struct HideTimerRow: View {
             Toggle(isOn: $on) {
                 VStack(alignment: .leading, spacing: 3) {
                     Text("Yüklemesiz sayaç").font(.system(size: 16, weight: .semibold))
-                    Text("Sayaç kadranının içinde açılır, \"Yükseltiliyor\" ekranı çıkmaz. Deneme: şimdilik yalnız Gece dağı kadranında.").font(.footnote).foregroundColor(.gray).fixedSize(horizontal: false, vertical: true)
+                    Text("Sayaç kadranının içinde açılır, \"Yükseltiliyor\" ekranı çıkmaz. Seçili kadranında, en boş yerde durur.").font(.footnote).foregroundColor(.gray).fixedSize(horizontal: false, vertical: true)
                 }
             }.tint(ContentView.violet).onChange(of: on) { v in HideTimer.on = v; note = ""; draw() }
             if on {
                 HStack(alignment: .top, spacing: 14) {
                     ZStack { Color.black; if let p = pic { Image(uiImage: p).resizable() } }.frame(width: 92, height: 112).clipShape(RoundedRectangle(cornerRadius: 19))
                     VStack(alignment: .leading, spacing: 8) {
-                        if tight > 0 { Text("Sayaca yer yok. Gece dağı kadranından \(tight) öğe kaldır (bağlantı, adım, nabız gibi), sonra yeniden gönder.").font(.footnote.weight(.semibold)).foregroundColor(.red).fixedSize(horizontal: false, vertical: true) }
+                        if tight > 0 { Text("\(face) kadranında sayaca yer yok. Sayaçlar eskisi gibi yüklenerek açılır.").font(.footnote.weight(.semibold)).foregroundColor(.red).fixedSize(horizontal: false, vertical: true) }
                         if !gone.isEmpty { Text("Yer açmak için bu kadrandan çıkarıldı: " + gone.joined(separator: ", ") + ". Yüklemesiz sayacı kapatınca geri gelir.").font(.footnote).foregroundColor(.orange).fixedSize(horizontal: false, vertical: true) }
-                        Text(set ? "Kadranında hazır. Sayacı ya da Pomodoro'yu başlat." : "Henüz saatte yok. Gece dağı kadranını bir kez gönder, sonra sayaçlar yüklemeden açılır.").font(.footnote).foregroundColor(.uiInk).fixedSize(horizontal: false, vertical: true)
-                        Button(set ? "Kadranı yeniden gönder" : "Gece dağı'nı gönder") {
+                        if tight == 0 { Text(set ? "Kadranında hazır. Sayacı ya da Pomodoro'yu başlat." : "Henüz saatte yok. \(face) kadranını bir kez gönder, sonra sayaçlar yüklemeden açılır.").font(.footnote).foregroundColor(.uiInk).fixedSize(horizontal: false, vertical: true) }
+                        if tight == 0 { Button(set ? "Kadranı yeniden gönder" : "Kadranı gönder") {
                             guard !Coach.active else { note = "Önce çalışan sayacı durdur."; return }
-                            guard let t = Gallery.all.first(where: { $0.name == PeakFace.name })?.template else { return }
-                            m.d.template = t; m.send(); note = "Gönderiliyor…"
-                        }.font(.system(size: 15, weight: .semibold)).tint(ContentView.violet).disabled(m.busy)
+                            m.send(); note = "Gönderiliyor…"
+                        }.font(.system(size: 15, weight: .semibold)).tint(ContentView.violet).disabled(m.busy) }
                         if !note.isEmpty { Text(m.busy ? note : m.status).font(.footnote).foregroundColor(.orange) }
                     }
                 }
-                Text("Bitiş tam dakikaya yuvarlanır, en çok 1 dakika uzar. Dakikayı telefon yollar, telefon yakında dursun. Yeni sayaç eklersen adının görünmesi için kadranı yeniden gönder. Saat hazır bir kadrana düşerse bunu kapatıp kadranını yeniden gönder.").font(.footnote).foregroundColor(.gray).fixedSize(horizontal: false, vertical: true)
+                Text("Bitiş tam dakikaya yuvarlanır, en çok 1 dakika uzar. Dakikayı telefon yollar, telefon yakında dursun. Yeni sayaç eklersen adının görünmesi için kadranı yeniden gönder. Açıkken kadranda cevapsız arama sayısı görünmez. Saat hazır bir kadrana düşerse bunu kapatıp kadranını yeniden gönder.").font(.footnote).foregroundColor(.gray).fixedSize(horizontal: false, vertical: true)
             }
         }.onAppear { draw() }
     }
     private func draw() {
-        guard on, let t = Gallery.all.first(where: { $0.name == PeakFace.name })?.template else { return }
+        guard on else { return }
         DispatchQueue.main.async {
-            var d = m.d; d.template = t
+            let d = m.d
             HideTimer.show = HideTimer.over - 1
             pic = UIImage(cgImage: Renderer.compose(Renderer.layout(d, photo: m.photo)).cgImage)
-            tight = max(0, HideTimer.extra); gone = HideTimer.cut
+            tight = HideTimer.apart(d.template) ? 1 : max(0, HideTimer.extra); gone = HideTimer.cut
             HideTimer.show = nil
         }
     }

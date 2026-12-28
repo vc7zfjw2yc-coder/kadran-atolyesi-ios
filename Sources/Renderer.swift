@@ -1692,7 +1692,7 @@ enum Renderer {
             if ids == nil {
                 ids = it.imgs.map { bm -> Int in
                     // Gökyüzü hava 4 parçaları hazır renklerle gelir, dokunulmaz. Saydamlıklı biçim şart: saat 16 bitlik canlı resmi göstermedi
-                    let skyTile = it.tag == LiveSky.tag || it.tag == AIFace.dualTag || it.tag == HideTimer.tag
+                    let skyTile = it.tag == LiveSky.tag || it.tag == AIFace.dualTag || (it.tag == HideTimer.tag && it.dh > 200)
                     var im = bm.faceImage(alpha: true)
                     if (qItems || liveSky) && it.kind != 8 && !skyTile { im = quantItem(im) }
                     if it.kind == 8 { im.raw = true; im.dither = 0 }
