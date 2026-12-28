@@ -19,7 +19,7 @@ enum CountFace {
         let W = Renderer.W, H = Renderer.H, b = Bitmap(W, H), c = b.ctx
         c.setFillColor(UIColor.black.cgColor); c.fill(CGRect(x: 0, y: 0, width: W, height: H))
         // dıştaki ince ışık
-        for (i, v) in [14, 24, 36, 48].enumerated() { let r = R + 8 - CGFloat(i) * 2; Draw.dot(c, cx, cy, r, r, Draw.rgb(v, v, v + 1)) }
+        for (i, v) in ([14, 24, 36, 48] as [CGFloat]).enumerated() { let r = R + 8 - CGFloat(i) * 2; Draw.dot(c, cx, cy, r, r, Draw.rgb(v, v, v + 1)) }
         Draw.dot(c, cx, cy, R, R, Draw.rgb(29, 33, 40)); Draw.dot(c, cx, cy, 124, 124, disc)
         ticks(c, cx, cy, 0..<120) { _ in Draw.rgb(74, 78, 84) }
         return b
