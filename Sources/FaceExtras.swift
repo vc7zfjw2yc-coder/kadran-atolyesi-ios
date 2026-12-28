@@ -13,6 +13,7 @@ enum FaceExtras {
         Kind(key: "loc", name: "Semt", icon: "location.fill", color: .blue, group: "konum"), Kind(key: "missed", name: "Cevapsız arama", icon: "phone.arrow.down.left.fill", color: .red, group: "cevapsiz"),
         Kind(key: "tel", name: "Telefon simgesi", icon: "phone.fill", color: .green, group: "telsimge"), Kind(key: "telpil", name: "Telefonun pili", icon: "iphone", color: .gray, group: "telpil"),
         Kind(key: "fx", name: "Döviz ve altın", icon: "turkishlirasign", color: .teal, group: "doviz"), Kind(key: "money", name: "Market ve faturalar", icon: "cart.fill", color: .green, group: "harcama"),
+        Kind(key: "digi", name: "Dijital saat", icon: "clock.fill", color: .orange, group: "dijital"),
         Kind(key: "note", name: "Kendi notum", icon: "note.text", color: .yellow, group: "not"),
     ]
     /// Öbür kadranlarda genel düğmelerle açılmayanlar
@@ -33,6 +34,7 @@ enum FaceExtras {
         case "wxshort": return L.items.contains { $0.tag == "havakisa" }
         case "loc": return live([LiveText.typeCity])
         case "missed": return L.items.contains { $0.tag == "cevapsiz" }
+        case "digi": return L.items.contains { $0.kind == 6 && $0.type == DataType.hour }   // "Tek rakam"daki gezen rakam sayılmaz
         default: return false
         }
     }
@@ -82,6 +84,12 @@ enum FaceExtras {
             return [Renderer.Item(5, ws.imgs, 0, 0, type: Weather.typeIcon, sample: WxStamp.nowSlot)]
         }
         guard Renderer.bare(s.template) else { return }
+        put("digi", "Dijital saat", near: CGPoint(x: 205, y: 372)) {
+            let c = s.digiColor.map { Renderer.pal($0) } ?? .white, ck = Gallery.clk(s.digiFont ?? 2, Int(44 * s.size("dijital")), Renderer.W - 40, c, c)
+            var tmp = Renderer.Layout(bg: L.bg)
+            Templates.hhmm(&tmp, ck, 0, 0)
+            return tmp.items
+        }
         // yeri sabit ekler bir şeyin üstüne geliyorsa en yakın boş yere
         for k in ["not", "doviz", "harcama", "telsimge"] where s.offset(k) == (0, 0) {
             let own = L.items.filter { $0.tag == k }
@@ -98,9 +106,10 @@ enum FaceExtras {
             }
         }
         // açık zeminde beyaz yazı görünmez
-        for k in ["pil", "ektarih", "ekadim", "eknabiz", "ekhava", "ekyazi", "not"] {
+        for k in ["pil", "ektarih", "ekadim", "eknabiz", "ekhava", "ekyazi", "dijital", "not"] {
             for it in L.items where it.tag == k && !(k == "ekhava" && it.kind == 5) {
                 let r = Renderer.box(it), m = AppleMissed.bgColor(L.bg, r)
+                if k == "dijital", s.digiColor != nil { continue }
                 if k == "not", s.noteColor != nil { continue }   // rengini kendisi seçti
                 guard 0.3 * m.0 + 0.59 * m.1 + 0.11 * m.2 > 0.62 else { continue }
                 if it.kind == 4, let meta = Renderer.batteryIcons[ObjectIdentifier(it.imgs[0])] {
@@ -111,7 +120,7 @@ enum FaceExtras {
         }
     }
     /// 15 öğe sınırı aşılırsa sondan çıkarılacaklar
-    static let removable = [("ekyazi", "Hava yazısı"), ("ekhava", "Hava durumu"), ("eknabiz", "Nabız"), ("ekadim", "Adım"), ("ektarih", "Tarih")]
+    static let removable = [("ekyazi", "Hava yazısı"), ("ekhava", "Hava durumu"), ("eknabiz", "Nabız"), ("ekadim", "Adım"), ("ektarih", "Tarih"), ("dijital", "Dijital saat")]
 }
 
 extension Design {
@@ -203,7 +212,7 @@ extension FaceCheck {
             autoreleasepool {
                 var d = Design(); d.template = t.template; d.showMissed = true
                 let have = FaceExtras.present(d, nil)
-                for k in FaceExtras.icons where !have.contains(k) { d.setExtra(k, true) }
+                for k in FaceExtras.icons + (quick ? ["digi", "wxtext", "loc"] : ["digi"]) where !have.contains(k) { d.setExtra(k, true) }
                 let L = Renderer.layout(d, photo: nil), drop = Renderer.lastDropped, b = Renderer.bakeSet(L)
                 let n = L.items.filter { $0.kind != 8 && !b.contains(ObjectIdentifier($0)) }.count
                 let out = L.items.contains { let r = Renderer.box($0); return $0.kind != 8 && (r.minX < 0 || r.minY < 0 || r.maxX > CGFloat(Renderer.W) || r.maxY > CGFloat(Renderer.H)) }

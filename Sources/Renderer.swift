@@ -829,7 +829,7 @@ enum Renderer {
             let before = L.items.count
             Templates.hhmm(&L, ck, x0, y0)
             for it in L.items[before...] { it.tag = "dijital" }
-        }
+        } else if s.digiOn == true && !Renderer.bare(s.template) { dropped.append("Dijital saat") }
         if s.showWeather && !Renderer.bare(s.template) && !Gallery.hasWeather(L) && L.items.count + 3 <= 16 {
             Gallery.weatherChip(&L, right: W - 40, y: 18, size: 26)
         }

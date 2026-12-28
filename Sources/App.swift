@@ -1519,15 +1519,18 @@ struct ContentView: View {
             section("Boyut")
             sizeRow("adim", "Boyut")
         case 5:
-            Toggle("Dijital saat ekle", isOn: Binding(get: { m.d.digiOn ?? false }, set: { m.d.digiOn = $0 })).tint(acc)
-            if m.d.digiOn == true {
+            let bare = Renderer.bare(m.d.template), on = bare ? m.d.extra("digi") : m.d.digiOn == true
+            // birebir kadranlarda seçim yalnız o kadranındır
+            Toggle("Dijital saat ekle", isOn: Binding(get: { on }, set: { v in if bare { m.d.setExtra("digi", v) } else { m.d.digiOn = v } })).tint(acc)
+            if on {
                 section("Yazı tipi")
                 chips(["Yarı kalın", "Kalın", "İnce", "Dar"], [2, 1, 3, 0].firstIndex(of: m.d.digiFont ?? 2) ?? 0) { m.d.digiFont = [2, 1, 3, 0][$0] }
                 section("Renk")
                 colorRow(Renderer.linkColors, m.d.digiColor ?? 1, 36) { m.d.digiColor = $0 }
                 section("Boyut")
                 sizeRow("dijital", "Boyut")
-                if m.itemCount > 16 { Text("Bu kadranda yer kalmadı; dijital saat eklenemiyor. Birkaç öğeyi \"Kadranda görünenler\" sayfasının \"Silinen\" bölümünden kaldır.").font(.footnote).foregroundColor(.orange) }
+                if m.dropped.contains("Dijital saat") { Text("Bu kadranda yer kalmadı; dijital saat eklenemiyor. \"Silinen\" bölümünden birkaç öğeyi kaldır ya da saati küçült.").font(.footnote).foregroundColor(.orange) }
+                else if !m.allGroups.contains(where: { $0.0 == "dijital" }) { Text("Bu kadranda dijital saat zaten var.").font(.footnote).foregroundColor(.orange) }
                 Text("Önizlemede sürükleyerek istediğin yere koy. Her kadranda yeri ayrı saklanır.").font(.footnote).foregroundColor(.gray)
             }
         default:
