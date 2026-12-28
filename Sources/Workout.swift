@@ -333,16 +333,19 @@ struct WorkoutDetail: View {
     let w: Workout
     @Environment(\.dismiss) private var dismiss
     @State private var ask = false
+    @State private var share = false
     var body: some View {
         ScrollView {
             VStack(spacing: 12) {
                 if w.points.count > 1 { RouteMap(points: w.points).frame(height: 360).clipShape(RoundedRectangle(cornerRadius: 20)) }
                 Numbers(w: w, now: Date()).padding(14).background(RoundedRectangle(cornerRadius: 20).fill(ContentView.cardFill))
+                Button { share = true } label: { Label("Paylaş", systemImage: "square.and.arrow.up") }.buttonStyle(Pill(fill: ContentView.violet))
                 Button("Kaydı sil") { ask = true }.buttonStyle(Pill(fill: Color(red: 0.75, green: 0.22, blue: 0.25)))
             }.padding(18)
         }
         .background(Color.uiPage.ignoresSafeArea())
         .navigationTitle(w.name + ", " + WorkoutPage.day(w.start)).navigationBarTitleDisplayMode(.inline)
+        .sheet(isPresented: $share) { WorkoutSharePage(w: w) }
         .confirmationDialog("Bu kayıt silinsin mi?", isPresented: $ask, titleVisibility: .visible) {
             Button("Sil", role: .destructive) { WorkoutLog.all = WorkoutLog.all.filter { $0.id != w.id }; WorkoutTracker.shared.note = "Kayıt silindi."; dismiss() }
         }
