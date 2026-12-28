@@ -34,9 +34,9 @@ enum PicFace {
     private static func round(_ w: UIFont.Weight, _ cap: CGFloat) -> UIFont {
         func f(_ z: CGFloat) -> UIFont {
             let u = UIFont.systemFont(ofSize: z, weight: w)
-            return FaceLook.fit(u.fontDescriptor.withDesign(.rounded).map { UIFont(descriptor: $0, size: z) } ?? u)
+            return u.fontDescriptor.withDesign(.rounded).map { UIFont(descriptor: $0, size: z) } ?? u
         }
-        return f(cap * 100 / f(100).capHeight)
+        return FaceLook.fit(f(cap * 100 / f(100).capHeight))
     }
     private static func font(_ w: UIFont.Weight, _ cap: CGFloat) -> UIFont { UltraFace.font(w, cap) }
     private static let gray = Draw.rgb(154, 160, 173)

@@ -91,8 +91,8 @@ enum FaceExtras {
             }
         }
         // açık zeminde beyaz yazı görünmez
-        for k in ["pil", "ektarih", "ekadim", "eknabiz", "not"] {
-            for it in L.items where it.tag == k {
+        for k in ["pil", "ektarih", "ekadim", "eknabiz", "ekhava", "not"] {
+            for it in L.items where it.tag == k && !(k == "ekhava" && it.kind == 5) {
                 let r = Renderer.box(it), m = AppleMissed.bgColor(L.bg, r)
                 guard 0.3 * m.0 + 0.59 * m.1 + 0.11 * m.2 > 0.62 else { continue }
                 if it.kind == 4, let meta = Renderer.batteryIcons[ObjectIdentifier(it.imgs[0])] {

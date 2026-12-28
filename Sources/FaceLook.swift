@@ -53,7 +53,7 @@ enum FaceLook {
     static func fit(_ f: UIFont) -> UIFont {
         guard let i = now?.look.font, i > 0, let g = make(i, f.pointSize, weight(f)), g.capHeight > 0 else { return f }
         var k = f.capHeight / g.capHeight
-        for t in ["0", "MAKNE", "ankesr", ":"] {
+        for t in ["0", "MAKNE", "ankesr"] {   // iki nokta sayılmaz: "Dijital" yazıda her harf eşit genişlikte
             let a = Renderer.advance(f, t), b = Renderer.advance(g, t) * k
             if b > a, b > 0 { k *= a / b }
         }
@@ -107,6 +107,8 @@ enum FaceLook {
               let g = ground() else { return }
         L.bg = L.bg.copy()   // zemin kadranlar arasında paylaşılıyor olabilir
         guard let pd = L.bg.ctx.data, let gd = g.ctx.data else { return }
+        // zemini koyulaştır: gri ve renkli yazılar okunur kalsın (fotoğrafın koyuluğunu kendisi seçer)
+        if n.look.bg != photo { g.ctx.setFillColor(UIColor(white: 0, alpha: 0.28).cgColor); g.ctx.fill(CGRect(x: 0, y: 0, width: g.w, height: g.h)) }
         let c = L.bg.w * L.bg.h
         guard c == g.w * g.h else { return }
         let p = pd.bindMemory(to: UInt32.self, capacity: c), q = gd.bindMemory(to: UInt32.self, capacity: c)
@@ -118,6 +120,38 @@ enum FaceLook {
             func one(_ x: UInt32, _ y: UInt32) -> UInt32 { min(255, (m < 8 ? 0 : x) + y * a / 255) }
             p[i] = 0xFF000000 | one(r, (u >> 16) & 0xff) << 16 | one(gr, (u >> 8) & 0xff) << 8 | one(b, u & 0xff)
         }
+        // siyah zeminli büyük canlı resimler (Pamuk, çay bardağı) kutu gibi durmasın
+        var made: [ObjectIdentifier: Bitmap] = [:]
+        for it in L.items where (it.kind == 4 || it.kind == 5) && it.imgs[0].w * it.imgs[0].h >= 3000 {
+            it.imgs = it.imgs.map { (b: Bitmap) -> Bitmap in
+                if let m = made[ObjectIdentifier(b)] { return m }
+                let m = cut(b); made[ObjectIdentifier(b)] = m; return m
+            }
+        }
+    }
+    /// Resmin kenarlarından başlayan siyah alan saydam olur; içindeki siyah çizgiler kalır
+    private static func cut(_ src: Bitmap) -> Bitmap {
+        let w = src.w, h = src.h
+        func black(_ v: UInt32) -> Bool { (v >> 24) & 0xff > 250 && max((v >> 16) & 0xff, max((v >> 8) & 0xff, v & 0xff)) < 10 }
+        guard let sd = src.ctx.data else { return src }
+        let s = sd.bindMemory(to: UInt32.self, capacity: w * h)
+        var edge: [Int] = []
+        for x in 0..<w { edge.append(x); edge.append((h - 1) * w + x) }
+        for y in 0..<h { edge.append(y * w); edge.append(y * w + w - 1) }
+        var todo = edge.filter { black(s[$0]) }
+        guard todo.count * 4 > edge.count else { return src }
+        let out = src.copy()
+        guard let od = out.ctx.data else { return src }
+        let p = od.bindMemory(to: UInt32.self, capacity: w * h)
+        for i in todo { p[i] = 0 }
+        while let i = todo.popLast() {
+            let x = i % w, y = i / w
+            for (nx, ny) in [(x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)] where nx >= 0 && nx < w && ny >= 0 && ny < h {
+                let k = ny * w + nx
+                if black(p[k]) { p[k] = 0; todo.append(k) }
+            }
+        }
+        return out
     }
 }
 

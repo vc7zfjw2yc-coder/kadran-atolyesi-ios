@@ -1631,6 +1631,12 @@ enum Renderer {
             data = build(L2, s, kind: kind, poster: poster, soft: soft, reduce: r, qItems: true)
         }
         lastPhotoReduced = reducedStep
+        // kadrana sonradan eklenenler dosyayı saatin sınırından büyük yaptıysa sondan çıkarılır
+        for (g, n) in FaceExtras.removable where data.count > hardLimit && L2.items.contains(where: { $0.tag == g }) {
+            L2.items.removeAll { $0.tag == g }
+            removed.append(n)
+            data = build(L2, s, kind: kind, poster: poster, soft: soft, reduce: reducedStep > 0 ? steps[min(reducedStep, steps.count - 1)] : nil, qItems: true)
+        }
         lastDropped += removed
         return data
     }

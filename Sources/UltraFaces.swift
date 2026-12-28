@@ -9,7 +9,7 @@ enum UltraFace {
 
     /// Büyük harf yüksekliği cap olan iPhone yazısı
     static func font(_ w: UIFont.Weight, _ cap: CGFloat) -> UIFont {
-        let f = FaceLook.sys(ofSize: 100, weight: w)
+        let f = UIFont.systemFont(ofSize: 100, weight: w)
         return FaceLook.sys(ofSize: cap * 100 / f.capHeight, weight: w)
     }
     private static func left(_ b: Bitmap, _ t: String, _ f: UIFont, _ x: CGFloat, _ y: CGFloat, _ c: UIColor) { Renderer.drawText(b, t, f, x, y, c) }

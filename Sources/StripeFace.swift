@@ -17,8 +17,8 @@ enum StripeFace {
 
     /// Büyük harf yüksekliği `cap` piksel olan dar yazı
     private static func font(_ cap: CGFloat) -> UIFont {
-        let f = FaceLook.fit(UIFont(name: "KadranSerit-Regular", size: 100) ?? UIFont.systemFont(ofSize: 100, weight: .bold))
-        return f.withSize(cap * 100 / f.capHeight)
+        let f = UIFont(name: "KadranSerit-Regular", size: 100) ?? UIFont.systemFont(ofSize: 100, weight: .bold)
+        return FaceLook.fit(f.withSize(cap * 100 / f.capHeight))
     }
 
     /// Dev rakamlar: hepsi 168 piksel yüksek, 80 piksellik kutuda ortalı

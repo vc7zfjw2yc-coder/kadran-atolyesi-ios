@@ -247,8 +247,8 @@ enum GrayFace {
         func g(_ v: CGFloat) -> UIColor { Draw.rgb(v, v, v) }
         let a = g(214), b = g(168), d = g(128)
         func font(_ cap: CGFloat) -> UIFont {
-            let f = FaceLook.fit(UIFont(name: "KadranGri-Regular", size: 100) ?? UIFont.systemFont(ofSize: 100))
-            return f.withSize(cap * 100 / f.capHeight)
+            let f = UIFont(name: "KadranGri-Regular", size: 100) ?? UIFont.systemFont(ofSize: 100)
+            return FaceLook.fit(f.withSize(cap * 100 / f.capHeight))
         }
         var L = Renderer.Layout(bg: bg)
 
