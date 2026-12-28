@@ -14,6 +14,7 @@ enum CountFace {
     static let w = 41, h = 64, m1 = 115, s1 = 213, top = 160
 
     static func upMinute(_ d: Date) -> Date { Date(timeIntervalSinceReferenceDate: ceil(d.timeIntervalSinceReferenceDate / 60) * 60) }
+    static func whole(_ d: Date) -> Bool { abs(d.timeIntervalSince(upMinute(d.addingTimeInterval(-1)))) < 0.05 }
     /// En yakın 10 saniye: süre en çok 5 saniye oynar
     static func near(_ d: Date) -> Date { Date(timeIntervalSinceReferenceDate: (d.timeIntervalSinceReferenceDate / 10).rounded() * 10) }
     static func fits(_ d: Date) -> Bool { abs(d.timeIntervalSince(near(d))) < 0.05 }
@@ -130,7 +131,9 @@ extension Coach {
     struct Phase: Codable { var title: String; var sub: String; var spoken: String; var end: Date; var rest: Bool }
     private static var pref: UserDefaults { .standard }
     /// Saniyeli ekran mı (yoksa eskisi)
-    static var countTimers: Bool { pref.integer(forKey: "timView") == 1 }
+    static var countTimers: Bool { pref.integer(forKey: "timView") > 0 }
+    /// Düz rakam: bitiş tam dakikada. Dakik: 10 saniyenin katında, rakamlar ince çizgili
+    static func goal(_ d: Date) -> Date { pref.integer(forKey: "timView") == 2 ? CountFace.upMinute(d) : CountFace.near(d) }
     static var countPomo: Bool { pref.integer(forKey: "pomoView") == 1 }
 
     /// Tek geri sayım: ekran numarası kalan dakikanın onlar basamağı, sonuncusu "bitti"
@@ -165,7 +168,7 @@ extension Coach {
     }
     /// Bir dakikalık deneme
     static func countTrial(_ kind: Kind) -> Plan {
-        let goal = CountFace.near(Date().addingTimeInterval(90))
+        let goal = kind == .pomodoro ? CountFace.upMinute(Date().addingTimeInterval(75)) : Coach.goal(Date().addingTimeInterval(90))
         var p = count(kind, "Deneme", "Bir dakika sayar", "Bitti", goal: goal, rest: true, tint: 1, key: "dene", hold: 20, now: Date())
         p.test = true
         return p
@@ -178,34 +181,54 @@ extension Coach {
     }
 }
 
-/// Saatte hangi ekran çıksın
+/// Saatte hangi ekran çıksın. Sayaçlarda üç seçenek: şimdiki, düz rakam (tam dakikada biter), dakik (ince çizgili rakam)
 struct CountPicker: View {
     let key: String
-    let old: String
     @State private var on = 0
-    @State private var pic: UIImage?
+    @State private var pics: [Int: UIImage] = [:]
+    private var timers: Bool { key == "timView" }
+    private var list: [(id: Int, name: String, note: String)] {
+        timers ? [(0, "Şimdiki", "Bütün sayaçları ve bitiş saatlerini listeler."),
+                  (2, "Saniyeli, düz", "Rakamlar düz. Bitiş tam dakikaya yuvarlanır, en çok 1 dakika uzar."),
+                  (1, "Saniyeli, dakik", "Rakamlar ince çizgili. Süre en çok 5 saniye oynar.")]
+            : [(0, "Şimdiki", "Bölümün adını ve bitiş saatini gösterir. Ekran bir kez yüklenir."),
+               (1, "Saniyeli", "Kalan süre geriye sayar. Her bölümde saate yeni ekran yüklenir; telefon yakında olmalı, pil biraz fazla gider.")]
+    }
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text("Saatteki ekran").font(.system(size: 16, weight: .semibold))
-            Picker("Saatteki ekran", selection: Binding(get: { on }, set: { on = $0; UserDefaults.standard.set($0, forKey: key) })) { Text(old).tag(0); Text("Saniyeli").tag(1) }.pickerStyle(.segmented)
-            if on == 1 {
-                HStack(alignment: .top, spacing: 14) {
-                    ZStack { Color.black; if let p = pic { Image(uiImage: p).resizable() } }.frame(width: 104, height: 127).clipShape(RoundedRectangle(cornerRadius: 22))
-                    Text(key == "timView" ? "Kalan süre saniye saniye geriye sayar. Süre en çok 5 saniye oynar. Birden çok sayaçta önce biteni gösterir."
-                        : "Kalan süre saniye saniye geriye sayar. Her bölüm başında saate yeni ekran yüklenir; telefon yakında olmalı, pil biraz fazla gider.")
-                        .font(.footnote).foregroundColor(.gray).fixedSize(horizontal: false, vertical: true)
-                }
+            ForEach(list, id: \.id) { x in
+                Button { on = x.id; UserDefaults.standard.set(x.id, forKey: key) } label: {
+                    HStack(spacing: 12) {
+                        ZStack { Color.black; if let p = pics[x.id] { Image(uiImage: p).resizable() } }.frame(width: 72, height: 88).clipShape(RoundedRectangle(cornerRadius: 15))
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text(x.name).font(.system(size: 16, weight: .medium)).foregroundColor(.uiInk)
+                            Text(x.note).font(.footnote).foregroundColor(.gray).fixedSize(horizontal: false, vertical: true)
+                        }
+                        Spacer(minLength: 0)
+                        Image(systemName: on == x.id ? "checkmark.circle.fill" : "circle").font(.system(size: 21)).foregroundColor(on == x.id ? ContentView.violet : .gray)
+                    }
+                    .padding(8).background(RoundedRectangle(cornerRadius: 16).fill(on == x.id ? ContentView.violet.opacity(0.14) : Color.clear)).contentShape(Rectangle())
+                }.buttonStyle(.plain)
             }
+            if timers { Text("Saniyeli ekranda önce biten sayaç görünür, öbürleri arkada sayar. Seçim sonraki başlatmada geçerli olur.").font(.footnote).foregroundColor(.gray).fixedSize(horizontal: false, vertical: true) }
         }
-        .onAppear {
-            on = UserDefaults.standard.integer(forKey: key)
-            let rest = key != "timView"
-            DispatchQueue.global(qos: .userInitiated).async {
-                let g = rest ? CountFace.upMinute(Date().addingTimeInterval(230)) : CountFace.near(Date().addingTimeInterval(259)), f = DateFormatter(); f.dateFormat = "HH:mm"
-                let p = Coach.count(rest ? .pomodoro : .timers, rest ? "Mola" : "Çay", "Bitiş " + f.string(from: g), "Bitti", goal: g, rest: rest, tint: rest ? nil : 0, key: nil, hold: 20, now: Date())
-                let im = Coach.picture(p, 0)
-                DispatchQueue.main.async { pic = im }
-            }
+        .onAppear { on = UserDefaults.standard.integer(forKey: key); draw() }
+    }
+    private func draw() {
+        let t = timers
+        DispatchQueue.global(qos: .userInitiated).async {
+            let now = Date(), f = DateFormatter(); f.dateFormat = "HH:mm"
+            func one(_ g: Date) -> UIImage { Coach.picture(Coach.count(t ? .timers : .pomodoro, t ? "Çay" : "Mola", "Bitiş " + f.string(from: g), "Bitti", goal: g, rest: !t, tint: t ? 0 : nil, key: nil, hold: 20, now: now), 0) }
+            var out: [Int: UIImage] = [:]
+            // dakik olanın farkı görünsün: tam dakikaya denk gelmeyen bir bitiş
+            var odd = CountFace.near(now.addingTimeInterval(259)); if CountFace.whole(odd) { odd += 20 }
+            let flat = CountFace.upMinute(now.addingTimeInterval(220))
+            if t {
+                out[0] = Coach.picture(Coach.timers([MyTimer(name: "Çay", minutes: 15, icon: 0, color: 0, end: now.addingTimeInterval(900)), MyTimer(name: "Fırın", minutes: 40, icon: 1, color: 1, end: now.addingTimeInterval(2400))]), 0)
+                out[1] = one(odd); out[2] = one(flat)
+            } else { out[0] = Coach.picture(Coach.pomodoro(Coach.pomo), 1); out[1] = one(flat) }
+            DispatchQueue.main.async { pics = out }
         }
     }
 }
