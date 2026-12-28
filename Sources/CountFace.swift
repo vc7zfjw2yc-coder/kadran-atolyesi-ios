@@ -8,6 +8,8 @@ import SwiftUI
 enum CountFace {
     /// 10 değerin sonuncusu "bitti" ekranı: en çok 89 dakika
     static let most = 89
+    /// Yüklemesiz sayaçta dakikayı telefon yazar: 98 dakikaya kadar
+    static var longest: Int { HideTimer.ready ? 98 : most }
     private static let cx: CGFloat = 205, cy: CGFloat = 196, R: CGFloat = 168
     private static let disc = Draw.rgb(17, 17, 18)
     /// Rakamların yeri: iki dakika, iki nokta, iki saniye
@@ -150,7 +152,7 @@ extension Coach {
     }
     /// En erken biten sayaç; 10 saniyenin katında bitmiyorsa ya da çok uzunsa nil (eski liste gösterilir)
     static func countdown(_ all: [MyTimer], now: Date = Date()) -> Plan? {
-        guard let x = all.filter({ ($0.end ?? .distantPast) > now }).min(by: { $0.end! < $1.end! }), let e = x.end, CountFace.fits(e), e.timeIntervalSince(now) <= Double(CountFace.most * 60) else { return nil }
+        guard let x = all.filter({ ($0.end ?? .distantPast) > now }).min(by: { $0.end! < $1.end! }), let e = x.end, CountFace.fits(e), e.timeIntervalSince(now) <= Double(CountFace.longest * 60) else { return nil }
         let f = DateFormatter(); f.dateFormat = "HH:mm"
         let more = all.filter { $0.end != nil }.count - 1
         return count(.timers, x.name, "Bitiş " + f.string(from: e) + (more > 0 ? ", \(more) sayaç daha" : ""), "Bitti", goal: e, tint: x.color, key: x.id, hold: 45, now: now)

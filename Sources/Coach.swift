@@ -236,6 +236,7 @@ enum Coach {
             done(true, "Başladı, saatte birazdan görünür.")
             return
         }
+        if HideTimer.on { Model.keepLog("Yüklemesiz sayaç olmadı: " + (!LiveText.onFace.timer ? "saatteki kadranda sayaç yok" : was ? "saatte zaten yüklenmiş bir ekran var" : first.count != true ? "saniyeli olmayan ekran" : "bitiş tam dakikada değil")) }
         ud.set(false, forKey: "coachSoft")
         m.busy = true; m.progress = 0
         m.up.keep(id: id)

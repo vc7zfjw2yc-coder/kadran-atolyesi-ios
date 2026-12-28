@@ -59,9 +59,18 @@ enum HideTimer {
 
     static func embed(_ L: inout Renderer.Layout, _ s: Design) -> Bool {
         guard wanted(s.template) else { return true }
-        let live = Renderer.bakeSet(L), n = L.items.filter { $0.kind != 8 && !live.contains(ObjectIdentifier($0)) }.count
+        func count() -> Int { let b = Renderer.bakeSet(L); return L.items.filter { $0.kind != 8 && !b.contains(ObjectIdentifier($0)) }.count }
+        let before = L.items
+        // yer yoksa önce semt adı çizili olur (yer değişince kadran bir kez yenilenir), sonra hava saati tek parçaya iner
+        if count() > 10, let i = L.items.firstIndex(where: { $0.kind == 6 && $0.type == LiveText.typeCity }) {
+            let k = L.items[i], one = Renderer.Item(4, [k.imgs[max(0, min(9, k.sample))]], k.x, k.y)
+            one.tag = k.tag; L.items[i] = one
+        }
+        if count() > 10 { WxStamp.mergeShort(&L) }
+        let live = Renderer.bakeSet(L)
         // dakika cevapsız sayısının kanalını kullanır; ikisi birlikte olmaz
-        guard n + 5 <= 15, !L.items.contains(where: { $0.type == LiveText.typeMissed && $0.kind == 6 }) else { return false }
+        guard count() <= 10, !L.items.contains(where: { $0.type == LiveText.typeMissed && $0.kind == 6 }) else { extra = count() - 10; L.items = before; return false }
+        extra = 0
         // sabit yazılar örtünün resmine girsin
         let old = L.bg.copy()
         for it in L.items where live.contains(ObjectIdentifier(it)) { old.draw(it.imgs[0], CGFloat(it.x), CGFloat(it.y)) }
@@ -114,6 +123,15 @@ enum HideTimer {
         L = N
         return true
     }
+    /// Son çizimde sayaca yer açmak için kadrandan kaç öğe kaldırılmalı
+    static var extra = 0
+    /// Kadran hazır olmadan başlatılmış sayaçlar da tam dakikada bitsin: yoksa yüklemesiz açılamaz
+    static func align() {
+        guard ready else { return }
+        var a = Timers.list, moved = false
+        for i in a.indices { if let e = a[i].end, e > Date(), !CountFace.whole(e) { a[i].end = CountFace.upMinute(e); moved = true } }
+        if moved { Timers.list = a }
+    }
     /// Önizleme ve denetim: örtünün hangi resmi görünsün
     static var show: Int?
     /// Çizilmekte olan kadran (başka iş parçacığında çizilen küçük resimler karışmasın diye iş parçacığına yazılır)
@@ -143,6 +161,7 @@ struct HideTimerRow: View {
     @State private var on = HideTimer.on
     @State private var note = ""
     @State private var pic: UIImage?
+    @State private var tight = 0
     private var set: Bool { m.busy ? false : LiveText.onFace.timer }
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -156,7 +175,8 @@ struct HideTimerRow: View {
                 HStack(alignment: .top, spacing: 14) {
                     ZStack { Color.black; if let p = pic { Image(uiImage: p).resizable() } }.frame(width: 92, height: 112).clipShape(RoundedRectangle(cornerRadius: 19))
                     VStack(alignment: .leading, spacing: 8) {
-                        Text(set ? "Kadranında hazır. Sayacı ya da Pomodoro'yu başlat." : "Bir kez Gece dağı kadranını gönder, sonra sayaçlar yüklemeden açılır.").font(.footnote).foregroundColor(.uiInk).fixedSize(horizontal: false, vertical: true)
+                        if tight > 0 { Text("Sayaca yer yok. Gece dağı kadranından \(tight) öğe kaldır (bağlantı, adım, nabız gibi), sonra yeniden gönder.").font(.footnote.weight(.semibold)).foregroundColor(.red).fixedSize(horizontal: false, vertical: true) }
+                        Text(set ? "Kadranında hazır. Sayacı ya da Pomodoro'yu başlat." : "Henüz saatte yok. Gece dağı kadranını bir kez gönder, sonra sayaçlar yüklemeden açılır.").font(.footnote).foregroundColor(.uiInk).fixedSize(horizontal: false, vertical: true)
                         Button(set ? "Kadranı yeniden gönder" : "Gece dağı'nı gönder") {
                             guard !Coach.active else { note = "Önce çalışan sayacı durdur."; return }
                             guard let t = Gallery.all.first(where: { $0.name == PeakFace.name })?.template else { return }
@@ -174,7 +194,8 @@ struct HideTimerRow: View {
         DispatchQueue.main.async {
             var d = m.d; d.template = t
             HideTimer.show = HideTimer.over - 1
-            pic = UIImage(cgImage: Renderer.compose(Renderer.layout(d, photo: nil)).cgImage)
+            pic = UIImage(cgImage: Renderer.compose(Renderer.layout(d, photo: m.photo)).cgImage)
+            tight = max(0, HideTimer.extra)
             HideTimer.show = nil
         }
     }
@@ -198,6 +219,15 @@ extension FaceCheck {
                 if let png = UIImage(cgImage: Renderer.compose(L).cgImage).pngData() { try? png.write(to: dir.appendingPathComponent("zz-gizli-\(q)-\(k ?? -1).png")) }
             }
             HideTimer.show = nil
+        }
+        // eklenen simgelerle de sığıyor mu
+        HideTimer.on = true
+        for n in 1...4 {
+            var d = Design(); d.template = t
+            for k in ["link", "steps", "heart", "missed"].prefix(n) { d.setExtra(k, true) }
+            let L = Renderer.layout(d, photo: nil), b = Renderer.bakeSet(L)
+            lines.append("GİZLİ|ek=\(n)|öğe=\(L.items.filter { $0.kind != 8 && !b.contains(ObjectIdentifier($0)) }.count)|düşen=\(Renderer.lastDropped)|fazla=\(HideTimer.extra)|bayt=\(Renderer.buildFile(d, photo: nil).count)|resim=\(FaceBuilder.lastImageCount)|\(Renderer.lastSqueeze)|durum=\(LiveText.state(L).timer)")
+            if n < 3, let png = UIImage(cgImage: Renderer.compose(L).cgImage).pngData() { try? png.write(to: dir.appendingPathComponent("zz-gizli-ek\(n).png")) }
         }
         // paket: seçilen sayı ve dakika yerine oturuyor mu
         ud.set(HideTimer.names().map { $0.0 }, forKey: "liveTimerNames")

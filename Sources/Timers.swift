@@ -48,7 +48,7 @@ enum Timers {
         guard running.count < most else { note = "Aynı anda en fazla \(most) sayaç çalışır. Birini durdurup yeniden dene."; return }
         a[i].end = Date().addingTimeInterval(Double(a[i].minutes) * 60)
         // saniyeli ekran tam dakikada ya da 10 saniyenin katında biter
-        if Coach.countTimers, a[i].minutes < CountFace.most { a[i].end = Coach.goal(a[i].end!) }
+        if Coach.countTimers, a[i].minutes < CountFace.longest { a[i].end = Coach.goal(a[i].end!) }
         list = a
         note = "\(a[i].name) başladı."
         Model.keepLog("Sayaç başladı: \(a[i].name), \(a[i].minutes) dk")
@@ -68,6 +68,7 @@ enum Timers {
     /// Saatteki ekranı çalışan sayaçlara uydur. Saat meşgulse birazdan yeniden denenir; sayaçlar bunu beklemez
     static func sync() {
         dirty = false
+        HideTimer.align()
         // alarm, ekran yüklendikten sonra yazılır: önce ekran sıraya girsin
         DispatchQueue.main.asyncAfter(deadline: .now() + 1) { TimerAlarm.apply() }
         let r = running
