@@ -3,7 +3,7 @@ import UIKit
 /// Yüklemesiz sayacın küçük hâli: kadranın en boş yerinde "12:41 Çay" şeridi. Kapalıyken yerinde kadranın kendi resmi görünür. Design: Ali Kıyak
 enum HideStrip {
     static let W = 205, H = 62, w = 30, h = 44, room = 11
-    private static let ground = Draw.rgb(20, 20, 22)
+    private static let ground = Draw.rgb(16, 16, 16)
 
     private static func count(_ L: Renderer.Layout) -> Int { let b = Renderer.bakeSet(L); return L.items.filter { $0.kind != 8 && !b.contains(ObjectIdentifier($0)) }.count }
     private static func images(_ L: Renderer.Layout) -> Int { Set(L.items.flatMap { $0.imgs.map { ObjectIdentifier($0) } }).count + 2 }

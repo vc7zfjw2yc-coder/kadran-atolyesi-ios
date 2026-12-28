@@ -30,15 +30,18 @@ enum HideTimer {
     /// Pakete konacak iki sayı: örtünün resmi ve kalan dakika
     static func values() -> (Int, Int)? {
         guard running, let p = Coach.plan, let g = p.goal else { return nil }
-        // paket yoldayken geçen süre
-        let left = g.timeIntervalSince(Date().addingTimeInterval(0.6))
-        return left > 0 ? (slot(p.screens[0].title), max(0, min(99, Int(ceil(left / 60)) - 1))) : (over, 0)
+        // paket yoldayken geçen süre ölçülür ve o kadar önceden yollanır; "Bitti" biraz daha erken: saniye 59'a dönüp yeni dakika başlamış gibi durmasın
+        let left = g.timeIntervalSince(Date()) - lead
+        return left > 0.8 ? (slot(p.screens[0].title), max(0, min(99, Int(ceil(left / 60)) - 1))) : (over, 0)
     }
+    /// Komutun saate varma süresi (sn), son gönderimlerin ortalaması
+    static var lead: Double { let v = ud.double(forKey: "hideLead"); return v > 0 ? max(0.6, min(4, v)) : 2.5 }
+    static func learn(_ d: Double) { guard d > 0.1, d < 8 else { return }; let v = ud.double(forKey: "hideLead"); ud.set(v > 0 ? v * 0.7 + d * 0.3 : d, forKey: "hideLead") }
     static func can(_ p: Coach.Plan) -> Bool { ready && p.count == true && p.goal.map { CountFace.whole($0) } == true }
 
     // MARK: çizim
     static let box = (x: 0, y: 236, w: 410, h: 250)
-    private static let cx: CGFloat = 205, cy: CGFloat = 361, R: CGFloat = 119, disc = Draw.rgb(20, 20, 22), w = 41, h = 58
+    private static let cx: CGFloat = 205, cy: CGFloat = 361, R: CGFloat = 119, disc = Draw.rgb(16, 16, 16), w = 41, h = 58
     private static var m1: Int { Int(cx) - 8 - 2 * w }
     private static var s1: Int { Int(cx) + 8 }
     private static var top: Int { Int(cy) - 30 }
@@ -105,6 +108,9 @@ enum HideTimer {
         let list = names(), spill = CGRect(x: s1 + 2 * w, y: top, width: 2 * w, height: h)
         func face(_ k: Int) -> Bitmap {
             let b = Bitmap(Renderer.W, Renderer.H)
+            // halkanın dışı saydam bırakılınca saatte çizgili görünüyordu: düz siyah, yalnız halkanın içi açık
+            b.ctx.setFillColor(UIColor.black.cgColor); b.ctx.fill(CGRect(x: box.x, y: box.y, width: box.w, height: box.h))
+            b.ctx.setBlendMode(.clear); b.ctx.fillEllipse(in: CGRect(x: cx - R - 1, y: cy - R - 1, width: 2 * R + 2, height: 2 * R + 2)); b.ctx.setBlendMode(.normal)
             b.ctx.setFillColor(disc.cgColor)
             if k < list.count {
                 b.draw(Gallery.crop(down, spill), spill.minX, spill.minY)

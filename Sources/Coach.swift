@@ -288,10 +288,11 @@ enum Coach {
         lastTry = Date()
         m.busy = true
         m.up.keep(id: id)
-        let turn = ud.integer(forKey: "coachStep") != i, pack = soft ? WxStamp.outgoing([UInt8](wx), at: ud.object(forKey: "xAt") as? Date ?? Date()) : LiveText.patch([UInt8](wx), LiveText.onFace)
+        let sentAt = Date(), turn = ud.integer(forKey: "coachStep") != i, pack = soft ? WxStamp.outgoing([UInt8](wx), at: ud.object(forKey: "xAt") as? Date ?? Date()) : LiveText.patch([UInt8](wx), LiveText.onFace)
         m.up.upload(id: id, file: nil, faceId: 0, weather: pack) { ok, t in
             m.busy = false
             if !soft || turn || !ok { Model.keepLog(p.kind.name + ": " + p.steps[i].spoken + (ok ? "" : " gitmedi: " + t)) }
+            if soft, ok { HideTimer.learn(Date().timeIntervalSince(sentAt)) }
             guard ok, active else { return }
             if buzzSoon { buzzSoon = false; m.buzzWatch() }
             if soft, !turn { ud.set(v, forKey: "coachSent"); return }
