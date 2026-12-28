@@ -358,7 +358,7 @@ final class Model: ObservableObject {
     /// Öğrenilen yeni semtler kadranda yoksa: telefon şarjdayken ya da gece (02:00–05:59) kadranı bir kez yeniden gönder.
     /// Yükleme ekranı saate bakılmayan bir anda çıkar, o semtlere sonra gidince kadran yüklenmeden semt adı yazar.
     func newPlacesCheck() {
-        guard d.showLoc, LiveText.on, deviceId != nil else { return }
+        guard d.showLoc, LiveText.on, deviceId != nil, !HideTimer.wanted(d.template) else { return }   // yüklemesiz sayaçlı kadranda ad sayısı bilerek az
         let ud = UserDefaults.standard
         let onFace = LiveText.onFace.cities
         guard !onFace.isEmpty else { return }

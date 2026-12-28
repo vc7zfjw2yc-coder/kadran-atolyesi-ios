@@ -6,7 +6,7 @@ import UIKit
 /// Başlatınca, her dakikada ve bitince yalnız küçük hava paketi gider, "Yükseltiliyor" çıkmaz. Şimdilik yalnız Gece dağı:
 /// benzer yol 24.12.2026'da Hava ekranı'nda saati hazır kadranına düşürmüştü. Design: Ali Kıyak
 enum HideTimer {
-    static let hosts: Set<String> = [PeakFace.name], tag = "sabit_sayac", most = 5, cityMax = 4, over = 9
+    static let hosts: Set<String> = [PeakFace.name], tag = "sabit_sayac", most = 5, cityMax = 2, over = 9
     private static var ud: UserDefaults { .standard }
     static var on: Bool { get { ud.bool(forKey: "hideTimer") } set { ud.set(newValue, forKey: "hideTimer") } }
     static func wanted(_ t: Int) -> Bool { on && hosts.contains(Gallery.name(t) ?? "") }
@@ -61,12 +61,12 @@ enum HideTimer {
         guard wanted(s.template) else { return true }
         func count() -> Int { let b = Renderer.bakeSet(L); return L.items.filter { $0.kind != 8 && !b.contains(ObjectIdentifier($0)) }.count }
         let before = L.items
-        // yer yoksa önce semt adı çizili olur (yer değişince kadran bir kez yenilenir), sonra hava saati tek parçaya iner
+        // yer yoksa önce hava saati tek parçaya iner, yetmezse semt adı çizili olur (yer değişince kadran bir kez yenilenir)
+        if count() > 10 { WxStamp.mergeShort(&L) }
         if count() > 10, let i = L.items.firstIndex(where: { $0.kind == 6 && $0.type == LiveText.typeCity }) {
             let k = L.items[i], one = Renderer.Item(4, [k.imgs[max(0, min(9, k.sample))]], k.x, k.y)
             one.tag = k.tag; L.items[i] = one
         }
-        if count() > 10 { WxStamp.mergeShort(&L) }
         let live = Renderer.bakeSet(L)
         // dakika cevapsız sayısının kanalını kullanır; ikisi birlikte olmaz
         guard count() <= 10, !L.items.contains(where: { $0.type == LiveText.typeMissed && $0.kind == 6 }) else { extra = count() - 10; L.items = before; return false }
@@ -83,7 +83,7 @@ enum HideTimer {
             return b
         }
         let ten = (0..<10).map { glyph($0) }
-        let units: [Bitmap] = Array(ten.reversed()), tens: [Bitmap] = (0..<10).map { (i: Int) -> Bitmap in glyph(i < 6 ? 5 - i : nil, 2 * w) }
+        let units: [Bitmap] = Array(ten.reversed()), tens: [Bitmap] = (0..<10).map { (i: Int) -> Bitmap in glyph(max(0, 5 - i), 2 * w) }
         var a: [Renderer.Item] = [Renderer.Item(6, units, s1, top, type: 14, align: Align.left, dw: w, dh: h, sample: sec, pad2: true),
                  Renderer.Item(6, tens, s1, top, type: 14, align: Align.left, dw: 2 * w, dh: h, sample: sec, pad2: true),
                  Renderer.Item(6, ten, m1 + 2 * w, top, type: LiveText.typeMissed, align: Align.right, dw: w, dh: h, sample: 12)]
