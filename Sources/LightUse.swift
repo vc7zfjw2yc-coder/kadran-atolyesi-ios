@@ -65,8 +65,8 @@ enum LightUse {
             return "Bir parlaklığın sonucu \(Int(need)) saat kullanınca çıkar. Karşılaştırma için saati en az iki ayrı parlaklıkta kullan."
         }
         let diff = high.perHour - low.perHour
-        if diff < -0.1 { return "Kısık ekranda daha çok pil gitmiş. Fark kadrandan ya da bildirimlerden geliyor olabilir, biraz daha kullan." }
-        if diff < 0.1 { return night ? "Gece ekran az açıldığı için parlaklık pili az etkiliyor." : "Parlaklık pili az etkiliyor." }
+        if diff < -0.15 { return "Kısık ekranda daha çok pil gitmiş. Fark kadrandan ya da bildirimlerden geliyor olabilir, biraz daha kullan." }
+        if diff < 0.15 { return night ? "Gece ekran az açıldığı için parlaklık pili az etkiliyor." : "Parlaklık pili az etkiliyor." }
         return "%\(high.light) yerine %\(low.light) kullanınca dolu pil yaklaşık \(text(low.days - high.days)) gün daha uzun gider."
     }
     /// Denetim için örnek kayıt: dört gün, iki parlaklık
