@@ -311,7 +311,7 @@ struct BatteryView: View {
                     .frame(width: 220, height: 220).padding(.top, 10)
 
                     // ayrıntılar
-                    VStack(spacing: 0) {
+                    FoldCard("list.bullet", "Ayrıntılar", brief(a, level, chg, drain), key: "ayrinti", start: true) { VStack(spacing: 0) {
                         row("clock", "Son okuma", last.map { "\(stamp($0.t)) (\(ago($0.t)))" } ?? "Henüz okunmadı")
                         row("hourglass", chg ? "Dolmasına kalan" : "Tahmini kalan süre", {
                             if chg {
@@ -332,8 +332,7 @@ struct BatteryView: View {
                         row("bolt.fill", "Son şarj", lastFull.map { "%\($0.v) · \(stamp($0.t))" } ?? "Kayıt yok")
                         row("calendar", "Son şarjdan beri", lastFull.map { fmtDuration(Date().timeIntervalSince($0.t) / 3600) } ?? "—")
                         row("exclamationmark.triangle", "Durum", level < 20 ? "Pil düşük, şarj et" : (level <= 35 ? "Yakında şarj gerekebilir" : "İyi"))
-                    }
-                    .background(RoundedRectangle(cornerRadius: 18).fill(Color.tone(0.11)))
+                    } }
 
                     // pil sağlığı tahmini
                     healthCard(a, drain: drain)
@@ -344,7 +343,7 @@ struct BatteryView: View {
                     notifCard(a)
 
                     // grafik
-                    VStack(alignment: .leading, spacing: 10) {
+                    FoldCard("chart.xyaxis.line", "Grafik", "Pilin gün gün inişi ve çıkışı", key: "grafik") { VStack(alignment: .leading, spacing: 10) {
                         Picker("", selection: $range) {
                             Text("24 saat").tag(0); Text("7 gün").tag(1); Text("30 gün").tag(2)
                         }.pickerStyle(.segmented)
@@ -362,8 +361,7 @@ struct BatteryView: View {
                             .chartYScale(domain: 0...100)
                             .frame(height: 200)
                         }
-                    }
-                    .padding(14).background(RoundedRectangle(cornerRadius: 18).fill(Color.tone(0.11)))
+                    }.padding(.horizontal, 14).padding(.bottom, 14) }
 
                     Button { m.readBattery() } label: {
                         Text(m.busy ? "Okunuyor…" : "Şimdi yenile").font(.headline).frame(maxWidth: .infinity).frame(height: 50)
@@ -387,16 +385,18 @@ struct BatteryView: View {
 
     func days(_ d: Double) -> String { d >= 10 ? String(format: "%.0f gün", d) : String(format: "%.1f gün", d).replacingOccurrences(of: ".", with: ",") }
 
+    /// Kapalı kartta görünen tek satır
+    private func brief(_ a: [BatterySample], _ level: Int, _ chg: Bool, _ drain: Double?) -> String {
+        if chg { return "Şarj oluyor" }
+        if let e = BatteryForecast.end(a), e > Date() { return "Yaklaşık " + fmtDuration(e.timeIntervalSinceNow / 3600) + " kaldı" }
+        return level <= 35 ? "Yakında şarj gerekebilir" : "Son okuma, kalan süre ve tüketim"
+    }
+
     @ViewBuilder func healthCard(_ a: [BatterySample], drain: Double?) -> some View {
         let cyc = BatteryHealth.all()
         let now: Double? = BatteryHealth.avgDays(cyc.suffix(3)) ?? drain.flatMap { $0 > 0 ? 100 / ($0 * 24) : nil }
         let month = BatteryHealth.charges(a.filter { Date().timeIntervalSince($0.t) <= 30 * 86400 }).count
-        VStack(alignment: .leading, spacing: 0) {
-            HStack {
-                Image(systemName: "heart.text.square").foregroundColor(acc)
-                Text("Pil sağlığı tahmini").font(.headline)
-                Spacer()
-            }.padding(.horizontal, 14).padding(.top, 12).padding(.bottom, 4)
+        FoldCard("heart.text.square", "Pil sağlığı tahmini", now.map { "Tam şarj yaklaşık " + days($0) + " gidiyor" } ?? "Biraz daha veri gerekiyor", key: "saglik") { VStack(alignment: .leading, spacing: 0) {
             row("battery.100", "Tam şarj şu an", now.map { "yaklaşık " + days($0) } ?? "Biraz daha veri gerekiyor")
             row("bolt.circle", "Son 30 günde şarj", "\(month) kez")
             row("arrow.left.arrow.right", "İlk kayıtlara göre", {
@@ -419,43 +419,34 @@ struct BatteryView: View {
             }
             Text("Saat pil sağlığını bildirmiyor; bu, kayıtlı şarjların kaç gün dayandığından yapılan bir tahmindir. Kullanım (bildirim, ekran, nabız ölçümü) arttıkça da süre kısalır. Şarj kayıtları silinmeden saklanır, zamanla daha doğru olur. Saat her şarja takıldığında önceki şarjın özeti saate mesaj olarak da gelir.")
                 .font(.caption).foregroundColor(.gray).padding(14)
-        }
-        .background(RoundedRectangle(cornerRadius: 18).fill(Color.tone(0.11)))
+        } }
     }
 
     @ViewBuilder func faceCard(_ a: [BatterySample]) -> some View {
         let st = FaceUse.stats(a)
-        VStack(alignment: .leading, spacing: 0) {
-            HStack {
-                Image(systemName: "applewatch.watchface").foregroundColor(acc)
-                Text("Kadranlara göre pil").font(.headline)
-                Spacer()
-            }.padding(.horizontal, 14).padding(.top, 12).padding(.bottom, 4)
+        let least = st.filter { $0.hours >= 3 && $0.perHour > 0 }.min { $0.perHour < $1.perHour }
+        FoldCard("applewatch.watchface", "Kadranlara göre pil", least.map { "En az harcayan: " + $0.name } ?? "Hangi kadran ne kadar harcıyor", key: "kadran") { VStack(alignment: .leading, spacing: 0) {
             if st.isEmpty {
                 Text("Henüz yeterli kayıt yok. Bir kadran en az 1 saat saatte durunca burada görünür.")
                     .font(.footnote).foregroundColor(.gray).padding(14)
             } else {
                 ForEach(st, id: \.name) { r in
-                    let pd = String(format: "%.1f", r.perHour).replacingOccurrences(of: ".", with: ",")
-                    let full = r.perHour > 0 ? 100 / (r.perHour * 24) : 0
-                    row("circle.grid.2x2", r.name, "%\(pd)/saat · \(Int(r.hours.rounded())) saat" + (full > 0 ? " · tam şarj ~" + days(full) : ""))
+                    HStack(spacing: 12) {
+                        VStack(alignment: .leading, spacing: 2) { Text(r.name).font(.subheadline); Text("\(max(1, Int(r.hours.rounded()))) saat saatte durdu").font(.caption).foregroundColor(.gray) }
+                        Spacer(minLength: 8)
+                        VStack(alignment: .trailing, spacing: 2) { Text(r.perHour > 0 ? days(100 / (r.perHour * 24)) : "—").font(.subheadline.weight(.semibold)); Text("tam şarjla").font(.caption).foregroundColor(.gray) }
+                    }.padding(.horizontal, 14).padding(.vertical, 9)
                 }
             }
             Text("Saatte hangi kadran durduysa o sürede düşen pil ona yazılır. Saatin kendi kadranlarına geçtiğinde uygulama bunu bilemez; o süre son gönderilen kadrana sayılır. Hareketli ve fotoğraflı kadranlar genelde daha çok harcar, ama kullanım (bildirim, ekran açma) da etkiler: ne kadar uzun kullanılırsa sonuç o kadar doğru.")
                 .font(.caption).foregroundColor(.gray).padding(14)
-        }
-        .background(RoundedRectangle(cornerRadius: 18).fill(Color.tone(0.11)))
+        } }
     }
 
     @ViewBuilder func notifCard(_ a: [BatterySample]) -> some View {
         let st = NotifTest.stats(a)
         let off = notifOff
-        VStack(alignment: .leading, spacing: 0) {
-            HStack {
-                Image(systemName: "bell.badge").foregroundColor(acc)
-                Text("Bildirim deneyi").font(.headline)
-                Spacer()
-            }.padding(.horizontal, 14).padding(.top, 12).padding(.bottom, 8)
+        FoldCard("bell.badge", "Bildirim deneyi", off ? "Şu an kapalı diye işaretli" : "Şu an açık diye işaretli", key: "bildirim") { VStack(alignment: .leading, spacing: 0) {
             Text("Saatte bildirimler şu an:").font(.subheadline).padding(.horizontal, 14)
             Picker("", selection: Binding(get: { off ? 1 : 0 }, set: { NotifTest.set(off: $0 == 1); notifOff = $0 == 1 })) {
                 Text("Açık").tag(0); Text("Kapalı").tag(1)
@@ -478,8 +469,7 @@ struct BatteryView: View {
             }
             Text("Kieslect uygulamasından saatin bildirimlerini kapattığında burayı da Kapalı yap, açınca Açık yap. Uygulama iki dönemde saatte ne kadar pil düştüğünü karşılaştırır; aradaki fark kabaca bildirimlerin payıdır. En doğru sonuç için her iki durumu da benzer bir günde (ör. birer tam gün) dene; antrenman ve uzun ekran kullanımı sonucu etkiler.")
                 .font(.caption).foregroundColor(.gray).padding(14)
-        }
-        .background(RoundedRectangle(cornerRadius: 18).fill(Color.tone(0.11)))
+        } }
     }
 
     func row(_ icon: String, _ t: String, _ v: String) -> some View {

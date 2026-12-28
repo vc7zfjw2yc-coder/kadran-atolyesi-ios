@@ -111,12 +111,7 @@ struct LightUseCard: View {
     var body: some View {
         let top = rows.filter { $0.ready }.map { $0.perHour }.max() ?? 0
         let now = LightUse.all().last?.n
-        VStack(alignment: .leading, spacing: 14) {
-            HStack {
-                Image(systemName: "sun.max").foregroundColor(acc)
-                Text("Parlaklığa göre pil").font(.headline)
-                Spacer()
-            }
+        FoldCard("sun.max", "Parlaklığa göre pil", now.map { "Saat şu an %\($0) parlaklıkta" } ?? "Parlaklık pili ne kadar etkiliyor", key: "parlaklik") { VStack(alignment: .leading, spacing: 14) {
             Picker("", selection: $night) { Text("Gündüz").tag(false); Text("Gece").tag(true) }.pickerStyle(.segmented)
             HStack { Text("Şu an saatte"); Spacer(); Text(now.map { "%\($0)" } ?? "Henüz okunmadı").foregroundColor(.gray) }.font(.subheadline)
             ForEach(rows) { line($0, top) }
@@ -124,7 +119,7 @@ struct LightUseCard: View {
                 .padding(.horizontal, 12).padding(.vertical, 10).background(RoundedRectangle(cornerRadius: 12).fill(acc.opacity(0.18)))
             Text("Sayılar tahmindir. Gün, pil hep bu hızla inse ne kadar gideceğidir. Egzersiz ve şarj saatleri sayılmaz.").font(.caption).foregroundColor(.gray)
         }
-        .padding(14).background(RoundedRectangle(cornerRadius: 18).fill(Color.tone(0.11)))
+        .padding(.horizontal, 14).padding(.bottom, 14) }
         .onAppear { rows = LightUse.rows(night: night) }
         .onChange(of: night) { v in rows = LightUse.rows(night: v) }
     }

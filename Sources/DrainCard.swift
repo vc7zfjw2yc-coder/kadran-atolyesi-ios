@@ -7,26 +7,47 @@ struct DrainCard: View {
     @State private var open: Date?
     private let acc = Color(red: 0.49, green: 0.4, blue: 1), hot = Color(red: 1, green: 0.46, blue: 0.4)
 
-    struct Part: Identifiable { let id: Date, name: String, range: String, sum: Double, hours: [(Date, Double)] }
+    /// Bir satır: bir saat ya da pilin okunamadığı saatlerin tamamı
+    struct Slot: Identifiable { let id: Date, end: Date, drop: Int, blind: Bool }
+    struct Part: Identifiable { let id: Date, name: String, range: String, sum: Int, slots: [Slot], levels: (Int, Int)? }
 
-    static func pct(_ v: Double) -> String {
-        let r = (v * 10).rounded() / 10
-        return "%" + (r == r.rounded() ? "\(Int(r))" : String(format: "%.1f", r).replacingOccurrences(of: ".", with: ","))
-    }
+    static func pct(_ v: Int) -> String { "%\(v)" }
     private static func hm(_ d: Date) -> String { let f = DateFormatter(); f.dateFormat = "HH:mm"; return f.string(from: d) }
 
+    /// O andaki pil: iki okuma arasında düz çizgi, tam sayı. Böylece saatlerin toplamı bölümün, bölümlerin toplamı günün düşüşüne eşit çıkar
+    static func level(_ s: [BatterySample], _ t: Date) -> Int? {
+        guard let a = s.first, let z = s.last else { return nil }
+        if t <= a.t { return a.v }
+        if t >= z.t { return z.v }
+        guard let i = s.firstIndex(where: { $0.t >= t }), i > 0 else { return nil }
+        let p = s[i - 1], q = s[i], w = q.t.timeIntervalSince(p.t)
+        guard w > 0 else { return q.v }
+        return Int((Double(p.v) + Double(q.v - p.v) * t.timeIntervalSince(p.t) / w).rounded())
+    }
+    /// Aralıkta şarj ya da çok uzun boşluk varsa düz fark alınmaz
+    static func plain(_ s: [BatterySample], _ a: Date, _ b: Date) -> Bool {
+        guard s.count > 1 else { return false }
+        for i in 1..<s.count where s[i].t > a && s[i - 1].t < b { if s[i].v > s[i - 1].v || s[i].t.timeIntervalSince(s[i - 1].t) > gap { return false } }
+        return true
+    }
+
     /// Günün altışar saatlik bölümleri, eskiden yeniye
-    static func parts(_ b: [Date: Double], now: Date = Date()) -> [Part] {
+    static func parts(_ s: [BatterySample], _ b: [Date: Double], _ blind: Set<Date>, since: Date, now: Date = Date()) -> [Part] {
         let cal = Calendar.current, today = cal.startOfDay(for: now)
-        var by: [Date: [(Date, Double)]] = [:]
-        for (h, v) in b where v > 0.04 {
-            let day = cal.startOfDay(for: h), n = cal.component(.hour, from: h) / 6
-            by[cal.date(byAdding: .hour, value: n * 6, to: day) ?? h, default: []].append((h, v))
+        var by: [Date: [Slot]] = [:], h = since
+        while h < now {
+            let end = min(now, h.addingTimeInterval(3600)), drop = plain(s, h, end) ? max(0, (level(s, h) ?? 0) - (level(s, end) ?? 0)) : Int((b[h] ?? 0).rounded())
+            let k = cal.date(byAdding: .hour, value: cal.component(.hour, from: h) / 6 * 6, to: cal.startOfDay(for: h)) ?? h, no = blind.contains(h)
+            if no, let l = by[k]?.last, l.blind, l.end == h { by[k]![by[k]!.count - 1] = Slot(id: l.id, end: end, drop: l.drop + drop, blind: true) }
+            else { by[k, default: []].append(Slot(id: h, end: end, drop: drop, blind: no)) }
+            h = h.addingTimeInterval(3600)
         }
-        return by.keys.sorted().map { (k: Date) -> Part in
-            let n = cal.component(.hour, from: k) / 6, old = k < today, list = (by[k] ?? []).sorted { $0.0 < $1.0 }
+        return by.keys.sorted().compactMap { (k: Date) -> Part? in
+            let n = cal.component(.hour, from: k) / 6, old = k < today, all = by[k] ?? [], sum = all.reduce(0) { $0 + $1.drop }
+            guard sum > 0, let a = all.first?.id, let z = all.last?.end else { return nil }
             let name = old ? ["Dün gece", "Dün sabah", "Dün öğleden sonra", "Dün akşam"][n] : ["Bu gece", "Bu sabah", "Bugün öğleden sonra", "Bu akşam"][n]
-            return Part(id: k, name: name, range: ["00:00 - 06:00", "06:00 - 12:00", "12:00 - 18:00", "18:00 - 24:00"][n], sum: list.reduce(0) { $0 + $1.1 }, hours: list)
+            let ends: (Int, Int)? = plain(s, a, z) ? level(s, a).flatMap { x in level(s, z).map { (x, $0) } } : nil
+            return Part(id: k, name: name, range: hm(a) + " - " + (z >= now ? "şimdi" : hm(z)), sum: sum, slots: all.filter { $0.drop > 0 }, levels: ends)
         }
     }
     /// Pilin ölçülebildiği süre (şarj ve uzun boşluklar sayılmaz), saat
@@ -43,7 +64,7 @@ struct DrainCard: View {
     static let gap: Double = 14 * 3600
     /// O saatin sebebi, kısa. blind: pil o saatte okunamadı
     static func reason(_ h: Date, _ ev: [WatchWork.Event], blind: Bool = false) -> String {
-        if blind { return "Pil bu saatte okunamadı, düşüş saatlere eşit paylaştırıldı." }
+        if blind { return "Telefon pili bu arada okuyamadı." }
         let end = h.addingTimeInterval(3600)
         guard let first = ev.first?.t, first < end else { return "Bu saatin kaydı yok." }
         let e = ev.filter { $0.t >= h && $0.t < end }
@@ -62,24 +83,22 @@ struct DrainCard: View {
     var body: some View {
         let cal = Calendar.current, start = cal.dateInterval(of: .hour, for: Date().addingTimeInterval(-23 * 3600))?.start ?? Date()
         let ev = WatchWork.all(), blind = HourDrain.blind(samples, since: start, gap: DrainCard.gap)
-        let b = HourDrain.buckets(samples, since: start, gap: DrainCard.gap), list = DrainCard.parts(b), total = b.values.reduce(0, +), top = list.map { $0.sum }.max() ?? 1
+        let b = HourDrain.buckets(samples, since: start, gap: DrainCard.gap), list = DrainCard.parts(samples, b, blind, since: start), total = b.values.reduce(0, +), top = list.map { $0.sum }.max() ?? 1, all = list.reduce(0) { $0 + $1.sum }
         let hrs = DrainCard.measured(samples, since: start), days: Double = total >= 3 && hrs >= 6 ? 100 / (total / hrs * 24) : 0
-        VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 8) { Image(systemName: "battery.50").foregroundColor(acc); Text("Pil nereye gitti?").font(.headline) }
+        FoldCard("battery.50", "Pil nereye gitti?", list.isEmpty ? "Kayıt az" : "Son 24 saatte %\(all) düştü", key: "nereye") { VStack(alignment: .leading, spacing: 0) {
             if list.isEmpty {
                 Text("Henüz yeterli kayıt yok. Pil 15 dakikada bir okunur, birkaç saat sonra burada görünür.").font(.footnote).foregroundColor(.gray).padding(.top, 10)
             } else {
-                Text("Son 24 saatte \(DrainCard.pct(total)) düştü").font(.title3.weight(.semibold)).padding(.top, 12)
                 if days > 0 { Text("Bu hızla dolu pil yaklaşık " + String(format: "%.1f", days).replacingOccurrences(of: ".", with: ",") + " gün gider.").font(.subheadline).foregroundColor(.gray).padding(.top, 2) }
-                VStack(spacing: 0) { ForEach(list) { p in row(p, top, ev, blind) } }.padding(.top, 8)
-                if let h = b.filter({ !blind.contains($0.key) }).max(by: { $0.value < $1.value }), h.value >= 0.5 { most(h.key, h.value, list, ev) }
+                VStack(spacing: 0) { ForEach(list) { p in row(p, top, ev) } }.padding(.top, 8)
+                if let h = list.flatMap({ $0.slots }).filter({ !$0.blind }).max(by: { $0.drop < $1.drop }), h.drop > 1 { most(h, list, ev) }
                 Text("Satıra bas: her saatin sebebi içinde yazar.").font(.caption).foregroundColor(.gray).padding(.top, 10)
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading).padding(14).background(RoundedRectangle(cornerRadius: 18).fill(Color.tone(0.11)))
+        .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 14).padding(.bottom, 14) }
         .onAppear { if CommandLine.arguments.contains("parlaklik") { open = list.last?.id } }   // denetim resmi
     }
-    private func row(_ p: Part, _ top: Double, _ ev: [WatchWork.Event], _ blind: Set<Date>) -> some View {
+    private func row(_ p: Part, _ top: Int, _ ev: [WatchWork.Event]) -> some View {
         let on = open == p.id, big = p.sum >= top
         return VStack(alignment: .leading, spacing: 6) {
             Button { withAnimation(.easeOut(duration: 0.15)) { open = on ? nil : p.id } } label: {
@@ -92,27 +111,29 @@ struct DrainCard: View {
                         Image(systemName: on ? "chevron.up" : "chevron.down").font(.caption).foregroundColor(.gray)
                     }
                     GeometryReader { g in
-                        ZStack(alignment: .leading) { Capsule().fill(Color.tone(0.2)); Capsule().fill(big ? hot : acc).frame(width: max(10, g.size.width * CGFloat(p.sum / max(top, 0.1)))) }
+                        ZStack(alignment: .leading) { Capsule().fill(Color.tone(0.2)); Capsule().fill(big ? hot : acc).frame(width: max(10, g.size.width * CGFloat(p.sum) / CGFloat(max(top, 1)))) }
                     }.frame(height: 10)
                 }.contentShape(Rectangle())
             }.buttonStyle(.plain)
             if on {
-                ForEach(p.hours, id: \.0) { h in
+                if let l = p.levels { Text("Pil %\(l.0) idi, %\(l.1) oldu.").font(.subheadline).foregroundColor(.uiInk) }
+                ForEach(p.slots) { h in
                     VStack(alignment: .leading, spacing: 3) {
-                        HStack { Text(DrainCard.hm(h.0) + " - " + DrainCard.hm(h.0.addingTimeInterval(3600))); Spacer(); Text(DrainCard.pct(h.1)) }.font(.subheadline.weight(.medium)).foregroundColor(.uiInk)
-                        Text(DrainCard.reason(h.0, ev, blind: blind.contains(h.0))).font(.footnote).foregroundColor(.gray).fixedSize(horizontal: false, vertical: true)
+                        HStack { Text(DrainCard.hm(h.id) + " - " + DrainCard.hm(h.end)); Spacer(); Text((h.blind ? "yaklaşık " : "") + DrainCard.pct(h.drop)) }.font(.subheadline.weight(.medium)).foregroundColor(.uiInk)
+                        Text(DrainCard.reason(h.id, ev, blind: h.blind)).font(.footnote).foregroundColor(.gray).fixedSize(horizontal: false, vertical: true)
                     }
                     .padding(.horizontal, 12).padding(.vertical, 9).frame(maxWidth: .infinity, alignment: .leading)
-                    .background(RoundedRectangle(cornerRadius: 11).fill(p.hours.count > 1 && h.1 >= (p.hours.map { $0.1 }.max() ?? 0) ? hot.opacity(0.16) : Color.tone(0.16)))
+                    .background(RoundedRectangle(cornerRadius: 11).fill(Color.tone(0.16)))
                 }
+                Text("Yazmayan saatlerde pil düşmedi.").font(.caption).foregroundColor(.gray)
             }
         }.padding(.vertical, 9)
     }
-    private func most(_ h: Date, _ v: Double, _ list: [Part], _ ev: [WatchWork.Event]) -> some View {
-        let part = list.last { $0.id <= h }?.name.lowercased(with: Locale(identifier: "tr_TR")) ?? ""
+    private func most(_ h: Slot, _ list: [Part], _ ev: [WatchWork.Event]) -> some View {
+        let part = list.last { $0.id <= h.id }?.name.lowercased(with: Locale(identifier: "tr_TR")) ?? ""
         return VStack(alignment: .leading, spacing: 4) {
-            Text("En çok: \(part) \(DrainCard.hm(h)) - \(DrainCard.hm(h.addingTimeInterval(3600)))").font(.subheadline.weight(.semibold))
-            Text("Bir saatte \(DrainCard.pct(v)) gitti. " + DrainCard.reason(h, ev)).font(.subheadline)
+            Text("En çok: \(part) \(DrainCard.hm(h.id)) - \(DrainCard.hm(h.end))").font(.subheadline.weight(.semibold))
+            Text("Bir saatte \(DrainCard.pct(h.drop)) gitti. " + DrainCard.reason(h.id, ev)).font(.subheadline)
         }
         .fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading).padding(12)
         .background(RoundedRectangle(cornerRadius: 12).fill(hot.opacity(0.16))).padding(.top, 6)

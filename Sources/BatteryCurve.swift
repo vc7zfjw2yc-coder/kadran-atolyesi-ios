@@ -64,20 +64,18 @@ struct BatteryCurveCard: View {
 
     var body: some View {
         let list = BatteryCurve.bands(samples), ok = list.filter { $0.ready }, top = ok.map { $0.per10 }.max() ?? 1, fast = ok.min { $0.per10 < $1.per10 }
-        VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 8) { Image(systemName: "speedometer").foregroundColor(acc); Text("Pil hangi aralıkta hızlı düşüyor?").font(.headline).fixedSize(horizontal: false, vertical: true) }
+        FoldCard("speedometer", "Pil hangi aralıkta hızlı düşüyor?", ok.count < 4 ? "Kayıt az" : fast.map { "En hızlı: \($0.id) - \($0.id - 10) arası" } ?? "", key: "aralik") { VStack(alignment: .leading, spacing: 0) {
             if ok.count < 4 {
                 Text("Henüz yeterli kayıt yok. Saat bir iki kez dolup boşalınca burada görünür.").font(.footnote).foregroundColor(.gray).padding(.top, 10)
             } else {
                 if let f = fast {
-                    Text("En hızlı: \(f.id) - \(f.id - 10) arası").font(.title3.weight(.semibold)).padding(.top, 12)
-                    Text("Bu %10 ortalama \(BatteryCurve.text(f.per10)) gidiyor.").font(.subheadline).foregroundColor(.gray).padding(.top, 2)
+                    Text("\(f.id) - \(f.id - 10) arası ortalama \(BatteryCurve.text(f.per10)) gidiyor.").font(.subheadline).foregroundColor(.gray).padding(.top, 2)
                 }
                 VStack(spacing: 11) { ForEach(list) { b in row(b, top, b.id == fast?.id) } }.padding(.top, 14)
                 Text("Çubuk uzunsa pil o aralıkta daha uzun gidiyor. Son 30 günün ortalamasıdır; kalan süre de buna göre hesaplanır.").font(.caption).foregroundColor(.gray).fixedSize(horizontal: false, vertical: true).padding(.top, 12)
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading).padding(14).background(RoundedRectangle(cornerRadius: 18).fill(Color.tone(0.11)))
+        .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 14).padding(.bottom, 14) }
     }
     private func row(_ b: BatteryCurve.Band, _ top: Double, _ hotOne: Bool) -> some View {
         let here = level > b.id - 10 && level <= b.id
