@@ -121,8 +121,10 @@ struct SummaryView: View {
         guard !p.walked.isEmpty, !d.walked.isEmpty else { return "" }
         let a = d.average, b = p.average, n = abs(a - b), old = ["Önceki güne", "Önceki aya", "Önceki yıla"][span]
         if n < 50 { return old + " çok yakın." }
-        return old + " göre " + (span == 0 ? "" : "günde ortalama ") + HealthUI.fmt(n) + (a > b ? " adım fazla." : " adım az.")
+        let per: String = span == 0 ? "" : "günde ortalama ", more: String = a > b ? "fazla" : "az"
+        return "\(old) göre \(per)\(HealthUI.fmt(n)) adım \(more)."
     }
+    private func left(_ n: Int) -> String { n >= goal ? "Hedefini geçtin: \(HealthUI.fmt(goal)) adım." : "Hedefe \(HealthUI.fmt(goal - n)) adım kaldı." }
     private func head(_ d: Digest, _ p: Digest) -> some View {
         box {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
@@ -131,7 +133,7 @@ struct SummaryView: View {
             }
             if span == 0 {
                 ProgressView(value: min(1, Double(d.steps) / Double(max(1, goal)))).tint(HealthUI.orange)
-                Text(d.steps >= goal ? "Hedefini geçtin: " + HealthUI.fmt(goal) + " adım." : "Hedefe " + HealthUI.fmt(goal - d.steps) + " adım kaldı.").font(.subheadline).foregroundColor(.gray)
+                Text(left(d.steps)).font(.subheadline).foregroundColor(.gray)
             } else {
                 Text("Günde ortalama " + HealthUI.fmt(d.average) + " adım. Hedefe ulaştığın gün: \(d.reached).").font(.subheadline).foregroundColor(.gray)
             }
@@ -164,7 +166,7 @@ struct SummaryView: View {
         let some = x.filter { $0.steps > 0 }, top = some.max { $0.steps < $1.steps }
         return box {
             Text(span == 0 ? "Hangi saatte ne kadar yürüdün" : "Hangi saatlerde yürüyorsun").font(.headline)
-            if let t = top { Text((span == 0 ? "En çok " : "Günlük ortalama. En çok ") + MoveView.hour(t.id) + " arası.").font(.subheadline).foregroundColor(.gray) }
+            if let t = top { Text("\(span == 0 ? "" : "Günlük ortalama. ")En çok \(MoveView.hour(t.id)) arası.").font(.subheadline).foregroundColor(.gray) }
             Chart(x) { h in
                 BarMark(x: .value("Saat", h.id), y: .value("Adım", h.steps), width: .fixed(8)).foregroundStyle(h.id == top?.id ? HealthUI.orange : HealthUI.orange.opacity(0.5)).cornerRadius(3)
             }
@@ -234,7 +236,7 @@ struct SummaryView: View {
                         if d.hours.contains(where: { $0.steps > 0 }) { AnyView(hourly(d.hours)) }
                         if !d.sports.isEmpty { AnyView(sports(d)) }
                     }
-                    if span > 0, let f = all.first { Text("Kayıtlar " + SummaryView.date(f.day, "d MMMM yyyy") + " gününden başlıyor. Ortalamalar yalnız kayıt olan günlerden hesaplanır.").font(.footnote).foregroundColor(.gray).frame(maxWidth: .infinity, alignment: .leading) }
+                    if span > 0, let f = all.first { Text("Kayıtlar \(SummaryView.date(f.day, "d MMMM yyyy")) gününden başlıyor. Ortalamalar yalnız kayıt olan günlerden hesaplanır.").font(.footnote).foregroundColor(.gray).frame(maxWidth: .infinity, alignment: .leading) }
                 }.padding(16)
             }
             .background(HealthUI.bgGray.ignoresSafeArea())

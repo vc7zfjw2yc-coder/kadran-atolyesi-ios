@@ -11,7 +11,15 @@ struct MoveView: View {
     /// Yalnız ekran görüntüsü denetimi için örnek adımlar
     static func sample(_ days: Int = 7) {
         let day = Calendar.current.startOfDay(for: Date())
-        HealthLog.save("hSteps", (0..<days).flatMap { (d: Int) -> [StepRec] in [(7, 120), (8, 414), (9, 230), (10, 65), (11, 150)].map { StepRec(t: day.addingTimeInterval(Double($0.0 * 3600 + 600 - d * 86400)), steps: $0.1 + d * 397 % 900, cal: $0.1 * 36, meters: $0.1 * 7 / 10, mins: $0.1 / 110) } })
+        let base: [(h: Int, n: Int)] = [(7, 120), (8, 414), (9, 230), (10, 65), (11, 150)]
+        var recs: [StepRec] = []
+        for d in 0..<days {
+            for x in base {
+                let sec: Int = x.h * 3600 + 600 - d * 86400, n: Int = x.n + (d * 397) % 900
+                recs.append(StepRec(t: day.addingTimeInterval(Double(sec)), steps: n, cal: n * 36, meters: n * 7 / 10, mins: n / 110))
+            }
+        }
+        HealthLog.save("hSteps", recs)
         var w = Workout(type: 0); w.start = day.addingTimeInterval(11 * 3600 + 1080); w.end = w.start.addingTimeInterval(62); w.meters = 52
         WorkoutLog.all = [w]
     }
@@ -72,6 +80,11 @@ struct MoveView: View {
         let f = DateFormatter(); f.locale = Locale(identifier: "tr_TR"); f.dateFormat = "d MMMM EEEE"
         return f.string(from: Calendar.current.date(byAdding: .day, value: i, to: from) ?? from)
     }
+    private func best(_ b: Bar?, _ from: Date) -> String {
+        guard let x = b, x.value > 0 else { return "Bu aralıkta kayıt yok" }
+        let v: String = text(x.value) + (what == 0 ? " adım" : ""), w: String = span == 0 ? MoveView.hour(x.id) : dayName(x.id, from)
+        return "En çok: " + v + ", " + w
+    }
     private struct Line: Identifiable { let id: Int; let title: String; let steps: Int; let detail: String; let sports: [Workout] }
     /// Saat saat ya da gün gün yapılanlar; en yenisi üstte, boş olanlar yazılmaz
     private func lines(_ all: [StepRec], _ r: (from: Date, to: Date)) -> [Line] {
@@ -129,7 +142,7 @@ struct MoveView: View {
                     }.tint(MoveView.tints[what])
                     VStack(alignment: .leading, spacing: 10) {
                         let top = b.max { $0.value < $1.value }
-                        Text(top.map { $0.value > 0 ? "En çok: " + text($0.value) + (what == 0 ? " adım" : "") + (span == 0 ? ", " + MoveView.hour($0.id) : ", " + dayName($0.id, r.from)) : "Bu aralıkta kayıt yok" } ?? "").font(.subheadline).foregroundColor(.gray)
+                        Text(best(top, r.from)).font(.subheadline).foregroundColor(.gray)
                         chart(b)
                     }.padding(16).background(RoundedRectangle(cornerRadius: 18).fill(HealthUI.cardBg))
                     LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
