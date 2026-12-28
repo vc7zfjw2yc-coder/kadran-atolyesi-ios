@@ -26,7 +26,7 @@ enum WatchLight {
         var good = false
         WatchAlarms.talk({ t in good = t.ask(0x07, 0x71, [UInt8(max(20, min(100, n)))]) != nil }) { ok, why in
             working = false
-            if ok, good { ud.set(k, forKey: "lightSent") }
+            if ok, good { ud.set(k, forKey: "lightSent"); LightUse.seen(max(20, min(100, n))) }
             Model.keepLog(ok && good ? "Saat parlaklığı %\(n) yapıldı" : "Saat parlaklığı değişmedi: " + (ok ? "yanıt gelmedi" : why))
         }
     }

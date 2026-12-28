@@ -143,6 +143,10 @@
      "d": "Hangi kadran ne kadar pil yiyor."
     },
     {
+     "n": "Parlaklığa göre pil",
+     "d": "Hangi parlaklıkta pil ne hızla iniyor."
+    },
+    {
      "n": "Bildirim deneyi",
      "d": "Bildirim açıkken ve kapalıyken harcamayı kıyaslar."
     }

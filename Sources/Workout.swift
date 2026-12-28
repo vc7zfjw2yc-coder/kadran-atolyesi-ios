@@ -404,6 +404,14 @@ extension FaceCheck {
         lines.append("EGZ|ayar|\(WatchPrefs.parse([0x07: [0x3c], 0x25: [0x2d, 0], 0x5c: [0x3c], 0x5d: [0x82, 0x32, 1], 0x90: bytes("f8d32020")]))")
         alarms(&lines, bytes)
         lines.append("EGZ|hazır kadran=\(BuiltinFaces.packet(3) == bytes("ffffffffff03ffff"))")
+        // parlaklığa göre pil: örnek kayıtta gündüz %60 saatte 1, %100 saatte 1,4; gece ikisi de 0,4
+        let oldLog = UserDefaults.standard.data(forKey: "batteryLog"), oldMarks = LightUse.all()
+        LightUse.sample()
+        for n in [false, true] {
+            let r = LightUse.rows(BatteryLog.all(), LightUse.all(), [], night: n, from: 1320, to: 420)
+            lines.append("EGZ|parlaklık|gece=\(n)|" + r.map { "\($0.light):\(Int($0.hours))sa,\(LightUse.text($0.perHour))" }.joined(separator: " ") + "|" + LightUse.result(r, night: n))
+        }
+        UserDefaults.standard.set(oldLog, forKey: "batteryLog"); LightUse.save(oldMarks)
         lines.append("EGZ|ayar ilk|\(WatchPrefs.parse([0x90: bytes("f8930000")]))")
         // hareket kayıtları: KIE OS ekranında toplam 55 adım, 0,02 km, 10 kalori, 1 dakika
         let raw54 = ["0100046e316b000000008813000000000000000000000600000000000000d0745300", "01003f71316b37000000e80300001d00000001000000000028000000000001000000", "01002373316b00000000a00f00000000000000000000000028000000000001000000"].map(bytes)

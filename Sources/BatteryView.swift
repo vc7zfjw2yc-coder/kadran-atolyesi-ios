@@ -322,6 +322,7 @@ struct BatteryView: View {
                     // pil sağlığı tahmini
                     healthCard(a, drain: drain)
                     faceCard(a)
+                    LightUseCard()
                     hourCard(a)
                     notifCard(a)
 

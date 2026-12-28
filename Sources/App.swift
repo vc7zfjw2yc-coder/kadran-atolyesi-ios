@@ -43,6 +43,12 @@ struct KadranApp: App {
                 } else if CommandLine.arguments[i + 1] == "hareket" {
                     let _ = MoveView.sample()
                     MoveView(span: CommandLine.arguments.contains("-hafta") ? 1 : 0)
+                } else if CommandLine.arguments[i + 1] == "parlaklik" {
+                    let _ = LightUse.sample()
+                    ScrollView { VStack(spacing: 18) { LightUseCard() }.padding(18) }.background(Color.uiPage.ignoresSafeArea())
+                } else if CommandLine.arguments[i + 1] == "pil" {
+                    let _ = LightUse.sample()
+                    BatteryView(m: Model.shared)
                 } else if CommandLine.arguments[i + 1] == "sporlar" {
                     NavigationView { SportFinderPage() }.navigationViewStyle(.stack)
                 } else if CommandLine.arguments[i + 1].hasPrefix("ozet") {
@@ -732,7 +738,11 @@ final class Model: ObservableObject {
     func readBattery(quiet: Bool = false) {
         guard let id = deviceId, !busy, !up.busy else { return }
         if !quiet { busy = true }
-        up.upload(id: id, file: nil, faceId: 0, weather: nil) { _, _ in
+        // yanında parlaklığı da sorar: saatin menüsünden değiştirilse de "Parlaklığa göre pil" bilsin
+        up.asks = [(0x07, 0x70, [0])]; up.answers = [:]
+        up.upload(id: id, file: nil, faceId: 0, weather: nil) { ok, _ in
+            self.up.asks = []
+            if ok, let n = self.up.answers[0x07]?.first { LightUse.seen(Int(n)) }
             if !quiet { self.busy = false }
         }
     }
