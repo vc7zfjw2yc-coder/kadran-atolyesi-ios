@@ -157,9 +157,9 @@ enum RingFace {
         Draw.text(L.bg, "SpO2", f(22), x, y + 48, blue)
         Draw.text(L.bg, k.at == nil ? "saatte ölçüm yap" : "son ölçüm", f(18, .medium), x, y + 104, gray)
         if live, let v = k.last, let at = k.at {
-            let nf = f(70), d = Draw.Digits(nf, .white), pw = Int(ceil(Renderer.advance(nf, "%"))), x0 = Int(x) - (pw + 2 * d.w) / 2, ground = L.bg.copy()
-            Renderer.drawText(L.bg, "%", nf, CGFloat(x0), y + 18, .white)
-            let num = d.item(x0 + pw, Int(y) + 18, LiveText.typeMissed, Align.left, v)
+            let nf = f(62), d = Draw.Digits(nf, .white), pw = Int(ceil(Renderer.advance(nf, "%"))), x0 = Int(x) - (pw + 2 * d.w) / 2, ground = L.bg.copy()
+            Renderer.drawText(L.bg, "%", nf, CGFloat(x0), y + 16, .white)
+            let num = d.item(x0 + pw, Int(y) + 16, LiveText.typeMissed, Align.left, v)
             // halkanın 91-100 bölümü: on ayrı resim
             let box = CGRect(x: 270, y: 118, width: 104, height: 252)
             let ends: [Bitmap] = (0..<10).map { (i: Int) -> Bitmap in
@@ -171,7 +171,8 @@ enum RingFace {
             let ring = Renderer.Item(6, ends, Int(box.minX), Int(box.minY), type: LiveText.typeCity, align: Align.left, dw: Int(box.width), dh: Int(box.height), sample: v - 91)
             let ws = Renderer.wordSet(f(24), oxyTimes(at), .white)
             let time = Renderer.Item(5, ws.imgs, Int(x) - ws.w / 2, Int(y) + 131 - ws.h * 3 / 4, type: Weather.typeIcon, sample: WxStamp.used[0])
-            for it in [num, ring, time] { it.tag = oxyTag; L.items.append(it) }
+            // sayı halkanın üstünde: 100 yazınca sağ ucu halka resminin altında kalmasın
+            for it in [ring, num, time] { it.tag = oxyTag; L.items.append(it) }
         } else {
             Draw.text(L.bg, k.last.map { "%\($0)" } ?? "--", f(70), x, y + 18, .white)
             if let at = k.at { Draw.text(L.bg, oxyTimes(at)[WxStamp.used[0]], f(24), x, y + 131, .white) }
