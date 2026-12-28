@@ -44,7 +44,7 @@ struct KrView: View {
                     title("Kadran")
                     LazyVGrid(columns: [GridItem(.flexible(), spacing: 14, alignment: .top), GridItem(.flexible(), alignment: .top)], spacing: 18) { ForEach(model.faces) { f in card(f) } }
 
-                    if face == .kMark { KrMarkCard { redraw() } }
+                    if face == .kMark || face == .qMark { KrMarkCard(face) { redraw() } }
                     title("Simgeler: \(face.name)")
                     KrIconCard(face: face, accent: accent) { redraw() }
 

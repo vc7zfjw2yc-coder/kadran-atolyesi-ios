@@ -1,12 +1,13 @@
 import SwiftUI
 
 /// Ali'nin gönderdiği siyah, kırmızı çizgili ibreli kadran (28.12.2026). Yazısını Ali seçer; arkadaki desen yazının ilk harfidir.
-/// Yuvarlak Kr hali aşağıda. Design: Ali Kıyak
+/// Kr ve QCY halleri aşağıda. Design: Ali Kıyak
 enum MarkFace {
     static let name = "Yazılı analog"
     static let first = "toprak", limit = 24
-    static let krKey = "krMark"
-    static var krText: String { UserDefaults.standard.string(forKey: krKey) ?? first }
+    /// Kr ve QCY'nin yazısı ayrı saklanır
+    static func key(_ f: KrFace) -> String { f == .qMark ? "qcyMark" : "krMark" }
+    static func text(_ f: KrFace) -> String { UserDefaults.standard.string(forKey: key(f)) ?? first }
     static func clean(_ t: String) -> String { String(t.replacingOccurrences(of: "\n", with: " ").prefix(limit)) }
 
     private static let ink = Draw.rgb(242, 240, 240), red = Draw.rgb(226, 58, 40)
@@ -98,18 +99,18 @@ enum MarkFace {
 }
 
 extension KrFace.Maker {
-    /// Aynı kadranın yuvarlak hali
+    /// Aynı kadranın yuvarlak Kr ve küçük QCY hali
     func markDial() {
-        let t = MarkFace.krText, k: CGFloat = 0.88
+        let t = MarkFace.text(face), qcy = face == .qMark, k: CGFloat = qcy ? 0.57 : 0.88, cx = W / 2, cy = H / 2
         MarkFace.shade(bg); MarkFace.pattern(bg, t, k, alpha: 0.55)
-        MarkFace.word(bg, t, 18.5, 180, 82, maxW: 190)
+        MarkFace.word(bg, t, qcy ? 14 : 18.5, CGFloat(cx), qcy ? 73 : 82, maxW: qcy ? 160 : 190)
         shot = bg.copy()
         let a = MarkFace.now()
         let set: [(MarkFace.Hand, Int, Int)] = [(MarkFace.white(118 * k, from: 85 * k, k), KrDial.T.hourHand, a.h), (MarkFace.white(154 * k, from: 83 * k, k), KrDial.T.minuteHand, a.m), (MarkFace.second(k), KrDial.T.secondHand, a.s)]
         for (h, type, angle) in set {
-            items.append(KrDial.Entry(type: type, w: h.b.w, h: h.b.h, x: 180, y: 180, frames: [KrDial.raw(h.b, under: .black)], pivot: h.py))
+            items.append(KrDial.Entry(type: type, w: h.b.w, h: h.b.h, x: cx, y: cy, frames: [KrDial.raw(h.b, under: .black)], pivot: h.py))
             let c = shot.ctx
-            c.saveGState(); c.translateBy(x: 180, y: 180); c.rotate(by: CGFloat(angle) * .pi / 180)
+            c.saveGState(); c.translateBy(x: CGFloat(cx), y: CGFloat(cy)); c.rotate(by: CGFloat(angle) * .pi / 180)
             shot.draw(h.b, -CGFloat(h.px), -CGFloat(h.py)); c.restoreGState()
         }
     }
@@ -130,7 +131,8 @@ struct MarkField: View {
 }
 struct KrMarkCard: View {
     let changed: () -> Void
-    @AppStorage(MarkFace.krKey) private var text = MarkFace.first
+    @AppStorage private var text: String
+    init(_ f: KrFace, changed: @escaping () -> Void) { self.changed = changed; _text = AppStorage(wrappedValue: MarkFace.first, MarkFace.key(f)) }
     var body: some View {
         MarkField(text: Binding(get: { text }, set: { text = $0; changed() })).padding(14).background(RoundedRectangle(cornerRadius: 14).fill(Color.gray.opacity(0.13)))
     }

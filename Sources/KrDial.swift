@@ -153,7 +153,7 @@ enum KrDial {
 /// Kr'nin yuvarlak, QCY'nin dikdörtgen kadranları
 enum KrFace: Int, CaseIterable, Identifiable {
     case orange = 1, sky = 2, graf = 3, unity, tea, pamuk, sun, cards, cream
-    case qOrange = 11, qSky = 12, qBig = 13, qScreen = 14, qGraf = 15, qUnity, qTea, qPamuk, qSun, qCards, qCream
+    case qOrange = 11, qSky = 12, qBig = 13, qScreen = 14, qGraf = 15, qUnity, qTea, qPamuk, qSun, qCards, qCream, qMark
     case kRing = 31, kLion, kPlain, kMark
     var id: Int { rawValue }
     var model: KrModel { rawValue < 10 || rawValue > 30 ? .kr : .qcy }
@@ -173,7 +173,7 @@ enum KrFace: Int, CaseIterable, Identifiable {
         case .kRing: return TrioFace.ring
         case .kLion: return TrioFace.lion
         case .kPlain: return TrioFace.plain
-        case .kMark: return MarkFace.name
+        case .kMark, .qMark: return MarkFace.name
         }
     }
     var info: String {
@@ -192,7 +192,7 @@ enum KrFace: Int, CaseIterable, Identifiable {
         case .kRing: return "Saat, derece ve pil canlı; çember gönderdiğin andaki"
         case .kLion: return "Saat, tarih, nabız, adım, derece ve pil canlı"
         case .kPlain: return "Saat, tarih, nabız, derece ve pil canlı"
-        case .kMark: return "İbreler canlı, yazıyı sen seçersin"
+        case .kMark, .qMark: return "İbreler canlı, yazıyı sen seçersin"
         }
     }
     private var dialId: Int { 990_000_000 + rawValue }
@@ -208,13 +208,13 @@ enum KrFace: Int, CaseIterable, Identifiable {
         case .cards, .qCards: return "\(date)|" + range
         case .cream, .qCream: return "\(date)|\(day)|" + range
         case .kRing: return "\(date)|\(h / 3)|" + sky
-        case .kLion, .kPlain, .kMark: return ""
+        case .kLion, .kPlain, .kMark, .qMark: return ""
         case .sun, .qSun: return day ? "\(date)|\(h / 2)" : "gece"
         case .qScreen: return "\(date)|\(h / 3)|" + sky
         case .graf, .qGraf: return "\(date)|\(h / 6)|\(day)"
         }
     }
-    var showsCity: Bool { ![.kMark, .qBig, .unity, .qUnity, .sun, .qSun, .graf, .qGraf].contains(self) }
+    var showsCity: Bool { ![.kMark, .qMark, .qBig, .unity, .qUnity, .sun, .qSun, .graf, .qGraf].contains(self) }
 
     struct Made { let file: Data; let preview: Bitmap }
 
@@ -322,7 +322,7 @@ enum KrFace: Int, CaseIterable, Identifiable {
             case .qBig: qBig(hh, mm, dd, wd, mo)
             case .qScreen: qScreen(hh, mm, temp, cal, now)
             case .kRing, .kLion, .kPlain: trio(hh, mm, dd, wd, mo, temp)
-            case .kMark: markDial()
+            case .kMark, .qMark: markDial()
             default: more(hh, mm, dd, wd, mo, temp, cal, now)
             }
             if !bare { extraIcons(dd, wd, temp) }
