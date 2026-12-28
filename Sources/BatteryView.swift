@@ -112,15 +112,16 @@ enum FaceUse {
 /// Saat saat pil düşüşü (son 24 saat ve günün saatlerine göre ortalama)
 enum HourDrain {
     /// boşalma aralıklarını saat dilimlerine paylaştırır: [saat başlangıcı: düşen yüzde]
-    static func buckets(_ s: [BatterySample], since: Date) -> [Date: Double] {
+    static func buckets(_ s: [BatterySample], since: Date, gap: Double = 2 * 3600) -> [Date: Double] {
         var out: [Date: Double] = [:]
         let cal = Calendar.current
         guard s.count > 1 else { return out }
         for i in 1..<s.count {
             let a = s[i - 1], b = s[i]
             let dt = b.t.timeIntervalSince(a.t)
-            guard b.t > since, dt > 0, dt <= 2 * 3600, b.v <= a.v else { continue }
-            let drop = Double(a.v - b.v)
+            guard b.t > since, dt > 0, dt <= gap, b.v <= a.v else { continue }
+            // aralık istenen zamandan önce başlıyorsa yalnız içerideki payı sayılır
+            let drop = Double(a.v - b.v) * b.t.timeIntervalSince(max(a.t, since)) / dt
             // aralığı saat sınırlarında böl, düşüşü süreyle orantılı dağıt
             var t = max(a.t, since)
             let total = b.t.timeIntervalSince(t)
@@ -131,6 +132,18 @@ enum HourDrain {
                 out[h.start, default: 0] += drop * e.timeIntervalSince(t) / total
                 t = e
             }
+        }
+        return out
+    }
+    /// Pil uzun süre okunamayan aralığa denk gelen saatler (payları tahmini)
+    static func blind(_ s: [BatterySample], since: Date, gap: Double) -> Set<Date> {
+        var out = Set<Date>()
+        guard s.count > 1 else { return out }
+        for i in 1..<s.count {
+            let a = s[i - 1], b = s[i], dt = b.t.timeIntervalSince(a.t)
+            guard b.t > since, dt > 2 * 3600, dt <= gap, b.v < a.v else { continue }
+            var t = max(a.t, since)
+            while t < b.t { guard let h = Calendar.current.dateInterval(of: .hour, for: t) else { break }; out.insert(h.start); t = h.end }
         }
         return out
     }
@@ -251,7 +264,9 @@ struct BatteryView: View {
 
     var samples: [BatterySample] { BatteryLog.all() }
 
-    func color(_ v: Int) -> Color {
+    func color(_ v: Int) -> Color { BatteryView.tone(v) }
+    /// Pilin rengi her yerde aynı: %35'e kadar yeşil, sonra sarı, %20'nin altında kırmızı
+    static func tone(_ v: Int) -> Color {
         v < 20 ? Color(red: 1, green: 0.35, blue: 0.35) : (v <= 35 ? Color(red: 1, green: 0.75, blue: 0.2) : Color(red: 0.3, green: 0.85, blue: 0.45))
     }
 

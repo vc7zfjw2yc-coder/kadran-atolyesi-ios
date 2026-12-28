@@ -1220,7 +1220,7 @@ struct ContentView: View {
                     let v = m.battery ?? 0
                     Circle().stroke(Color.tone(0.24), lineWidth: 8)
                     Circle().trim(from: 0, to: CGFloat(v) / 100)
-                        .stroke(v >= 25 ? Color(red: 0.19, green: 0.82, blue: 0.35) : Color.red, style: StrokeStyle(lineWidth: 8, lineCap: .round)).rotationEffect(.degrees(-90))
+                        .stroke(BatteryView.tone(v), style: StrokeStyle(lineWidth: 8, lineCap: .round)).rotationEffect(.degrees(-90))
                     Text(m.battery.map { "%\($0)" } ?? "—").font(.system(size: 22, weight: .bold)).foregroundColor(.uiInk)
                 }
                 .frame(width: 84, height: 84)

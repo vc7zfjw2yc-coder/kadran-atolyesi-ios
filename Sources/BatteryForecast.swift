@@ -271,7 +271,7 @@ struct BatteryRows: View {
             Button { open = true } label: {
                 HStack(spacing: 13) {
                     Image(systemName: chg ? "bolt.fill" : "hourglass").font(.system(size: 19, weight: .semibold))
-                        .foregroundColor(v < 25 && !chg ? Color.red : BatteryRows.green).frame(width: 26)
+                        .foregroundColor(chg ? BatteryRows.green : BatteryView.tone(v)).frame(width: 26)
                     VStack(alignment: .leading, spacing: 3) {
                         Text(t.title).font(.system(size: 16.5, weight: .semibold)).foregroundColor(.uiInk).lineLimit(1).minimumScaleFactor(0.75)
                         Text(t.sub).font(.system(size: 14)).foregroundColor(Color.tone(0.7)).lineLimit(1).minimumScaleFactor(0.8)
