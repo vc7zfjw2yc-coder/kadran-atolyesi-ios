@@ -47,8 +47,8 @@ enum Timers {
         guard let i = a.firstIndex(where: { $0.id == id }), a[i].end == nil else { return }
         guard running.count < most else { note = "Aynı anda en fazla \(most) sayaç çalışır. Birini durdurup yeniden dene."; return }
         a[i].end = Date().addingTimeInterval(Double(a[i].minutes) * 60)
-        // saniyeli ekran tam dakikada biter
-        if Coach.countTimers, a[i].minutes < CountFace.most { a[i].end = CountFace.upMinute(a[i].end!) }
+        // saniyeli ekran 10 saniyenin katında biter
+        if Coach.countTimers, a[i].minutes < CountFace.most { a[i].end = CountFace.near(a[i].end!) }
         list = a
         note = "\(a[i].name) başladı."
         Model.keepLog("Sayaç başladı: \(a[i].name), \(a[i].minutes) dk")

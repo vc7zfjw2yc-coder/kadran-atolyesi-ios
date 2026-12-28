@@ -1,9 +1,10 @@
 import SwiftUI
 
 /// Saniyeli geri sayım: saatte kalan süre saniye saniye geriye gider (Ali'nin gönderdiği kırmızı dilimli sayaç, 28.12.2026).
-/// Saat saniyeyi ve dakikayı canlı sayı olarak verir; rakam resimleri ters dizilince geri sayar. Bitiş tam dakikada olmalı:
-/// kalan saniye = 59 − saniye, kalan dakikanın birler basamağı = (son dakika − dakika) mod 10. Onlar basamağını telefon küçük
-/// paketle seçer (10 dakikada bir). Eski ekranlar durur, hangisinin geleceğini kullanıcı seçer. Design: Ali Kıyak
+/// Saat saniyeyi ve dakikayı canlı sayı olarak verir; rakam resimleri ters dizilince geri sayar. Bitiş 10 saniyenin katında olmalı:
+/// saniyenin onları ve birleri tek tek ters çevrilir. Kalan dakika saatin dakikası değişmeden, araya düşen bir saniyede azalır:
+/// bu yüzden iki dakika rakamı satır satır iç içe durur (çift satırlar biri, tek satırlar öbürü), saniyenin onları birini örter.
+/// Dakikanın onlar basamağını telefon küçük paketle seçer (10 dakikada bir). Eski ekranlar durur, hangisinin geleceğini kullanıcı seçer. Design: Ali Kıyak
 enum CountFace {
     /// 10 değerin sonuncusu "bitti" ekranı: en çok 89 dakika
     static let most = 89
@@ -13,7 +14,9 @@ enum CountFace {
     static let w = 41, h = 64, m1 = 115, s1 = 213, top = 160
 
     static func upMinute(_ d: Date) -> Date { Date(timeIntervalSinceReferenceDate: ceil(d.timeIntervalSinceReferenceDate / 60) * 60) }
-    static func whole(_ d: Date) -> Bool { abs(d.timeIntervalSinceReferenceDate / 60 - (d.timeIntervalSinceReferenceDate / 60).rounded()) < 0.002 }
+    /// En yakın 10 saniye: süre en çok 5 saniye oynar
+    static func near(_ d: Date) -> Date { Date(timeIntervalSinceReferenceDate: (d.timeIntervalSinceReferenceDate / 10).rounded() * 10) }
+    static func fits(_ d: Date) -> Bool { abs(d.timeIntervalSince(near(d))) < 0.05 }
 
     private static func back() -> Bitmap {
         let W = Renderer.W, H = Renderer.H, b = Bitmap(W, H), c = b.ctx
@@ -50,6 +53,13 @@ enum CountFace {
         ticks(b.ctx, CGFloat(px), CGFloat(py), -24..<1) { lit.withAlphaComponent(1 + CGFloat($0) / 25) }
         return MarkFace.Hand(b: b, px: px, py: py)
     }
+    /// Çift (0) ya da tek (1) satırlar; öbürleri saydam ya da düz zemin
+    private static func rows(_ b: Bitmap, _ keep: Int, clear: Bool) -> Bitmap {
+        guard let d = b.ctx.data else { return b }
+        let p = d.bindMemory(to: UInt32.self, capacity: b.w * b.h), solid: UInt32 = 0xFF111112
+        for y in 0..<b.h where y % 2 != keep { for x in 0..<b.w where p[y * b.w + x] != 0 { p[y * b.w + x] = clear ? 0 : solid } }
+        return b
+    }
     /// Zemini düz, tek rakamlık resim
     private static func glyph(_ t: String, _ f: UIFont, _ wide: Int) -> Bitmap {
         let b = Bitmap(wide, h)
@@ -61,7 +71,9 @@ enum CountFace {
     static func layout(_ p: Coach.Plan, at screen: Int) -> Renderer.Layout {
         let goal = p.goal ?? Date(), W = Renderer.W, t = Templates.now(), sec = Calendar(identifier: .gregorian).component(.second, from: Date())
         let col = p.tint.map { Timers.bright[$0 % Timers.bright.count] } ?? (p.kind == .pomodoro && p.screens.first?.look == .rest ? Draw.rgb(232, 66, 62) : Draw.rgb(160, 140, 255))
-        let bg = back(), c = bg.ctx, f = UIFont.systemFont(ofSize: 66, weight: .thin), done = p.screens.count - 1
+        let bg = back(), c = bg.ctx, q = Calendar(identifier: .gregorian).dateComponents([.minute, .second], from: goal.addingTimeInterval(-0.5)), tenth = (q.second ?? 59) / 10, mixed = tenth < 5
+        // iç içe rakamların yarısı görünür: daha kalın yazı aynı parlaklıkta durur
+        let f = UIFont.systemFont(ofSize: 66, weight: mixed ? .regular : .thin), done = p.screens.count - 1
         c.setFillColor(UIColor.white.cgColor)
         for y in [181, 209] as [CGFloat] { c.fill(CGRect(x: cx - 2.6, y: y, width: 5.2, height: 5.2)) }
         Draw.text(bg, "dk", UIFont.systemFont(ofSize: 21, weight: .light), 283, 244, Draw.rgb(205, 205, 212))
@@ -77,17 +89,25 @@ enum CountFace {
         L.items.append(cd.item(x0 + 2 * cd.w + 8, 480, DataType.minute, Align.left, t.m, pad2: true))
         for y in [467, 476] as [CGFloat] { Draw.dot(c, CGFloat(W) / 2, y, 1.9, 1.9, .white) }
 
-        let last = Calendar(identifier: .gregorian).component(.minute, from: goal.addingTimeInterval(-30)) % 10
+        let last = (q.minute ?? 0) % 10
+        func digit(_ t: String, _ wide: Int = CountFace.w) -> Bitmap { let b = glyph(t, f, wide); return mixed ? rows(b, 0, clear: false) : b }
         func fixed(_ a: [Bitmap], _ x: Int, _ y: Int) {
             let it = Renderer.Item(6, a, x, y, type: LiveText.typeCity, align: Align.left, dw: a[0].w, dh: a[0].h, sample: screen)
             it.tag = "sabit_kocluk"; L.items.append(it)
         }
         // dakika: önce iki hane (soldaki yanlış), üstüne telefonun seçtiği onlar basamağı
-        L.items.append(Renderer.Item(6, (0..<10).map { glyph(String((last - $0 + 10) % 10), f, w) }, m1, top, type: DataType.minute, align: Align.left, dw: w, dh: h, sample: t.m, pad2: true))
-        fixed((0..<10).map { glyph($0 < done ? String($0) : "", f, w) }, m1, top)
+        func minutes(_ a: [Bitmap]) { L.items.append(Renderer.Item(6, a, m1, top, type: DataType.minute, align: Align.left, dw: w, dh: h, sample: t.m, pad2: true)) }
+        if mixed {
+            minutes((0..<10).map { rows(glyph(String((last - $0 + 10) % 10), f, w), 0, clear: true) })
+            minutes((0..<10).map { rows(glyph(String((last - $0 + 9) % 10), f, w), 1, clear: true) })
+            // saniyenin onları: dakika henüz azalmadıysa tek, azaldıysa çift satırları örter. İkinci hanesi saniyenin altında kalır
+            let gap = s1 - m1 - w
+            L.items.append(Renderer.Item(6, (0..<10).map { rows(glyph("", f, gap), $0 <= tenth ? 1 : 0, clear: true) }, m1 + w, top, type: 14, align: Align.left, dw: gap, dh: h, sample: sec, pad2: true))
+        } else { minutes((0..<10).map { digit(String((last - $0 + 10) % 10)) }) }
+        fixed((0..<10).map { digit($0 < done ? String($0) : "") }, m1, top)
         // saniye: birler (soldaki yanlış), üstüne onlar; onların ikinci hanesi sağa düşer, zeminle örtülür
-        L.items.append(Renderer.Item(6, (0..<10).map { glyph(String(9 - $0), f, w) }, s1, top, type: 14, align: Align.left, dw: w, dh: h, sample: sec, pad2: true))
-        L.items.append(Renderer.Item(6, (0..<10).map { glyph($0 < 6 ? String(5 - $0) : "", f, 2 * w) }, s1, top, type: 14, align: Align.left, dw: 2 * w, dh: h, sample: sec, pad2: true))
+        L.items.append(Renderer.Item(6, (0..<10).map { digit(String(9 - $0)) }, s1, top, type: 14, align: Align.left, dw: w, dh: h, sample: sec, pad2: true))
+        L.items.append(Renderer.Item(6, (0..<10).map { digit($0 < 6 ? String((tenth - $0 + 6) % 6) : "", 2 * w) }, s1, top, type: 14, align: Align.left, dw: 2 * w, dh: h, sample: sec, pad2: true))
         let cover = CGRect(x: s1 + 2 * w, y: top, width: w, height: h), patch = Renderer.Item(4, [Gallery.crop(bg, cover)], Int(cover.minX), Int(cover.minY))
         patch.tag = "sabit_ortu"; L.items.append(patch)
         // bitti: sayının tamamını örter
@@ -125,9 +145,9 @@ extension Coach {
         p.count = true; p.goal = goal; p.tint = tint
         return p
     }
-    /// En erken biten sayaç; tam dakikada bitmiyorsa ya da çok uzunsa nil (eski liste gösterilir)
+    /// En erken biten sayaç; 10 saniyenin katında bitmiyorsa ya da çok uzunsa nil (eski liste gösterilir)
     static func countdown(_ all: [MyTimer], now: Date = Date()) -> Plan? {
-        guard let x = all.filter({ ($0.end ?? .distantPast) > now }).min(by: { $0.end! < $1.end! }), let e = x.end, CountFace.whole(e), e.timeIntervalSince(now) <= Double(CountFace.most * 60) else { return nil }
+        guard let x = all.filter({ ($0.end ?? .distantPast) > now }).min(by: { $0.end! < $1.end! }), let e = x.end, CountFace.fits(e), e.timeIntervalSince(now) <= Double(CountFace.most * 60) else { return nil }
         let f = DateFormatter(); f.dateFormat = "HH:mm"
         let more = all.filter { $0.end != nil }.count - 1
         return count(.timers, x.name, "Bitiş " + f.string(from: e) + (more > 0 ? ", \(more) sayaç daha" : ""), "Bitti", goal: e, tint: x.color, key: x.id, hold: 45, now: now)
@@ -145,7 +165,7 @@ extension Coach {
     }
     /// Bir dakikalık deneme
     static func countTrial(_ kind: Kind) -> Plan {
-        let goal = CountFace.upMinute(Date().addingTimeInterval(75))
+        let goal = CountFace.near(Date().addingTimeInterval(90))
         var p = count(kind, "Deneme", "Bir dakika sayar", "Bitti", goal: goal, rest: true, tint: 1, key: "dene", hold: 20, now: Date())
         p.test = true
         return p
@@ -171,7 +191,7 @@ struct CountPicker: View {
             if on == 1 {
                 HStack(alignment: .top, spacing: 14) {
                     ZStack { Color.black; if let p = pic { Image(uiImage: p).resizable() } }.frame(width: 104, height: 127).clipShape(RoundedRectangle(cornerRadius: 22))
-                    Text(key == "timView" ? "Kalan süre saniye saniye geriye sayar. Bitiş tam dakikaya yuvarlanır, en çok 1 dakika uzar. Birden çok sayaçta önce biteni gösterir."
+                    Text(key == "timView" ? "Kalan süre saniye saniye geriye sayar. Süre en çok 5 saniye oynar. Birden çok sayaçta önce biteni gösterir."
                         : "Kalan süre saniye saniye geriye sayar. Her bölüm başında saate yeni ekran yüklenir; telefon yakında olmalı, pil biraz fazla gider.")
                         .font(.footnote).foregroundColor(.gray).fixedSize(horizontal: false, vertical: true)
                 }
@@ -181,7 +201,7 @@ struct CountPicker: View {
             on = UserDefaults.standard.integer(forKey: key)
             let rest = key != "timView"
             DispatchQueue.global(qos: .userInitiated).async {
-                let g = CountFace.upMinute(Date().addingTimeInterval(280)), f = DateFormatter(); f.dateFormat = "HH:mm"
+                let g = rest ? CountFace.upMinute(Date().addingTimeInterval(230)) : CountFace.near(Date().addingTimeInterval(259)), f = DateFormatter(); f.dateFormat = "HH:mm"
                 let p = Coach.count(rest ? .pomodoro : .timers, rest ? "Mola" : "Çay", "Bitiş " + f.string(from: g), "Bitti", goal: g, rest: rest, tint: rest ? nil : 0, key: nil, hold: 20, now: Date())
                 let im = Coach.picture(p, 0)
                 DispatchQueue.main.async { pic = im }
@@ -198,22 +218,27 @@ extension FaceCheck {
             lines.append("GERI|\(n)|\(f.string(from: now))|öğe=\(L.items.filter { $0.kind != 8 }.count)|resim=\(FaceBuilder.lastImageCount)|bayt=\(d.count)|" + p.steps.map { "\($0.screen) \(f.string(from: $0.end)) \($0.spoken)\($0.key == nil ? "" : "*")" }.joined(separator: " · "))
             for i in Set([p.steps.first?.screen ?? 0, p.screens.count - 1]) { if let png = Coach.picture(p, i).pngData() { try? png.write(to: dir.appendingPathComponent("zz-geri-\(n)-\(i).png")) } }
         }
-        func t(_ n: String, _ m: Double, _ c: Int) -> MyTimer { MyTimer(id: n, name: n, minutes: Int(m), icon: 0, color: c, end: CountFace.upMinute(now.addingTimeInterval(m * 60))) }
+        func t(_ n: String, _ m: Double, _ c: Int) -> MyTimer { MyTimer(id: n, name: n, minutes: Int(m), icon: 0, color: c, end: CountFace.near(now.addingTimeInterval(m * 60))) }
         if let p = Coach.countdown([t("Çay", 12, 0), t("Çamaşır makinesi", 40, 2)], now: now) { note("cay", p) }
         if let p = Coach.countdown([t("Fırın", 88, 1)], now: now) { note("firin", p) }
         lines.append("GERI|uzun=\(Coach.countdown([t("Uzun", 95, 1)], now: now) == nil)|yarım=\(Coach.countdown([MyTimer(name: "a", end: now.addingTimeInterval(333.4))], now: now) == nil)")
         let a = Coach.phases(Coach.Pomo(work: 25, rest: 5, long: 15, rounds: 2), now: now)
         for i in a.indices { note("pomo\(i)", Coach.phase(a, i, now: i == 0 ? now : a[i - 1].end)) }
-        // rakam dizilişi doğru mu: önümüzdeki 15 dakikanın her saniyesi
-        let goal = CountFace.upMinute(now.addingTimeInterval(14 * 60)), cal = Calendar(identifier: .gregorian), last = cal.component(.minute, from: goal.addingTimeInterval(-30)) % 10
-        let p = Coach.count(.timers, "a", "", "b", goal: goal, key: nil, hold: 5, now: now)
-        var bad = 0, n = 0, x = Date(timeIntervalSinceReferenceDate: ceil(now.timeIntervalSinceReferenceDate))
-        while x < goal {
-            let c = cal.dateComponents([.minute, .second], from: x.addingTimeInterval(0.01)), left = Int(goal.timeIntervalSince(x).rounded()) - 1
-            let m = c.minute ?? 0, s = c.second ?? 0, tens = p.index(x.addingTimeInterval(0.01)).map { p.steps[$0].screen } ?? -1
-            if tens * 10 + (last - m % 10 + 10) % 10 != left / 60 || (5 - s / 10) * 10 + 9 - s % 10 != left % 60 { bad += 1 }
-            n += 1; x += 1
+        // rakam dizilişi doğru mu: altı ayrı bitiş saniyesinde önümüzdeki 14 dakikanın her saniyesi
+        let cal = Calendar(identifier: .gregorian), base = CountFace.upMinute(now.addingTimeInterval(13 * 60))
+        for k in 0..<6 {
+            let goal = base.addingTimeInterval(Double(k * 10)), q = cal.dateComponents([.minute, .second], from: goal.addingTimeInterval(-0.5)), last = (q.minute ?? 0) % 10, tenth = (q.second ?? 0) / 10
+            let p = Coach.count(.timers, "a", "", "b", goal: goal, key: nil, hold: 5, now: now)
+            var bad = 0, n = 0, x = Date(timeIntervalSinceReferenceDate: ceil(now.timeIntervalSinceReferenceDate))
+            while x < goal {
+                let c = cal.dateComponents([.minute, .second], from: x.addingTimeInterval(0.01)), left = Int(goal.timeIntervalSince(x).rounded()) - 1
+                let m = (c.minute ?? 0) % 10, st = (c.second ?? 0) / 10, su = (c.second ?? 0) % 10
+                let tens = p.index(x.addingTimeInterval(0.01)).map { p.steps[$0].screen } ?? -1
+                let unit = st <= tenth ? (last - m + 10) % 10 : (last - m + 9) % 10, secs = (tenth - st + 6) % 6 * 10 + 9 - su
+                if tens * 10 + unit != left / 60 || secs != left % 60 { bad += 1 }
+                n += 1; x += 1
+            }
+            lines.append("GERI|dizilis|\(k * 10)|saniye=\(n)|yanlış=\(bad)")
         }
-        lines.append("GERI|dizilis|saniye=\(n)|yanlış=\(bad)")
     }
 }
