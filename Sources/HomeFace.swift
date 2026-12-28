@@ -87,7 +87,7 @@ enum HomeFace {
         }
         c.setFillColor(rgb(236, 206, 214).cgColor); c.fill(CGRect(x: 0, y: 384, width: W, height: H - 384))
         var L = Renderer.Layout(bg: bg)
-        func font(_ z: CGFloat, _ w: UIFont.Weight) -> UIFont { UIFont.systemFont(ofSize: z, weight: w) }
+        func font(_ z: CGFloat, _ w: UIFont.Weight) -> UIFont { FaceLook.sys(ofSize: z, weight: w) }
         /// Ortası y olan yazının çizgisi
         func base(_ y: CGFloat, _ z: CGFloat) -> CGFloat { y + z * 0.355 }
         func label(_ s: String, _ x: CGFloat, _ y: CGFloat, _ z: CGFloat = 15, _ w: UIFont.Weight = .medium, _ col: UIColor = .white) {
@@ -247,7 +247,7 @@ enum GrayFace {
         func g(_ v: CGFloat) -> UIColor { Draw.rgb(v, v, v) }
         let a = g(214), b = g(168), d = g(128)
         func font(_ cap: CGFloat) -> UIFont {
-            let f = UIFont(name: "KadranGri-Regular", size: 100) ?? UIFont.systemFont(ofSize: 100)
+            let f = FaceLook.fit(UIFont(name: "KadranGri-Regular", size: 100) ?? UIFont.systemFont(ofSize: 100))
             return f.withSize(cap * 100 / f.capHeight)
         }
         var L = Renderer.Layout(bg: bg)

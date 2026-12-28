@@ -121,6 +121,10 @@ extension Gallery {
         a.append((AIFace.dual, catNewApple7, dual))
         let topo: Build = { (d: Design) -> Renderer.Layout in TopoFace.layout(d) }
         a.append((TopoFace.name, catNewApple7, topo))
+        let peak: Build = { (d: Design) -> Renderer.Layout in PeakFace.layout(d) }
+        a.append((PeakFace.name, catNewApple7, peak))
+        let rain: Build = { (d: Design) -> Renderer.Layout in RainModular.layout(d) }
+        a.append((RainModular.name, catNewApple7, rain))
         return a
     }()
     static let extra38Names = extra38.map { $0.0 }

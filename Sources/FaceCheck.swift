@@ -57,6 +57,11 @@ enum FaceCheck {
             try? lines.joined(separator: "\n").write(to: dir.appendingPathComponent("rapor.txt"), atomically: true, encoding: .utf8)
             return
         }
+        if CommandLine.arguments.contains("-gorunus") {   // bütün kadranlarda yazı ve arka plan değişimi
+            looks(&lines, dir)
+            try? lines.joined(separator: "\n").write(to: dir.appendingPathComponent("rapor.txt"), atomically: true, encoding: .utf8)
+            return
+        }
         if CommandLine.arguments.contains("-topo") {   // hızlı: Yükselti çizgileri
             topo(&lines, dir)
             try? lines.joined(separator: "\n").write(to: dir.appendingPathComponent("rapor.txt"), atomically: true, encoding: .utf8)

@@ -10,8 +10,8 @@ enum CardFace {
 
     /// Büyük harf yüksekliği cap olan iPhone yazısı
     private static func font(_ w: UIFont.Weight, _ cap: CGFloat) -> UIFont {
-        let f = UIFont.systemFont(ofSize: 100, weight: w)
-        return UIFont.systemFont(ofSize: cap * 100 / f.capHeight, weight: w)
+        let f = FaceLook.sys(ofSize: 100, weight: w)
+        return FaceLook.sys(ofSize: cap * 100 / f.capHeight, weight: w)
     }
     private static func fit(_ t: String, _ w: UIFont.Weight, _ cap: CGFloat, _ maxW: CGFloat) -> UIFont {
         var c = cap

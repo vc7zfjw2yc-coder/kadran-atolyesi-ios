@@ -11,7 +11,7 @@ enum DinFace {
 
     /// Büyük harf yüksekliği `cap` piksel olan yazı tipi
     private static func font(_ n: String, _ cap: CGFloat, _ weight: UIFont.Weight = .light) -> UIFont {
-        let f = UIFont(name: n, size: 100) ?? UIFont.systemFont(ofSize: 100, weight: weight)
+        let f = FaceLook.fit(UIFont(name: n, size: 100) ?? UIFont.systemFont(ofSize: 100, weight: weight))
         return f.withSize(cap * 100 / f.capHeight)
     }
     /// On rakam, eşit genişlikte; yazı çizgisi üstten cap + 4 aşağıda

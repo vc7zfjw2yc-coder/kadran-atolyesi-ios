@@ -11,7 +11,7 @@ enum SkyAuto {
     }
     static func covers(_ name: String?) -> Bool {
         guard let n = name, n != LiveSky.faceName else { return false }
-        return SkyHours.kind(n) != nil
+        return SkyHours.kind(n) != nil || n == RainModular.name
     }
     /// Saatteki kadran bu yolla mı yenilensin. Seçilen kadran daha saate gönderilmediyse kendiliğinden yüklenmez.
     static var on: Bool {
@@ -39,7 +39,7 @@ enum SkyAuto {
 
     /// Hava ekranı: saatlik tahmin kadrana çizili (6 saat). 3 saatte bir kadran yenilenir ki en az 3'ü güncel kalsın.
     /// Uygulamaya girince de aynı kural: 3 saat dolmadıysa yeniden yüklenmez.
-    static let hourly: Set<String> = ["Hava ekranı", "Liquid Glass saatlik", "Liquid Glass hava ekranı", "Liquid Glass modüler tahmin"]
+    static let hourly: Set<String> = ["Hava ekranı", "Liquid Glass saatlik", "Liquid Glass hava ekranı", "Liquid Glass modüler tahmin", RainModular.name]
     static var hoursOld: Bool {
         guard hourly.contains(Gallery.name(Model.shared.d.template) ?? ""),
               let last = ud.object(forKey: "lastFace") as? Date else { return false }

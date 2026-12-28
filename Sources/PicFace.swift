@@ -34,7 +34,7 @@ enum PicFace {
     private static func round(_ w: UIFont.Weight, _ cap: CGFloat) -> UIFont {
         func f(_ z: CGFloat) -> UIFont {
             let u = UIFont.systemFont(ofSize: z, weight: w)
-            return u.fontDescriptor.withDesign(.rounded).map { UIFont(descriptor: $0, size: z) } ?? u
+            return FaceLook.fit(u.fontDescriptor.withDesign(.rounded).map { UIFont(descriptor: $0, size: z) } ?? u)
         }
         return f(cap * 100 / f(100).capHeight)
     }

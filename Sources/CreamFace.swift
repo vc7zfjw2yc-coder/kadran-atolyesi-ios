@@ -9,8 +9,8 @@ enum CreamFace {
 
     /// Büyük harf yüksekliği `cap` piksel olan iPhone yazısı
     private static func font(_ w: UIFont.Weight, _ cap: CGFloat) -> UIFont {
-        let f = UIFont.systemFont(ofSize: 100, weight: w)
-        return UIFont.systemFont(ofSize: cap * 100 / f.capHeight, weight: w)
+        let f = FaceLook.sys(ofSize: 100, weight: w)
+        return FaceLook.sys(ofSize: cap * 100 / f.capHeight, weight: w)
     }
     /// On rakam, eşit genişlikte; yazı çizgisi üstten cap + 4 aşağıda
     static func digits(_ f: UIFont, _ cap: CGFloat, _ col: UIColor) -> (imgs: [Bitmap], w: Int, h: Int) {

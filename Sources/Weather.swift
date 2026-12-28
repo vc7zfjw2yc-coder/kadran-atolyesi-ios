@@ -127,7 +127,7 @@ enum Weather {
         case 9: cloud(c, cx, cy - s * 0.1, s * 0.75, darkC); drops(c, cx, cy + s * 0.22, s, 4, true)
         case 10:
             cloud(c, cx, cy, s * 0.8, darkC)
-            let f = UIFont.systemFont(ofSize: s * 0.4, weight: .heavy)
+            let f = FaceLook.sys(ofSize: s * 0.4, weight: .heavy)
             Renderer.drawText(b, "?", f, cx - Renderer.advance(f, "?") / 2, cy + s * 0.2, UIColor(red: 1, green: 0.59, blue: 0.24, alpha: 1))
         case 11: sun(c, cx + s * 0.14, cy - s * 0.14, s * 0.16); cloud(c, cx - s * 0.04, cy + s * 0.08, s * 0.72, cloudC)
         case 12: moon(c, cx + s * 0.16, cy - s * 0.16, s * 0.17); cloud(c, cx - s * 0.04, cy + s * 0.08, s * 0.72, cloudC)

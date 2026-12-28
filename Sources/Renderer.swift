@@ -125,6 +125,7 @@ struct Design: Codable {
     var aiPlace: Int? = nil, aiRev: Int? = nil   // Yapay zekâ kadranı: saatin yeri, resim değişti
     var glass: Int? = nil       // Liquid Glass kadranlarının arka planı (nil: kendi rengi, 1…: renkler, 9: fotoğraf)
     var tallStyle: Int? = nil, tallH: Double? = nil, tallRev: Int? = nil, tallBg: Int? = nil, tallDim: Double? = nil   // Uzun rakam, Gün batımı köyü: yazı stili, yükseklik, fotoğraf değişti
+    var looks: [String: Look1]? = nil   // kadran başına yazı stili ve arka plan (FaceLook)
     var locOn: Bool? = nil      // her kadranda konum (semt) yazısı
     var showLoc: Bool { get { locOn ?? false } set { locOn = newValue } }
     var showNote: Bool { get { noteOn ?? false } set { noteOn = newValue } }
@@ -244,7 +245,8 @@ enum Renderer {
     /// Apple tarzı kadranlar çizilirken iPhone'un kendi yazı tipi (SF) kullanılır: tasarımdaki yazının aynısı
     static var appleFonts = false
 
-    static func font(_ f: Int, _ size: CGFloat) -> UIFont {
+    static func font(_ f: Int, _ size: CGFloat) -> UIFont { FaceLook.fit(plainFont(f, size)) }
+    private static func plainFont(_ f: Int, _ size: CGFloat) -> UIFont {
         switch f {
         case 6: return UIFont.systemFont(ofSize: size, weight: .semibold)
         case 7: return UIFont.systemFont(ofSize: size, weight: size < 40 ? .regular : .light)
@@ -760,7 +762,8 @@ enum Renderer {
         }
     }
 
-    static func layout(_ s: Design, photo: UIImage?) -> Layout {
+    static func layout(_ s: Design, photo: UIImage?) -> Layout { FaceLook.with(s) { layoutAll(s, photo: photo) } }
+    private static func layoutAll(_ s: Design, photo: UIImage?) -> Layout {
         Gallery.photo = photo
         linkStyle = s.linkStyle ?? 0; linkColor = s.linkColor ?? 0; linkScale = 1.5
         batStyle = s.batStyle ?? 0; batColor = s.batColor
@@ -769,6 +772,7 @@ enum Renderer {
         batteryIcons = [:]
         var dropped: [String] = []
         var L = baseLayout(s, photo: photo)
+        FaceLook.paint(&L)
         // Kendi kadranında iPhone yazısı seçiliyse semt, güncelleme saati gibi eklenen yazılar da onunla yazılır
         let phone = isPhone(s.font) && Gallery.name(s.template) == "Boş tuval"
         if phone { appleFonts = true }

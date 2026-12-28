@@ -74,17 +74,25 @@
   },
   {
    "tab": "Kadran",
-   "name": "Yazı tipi ve renk",
+   "name": "Yazı ve arka plan",
    "go": "panel:sablon",
-   "what": "Saatin yazısını ve zemini değiştirir.",
+   "what": "Her kadranın yazısını ve zeminini ayrı ayrı değiştirir. YENİ",
    "items": [
     {
-     "n": "Saat yazı tipi, rengi, konumu, boyutu",
-     "d": "Kadrandaki saatin görünüşü."
+     "n": "Yazı stili",
+     "d": "On yazı stili. Yazı eskisinin yerine sığacak boyda olur."
     },
     {
      "n": "Arka plan",
-     "d": "Zemin resmi ya da rengi."
+     "d": "Hazır renkler ya da kendi fotoğrafın. Zemini resim olan kadranlarda bulunmaz."
+    },
+    {
+     "n": "Kadranı kendi haline döndür",
+     "d": "Yazı ve arka plan ilk haline döner."
+    },
+    {
+     "n": "Şablon, renk ve öbür ayarlar",
+     "d": "Saatin rengi, konumu, boyutu ve ışık gücü."
     }
    ]
   },

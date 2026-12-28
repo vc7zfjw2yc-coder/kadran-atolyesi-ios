@@ -8,7 +8,7 @@ enum NightClock {
 
     private static func rounded(_ size: CGFloat) -> UIFont {
         let f = UIFont.systemFont(ofSize: size, weight: .medium)
-        return f.fontDescriptor.withDesign(.rounded).map { UIFont(descriptor: $0, size: size) } ?? f
+        return FaceLook.fit(f.fontDescriptor.withDesign(.rounded).map { UIFont(descriptor: $0, size: size) } ?? f)
     }
     static func layout(_ s: Design, red isRed: Bool) -> Renderer.Layout {
         let a = isRed ? Draw.rgb(235, 62, 58) : Draw.rgb(40, 235, 125), d = isRed ? Draw.rgb(165, 48, 46) : Draw.rgb(30, 160, 90)

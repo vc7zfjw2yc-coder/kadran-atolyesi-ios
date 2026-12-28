@@ -12,10 +12,10 @@ enum TopoFace {
         if let u = Bundle.main.url(forResource: "yukselti_bg", withExtension: "png"), let im = UIImage(contentsOfFile: u.path)?.cgImage { bg.draw(im, CGRect(x: 0, y: 0, width: W, height: H)) }
         var L = Renderer.Layout(bg: bg)
         let ink = Draw.rgb(236, 236, 240), R = 374
-        let f = UIFont.systemFont(ofSize: 23, weight: .semibold), d = Draw.Digits(f, ink), sp = Renderer.advance(f, " ")
+        let f = FaceLook.sys(ofSize: 23, weight: .semibold), d = Draw.Digits(f, ink), sp = Renderer.advance(f, " ")
 
         // büyük saat
-        let big = Draw.Digits(UIFont.systemFont(ofSize: 80, weight: .regular), ink), colon = 24, yb = 145, cap = CGFloat(big.up - 4), x0 = R + 3 - 4 * big.w - colon
+        let big = Draw.Digits(FaceLook.sys(ofSize: 80, weight: .regular), ink), colon = 24, yb = 145, cap = CGFloat(big.up - 4), x0 = R + 3 - 4 * big.w - colon
         L.items.append(big.item(x0, yb, DataType.hour, Align.left, t.h, pad2: true))
         L.items.append(big.item(x0 + 2 * big.w + colon, yb, DataType.minute, Align.left, t.m, pad2: true))
         for q in [0.2, 0.72] as [CGFloat] { Draw.dot(c, CGFloat(x0 + 2 * big.w) + CGFloat(colon) / 2, CGFloat(yb) - cap * q, 5, 5, ink) }

@@ -15,7 +15,7 @@ extension Gallery {
         mutating func r(_ a: CGFloat, _ b: CGFloat) -> CGFloat { a + (b - a) * next() }
     }
 
-    static func hwSys(_ size: CGFloat, _ w: UIFont.Weight) -> UIFont { UIFont.systemFont(ofSize: size, weight: w) }
+    static func hwSys(_ size: CGFloat, _ w: UIFont.Weight) -> UIFont { FaceLook.sys(ofSize: size, weight: w) }
 
     /// Yazıyı yatayda (sol / orta / sağ) ve dikeyde ortalayarak zemine yaz
     static func hwText(_ b: Bitmap, _ t: String, _ f: UIFont, _ x: CGFloat, _ cy: CGFloat, _ c: UIColor, align: Int = Align.center) {

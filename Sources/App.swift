@@ -1042,7 +1042,7 @@ struct ContentView: View {
         var id: String { rawValue }
         var title: String {
             switch self {
-            case .sablon: return "Yazı tipi ve renk"
+            case .sablon: return "Yazı ve arka plan"
             case .arka: return "Arka plan ve renk"
             case .goster: return "Kadranda görünenler"
             case .baglanti: return "Bağlantı simgesi"
@@ -1195,7 +1195,7 @@ struct ContentView: View {
                     line
                     row("wand.and.stars", .pink, "Yapay zekâ kadranı") { extra = .ai }
                     line
-                    row("textformat", .orange, "Yazı tipi ve renk", TallFace.list.contains(Gallery.name(m.d.template) ?? "") ? TallFace.styles[TallFace.style(m.d)] : Renderer.fonts[min(m.d.font, Renderer.fonts.count - 1)]) { panel = .sablon }
+                    row("textformat", .orange, "Yazı ve arka plan", styleName) { panel = .sablon }
                     line
                     row("eye.fill", .blue, "Kadranda görünenler", m.d.hidden.isEmpty ? "" : "\(m.d.hidden.count) silinen") { panel = .goster }
                 }
@@ -1557,12 +1557,13 @@ struct ContentView: View {
             iconSettings(iconTab)
     }
 
-    func panelContent(_ p: Panel) -> AnyView { AnyView(panelContentBody(p)) }
-    @ViewBuilder private func panelContentBody(_ p: Panel) -> some View {
-        switch p {
-        case .sablon where TallFace.list.contains(Gallery.name(m.d.template) ?? ""):
-            TallRows(m: m, acc: acc)
-        case .sablon:
+    var styleName: String {
+        let t = m.d.template
+        if TallFace.list.contains(Gallery.name(t) ?? "") { return TallFace.styles[TallFace.style(m.d)] }
+        if t >= 100, Gallery.name(t) != "Boş tuval" { return FaceLook.styles[min(m.d.look.font ?? 0, FaceLook.styles.count - 1)] }
+        return Renderer.fonts[min(m.d.font, Renderer.fonts.count - 1)]
+    }
+    @ViewBuilder var oldStyle: some View {
             section("Şablon")
             chips(Renderer.templates, m.d.template) { m.d.template = $0 }
             section("Saat yazı tipi")
@@ -1576,6 +1577,18 @@ struct ContentView: View {
             section("Işık gücü")
             Slider(value: Binding(get: { Double(m.d.glow) }, set: { m.d.glow = Int($0) }), in: 10...100).tint(acc)
             arkaContent
+    }
+
+    func panelContent(_ p: Panel) -> AnyView { AnyView(panelContentBody(p)) }
+    @ViewBuilder private func panelContentBody(_ p: Panel) -> some View {
+        switch p {
+        case .sablon where TallFace.list.contains(Gallery.name(m.d.template) ?? ""):
+            TallRows(m: m, acc: acc)
+        case .sablon where m.d.template >= 100 && Gallery.name(m.d.template) != "Boş tuval":
+            LookRows(m: m, acc: acc)
+            DisclosureGroup("Şablon, renk ve öbür ayarlar") { VStack(alignment: .leading, spacing: 12) { AnyView(oldStyle) }.padding(.top, 10) }.tint(acc)
+        case .sablon:
+            AnyView(oldStyle)
         case .arka:
             arkaContent
         case .goster:

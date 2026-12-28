@@ -42,7 +42,7 @@ enum AIFace {
         if !dark { shade(CGFloat(yb) - 18, 120, 0.42); shade(CGFloat(yr) + (place == 0 ? -26 : 6), 80, 0.36) }
 
         var L = Renderer.Layout(bg: bg)
-        func font(_ z: CGFloat, _ w: UIFont.Weight) -> UIFont { UIFont.systemFont(ofSize: z, weight: w) }
+        func font(_ z: CGFloat, _ w: UIFont.Weight) -> UIFont { FaceLook.sys(ofSize: z, weight: w) }
         let big = Draw.Digits(font(place == 2 ? 82 : 90, .semibold), .white), colon = 28, x0 = W / 2 - (4 * big.w + colon) / 2, cap = CGFloat(big.up - 4)
         L.items.append(big.item(x0, yb, DataType.hour, Align.left, t.h, pad2: true))
         L.items.append(big.item(x0 + 2 * big.w + colon, yb, DataType.minute, Align.left, t.m, pad2: true))
