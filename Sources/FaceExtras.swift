@@ -101,6 +101,7 @@ enum FaceExtras {
         for k in ["pil", "ektarih", "ekadim", "eknabiz", "ekhava", "ekyazi", "not"] {
             for it in L.items where it.tag == k && !(k == "ekhava" && it.kind == 5) {
                 let r = Renderer.box(it), m = AppleMissed.bgColor(L.bg, r)
+                if k == "not", s.noteColor != nil { continue }   // rengini kendisi seçti
                 guard 0.3 * m.0 + 0.59 * m.1 + 0.11 * m.2 > 0.62 else { continue }
                 if it.kind == 4, let meta = Renderer.batteryIcons[ObjectIdentifier(it.imgs[0])] {
                     let b = it.imgs[0].tinted(UIColor(white: 0.1, alpha: 1))
@@ -197,7 +198,8 @@ extension FaceCheck {
         }
         // önce birebir kadranlar: asıl değişen onlar
         let all = Gallery.all.filter { $0.template >= 100 && FaceNumber.of($0.template) != nil }
-        for t in all.filter({ Renderer.bare($0.template) }) + all.filter({ !Renderer.bare($0.template) }) {
+        let quick = CommandLine.arguments.contains("-hizli")
+        for t in quick ? all.filter({ TrioFace.list.contains($0.name) }) : all.filter({ Renderer.bare($0.template) }) + all.filter({ !Renderer.bare($0.template) }) {
             autoreleasepool {
                 var d = Design(); d.template = t.template; d.showMissed = true
                 let have = FaceExtras.present(d, nil)
@@ -212,5 +214,55 @@ extension FaceCheck {
             }
         }
         flush()
+        // uzun ve renkli not
+        for (n, name) in [RainModular.name, PeakFace.name, TrioFace.lion, "Kompakt modüler"].enumerated() {
+            guard let t = Gallery.all.first(where: { $0.name == name })?.template else { continue }
+            var d = Design(); d.template = t; d.showNote = true; d.setExtra("note", true); d.noteColor = [4, nil, 5, 3][n]
+            d.noteText = "Lastikler 28.12.2026 Saat 17'de, sonra marketten süt ve ekmek al, akşam 20:00 dişçi"
+            let L = Renderer.layout(d, photo: nil)
+            lines.append("NOT|\(name)|düşen=\(Renderer.lastDropped.joined(separator: ","))")
+            if let png = UIImage(cgImage: Renderer.compose(L).cgImage).pngData() { try? png.write(to: dir.appendingPathComponent("zz-not-\(n).png")) }
+        }
+    }
+}
+
+/// Kendi notum: uzunsa iki üç satıra bölünür, sığacak boyda ve boş yerde
+enum FaceNote {
+    static let limit = 100
+    /// Sözcüklerden satırlar; en çok maxW piksel
+    static func lines(_ t: String, _ f: UIFont, _ maxW: CGFloat) -> [String] {
+        var out: [String] = [], cur = ""
+        for w in t.split(separator: " ").map(String.init) {
+            let next = cur.isEmpty ? w : cur + " " + w
+            if Renderer.advance(f, next) <= maxW || cur.isEmpty { cur = next } else { out.append(cur); cur = w }
+        }
+        if !cur.isEmpty { out.append(cur) }
+        return out
+    }
+    private static func image(_ list: [String], _ f: UIFont, _ c: UIColor) -> Bitmap {
+        let w = Int(ceil(list.map { Renderer.advance(f, $0) }.max() ?? 10)) + 4, step = Int(ceil(f.pointSize * 1.2)), b = Bitmap(min(Renderer.W - 8, w), step * list.count + 4)
+        for (i, t) in list.enumerated() { Renderer.drawText(b, t, f, (CGFloat(b.w) - Renderer.advance(f, t)) / 2, CGFloat(step * i) + f.pointSize, c) }
+        return b
+    }
+    static func item(_ L: Renderer.Layout, _ s: Design, _ t: String) -> Renderer.Item {
+        let c: UIColor = s.noteColor.map { Renderer.pal($0) } ?? .white, short = t.count <= 30
+        func make(_ size: CGFloat, _ maxW: CGFloat) -> Bitmap {
+            var z = size
+            // tek sözcük bile sığmıyorsa küçült
+            while z > 11, (t.split(separator: " ").map { Renderer.advance(Renderer.font(2, z), String($0)) }.max() ?? 0) > maxW { z -= 1 }
+            let f = Renderer.font(2, z)
+            return image(lines(t, f, maxW), f, c)
+        }
+        func at(_ b: Bitmap, _ x: Int, _ y: Int) -> Renderer.Item { let it = Renderer.Item(4, [b], x, y); it.tag = "not"; return it }
+        let first = make(short ? 22 : 20, 350)
+        if short || s.offset("not") != (0, 0) { return at(first, Renderer.W / 2 - first.w / 2, 46) }
+        // uzun not: boş yere sığan en büyük hal
+        let map = SpotMap(L, s, reserve: false)
+        for (z, w) in [(20, 350), (18, 340), (16, 360), (20, 230), (16, 230), (14, 370), (13, 250)] as [(CGFloat, CGFloat)] {
+            let b = make(z, w)
+            if let p = map.find(b.w, b.h, near: CGPoint(x: 205, y: 60)) { return at(b, p.x, p.y) }
+        }
+        let b = make(16, 360)
+        return at(b, Renderer.W / 2 - b.w / 2, 40)
     }
 }

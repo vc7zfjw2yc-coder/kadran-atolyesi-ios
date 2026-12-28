@@ -201,6 +201,20 @@ extension ContentView {
         }
     }
 
+    /// Birebir kadranda not yalnız o kadrana eklenir, öbürlerinde hepsinde görünür
+    private var noteOn: Binding<Bool> {
+        Binding(get: { Renderer.open(m.d, "note", m.d.showNote) }, set: { v in if Renderer.bare(m.d.template) { m.d.setExtra("note", v) } else { m.d.showNote = v } })
+    }
+    @ViewBuilder private var noteFields: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            TextField("Örn. Bugün dişçi 15:00", text: Binding(get: { m.d.noteText ?? "" }, set: { m.d.noteText = String($0.replacingOccurrences(of: "\n", with: " ").prefix(FaceNote.limit)) }), axis: .vertical)
+                .lineLimit(1...4).textFieldStyle(.roundedBorder)
+            Text("\((m.d.noteText ?? "").count) / \(FaceNote.limit)").font(.caption).foregroundColor(.gray)
+            Text("Rengi").font(.subheadline)
+            colorRow(Renderer.linkColors, m.d.noteColor ?? 1, 32) { m.d.noteColor = $0 == 1 ? nil : $0 }
+        }
+    }
+
     var textPage: AnyView { AnyView(textPageBody) }
     private var textPageBody: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -208,13 +222,8 @@ extension ContentView {
             card { NoteRows(acc: ContentView.violet).padding(14) }
             group("Kalıcı")
             card {
-                tg("note.text", .yellow, "Kendi notum", $m.d.showNote)
-                if m.d.showNote {
-                    under {
-                        TextField("Örn. Bugün dişçi 15:00", text: Binding(get: { m.d.noteText ?? "" }, set: { m.d.noteText = String($0.prefix(30)) }))
-                            .textFieldStyle(.roundedBorder)
-                    }
-                }
+                tg("note.text", .yellow, "Kendi notum", noteOn)
+                if noteOn.wrappedValue { under { noteFields } }
             }
             Text("Not, döviz ve sayaç ana ekrandaki önizlemede sürüklenebilir.").font(.caption).foregroundColor(.gray).padding(.horizontal, 6)
         }

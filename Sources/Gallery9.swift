@@ -61,7 +61,7 @@ extension Gallery {
             text(bg, String(Renderer.days[wd].prefix(1)), 2, 20, .white, cx: x, cy: 286)
         }
         // alt: kendi notun ya da sabit söz
-        let note = (s.noteText?.trimmingCharacters(in: .whitespaces)).flatMap { $0.isEmpty ? nil : $0 }
+        let note = (s.noteText?.trimmingCharacters(in: .whitespaces)).flatMap { $0.isEmpty ? nil : String($0.prefix(30)) }
         text(bg, "Farkındalık", 2, 28, cyan, cx: 130, cy: 348)
         let lines = note.map { [$0] } ?? ["Bir dakikanı", "kendine ayır"]
         for (i, l) in lines.enumerated() { leftText(bg, l, 2, 32, .white, x: 24, cy: 396 + CGFloat(i) * 42) }
