@@ -142,9 +142,18 @@ enum Smart {
     static func ask() { UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in } }
 
     static func notify(_ id: String, _ title: String, _ body: String, at: Date?) {
+        if WatchDirect.waiting(id) { return }
         let c = UNUserNotificationCenter.current()
         c.removePendingNotificationRequests(withIdentifiers: [id])
         let n = UNMutableNotificationContent(); n.title = title; n.body = body; n.sound = .default
+        // önce doğrudan saate; telefon bildirimi yalnız saate gidemezse düşer
+        if WatchDirect.covers(id) {
+            let when = at ?? Date().addingTimeInterval(3)
+            WatchDirect.plan(id, title, body, when)
+            c.add(UNNotificationRequest(identifier: id, content: n, trigger: UNTimeIntervalNotificationTrigger(timeInterval: max(5, when.timeIntervalSinceNow + WatchDirect.late), repeats: false)))
+            return
+        }
+        WatchDirect.cancel(id)
         let trig: UNNotificationTrigger
         if let at = at {
             trig = UNCalendarNotificationTrigger(dateMatching: Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: at), repeats: false)
@@ -171,7 +180,7 @@ enum Smart {
             var next = cal.date(bySettingHour: morningMin / 60, minute: morningMin % 60, second: 0, of: Date())!
             if next <= Date() { next = cal.date(byAdding: .day, value: 1, to: next)! }
             notify("sabah", "Günaydın", morningText(), at: next)
-        } else { c.removePendingNotificationRequests(withIdentifiers: ["sabah"]) }
+        } else { c.removePendingNotificationRequests(withIdentifiers: ["sabah"]); WatchDirect.cancel("sabah") }
         if rainOn, let codes = ud.array(forKey: "hCodes") as? [Int] {
             let start = ud.integer(forKey: "hStart")
             let cal = Calendar.current
@@ -188,7 +197,7 @@ enum Smart {
                 ud.set(when.timeIntervalSince1970, forKey: "sRainFor")
                 break
             }
-        } else if !rainOn { c.removePendingNotificationRequests(withIdentifiers: ["yagmur"]) }
+        } else if !rainOn { c.removePendingNotificationRequests(withIdentifiers: ["yagmur"]); WatchDirect.cancel("yagmur") }
     }
 }
 

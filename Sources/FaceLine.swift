@@ -48,6 +48,7 @@ enum FaceLine {
 
     /// Dakikalık kontrol: yazının süresi dolduysa kadran yenilensin
     static func tick() {
+        WatchDirect.tick()
         AutoFace.tick()
         FaceSame.sunTick()
         WxStamp.tick()
