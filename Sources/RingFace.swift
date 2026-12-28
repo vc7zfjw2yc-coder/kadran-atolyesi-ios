@@ -127,28 +127,80 @@ enum RingFace {
         return L
     }
 
+    // Oksijen: 91-100 arası yüklemesiz değişir. Büyük sayıyı tür 20, halkanın ucunu tür 21, ölçüm saatini hava kodu seçer
+    static let oxyTag = "sabit_oksijen"
+    static func oxyLive(_ v: Int?) -> Bool { LiveText.on && v.map { (91...100).contains($0) } == true }
+    private static let oxyX: CGFloat = 205, oxyY: CGFloat = 244, oxyR: CGFloat = 138
+
+    /// Halka: v'ye kadar dolu, ucunda beyaz yuvarlak
+    private static func oxyRing(_ b: Bitmap, _ v: Int?) {
+        let c = b.ctx, x = oxyX, y = oxyY, r = oxyR
+        arc(c, x, y, r, -135, 135, 50, track)
+        guard let v = v else { return }
+        let a: CGFloat = -135 + 270 * CGFloat(min(30, max(0, v - 70))) / 30
+        if a > -134 { fade(c, x, y, r, -135, a, 28, Draw.rgb(30, 90, 230), Draw.rgb(80, 190, 255)) }
+        for (q, t, col) in [(-135, "70", Draw.rgb(210, 225, 255)), (135, "100", gray)] as [(CGFloat, String, UIColor)] where abs(q - a) > 14 { let p = pol(x, y, r, q); Draw.text(b, t, f(17), p.x, p.y + 6, col) }
+        let p = pol(x, y, r, a)
+        Draw.dot(c, p.x, p.y, 24, 24, .white); Draw.text(b, "\(v)", f(21), p.x, p.y + 7.5, Draw.rgb(20, 80, 210))
+    }
+    /// Ölçüm saati yazıları: ilki tam saat, sonrakiler yarım saatlik
+    private static func oxyTimes(_ at: Date) -> [String] {
+        var o = WxStamp.labels(at)
+        if !Calendar.current.isDateInToday(at) { let g = DateFormatter(); g.locale = Locale(identifier: "tr_TR"); g.dateFormat = "d MMM HH:mm"; o[WxStamp.used[0]] = g.string(from: at) }
+        return o
+    }
+
     private static func oxygenFace() -> Renderer.Layout {
         var L = start("Oksijen", blue)
-        let c = L.bg.ctx, x: CGFloat = 205, y: CGFloat = 244, r: CGFloat = 138, k = HealthLog.oxygenCard
-        arc(c, x, y, r, -135, 135, 50, track)
-        if let v = k.last {
-            let a: CGFloat = -135 + 270 * CGFloat(min(30, max(0, v - 70))) / 30
-            if a > -134 { fade(c, x, y, r, -135, a, 28, Draw.rgb(30, 90, 230), Draw.rgb(80, 190, 255)) }
-            for (q, t, col) in [(-135, "70", Draw.rgb(210, 225, 255)), (135, "100", gray)] as [(CGFloat, String, UIColor)] where abs(q - a) > 14 { let p = pol(x, y, r, q); Draw.text(L.bg, t, f(17), p.x, p.y + 6, col) }
-            let p = pol(x, y, r, a)
-            Draw.dot(c, p.x, p.y, 24, 24, .white); Draw.text(L.bg, "\(v)", f(21), p.x, p.y + 7.5, Draw.rgb(20, 80, 210))
-            Draw.text(L.bg, "%\(v)", f(70), x, y + 18, .white)
-        } else { Draw.text(L.bg, "--", f(70), x, y + 18, .white) }
+        let x = oxyX, y = oxyY, k = HealthLog.oxygenCard, live = oxyLive(k.last)
+        oxyRing(L.bg, k.last)
         Draw.text(L.bg, "SpO2", f(22), x, y + 48, blue)
-        let at = k.at.map { (d: Date) -> String in
-            if Calendar.current.isDateInToday(d) { return hm(d) }
-            let g = DateFormatter(); g.locale = Locale(identifier: "tr_TR"); g.dateFormat = "d MMM HH:mm"; return g.string(from: d)
+        Draw.text(L.bg, k.at == nil ? "saatte ölçüm yap" : "son ölçüm", f(18, .medium), x, y + 104, gray)
+        if live, let v = k.last, let at = k.at {
+            let nf = f(70), d = Draw.Digits(nf, .white), pw = Int(ceil(Renderer.advance(nf, "%"))), x0 = Int(x) - (pw + 2 * d.w) / 2, ground = L.bg.copy()
+            Renderer.drawText(L.bg, "%", nf, CGFloat(x0), y + 18, .white)
+            let num = d.item(x0 + pw, Int(y) + 18, LiveText.typeMissed, Align.left, v)
+            // halkanın 91-100 bölümü: on ayrı resim
+            let box = CGRect(x: 270, y: 118, width: 104, height: 252)
+            let ends: [Bitmap] = (0..<10).map { (i: Int) -> Bitmap in
+                let b = ground.copy()
+                b.ctx.setFillColor(UIColor.black.cgColor); b.ctx.fill(box)
+                oxyRing(b, 91 + i)
+                return Gallery.crop(b, box)
+            }
+            let ring = Renderer.Item(6, ends, Int(box.minX), Int(box.minY), type: LiveText.typeCity, align: Align.left, dw: Int(box.width), dh: Int(box.height), sample: v - 91)
+            let ws = Renderer.wordSet(f(24), oxyTimes(at), .white)
+            let time = Renderer.Item(5, ws.imgs, Int(x) - ws.w / 2, Int(y) + 131 - ws.h * 3 / 4, type: Weather.typeIcon, sample: WxStamp.used[0])
+            for it in [num, ring, time] { it.tag = oxyTag; L.items.append(it) }
+        } else {
+            Draw.text(L.bg, k.last.map { "%\($0)" } ?? "--", f(70), x, y + 18, .white)
+            if let at = k.at { Draw.text(L.bg, oxyTimes(at)[WxStamp.used[0]], f(24), x, y + 131, .white) }
         }
-        Draw.text(L.bg, at == nil ? "saatte ölçüm yap" : "son ölçüm", f(18, .medium), x, y + 104, gray)
-        if let t = at { Draw.text(L.bg, t, f(24), x, y + 131, .white) }
         small(&L, "en düşük", 125, nil, 0, .white, text: k.low.map { "%\($0)" } ?? "--")
         small(&L, "en yüksek", 285, nil, 0, .white, text: k.top.map { "%\($0)" } ?? "--")
         return L
+    }
+    /// Pakete konacak ölçüm: son oksijen (91-100 dışındaysa sınıra çekilir, kadran zaten yenilenir)
+    static func oxyValue() -> Int { max(91, min(100, HealthLog.oxygenCard.last ?? 97)) }
+    /// Hava koduna ölçümün yarım saatini koyar. start: saatteki kadranın ilk ölçüm saati
+    static func oxyStamp(_ p: [UInt8], _ start: Date?) -> [UInt8] {
+        guard let at = HealthLog.oxygenCard.at else { return p }
+        return WxStamp.stamp(p, at, start ?? at)
+    }
+    private static var oxyKey: String { "\(oxyValue())-\(Int(HealthLog.oxygenCard.at?.timeIntervalSince1970 ?? 0))" }
+    static func oxyLoaded() { ud.set(HealthLog.oxygenCard.at, forKey: "oxyStart"); ud.set(oxyKey, forKey: "oxySent") }
+    static var oxyStart: Date? { ud.object(forKey: "oxyStart") as? Date }
+    /// Yeni ölçüm geldiyse yüklemesiz yollar
+    private static func oxyPush(_ m: Model, _ id: UUID) -> Bool {
+        guard LiveText.onFace.oxy, ud.string(forKey: "oxySent") != oxyKey, let wx = ud.data(forKey: "lastWx") else { return false }
+        let key = oxyKey
+        m.busy = true
+        m.up.upload(id: id, file: nil, faceId: 0, weather: WxStamp.outgoing([UInt8](wx))) { ok, t in
+            m.busy = false
+            if ok { ud.set(key, forKey: "oxySent") }
+            Model.keepLog("Oksijen yüklemesiz yenilendi" + (ok ? ": %\(oxyValue())" : ", gitmedi: " + t))
+        }
+        return true
     }
 
     private static func sleepFace() -> Renderer.Layout {
@@ -184,7 +236,12 @@ enum RingFace {
         switch n {
         case heart: return "\(pulses().count)"
         case day: return sl + "|\(pulses().count)"
-        case oxygen: let k = HealthLog.oxygenCard; return "\(Int(k.at?.timeIntervalSince1970 ?? 0))"
+        case oxygen:
+            let k = HealthLog.oxygenCard
+            // canlı hâlde yalnız çizili kalan en düşük ve en yüksek için yenilenir; saat yazıları 11 saat yeter
+            guard LiveText.onFace.oxy, oxyLive(k.last) else { return "\(Int(k.at?.timeIntervalSince1970 ?? 0))" }
+            let far = k.at.flatMap { a in oxyStart.map { WxStamp.index(a, $0) >= WxStamp.used.count - 1 } } ?? false
+            return "\(k.low ?? 0)-\(k.top ?? 0)" + (far ? "-son" : "")
         default: return sl
         }
     }
@@ -200,10 +257,11 @@ enum RingFace {
             m.up.upload(id: id, file: nil, faceId: 0, health: true) { _, _ in }
             return
         }
+        if n == oxygen, oxyPush(m, id) { return }
         guard SkyAuto.enabled, !ud.bool(forKey: "facePending"), !FaceAlert.blocking, !FaceAlert.restoring, ud.string(forKey: "ringKey") != key(n) else { return }
         // yeni uyku kaydı hemen; oksijen en çok iki saatte bir, nabız noktaları üç saatte bir
         let old = (ud.string(forKey: "ringKey") ?? "").split(separator: "|").first, fresh = key(n).split(separator: "|").first
-        let wait: Double = n == sleep || (n == day && old != fresh) ? 600 : n == oxygen ? 2 * 3600 : 3 * 3600
+        let wait: Double = n == sleep || (n == day && old != fresh) ? 600 : n == oxygen ? (LiveText.onFace.oxy && oxyLive(HealthLog.oxygenCard.last) ? 11 : 2) * 3600 : 3 * 3600
         guard now.timeIntervalSince(face) >= wait else { return }
         Model.keepLog("\(n): yeni ölçüm geldi, kadran yenilenecek")
         ud.set(true, forKey: "facePending")

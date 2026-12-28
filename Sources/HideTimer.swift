@@ -10,7 +10,7 @@ enum HideTimer {
     private static var ud: UserDefaults { .standard }
     static var on: Bool { get { ud.bool(forKey: "hideTimer") } set { ud.set(newValue, forKey: "hideTimer") } }
     /// Aynı komutu başka iş için kullanan kadranlar
-    static func apart(_ t: Int) -> Bool { let n = Gallery.name(t) ?? ""; return n == LiveSky.faceName || n == AIFace.dual || PicFace.names.contains(n) || [97, 98, 99].contains(t) }
+    static func apart(_ t: Int) -> Bool { let n = Gallery.name(t) ?? ""; return n == LiveSky.faceName || n == RingFace.oxygen || n == AIFace.dual || PicFace.names.contains(n) || [97, 98, 99].contains(t) }
     static func wanted(_ t: Int) -> Bool { on && !apart(t) }
     /// Saatteki kadranda hazır mı
     static var ready: Bool { on && LiveText.onFace.timer }

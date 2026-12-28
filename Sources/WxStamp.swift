@@ -59,15 +59,17 @@ enum WxStamp {
     /// Yalnız hava gönderilirken: saatteki kadrana uygun paket
     static func outgoing(_ p: [UInt8], at: Date = Date()) -> [UInt8] {
         let q = LiveText.patch(p, LiveText.onFace)
+        if LiveText.onFace.oxy, !Coach.active { return RingFace.oxyStamp(q, RingFace.oxyStart) }
         guard onFace, !Coach.active || HideTimer.running, let st = faceStart else { return q }
         return stamp(q, at, st)
     }
 
     /// Kadranla birlikte giden paket. Yarım saatler kadranla birlikte değiştiği için hava alınmamış olsa da son paket yeni sırayla gider.
     static func withFace(_ weather: [UInt8]?, stamped: Bool, start: Date, live: LiveText.State) -> [UInt8]? {
-        if let w0 = weather { let w = LiveText.patch(w0, live); return stamped ? stamp(w, Date(), start) : w }
+        if let w0 = weather { let w = LiveText.patch(w0, live); if live.oxy { return RingFace.oxyStamp(w, nil) }; return stamped ? stamp(w, Date(), start) : w }
         guard stamped || onFace || live.any || LiveText.onFace.any, let last = ud.data(forKey: "lastWx") else { return nil }
         let p = LiveText.patch([UInt8](last), live)
+        if live.oxy { return RingFace.oxyStamp(p, nil) }
         return stamped ? stamp(p, ud.object(forKey: "xAt") as? Date ?? Date(), start) : p
     }
 
