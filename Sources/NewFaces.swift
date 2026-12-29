@@ -111,15 +111,21 @@ enum DiceFace {
         if onWatch { Model.shared.sendLive() }
     }
 
-    private static func die(_ b: Bitmap, _ n: Int) {
-        let c = b.ctx, w: CGFloat = 150
-        func box(_ x: CGFloat, _ y: CGFloat, _ col: UIColor) { Draw.fill(c, UIBezierPath(roundedRect: CGRect(x: x, y: y, width: w, height: w), cornerRadius: 30), col) }
-        box(6, 9, Draw.rgb(70, 70, 78)); box(0, 0, Draw.rgb(245, 245, 248))
+    static let die: CGFloat = 150, part = 104, inset = 23   // noktaların sığdığı orta kare
+
+    /// Zarın beyaz gövdesi arka planda sabit durur. Renkler 16 bite tam oturur: satır satır çizgi olmaz
+    private static func body(_ c: CGContext, _ x0: CGFloat, _ y0: CGFloat) {
+        func box(_ x: CGFloat, _ y: CGFloat, _ col: UIColor) { Draw.fill(c, UIBezierPath(roundedRect: CGRect(x: x, y: y, width: die, height: die), cornerRadius: 30), col) }
+        box(x0 + 6, y0 + 9, Draw.rgb(72, 72, 72)); box(x0, y0, Draw.rgb(240, 244, 240))
+    }
+    /// Yalnız noktalar canlıdır: resim küçük ve saydam (büyük zar resmi saatte bozuk çıkıyordu, 29.12.2026)
+    private static func dots(_ b: Bitmap, _ n: Int) {
+        let c = b.ctx, w = die, o = CGFloat(inset)
         let p: CGFloat = w * 0.26, m = w * 0.5, q = w * 0.74
-        let dots: [[(CGFloat, CGFloat)]] = [[(m, m)], [(p, p), (q, q)], [(p, p), (m, m), (q, q)], [(p, p), (q, p), (p, q), (q, q)],
+        let all: [[(CGFloat, CGFloat)]] = [[(m, m)], [(p, p), (q, q)], [(p, p), (m, m), (q, q)], [(p, p), (q, p), (p, q), (q, q)],
             [(p, p), (q, p), (m, m), (p, q), (q, q)], [(p, p), (q, p), (p, m), (q, m), (p, q), (q, q)]]
         let r = w * (n == 1 ? 0.13 : 0.085), col = n == 1 ? Draw.rgb(220, 45, 50) : Draw.rgb(25, 25, 30)
-        for (x, y) in dots[n - 1] { Draw.dot(c, x, y, r, r, col) }
+        for (x, y) in all[n - 1] { Draw.dot(c, x - o, y - o, r, r, col) }
     }
 
     static func layout(_ s: Design) -> Renderer.Layout {
@@ -152,11 +158,12 @@ enum DiceFace {
 
         // iki zar: tek canlı sayı, her hanesi bir zar
         let faces = (0..<10).map { (n: Int) -> Bitmap in
-            let b = Bitmap(156, 159)
-            if n >= 1, n <= 6 { die(b, n) }
+            let b = Bitmap(part, part)
+            if n >= 1, n <= 6 { dots(b, n) }
             return b
         }
-        let dice = Renderer.Item(6, faces, 40, 240, type: LiveText.typeMissed, align: Align.left, dw: 180, dh: 159, sample: packed)
+        for k in 0..<2 { body(c, CGFloat(40 + 180 * k), 240) }
+        let dice = Renderer.Item(6, faces, 40 + inset, 240 + inset, type: LiveText.typeMissed, align: Align.left, dw: 180, dh: part, sample: packed)
         dice.tag = tag
         L.items.append(dice)
 
