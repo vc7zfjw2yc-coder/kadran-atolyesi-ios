@@ -1,0 +1,32 @@
+GİZLİ|false|öğe=10|düşen=[]|bayt=201658|resim=69||durum=false|semt=2
+GİZLİ|true|öğe=15|düşen=[]|bayt=350213|resim=100||durum=true|semt=2
+GİZLİ|semt|["Mamak, Misket", "Mamak"]|uyarı=Optional(true)|sayaç=Optional(true)
+GİZLİ|ek=1|öğe=15|düşen=[]|fazla=0|çıkan=[]|bayt=358234|resim=108|yumuşak küçültme 13|durum=true
+GİZLİ|ek=2|öğe=15|düşen=["Adım"]|fazla=0|çıkan=["Adım"]|bayt=358213|resim=108|yumuşak küçültme 13|durum=true
+GİZLİ|ek=3|öğe=15|düşen=["Nabız", "Adım"]|fazla=0|çıkan=["Nabız", "Adım"]|bayt=358213|resim=108|yumuşak küçültme 13|durum=true
+GİZLİ|ek=4|öğe=15|düşen=["Nabız", "Adım"]|fazla=0|çıkan=["Nabız", "Adım"]|bayt=358213|resim=108|yumuşak küçültme 13|durum=true
+GİZLİ|yazılı=0|öğe=13|sayaç=true|düşen=[]|çıkan=[]|fazla=0|resim=108|["6.14.sabit_sayac", "6.14.sabit_sayac", "6.20.sabit_sayac", "6.21.sabit_sayac", "6.9.pil", "5.54.pil", "5.181.-", "4.0.havakisa", "5.248.havakisa", "5.248.havakisa", "6.21.konum", "6.12.dijital", "6.13.dijital"]
+GİZLİ|yazılı=1|öğe=14|sayaç=true|düşen=[]|çıkan=[]|fazla=0|resim=108|["6.14.sabit_sayac", "6.14.sabit_sayac", "6.20.sabit_sayac", "6.21.sabit_sayac", "6.9.pil", "5.54.pil", "5.181.-", "4.0.havakisa", "5.248.havakisa", "5.248.havakisa", "6.21.konum", "6.4.ekhava", "6.12.dijital", "6.13.dijital"]
+GİZLİ|yazılı=2|öğe=6|sayaç=true|düşen=[]|çıkan=[]|fazla=0|resim=108|["6.14.sabit_sayac", "6.14.sabit_sayac", "6.20.sabit_sayac", "6.21.sabit_sayac", "5.248.ekhava", "6.4.ekhava"]
+GİZLİ|ali|yazı=0|2|bayt=364707|resim=109|yumuşak küçültme 13|düşen=[]|sabit_sayac 365 KB, havakisa 53 KB, Öğe 6/21 43 KB, Saat rakamları 28 KB, Önizleme 21 KB
+GİZLİ|ali|yazı=0|7|bayt=361608|resim=108|yumuşak küçültme 13|düşen=["Hava yazısı", "Nabız", "Adım"]|sabit_sayac 365 KB, havakisa 53 KB, Saat rakamları 28 KB, Önizleme 21 KB, Fotoğraf/arka plan 17 KB
+GİZLİ|ali|yazı=1|2|bayt=364683|resim=109|yumuşak küçültme 13|düşen=[]|sabit_sayac 365 KB, havakisa 53 KB, Öğe 6/21 43 KB, Saat rakamları 28 KB, Önizleme 21 KB
+GİZLİ|ali|yazı=1|7|bayt=361608|resim=108|yumuşak küçültme 13|düşen=["Hava yazısı", "Nabız", "Adım"]|sabit_sayac 365 KB, havakisa 53 KB, Saat rakamları 28 KB, Önizleme 21 KB, Fotoğraf/arka plan 17 KB
+GİZLİ|ali|yazı=4|2|bayt=353829|resim=109|yumuşak küçültme 10|düşen=[]|sabit_sayac 373 KB, havakisa 49 KB, Öğe 6/21 37 KB, Saat rakamları 22 KB, Önizleme 20 KB
+GİZLİ|ali|yazı=4|7|bayt=354117|resim=108|yumuşak küçültme 8|düşen=["Hava yazısı", "Nabız", "Adım"]|sabit_sayac 380 KB, havakisa 49 KB, Saat rakamları 22 KB, Önizleme 20 KB, Fotoğraf/arka plan 18 KB
+YENİ|liste|sığan=247|sığmayan=174
+YENİ|takvim|[-1, 30, 30, 5, 5]
+YENİ|günler|1,3,2,4
+YENİ|tasarruf|false,true,true,false
+YENİ|deprem|2|["2"]|["1"]|Deprem 4,6 / Gölbaşı (Adıyaman), 480 km uzakta, saat 05:27. 1 deprem daha var.
+YENİ|nabız|57|[64, 64, 64]|true|true|Az uyuduğun günlerde 3,000 adım az atıyorsun.
+YENİ|paylaş|Gece dağı.kadran|true|true|true
+GİZLİ|değer=7,12|paket=[29, 5, 1, 0, 0, 7, 12]
+HALKA|bos|Nabız halkası|518|no=418|öğe=8|bayt=91790||0
+HALKA|bos|Günüm halkası|519|no=419|öğe=4|bayt=82053||-|0
+HALKA|bos|Oksijen halkası|520|no=420|öğe=2|bayt=37704||0
+HALKA|bos|Uyku halkası|521|no=421|öğe=2|bayt=42110||-
+HALKA|dolu|Nabız halkası|518|no=418|öğe=8|bayt=111449||46
+HALKA|dolu|Günüm halkası|519|no=419|öğe=4|bayt=88855||1798500660-1798527060|46
+HALKA|dolu|Oksijen halkası|520|no=420|öğe=5|bayt=204161||1798525721
+HALKA|dolu|Uyku halkası|521|no=421|öğe=2|bayt=64620||1798500660-1798527060
