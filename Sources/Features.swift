@@ -520,7 +520,7 @@ struct SmartView: View {
             Section {
                 link(.morning)
                 link(.battery)
-                link(.health)
+                link(.health); link(.quake)
             } header: { Text("Uyarılar") }
             Section {
                 Toggle("Bağlantı koptu uyarısı", isOn: $lostOn).tint(acc)

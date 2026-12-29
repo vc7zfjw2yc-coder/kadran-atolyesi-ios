@@ -56,6 +56,9 @@ struct KadranApp: App {
                 } else if ["serit", "serit2"].contains(CommandLine.arguments[i + 1]) {
                     let _ = { HideTimer.on = true; HideTimer.drawing = nil; if let t = Gallery.all.first(where: { $0.name == "Hava ekranı" })?.template { Model.shared.d.template = t }; StripAlert.enabled = [.pil, .ilac, .cevapsiz, .yagmur]; StripAlert.medicine = [540, 1260] }()
                     StripEditor(m: Model.shared, low: CommandLine.arguments[i + 1] == "serit2")
+                } else if CommandLine.arguments[i + 1] == "gunler" {
+                    let _ = { UserDefaults.standard.set(true, forKey: "planOn"); DayPlan.faces = [DayPlan.work: 510, DayPlan.rest: 515] }()
+                    SmartView(m: Model.shared, only: .faces)
                 } else if CommandLine.arguments[i + 1] == "egilim" {
                     let _ = TrendView.sample()
                     TrendView()
@@ -982,6 +985,7 @@ final class Model: ObservableObject {
             let mark = L0.map { FaceSame.mark($0) }
             let stamped = L0.map { WxStamp.isStamped($0) } ?? false
             let live = L0.map { LiveText.state($0) } ?? LiveText.State()
+            HideTimer.slim = 0   // küçültme yalnız bu gönderim içindi
             let wxSlot = WxStamp.nowSlot
             self.up.upload(id: id, file: data, faceId: FaceBuilder.crc16(data), weather: file == nil ? WxStamp.withFace(weather, stamped: stamped, start: wxStart, live: live) : weather) { ok, m in
                 self.busy = false

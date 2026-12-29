@@ -1484,19 +1484,48 @@ enum Renderer {
         var out = Set<ObjectIdentifier>()
         var above: [CGRect] = []
         var handRects = Set<Int>()
+        var tags: [String?] = []
         for it in L.items {
             let r = itemRect(it)
             if it.kind == 4 && !above.contains(where: { $0.intersects(r) }) { out.insert(ObjectIdentifier(it)); continue }
             // konum yazısı ibrelerin altında kalabilir: ibreler engel sayılmaz, arka plana gömülür (öğe sayısına girmez)
             if it.kind == 4, it.tag == "konum", !above.enumerated().contains(where: { i, a in !handRects.contains(i) && a.intersects(r) }) { out.insert(ObjectIdentifier(it)); continue }
+            // sonradan eklenen saatin iki noktası, pilin % işareti ve derecenin ° işareti yalnız kendi rakamlarının geniş kutusuna değer: zemine çizilir, öğe yemez
+            if it.kind == 4, let g = it.tag, ["dijital", "pil", "ekhava"].contains(g), !above.enumerated().contains(where: { i, a in !handRects.contains(i) && tags[i] != g && a.intersects(r) }) { out.insert(ObjectIdentifier(it)); continue }
             if it.kind == 8 { handRects.insert(above.count) }
-            above.append(r)
+            above.append(r); tags.append(it.tag)
         }
         return out
     }
 
     /// Satırda yan yana duran, en çok t kadar farklı renkleri ortalarında birleştirir. Keskin kenarlar (yazı, çizgi) bozulmaz,
     /// yumuşak geçişte fark saatin kendi renk adımından küçüktür; aynı renkli uzun parçalar çok iyi sıkışır.
+    /// holdRuns gibi, ama tam siyah hep siyah kalır ve renkler saatin 16 bitlik renklerine oturur: koyu gökyüzünde yatay çizgi çıkmaz
+    static func holdDark(_ f: FaceImage, _ t: Int) -> FaceImage {
+        var a = f.argb
+        for y in 0..<f.h {
+            let row = y * f.w, lim = y % 4 < 2 ? t : t * 2 / 3
+            var s = 0
+            while s < f.w {
+                if a[row + s] & 0xffffff == 0 { s += 1; continue }
+                var lo = [255, 255, 255], hi = [0, 0, 0], e = s
+                while e < f.w {
+                    let v = a[row + e]
+                    if v & 0xffffff == 0 { break }
+                    let c = [Int((v >> 16) & 0xff), Int((v >> 8) & 0xff), Int(v & 0xff)]
+                    let l = [min(lo[0], c[0]), min(lo[1], c[1]), min(lo[2], c[2])], h = [max(hi[0], c[0]), max(hi[1], c[1]), max(hi[2], c[2])]
+                    if max(h[0] - l[0], max(h[1] - l[1], h[2] - l[2])) > lim { break }
+                    lo = l; hi = h; e += 1
+                }
+                let r = UInt32((lo[0] + hi[0]) / 2) & 0xf8, g = UInt32((lo[1] + hi[1]) / 2) & 0xfc, b = UInt32((lo[2] + hi[2]) / 2) & 0xf8
+                for x in s..<e { a[row + x] = (a[row + x] & 0xff000000) | (r << 16) | (g << 8) | b }
+                s = max(e, s + 1)
+            }
+        }
+        var o = FaceImage(w: f.w, h: f.h, argb: a, alpha: f.alpha)
+        o.dither = 0
+        return o
+    }
     static func holdRuns(_ f: FaceImage, _ t: Int) -> FaceImage {
         var a = f.argb
         for y in 0..<f.h {
@@ -1565,6 +1594,7 @@ enum Renderer {
     static var lastBreakdown = ""
 
     static func buildFile(_ s: Design, photo: UIImage?, kind: Int = 1) -> Data {
+        HideTimer.slim = 0
         var L = layout(s, photo: photo)
         var data = build(L, s, kind: kind)
         // yer darsa önce önceden konan semt adlarını azalt (her biri birkaç KB): arka plan güzel kalsın
@@ -1580,8 +1610,14 @@ enum Renderer {
         var soft = 0
         for t in [1, 5, 6, 8, 10, 13] where data.count > sizeLimit { soft = t; data = build(L, s, kind: kind, soft: t) }
         // basamaklı görünen renk azaltma yalnız dosya saate hiç sığmayacaksa (sizeLimit değil hardLimit)
+        // yüklemesiz sayaçlı kadranda renk azaltılmaz (koyu yerler çizgileniyordu): önce sayaç adları azalır, sonra örtü hiç konmaz
+        for k in 1...3 where data.count > hardLimit && HideTimer.wanted(s.template) {
+            HideTimer.slim = k
+            L = layout(s, photo: photo)
+            data = build(L, s, kind: kind, soft: 13)
+        }
         if data.count > hardLimit { poster = true; data = build(L, s, kind: kind, poster: true) }
-        lastSqueeze = poster ? "renk azaltıldı" : soft > 0 ? "yumuşak küçültme \(soft)" : ""
+        lastSqueeze = poster ? "renk azaltıldı" : HideTimer.slim > 0 ? "sayaç adları azaltıldı \(HideTimer.slim)" : soft > 0 ? "yumuşak küçültme \(soft)" : ""
         var total = 1.0
         var tries = 0
         while data.count > hardLimit && tries < 6 {
@@ -1697,7 +1733,8 @@ enum Renderer {
                     if (qItems || liveSky) && it.kind != 8 && !skyTile { im = quantItem(im) }
                     if it.kind == 8 { im.raw = true; im.dither = 0 }
                     if skyTile { im.dither = 0 }
-                    if soft > 1, it.tag == HideTimer.tag, it.dh > 200 { im = holdRuns(im, min(18, soft + 5)) }   // dağın örtüsü dosyanın yarısı: o da küçülsün
+                    // dağın örtüsü dosyanın yarısı: yalnız dağ resmi sadeleşir. Halkalı resimler düz renktir, dokunulunca çizgi çıkıyordu (29.12.2026)
+                    if it.tag == HideTimer.tag, it.dh > 200 { if bm === it.imgs[0], soft > 1 || HideTimer.slim > 0 { im = holdDark(im, HideTimer.slim > 1 ? 30 : min(18, soft + 5)) }; HideTimer.seen?(bm === it.imgs[0], it.x, im) }
                     sizes[itemName(it), default: 0] += FaceBuilder.encode(im).count
                     return fb.addImage(im)
                 }

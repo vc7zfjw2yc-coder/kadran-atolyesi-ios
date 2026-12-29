@@ -30,7 +30,7 @@ enum HideTimer {
         var o: [(String, UIColor)] = [("Sayaç", violet)]
         // Gece dağı'nın büyük halkası resim sınırına yakın: orada toplam altı ad ve uyarı
         let peak = Gallery.name(drawing ?? Model.shared.d.template) == PeakFace.name
-        let most = max(1, min(over - cityMax - alerts.count, (peak ? 6 : 7) - alerts.count))
+        let most = slim > 0 ? 1 : max(1, min(over - cityMax - alerts.count, (peak ? 6 : 7) - alerts.count))
         for t in Timers.list where o.count < most && t.name.count <= 12 && !o.contains(where: { $0.0 == t.name }) { o.append((t.name, Timers.bright[t.color % Timers.bright.count])) }
         for (n, c) in [("Mola", Draw.rgb(240, 84, 78)), ("Çalış", violet)] where o.count < most && !o.contains(where: { $0.0 == n }) { o.append((n, c)) }
         return o
@@ -92,6 +92,7 @@ enum HideTimer {
     }
     static func embed(_ L: inout Renderer.Layout, _ s: Design) -> Bool {
         guard wanted(s.template) else { return true }
+        if slim > 2 { extra = 1; cut = []; return false }
         if Gallery.name(s.template) != PeakFace.name { return HideStrip.embed(&L, s) }
         func count() -> Int { let b = Renderer.bakeSet(L); return L.items.filter { $0.kind != 8 && !b.contains(ObjectIdentifier($0)) }.count }
         let before = L.items
@@ -196,6 +197,9 @@ enum HideTimer {
         L = N
         return true
     }
+    /// Dosya büyükse: 1 yalnız "Sayaç" adı, 2 ayrıca dağ daha sade, 3 örtü konmaz (iş parçacığına yazılır)
+    static var slim: Int { get { slotOf("slim") as? Int ?? 0 } set { put("slim", newValue == 0 ? nil : newValue) } }
+    static var seen: ((Bool, Int, FaceImage) -> Void)?   // denetim: saate giden parçalar
     /// Son çizimde sayaca yer açmak için kadrandan kaç öğe kaldırılmalı
     static var extra: Int { get { slotOf("extra") as? Int ?? 0 } set { put("extra", newValue) } }
     /// Son çizimde sayaca yer açmak için konmayan öğeler
@@ -298,6 +302,15 @@ struct HideTimerRow: View {
 }
 
 extension FaceCheck {
+    private static func write(_ im: FaceImage, _ u: URL) {
+        let b = Bitmap(im.w, im.h)
+        for y in 0..<im.h { for x in 0..<im.w {
+            let v = im.argb[y * im.w + x], a = CGFloat(v >> 24) / 255
+            b.ctx.setFillColor(UIColor(red: CGFloat((v >> 16) & 0xff) / 255, green: CGFloat((v >> 8) & 0xff) / 255, blue: CGFloat(v & 0xff) / 255, alpha: a).cgColor)
+            b.ctx.fill(CGRect(x: x, y: y, width: 1, height: 1))
+        } }
+        try? UIImage(cgImage: b.cgImage).pngData()?.write(to: u)
+    }
     /// (-gizli) Gece dağı: kapalı, sayaç, mola, bitti; öğe, resim ve bayt sayıları
     static func hidden(_ lines: inout [String], _ dir: URL) {
         guard let t = Gallery.all.first(where: { $0.name == PeakFace.name })?.template else { return }
@@ -329,6 +342,7 @@ extension FaceCheck {
             var d = Design(); d.template = t
             for k in ["link", "steps", "heart", "missed"].prefix(n) { d.setExtra(k, true) }
             let L = Renderer.layout(d, photo: nil), b = Renderer.bakeSet(L)
+            HideTimer.slim = 0
             lines.append("GİZLİ|ek=\(n)|öğe=\(L.items.filter { $0.kind != 8 && !b.contains(ObjectIdentifier($0)) }.count)|düşen=\(Renderer.lastDropped)|fazla=\(HideTimer.extra)|çıkan=\(HideTimer.cut)|bayt=\(Renderer.buildFile(d, photo: nil).count)|resim=\(FaceBuilder.lastImageCount)|\(Renderer.lastSqueeze)|durum=\(LiveText.state(L).timer)")
             if n < 3, let png = UIImage(cgImage: Renderer.compose(L).cgImage).pngData() { try? png.write(to: dir.appendingPathComponent("zz-gizli-ek\(n).png")) }
         }
@@ -344,6 +358,23 @@ extension FaceCheck {
                 if let png = UIImage(cgImage: Renderer.compose(L).cgImage).pngData() { try? png.write(to: dir.appendingPathComponent("zz-yazili-\(i).png")) }
             }
         }
+        // Ali'nin Gece dağı: çok adlı sayaçlar, eklenen simgeler, başka yazı; saate giden parçaların kendisi yazılır
+        let keepT = Timers.list
+        Timers.list = [MyTimer(name: "Çay", minutes: 12, icon: 0, color: 0), MyTimer(name: "Çamaşır", minutes: 40, icon: 1, color: 2), MyTimer(name: "Yumurta", minutes: 7, icon: 2, color: 3), MyTimer(name: "Fırın", minutes: 30, icon: 3, color: 1)]
+        for (i, fnt) in [0, 1, 4].enumerated() {
+            for ks in [["link", "missed"], ["link", "missed", "wx", "wxtext", "digi", "steps", "heart"]] {
+                var d = Design(); d.template = t; d.look = Look1(font: fnt == 0 ? nil : fnt)
+                for k in ks { d.setExtra(k, true) }
+                var parts: [String: FaceImage] = [:]
+                HideTimer.seen = { shut, x, im in parts["\(shut ? "dag" : "halka")-\(x > 0 ? 1 : 0)"] = im }
+                let n = Renderer.buildFile(d, photo: nil).count
+                HideTimer.seen = nil
+                lines.append("GİZLİ|ali|yazı=\(fnt)|\(ks.count)|bayt=\(n)|resim=\(FaceBuilder.lastImageCount)|\(Renderer.lastSqueeze)|düşen=\(Renderer.lastDropped)|\(Renderer.lastBreakdown)")
+                HideTimer.slim = 0
+                if ks.count == 2 { for (k, im) in parts { write(im, dir.appendingPathComponent("zz-parca-\(i)-\(k).png")) } }
+            }
+        }
+        Timers.list = keepT
         // yeni işler
         let now = Date(), h0 = Calendar.current.startOfDay(for: now)
         lines.append("YENİ|liste|sığan=\(GalleryGroup.every(.new, FaceFit.yes).count)|sığmayan=\(GalleryGroup.every(.new, FaceFit.no).count)")

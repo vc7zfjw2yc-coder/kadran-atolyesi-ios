@@ -29,6 +29,7 @@ enum HideStrip {
         for (g, n) in [("havasaat", "Hava güncellendi"), ("havakisa", "Hava saati")] where count(L) > room && L.items.contains(where: { $0.tag == g && $0.kind == 4 }) { L.items.removeAll { $0.tag == g }; HideTimer.cut.append(n) }
         guard count(L) <= room else { return fail(count(L) - room) }
         // resim sınırı (110): rakamlar 16, kapalı hâl ve Bitti 2, her uyarı ve ad bir resim. Yer darsa son adlar yazılmaz, onlarda "Sayaç" çıkar
+        for (g, n) in FaceExtras.removable where 110 - images(L) - 18 - HideTimer.alerts.count < 1 && L.items.contains(where: { $0.tag == g }) { L.items.removeAll { $0.tag == g }; HideTimer.cut.append(n) }
         let spare = 110 - images(L) - 18 - HideTimer.alerts.count
         guard spare >= 1 else { return fail(1) }
         let still = Renderer.bakeSet(L), old = L.bg.copy()
