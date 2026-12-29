@@ -1602,6 +1602,7 @@ enum Renderer {
     /// Son kadranda en çok yer tutan parçalar ("Saat rakamları 80 KB, …")
     static var lastBreakdown = ""
 
+    static var dbg: [String] = []
     static func buildFile(_ s: Design, photo: UIImage?, kind: Int = 1) -> Data {
         HideTimer.slim = 0
         var L = layout(s, photo: photo)
