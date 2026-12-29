@@ -99,7 +99,34 @@ enum StripAlert: String, CaseIterable, Identifiable {
     static func due(_ now: Date = Date()) -> Int? {
         let m = minute(now), t = ud.object(forKey: "ilacTaken") as? Date
         let done = t.flatMap { Calendar.current.isDate($0, inSameDayAs: now) ? minute($0) : nil } ?? -1
-        return medicine.first { m >= $0 && m < $0 + 30 && done < $0 }
+        return (medicine + planTimes(now)).sorted().first { m >= $0 && m < $0 + 30 && done < $0 }
+    }
+    /// Araçlarım › İlaç Takip'ten aktarılanlar: [sıradaki ilaç anı (ms), kaç günde bir]
+    static var plan: [[Double]] { get { ud.array(forKey: "ilacPlan") as? [[Double]] ?? [] } set { ud.set(newValue, forKey: "ilacPlan") } }
+    /// Aktarılanlardan o gün ilaç günü olanların saati (gece yarısından dakika)
+    static func planTimes(_ now: Date) -> [Int] {
+        let cal = Calendar.current
+        return plan.compactMap { p in
+            guard p.count == 2, p[1] >= 1 else { return nil }
+            let first = Date(timeIntervalSince1970: p[0] / 1000)
+            let days = cal.dateComponents([.day], from: cal.startOfDay(for: first), to: cal.startOfDay(for: now)).day ?? -1
+            return days >= 0 && days % Int(p[1]) == 0 ? minute(first) : nil
+        }
+    }
+    /// kadranatolyesi://ilac?d=… : Araçlarım'daki "Saate aktar"
+    static func receive(_ url: URL) -> String? {
+        guard url.scheme == "kadranatolyesi", url.host == "ilac",
+              let q = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first(where: { $0.name == "d" })?.value,
+              let data = Data(base64Encoded: q.replacingOccurrences(of: " ", with: "+")),
+              let list = try? JSONSerialization.jsonObject(with: data) as? [[String: Any]] else { return nil }
+        plan = list.prefix(4).compactMap { m in
+            guard let t = (m["t"] as? NSNumber)?.doubleValue, let a = (m["a"] as? NSNumber)?.doubleValue else { return nil }
+            return [t, a]
+        }
+        guard let next = plan.map({ $0[0] }).min() else { return "Araçlarım'dan ilaç günü gelmedi." }
+        if !enabled.contains(.ilac) { enabled = enabled + [.ilac] }
+        let f = DateFormatter(); f.locale = Locale(identifier: "tr_TR"); f.dateFormat = "d MMMM HH:mm"
+        return "İlaç günleri alındı. Sıradaki: \(f.string(from: Date(timeIntervalSince1970: next / 1000)))"
     }
     static func taken() {
         ud.set(Date(), forKey: "ilacTaken")

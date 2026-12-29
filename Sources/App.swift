@@ -1405,6 +1405,11 @@ struct ContentView: View {
                 m.d.showShift = true; m.render(); m.send()
                 return
             }
+            if let msg = StripAlert.receive(url) {
+                m.status = msg; m.statusColor = .green; tab = 0
+                m.render(); m.send()
+                return
+            }
             guard let msg = Money.handle(url) else { return }
             m.status = msg; m.statusColor = .green
             if m.d.showMoney { m.render(); m.send() }

@@ -11,6 +11,7 @@ struct StripEditor: View {
     @State private var ink = StripLook.ink
     @State private var panel = StripLook.panel
     @State private var times = StripAlert.medicine
+    @State private var plan = StripAlert.plan
     @State private var rings: [String: Bool] = Dictionary(uniqueKeysWithValues: StripAlert.allCases.map { ($0.rawValue, $0.ring) })
     @State private var show = 8
     @State private var changed = false
@@ -124,6 +125,10 @@ struct StripEditor: View {
                 }
             }
             if due { chip("İlacı aldım", true) { StripAlert.taken(); due = false } }
+            if !plan.isEmpty {
+                Text("Araçlarım'dan \(plan.count) ilaç aktarıldı. İlaç günü, saatinde yarım saat çıkar. Saat ya da gün değişirse yeniden aktar.").font(.footnote).foregroundColor(.gray).fixedSize(horizontal: false, vertical: true)
+                chip("Aktarılanı kaldır", false) { StripAlert.plan = []; plan = [] }
+            }
             if times.count < 4 { chip("İlaç saati ekle", false) { times.append(540); keep() } }
         }.padding(.leading, 38)
     }
