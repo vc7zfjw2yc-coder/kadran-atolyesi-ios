@@ -112,6 +112,8 @@ enum DiceFace {
     }
 
     static let die: CGFloat = 150, part = 104, inset = 23   // noktaların sığdığı orta kare
+    /// Canlı sayıda resmin eni dw ile aynı olmalı (iki zar arası 180); farklıysa saat satırları kaydırıp çizgi çizgi gösterir
+    static let cell = 180, pad = 38
 
     /// Zarın beyaz gövdesi arka planda sabit durur. Renkler 16 bite tam oturur: satır satır çizgi olmaz
     private static func body(_ c: CGContext, _ x0: CGFloat, _ y0: CGFloat) {
@@ -125,7 +127,7 @@ enum DiceFace {
         let all: [[(CGFloat, CGFloat)]] = [[(m, m)], [(p, p), (q, q)], [(p, p), (m, m), (q, q)], [(p, p), (q, p), (p, q), (q, q)],
             [(p, p), (q, p), (m, m), (p, q), (q, q)], [(p, p), (q, p), (p, m), (q, m), (p, q), (q, q)]]
         let r = w * (n == 1 ? 0.13 : 0.085), col = n == 1 ? Draw.rgb(220, 45, 50) : Draw.rgb(25, 25, 30)
-        for (x, y) in all[n - 1] { Draw.dot(c, x - o, y - o, r, r, col) }
+        for (x, y) in all[n - 1] { Draw.dot(c, x - o + CGFloat(pad), y - o, r, r, col) }
     }
 
     static func layout(_ s: Design) -> Renderer.Layout {
@@ -158,12 +160,12 @@ enum DiceFace {
 
         // iki zar: tek canlı sayı, her hanesi bir zar
         let faces = (0..<10).map { (n: Int) -> Bitmap in
-            let b = Bitmap(part, part)
+            let b = Bitmap(cell, part)
             if n >= 1, n <= 6 { dots(b, n) }
             return b
         }
         for k in 0..<2 { body(c, CGFloat(40 + 180 * k), 240) }
-        let dice = Renderer.Item(6, faces, 40 + inset, 240 + inset, type: LiveText.typeMissed, align: Align.left, dw: 180, dh: part, sample: packed)
+        let dice = Renderer.Item(6, faces, 40 + inset - pad, 240 + inset, type: LiveText.typeMissed, align: Align.left, dw: cell, dh: part, sample: packed)
         dice.tag = tag
         L.items.append(dice)
 
