@@ -111,6 +111,8 @@ struct StripEditor: View {
             }
         }
     }
+    /// Açık olduğu hâlde saatteki kadrana konmamış uyarılar
+    private var missing: String { StripAlert.listed.filter { alerts.contains($0) && !LiveText.onFace.slots.contains($0.key) }.map { $0.name }.joined(separator: ", ") }
     private var medicine: some View {
         VStack(alignment: .leading, spacing: 8) {
             ForEach(times.indices, id: \.self) { i in
@@ -145,6 +147,7 @@ struct StripEditor: View {
                     }) }
                     AnyView(box {
                         Text("Kadranda çıkacak uyarılar").font(.system(size: 16, weight: .semibold))
+                        if HideTimer.ready, !missing.isEmpty { Text("Saatteki kadranda olmayan: \(missing). \"Kadranı saate gönder\"e bas; yine yazıyorsa dosyaya sığmamıştır.").font(.footnote).foregroundColor(.orange) }
                         ForEach(StripAlert.listed) { a in AnyView(alertRow(a)) }
                         if alerts.count > 6 { Text("Kadrana en çok 6 uyarı sığar, listenin sonundaki kadranda çıkmaz.").font(.footnote).foregroundColor(.orange) }
                         Text((names.isEmpty ? "Bütün sayaçlarda \"Sayaç\" yazar." : "Adı yazılacak sayaçlar: " + names.joined(separator: ", ") + ". Öbürlerinde \"Sayaç\" yazar.") + " Her açık uyarı bir addan yer alır.").font(.footnote).foregroundColor(.gray).fixedSize(horizontal: false, vertical: true)

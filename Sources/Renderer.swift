@@ -1619,14 +1619,14 @@ enum Renderer {
         var soft = 0
         for t in [1, 5, 6, 8, 10, 13] where data.count > sizeLimit { soft = t; data = build(L, s, kind: kind, soft: t) }
         // basamaklı görünen renk azaltma yalnız dosya saate hiç sığmayacaksa (sizeLimit değil hardLimit)
-        // yüklemesiz sayaçlı kadranda renk azaltılmaz (koyu yerler çizgileniyordu): önce sayaç adları azalır, sonra örtü hiç konmaz
-        for k in 1...5 where data.count > hardLimit && HideTimer.wanted(s.template) {
+        // yüklemesiz sayaçlı kadranda renk azaltılmaz (koyu yerler çizgileniyordu): önce kartlar küçülür ve arka plan sadeleşir, adlar ve uyarılar en son azalır
+        for k in 1...7 where data.count > hardLimit && HideTimer.wanted(s.template) {
             HideTimer.slim = k
             L = layout(s, photo: photo)
             data = build(L, s, kind: kind, soft: 13)
         }
         if data.count > hardLimit { poster = true; data = build(L, s, kind: kind, poster: true) }
-        lastSqueeze = poster ? "renk azaltıldı" : HideTimer.slim > 0 ? "sayaç adları azaltıldı \(HideTimer.slim)" : soft > 0 ? "yumuşak küçültme \(soft)" : ""
+        lastSqueeze = poster ? "renk azaltıldı" : HideTimer.slim > 2 ? "sayaç adları/uyarılar azaltıldı \(HideTimer.slim)" : HideTimer.slim > 0 ? "uyarı kartları küçültüldü" : soft > 0 ? "yumuşak küçültme \(soft)" : ""
         var total = 1.0
         var tries = 0
         while data.count > hardLimit && tries < 6 {
@@ -1745,7 +1745,7 @@ enum Renderer {
                     if it.kind == 8 { im.raw = true; im.dither = 0 }
                     if skyTile { im.dither = 0 }
                     // dağın örtüsü dosyanın yarısı: yalnız dağ resmi sadeleşir. Halkalı resimler düz renktir, dokunulunca çizgi çıkıyordu (29.12.2026)
-                    if it.tag == HideTimer.tag, it.dh > 200 { if bm === it.imgs[0], soft > 1 || HideTimer.slim > 0 { im = holdDark(im, HideTimer.slim > 1 ? 30 : min(18, soft + 5)) }; HideTimer.seen?(bm === it.imgs[0], it.x, im) }
+                    if it.tag == HideTimer.tag, it.dh > 200 { if bm === it.imgs[0], soft > 1 || HideTimer.slim > 0 { im = holdDark(im, HideTimer.slim > 0 ? 30 : min(18, soft + 5)) }; HideTimer.seen?(bm === it.imgs[0], it.x, im) }
                     sizes[itemName(it), default: 0] += FaceBuilder.encode(im).count
                     return fb.addImage(im)
                 }

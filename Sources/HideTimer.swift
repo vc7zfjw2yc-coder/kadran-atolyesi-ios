@@ -23,15 +23,17 @@ enum HideTimer {
         var e = StripAlert.enabled
         let most = over - cityMax - 1
         // dosya saate sığmıyorsa bütün örtü kalkmasın: önce az önemli uyarılar çıkar (en son pil kalır)
-        if slim > 1 {
+        if slim > 3 {
             let first: [StripAlert] = [.pil, .yagmur, .ilac, .cevapsiz, .takvim, .telefon, .su]
-            let keep = first.filter { e.contains($0) }.prefix(slim == 2 ? 4 : slim == 3 ? 3 : 1)
+            let keep = first.filter { e.contains($0) }.prefix(slim == 4 ? 4 : slim == 5 ? 3 : 1)
             e = e.filter { keep.contains($0) }
         }
         // yağmurun ikinci resmi (%80+) yalnız yer varsa
         var o = Array(e.prefix(most))
         // yağmurun ek resimleri yalnız yer varsa: önce "şu an yağıyor", sonra %80+
-        for extra in [StripAlert.yagiyor, .yagis] { if o.count < most, let i = o.firstIndex(of: .yagmur) { o.insert(extra, at: i) } }
+        // Gece dağı'nda yer dar, büyük dosyada da: %80 resmi konmaz, "Şu an yağıyor" kalır
+        let peak = Gallery.name(drawing ?? Model.shared.d.template) == PeakFace.name
+        for extra in peak || slim > 1 ? [StripAlert.yagiyor] : [StripAlert.yagiyor, .yagis] { if o.count < most, let i = o.firstIndex(of: .yagmur) { o.insert(extra, at: i) } }
         return o
     }
     /// Kadrana sığan sayaç adları: genel ad, listedeki sayaçlar, kalan yere Pomodoro'nun bölümleri
@@ -40,7 +42,7 @@ enum HideTimer {
         var o: [(String, UIColor)] = [("Sayaç", violet)]
         // Gece dağı'nın büyük halkası resim sınırına yakın: orada toplam altı ad ve uyarı
         let peak = Gallery.name(drawing ?? Model.shared.d.template) == PeakFace.name
-        let most = slim > 0 ? 1 : max(1, min(over - cityMax - alerts.count, (peak ? 6 : 7) - alerts.count))
+        let most = slim > 2 ? 1 : max(1, min(over - cityMax - alerts.count, (peak ? 6 : 7) - alerts.count))
         for t in Timers.list where o.count < most && t.name.count <= 12 && !o.contains(where: { $0.0 == t.name }) { o.append((t.name, Timers.bright[t.color % Timers.bright.count])) }
         for (n, c) in [("Mola", Draw.rgb(240, 84, 78)), ("Çalış", violet)] where o.count < most && !o.contains(where: { $0.0 == n }) { o.append((n, c)) }
         return o
@@ -101,7 +103,7 @@ enum HideTimer {
     }
     static func embed(_ L: inout Renderer.Layout, _ s: Design) -> Bool {
         guard wanted(s.template) else { return true }
-        if slim > 4 { extra = 1; cut = []; return false }
+        if slim > 6 { extra = 1; cut = []; return false }
         if Gallery.name(s.template) != PeakFace.name { return HideStrip.embed(&L, s) }
         func count() -> Int { let b = Renderer.bakeSet(L); return L.items.filter { $0.kind != 8 && !b.contains(ObjectIdentifier($0)) }.count }
         let before = L.items
@@ -209,7 +211,7 @@ enum HideTimer {
         L = N
         return true
     }
-    /// Dosya büyükse: 1 yalnız "Sayaç" adı, 2 ayrıca dağ daha sade, 3 örtü konmaz (iş parçacığına yazılır)
+    /// Dosya büyükse sırayla: 1 küçük kart ve sade dağ, 2 %80 resmi çıkar, 3 yalnız "Sayaç" adı, 4-6 uyarılar azalır, 7 örtü konmaz
     static var slim: Int { get { slotOf("slim") as? Int ?? 0 } set { put("slim", newValue == 0 ? nil : newValue) } }
     static var seen: ((Bool, Int, FaceImage) -> Void)?   // denetim: saate giden parçalar
     /// Son çizimde sayaca yer açmak için kadrandan kaç öğe kaldırılmalı
