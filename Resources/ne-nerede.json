@@ -74,6 +74,30 @@
   },
   {
    "tab": "Kadran",
+   "name": "Rozet, Resim ve yazı, Zar",
+   "go": "gallery",
+   "what": "Galeride üç yeni kadran. YENİ",
+   "items": [
+    {
+     "n": "Rozet",
+     "d": "Üst ve alt yazıyı, rozet rengini sen seçersin. Ortaya fotoğraf koyabilirsin."
+    },
+    {
+     "n": "Resim ve yazı",
+     "d": "Arka plana kendi fotoğrafın, saatin altına kendi yazın."
+    },
+    {
+     "n": "Zar at",
+     "d": "Zar telefonda atılır, saat yalnız gösterir. Uygulama açıkken telefonu sallamak da olur."
+    },
+    {
+     "n": "Kartın altındaki satır",
+     "d": "Kadran yüklemesiz sığar mı, derece kendiliğinden mi, onu yazar."
+    }
+   ]
+  },
+  {
+   "tab": "Kadran",
    "name": "Yazı ve arka plan",
    "go": "panel:sablon",
    "what": "Her kadranın yazısını ve zeminini ayrı ayrı değiştirir. YENİ",
@@ -481,7 +505,7 @@
     },
     {
      "n": "Başka saat tanı",
-     "d": "Araçlar sayfasında ayrı satır. Bilinmeyen saatten yalnız bilgi okur."
+     "d": "Araçlar sayfasında ayrı satır. Yalnız bilgi okur. Bağlı KS Pro da listede çıkar; dokununca Bluetooth hizmetleri yazılır. YENİ"
     }
    ]
   },
