@@ -87,6 +87,10 @@
      "d": "Arka plana kendi fotoğrafın, saatin altına kendi yazın."
     },
     {
+     "n": "Sayı kadranı",
+     "d": "Aralığı seç (1-6, 1-10, 1-49, 1-100), Saate gönder. Telefonu sallayınca ya da Sayı ver'e basınca sayı değişir."
+    },
+    {
      "n": "Zar at",
      "d": "Zar telefonda atılır, saat yalnız gösterir. Uygulama açıkken telefonu sallamak da olur."
     },
