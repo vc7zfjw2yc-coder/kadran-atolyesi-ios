@@ -166,6 +166,32 @@ enum HideStrip {
 extension FaceCheck {
     /// (-serit) bütün kadranlarda yüklemesiz sayaç: sığıyor mu, nereye konuyor
     static func strips(_ lines: inout [String], _ dir: URL) {
+        do {
+            let ud = UserDefaults.standard
+            ud.set("Mamak, Misket", forKey: "xCity"); ud.set(3, forKey: "cTemp"); ud.set(Date(), forKey: "xAt")
+            ud.set(["Mamak, Misket": 9, "Çankaya, Birlik": 5, "Altındağ, Ulucanlar": 3], forKey: "cityHist")
+            Timers.list = [MyTimer(name: "Mola", minutes: 30, icon: 0, color: 0), MyTimer(name: "Çay", minutes: 12, icon: 0, color: 0), MyTimer(name: "Çamaşır", minutes: 40, icon: 1, color: 2), MyTimer(name: "Yumurta", minutes: 7, icon: 2, color: 3), MyTimer(name: "Fırın", minutes: 30, icon: 3, color: 1)]
+            if let t = Gallery.all.first(where: { $0.name == PeakFace.name })?.template {
+                for ks in [["link"], ["link", "battery", "loc", "wx"], ["link", "battery", "loc", "wx", "wxshort"], ["link", "battery", "loc", "wx", "wxshort", "missed"]] {
+                    var d = Design(); d.template = t
+                    for k in ks { d.setExtra(k, true) }
+                    Renderer.dbg = []
+                    let n = Renderer.buildFile(d, photo: nil).count
+                    lines.append("BOY|\(ks.joined(separator: "+"))|son=\(n)|resim=\(FaceBuilder.lastImageCount)|\(Renderer.lastSqueeze)|düşen=\(Renderer.lastDropped)")
+                    for l in Renderer.dbg { lines.append("BOY|  \(l)") }
+                }
+            }
+            for k in [["link"], ["link", "battery", "loc", "wx"]] {
+                var d = Design(); d.template = 489
+                for e in k { d.setExtra(e, true) }
+                let ready = Renderer.layout(d, photo: nil)
+                let still = Renderer.bakeSet(ready)
+                let live = ready.items.filter { $0.kind != 8 && !still.contains(ObjectIdentifier($0)) }
+                lines.append("BOY|yesil \(k.count)|öğe=\(live.count)|resim=\(Set(ready.items.flatMap { $0.imgs.map { ObjectIdentifier($0) } }).count + 2)|fazla=\(HideTimer.extra)|çıkan=\(HideTimer.cut)|sayaç=\(LiveText.state(ready).timer)")
+                lines.append("BOY|yesil  " + live.map { "\($0.kind).\($0.type).\($0.tag ?? "-").\($0.imgs.count)" }.joined(separator: " "))
+            }
+            return
+        }
         let ud = UserDefaults.standard
         if ud.object(forKey: "xAt") == nil { ud.set(Date(), forKey: "xAt") }
         if ud.string(forKey: "xCity") == nil { ud.set("Mamak", forKey: "xCity") }

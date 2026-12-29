@@ -25,13 +25,13 @@ jobs:
         run: bash tools/wx_fetch.sh || true
       - name: XcodeGen
         run: |
-          which xcodegen || brew install xcodegen
+          which xcodegen || { curl -fsSL --max-time 120 -o /tmp/xg.zip https://github.com/yonaskolb/XcodeGen/releases/latest/download/xcodegen.zip && unzip -q /tmp/xg.zip -d /tmp/xg && echo /tmp/xg/xcodegen/bin >> "$GITHUB_PATH" && export PATH="/tmp/xg/xcodegen/bin:$PATH"; } || brew install xcodegen
           xcodegen generate
       - name: Simulator icin derle
         run: |
           set -o pipefail
           xcodebuild -project KadranAtolyesi.xcodeproj -scheme KadranAtolyesi -configuration Debug -sdk iphonesimulator \
-            -destination 'generic/platform=iOS Simulator' -derivedDataPath build ARCHS=x86_64 CODE_SIGNING_ALLOWED=NO build 2>&1 | tee build.log | tail -20
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build ARCHS=$(uname -m) SWIFT_OPTIMIZATION_LEVEL=-O CODE_SIGNING_ALLOWED=NO build 2>&1 | tee build.log | tail -20
       - name: Hatalari goster
         if: failure()
         run: grep -E "error:" build.log | sort -u | head -40 | while IFS= read -r l; do echo "::error::$l"; done
@@ -42,13 +42,14 @@ jobs:
           xcrun simctl boot "$UDID" || true
           xcrun simctl bootstatus "$UDID" -b
           xcrun simctl install "$UDID" "$APP"
-          xcrun simctl launch --console-pty --terminate-running-process "$UDID" com.alikiyak.kadranatolyesi -faceCheck ${{ inputs.ek }} > launch.log 2>&1 || true
+          xcrun simctl launch --console-pty --terminate-running-process "$UDID" com.alikiyak.kadranatolyesi -faceCheck ${{ inputs.ek }} > launch.log 2>&1 & W=$!
+          for i in $(seq 1 150); do kill -0 $W 2>/dev/null || break; sleep 10; done; kill $W 2>/dev/null || true
           sleep 5
           DATA=$(xcrun simctl get_app_container "$UDID" com.alikiyak.kadranatolyesi data)
           mkdir -p out
           for p in ${{ inputs.sayfa }}; do
             xcrun simctl launch --terminate-running-process "$UDID" com.alikiyak.kadranatolyesi -sayfa $p -sAutoFace YES -sMsg YES -sMorning YES -sRain YES -sPhoneBat YES -ccModeC 1 -ccModeF 0 >/dev/null 2>&1 || true
-            sleep 32; xcrun simctl io "$UDID" screenshot out/zz-sayfa-$p.png || true
+            sleep 45; xcrun simctl io "$UDID" screenshot out/zz-sayfa-$p.png || true
             PID=$(pgrep -f "KadranAtolyesi.app/KadranAtolyesi" | head -1); [ -n "$PID" ] && sample $PID 1 -file /tmp/s-$p.txt >/dev/null 2>&1 && head -c 60000 /tmp/s-$p.txt > out/zz-ornek-$p.bin || echo "sureç yok: $p"
           done
           cp -R "$DATA/Documents/facecheck/." out/ || true
@@ -66,9 +67,10 @@ jobs:
           cp $GITHUB_WORKSPACE/out/rapor.txt .
           for f in $(ls $GITHUB_WORKSPACE/out/*.png | grep -v zz- | sort | tail -8); do cp $f .; done
           cp $GITHUB_WORKSPACE/out/zz-*.png $GITHUB_WORKSPACE/out/zz-*.bin . 2>/dev/null || true
-          git init -q && git checkout -q -b facecheck-out
+          cp $GITHUB_WORKSPACE/out/zz-*.jpg . 2>/dev/null || true
+          git init -q && git checkout -q -b yesil-out
           git add -A && git -c user.name=ci -c user.email=ci@x commit -qm out
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" facecheck-out
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" yesil-out
       - uses: actions/upload-artifact@v4
         with:
           name: kadran-denetimi
