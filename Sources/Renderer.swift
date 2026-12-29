@@ -1599,6 +1599,7 @@ enum Renderer {
     /// Son kadranda en çok yer tutan parçalar ("Saat rakamları 80 KB, …")
     static var lastBreakdown = ""
 
+    static var dbg: [String] = []
     static func buildFile(_ s: Design, photo: UIImage?, kind: Int = 1) -> Data {
         HideTimer.slim = 0
         var L = layout(s, photo: photo)
@@ -1621,6 +1622,7 @@ enum Renderer {
             HideTimer.slim = k
             L = layout(s, photo: photo)
             data = build(L, s, kind: kind, soft: 13)
+            Renderer.dbg.append("k=\(k) bayt=\(data.count) \(Renderer.lastBreakdown)")
         }
         if data.count > hardLimit { poster = true; data = build(L, s, kind: kind, poster: true) }
         lastSqueeze = poster ? "renk azaltıldı" : HideTimer.slim > 0 ? "sayaç adları azaltıldı \(HideTimer.slim)" : soft > 0 ? "yumuşak küçültme \(soft)" : ""

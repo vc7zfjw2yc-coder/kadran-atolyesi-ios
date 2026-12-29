@@ -42,7 +42,8 @@ enum NightClock {
         L.items.append(Renderer.Item(5, wd.imgs, Int(x1 - sp) + 2 - wd.w, 428 - wd.up, type: DataType.weekday, sample: t.dow))
         L.items.append(dd.item(Int(x1), 428, DataType.day, Align.left, t.day))
         L.items.append(Renderer.Item(5, mo.imgs, Int(x2) - 2, 428 - mo.up, type: DataType.month, sample: t.month))
-        if cNow > 0 {
+        let no = ud.string(forKey: "den") ?? ""
+        if cNow > 0 && !no.contains("semt") {
             Draw.dot(c, x3 - 13, 422, 1.8, 1.8, d)
             Draw.city(&L, { UltraFace.font(.medium, $0) }, 16, Int(x3), 428, d, maxW: 150, left: true)
         }
@@ -55,7 +56,7 @@ enum NightClock {
         tp.tag = "sabit_hava"
         L.items.append(tp)
         Renderer.drawText(bg, "°", tf, CGFloat(right), 464, d)
-        if has {
+        if has && !no.contains("saat") {
             Gallery.symAny(bg, ["arrow.clockwise"], 17, d, cx: CGFloat(right + deg + 26 + 7), cy: 456)
             Draw.stamp(&L, uf, d, right + deg + 26 + 20, 456)
         }
