@@ -294,9 +294,12 @@ struct BatteryView: View {
     }
 
     static var govde = 0
+    static func say() {
+        govde += 1
+        if govde < 50 || govde % 100 == 0 { print("GOVDE \(govde) \(Date().timeIntervalSince1970)"); fflush(stdout) }
+    }
     var body: some View {
-        BatteryView.govde += 1
-        if BatteryView.govde < 50 || BatteryView.govde % 100 == 0 { print("GOVDE \(BatteryView.govde) \(Date().timeIntervalSince1970)"); fflush(stdout) }
+        let _: Void = BatteryView.say()
         let a = samples
         let last = a.last
         let level = last?.v ?? m.battery ?? 0
