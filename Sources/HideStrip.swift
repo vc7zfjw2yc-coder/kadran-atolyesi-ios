@@ -21,8 +21,7 @@ enum HideStrip {
     private static func images(_ L: Renderer.Layout) -> Int { Set(L.items.flatMap { $0.imgs.map { ObjectIdentifier($0) } }).count + 2 }
 
     static func embed(_ L0: inout Renderer.Layout, _ s: Design) -> Bool {
-        // dosya saate büyük geldiyse (slim) doğrudan küçük boy denenir
-        if HideTimer.slim == 0, embed(&L0, s, big) { return true }
+        // Ali küçük boyu istedi (29.12.2026). Büyük boya dönmek için önce embed(&L0, s, big) denenir
         return embed(&L0, s, small)
     }
     private static func embed(_ L0: inout Renderer.Layout, _ s: Design, _ z: Size) -> Bool {
