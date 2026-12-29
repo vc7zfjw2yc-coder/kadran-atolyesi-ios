@@ -194,8 +194,15 @@ enum NotifTest {
 enum BatteryLog {
     private static let key = "batteryLog"
 
+    /// Sayfa çizilirken defalarca istenir: kayıt değişmediyse yeniden çözülmez
+    private static var cache: (Data, [BatterySample])?
+    private static let lock = NSLock()
     static func all() -> [BatterySample] {
-        guard let d = UserDefaults.standard.data(forKey: key), let a = try? JSONDecoder().decode([BatterySample].self, from: d) else { return [] }
+        guard let d = UserDefaults.standard.data(forKey: key) else { return [] }
+        lock.lock(); defer { lock.unlock() }
+        if let c = cache, c.0 == d { return c.1 }
+        guard let a = try? JSONDecoder().decode([BatterySample].self, from: d) else { return [] }
+        cache = (d, a)
         return a
     }
 
@@ -239,7 +246,8 @@ enum BatteryLog {
         let hrs = l.t.timeIntervalSince(f.t) / 3600
         if hrs >= 4.0 / 60, l.v - f.v >= 2 {
             let r = Double(l.v - f.v) / hrs
-            UserDefaults.standard.set(r, forKey: "chargeRate")
+            // çizim sırasında çağrılır: aynı değeri yeniden yazmak sayfayı durmadan yeniletebilir (şarjda donuyordu)
+            if abs((UserDefaults.standard.object(forKey: "chargeRate") as? Double ?? -1) - r) > 0.5 { UserDefaults.standard.set(r, forKey: "chargeRate") }
             return r
         }
         return UserDefaults.standard.object(forKey: "chargeRate") as? Double
