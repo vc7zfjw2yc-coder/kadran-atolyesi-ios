@@ -190,7 +190,7 @@ enum DiceFace {
 struct NewFaceFields: View {
     @ObservedObject var m: Model
     let accent: Color
-    @State private var range = DrawFace.range
+    @State private var kind = DrawFace.kind
     private func field(_ title: String, _ text: Binding<String>) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(title).font(.system(size: 15, weight: .semibold))
@@ -220,9 +220,15 @@ struct NewFaceFields: View {
             }
             if n == DrawFace.name {
                 Text("En büyük sayı").font(.system(size: 15, weight: .semibold))
-                Picker("En büyük sayı", selection: Binding(get: { range }, set: { range = $0; DrawFace.range = $0 })) {
-                    ForEach(DrawFace.ranges, id: \.self) { Text("1-\($0)").tag($0) }
+                Picker("En büyük sayı", selection: Binding(get: { kind }, set: { kind = $0; DrawFace.kind = $0 })) {
+                    ForEach(0..<DrawFace.plain, id: \.self) { Text(DrawFace.kinds[$0].name).tag($0) }
                 }.pickerStyle(.segmented)
+                ForEach(DrawFace.plain..<DrawFace.kinds.count, id: \.self) { i in
+                    Button { kind = i; DrawFace.kind = i } label: {
+                        Text(DrawFace.kinds[i].name).font(.system(size: 16, weight: .medium)).frame(maxWidth: .infinity).frame(height: 40)
+                            .background(RoundedRectangle(cornerRadius: 12).fill(kind == i ? accent : Color.gray.opacity(0.15))).foregroundColor(kind == i ? .white : .primary)
+                    }.buttonStyle(.plain)
+                }
                 Button { DrawFace.draw() } label: {
                     Label("Sayı ver", systemImage: "shuffle").font(.system(size: 17, weight: .semibold)).frame(maxWidth: .infinity).frame(height: 48)
                         .background(RoundedRectangle(cornerRadius: 14).fill(accent)).foregroundColor(.white)
@@ -253,8 +259,19 @@ extension UIWindow {
 enum DrawFace {
     static let name = "Sayı", tag = "sayi"
     private static var ud: UserDefaults { .standard }
-    static let ranges = [6, 10, 49, 100]
-    static var range: Int { get { ud.object(forKey: "sayiMax") as? Int ?? 100 } set { ud.set(newValue, forKey: "sayiMax") } }
+    /// İlk dördü düz aralık, sonrakiler şans oyunları
+    static let kinds: [(name: String, max: Int)] = [("1-6", 6), ("1-10", 10), ("1-49", 49), ("1-100", 100),
+        ("Süper Loto 1-60", 60), ("Sayısal 1-90", 90), ("Şans Topu 1-34", 34), ("Şans Topu artı 1-14", 14), ("On Numara 1-80", 80)]
+    static let plain = 4
+    static var kind: Int {
+        get {
+            // eski seçim yalnız en büyük sayıyı saklıyordu
+            let k = ud.object(forKey: "sayiTur") as? Int ?? kinds.firstIndex { $0.max == ud.object(forKey: "sayiMax") as? Int ?? 100 } ?? 3
+            return kinds.indices.contains(k) ? k : 3
+        }
+        set { ud.set(newValue, forKey: "sayiTur") }
+    }
+    static var range: Int { kinds[kind].max }
     static var value: Int { max(1, min(range, ud.object(forKey: "sayi") as? Int ?? 1)) }
     static var onWatch: Bool { LiveText.onFace.draw }
 
@@ -281,7 +298,7 @@ enum DrawFace {
         it.tag = tag
         L.items.append(it)
 
-        let small = FaceLook.sys(ofSize: 26, weight: .bold), text = "1 - \(range) arası"
+        let small = FaceLook.sys(ofSize: 26, weight: .bold), text = kind < plain ? "1 - \(range) arası" : kinds[kind].name
         Renderer.drawText(bg, text, small, 205 - Renderer.advance(small, text) / 2, 490, warm)
         return L
     }
