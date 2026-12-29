@@ -117,7 +117,13 @@ extension Model {
     /// Saatin pili düşükse telefona bildirim (bir kez; pil %30'u geçince sıfırlanır)
     func watchBatteryCheck(_ v: Int) {
         let ud = UserDefaults.standard
-        if v >= 30 { ud.set(false, forKey: "sWatchLowSent") }
+        if v >= 30 { ud.set(false, forKey: "sWatchLowSent"); ud.set(false, forKey: "sWatchEmptySent") }
+        // %10 ve altında ikinci kez haber verir (saatte bildirim açıksa titrer)
+        if Smart.watchLowOn, v <= 10, !ud.bool(forKey: "sWatchEmptySent") {
+            ud.set(true, forKey: "sWatchEmptySent"); ud.set(true, forKey: "sWatchLowSent")
+            Smart.notify("saat-pil", "Saatin pili bitmek üzere", "Kieslect saatin pili %\(v). Şimdi şarja tak.", at: nil)
+            return
+        }
         guard Smart.watchLowOn, v < 20, !ud.bool(forKey: "sWatchLowSent") else { return }
         ud.set(true, forKey: "sWatchLowSent")
         Smart.notify("saat-pil", "Saatin pili azaldı", "Kieslect saatin pili %\(v). Şarja takmayı unutma.", at: nil)
