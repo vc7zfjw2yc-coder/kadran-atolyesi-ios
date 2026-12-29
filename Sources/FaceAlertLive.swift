@@ -182,25 +182,28 @@ extension FaceAlert {
 /// Bildirimdeki düğme
 final class AlertActions: NSObject, UNUserNotificationCenterDelegate {
     static let shared = AlertActions()
-    static let category = "pil-uyari", close = "pil-uyari-kapat"
+    static let category = "pil-uyari", close = "pil-uyari-kapat", pill = "ilac-uyari", took = "ilac-aldim"
+    /// Uygulama açıkken de görünecekler
+    private static let shown = ["sayac-", "ilac-", "takvim-", "serit-yagmur", "telefonu-bul", "deprem", "dinlenme"]
 
     static func setUp() {
         let c = UNUserNotificationCenter.current()
         c.delegate = shared
         let a = UNNotificationAction(identifier: close, title: "Saatteki uyarıyı kapat", options: [])
-        c.setNotificationCategories([UNNotificationCategory(identifier: category, actions: [a], intentIdentifiers: [], options: [])])
+        c.setNotificationCategories([UNNotificationCategory(identifier: category, actions: [a], intentIdentifiers: [], options: []),
+                                  UNNotificationCategory(identifier: pill, actions: [UNNotificationAction(identifier: took, title: "İlacı aldım", options: [])], intentIdentifiers: [], options: [])])
     }
 
     /// Uygulama ekranda açıkken de sayaç ve Telefonu bul bildirimi görünsün, çalsın (öbürleri eskisi gibi)
     func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification, withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
         let id = notification.request.identifier
-        completionHandler(id.hasPrefix("sayac-") || id == "telefonu-bul" ? [.banner, .list, .sound] : [])
+        completionHandler(AlertActions.shown.contains { id.hasPrefix($0) } ? [.banner, .list, .sound] : [])
     }
 
     func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse, withCompletionHandler completionHandler: @escaping () -> Void) {
-        let hit = response.actionIdentifier == AlertActions.close
+        let pill = response.actionIdentifier == AlertActions.took, hit = response.actionIdentifier == AlertActions.close || pill
         DispatchQueue.main.async {
-            if hit { FaceAlert.dismiss() }
+            if pill { StripAlert.taken() } else if hit { FaceAlert.dismiss() }
             // kapatma paketi gitsin diye kısa bir süre tanı
             DispatchQueue.main.asyncAfter(deadline: .now() + (hit ? 8 : 0)) { completionHandler() }
         }

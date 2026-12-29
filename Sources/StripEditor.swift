@@ -16,6 +16,7 @@ struct StripEditor: View {
     @State private var changed = false
     @State private var turn = 0
     @State private var trying = ""
+    @State private var due = StripAlert.due() != nil
     @State private var lead = CalAlert.lead
     @State private var denied = StripAlert.enabled.contains(.takvim) && !CalAlert.allowed
     @State private var names: [String] = []
@@ -120,6 +121,7 @@ struct StripEditor: View {
                     Button { times.remove(at: i); keep() } label: { Image(systemName: "minus.circle.fill").font(.system(size: 21)).foregroundColor(Color(red: 1, green: 0.38, blue: 0.34)) }.buttonStyle(.plain).accessibilityLabel("Sil")
                 }
             }
+            if due { chip("İlacı aldım", true) { StripAlert.taken(); due = false } }
             if times.count < 4 { chip("İlaç saati ekle", false) { times.append(540); keep() } }
         }.padding(.leading, 38)
     }

@@ -27,7 +27,7 @@ enum StripAlert: String, CaseIterable, Identifiable {
     var note: String {
         switch self {
         case .pil: return "Akşam ve sabah kontrolünde pil yetmeyecekse. Şarja takınca kalkar."
-        case .ilac: return "Seçtiğin saatlerde yarım saat durur, telefona da bildirim gelir."
+        case .ilac: return "Seçtiğin saatlerde yarım saat durur. Bildirimi basılı tutup \"İlacı aldım\" dersen hemen kalkar."
         case .takvim: return "iPhone takvimindeki randevu yaklaşınca kalan dakika. Adı bildirimde yazar."
         case .cevapsiz: return "Cevapsızların sayısı. Uygulamayı açınca kalkar. Arayanın adını iPhone vermiyor."
         case .yagmur, .yagis: return "3 saat içinde yağış ihtimali %60'ı geçerse beklenen saati yazar, o saat gelince kalkar. Gece 00-06 arası çıkmaz."
@@ -94,6 +94,17 @@ enum StripAlert: String, CaseIterable, Identifiable {
     // MARK: şu anki değer (nil: gösterilecek bir şey yok)
     static var medicine: [Int] { get { ud.array(forKey: "ilacTimes") as? [Int] ?? [] } set { ud.set(Array(newValue.sorted().prefix(4)), forKey: "ilacTimes") } }
     private static func minute(_ d: Date) -> Int { let c = Calendar.current.dateComponents([.hour, .minute], from: d); return (c.hour ?? 0) * 60 + (c.minute ?? 0) }
+    /// Şu an vakti gelmiş ve "aldım" denmemiş ilaç saati
+    static func due(_ now: Date = Date()) -> Int? {
+        let m = minute(now), t = ud.object(forKey: "ilacTaken") as? Date
+        let done = t.flatMap { Calendar.current.isDate($0, inSameDayAs: now) ? minute($0) : nil } ?? -1
+        return medicine.first { m >= $0 && m < $0 + 30 && done < $0 }
+    }
+    static func taken() {
+        ud.set(Date(), forKey: "ilacTaken")
+        Model.keepLog("İlaç alındı")
+        for k in [0.1, 5, 15] { DispatchQueue.main.asyncAfter(deadline: .now() + k) { tick() } }
+    }
     /// 3 saat içinde başlayacak yağış: beklendiği saat ve ihtimali. Tahmindeki her değer bir önceki saate aittir (Open-Meteo): 10:00'ın değeri 09-10 arasını anlatır
     static func rain(_ now: Date = Date()) -> (hour: Int, chance: Int)? {
         guard let codes = ud.array(forKey: "hCodes") as? [Int], minute(now) >= 360 else { return nil }
@@ -115,7 +126,7 @@ enum StripAlert: String, CaseIterable, Identifiable {
         if ud.string(forKey: "stripTest") == rawValue, now < ud.object(forKey: "stripTestTo") as? Date ?? .distantPast { return self == .cevapsiz ? 2 : self == .yagmur ? (m / 60 + 2) % 24 : self == .telefon ? 34 : self == .takvim ? 30 : self == .pil ? FaceAlert.level : 0 }
         switch self {
         case .pil: return FaceAlert.liveValue > 0 || StripAlert.nearlyEmpty ? FaceAlert.level : nil
-        case .ilac: return StripAlert.medicine.contains { m >= $0 && m < $0 + 30 } ? 0 : nil
+        case .ilac: return StripAlert.due(now) == nil ? nil : 0
         case .takvim: return CalAlert.left(CalAlert.events, now, lead: CalAlert.lead)
         case .cevapsiz: return MissedCalls.count > 0 ? min(99, MissedCalls.count) : nil
         case .yagmur: return StripAlert.rain(now)?.hour
@@ -177,7 +188,7 @@ enum StripAlert: String, CaseIterable, Identifiable {
         c.requestAuthorization(options: [.alert, .sound]) { ok, _ in
             guard ok else { return }
             for (i, t) in medicine.enumerated() {
-                let n = UNMutableNotificationContent(); n.title = "İlaç vakti"; n.body = "İlacını almayı unutma."; n.sound = StripAlert.ilac.ring ? Timers.alarm : nil
+                let n = UNMutableNotificationContent(); n.title = "İlaç vakti"; n.body = "İlacını almayı unutma."; n.sound = StripAlert.ilac.ring ? Timers.alarm : nil; n.categoryIdentifier = AlertActions.pill
                 var d = DateComponents(); d.hour = t / 60; d.minute = t % 60
                 c.add(UNNotificationRequest(identifier: "ilac-\(i)", content: n, trigger: UNCalendarNotificationTrigger(dateMatching: d, repeats: true)))
             }
