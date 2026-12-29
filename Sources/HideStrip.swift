@@ -2,7 +2,7 @@ import UIKit
 
 /// Yüklemesiz sayacın küçük hâli: kadranın en boş yerinde "12:41 Çay" şeridi. Kapalıyken yerinde kadranın kendi resmi görünür. Design: Ali Kıyak
 enum HideStrip {
-    static let W = 205, H = 62, w = 30, h = 44, room = 11
+    static let W = 205, H = 62, w = 25, h = 44, room = 11
     /// Parmakla seçilen yer (kadran başına, sol üst köşe). Canlı bir öğeye denk gelirse en yakın boş yere oturur
     static func place(_ t: Int) -> (x: Int, y: Int)? {
         guard let a = (UserDefaults.standard.dictionary(forKey: "stripPos") as? [String: [Int]])?[String(t)], a.count == 2 else { return nil }
@@ -35,17 +35,17 @@ enum HideStrip {
         for it in L.items where still.contains(ObjectIdentifier(it)) { old.draw(it.imgs[0], CGFloat(it.x), CGFloat(it.y)) }
         guard let at = spot(old, L.items.filter { !still.contains(ObjectIdentifier($0)) }, place(s.template)) else { return fail(1) }
 
-        let x = at.x, y = at.y, top = y + (H - h) / 2, m1 = x + 8, s1 = x + 80
+        let x = at.x, y = at.y, top = y + (H - h) / 2, m1 = x + 9, s1 = x + 67
         let down = old.copy(), c = down.ctx, box = CGRect(x: x, y: y, width: W, height: H), shut = Gallery.crop(old, box)
         let look = StripLook.theme(shut, Renderer.compose(L)), ground = look.panel
         func panel(_ c: CGContext, _ r: CGRect) { c.setFillColor(ground.cgColor); c.addPath(UIBezierPath(roundedRect: r, cornerRadius: 20).cgPath); c.fillPath() }
         panel(c, box)
-        for q in [y + 25, y + 40] { Draw.dot(c, CGFloat(x + 74), CGFloat(q), 2.4, 2.4, look.digit) }
-        let f = UIFont.systemFont(ofSize: 48, weight: .light), t = Templates.now(), sec = Calendar(identifier: .gregorian).component(.second, from: Date())
+        for q in [y + 26, y + 39] { Draw.dot(c, CGFloat(x + 63), CGFloat(q), 2.1, 2.1, look.digit) }
+        let f = UIFont.systemFont(ofSize: 40, weight: .light), t = Templates.now(), sec = Calendar(identifier: .gregorian).component(.second, from: Date())
         func glyph(_ v: Int, _ wide: Int = HideStrip.w) -> Bitmap {
             let b = Bitmap(wide, h), u = "\(v)"
             b.ctx.setFillColor(ground.cgColor); b.ctx.fill(CGRect(x: 0, y: 0, width: w, height: h))
-            Renderer.drawText(b, u, f, (CGFloat(w) - Renderer.advance(f, u)) / 2, 39, look.digit)
+            Renderer.drawText(b, u, f, (CGFloat(w) - Renderer.advance(f, u)) / 2, 36, look.digit)
             return b
         }
         let ten: [Bitmap] = (0..<10).map { (i: Int) -> Bitmap in glyph(i) }, units: [Bitmap] = Array(ten.reversed())
@@ -59,10 +59,10 @@ enum HideStrip {
         var all = [Bitmap](repeating: shut, count: 10)
         for (k, n) in list.enumerated() {
             let b = Bitmap(W, H)
-            b.ctx.setFillColor(ground.cgColor); b.ctx.fill(CGRect(x: 80 + 2 * w, y: 4, width: 2 * w, height: H - 8))
+            b.ctx.setFillColor(ground.cgColor); b.ctx.fill(CGRect(x: 67 + 2 * w, y: 4, width: 2 * w, height: H - 8))
             var z: CGFloat = 19
-            while z > 11, Renderer.advance(UIFont.systemFont(ofSize: z, weight: .semibold), n.0) > 57 { z -= 0.5 }
-            Draw.text(b, n.0, UIFont.systemFont(ofSize: z, weight: .semibold), 172, CGFloat(H) / 2 + z * 0.36, look.name(n.1))
+            while z > 11, Renderer.advance(UIFont.systemFont(ofSize: z, weight: .semibold), n.0) > 70 { z -= 0.5 }
+            Draw.text(b, n.0, UIFont.systemFont(ofSize: z, weight: .semibold), 160, CGFloat(H) / 2 + z * 0.36, look.name(n.1))
             all[HideTimer.over - 1 - k] = b
         }
         let end = Bitmap(W, H)
@@ -81,9 +81,15 @@ enum HideStrip {
             }
             if al.number {
                 // sayı dakika rakamlarının yerinde görünür: orası açık bırakılır
-                b.ctx.clear(CGRect(x: 8, y: (H - h) / 2, width: 2 * w, height: h))
-                line(l.0, 18, 76, 28, 84, look.digit); line(l.1, 18, 76, 49, al == .pil ? 122 : 84, t)
-                Gallery.symAny(b, al.symbols, al == .pil ? 17 : 24, t, cx: 181, cy: al == .pil ? 21 : CGFloat(H) / 2)
+                b.ctx.clear(CGRect(x: 9, y: (H - h) / 2, width: 2 * w, height: h))
+                if al.clock {
+                    for q in [26, 39] as [CGFloat] { Draw.dot(b.ctx, 63, q, 2.1, 2.1, look.digit) }
+                    for q in 0..<2 { b.draw(ten[0], CGFloat(67 + q * w), CGFloat((H - h) / 2)) }
+                    line(l.0, 15, 122, 28, 76, look.digit); line(l.1, 15, 122, 47, 76, t)
+                } else {
+                    line(l.0, 18, 67, 28, 92, look.digit); line(l.1, 18, 67, 49, al == .pil ? 130 : 92, t)
+                    Gallery.symAny(b, al.symbols, al == .pil ? 17 : 24, t, cx: 181, cy: al == .pil ? 21 : CGFloat(H) / 2)
+                }
             } else {
                 Gallery.symAny(b, al.symbols, 26, t, cx: 31, cy: CGFloat(H) / 2)
                 line(l.0, 22, 60, 29, 136, look.digit); line(l.1, 17, 60, 50, 136, t)
@@ -180,7 +186,7 @@ extension FaceCheck {
         for t in Gallery.all where !HideTimer.apart(t.template) {
             autoreleasepool {
                 var d = Design(); d.template = t.template
-                HideTimer.show = HideTimer.over - 4
+                HideTimer.show = HideTimer.over - 2
                 let L = Renderer.layout(d, photo: nil)
                 HideTimer.show = nil
                 let b = Renderer.bakeSet(L), n = L.items.filter { $0.kind != 8 && !b.contains(ObjectIdentifier($0)) }.count
@@ -195,7 +201,7 @@ extension FaceCheck {
         flush()
         lines.append("ŞERİT|toplam|sığan=\(ok)|sığmayan=\(no)")
         if let t = Gallery.all.first(where: { $0.name == MarkFace.name })?.template {
-            StripAlert.enabled = StripAlert.allCases
+            StripAlert.enabled = [.pil, .cevapsiz, .yagmur, .telefon]
             for k in 2...9 {
                 var d = Design(); d.template = t
                 HideTimer.show = k
@@ -204,13 +210,23 @@ extension FaceCheck {
                 if let png = UIImage(cgImage: Renderer.compose(L).cgImage).pngData() { try? png.write(to: dir.appendingPathComponent("zz-uyari-\(k).png")) }
             }
             // paket: uyarı doğru yere mi gidiyor; yer: seçilen yere mi oturuyor
-            var st = LiveText.State(); st.timer = true; st.slots = StripAlert.enabled.map { $0.rawValue }
+            var st = LiveText.State(); st.timer = true; st.slots = HideTimer.alerts.map { $0.key }
             for a in StripAlert.allCases {
                 ud.set(a.rawValue, forKey: "stripTest"); ud.set(Date().addingTimeInterval(60), forKey: "stripTestTo")
                 lines.append("ŞERİT|uyarı|\(a.rawValue)|\(LiveText.patch([0x1d, 5, 1, 7, 7, 7, 7], st))")
             }
             ud.removeObject(forKey: "stripTest"); MissedCalls.count = 0; ud.set([Int](repeating: 3, count: 12), forKey: "hCodes"); ud.set([Int](repeating: 10, count: 12), forKey: "hPop")
             lines.append("ŞERİT|uyarı|boş|\(StripAlert.cevapsiz.value() as Any)|\(StripAlert.rain() as Any)")
+            // yağış: beklenen saat ve %80 üstü; saat gelince kalkar; altı uyarı açıkken tek resim
+            let day = Calendar.current.startOfDay(for: Date())
+            ud.set(8, forKey: "hStart"); ud.set([3, 3, 3, 61, 73, 3, 3, 3, 3, 3, 3, 3], forKey: "hCodes")
+            for (p, hm) in [(70, 485), (90, 485), (55, 485), (70, 425), (70, 605), (90, 300)] {
+                ud.set([5, 10, 20, p, p, 10, 5, 0, 0, 0, 0, 0], forKey: "hPop")
+                let at = day.addingTimeInterval(Double(hm) * 60)
+                lines.append("ŞERİT|yağış|%\(p)|\(hm / 60):\(hm % 60)|\(StripAlert.rain(at).map { "\($0.hour):00 %\($0.chance)" } ?? "yok")|\(StripAlert.current(st.slots, at).map { "\($0.0),\($0.1)" } ?? "yok")")
+            }
+            StripAlert.enabled = StripAlert.listed
+            lines.append("ŞERİT|altısı|\(HideTimer.alerts.map { $0.key })|\(HideTimer.names().map { $0.0 })")
             StripAlert.enabled = [.pil, .cevapsiz, .yagmur]
             lines.append("ŞERİT|adlar|\(HideTimer.names().map { $0.0 })")
         }

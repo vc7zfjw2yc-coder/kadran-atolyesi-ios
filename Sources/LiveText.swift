@@ -83,7 +83,7 @@ enum LiveText {
         if L.items.contains(where: { $0.tag == RingFace.oxyTag }) { return State(oxy: true) }
         if LiveSky.has(L) { return State(cities: [], missed: L.items.contains { $0.tag == "cevapsiz" }, sky: true) }
         return State(cities: L.items.contains { $0.kind == 6 && $0.type == typeCity && $0.tag != FaceAlert.tag && $0.tag != HideTimer.tag } ? cities : [], missed: L.items.contains { $0.tag == "cevapsiz" },
-                     alert: L.items.contains { $0.tag == FaceAlert.tag }, wear: L.items.contains { $0.tag == PicFace.wearTag }, timer: L.items.contains { $0.tag == HideTimer.tag }, slots: L.items.contains { $0.tag == HideTimer.tag } ? HideTimer.alerts.map { $0.rawValue } : [], names: HideTimer.names(in: L))
+                     alert: L.items.contains { $0.tag == FaceAlert.tag }, wear: L.items.contains { $0.tag == PicFace.wearTag }, timer: L.items.contains { $0.tag == HideTimer.tag }, slots: L.items.contains { $0.tag == HideTimer.tag } ? HideTimer.alerts.map { $0.key } : [], names: HideTimer.names(in: L))
     }
     static var sent: Int { get { ud.integer(forKey: "missedSent") } set { ud.set(newValue, forKey: "missedSent") } }
 

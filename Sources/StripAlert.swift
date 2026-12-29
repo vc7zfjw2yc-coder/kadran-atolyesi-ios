@@ -5,7 +5,11 @@ import UserNotifications
 /// Yüklemesiz uyarılar: sayacın yerinde çıkan kısa yazılar (pil, ilaç, cevapsız, yağmur, telefon pili, su ve hareket).
 /// Aynı anda bir tanesi görünür; öncelik sırası listedeki sıradır. Sayaç çalışıyorsa önce sayaç görünür. Design: Ali Kıyak
 enum StripAlert: String, CaseIterable, Identifiable {
-    case pil, ilac, cevapsiz, yagmur, telefon, su
+    /// yagis: yağmur uyarısının %80 üstü resmi. Listede ayrı görünmez, yağmurla birlikte açılır
+    case pil, ilac, cevapsiz, yagis, yagmur, telefon, su
+    static var listed: [StripAlert] { allCases.filter { $0 != .yagis } }
+    /// Kadrana konan resmin adı. Yağmurun resmi değişti (29.12.2026): eski resmi taşıyan kadranda yeni sayı görünmesin
+    var key: String { self == .yagmur ? "yagmur60" : self == .yagis ? "yagmur80" : rawValue }
     var id: String { rawValue }
     private static var ud: UserDefaults { .standard }
 
@@ -14,7 +18,7 @@ enum StripAlert: String, CaseIterable, Identifiable {
         case .pil: return "Saatin pili yetmeyecek"
         case .ilac: return "İlaç vakti"
         case .cevapsiz: return "Cevapsız arama"
-        case .yagmur: return "Yağmur"
+        case .yagmur, .yagis: return "Yağmur ve kar"
         case .telefon: return "Telefonun pili"
         case .su: return "Su ve hareket"
         }
@@ -24,7 +28,7 @@ enum StripAlert: String, CaseIterable, Identifiable {
         case .pil: return "Akşam ve sabah kontrolünde pil yetmeyecekse. Şarja takınca kalkar."
         case .ilac: return "Seçtiğin saatlerde yarım saat durur, telefona da bildirim gelir."
         case .cevapsiz: return "Cevapsızların sayısı. Uygulamayı açınca kalkar. Arayanın adını iPhone vermiyor."
-        case .yagmur: return "3 saat içinde yağmur ihtimali %60'ı geçerse. Gece 00-06 arası çıkmaz."
+        case .yagmur, .yagis: return "3 saat içinde yağış ihtimali %60'ı geçerse beklenen saati yazar, o saat gelince kalkar. Gece 00-06 arası çıkmaz."
         case .telefon: return "Telefonun pili azalınca ya da şarjı dolunca."
         case .su: return "09:00-21:00 arası su içme aralığında ve uzun oturunca 10 dakika durur."
         }
@@ -34,7 +38,7 @@ enum StripAlert: String, CaseIterable, Identifiable {
         case .pil: return ["battery.25percent", "battery.25"]
         case .ilac: return ["pills.fill"]
         case .cevapsiz: return ["phone.down.fill"]
-        case .yagmur: return ["umbrella.fill"]
+        case .yagmur, .yagis: return ["umbrella.fill"]
         case .telefon: return ["iphone"]
         case .su: return ["drop.fill"]
         }
@@ -43,18 +47,21 @@ enum StripAlert: String, CaseIterable, Identifiable {
         switch self {
         case .pil, .cevapsiz: return Draw.rgb(255, 96, 86)
         case .ilac: return Draw.rgb(255, 170, 70)
-        case .yagmur, .su: return Draw.rgb(96, 170, 255)
+        case .yagmur, .yagis, .su: return Draw.rgb(96, 170, 255)
         case .telefon: return Draw.rgb(90, 210, 130)
         }
     }
     /// number: ilk satırın solunda canlı sayı durur
     var number: Bool { self != .ilac && self != .su }
+    /// clock: canlı sayı saattir, yanına ":00" gelir
+    var clock: Bool { self == .yagmur || self == .yagis }
     var lines: (String, String) {
         switch self {
         case .pil: return ("yüzde pil", "yetmez, şarj et")
         case .ilac: return ("İlaç vakti", "almayı unutma")
         case .cevapsiz: return ("cevapsız", "arama")
-        case .yagmur: return ("yüzde", "yağmur")
+        case .yagmur: return ("%60+ yağış", "bekleniyor")
+        case .yagis: return ("%80+ yağış", "bekleniyor")
         case .telefon: return ("yüzde", "telefon")
         case .su: return ("Kalk, yürü", "su iç")
         }
@@ -66,44 +73,47 @@ enum StripAlert: String, CaseIterable, Identifiable {
     var ring: Bool { get { UserDefaults.standard.object(forKey: "stripRing." + rawValue) as? Bool ?? true } nonmutating set { UserDefaults.standard.set(newValue, forKey: "stripRing." + rawValue); if self == .ilac { StripAlert.scheduleMedicine() } } }
     /// Yağmur uyarısı ilk çıktığında bir kez; 6 saat içinde yeniden çalmaz
     private static func ringRain() {
-        guard enabled.contains(.yagmur), StripAlert.yagmur.ring, let p = rain(), Date().timeIntervalSince(ud.object(forKey: "stripRainAt") as? Date ?? .distantPast) > 6 * 3600 else { return }
+        guard enabled.contains(.yagmur), StripAlert.yagmur.ring, let r = rain(), Date().timeIntervalSince(ud.object(forKey: "stripRainAt") as? Date ?? .distantPast) > 6 * 3600 else { return }
         ud.set(Date(), forKey: "stripRainAt")
         let n = UNMutableNotificationContent()
-        n.title = "Yağmur bekleniyor"; n.body = "3 saat içinde yağmur ihtimali %\(p). Şemsiyeni al."; n.sound = .default
+        n.title = "Yağış bekleniyor"; n.body = "\(r.hour):00 gibi yağış bekleniyor, ihtimal %\(r.chance)."; n.sound = .default
         UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: "serit-yagmur", content: n, trigger: nil))
     }
 
     // MARK: hangileri açık
     static var enabled: [StripAlert] {
-        get { let a = ud.stringArray(forKey: "stripAlerts") ?? ["pil", "cevapsiz", "yagmur"]; return allCases.filter { a.contains($0.rawValue) } }
+        get { let a = ud.stringArray(forKey: "stripAlerts") ?? ["pil", "cevapsiz", "yagmur"]; return listed.filter { a.contains($0.rawValue) } }
         set { ud.set(newValue.map { $0.rawValue }, forKey: "stripAlerts") }
     }
 
     // MARK: şu anki değer (nil: gösterilecek bir şey yok)
     static var medicine: [Int] { get { ud.array(forKey: "ilacTimes") as? [Int] ?? [] } set { ud.set(Array(newValue.sorted().prefix(4)), forKey: "ilacTimes") } }
     private static func minute(_ d: Date) -> Int { let c = Calendar.current.dateComponents([.hour, .minute], from: d); return (c.hour ?? 0) * 60 + (c.minute ?? 0) }
-    /// 3 saat içindeki en yüksek yağış ihtimali
-    static func rain(_ now: Date = Date()) -> Int? {
+    /// 3 saat içinde başlayacak yağış: beklendiği saat ve ihtimali. Tahmindeki her değer bir önceki saate aittir (Open-Meteo): 10:00'ın değeri 09-10 arasını anlatır
+    static func rain(_ now: Date = Date()) -> (hour: Int, chance: Int)? {
         guard let codes = ud.array(forKey: "hCodes") as? [Int], minute(now) >= 360 else { return nil }
         let pop = ud.array(forKey: "hPop") as? [Int] ?? [], start = ud.integer(forKey: "hStart"), h = minute(now) / 60
         // listenin ilk saati hStart; gece yarısını geçince fark eksiye düşmesin
         let skip = (h - start + 24) % 24
-        guard skip < codes.count else { return nil }
-        var best = 0
-        for i in skip..<min(codes.count, skip + 4) {
-            let w = codes[i], wet = (51...67).contains(w) || (80...82).contains(w) || (95...99).contains(w), p = i < pop.count ? pop[i] : wet ? 70 : 0
-            if p > 60 { best = max(best, p) }
+        func chance(_ i: Int) -> Int {
+            guard i < codes.count else { return 0 }
+            let w = codes[i], wet = (51...77).contains(w) || (80...86).contains(w) || (95...99).contains(w)
+            return i < pop.count ? pop[i] : wet ? 70 : 0
         }
-        return best > 0 ? min(99, best) : nil
+        // yağış bu saatte başladıysa haber değildir
+        guard chance(skip + 1) <= 60 else { return nil }
+        for i in (skip + 2)...(skip + 4) where chance(i) > 60 { return ((start + i - 1) % 24, min(100, chance(i))) }
+        return nil
     }
     func value(_ now: Date = Date()) -> Int? {
         let ud = UserDefaults.standard, m = StripAlert.minute(now)
-        if ud.string(forKey: "stripTest") == rawValue, now < ud.object(forKey: "stripTestTo") as? Date ?? .distantPast { return self == .cevapsiz ? 2 : self == .yagmur ? 70 : self == .telefon ? 34 : self == .pil ? FaceAlert.level : 0 }
+        if ud.string(forKey: "stripTest") == rawValue, now < ud.object(forKey: "stripTestTo") as? Date ?? .distantPast { return self == .cevapsiz ? 2 : self == .yagmur ? (m / 60 + 2) % 24 : self == .telefon ? 34 : self == .pil ? FaceAlert.level : 0 }
         switch self {
         case .pil: return FaceAlert.liveValue > 0 ? FaceAlert.level : nil
         case .ilac: return StripAlert.medicine.contains { m >= $0 && m < $0 + 30 } ? 0 : nil
         case .cevapsiz: return MissedCalls.count > 0 ? min(99, MissedCalls.count) : nil
-        case .yagmur: return StripAlert.rain(now)
+        case .yagmur: return StripAlert.rain(now)?.hour
+        case .yagis: return StripAlert.rain(now).flatMap { $0.chance > 80 ? $0.hour : nil }
         case .telefon:
             let d = UIDevice.current, v = Int((d.batteryLevel * 100).rounded())
             guard v >= 0 else { return nil }
@@ -120,7 +130,7 @@ enum StripAlert: String, CaseIterable, Identifiable {
         // denenen uyarı hepsinin önünde; sonra ilaç (yarım saat sürer, kaçmasın), sonra pil ve ötekiler
         let ud = UserDefaults.standard, trying = now < ud.object(forKey: "stripTestTo") as? Date ?? .distantPast ? ud.string(forKey: "stripTest").flatMap { StripAlert(rawValue: $0) } : nil
         let order = [trying, .ilac].compactMap { $0 } + allCases
-        for a in order { if let i = slots.firstIndex(of: a.rawValue), let v = a.value(now) { return (HideTimer.cityMax + i, v) } }
+        for a in order { if let i = slots.firstIndex(of: a.key), let v = a.value(now) { return (HideTimer.cityMax + i, v) } }
         return nil
     }
     private static func code() -> String { current(LiveText.onFace.slots).map { "\($0.0)-\($0.1)" } ?? "" }
@@ -137,7 +147,7 @@ enum StripAlert: String, CaseIterable, Identifiable {
         m.up.upload(id: id, file: nil, faceId: 0, weather: WxStamp.outgoing([UInt8](wx), at: ud.object(forKey: "xAt") as? Date ?? Date())) { ok, t in
             m.busy = false
             if ok { ud.set(want, forKey: "stripSent") }
-            let who = LiveText.onFace.slots.enumerated().first { want.hasPrefix("\(HideTimer.cityMax + $0.offset)-") }.flatMap { StripAlert(rawValue: $0.element)?.name }
+            let who = LiveText.onFace.slots.enumerated().first { want.hasPrefix("\(HideTimer.cityMax + $0.offset)-") }.flatMap { q in allCases.first { $0.key == q.element }?.name }
             Model.keepLog("Kadran uyarısı: " + (who ?? "kalktı") + (ok ? "" : ", gitmedi: " + t))
         }
     }

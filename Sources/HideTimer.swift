@@ -18,7 +18,11 @@ enum HideTimer {
     static var running: Bool { Coach.active && ud.bool(forKey: "coachSoft") }
 
     /// Örtünün on resmi: önce semtler, sonra açık uyarılar, sonra sayaç adları, 9 bitti
-    static var alerts: [StripAlert] { Array(StripAlert.enabled.prefix(over - cityMax - 1)) }
+    static var alerts: [StripAlert] {
+        let e = StripAlert.enabled, most = over - cityMax - 1
+        // yağmurun ikinci resmi (%80+) yalnız yer varsa
+        return Array((e.count < most ? e.flatMap { $0 == .yagmur ? [.yagis, .yagmur] : [$0] } : e).prefix(most))
+    }
     /// Kadrana sığan sayaç adları: genel ad, listedeki sayaçlar, kalan yere Pomodoro'nun bölümleri
     static func names() -> [(String, UIColor)] {
         let violet = Draw.rgb(160, 140, 255)
@@ -135,6 +139,13 @@ enum HideTimer {
                 if a.number {
                     // sayı dakika rakamlarının yerinde görünür: orası açık bırakılır
                     b.ctx.clear(CGRect(x: m1, y: top, width: 2 * w, height: h))
+                    if a.clock {
+                        for y in [-10, 16] as [CGFloat] { Draw.dot(b.ctx, cx, cy + y, 2.8, 2.8, .white) }
+                        for q in 0..<2 { b.draw(ten[0], CGFloat(s1 + q * w), CGFloat(top)) }
+                        Draw.text(b, l.0, UIFont.systemFont(ofSize: 20, weight: .semibold), cx, cy + 54, .white)
+                        Draw.text(b, l.1, UIFont.systemFont(ofSize: 18, weight: .semibold), cx, cy + 77, t)
+                        return b
+                    }
                     var z: CGFloat = 24
                     while z > 15, Renderer.advance(UIFont.systemFont(ofSize: z, weight: .semibold), l.0) > 82 { z -= 0.5 }
                     Renderer.drawText(b, l.0, UIFont.systemFont(ofSize: z, weight: .semibold), cx + 6, CGFloat(top) + 53, .white)
@@ -286,7 +297,7 @@ extension FaceCheck {
         Timers.list = [MyTimer(name: "Çay", minutes: 12, icon: 0, color: 0), MyTimer(name: "Çamaşır", minutes: 40, icon: 1, color: 2)]
         for q in [false, true] {
             HideTimer.on = q
-            for k in q ? [nil, 9, 8, 7, 4, 3, 2] as [Int?] : [nil] {
+            for k in q ? [nil, 9, 8, 7, 5, 4, 3, 2] as [Int?] : [nil] {
                 HideTimer.show = k
                 var d = Design(); d.template = t
                 let L = Renderer.layout(d, photo: nil), b = Renderer.bakeSet(L)

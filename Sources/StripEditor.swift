@@ -15,6 +15,7 @@ struct StripEditor: View {
     @State private var show = 8
     @State private var changed = false
     @State private var turn = 0
+    @State private var trying = ""
     @State private var names: [String] = []
     var low = false   // denetim resmi: yalnız alt yarı
     private let k: CGFloat = 0.56
@@ -76,7 +77,7 @@ struct StripEditor: View {
     }
     private func alertRow(_ a: StripAlert) -> some View {
         let on = Binding<Bool>(get: { alerts.contains(a) }, set: { v in
-            alerts = StripAlert.allCases.filter { $0 == a ? v : alerts.contains($0) }
+            alerts = StripAlert.listed.filter { $0 == a ? v : alerts.contains($0) }
             StripAlert.enabled = alerts; if a == .ilac { StripAlert.scheduleMedicine() }
             if v, let i = HideTimer.alerts.firstIndex(of: a) { show = HideTimer.cityMax + i } else { show = 8 }
             save()
@@ -91,8 +92,12 @@ struct StripEditor: View {
             if alerts.contains(a) {
                 HStack(spacing: 8) {
                     if a.canRing { chip(rings[a.rawValue] == true ? "Sesli" : "Sessiz", rings[a.rawValue] == true) { let v = !(rings[a.rawValue] ?? true); rings[a.rawValue] = v; a.ring = v } }
-                    if LiveText.onFace.slots.contains(a.rawValue) { chip("Saatte dene", false) { a.test() } }
+                    if LiveText.onFace.slots.contains(a.key) { chip("Saatte dene", false) {
+                        a.test(); trying = a.rawValue
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 25) { if trying == a.rawValue { trying = "" } }
+                    } }
                 }.padding(.leading, 38)
+                if trying == a.rawValue { Text("Bu bir deneme. Saatte 20 saniye durur, sonra kalkar.").font(.footnote).foregroundColor(ContentView.violet).padding(.leading, 38) }
                 if a == .ilac { medicine }
             }
         }
@@ -130,7 +135,7 @@ struct StripEditor: View {
                     }) }
                     AnyView(box {
                         Text("Kadranda çıkacak uyarılar").font(.system(size: 16, weight: .semibold))
-                        ForEach(StripAlert.allCases) { a in AnyView(alertRow(a)) }
+                        ForEach(StripAlert.listed) { a in AnyView(alertRow(a)) }
                         Text((names.isEmpty ? "Bütün sayaçlarda \"Sayaç\" yazar." : "Adı yazılacak sayaçlar: " + names.joined(separator: ", ") + ". Öbürlerinde \"Sayaç\" yazar.") + " Her açık uyarı bir addan yer alır.").font(.footnote).foregroundColor(.gray).fixedSize(horizontal: false, vertical: true)
                     })
                     Button { m.send(); changed = false } label: {

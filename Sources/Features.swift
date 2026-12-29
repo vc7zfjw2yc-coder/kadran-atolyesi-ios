@@ -186,6 +186,7 @@ enum Smart {
             let cal = Calendar.current
             var base = cal.date(bySettingHour: start, minute: 0, second: 0, of: Date())!
             if base > Date().addingTimeInterval(3600) { base = cal.date(byAdding: .day, value: -1, to: base)! }
+            base = base.addingTimeInterval(-3600)   // yağış kodu bir önceki saate aittir
             for (i, w) in codes.enumerated() where (51...67).contains(w) || (80...82).contains(w) || (95...99).contains(w) || (71...77).contains(w) || w == 85 || w == 86 {
                 let when = base.addingTimeInterval(Double(i) * 3600)
                 guard when > Date() else { continue }
