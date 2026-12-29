@@ -616,9 +616,9 @@ extension Gallery {
         let bg = rows([10, 10, 14], [0, 0, 0])
         var L = Renderer.Layout(bg: bg)
         wxParts(&L, s, iconSize: 150, ix: CX - 75, iy: 30, tempSize: 60, tx: CX + 30, ty: 190, wordSize: 26, wx: CX, wy: 262)
-        let ck = clk(s.font, max(90, min(120, s.size)), W - 80, .white, UIColor(white: 0.85, alpha: 1))
-        putClock(&L, ck, 310)
-        date(&L, s, 310 + ck.dh + 6, Renderer.ui(s))
+        let ck = clk(s.font, max(90, min(100, s.size)), W - 80, .white, UIColor(white: 0.85, alpha: 1))
+        putClock(&L, ck, 298)
+        date(&L, s, 298 + ck.dh + 2, Renderer.ui(s))
         battery(&L, s, CX - 46, H - 40)
         return L
     }
@@ -631,7 +631,7 @@ extension Gallery {
         let ck = clk(s.font, max(120, min(190, s.size + 30)), W - 40, .white, col(200, 220, 255))
         putClock(&L, ck, 70)
         date(&L, s, 70 + ck.dh + 10, col(150, 200, 255))
-        wxParts(&L, s, iconSize: 80, ix: 30, iy: H - 120, tempSize: 46, tx: 230, ty: H - 108, wordSize: 22, wx: 310, wy: H - 112)
+        wxParts(&L, s, iconSize: 80, ix: 30, iy: H - 120, tempSize: 46, tx: 248, ty: H - 114, wordSize: 22, wx: 260, wy: H - 56)
         battery(&L, s, W - 110, 16)
         return L
     }

@@ -125,13 +125,15 @@ enum Templates {
     static func giant(_ s: Design, photo: UIImage?) -> Renderer.Layout {
         var L = Renderer.Layout(bg: Renderer.background(s, photo: photo))
         let dateH = s.date ? 40 : 0
-        let avail = H - 60 - dateH
+        let miss = s.showMissed ? 34 : 0   // cevapsız yazısı rakamların üstüne binmesin
+        let avail = H - 60 - dateH - miss
         let c = clock(s, s.font, min(220, (avail - 10) / 2), W - 40, 2, false)
         let x0 = (W - 2 * c.dw) / 2
         let y0 = 26 + (avail - (2 * c.dh + 6)) / 2
         let t = now()
         L.items.append(Renderer.Item(6, c.hd, x0, y0, type: DataType.hour, dw: c.dw, dh: c.dh, sample: t.h, pad2: true))
         L.items.append(Renderer.Item(6, c.md, x0, y0 + c.dh + 6, type: DataType.minute, dw: c.dw, dh: c.dh, sample: t.m, pad2: true))
+        if miss > 0 { L.wxTimeY = y0 + 2 * c.dh + 10 }
         if s.date { date(&L, s, smallFont(s), W / 2, H - 30 - dateH + 6, 26, center: true) }
         return L
     }

@@ -799,7 +799,7 @@ enum Renderer {
             var room = true   // hiç boş yer yoksa pil başka yazının üstüne binmesin
             if s.offset("pil") == (0, 0) {
                 let w = iz + 11 + pc.w + 3 * nd.w, r = CGRect(x: sp.right - 3 * nd.w - iz - 6, y: sp.y, width: w, height: nd.h), map = SpotMap(L, s)
-                if !map.free(r) {
+                if !map.clear(r) {
                     if let p = map.find(w, nd.h, near: CGPoint(x: r.midX, y: r.midY)) { sp = (right: p.x + 3 * nd.w + iz + 6, y: p.y) } else { room = !map.hits(r) }
                 }
             }
@@ -841,7 +841,7 @@ enum Renderer {
             var at: (x: Int, y: Int)? = (56, 30)
             if s.offset("baglanti") == (0, 0) {
                 let map = SpotMap(L, s), r = CGRect(x: 56, y: 30, width: ic[0].w, height: ic[0].h)
-                if !map.free(r) { at = map.find(ic[0].w, ic[0].h, near: CGPoint(x: r.midX, y: r.midY)) }
+                if !map.clear(r) { at = map.find(ic[0].w, ic[0].h, near: CGPoint(x: r.midX, y: r.midY)) }
             }
             if let p = at { L.items.append(Item(5, ic, p.x, p.y, type: typeLink, sample: 1)) } else { dropped.append("Bağlantı simgesi") }
         }

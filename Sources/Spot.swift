@@ -44,10 +44,19 @@ struct SpotMap {
         return Double(edge[y1 * sw + x1] - edge[y0 * sw + x1] - edge[y1 * sw + x0] + edge[y0 * sw + x0]) / Double((x1 - x0) * (y1 - y0))
     }
     func free(_ r: CGRect) -> Bool { !boxes.contains { $0.insetBy(dx: 2, dy: 2).intersects(r) } && busy(r) < 0.03 }
+    /// Boş ve içinde kadran rakamı gibi küçük bir çizim de yok (bütüne bakınca az görünen tek rakam burada yakalanır)
+    func clear(_ r: CGRect) -> Bool {
+        free(r) && !stride(from: r.minX, to: max(r.minX + 1, r.maxX - 8), by: 9).contains { busy(CGRect(x: $0, y: r.minY, width: 15, height: r.height)) > 0.1 }
+    }
     /// Canlı bir öğenin üstüne geliyor mu
     func hits(_ r: CGRect) -> Bool { boxes.contains { $0.insetBy(dx: 2, dy: 3).intersects(r) } }
     /// İstenen yere en yakın gerçekten boş yer; yoksa nil
     func find(_ w: Int, _ h: Int, near: CGPoint) -> (x: Int, y: Int)? {
+        // önce yakında tertemiz bir yer; yoksa eski ölçüyle en yakın boş yer
+        if let p = scan(w, h, near, clear), hypot(CGFloat(p.x) + CGFloat(w) / 2 - near.x, CGFloat(p.y) + CGFloat(h) / 2 - near.y) < 100 { return p }
+        return scan(w, h, near, free)
+    }
+    private func scan(_ w: Int, _ h: Int, _ near: CGPoint, _ ok: (CGRect) -> Bool) -> (x: Int, y: Int)? {
         var best: (Double, Int, Int)? = nil
         var y = 12
         while y + h <= Renderer.H - 12 {
@@ -55,7 +64,7 @@ struct SpotMap {
             var x = side
             while x + w <= Renderer.W - side {
                 let q = CGRect(x: x, y: y, width: w, height: h), d = Double(hypot(q.midX - near.x, q.midY - near.y))
-                if best == nil || d < best!.0, free(q.insetBy(dx: -3, dy: -2)) { best = (d, x, y) }
+                if best == nil || d < best!.0, ok(q.insetBy(dx: -3, dy: -2)) { best = (d, x, y) }
                 x += 4
             }
             y += 4

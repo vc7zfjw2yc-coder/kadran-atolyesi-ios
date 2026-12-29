@@ -101,7 +101,7 @@ enum Analog {
     static func classic(_ s: Design, photo: UIImage?) -> Renderer.Layout {
         var L = Renderer.Layout(bg: Renderer.background(s, photo: photo))
         dial(L.bg, s, numbers: true, faint: false)
-        if s.date { dateWindow(&L, s, CX + 46, CY - 22) }
+        if s.date { dateWindow(&L, s, CX + 30, CY - 22) }
         hands(&L, s, 1)
         return L
     }

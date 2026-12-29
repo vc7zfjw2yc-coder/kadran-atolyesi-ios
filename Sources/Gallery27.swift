@@ -140,7 +140,7 @@ extension Gallery {
         liveIcon(&L, 42, Int(b1.minX) + 20, Int(b1.midY) - 21)
         liveTemp(&L, 34, .white, x: Int(b1.minX) + 70, y: Int(b1.midY), align: Align.left)
         let sw = updStamp(&L, x: Int(b1.maxX) - 20, cy: Int(b1.midY), size: 17, color: aGray, align: Align.right)
-        cityLive(&L, bg, size: 18, color: aGray, x: Int(b1.minX) + 140, cy: Int(b1.midY), align: Align.left, maxW: Int(b1.width) - 140 - 20 - sw - 10)
+        cityLive(&L, bg, size: 16, color: aGray, x: Int(b1.minX) + 154, cy: Int(b1.midY), align: Align.left, maxW: Int(b1.width) - 154 - 20 - sw - 12)
         aNum(&L, DataType.steps, size: 26, color: aGreen, x: Int(b2.minX) + 24, cy: Int(b2.midY), align: Align.left, sample: 6248)
         aNum(&L, DataType.heart, size: 26, color: aRed, x: CX - 10, cy: Int(b2.midY), align: Align.left)
         let nd = Renderer.digitSet(Renderer.font(2, 26), aYellow, aYellow)

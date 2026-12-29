@@ -181,9 +181,10 @@ extension Gallery {
         let bg = black()
         var L = Renderer.Layout(bg: bg)
         let top = uc([min(255, a[0] + 60), min(255, a[1] + 60), min(255, a[2] + 60)]), bot = uc(a)
-        let ck = twoTone(0, 205, top, bot, .white, col(200, 200, 205))
-        let x = CX - ck.dw - 30
-        hourMinute(&L, ck, hx: x, hy: 30, mx: x, my: 30 + ck.dh + 12)
+        let ck = twoTone(0, s.showMissed ? 188 : 205, top, bot, .white, col(200, 200, 205))
+        let x = CX - ck.dw - 30, y0 = s.showMissed ? 18 : 30
+        hourMinute(&L, ck, hx: x, hy: y0, mx: x, my: y0 + ck.dh + 12)
+        if s.showMissed { L.wxTimeY = min(Renderer.H - 34, y0 + 2 * ck.dh + 18) }
         let dayW = Renderer.wordSet(Renderer.font(2, 24), Renderer.days, uc(a))
         L.items.append(Renderer.Item(5, dayW.imgs, W - 30 - dayW.w, CY - 40, type: DataType.weekday, sample: Templates.now().dow))
         _ = numberItem(&L, 34, .white, W - 30 - dayW.w / 2, CY - 6, DataType.day, Templates.now().day, Align.center)

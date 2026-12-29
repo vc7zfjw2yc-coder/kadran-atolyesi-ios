@@ -451,7 +451,7 @@ extension Gallery {
         let bg = black()
         var L = Renderer.Layout(bg: bg)
         let t = Templates.now()
-        let hc = clk(1, 230, 260, aOrange, aOrange)
+        let hc = clk(1, 230, 640, aOrange, aOrange)
         L.items.append(Renderer.Item(6, hc.hd, 24, 50, type: DataType.hour, dw: hc.dw, dh: hc.dh, sample: t.h, pad2: true))
         let mc = clk(1, 70, 200, .white, .white)
         let mx = W - 30 - 2 * mc.dw
