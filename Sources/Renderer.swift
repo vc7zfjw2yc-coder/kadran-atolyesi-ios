@@ -792,6 +792,8 @@ enum Renderer {
         // pil açık ama kadranda pil yüzdesi yoksa: simge + sayı ekle (diğer eklerden önce, öncelikli)
         if open(s, "battery", s.battery) && !L.items.contains(where: { $0.kind == 6 && $0.type == DataType.battery }) {
             var sp = L.batSpot ?? (right: W / 2 + 40, y: H - 48)
+            // bu iki analog kadranda rakamların üstüne binmesin: tarihin altı / ortanın altı
+            if let y = [169: 362, 170: 290][s.template] { sp = (right: W / 2 + 50, y: y) }
             let firstBat = L.items.count
             let nd = digitSet(font(2, 26), .white, .white)
             let iz = 30
