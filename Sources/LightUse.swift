@@ -80,6 +80,18 @@ enum LightUse {
             v -= (night ? 0.4 : k < 96 ? 1.0 : 1.4) / 2 * (v > 45 && v <= 60 ? 3 : v > 38 && v <= 45 ? 0.5 : 1)
             if v < 20 { v = 99 }
         }
+        // deneme: 30 gunluk sik okuma, sonda %4'ten %46'ya sarj
+        let now = Date()
+        s = []; var w = 90.0
+        for k in 0..<2800 {
+            s.append(BatterySample(t: now.addingTimeInterval(Double(k - 2830) * 900), v: Int(w)))
+            w -= 0.35; if w < 4 { w = 100 }
+        }
+        s.append(BatterySample(t: now.addingTimeInterval(-1600), v: 8))
+        s.append(BatterySample(t: now.addingTimeInterval(-1500), v: 4))
+        for k in 0...21 { s.append(BatterySample(t: now.addingTimeInterval(Double(k - 21) * 60), v: 4 + k * 2)) }
+        if CommandLine.arguments.contains("-cikti") { s.append(BatterySample(t: now, v: 45)) }
+        for k in 0..<60 { FaceUse.mark("Kadran \(k % 7)") }
         if let d = try? JSONEncoder().encode(s) { UserDefaults.standard.set(d, forKey: "batteryLog") }
     }
 }

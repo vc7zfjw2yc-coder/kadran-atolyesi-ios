@@ -293,7 +293,10 @@ struct BatteryView: View {
         let f = DateFormatter(); f.locale = Locale(identifier: "tr_TR"); f.dateFormat = "d MMM HH:mm"; return f.string(from: d)
     }
 
+    static var govde = 0
     var body: some View {
+        BatteryView.govde += 1
+        if BatteryView.govde < 50 || BatteryView.govde % 100 == 0 { print("GOVDE \(BatteryView.govde) \(Date().timeIntervalSince1970)"); fflush(stdout) }
         let a = samples
         let last = a.last
         let level = last?.v ?? m.battery ?? 0
