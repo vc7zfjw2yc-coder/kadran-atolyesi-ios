@@ -21,6 +21,8 @@ enum HideStrip {
         var L = L0
         HideTimer.cut = []; HideTimer.extra = 0
         func fail(_ n: Int) -> Bool { HideTimer.extra = n; HideTimer.cut = []; return false }
+        // "Cevapsız arama" yazısı şeridin dakika rakamlarıyla aynı kanalı kullanır. Cevapsız uyarısı açıksa sayı uyarı olarak çıkar, yazı kaldırılır
+        if HideTimer.alerts.contains(.cevapsiz), L.items.contains(where: { $0.tag == "cevapsiz" }) { L.items.removeAll { $0.tag == "cevapsiz" }; HideTimer.cut.append("Cevapsız yazısı (uyarı olarak çıkar)") }
         guard !L.items.contains(where: { $0.type == LiveText.typeMissed && $0.kind == 6 }), !LiveSky.has(L) else { return fail(1) }
         if count(L) > room { WxStamp.mergeShort(&L) }
         for (g, n) in FaceExtras.removable where count(L) > room && L.items.contains(where: { $0.tag == g }) { L.items.removeAll { $0.tag == g }; HideTimer.cut.append(n) }

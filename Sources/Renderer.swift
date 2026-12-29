@@ -1526,6 +1526,12 @@ enum Renderer {
         o.dither = 0
         return o
     }
+    static func blackened(_ f: FaceImage, _ under: UInt32) -> FaceImage {
+        let a = f.argb.map { p -> UInt32 in max((p >> 16) & 0xff, max((p >> 8) & 0xff, p & 0xff)) < under ? p & 0xff000000 : p }
+        var o = FaceImage(w: f.w, h: f.h, argb: a, alpha: f.alpha)
+        o.dither = 0
+        return o
+    }
     static func holdRuns(_ f: FaceImage, _ t: Int) -> FaceImage {
         var a = f.argb
         for y in 0..<f.h {
@@ -1714,6 +1720,8 @@ enum Renderer {
         var bgImg = bgB.faceImage(alpha: false)
         if ["Harita", "Galata gecesi", "Fiorino", "Meşhur yer", "Meşhur yer büyük"].contains(Gallery.name(s.template) ?? "") { bgImg.dither = 0 }
         if soft > 0 { bgImg.dither = 0 }
+        // Gece dağı'nın koyu yerleri saatte yatay çizgi oluyordu (29.12.2026): siyaha yakın her nokta tam siyah, renk karıştırma yok
+        if Gallery.name(s.template) == "Gece dağı" { bgImg = blackened(bgImg, 12) }
         if soft > 1 && !poster && reduce == nil { bgImg = holdRuns(bgImg, soft) }
         if poster && reduce == nil { bgImg = posterize(bgImg) }
         if reduce != nil { bgImg.dither = 0 }
