@@ -222,7 +222,8 @@ enum BatteryLog {
     static func charging(_ a: [BatterySample]) -> Bool {
         guard a.count >= 2 else { return false }
         let x = a[a.count - 2], y = a[a.count - 1]
-        return y.v > x.v && Date().timeIntervalSince(y.t) < 3600
+        // şarjda yüzde birkaç dakikada bir artar; 20 dakikadır artmadıysa saat şarjdan çıkmıştır
+        return y.v > x.v && Date().timeIntervalSince(y.t) < 1200
     }
 
     /// Son şarjın bittiği an: değerin arttığı son dizinin sonu
