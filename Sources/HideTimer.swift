@@ -20,7 +20,14 @@ enum HideTimer {
 
     /// Örtünün on resmi: önce semtler, sonra açık uyarılar, sonra sayaç adları, 9 bitti
     static var alerts: [StripAlert] {
-        let e = StripAlert.enabled, most = over - cityMax - 1
+        var e = StripAlert.enabled
+        let most = over - cityMax - 1
+        // dosya saate sığmıyorsa bütün örtü kalkmasın: önce az önemli uyarılar çıkar (en son pil kalır)
+        if slim > 1 {
+            let first: [StripAlert] = [.pil, .yagmur, .ilac, .cevapsiz, .takvim, .telefon, .su]
+            let keep = first.filter { e.contains($0) }.prefix(slim == 2 ? 4 : slim == 3 ? 3 : 1)
+            e = e.filter { keep.contains($0) }
+        }
         // yağmurun ikinci resmi (%80+) yalnız yer varsa
         return Array((e.count < most ? e.flatMap { $0 == .yagmur ? [.yagis, .yagmur] : [$0] } : e).prefix(most))
     }
@@ -92,7 +99,7 @@ enum HideTimer {
     }
     static func embed(_ L: inout Renderer.Layout, _ s: Design) -> Bool {
         guard wanted(s.template) else { return true }
-        if slim > 2 { extra = 1; cut = []; return false }
+        if slim > 4 { extra = 1; cut = []; return false }
         if Gallery.name(s.template) != PeakFace.name { return HideStrip.embed(&L, s) }
         func count() -> Int { let b = Renderer.bakeSet(L); return L.items.filter { $0.kind != 8 && !b.contains(ObjectIdentifier($0)) }.count }
         let before = L.items

@@ -1620,7 +1620,7 @@ enum Renderer {
         for t in [1, 5, 6, 8, 10, 13] where data.count > sizeLimit { soft = t; data = build(L, s, kind: kind, soft: t) }
         // basamaklı görünen renk azaltma yalnız dosya saate hiç sığmayacaksa (sizeLimit değil hardLimit)
         // yüklemesiz sayaçlı kadranda renk azaltılmaz (koyu yerler çizgileniyordu): önce sayaç adları azalır, sonra örtü hiç konmaz
-        for k in 1...3 where data.count > hardLimit && HideTimer.wanted(s.template) {
+        for k in 1...5 where data.count > hardLimit && HideTimer.wanted(s.template) {
             HideTimer.slim = k
             L = layout(s, photo: photo)
             data = build(L, s, kind: kind, soft: 13)
