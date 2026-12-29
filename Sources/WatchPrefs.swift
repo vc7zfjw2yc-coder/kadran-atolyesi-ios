@@ -112,6 +112,7 @@ struct WatchPrefsPage: View {
         Form {
             if p.known { rows.disabled(p.note.hasSuffix("…")) }
             WatchLightRows(acc: acc)
+            WatchSaverRows(acc: acc)
             Section {
                 Button("Saati yeniden başlat") { ask = true }.disabled(p.note.hasSuffix("…"))
                     .confirmationDialog("Saat yeniden başlatılsın mı?", isPresented: $ask, titleVisibility: .visible) { Button("Yeniden başlat") { p.restart() }; Button("Vazgeç", role: .cancel) {} }

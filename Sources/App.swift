@@ -56,6 +56,16 @@ struct KadranApp: App {
                 } else if ["serit", "serit2"].contains(CommandLine.arguments[i + 1]) {
                     let _ = { HideTimer.on = true; HideTimer.drawing = nil; if let t = Gallery.all.first(where: { $0.name == "Hava ekranı" })?.template { Model.shared.d.template = t }; StripAlert.enabled = [.pil, .ilac, .cevapsiz, .yagmur]; StripAlert.medicine = [540, 1260] }()
                     StripEditor(m: Model.shared, low: CommandLine.arguments[i + 1] == "serit2")
+                } else if CommandLine.arguments[i + 1] == "egilim" {
+                    let _ = TrendView.sample()
+                    TrendView()
+                } else if CommandLine.arguments[i + 1] == "gelen" {
+                    FacePackSheet(m: Model.shared, pack: FacePack.make(Model.shared))
+                } else if CommandLine.arguments[i + 1] == "tasarruf" {
+                    let _ = UserDefaults.standard.set(true, forKey: "saveOn")
+                    Form { WatchSaverRows(acc: ContentView.violet) }
+                } else if CommandLine.arguments[i + 1] == "galeri" {
+                    GalleryView(design: Model.shared.d, choose: { _ in })
                 } else if CommandLine.arguments[i + 1] == "olcum" {
                     let _ = LightUse.sample()
                     let _ = MeasureUse.sample()
@@ -1042,6 +1052,7 @@ struct ContentView: View {
     @State var extra: ExtraPage?
     @State var showDaily = false
     @State var showKr = false
+    @State var pack: FacePack? = nil
     @State var showQcy = false
     @State var showProbe = false
     @State var showEditor = false
@@ -1372,7 +1383,12 @@ struct ContentView: View {
         .sheet(isPresented: $showProbe) { WatchProbeView() }
         .sheet(isPresented: $showDaily) { DailyView(m: m) }
         .sheet(isPresented: $showMoney) { MoneyView(m: m) }
+        .sheet(item: $pack) { p in FacePackSheet(m: m, pack: p) }
         .onOpenURL { url in
+            if url.isFileURL {
+                if let p = FacePack.read(url) { tab = 0; DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { pack = p } } else { m.status = "Bu kadran dosyası okunamadı."; m.statusColor = .red }
+                return
+            }
             if let msg = ShiftSync.handle(url) {
                 m.status = msg; m.statusColor = .green
                 m.d.showShift = true; m.render(); m.send()

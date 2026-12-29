@@ -6,7 +6,7 @@ import UserNotifications
 /// Design: Ali Kıyak
 enum WatchDirect {
     struct Plan: Codable { var id: String, title: String, body: String, at: Date }
-    static let ids: Set<String> = ["yagmur", "saat-pil", "sabah"], late = 100.0
+    static let ids: Set<String> = ["yagmur", "saat-pil", "sabah", "deprem", "dinlenme"], late = 100.0
     private static let key = "watchDirect"
     private static var sending = false
     static var list: [Plan] {

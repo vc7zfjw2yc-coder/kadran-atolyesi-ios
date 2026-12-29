@@ -44,7 +44,7 @@
     },
     {
      "n": "Sırala ve Filtre",
-     "d": "Tüm kadranlar bölümünde listeyi düzenler."
+     "d": "Tüm kadranlar bölümünde listeyi düzenler. Yüklemesiz sığan ve sığmayan kadranları ayırır. YENİ"
     }
    ]
   },
@@ -198,8 +198,12 @@
    "what": "Kendiliğinden çalışan uyarılar.",
    "items": [
     {
-     "n": "Gece ve gündüz kadranı",
-     "d": "Seçtiğin saatte başka kadran yükler."
+     "n": "Kendiliğinden değişen kadran",
+     "d": "Gece, gündüz, hafta içi, hafta sonu ve mesai günlerinde başka kadran. YENİ"
+    },
+    {
+     "n": "Deprem",
+     "d": "Yakındaki depremi saate haber verir, son 24 saatin listesi. YENİ"
     },
     {
      "n": "Sabah ve hava",
@@ -240,6 +244,10 @@
     {
      "n": "Özet",
      "d": "Günün, ayın ve yılın toplamı. Hangi saatte ne kadar yürüdüğün de burada. YENİ"
+    },
+    {
+     "n": "Eğilimler",
+     "d": "Dinlenme nabzın yükseliyor mu, uykun gününü nasıl etkiliyor. YENİ"
     },
     {
      "n": "Karttaki saat simgesi",
@@ -342,7 +350,7 @@
     },
     {
      "n": "Yeri, rengi ve uyarılar",
-     "d": "Yüklemesiz şeridi parmağınla taşı, rengini seç. Pil, ilaç, cevapsız, yağış, telefon pili ve su uyarılarını aç. YENİ"
+     "d": "Yüklemesiz şeridi parmağınla taşı, rengini seç. Pil, ilaç, cevapsız, yağış, telefon pili, su ve takvimdeki randevu uyarılarını aç. YENİ"
     },
     {
      "n": "Saatte dene",
@@ -509,7 +517,7 @@
     },
     {
      "n": "Yedekle ve paylaş",
-     "d": "Kadranı dosyaya kaydeder, paylaşır, geri yükler."
+     "d": "Kadranı dosya olarak gönderir. Karşı taraf dosyaya dokunup açar. Gelen kadran da buradan ya da dosyaya dokunarak açılır. YENİ"
     },
     {
      "n": "Deneme araçları",
@@ -593,6 +601,10 @@
     {
      "n": "Otomatik parlaklık",
      "d": "Gündüz, akşam ve gece için ayrı parlaklık."
+    },
+    {
+     "n": "Pil azalınca tasarruf",
+     "d": "Saatin pili azalınca ekran kısılır, ölçümler seyrekleşir. YENİ"
     },
     {
      "n": "Saati yeniden başlat",

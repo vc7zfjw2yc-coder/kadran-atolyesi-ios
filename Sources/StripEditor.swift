@@ -16,6 +16,8 @@ struct StripEditor: View {
     @State private var changed = false
     @State private var turn = 0
     @State private var trying = ""
+    @State private var lead = CalAlert.lead
+    @State private var denied = StripAlert.enabled.contains(.takvim) && !CalAlert.allowed
     @State private var names: [String] = []
     var low = false   // denetim resmi: yalnız alt yarı
     private let k: CGFloat = 0.56
@@ -79,6 +81,7 @@ struct StripEditor: View {
         let on = Binding<Bool>(get: { alerts.contains(a) }, set: { v in
             alerts = StripAlert.listed.filter { $0 == a ? v : alerts.contains($0) }
             StripAlert.enabled = alerts; if a == .ilac { StripAlert.scheduleMedicine() }
+            if a == .takvim { if v { CalAlert.ask { ok in denied = !ok } } else { CalAlert.refresh() } }
             if v, let i = HideTimer.alerts.firstIndex(of: a) { show = HideTimer.cityMax + i } else { show = 8 }
             save()
         })
@@ -99,6 +102,11 @@ struct StripEditor: View {
                 }.padding(.leading, 38)
                 if trying == a.rawValue { Text("Bu bir deneme. Saatte 20 saniye durur, sonra kalkar.").font(.footnote).foregroundColor(ContentView.violet).padding(.leading, 38) }
                 if a == .ilac { medicine }
+                if a == .takvim {
+                    Picker("Ne kadar önce", selection: $lead) { ForEach([15, 30, 60], id: \.self) { Text("\($0) dk önce").tag($0) } }.pickerStyle(.segmented).padding(.leading, 38)
+                        .onChange(of: lead) { v in CalAlert.lead = v }
+                    if denied { Text("Takvim izni kapalı. iPhone Ayarlar › Kadran Atölyesi › Takvimler'den tam erişim ver.").font(.footnote).foregroundColor(.orange).padding(.leading, 38) }
+                }
             }
         }
     }
@@ -136,6 +144,7 @@ struct StripEditor: View {
                     AnyView(box {
                         Text("Kadranda çıkacak uyarılar").font(.system(size: 16, weight: .semibold))
                         ForEach(StripAlert.listed) { a in AnyView(alertRow(a)) }
+                        if alerts.count > 6 { Text("Kadrana en çok 6 uyarı sığar, listenin sonundaki kadranda çıkmaz.").font(.footnote).foregroundColor(.orange) }
                         Text((names.isEmpty ? "Bütün sayaçlarda \"Sayaç\" yazar." : "Adı yazılacak sayaçlar: " + names.joined(separator: ", ") + ". Öbürlerinde \"Sayaç\" yazar.") + " Her açık uyarı bir addan yer alır.").font(.footnote).foregroundColor(.gray).fixedSize(horizontal: false, vertical: true)
                     })
                     Button { m.send(); changed = false } label: {

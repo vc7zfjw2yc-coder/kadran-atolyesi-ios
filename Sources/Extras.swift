@@ -257,33 +257,29 @@ struct BackupView: View {
     @State var importing = false
     @State var msg = ""
 
-    var fileURL: URL {
-        let u = FileManager.default.temporaryDirectory.appendingPathComponent("Kadran-\(Gallery.name(m.d.template) ?? "tasarim").json")
-        if let d = try? JSONEncoder().encode(m.d) { try? d.write(to: u) }
-        return u
-    }
+    @State var fileURL: URL? = nil
+    @State var pack: FacePack? = nil
+    @State var hasBack = FacePack.hasBack
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            ShareLink(item: fileURL) { Label("Kadranı paylaş", systemImage: "square.and.arrow.up") }
-                .buttonStyle(.borderedProminent)
-            Text("WhatsApp, Mail ya da AirDrop ile gönderebilirsin. Karşı taraf Kadran Atölyesi'nde \"Dosyadan yükle\" ile açar. Fotoğraf dosyaya dahil değil.")
+            if let u = fileURL { ShareLink(item: u) { Label("Kadranı paylaş", systemImage: "square.and.arrow.up") }.buttonStyle(.borderedProminent) }
+            Text("WhatsApp, Mail ya da AirDrop ile gönderebilirsin. Karşı taraf dosyaya dokunup Kadran Atölyesi ile açar, önce resmini görür. Yazısı, arka planı ve varsa fotoğrafı da gider.")
                 .font(.footnote).foregroundColor(.gray)
             Button { exporting = true } label: { Label("Dosyalar'a yedekle", systemImage: "externaldrive") }.buttonStyle(.bordered)
             Button { importing = true } label: { Label("Dosyadan yükle", systemImage: "square.and.arrow.down") }.buttonStyle(.bordered)
+            if hasBack { Button { FacePack.undo(m); hasBack = false; msg = "Eski kadranın seçildi." } label: { Label("Eski kadranıma dön", systemImage: "arrow.uturn.backward") }.buttonStyle(.bordered) }
             if !msg.isEmpty { Text(msg).font(.footnote).foregroundColor(.gray) }
         }
+        .onAppear { fileURL = FacePack.write(m); hasBack = FacePack.hasBack }
+        .sheet(item: $pack, onDismiss: { fileURL = FacePack.write(m); hasBack = FacePack.hasBack }) { p in FacePackSheet(m: m, pack: p) }
         .fileExporter(isPresented: $exporting, document: KadranDoc(data: (try? JSONEncoder().encode(m.d)) ?? Data()), contentType: .json,
                       defaultFilename: "Kadran-\(Gallery.name(m.d.template) ?? "tasarim")") { r in
             if case .success = r { msg = "Yedeklendi." }
         }
-        .fileImporter(isPresented: $importing, allowedContentTypes: [.json]) { r in
+        .fileImporter(isPresented: $importing, allowedContentTypes: [.json, UTType(filenameExtension: "kadran") ?? .data, .data]) { r in
             guard case .success(let u) = r else { return }
-            let ok = u.startAccessingSecurityScopedResource()
-            defer { if ok { u.stopAccessingSecurityScopedResource() } }
-            if let d = try? Data(contentsOf: u), let des = try? JSONDecoder().decode(Design.self, from: d) {
-                m.d = des; msg = "Kadran yüklendi. \"Saate gönder\" ile saate gönderebilirsin."
-            } else { msg = "Bu dosya okunamadı." }
+            if let p = FacePack.read(u) { msg = ""; pack = p } else { msg = "Bu dosya okunamadı." }
         }
     }
 }

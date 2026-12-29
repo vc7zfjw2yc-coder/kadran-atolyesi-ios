@@ -6,7 +6,7 @@ import UserNotifications
 /// Aynı anda bir tanesi görünür; öncelik sırası listedeki sıradır. Sayaç çalışıyorsa önce sayaç görünür. Design: Ali Kıyak
 enum StripAlert: String, CaseIterable, Identifiable {
     /// yagis: yağmur uyarısının %80 üstü resmi. Listede ayrı görünmez, yağmurla birlikte açılır
-    case pil, ilac, cevapsiz, yagis, yagmur, telefon, su
+    case pil, ilac, takvim, cevapsiz, yagis, yagmur, telefon, su
     static var listed: [StripAlert] { allCases.filter { $0 != .yagis } }
     /// Kadrana konan resmin adı. Yağmurun resmi değişti (29.12.2026): eski resmi taşıyan kadranda yeni sayı görünmesin
     var key: String { self == .yagmur ? "yagmur60" : self == .yagis ? "yagmur80" : rawValue }
@@ -17,6 +17,7 @@ enum StripAlert: String, CaseIterable, Identifiable {
         switch self {
         case .pil: return "Saatin pili yetmeyecek"
         case .ilac: return "İlaç vakti"
+        case .takvim: return "Yaklaşan randevu"
         case .cevapsiz: return "Cevapsız arama"
         case .yagmur, .yagis: return "Yağmur ve kar"
         case .telefon: return "Telefonun pili"
@@ -27,6 +28,7 @@ enum StripAlert: String, CaseIterable, Identifiable {
         switch self {
         case .pil: return "Akşam ve sabah kontrolünde pil yetmeyecekse. Şarja takınca kalkar."
         case .ilac: return "Seçtiğin saatlerde yarım saat durur, telefona da bildirim gelir."
+        case .takvim: return "iPhone takvimindeki randevu yaklaşınca kalan dakika. Adı bildirimde yazar."
         case .cevapsiz: return "Cevapsızların sayısı. Uygulamayı açınca kalkar. Arayanın adını iPhone vermiyor."
         case .yagmur, .yagis: return "3 saat içinde yağış ihtimali %60'ı geçerse beklenen saati yazar, o saat gelince kalkar. Gece 00-06 arası çıkmaz."
         case .telefon: return "Telefonun pili azalınca ya da şarjı dolunca."
@@ -37,6 +39,7 @@ enum StripAlert: String, CaseIterable, Identifiable {
         switch self {
         case .pil: return ["battery.25percent", "battery.25"]
         case .ilac: return ["pills.fill"]
+        case .takvim: return ["calendar"]
         case .cevapsiz: return ["phone.down.fill"]
         case .yagmur, .yagis: return ["umbrella.fill"]
         case .telefon: return ["iphone"]
@@ -47,6 +50,7 @@ enum StripAlert: String, CaseIterable, Identifiable {
         switch self {
         case .pil, .cevapsiz: return Draw.rgb(255, 96, 86)
         case .ilac: return Draw.rgb(255, 170, 70)
+        case .takvim: return Draw.rgb(176, 152, 255)
         case .yagmur, .yagis, .su: return Draw.rgb(96, 170, 255)
         case .telefon: return Draw.rgb(90, 210, 130)
         }
@@ -59,6 +63,7 @@ enum StripAlert: String, CaseIterable, Identifiable {
         switch self {
         case .pil: return ("yüzde pil", "yetmez, şarj et")
         case .ilac: return ("İlaç vakti", "almayı unutma")
+        case .takvim: return ("dakika sonra", "randevu")
         case .cevapsiz: return ("cevapsız", "arama")
         case .yagmur: return ("%60+ yağış", "bekleniyor")
         case .yagis: return ("%80+ yağış", "bekleniyor")
@@ -69,8 +74,8 @@ enum StripAlert: String, CaseIterable, Identifiable {
 
     // MARK: ses
     /// Kendi sesli bildirimi olanlar (ötekiler kendi ayarından haber verir)
-    var canRing: Bool { self == .ilac || self == .yagmur }
-    var ring: Bool { get { UserDefaults.standard.object(forKey: "stripRing." + rawValue) as? Bool ?? true } nonmutating set { UserDefaults.standard.set(newValue, forKey: "stripRing." + rawValue); if self == .ilac { StripAlert.scheduleMedicine() } } }
+    var canRing: Bool { self == .ilac || self == .yagmur || self == .takvim }
+    var ring: Bool { get { UserDefaults.standard.object(forKey: "stripRing." + rawValue) as? Bool ?? true } nonmutating set { UserDefaults.standard.set(newValue, forKey: "stripRing." + rawValue); if self == .ilac { StripAlert.scheduleMedicine() }; if self == .takvim { CalAlert.refresh() } } }
     /// Yağmur uyarısı ilk çıktığında bir kez; 6 saat içinde yeniden çalmaz
     private static func ringRain() {
         guard enabled.contains(.yagmur), StripAlert.yagmur.ring, let r = rain(), Date().timeIntervalSince(ud.object(forKey: "stripRainAt") as? Date ?? .distantPast) > 6 * 3600 else { return }
@@ -107,10 +112,11 @@ enum StripAlert: String, CaseIterable, Identifiable {
     }
     func value(_ now: Date = Date()) -> Int? {
         let ud = UserDefaults.standard, m = StripAlert.minute(now)
-        if ud.string(forKey: "stripTest") == rawValue, now < ud.object(forKey: "stripTestTo") as? Date ?? .distantPast { return self == .cevapsiz ? 2 : self == .yagmur ? (m / 60 + 2) % 24 : self == .telefon ? 34 : self == .pil ? FaceAlert.level : 0 }
+        if ud.string(forKey: "stripTest") == rawValue, now < ud.object(forKey: "stripTestTo") as? Date ?? .distantPast { return self == .cevapsiz ? 2 : self == .yagmur ? (m / 60 + 2) % 24 : self == .telefon ? 34 : self == .takvim ? 30 : self == .pil ? FaceAlert.level : 0 }
         switch self {
-        case .pil: return FaceAlert.liveValue > 0 ? FaceAlert.level : nil
+        case .pil: return FaceAlert.liveValue > 0 || StripAlert.nearlyEmpty ? FaceAlert.level : nil
         case .ilac: return StripAlert.medicine.contains { m >= $0 && m < $0 + 30 } ? 0 : nil
+        case .takvim: return CalAlert.left(CalAlert.events, now, lead: CalAlert.lead)
         case .cevapsiz: return MissedCalls.count > 0 ? min(99, MissedCalls.count) : nil
         case .yagmur: return StripAlert.rain(now)?.hour
         case .yagis: return StripAlert.rain(now).flatMap { $0.chance > 80 ? $0.hour : nil }
@@ -126,6 +132,12 @@ enum StripAlert: String, CaseIterable, Identifiable {
         }
     }
     /// Gösterilecek uyarının örtüdeki yeri ve sayısı. slots: saatteki kadrana konan uyarılar
+    /// Pil %15 ve altında: günlük kontrol saati beklenmez, şarja takılınca kalkar
+    static var nearlyEmpty: Bool {
+        let a = BatteryLog.all()
+        guard let l = a.last, l.v <= 15, Date().timeIntervalSince(l.t) < 3 * 3600 else { return false }
+        return !BatteryLog.charging(a)
+    }
     static func current(_ slots: [String], _ now: Date = Date()) -> (Int, Int)? {
         // denenen uyarı hepsinin önünde; sonra ilaç (yarım saat sürer, kaçmasın), sonra pil ve ötekiler
         let ud = UserDefaults.standard, trying = now < ud.object(forKey: "stripTestTo") as? Date ?? .distantPast ? ud.string(forKey: "stripTest").flatMap { StripAlert(rawValue: $0) } : nil

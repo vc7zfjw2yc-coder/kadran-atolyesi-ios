@@ -1,3 +1,4 @@
+import CoreLocation
 import SwiftUI
 import UIKit
 
@@ -331,6 +332,47 @@ extension FaceCheck {
             lines.append("GİZLİ|ek=\(n)|öğe=\(L.items.filter { $0.kind != 8 && !b.contains(ObjectIdentifier($0)) }.count)|düşen=\(Renderer.lastDropped)|fazla=\(HideTimer.extra)|çıkan=\(HideTimer.cut)|bayt=\(Renderer.buildFile(d, photo: nil).count)|resim=\(FaceBuilder.lastImageCount)|\(Renderer.lastSqueeze)|durum=\(LiveText.state(L).timer)")
             if n < 3, let png = UIImage(cgImage: Renderer.compose(L).cgImage).pngData() { try? png.write(to: dir.appendingPathComponent("zz-gizli-ek\(n).png")) }
         }
+        // Ali'nin kadranı: yazılı analog, bağlantı, pil, güncelleme saati, semt, dijital saat; derece de sığıyor mu
+        if let t = Gallery.all.first(where: { $0.name == MarkFace.name })?.template {
+            ud.set("Mamak, Misket", forKey: "xCity"); ud.set(12, forKey: "cTemp")
+            for (i, ks) in [["link", "battery", "wxshort", "loc", "digi"], ["link", "battery", "wxshort", "loc", "digi", "wx"], ["wx"]].enumerated() {
+                var d = Design(); d.template = t; d.markText = "Topak Kıyak"
+                for k in ks { d.setExtra(k, true) }
+                let L = Renderer.layout(d, photo: nil), b = Renderer.bakeSet(L)
+                let live = L.items.filter { $0.kind != 8 && !b.contains(ObjectIdentifier($0)) }
+                lines.append("GİZLİ|yazılı=\(i)|öğe=\(live.count)|sayaç=\(LiveText.state(L).timer)|düşen=\(Renderer.lastDropped)|çıkan=\(HideTimer.cut)|fazla=\(HideTimer.extra)|resim=\(FaceBuilder.lastImageCount)|\(live.map { "\($0.kind).\($0.type).\($0.tag ?? "-")" })")
+                if let png = UIImage(cgImage: Renderer.compose(L).cgImage).pngData() { try? png.write(to: dir.appendingPathComponent("zz-yazili-\(i).png")) }
+            }
+        }
+        // yeni işler
+        let now = Date(), h0 = Calendar.current.startOfDay(for: now)
+        lines.append("YENİ|liste|sığan=\(GalleryGroup.every(.new, FaceFit.yes).count)|sığmayan=\(GalleryGroup.every(.new, FaceFit.no).count)")
+        let mins: [Double] = [200, 30, 27, 3, 0.5]
+        let left: [Int] = mins.map { (m: Double) -> Int in
+            let e = CalAlert.Event(title: "a", place: "", at: now.addingTimeInterval(m * 60))
+            return CalAlert.left([e], now, lead: 30) ?? -1
+        }
+        lines.append("YENİ|takvim|\(left)")
+        let f = [DayPlan.work: 1, DayPlan.rest: 2, "v:Gece": 3, DayPlan.over: 4]
+        let p1 = DayPlan.pick(f, shift: nil, overtime: false, weekend: false) ?? 0, p2 = DayPlan.pick(f, shift: "Gece", overtime: false, weekend: true) ?? 0
+        let p3 = DayPlan.pick(f, shift: "Sabah", overtime: false, weekend: true) ?? 0, p4 = DayPlan.pick(f, shift: "Gece", overtime: true, weekend: false) ?? 0
+        lines.append("YENİ|günler|\(p1),\(p2),\(p3),\(p4)")
+        let w1 = WatchSaver.want(21, active: false, at: 20), w2 = WatchSaver.want(20, active: false, at: 20), w3 = WatchSaver.want(24, active: true, at: 20), w4 = WatchSaver.want(25, active: true, at: 20)
+        lines.append("YENİ|tasarruf|\(w1),\(w2),\(w3),\(w4)")
+        let raw = Data(#"[{"eventID":"1","location":"Gölbaşı (Adıyaman)","latitude":"37.78","longitude":"37.73","magnitude":"4.6","date":"2026-12-29T05:27:43"},{"eventID":"2","location":"Bala (Ankara)","latitude":"39.55","longitude":"33.12","magnitude":"4.1","date":"2026-12-29T05:30:00"}]"#.utf8)
+        let q = Quakes.parse(raw) ?? [], home = CLLocation(latitude: 39.93, longitude: 32.92), qt = q.first?.at.addingTimeInterval(600) ?? now
+        let q1: [String] = Quakes.fresh(q, [], home, mag: 4, km: 300, now: qt).map { $0.id }, q2: [String] = Quakes.fresh(q, ["2"], home, mag: 4, km: 0, now: qt).map { $0.id }
+        let qx = Quakes.text(Quakes.fresh(q, [], home, mag: 4, km: 0, now: qt), home)
+        lines.append("YENİ|deprem|\(q.count)|\(q1)|\(q2)|\(qx?.0 ?? "yok") / \(qx?.1 ?? "")")
+        let days = (1...14).map { i -> DayRec in var r = DayRec(day: h0.addingTimeInterval(-Double(i) * 86400)); r.rest = i <= 3 ? 64 : 57; r.sleep = i % 2 == 0 ? 330 : 450; r.steps = i % 2 == 0 ? 5000 : 8000; r.bpm = 75; return r }
+        let hs = RestHeart.state(days), few = RestHeart.state(Array(days.prefix(8))) == nil, sx = SleepDay.make(days)
+        lines.append("YENİ|nabız|\(hs?.usual ?? 0)|\(hs?.last ?? [])|\(hs?.high ?? false)|\(few)|\(sx == nil ? "yok" : SleepDay.text(sx!))")
+        var sd = Design(); sd.template = t; sd.setExtra("link", true); sd.noteText = "gizli"
+        let was = Model.shared.d
+        Model.shared.d = sd
+        let file = FacePack.write(Model.shared), got = FacePack.read(file)
+        lines.append("YENİ|paylaş|\(file.lastPathComponent)|\(got?.design.template == t)|\(got?.design.extra("link") == true)|\(got?.design.noteText == nil)")
+        Model.shared.d = was
         // paket: seçilen sayı ve dakika yerine oturuyor mu
         ud.set(HideTimer.names().map { $0.0 }, forKey: "liveTimerNames")
         let g = CountFace.upMinute(Date().addingTimeInterval(12 * 60)), old = Coach.plan

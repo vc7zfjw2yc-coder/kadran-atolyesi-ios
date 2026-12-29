@@ -31,6 +31,7 @@ struct HealthView: View {
     @State var showSleep = false
     @State var showMoves = false
     @State var showSum = false
+    @State var showTrend = false
     @State var extra: ExtraPage?
     @State var measure: MeasureView.Kind?
 
@@ -107,6 +108,8 @@ struct HealthView: View {
                     VStack(spacing: 0) {
                         menuRow("calendar", HealthUI.orange, "Özet", "Günün, ayın ve yılın toplamı") { showSum = true }
                         Divider().padding(.leading, 56)
+                        menuRow("chart.xyaxis.line", HealthUI.blue, "Eğilimler", "Dinlenme nabzı, uyku ve günün") { showTrend = true }
+                        Divider().padding(.leading, 56)
                         menuRow("figure.walk.motion", HealthUI.red, "Egzersiz", WorkoutTracker.shared.on ? "Kaydediliyor" : "Rota, mesafe ve kayıtlar") { extra = .workout }
                         Divider().padding(.leading, 56)
                         menuRow("figure.run", HealthUI.green, "Koşu programı", Coach.active && Coach.plan?.kind == .run ? "Çalışıyor" : "Haftalık yürü ve koş") { extra = .run }
@@ -141,6 +144,7 @@ struct HealthView: View {
             .sheet(isPresented: $showSleep) { SleepDetailView() }
             .sheet(isPresented: $showMoves) { MoveView() }
             .sheet(isPresented: $showSum) { SummaryView() }
+            .sheet(isPresented: $showTrend) { TrendView() }
             .sheet(item: $extra) { p in ExtraPageView(page: p, m: m) }
             .sheet(item: $measure) { k in MeasureView(kind: k) }
             .alert("Günlük adım hedefi", isPresented: $editGoal) {

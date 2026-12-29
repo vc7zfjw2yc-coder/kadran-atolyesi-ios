@@ -105,7 +105,10 @@ enum AutoFace {
         } else {
             // ayar gündüz açıldıysa şimdiki kadran kalsın
             if started, Smart.dayFace == last { return }
-            want = Smart.dayFace == last ? (ud.object(forKey: "sLastDayFace") as? Int ?? m.d.template) : Smart.dayFace
+            // kadran takvimi açıksa günün kadranı önce gelir
+            let plan = DayPlan.on ? DayPlan.face(DayPlan.day()) : nil
+            if plan != nil { DayPlan.done() }
+            want = plan ?? (Smart.dayFace == last ? (ud.object(forKey: "sLastDayFace") as? Int ?? m.d.template) : Smart.dayFace)
         }
         guard Gallery.name(want) != nil else { return }
         if m.d.template != want { m.d.template = want }

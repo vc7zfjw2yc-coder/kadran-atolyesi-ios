@@ -9,6 +9,8 @@ struct DayRec: Codable, Equatable {
     var sleep = 0, bpm = 0, bpmLow = 0, bpmTop = 0, oxygen = 0, stress = 0
     /// Saat saat adım ve metre (24'er sayı)
     var hours: [Int]?, meters: [Int]?
+    /// Dinlenme nabzı
+    var rest: Int?
 }
 
 enum DayLog {
@@ -32,6 +34,7 @@ enum DayLog {
             var hs = [Int](repeating: 0, count: 24), hm = hs
             for x in s { let k = cal.component(.hour, from: x.t); hs[k] += x.steps; hm[k] += Int((x.km * 1000).rounded()) }
             if r.steps > 0 { r.hours = hs; r.meters = hm }
+            r.rest = RestHeart.of(hb)
             r.bpm = mean(hb); r.bpmLow = hb.min() ?? 0; r.bpmTop = hb.max() ?? 0
             r.oxygen = mean(bo.map { $0.spo2 }.filter { $0 > 0 }); r.stress = mean(bo.map { $0.stress }.filter { $0 > 0 })
             let n = HealthLog.night(endingOn: d).filter { $0.stage != 2 }

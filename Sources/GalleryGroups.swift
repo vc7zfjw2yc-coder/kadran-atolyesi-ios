@@ -100,7 +100,7 @@ enum GalleryGroup: String, CaseIterable, Identifiable {
     }
     static let filters: [GalleryGroup] = [.wx, .apple, .digital, .analog, .sport, .brand, .other]
     static func every(_ order: Order, _ filter: String) -> [Gallery.T] {
-        let list: [Gallery.T] = filter.isEmpty ? byDate : byDate.filter { place($0).group.rawValue == filter }
+        let list: [Gallery.T] = filter.isEmpty ? byDate : filter == FaceFit.yes ? byDate.filter { FaceFit.fits($0.template) } : filter == FaceFit.no ? byDate.filter { !FaceFit.fits($0.template) } : byDate.filter { place($0).group.rawValue == filter }
         switch order {
         case .new: return list
         case .old: return Array(list.reversed())
@@ -356,7 +356,7 @@ struct GalleryView: View {
     let design: Design
     let choose: (Int) -> Void
     let custom: (() -> Void)?
-    @State private var group: GalleryGroup = (UserDefaults.standard.array(forKey: "favs") as? [Int] ?? []).isEmpty ? .wx : .fav
+    @State private var group: GalleryGroup = CommandLine.arguments.contains("galeri") ? .all : (UserDefaults.standard.array(forKey: "favs") as? [Int] ?? []).isEmpty ? .wx : .fav
     @State private var subs: [String: String] = [:]
     @State private var query = ""
     @State private var order: GalleryGroup.Order = GalleryGroup.Order(rawValue: UserDefaults.standard.string(forKey: "galOrder") ?? "") ?? .new
@@ -498,9 +498,10 @@ struct GalleryView: View {
             Menu {
                 Picker("Filtre", selection: $filter) {
                     Text("Hepsi (\(GalleryGroup.byDate.count))").tag("")
+                    ForEach([FaceFit.yes, FaceFit.no], id: \.self) { f in Text("\(f) (\(GalleryGroup.every(.new, f).count))").tag(f) }
                     ForEach(GalleryGroup.filters) { g in Text("\(g.rawValue) (\(GalleryGroup.every(.new, g.rawValue).count))").tag(g.rawValue) }
                 }
-            } label: { pill("line.3.horizontal.decrease.circle", filter.isEmpty ? "Filtre: Hepsi" : "Filtre: " + filter, !filter.isEmpty) }
+            } label: { pill("line.3.horizontal.decrease.circle", filter.isEmpty ? "Filtre: Hepsi" : filter.hasPrefix("Yüklemesiz") ? filter : "Filtre: " + filter, !filter.isEmpty) }
         }
         .padding(.horizontal, 16)
         .onChange(of: order) { v in UserDefaults.standard.set(v.rawValue, forKey: "galOrder") }
@@ -583,6 +584,7 @@ struct GalleryView: View {
                 .buttonStyle(.plain)
             }
             .padding(.leading, 4)
+            FaceFitLine(fits: FaceFit.fits(t.template))
             if isWx {
                 VStack(alignment: .leading, spacing: 4) {
                     ForEach(cache.features[t.template] ?? []) { FeatureLine(f: $0) }

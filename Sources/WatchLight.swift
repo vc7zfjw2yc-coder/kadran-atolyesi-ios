@@ -21,7 +21,7 @@ enum WatchLight {
     private static var working = false
     static func tick() {
         let k = key, n = level(now), m = Model.shared
-        guard on, k != ud.string(forKey: "lightSent"), !working, !m.busy, !m.up.busy, m.deviceId != nil, !Coach.active, !WatchSport.active else { return }
+        guard on, !WatchSaver.active, k != ud.string(forKey: "lightSent"), !working, !m.busy, !m.up.busy, m.deviceId != nil, !Coach.active, !WatchSport.active else { return }
         working = true
         var good = false
         WatchAlarms.talk({ t in good = t.ask(0x07, 0x71, [UInt8(max(20, min(100, n)))]) != nil }) { ok, why in

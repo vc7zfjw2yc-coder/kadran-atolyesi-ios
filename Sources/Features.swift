@@ -69,6 +69,7 @@ enum HealthLog {
         }
         save("hBody", b.values.filter { $0.t > cut }.sorted { $0.t < $1.t })
         DayLog.refresh()
+        RestHeart.check()
         Model.shared.objectWillChange.send()
     }
     /// Kart: son ölçüm, bugünün en yüksek ve en düşüğü, ölçümün saati
@@ -304,11 +305,12 @@ struct SmartView: View {
     @StateObject var faceThumbs = ThumbCache()
 
     enum Page: String, CaseIterable, Identifiable {
-        case faces, morning, battery, health, photo
+        case faces, morning, battery, health, quake, photo
         var id: String { rawValue }
         var title: String {
             switch self {
-            case .faces: return "Gece ve gündüz kadranı"
+            case .faces: return "Kendiliğinden değişen kadran"
+            case .quake: return "Deprem"
             case .morning: return "Sabah ve hava"
             case .battery: return "Pil ve şarj"
             case .health: return "Sağlık"
@@ -318,6 +320,7 @@ struct SmartView: View {
         var icon: String {
             switch self {
             case .faces: return "moon.fill"
+            case .quake: return "waveform.path"
             case .morning: return "sun.max.fill"
             case .battery: return "battery.75"
             case .health: return "heart.fill"
@@ -327,6 +330,7 @@ struct SmartView: View {
         var color: Color {
             switch self {
             case .faces: return Color(red: 0.35, green: 0.34, blue: 0.84)
+            case .quake: return Color(red: 0.62, green: 0.4, blue: 0.24)
             case .morning: return Color(red: 1, green: 0.62, blue: 0.04)
             case .battery: return Color(red: 0.2, green: 0.74, blue: 0.36)
             case .health: return Color(red: 0.96, green: 0.26, blue: 0.35)
@@ -349,7 +353,10 @@ struct SmartView: View {
     func summary(_ p: Page) -> String {
         var a: [String] = []
         switch p {
-        case .faces: return autoFace ? "Gece \(hm(nightAt)), gündüz \(hm(dayAt))" : "Kapalı"
+        case .faces:
+            if autoFace { a.append("Gece \(hm(nightAt)), gündüz \(hm(dayAt))") }
+            if DayPlan.on { a.append("Günlere göre") }
+        case .quake: return Quakes.on ? "\(Quakes.size(Quakes.minMag)) ve üstü" + (Quakes.radius > 0 ? ", \(Quakes.radius) km" : "") : "Kapalı"
         case .morning:
             if msgOn { a.append("Mesaj \(hm(msgTime))") }
             if morningOn { a.append("Hava \(hm(morningTime))") }
@@ -386,6 +393,7 @@ struct SmartView: View {
         Group {
             switch p {
             case .faces: facesPage
+            case .quake: QuakePage(acc: acc)
             case .morning: morningPage
             case .battery: batteryPage
             case .health: healthPage
@@ -411,6 +419,7 @@ struct SmartView: View {
                     NavigationLink { FacePick(faces: faces, last: true, design: m.d, cache: faceThumbs, pick: $dayFace) } label: { faceRow(dayFace) }
                 }
             }
+            DayPlanRows(acc: acc, row: { t in AnyView(faceRow(t)) }, picker: { b in AnyView(FacePick(faces: faces, last: true, design: m.d, cache: faceThumbs, pick: b)) })
         }
     }
     func faceRow(_ t: Int) -> some View {

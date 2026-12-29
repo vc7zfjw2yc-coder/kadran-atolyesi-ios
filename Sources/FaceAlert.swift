@@ -177,7 +177,8 @@ enum FaceAlert {
     }
     /// Seçili kadran saate gitti. hidden: yeni kadranın içinde gizli uyarı var
     static func restored(hidden: Bool) {
-        if live, hidden { return }   // yüklemesiz uyarı sürüyor, yeni kadranda da görünür
+        // yüklemesiz uyarı sürüyor: yeni kadranda yer yoksa bekler, sığan kadrana dönünce yine görünür (süresi ya da şarj bitirir)
+        if live { return }
         ud.set(false, forKey: "faActive")
         ud.set(false, forKey: "faRestore")
         ud.set(false, forKey: "faLiveMode")
