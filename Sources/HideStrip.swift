@@ -197,6 +197,17 @@ extension FaceCheck {
                 if has { ok += 1 } else { no += 1 }
                 var size = 0, imgs = 0, left = has
                 if has { size = Renderer.buildFile(d, photo: nil).count; imgs = FaceBuilder.lastImageCount; left = !Renderer.lastDropped.contains("Yüklemesiz sayaç") }
+                let had = Gallery.hasWeather(L) || L.items.contains { $0.type == Weather.typeTemp }
+                if !had {
+                    var w = d; w.setExtra("wx", true)
+                    HideTimer.show = HideTimer.over - 2
+                    let M = Renderer.layout(w, photo: nil)
+                    HideTimer.show = nil
+                    let there = M.items.contains { $0.type == Weather.typeTemp }
+                    var fit = LiveText.state(M).timer
+                    if fit { _ = Renderer.buildFile(w, photo: nil); fit = !Renderer.lastDropped.contains("Yüklemesiz sayaç") }
+                    lines.append("DERECE|\(t.template)|eklendi=\(there)|sığar=\(fit)")
+                } else { lines.append("DERECE|\(t.template)|zaten") }
                 lines.append("ŞERİT|\(t.template)|\(t.name)|\(has ? "var" : "yok")|öğe=\(n)|fazla=\(HideTimer.extra)|çıkan=\(HideTimer.cut.joined(separator: ","))|bayt=\(size)|resim=\(imgs)|\(Renderer.lastSqueeze)|düşen=\(Renderer.lastDropped.joined(separator: ","))|\(left)")
                 if has { sheet.append(UIImage(cgImage: Renderer.compose(L).cgImage)); names.append(t.name); if sheet.count == 40 { flush() } }
             }
