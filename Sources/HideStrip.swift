@@ -186,6 +186,7 @@ extension FaceCheck {
             try? im.jpegData(compressionQuality: 0.8)?.write(to: dir.appendingPathComponent(String(format: "zz-serit-%02d.jpg", page)))
             page += 1; sheet = []; names = []
         }
+        HideTimer.on = true
         for t in Gallery.all where !HideTimer.apart(t.template) {
             autoreleasepool {
                 var d = Design(); d.template = t.template
