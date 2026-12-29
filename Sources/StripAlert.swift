@@ -149,6 +149,15 @@ enum StripAlert: String, CaseIterable, Identifiable {
         guard let l = a.last, l.v <= 15, Date().timeIntervalSince(l.t) < 3 * 3600 else { return false }
         return !BatteryLog.charging(a)
     }
+    /// Uyarı şeridi olmayan kadranda pil %15'e inince bildirim (saate de düşer); şarj edilene kadar bir kez
+    static func lowNotice() {
+        let ud = UserDefaults.standard, v = BatteryLog.all().last?.v ?? 100
+        if v > 20 { ud.removeObject(forKey: "lowNoted"); return }
+        guard StripAlert.enabled.contains(.pil), nearlyEmpty, !ud.bool(forKey: "lowNoted") else { return }
+        guard !(HideTimer.ready && LiveText.onFace.slots.contains(StripAlert.pil.key)) else { return }
+        ud.set(true, forKey: "lowNoted")
+        Smart.notify("pil-az", "Saatin pili az", "Pil %\(v). Şarja tak.", at: Date().addingTimeInterval(2))
+    }
     static func current(_ slots: [String], _ now: Date = Date()) -> (Int, Int)? {
         // denenen uyarı hepsinin önünde; sonra ilaç (yarım saat sürer, kaçmasın), sonra pil ve ötekiler
         let ud = UserDefaults.standard, trying = now < ud.object(forKey: "stripTestTo") as? Date ?? .distantPast ? ud.string(forKey: "stripTest").flatMap { StripAlert(rawValue: $0) } : nil

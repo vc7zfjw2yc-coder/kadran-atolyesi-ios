@@ -64,6 +64,7 @@ enum FaceLine {
         RingFace.tick()
         HideTimer.back()
         StripAlert.tick()
+        StripAlert.lowNotice()
         Glass.tick()
         LiveText.tick()
         let m = Model.shared
