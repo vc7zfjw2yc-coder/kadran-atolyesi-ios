@@ -85,7 +85,7 @@ enum HideStrip {
                 if al.clock {
                     for q in [26, 39] as [CGFloat] { Draw.dot(b.ctx, 63, q, 2.1, 2.1, look.digit) }
                     for q in 0..<2 { b.draw(ten[0], CGFloat(67 + q * w), CGFloat((H - h) / 2)) }
-                    line(l.0, 15, 122, 28, 76, look.digit); line(l.1, 15, 122, 47, 76, t)
+                    line(l.0, 15, 122, 28, 76, look.digit); line(l.1, 14, 122, 47, 76, t)
                 } else {
                     line(l.0, 18, 67, 28, 92, look.digit); line(l.1, 18, 67, 49, al == .pil ? 130 : 92, t)
                     Gallery.symAny(b, al.symbols, al == .pil ? 17 : 24, t, cx: 181, cy: al == .pil ? 21 : CGFloat(H) / 2)
