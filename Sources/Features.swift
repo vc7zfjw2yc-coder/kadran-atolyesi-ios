@@ -363,7 +363,7 @@ struct SmartView: View {
             if rainOn { a.append("Yağmur") }
         case .battery:
             if batOn { a.append("Telefon %\(Int(batLv))") }
-            if watchLow { a.append("Saat %20 ve %10") }
+            if watchLow { a.append("Saat %20, %10, %5") }
             if chargeMsg { a.append("Şarj") }
             if ChargeClock.on { a.append("Daima açık ekran") }
         case .health:

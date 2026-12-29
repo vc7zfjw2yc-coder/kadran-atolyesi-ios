@@ -117,16 +117,14 @@ extension Model {
     /// Saatin pili düşükse telefona bildirim (bir kez; pil %30'u geçince sıfırlanır)
     func watchBatteryCheck(_ v: Int) {
         let ud = UserDefaults.standard
-        if v >= 30 { ud.set(false, forKey: "sWatchLowSent"); ud.set(false, forKey: "sWatchEmptySent") }
-        // %10 ve altında ikinci kez haber verir (saatte bildirim açıksa titrer)
-        if Smart.watchLowOn, v <= 10, !ud.bool(forKey: "sWatchEmptySent") {
-            ud.set(true, forKey: "sWatchEmptySent"); ud.set(true, forKey: "sWatchLowSent")
-            Smart.notify("saat-pil", "Saatin pili bitmek üzere", "Kieslect saatin pili %\(v). Şimdi şarja tak.", at: nil)
-            return
-        }
-        guard Smart.watchLowOn, v < 20, !ud.bool(forKey: "sWatchLowSent") else { return }
-        ud.set(true, forKey: "sWatchLowSent")
-        Smart.notify("saat-pil", "Saatin pili azaldı", "Kieslect saatin pili %\(v). Şarja takmayı unutma.", at: nil)
+        // %20 altı, %10 ve %5: her basamakta bir kez haber verir (saatte bildirim açıksa titrer). %30'u geçince sıfırlanır
+        if v >= 30 { ud.set(0, forKey: "sWatchStep"); ud.set(false, forKey: "sWatchLowSent") }
+        let step = v <= 5 ? 3 : v <= 10 ? 2 : v < 20 ? 1 : 0
+        let done = max(ud.integer(forKey: "sWatchStep"), ud.bool(forKey: "sWatchLowSent") ? 1 : 0)
+        guard Smart.watchLowOn, step > done else { return }
+        ud.set(step, forKey: "sWatchStep")
+        Smart.notify("saat-pil", step > 1 ? "Saatin pili bitmek üzere" : "Saatin pili azaldı",
+                     "Kieslect saatin pili %\(v). \(step > 1 ? "Şimdi şarja tak." : "Şarja takmayı unutma.")", at: nil)
     }
 
     /// Pil sağlığı mesajı: yeni bir kullanım tamamlanınca (yani saat tekrar şarja takılınca) saate kısa özet gider.
