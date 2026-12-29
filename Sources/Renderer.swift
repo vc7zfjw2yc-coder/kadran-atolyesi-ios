@@ -1599,6 +1599,7 @@ enum Renderer {
     /// Son kadranda en çok yer tutan parçalar ("Saat rakamları 80 KB, …")
     static var lastBreakdown = ""
 
+    static var dbg: [String] = []
     static func buildFile(_ s: Design, photo: UIImage?, kind: Int = 1) -> Data {
         HideTimer.slim = 0
         var L = layout(s, photo: photo)
@@ -1611,6 +1612,7 @@ enum Renderer {
         }
         // büyükse önce arka planın renklerini azalt (halkalar küçülmesin); ancak hâlâ çok büyükse küçült
         var poster = false
+        Renderer.dbg.append("ilk bayt=\(data.count) \(Renderer.lastBreakdown)")
         // önce yalnız nokta karıştırmayı (dither) kapat: dosya küçülür, renk geçişi yumuşak kalır; yetmezse renkleri azalt
         // sonra yan yana çok yakın renkleri birleştir (holdRuns): geçiş yumuşak kalır, dosya yarıya iner. Basamaklı görünen renk azaltma en son çare.
         var soft = 0
@@ -1621,6 +1623,7 @@ enum Renderer {
             HideTimer.slim = k
             L = layout(s, photo: photo)
             data = build(L, s, kind: kind, soft: 13)
+            Renderer.dbg.append("k=\(k) bayt=\(data.count) \(Renderer.lastBreakdown)")
         }
         if data.count > hardLimit { poster = true; data = build(L, s, kind: kind, poster: true) }
         lastSqueeze = poster ? "renk azaltıldı" : HideTimer.slim > 0 ? "sayaç adları azaltıldı \(HideTimer.slim)" : soft > 0 ? "yumuşak küçültme \(soft)" : ""
