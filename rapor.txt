@@ -1,0 +1,878 @@
+DERECE|100|eklendi=false|sığar=true
+ŞERİT|100|Neon tabela|var|öğe=15|fazla=0|çıkan=Hava durumu,Bağlantı simgesi|bayt=325848|resim=88||düşen=Hava durumu,Bağlantı simgesi|true
+DERECE|101|eklendi=false|sığar=true
+ŞERİT|101|Terminal|var|öğe=15|fazla=0|çıkan=Hava durumu,Bağlantı simgesi|bayt=251024|resim=88||düşen=Hava durumu,Bağlantı simgesi|true
+DERECE|102|eklendi=false|sığar=true
+ŞERİT|102|Retro LCD|var|öğe=15|fazla=0|çıkan=Hava durumu,Bağlantı simgesi|bayt=177848|resim=88||düşen=Hava durumu,Bağlantı simgesi|true
+DERECE|16|eklendi=false|sığar=true
+ŞERİT|16|Mermer|var|öğe=15|fazla=0|çıkan=Hava durumu,Bağlantı simgesi|bayt=280504|resim=88||düşen=Hava durumu,Bağlantı simgesi|true
+DERECE|0|eklendi=false|sığar=true
+ŞERİT|0|Klasik|var|öğe=15|fazla=0|çıkan=Hava durumu|bayt=350949|resim=89||düşen=Hava durumu|true
+DERECE|1|eklendi=false|sığar=true
+ŞERİT|1|Modüler|yok|öğe=13|fazla=0|çıkan=Hava durumu|bayt=0|resim=0||düşen=Hava durumu|false
+DERECE|2|eklendi=true|sığar=false
+ŞERİT|2|Dev rakam|yok|öğe=6|fazla=1|çıkan=|bayt=0|resim=0||düşen=Pil,Yüklemesiz sayaç|false
+DERECE|3|eklendi=true|sığar=false
+ŞERİT|3|Halka|yok|öğe=13|fazla=1|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|4|eklendi=false|sığar=true
+ŞERİT|4|Minimal|var|öğe=13|fazla=0|çıkan=Hava durumu|bayt=217256|resim=79||düşen=Hava durumu|true
+DERECE|8|eklendi=false|sığar=true
+ŞERİT|8|Gradyan rakam|var|öğe=13|fazla=0|çıkan=Hava durumu|bayt=306249|resim=89||düşen=Hava durumu|true
+DERECE|103|eklendi=true|sığar=true
+ŞERİT|103|Dalgıç|var|öğe=13|fazla=0|çıkan=|bayt=162093|resim=71||düşen=|true
+DERECE|104|eklendi=false|sığar=true
+ŞERİT|104|Lüks altın|var|öğe=14|fazla=0|çıkan=Hava durumu|bayt=164238|resim=83||düşen=Hava durumu|true
+DERECE|105|eklendi=true|sığar=true
+ŞERİT|105|Pilot|var|öğe=13|fazla=0|çıkan=|bayt=156012|resim=71||düşen=|true
+DERECE|5|eklendi=true|sığar=true
+ŞERİT|5|Analog|var|öğe=10|fazla=0|çıkan=|bayt=255337|resim=70||düşen=|true
+DERECE|6|eklendi=false|sığar=true
+ŞERİT|6|Analog spor|yok|öğe=14|fazla=0|çıkan=Hava durumu,Bağlantı simgesi|bayt=0|resim=0||düşen=Hava durumu,Bağlantı simgesi|false
+DERECE|7|eklendi=false|sığar=true
+ŞERİT|7|Karma|var|öğe=15|fazla=0|çıkan=Hava durumu|bayt=302427|resim=94||düşen=Hava durumu|true
+DERECE|13|zaten
+ŞERİT|13|Canlı bulut|yok|öğe=13|fazla=1|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|10|zaten
+ŞERİT|10|Gökyüzü|yok|öğe=14|fazla=2|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|12|zaten
+ŞERİT|12|Hava kadranı|yok|öğe=13|fazla=1|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|11|zaten
+ŞERİT|11|Süper Hava|yok|öğe=15|fazla=3|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|9|zaten
+ŞERİT|9|Hava durumu|yok|öğe=13|fazla=1|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|106|eklendi=false|sığar=true
+ŞERİT|106|Hız göstergesi|var|öğe=14|fazla=0|çıkan=Hava durumu|bayt=163915|resim=64||düşen=Hava durumu|true
+DERECE|107|eklendi=false|sığar=true
+ŞERİT|107|Devir saati|var|öğe=14|fazla=0|çıkan=Hava durumu|bayt=160113|resim=64||düşen=Hava durumu|true
+DERECE|108|eklendi=false|sığar=true
+ŞERİT|108|Yarış|yok|öğe=14|fazla=0|çıkan=Hava durumu|bayt=0|resim=0||düşen=Hava durumu|false
+DERECE|109|eklendi=false|sığar=true
+ŞERİT|109|Gece sürüşü|yok|öğe=14|fazla=0|çıkan=Hava durumu|bayt=0|resim=0||düşen=Hava durumu|false
+DERECE|110|eklendi=false|sığar=true
+ŞERİT|110|Yakıt|var|öğe=15|fazla=0|çıkan=Hava durumu|bayt=258305|resim=101||düşen=Hava durumu|true
+DERECE|111|eklendi=false|sığar=true
+ŞERİT|111|Okyanus|var|öğe=15|fazla=0|çıkan=Hava durumu,Bağlantı simgesi|bayt=296715|resim=88||düşen=Hava durumu,Bağlantı simgesi|true
+DERECE|112|eklendi=false|sığar=true
+ŞERİT|112|Orman|var|öğe=15|fazla=0|çıkan=Hava durumu,Bağlantı simgesi|bayt=333612|resim=88||düşen=Hava durumu,Bağlantı simgesi|true
+DERECE|113|eklendi=false|sığar=true
+ŞERİT|113|Çöl|var|öğe=15|fazla=0|çıkan=Hava durumu,Bağlantı simgesi|bayt=303121|resim=88||düşen=Hava durumu,Bağlantı simgesi|true
+DERECE|114|eklendi=false|sığar=true
+ŞERİT|114|Karlı dağ|var|öğe=15|fazla=0|çıkan=Hava durumu,Bağlantı simgesi|bayt=312701|resim=88||düşen=Hava durumu,Bağlantı simgesi|true
+DERECE|14|eklendi=false|sığar=true
+ŞERİT|14|Kutup ışıkları|yok|öğe=14|fazla=0|çıkan=Hava durumu|bayt=0|resim=0||düşen=Hava durumu|false
+DERECE|15|eklendi=false|sığar=true
+ŞERİT|15|Gün batımı|var|öğe=15|fazla=0|çıkan=Hava durumu,Bağlantı simgesi|bayt=232903|resim=88||düşen=Hava durumu,Bağlantı simgesi|true
+DERECE|17|eklendi=false|sığar=true
+ŞERİT|17|Kozmos|var|öğe=15|fazla=0|çıkan=Hava durumu,Bağlantı simgesi|bayt=314103|resim=88||düşen=Hava durumu,Bağlantı simgesi|true
+DERECE|115|eklendi=false|sığar=true
+ŞERİT|115|Ay|var|öğe=15|fazla=0|çıkan=Hava durumu,Bağlantı simgesi|bayt=344358|resim=88|yumuşak küçültme 1|düşen=Hava durumu,Bağlantı simgesi|true
+DERECE|116|eklendi=false|sığar=true
+ŞERİT|116|Galaksi|var|öğe=15|fazla=0|çıkan=Hava durumu,Bağlantı simgesi|bayt=350702|resim=88|yumuşak küçültme 5|düşen=Hava durumu,Bağlantı simgesi|true
+DERECE|117|eklendi=false|sığar=true
+ŞERİT|117|Synthwave|var|öğe=15|fazla=0|çıkan=Hava durumu,Bağlantı simgesi|bayt=344911|resim=88|yumuşak küçültme 1|düşen=Hava durumu,Bağlantı simgesi|true
+DERECE|118|eklendi=false|sığar=true
+ŞERİT|118|Kağıt|var|öğe=15|fazla=0|çıkan=Hava durumu,Bağlantı simgesi|bayt=169559|resim=88||düşen=Hava durumu,Bağlantı simgesi|true
+DERECE|119|eklendi=false|sığar=true
+ŞERİT|119|Üst üste|var|öğe=15|fazla=0|çıkan=Hava durumu|bayt=243254|resim=99||düşen=Hava durumu|true
+DERECE|120|eklendi=true|sığar=true
+ŞERİT|120|İkiye bölünmüş|var|öğe=12|fazla=0|çıkan=|bayt=142735|resim=70||düşen=|true
+DERECE|121|eklendi=false|sığar=true
+ŞERİT|121|Cam kart|var|öğe=15|fazla=0|çıkan=Hava durumu,Bağlantı simgesi|bayt=283525|resim=88||düşen=Hava durumu,Bağlantı simgesi|true
+DERECE|122|eklendi=false|sığar=true
+ŞERİT|122|Pastel|var|öğe=15|fazla=0|çıkan=Hava durumu,Bağlantı simgesi|bayt=204850|resim=88||düşen=Hava durumu,Bağlantı simgesi|true
+DERECE|123|eklendi=false|sığar=true
+ŞERİT|123|Kontrast|var|öğe=15|fazla=0|çıkan=Hava durumu,Bağlantı simgesi|bayt=166165|resim=88||düşen=Hava durumu,Bağlantı simgesi|true
+DERECE|124|eklendi=false|sığar=true
+ŞERİT|124|Dikey şerit|var|öğe=15|fazla=0|çıkan=Hava durumu,Bağlantı simgesi|bayt=190771|resim=88||düşen=Hava durumu,Bağlantı simgesi|true
+DERECE|125|eklendi=false|sığar=true
+ŞERİT|125|Matris|var|öğe=14|fazla=0|çıkan=Hava durumu|bayt=345444|resim=90||düşen=Hava durumu|true
+DERECE|126|eklendi=true|sığar=true
+ŞERİT|126|Krem klasik|var|öğe=13|fazla=0|çıkan=|bayt=155812|resim=71||düşen=|true
+DERECE|127|eklendi=true|sığar=true
+ŞERİT|127|Beyaz minimal|var|öğe=13|fazla=0|çıkan=|bayt=115954|resim=71||düşen=|true
+DERECE|128|eklendi=true|sığar=true
+ŞERİT|128|Yeşil spor|var|öğe=13|fazla=0|çıkan=|bayt=149583|resim=71||düşen=|true
+DERECE|129|eklendi=true|sığar=true
+ŞERİT|129|Okyanus mavisi|var|öğe=13|fazla=0|çıkan=|bayt=157539|resim=71||düşen=|true
+DERECE|130|eklendi=true|sığar=true
+ŞERİT|130|Bauhaus|var|öğe=13|fazla=0|çıkan=|bayt=131131|resim=71||düşen=|true
+DERECE|131|eklendi=true|sığar=true
+ŞERİT|131|Gece mavisi|var|öğe=13|fazla=0|çıkan=|bayt=135704|resim=71||düşen=|true
+DERECE|132|eklendi=true|sığar=true
+ŞERİT|132|Bordo|var|öğe=13|fazla=0|çıkan=|bayt=150153|resim=71||düşen=|true
+DERECE|133|eklendi=true|sığar=true
+ŞERİT|133|Kırmızı yarış|var|öğe=13|fazla=0|çıkan=|bayt=169720|resim=71||düşen=|true
+DERECE|134|eklendi=true|sığar=true
+ŞERİT|134|Radar|var|öğe=11|fazla=0|çıkan=|bayt=167996|resim=53||düşen=|true
+DERECE|135|eklendi=false|sığar=true
+ŞERİT|135|Plaka|var|öğe=15|fazla=0|çıkan=Hava durumu,Bağlantı simgesi|bayt=162181|resim=88||düşen=Hava durumu,Bağlantı simgesi|true
+DERECE|136|eklendi=true|sığar=true
+ŞERİT|136|Klasik otomobil|var|öğe=13|fazla=0|çıkan=|bayt=155829|resim=71||düşen=|true
+DERECE|137|eklendi=true|sığar=false
+ŞERİT|137|Kontrol paneli|yok|öğe=14|fazla=1|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|138|eklendi=false|sığar=true
+ŞERİT|138|Vites|var|öğe=15|fazla=0|çıkan=Hava durumu,Bağlantı simgesi|bayt=209199|resim=88||düşen=Hava durumu,Bağlantı simgesi|true
+DERECE|139|eklendi=false|sığar=true
+ŞERİT|139|Karbon|yok|öğe=14|fazla=0|çıkan=Hava durumu|bayt=0|resim=0||düşen=Hava durumu|false
+DERECE|140|eklendi=false|sığar=true
+ŞERİT|140|Lavanta|var|öğe=15|fazla=0|çıkan=Hava durumu,Bağlantı simgesi|bayt=339642|resim=88||düşen=Hava durumu,Bağlantı simgesi|true
+DERECE|141|eklendi=false|sığar=true
+ŞERİT|141|Sonbahar|var|öğe=15|fazla=0|çıkan=Hava durumu,Bağlantı simgesi|bayt=343625|resim=88||düşen=Hava durumu,Bağlantı simgesi|true
+DERECE|142|eklendi=false|sığar=true
+ŞERİT|142|Kiraz çiçeği|var|öğe=15|fazla=0|çıkan=Hava durumu,Bağlantı simgesi|bayt=235217|resim=88||düşen=Hava durumu,Bağlantı simgesi|true
+DERECE|143|eklendi=false|sığar=true
+ŞERİT|143|Göl yansıması|var|öğe=15|fazla=0|çıkan=Hava durumu,Bağlantı simgesi|bayt=295496|resim=88||düşen=Hava durumu,Bağlantı simgesi|true
+DERECE|144|eklendi=false|sığar=true
+ŞERİT|144|Tropik|var|öğe=15|fazla=0|çıkan=Hava durumu,Bağlantı simgesi|bayt=320761|resim=88||düşen=Hava durumu,Bağlantı simgesi|true
+DERECE|145|eklendi=false|sığar=true
+ŞERİT|145|Kamp|var|öğe=15|fazla=0|çıkan=Hava durumu,Bağlantı simgesi|bayt=299985|resim=88||düşen=Hava durumu,Bağlantı simgesi|true
+DERECE|146|eklendi=false|sığar=true
+ŞERİT|146|Nebula|var|öğe=15|fazla=0|çıkan=Hava durumu,Bağlantı simgesi|bayt=352932|resim=88|yumuşak küçültme 6|düşen=Hava durumu,Bağlantı simgesi|true
+DERECE|147|eklendi=false|sığar=true
+ŞERİT|147|Satürn|var|öğe=15|fazla=0|çıkan=Hava durumu,Bağlantı simgesi|bayt=316017|resim=88||düşen=Hava durumu,Bağlantı simgesi|true
+DERECE|148|eklendi=false|sığar=true
+ŞERİT|148|Tutulma|yok|öğe=14|fazla=0|çıkan=Hava durumu|bayt=0|resim=0|yumuşak küçültme 5|düşen=Hava durumu|false
+DERECE|149|eklendi=false|sığar=true
+ŞERİT|149|Mars|var|öğe=15|fazla=0|çıkan=Hava durumu,Bağlantı simgesi|bayt=308895|resim=88||düşen=Hava durumu,Bağlantı simgesi|true
+DERECE|150|zaten
+ŞERİT|150|Hava minimal|yok|öğe=14|fazla=2|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|151|zaten
+ŞERİT|151|Hava şeridi|yok|öğe=14|fazla=2|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|152|zaten
+ŞERİT|152|Hava gece|yok|öğe=14|fazla=2|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|153|eklendi=true|sığar=false
+ŞERİT|153|Kronograf|yok|öğe=12|fazla=1|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|154|eklendi=true|sığar=true
+ŞERİT|154|Siyah seramik|var|öğe=13|fazla=0|çıkan=|bayt=174402|resim=71||düşen=|true
+DERECE|155|eklendi=true|sığar=true
+ŞERİT|155|Vintage yeşil|var|öğe=13|fazla=0|çıkan=|bayt=201147|resim=71||düşen=|true
+DERECE|156|eklendi=true|sığar=true
+ŞERİT|156|İskelet|var|öğe=11|fazla=0|çıkan=|bayt=157144|resim=54||düşen=|true
+DERECE|157|eklendi=true|sığar=true
+ŞERİT|157|Pusula|var|öğe=11|fazla=0|çıkan=|bayt=160313|resim=54||düşen=|true
+DERECE|158|zaten
+ŞERİT|158|Hava analog|yok|öğe=13|fazla=1|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|159|zaten
+ŞERİT|159|Hava kartları|yok|öğe=14|fazla=2|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|160|zaten
+ŞERİT|160|Cam pencere|yok|öğe=14|fazla=2|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|161|zaten
+ŞERİT|161|Dev sıcaklık|yok|öğe=14|fazla=2|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|162|zaten
+ŞERİT|162|Hava neon|yok|öğe=14|fazla=2|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|163|zaten
+ŞERİT|163|Hava paneli|yok|öğe=14|fazla=2|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|164|zaten
+ŞERİT|164|Çayır|yok|öğe=15|fazla=3|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|165|zaten
+ŞERİT|165|Dişli hava|yok|öğe=15|fazla=3|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|166|zaten
+ŞERİT|166|Renkli tahmin|yok|öğe=15|fazla=3|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|167|zaten
+ŞERİT|167|Modüler|yok|öğe=15|fazla=4|çıkan=|bayt=0|resim=0||düşen=Bağlantı simgesi,Yüklemesiz sayaç|false
+DERECE|168|eklendi=false|sığar=false
+ŞERİT|168|Aktivite|yok|öğe=15|fazla=2|çıkan=|bayt=0|resim=0||düşen=Hava durumu,Yüklemesiz sayaç|false
+DERECE|169|eklendi=false|sığar=true
+ŞERİT|169|Kaliforniya|var|öğe=11|fazla=0|çıkan=Hava durumu|bayt=174188|resim=82||düşen=Hava durumu|true
+DERECE|170|zaten
+ŞERİT|170|Yardımcı|yok|öğe=10|fazla=1|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|171|eklendi=true|sığar=false
+ŞERİT|171|Dev sayılar|yok|öğe=7|fazla=1|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|172|zaten
+ŞERİT|172|Harita|yok|öğe=12|fazla=1|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|173|zaten
+ŞERİT|173|İnfograf|yok|öğe=10|fazla=1|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|174|zaten
+ŞERİT|174|Modüler ikili|yok|öğe=14|fazla=2|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|175|zaten
+ŞERİT|175|Meridyen|var|öğe=12|fazla=0|çıkan=|bayt=157021|resim=95||düşen=|true
+DERECE|176|eklendi=false|sığar=true
+ŞERİT|176|Metropol|var|öğe=11|fazla=0|çıkan=Hava durumu|bayt=183094|resim=82||düşen=Hava durumu|true
+DERECE|177|eklendi=false|sığar=true
+ŞERİT|177|Tipograf|var|öğe=11|fazla=0|çıkan=Hava durumu|bayt=174317|resim=82||düşen=Hava durumu|true
+DERECE|179|eklendi=false|sığar=true
+ŞERİT|179|Basit|var|öğe=11|fazla=0|çıkan=Hava durumu|bayt=157077|resim=82||düşen=Hava durumu|true
+DERECE|180|eklendi=true|sığar=true
+ŞERİT|180|Çizgiler|var|öğe=8|fazla=0|çıkan=|bayt=124395|resim=53||düşen=|true
+DERECE|181|eklendi=false|sığar=true
+ŞERİT|181|Gradyan|var|öğe=11|fazla=0|çıkan=Hava durumu|bayt=208602|resim=82||düşen=Hava durumu|true
+DERECE|182|eklendi=false|sığar=true
+ŞERİT|182|Palet|var|öğe=13|fazla=0|çıkan=Hava durumu|bayt=270160|resim=89||düşen=Hava durumu|true
+DERECE|183|eklendi=false|sığar=true
+ŞERİT|183|Ay evresi|var|öğe=13|fazla=0|çıkan=Hava durumu|bayt=168611|resim=89||düşen=Hava durumu|true
+DERECE|184|eklendi=false|sığar=true
+ŞERİT|184|Güneş grafiği|var|öğe=13|fazla=0|çıkan=Hava durumu|bayt=168707|resim=89||düşen=Hava durumu|true
+DERECE|185|eklendi=true|sığar=true
+ŞERİT|185|Çok büyük|var|öğe=10|fazla=0|çıkan=|bayt=221293|resim=60||düşen=|true
+DERECE|186|zaten
+ŞERİT|186|Köşeli klasik|yok|öğe=12|fazla=1|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|187|zaten
+ŞERİT|187|Modüler Ultra|var|öğe=15|fazla=0|çıkan=Bağlantı simgesi|bayt=207069|resim=96||düşen=Bağlantı simgesi|true
+DERECE|188|zaten
+ŞERİT|188|Yol bulucu|var|öğe=13|fazla=0|çıkan=|bayt=161909|resim=82||düşen=|true
+DERECE|189|eklendi=false|sığar=true
+ŞERİT|189|Kaşif|var|öğe=11|fazla=0|çıkan=Hava durumu|bayt=154247|resim=82||düşen=Hava durumu|true
+DERECE|190|eklendi=true|sığar=false
+ŞERİT|190|Aktivite dijital|yok|öğe=12|fazla=1|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|191|eklendi=false|sığar=true
+ŞERİT|191|Kaleydoskop|var|öğe=13|fazla=0|çıkan=|bayt=284482|resim=89||düşen=Hava durumu|true
+DERECE|192|eklendi=false|sığar=true
+ŞERİT|192|Gradyan dijital|var|öğe=12|fazla=0|çıkan=Hava durumu|bayt=266183|resim=77||düşen=Hava durumu|true
+DERECE|193|eklendi=false|sığar=true
+ŞERİT|193|Spor turuncu|var|öğe=15|fazla=0|çıkan=Hava durumu|bayt=343333|resim=97|yumuşak küçültme 8|düşen=Hava durumu|true
+DERECE|194|eklendi=false|sığar=true
+ŞERİT|194|Macera|var|öğe=13|fazla=0|çıkan=Hava durumu|bayt=171233|resim=56||düşen=Hava durumu|true
+DERECE|195|zaten
+ŞERİT|195|Rota|yok|öğe=13|fazla=1|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|196|zaten
+ŞERİT|196|Fotoğraflı hava|yok|öğe=13|fazla=1|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|197|eklendi=false|sığar=true
+ŞERİT|197|Gece kırmızı|var|öğe=13|fazla=0|çıkan=Hava durumu|bayt=216474|resim=89||düşen=Hava durumu|true
+DERECE|198|eklendi=false|sığar=true
+ŞERİT|198|Boş tuval|var|öğe=14|fazla=0|çıkan=Hava durumu|bayt=188526|resim=88||düşen=Hava durumu|true
+DERECE|199|eklendi=true|sığar=true
+ŞERİT|199|Ay takvimi|var|öğe=10|fazla=0|çıkan=|bayt=173393|resim=60||düşen=|true
+DERECE|200|eklendi=true|sığar=true
+ŞERİT|200|Rüzgâr pusulası|var|öğe=8|fazla=0|çıkan=|bayt=125415|resim=53||düşen=|true
+DERECE|201|zaten
+ŞERİT|201|Ultra mavi|yok|öğe=13|fazla=1|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|202|eklendi=false|sığar=true
+ŞERİT|202|Modüler mavi|var|öğe=13|fazla=0|çıkan=Hava durumu|bayt=264796|resim=92||düşen=Hava durumu|true
+DERECE|203|eklendi=true|sığar=true
+ŞERİT|203|GT klasik|var|öğe=10|fazla=0|çıkan=|bayt=167658|resim=52||düşen=|true
+DERECE|204|eklendi=true|sığar=false
+ŞERİT|204|Renkli saat|yok|öğe=12|fazla=1|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|205|eklendi=true|sığar=false
+ŞERİT|205|Aktif halkalar|yok|öğe=13|fazla=1|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|206|eklendi=false|sığar=true
+ŞERİT|206|Koşu|var|öğe=13|fazla=0|çıkan=Hava durumu|bayt=252487|resim=66||düşen=Hava durumu|true
+DERECE|207|eklendi=false|sığar=true
+ŞERİT|207|Bilgi panosu|var|öğe=14|fazla=0|çıkan=Hava durumu|bayt=218978|resim=78||düşen=Hava durumu|true
+DERECE|208|zaten
+ŞERİT|208|Galaxy klasik|var|öğe=13|fazla=0|çıkan=|bayt=177058|resim=102||düşen=|true
+DERECE|209|eklendi=true|sığar=false
+ŞERİT|209|Büyük rakamlar|yok|öğe=8|fazla=1|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|210|eklendi=true|sığar=true
+ŞERİT|210|Basit analog|var|öğe=10|fazla=0|çıkan=|bayt=133251|resim=70||düşen=|true
+DERECE|211|eklendi=false|sığar=true
+ŞERİT|211|Taktik|var|öğe=13|fazla=0|çıkan=Hava durumu|bayt=156963|resim=76||düşen=Hava durumu|true
+DERECE|212|eklendi=true|sığar=true
+ŞERİT|212|Fenix analog|var|öğe=9|fazla=0|çıkan=|bayt=128316|resim=52||düşen=|true
+DERECE|213|eklendi=false|sığar=true
+ŞERİT|213|Veri ekranı|var|öğe=14|fazla=0|çıkan=Hava durumu|bayt=179532|resim=78||düşen=Hava durumu|true
+DERECE|214|zaten
+ŞERİT|214|GTS dijital|yok|öğe=11|fazla=1|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|215|eklendi=false|sığar=true
+ŞERİT|215|Neon çizgi|var|öğe=15|fazla=0|çıkan=Hava durumu|bayt=337460|resim=97||düşen=Hava durumu|true
+DERECE|216|eklendi=true|sığar=true
+ŞERİT|216|Altın analog|var|öğe=10|fazla=0|çıkan=|bayt=165746|resim=60||düşen=|true
+DERECE|217|eklendi=true|sığar=false
+ŞERİT|217|Mi bant|yok|öğe=12|fazla=1|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|218|zaten
+ŞERİT|218|Kartlar|yok|öğe=13|fazla=1|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|219|eklendi=true|sığar=true
+ŞERİT|219|Renk blokları|var|öğe=11|fazla=0|çıkan=|bayt=162274|resim=66||düşen=|true
+DERECE|220|eklendi=false|sığar=true
+ŞERİT|220|Sense|var|öğe=14|fazla=0|çıkan=Hava durumu|bayt=141566|resim=67||düşen=Hava durumu|true
+DERECE|221|eklendi=false|sığar=true
+ŞERİT|221|Pastel|var|öğe=15|fazla=0|çıkan=Hava durumu|bayt=185150|resim=90||düşen=Hava durumu|true
+DERECE|222|eklendi=false|sığar=true
+ŞERİT|222|Yıldızlı gece|var|öğe=15|fazla=0|çıkan=Hava durumu|bayt=301909|resim=78||düşen=Hava durumu|true
+DERECE|223|zaten
+ŞERİT|223|Gün batımı|yok|öğe=15|fazla=3|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|224|eklendi=true|sığar=true
+ŞERİT|224|Kristal|var|öğe=10|fazla=0|çıkan=|bayt=195303|resim=70||düşen=|true
+DERECE|225|eklendi=false|sığar=true
+ŞERİT|225|Nebula|var|öğe=15|fazla=0|çıkan=Hava durumu,Bağlantı simgesi|bayt=354839|resim=88|yumuşak küçültme 6|düşen=Hava durumu,Bağlantı simgesi|true
+DERECE|226|eklendi=true|sığar=true
+ŞERİT|226|Pro kronograf|var|öğe=9|fazla=0|çıkan=|bayt=172501|resim=62||düşen=|true
+DERECE|227|zaten
+ŞERİT|227|Okyanus|yok|öğe=15|fazla=3|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|228|eklendi=false|sığar=true
+ŞERİT|228|Dağ zirvesi|var|öğe=15|fazla=0|çıkan=Hava durumu,Bağlantı simgesi|bayt=235375|resim=87||düşen=Hava durumu,Bağlantı simgesi|true
+DERECE|229|eklendi=false|sığar=true
+ŞERİT|229|Kamuflaj|yok|öğe=13|fazla=0|çıkan=Hava durumu|bayt=0|resim=0||düşen=Hava durumu|false
+DERECE|230|eklendi=true|sığar=true
+ŞERİT|230|Pusula Pro|var|öğe=10|fazla=0|çıkan=|bayt=167346|resim=64||düşen=|true
+DERECE|231|eklendi=false|sığar=true
+ŞERİT|231|Aurora|var|öğe=15|fazla=0|çıkan=Hava durumu|bayt=340883|resim=78|yumuşak küçültme 1|düşen=Hava durumu|true
+DERECE|232|eklendi=false|sığar=true
+ŞERİT|232|Karbon|var|öğe=15|fazla=0|çıkan=Hava durumu|bayt=295262|resim=98|yumuşak küçültme 10|düşen=Hava durumu|true
+DERECE|233|eklendi=false|sığar=true
+ŞERİT|233|Holografik|var|öğe=15|fazla=0|çıkan=Hava durumu,Bağlantı simgesi|bayt=344984|resim=88||düşen=Hava durumu,Bağlantı simgesi|true
+DERECE|234|eklendi=false|sığar=true
+ŞERİT|234|Gezegen|yok|öğe=13|fazla=0|çıkan=Hava durumu|bayt=0|resim=0||düşen=Hava durumu|false
+DERECE|235|eklendi=false|sığar=true
+ŞERİT|235|Bahar|yok|öğe=14|fazla=0|çıkan=Hava durumu|bayt=0|resim=0||düşen=Hava durumu|false
+DERECE|236|eklendi=false|sığar=true
+ŞERİT|236|Piksel|var|öğe=15|fazla=0|çıkan=Hava durumu,Bağlantı simgesi|bayt=160308|resim=88||düşen=Hava durumu,Bağlantı simgesi|true
+DERECE|237|eklendi=false|sığar=true
+ŞERİT|237|Orman|var|öğe=15|fazla=0|çıkan=Hava durumu|bayt=205320|resim=78||düşen=Hava durumu|true
+DERECE|238|eklendi=false|sığar=true
+ŞERİT|238|Baloncuk|var|öğe=15|fazla=0|çıkan=Hava durumu,Bağlantı simgesi|bayt=249861|resim=88||düşen=Hava durumu,Bağlantı simgesi|true
+DERECE|239|eklendi=false|sığar=true
+ŞERİT|239|Zen|yok|öğe=14|fazla=0|çıkan=Hava durumu|bayt=0|resim=0||düşen=Hava durumu|false
+DERECE|240|eklendi=false|sığar=true
+ŞERİT|240|Gökkuşağı çentik|var|öğe=13|fazla=0|çıkan=Hava durumu|bayt=159235|resim=81||düşen=Hava durumu|true
+DERECE|241|eklendi=true|sığar=false
+ŞERİT|241|Kontrol paneli|yok|öğe=15|fazla=1|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|242|eklendi=false|sığar=true
+ŞERİT|242|Akıllı yığın|var|öğe=15|fazla=0|çıkan=Hava durumu|bayt=268287|resim=108||düşen=Hava durumu|true
+DERECE|243|eklendi=false|sığar=true
+ŞERİT|243|Takvimli yığın|var|öğe=13|fazla=0|çıkan=Hava durumu|bayt=219521|resim=89||düşen=Hava durumu|true
+DERECE|244|eklendi=true|sığar=true
+ŞERİT|244|Kalp ritmi|var|öğe=8|fazla=0|çıkan=|bayt=167531|resim=47||düşen=|true
+DERECE|245|zaten
+ŞERİT|245|Modüler sade|yok|öğe=13|fazla=1|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|246|zaten
+ŞERİT|246|İnfograf modüler|yok|öğe=13|fazla=1|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|247|zaten
+ŞERİT|247|Gün batımı modüler|var|öğe=13|fazla=0|çıkan=|bayt=227759|resim=67||düşen=|true
+DERECE|248|zaten
+ŞERİT|248|Hava şeridi|yok|öğe=12|fazla=1|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|249|zaten
+ŞERİT|249|Halka sayaçları|yok|öğe=14|fazla=2|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|250|zaten
+ŞERİT|250|Güneşli hava|var|öğe=14|fazla=0|çıkan=|bayt=212192|resim=79||düşen=|true
+DERECE|251|zaten
+ŞERİT|251|Sade melez|var|öğe=15|fazla=0|çıkan=Bağlantı simgesi|bayt=183241|resim=103||düşen=Bağlantı simgesi|true
+DERECE|252|eklendi=true|sığar=false
+ŞERİT|252|Turuncu nabız|yok|öğe=11|fazla=1|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|253|zaten
+ŞERİT|253|Turuncu pusula|var|öğe=13|fazla=0|çıkan=|bayt=232480|resim=95||düşen=|true
+DERECE|254|zaten
+ŞERİT|254|Ultra modüler pusula|var|öğe=15|fazla=0|çıkan=|bayt=220707|resim=104||düşen=|true
+DERECE|255|zaten
+ŞERİT|255|Dağ manzarası|yok|öğe=11|fazla=1|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|256|eklendi=false|sığar=false
+ŞERİT|256|Etkinlik paneli|yok|öğe=15|fazla=3|çıkan=|bayt=0|resim=0||düşen=Hava durumu,Yüklemesiz sayaç|false
+DERECE|257|zaten
+ŞERİT|257|Tek kart hava|yok|öğe=13|fazla=1|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|258|zaten
+ŞERİT|258|İnfograf ajanda|yok|öğe=12|fazla=1|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|259|zaten
+ŞERİT|259|İnfograf analog|yok|öğe=14|fazla=2|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|260|zaten
+ŞERİT|260|Galata gecesi|yok|öğe=11|fazla=1|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|261|zaten
+ŞERİT|261|Fiorino|yok|öğe=13|fazla=1|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|262|zaten
+ŞERİT|262|Turuncu çift pil|yok|öğe=11|fazla=1|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|263|zaten
+ŞERİT|263|Mavi halka hava|yok|öğe=14|fazla=2|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|264|eklendi=false|sığar=true
+ŞERİT|264|Nabız ve halkalar|yok|öğe=13|fazla=0|çıkan=Hava durumu,Bağlantı simgesi|bayt=0|resim=0||düşen=Hava durumu,Bağlantı simgesi|false
+DERECE|265|eklendi=true|sığar=true
+ŞERİT|265|Analog takvim|var|öğe=8|fazla=0|çıkan=|bayt=146221|resim=53||düşen=|true
+DERECE|266|zaten
+ŞERİT|266|Haftalık ajanda|var|öğe=9|fazla=0|çıkan=|bayt=251345|resim=80||düşen=|true
+DERECE|267|eklendi=true|sığar=true
+ŞERİT|267|Birlik ışıkları|var|öğe=8|fazla=0|çıkan=|bayt=263990|resim=53||düşen=|true
+DERECE|268|zaten
+ŞERİT|268|İnfograf canlı|var|öğe=15|fazla=0|çıkan=|bayt=222277|resim=106||düşen=|true
+DERECE|269|zaten
+ŞERİT|269|Modüler hava grafiği|yok|öğe=13|fazla=1|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|270|zaten
+ŞERİT|270|Modüler ajanda|yok|öğe=13|fazla=1|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|271|zaten
+ŞERİT|271|Meşhur yer|yok|öğe=11|fazla=1|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|272|zaten
+ŞERİT|272|Meşhur yer büyük|yok|öğe=11|fazla=1|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|273|zaten
+ŞERİT|273|Hava kartı ve halkalar|yok|öğe=13|fazla=1|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|274|eklendi=false|sığar=true
+ŞERİT|274|Rakamlı melez|yok|öğe=13|fazla=0|çıkan=Hava durumu,Bağlantı simgesi|bayt=0|resim=0||düşen=Hava durumu,Bağlantı simgesi|false
+DERECE|275|eklendi=true|sığar=true
+ŞERİT|275|Analog ve saatlik yağış|var|öğe=10|fazla=0|çıkan=|bayt=181875|resim=70||düşen=|true
+DERECE|276|zaten
+ŞERİT|276|Büyük saat ve güneş|var|öğe=12|fazla=0|çıkan=|bayt=161337|resim=72||düşen=|true
+DERECE|277|zaten
+ŞERİT|277|Hava kartı ve değerler|var|öğe=12|fazla=0|çıkan=|bayt=167349|resim=72||düşen=|true
+DERECE|278|zaten
+ŞERİT|278|Halkalar ve değerler|yok|öğe=15|fazla=3|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|279|zaten
+ŞERİT|279|Hava ve 3 gün|var|öğe=14|fazla=0|çıkan=|bayt=229850|resim=93||düşen=|true
+DERECE|280|zaten
+ŞERİT|280|Takvim yaprağı|yok|öğe=9|fazla=1|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|281|zaten
+ŞERİT|281|Modüler kutular|yok|öğe=12|fazla=1|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|282|zaten
+ŞERİT|282|Klasik analog|yok|öğe=10|fazla=1|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|283|zaten
+ŞERİT|283|Hava odaklı|var|öğe=12|fazla=0|çıkan=|bayt=325929|resim=91||düşen=|true
+DERECE|284|eklendi=true|sığar=false
+ŞERİT|284|Aktivite halkaları|yok|öğe=9|fazla=1|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|285|zaten
+ŞERİT|285|Fotoğraf ve saat|var|öğe=14|fazla=0|çıkan=|bayt=149255|resim=77||düşen=|true
+DERECE|286|eklendi=false|sığar=false
+ŞERİT|286|Veri bulucu (deneme)|yok|öğe=12|fazla=1|çıkan=|bayt=0|resim=0||düşen=Hava durumu,Yüklemesiz sayaç|false
+DERECE|287|eklendi=false|sığar=false
+ŞERİT|287|Veri bulucu 2 (deneme)|yok|öğe=12|fazla=1|çıkan=|bayt=0|resim=0||düşen=Hava durumu,Yüklemesiz sayaç|false
+DERECE|288|eklendi=false|sığar=false
+ŞERİT|288|Veri bulucu 3 (deneme)|yok|öğe=12|fazla=1|çıkan=|bayt=0|resim=0||düşen=Hava durumu,Yüklemesiz sayaç|false
+DERECE|289|eklendi=false|sığar=false
+ŞERİT|289|Veri bulucu 4 (deneme)|yok|öğe=12|fazla=1|çıkan=|bayt=0|resim=0||düşen=Hava durumu,Yüklemesiz sayaç|false
+DERECE|290|eklendi=false|sığar=false
+ŞERİT|290|Veri bulucu 5 (deneme)|yok|öğe=12|fazla=1|çıkan=|bayt=0|resim=0||düşen=Hava durumu,Yüklemesiz sayaç|false
+DERECE|291|zaten
+ŞERİT|291|Sağlık panosu|yok|öğe=13|fazla=2|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|292|eklendi=false|sığar=true
+ŞERİT|292|Kalp ritmi|var|öğe=11|fazla=0|çıkan=Hava durumu|bayt=130110|resim=67||düşen=Hava durumu|true
+DERECE|293|eklendi=false|sığar=true
+ŞERİT|293|Dört halka|var|öğe=15|fazla=0|çıkan=Hava durumu|bayt=316591|resim=89||düşen=Hava durumu|true
+DERECE|294|eklendi=false|sığar=true
+ŞERİT|294|Sağlık şeridi|var|öğe=12|fazla=0|çıkan=Hava durumu|bayt=142349|resim=64||düşen=Hava durumu|true
+DERECE|295|eklendi=true|sığar=true
+ŞERİT|295|Analog sağlık|var|öğe=9|fazla=0|çıkan=|bayt=101321|resim=39||düşen=|true
+DERECE|296|eklendi=true|sığar=true
+ŞERİT|296|Stres ölçer|var|öğe=10|fazla=0|çıkan=|bayt=137108|resim=67||düşen=|true
+DERECE|297|zaten
+ŞERİT|297|İnce çizgi|var|öğe=13|fazla=0|çıkan=|bayt=156900|resim=95||düşen=|true
+DERECE|298|zaten
+ŞERİT|298|Pil halkası|yok|öğe=11|fazla=1|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|299|zaten
+ŞERİT|299|Büyük tarih|yok|öğe=9|fazla=1|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|300|zaten
+ŞERİT|300|Dört köşe|yok|öğe=11|fazla=1|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|301|zaten
+ŞERİT|301|Dikey bilgiler|var|öğe=13|fazla=0|çıkan=|bayt=189635|resim=66||düşen=|true
+DERECE|302|eklendi=true|sığar=true
+ŞERİT|302|Turuncu analog|var|öğe=7|fazla=0|çıkan=|bayt=108099|resim=46||düşen=|true
+DERECE|303|zaten
+ŞERİT|303|Hava ve 3 halka|var|öğe=14|fazla=0|çıkan=|bayt=298804|resim=104||düşen=|true
+DERECE|304|zaten
+ŞERİT|304|Güneş saati|var|öğe=12|fazla=0|çıkan=|bayt=144466|resim=76||düşen=|true
+DERECE|305|zaten
+ŞERİT|305|Hava merkezi|var|öğe=13|fazla=0|çıkan=|bayt=140690|resim=69||düşen=|true
+DERECE|306|zaten
+ŞERİT|306|Saat ve hava yarım|var|öğe=14|fazla=0|çıkan=|bayt=206941|resim=93||düşen=|true
+DERECE|307|zaten
+ŞERİT|307|Analog hava|var|öğe=10|fazla=0|çıkan=|bayt=114643|resim=59||düşen=|true
+DERECE|308|zaten
+ŞERİT|308|Sıcaklık dev|yok|öğe=11|fazla=1|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|309|zaten
+ŞERİT|309|Hava ve gün kartı|var|öğe=14|fazla=0|çıkan=|bayt=236007|resim=104||düşen=|true
+DERECE|310|zaten
+ŞERİT|310|Gece havası|var|öğe=14|fazla=0|çıkan=|bayt=138982|resim=70||düşen=|true
+DERECE|311|zaten
+ŞERİT|311|Hava şeritli dijital|yok|öğe=13|fazla=1|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|312|zaten
+ŞERİT|312|Yağmurlu gün|var|öğe=15|fazla=0|çıkan=|bayt=142027|resim=71||düşen=|true
+DERECE|313|zaten
+ŞERİT|313|Hava pusulası|var|öğe=11|fazla=0|çıkan=|bayt=132797|resim=61||düşen=|true
+DERECE|314|zaten
+ŞERİT|314|Pastel hava|var|öğe=14|fazla=0|çıkan=|bayt=195983|resim=93||düşen=|true
+DERECE|315|zaten
+ŞERİT|315|Sıcaklık halkası|var|öğe=13|fazla=0|çıkan=|bayt=152234|resim=69||düşen=|true
+DERECE|316|zaten
+ŞERİT|316|Hava ve sağlık|var|öğe=14|fazla=0|çıkan=|bayt=145252|resim=78||düşen=|true
+DERECE|317|zaten
+ŞERİT|317|Dakika çizgileri|var|öğe=13|fazla=0|çıkan=|bayt=183616|resim=87||düşen=|true
+DERECE|318|eklendi=true|sığar=true
+ŞERİT|318|Yeşil analog spor|var|öğe=6|fazla=0|çıkan=|bayt=104816|resim=40||düşen=|true
+DERECE|319|eklendi=true|sığar=true
+ŞERİT|319|Tam rakamlı analog|var|öğe=5|fazla=0|çıkan=|bayt=96327|resim=30||düşen=|true
+DERECE|320|eklendi=true|sığar=true
+ŞERİT|320|Bayrak kırmızısı|var|öğe=9|fazla=0|çıkan=|bayt=131733|resim=54||düşen=|true
+DERECE|321|zaten
+ŞERİT|321|Üst üste bilgi|var|öğe=13|fazla=0|çıkan=|bayt=150870|resim=75||düşen=|true
+DERECE|322|zaten
+ŞERİT|322|Kompakt modüler|yok|öğe=15|fazla=2|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|323|zaten
+ŞERİT|323|İnfograf köşe|yok|öğe=11|fazla=1|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|324|eklendi=true|sığar=true
+ŞERİT|324|Kaliforniya krem|var|öğe=5|fazla=0|çıkan=|bayt=97568|resim=30||düşen=|true
+DERECE|325|zaten
+ŞERİT|325|Faydalı|var|öğe=11|fazla=0|çıkan=|bayt=139657|resim=79||düşen=|true
+DERECE|326|zaten
+ŞERİT|326|Meridyen ak|var|öğe=11|fazla=0|çıkan=|bayt=198129|resim=75||düşen=|true
+DERECE|327|zaten
+ŞERİT|327|Yol bulucu turuncu|var|öğe=12|fazla=0|çıkan=|bayt=157401|resim=76||düşen=|true
+DERECE|328|eklendi=true|sığar=true
+ŞERİT|328|Güneş eğrisi|var|öğe=7|fazla=0|çıkan=|bayt=101700|resim=37||düşen=|true
+DERECE|329|eklendi=true|sığar=true
+ŞERİT|329|Tipografi|var|öğe=5|fazla=0|çıkan=|bayt=88018|resim=30||düşen=|true
+DERECE|330|eklendi=true|sığar=true
+ŞERİT|330|İkili rakam|var|öğe=6|fazla=0|çıkan=|bayt=179941|resim=46||düşen=|true
+DERECE|331|zaten
+ŞERİT|331|Aktivite dijital yeni|yok|öğe=12|fazla=1|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|332|eklendi=true|sığar=true
+ŞERİT|332|Kronograf pro|var|öğe=7|fazla=0|çıkan=|bayt=131344|resim=50||düşen=|true
+DERECE|333|eklendi=true|sığar=true
+ŞERİT|333|Basit siyah|var|öğe=7|fazla=0|çıkan=|bayt=110189|resim=47||düşen=|true
+DERECE|334|zaten
+ŞERİT|334|Modüler ikili yeni|yok|öğe=14|fazla=1|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|335|zaten
+ŞERİT|335|Ultra modüler yeni|yok|öğe=12|fazla=1|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|336|eklendi=true|sığar=true
+ŞERİT|336|Renk paleti|var|öğe=5|fazla=0|çıkan=|bayt=81334|resim=29||düşen=|true
+DERECE|337|eklendi=true|sığar=true
+ŞERİT|337|Kontur|var|öğe=5|fazla=0|çıkan=|bayt=96499|resim=30||düşen=|true
+DERECE|338|zaten
+ŞERİT|338|Gradyan mor mavi|var|öğe=13|fazla=0|çıkan=|bayt=146681|resim=86||düşen=|true
+DERECE|339|eklendi=true|sığar=true
+ŞERİT|339|Metropol krem|var|öğe=5|fazla=0|çıkan=|bayt=102074|resim=30||düşen=|true
+DERECE|340|eklendi=true|sığar=false
+ŞERİT|340|Aktivite analog yeni|yok|öğe=4|fazla=1|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|341|eklendi=true|sığar=true
+ŞERİT|341|Sayı ölçüsü|var|öğe=9|fazla=0|çıkan=|bayt=163633|resim=64||düşen=|true
+DERECE|342|eklendi=true|sığar=true
+ŞERİT|342|Kronograf siyah|var|öğe=6|fazla=0|çıkan=|bayt=108677|resim=40||düşen=|true
+DERECE|343|zaten
+ŞERİT|343|Saydam modüler|var|öğe=14|fazla=0|çıkan=|bayt=173623|resim=76||düşen=|true
+DERECE|344|zaten
+ŞERİT|344|Saat odası|var|öğe=13|fazla=0|çıkan=|bayt=138228|resim=79||düşen=|true
+DERECE|345|zaten
+ŞERİT|345|Tam ekran saat|yok|öğe=7|fazla=1|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|346|zaten
+ŞERİT|346|Ufuk|var|öğe=13|fazla=0|çıkan=|bayt=260268|resim=88||düşen=|true
+DERECE|347|zaten
+ŞERİT|347|Dört köşe infograf dijital|yok|öğe=13|fazla=2|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|348|eklendi=true|sığar=true
+ŞERİT|348|Zümrüt|var|öğe=5|fazla=0|çıkan=|bayt=202009|resim=30||düşen=|true
+DERECE|349|zaten
+ŞERİT|349|Modüler büyük saat|yok|öğe=12|fazla=1|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|350|eklendi=true|sığar=true
+ŞERİT|350|Nokta kadran|var|öğe=5|fazla=0|çıkan=|bayt=82071|resim=29||düşen=|true
+DERECE|351|zaten
+ŞERİT|351|Su altı|var|öğe=10|fazla=0|çıkan=|bayt=119667|resim=69||düşen=|true
+DERECE|352|zaten
+ŞERİT|352|Büyük tarih modüler|yok|öğe=11|fazla=1|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|353|eklendi=true|sığar=true
+ŞERİT|353|Siyah beyaz|var|öğe=5|fazla=0|çıkan=|bayt=99540|resim=30||düşen=|true
+DERECE|354|zaten
+ŞERİT|354|Hava modüler|yok|öğe=11|fazla=1|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|355|eklendi=true|sığar=true
+ŞERİT|355|Mavi ve turuncu|var|öğe=5|fazla=0|çıkan=|bayt=111781|resim=30||düşen=|true
+DERECE|356|eklendi=true|sığar=true
+ŞERİT|356|Gece modu analog|var|öğe=7|fazla=0|çıkan=|bayt=96414|resim=46||düşen=|true
+DERECE|357|eklendi=false|sığar=true
+ŞERİT|357|Dijital ve halkalar|var|öğe=15|fazla=0|çıkan=Hava durumu|bayt=330134|resim=108||düşen=Hava durumu|true
+DERECE|358|eklendi=true|sığar=true
+ŞERİT|358|Gök mavisi analog|var|öğe=5|fazla=0|çıkan=|bayt=102179|resim=30||düşen=|true
+DERECE|359|zaten
+ŞERİT|359|Sade modüler|var|öğe=15|fazla=0|çıkan=|bayt=184433|resim=86||düşen=|true
+DERECE|360|eklendi=true|sığar=true
+ŞERİT|360|Şampanya|var|öğe=5|fazla=0|çıkan=|bayt=214105|resim=30||düşen=|true
+DERECE|361|eklendi=false|sığar=true
+ŞERİT|361|Nabız modüler|var|öğe=12|fazla=0|çıkan=Hava durumu|bayt=161245|resim=74||düşen=Hava durumu|true
+DERECE|362|zaten
+ŞERİT|362|Dikey çizgiler|var|öğe=13|fazla=0|çıkan=|bayt=180696|resim=87||düşen=|true
+DERECE|363|eklendi=true|sığar=true
+ŞERİT|363|Gül altın|var|öğe=7|fazla=0|çıkan=|bayt=218836|resim=47||düşen=|true
+DERECE|364|zaten
+ŞERİT|364|Gece kuşu|var|öğe=12|fazla=0|çıkan=|bayt=255037|resim=76||düşen=|true
+DERECE|365|zaten
+ŞERİT|365|İnfograf modüler büyük|yok|öğe=14|fazla=3|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|366|eklendi=true|sığar=true
+ŞERİT|366|Beyaz rakamlı siyah|var|öğe=5|fazla=0|çıkan=|bayt=97328|resim=30||düşen=|true
+DERECE|367|zaten
+ŞERİT|367|Turkuaz modüler|yok|öğe=11|fazla=1|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|368|eklendi=true|sığar=true
+ŞERİT|368|Tam daire halka|var|öğe=7|fazla=0|çıkan=|bayt=315999|resim=51||düşen=|true
+DERECE|369|zaten
+ŞERİT|369|Sabah kahvesi|yok|öğe=11|fazla=1|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|370|zaten
+ŞERİT|370|Kırmızı modüler|yok|öğe=11|fazla=1|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|371|eklendi=true|sığar=true
+ŞERİT|371|Siyah altın rakamlı|var|öğe=5|fazla=0|çıkan=|bayt=100365|resim=30||düşen=|true
+DERECE|372|zaten
+ŞERİT|372|Pembe modüler|yok|öğe=10|fazla=1|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|373|eklendi=true|sığar=true
+ŞERİT|373|Krem analog|var|öğe=7|fazla=0|çıkan=|bayt=113875|resim=47||düşen=|true
+DERECE|374|zaten
+ŞERİT|374|Dijital ince mavi|yok|öğe=7|fazla=1|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|375|eklendi=true|sığar=false
+ŞERİT|375|Halkalı modüler|yok|öğe=11|fazla=1|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|376|zaten
+ŞERİT|376|Mor gradyan analog|var|öğe=9|fazla=0|çıkan=|bayt=98364|resim=48||düşen=|true
+DERECE|377|zaten
+ŞERİT|377|Hava dev simge|yok|öğe=10|fazla=1|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|378|zaten
+ŞERİT|378|İkili analog dijital|var|öğe=13|fazla=0|çıkan=|bayt=128323|resim=79||düşen=|true
+DERECE|379|eklendi=false|sığar=true
+ŞERİT|379|Yeşil modüler|var|öğe=13|fazla=0|çıkan=Hava durumu|bayt=164749|resim=85||düşen=Hava durumu|true
+DERECE|380|eklendi=true|sığar=true
+ŞERİT|380|Okyanus mavisi analog|var|öğe=5|fazla=0|çıkan=|bayt=221148|resim=30||düşen=|true
+DERECE|381|zaten
+ŞERİT|381|Sade beyaz modüler|yok|öğe=11|fazla=1|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|382|zaten
+ŞERİT|382|Gece modüler|yok|öğe=11|fazla=1|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|383|eklendi=true|sığar=true
+ŞERİT|383|Turuncu analog rakam|var|öğe=5|fazla=0|çıkan=|bayt=96636|resim=30||düşen=|true
+DERECE|384|zaten
+ŞERİT|384|Mavi halka saat|yok|öğe=10|fazla=1|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|385|zaten
+ŞERİT|385|Sıcak tonlu modüler|yok|öğe=14|fazla=1|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|386|eklendi=true|sığar=true
+ŞERİT|386|Gri analog|var|öğe=5|fazla=0|çıkan=|bayt=103803|resim=30||düşen=|true
+DERECE|387|eklendi=true|sığar=true
+ŞERİT|387|Büyük saniye halkası|var|öğe=9|fazla=0|çıkan=|bayt=136330|resim=54||düşen=|true
+DERECE|388|zaten
+ŞERİT|388|Pastel mavi modüler|yok|öğe=11|fazla=1|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|389|zaten
+ŞERİT|389|Analog halkalar köşe|yok|öğe=11|fazla=1|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|390|eklendi=true|sığar=false
+ŞERİT|390|Kalın dijital|yok|öğe=4|fazla=1|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|391|zaten
+ŞERİT|391|Mor modüler|yok|öğe=12|fazla=1|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|392|eklendi=true|sığar=true
+ŞERİT|392|Yeşil analog rakam|var|öğe=5|fazla=0|çıkan=|bayt=104373|resim=30||düşen=|true
+DERECE|393|zaten
+ŞERİT|393|Minimal bilgi|var|öğe=15|fazla=0|çıkan=|bayt=137235|resim=86||düşen=|true
+DERECE|394|zaten
+ŞERİT|394|Lacivert altın modüler|yok|öğe=11|fazla=1|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|395|zaten
+ŞERİT|395|Saat ve hava kartları|var|öğe=15|fazla=0|çıkan=|bayt=224683|resim=94||düşen=|true
+DERECE|396|eklendi=false|sığar=true
+ŞERİT|396|Sağlık modüler|var|öğe=13|fazla=0|çıkan=Hava durumu|bayt=151601|resim=64||düşen=Hava durumu|true
+DERECE|397|zaten
+ŞERİT|397|Sakin gece|var|öğe=14|fazla=0|çıkan=|bayt=213628|resim=93||düşen=|true
+DERECE|398|eklendi=true|sığar=true
+ŞERİT|398|Altın kronograf|var|öğe=8|fazla=0|çıkan=|bayt=123266|resim=60||düşen=|true
+DERECE|399|zaten
+ŞERİT|399|Pastel pembe modüler|yok|öğe=11|fazla=1|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|400|eklendi=true|sığar=true
+ŞERİT|400|Kutup mavisi|var|öğe=7|fazla=0|çıkan=|bayt=247262|resim=47||düşen=|true
+DERECE|401|zaten
+ŞERİT|401|Hava ve halkalar|yok|öğe=14|fazla=1|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|402|zaten
+ŞERİT|402|Gece sağlık modüler|yok|öğe=11|fazla=1|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|403|eklendi=true|sığar=true
+ŞERİT|403|Lavanta analog|var|öğe=5|fazla=0|çıkan=|bayt=104458|resim=30||düşen=|true
+DERECE|404|zaten
+ŞERİT|404|Büyük gün ve saat|yok|öğe=12|fazla=1|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|405|eklendi=true|sığar=true
+ŞERİT|405|Kırmızı ultra analog|var|öğe=5|fazla=0|çıkan=|bayt=101526|resim=30||düşen=|true
+DERECE|406|eklendi=false|sığar=true
+ŞERİT|406|Spor dijital|var|öğe=13|fazla=0|çıkan=Hava durumu|bayt=156166|resim=85||düşen=Hava durumu|true
+DERECE|407|eklendi=true|sığar=true
+ŞERİT|407|Beyaz zarif analog|var|öğe=5|fazla=0|çıkan=|bayt=103890|resim=30||düşen=|true
+DERECE|408|zaten
+ŞERİT|408|Gün batımı modüler yeni|yok|öğe=11|fazla=1|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|409|zaten
+ŞERİT|409|İnfograf saatlik hava|yok|öğe=12|fazla=1|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|410|zaten
+ŞERİT|410|İnfograf gün özeti|yok|öğe=15|fazla=3|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|411|eklendi=true|sığar=true
+ŞERİT|411|Çelik sade|var|öğe=5|fazla=0|çıkan=|bayt=201814|resim=30||düşen=|true
+DERECE|412|zaten
+ŞERİT|412|Çelik bilgi|var|öğe=15|fazla=0|çıkan=|bayt=278316|resim=86||düşen=|true
+DERECE|413|eklendi=true|sığar=true
+ŞERİT|413|Lacivert kronograf|var|öğe=6|fazla=0|çıkan=|bayt=233913|resim=41||düşen=|true
+DERECE|414|eklendi=true|sığar=true
+ŞERİT|414|Pusulalı modüler|var|öğe=7|fazla=0|çıkan=|bayt=140054|resim=47||düşen=|true
+DERECE|415|eklendi=true|sığar=true
+ŞERİT|415|Köşe yazılı analog|var|öğe=5|fazla=0|çıkan=|bayt=105587|resim=30||düşen=|true
+DERECE|416|zaten
+ŞERİT|416|Rakamlı yardımcı|var|öğe=14|fazla=0|çıkan=|bayt=154513|resim=82||düşen=|true
+DERECE|417|zaten
+ŞERİT|417|Gerçek hava|var|öğe=15|fazla=0|çıkan=Bağlantı simgesi|bayt=348451|resim=98|yumuşak küçültme 6|düşen=Bağlantı simgesi|true
+DERECE|418|zaten
+ŞERİT|418|Sade yardımcı|var|öğe=14|fazla=0|çıkan=|bayt=148700|resim=82||düşen=|true
+DERECE|419|zaten
+ŞERİT|419|Hareket denemesi|yok|öğe=8|fazla=1|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|421|eklendi=true|sığar=true
+ŞERİT|421|Güneş yolu|var|öğe=7|fazla=0|çıkan=|bayt=158196|resim=37||düşen=|true
+DERECE|422|zaten
+ŞERİT|422|Modüler sade hava|var|öğe=14|fazla=0|çıkan=|bayt=199406|resim=93||düşen=|true
+DERECE|423|zaten
+ŞERİT|423|Gökyüzü hava|var|öğe=15|fazla=0|çıkan=Bağlantı simgesi|bayt=349827|resim=98|yumuşak küçültme 13|düşen=Bağlantı simgesi|true
+DERECE|424|zaten
+ŞERİT|424|Gökyüzü hava sabit|var|öğe=15|fazla=0|çıkan=Bağlantı simgesi|bayt=349827|resim=98|yumuşak küçültme 13|düşen=Bağlantı simgesi|true
+DERECE|425|zaten
+ŞERİT|425|Gökyüzü hava 2|var|öğe=15|fazla=0|çıkan=Bağlantı simgesi|bayt=349827|resim=98|yumuşak küçültme 13|düşen=Bağlantı simgesi|true
+DERECE|426|zaten
+ŞERİT|426|Gökyüzü hava 2 sabit|var|öğe=15|fazla=0|çıkan=Bağlantı simgesi|bayt=349827|resim=98|yumuşak küçültme 13|düşen=Bağlantı simgesi|true
+DERECE|427|zaten
+ŞERİT|427|Modüler tahmin|yok|öğe=14|fazla=1|çıkan=|bayt=0|resim=0|yumuşak küçültme 13|düşen=Yüklemesiz sayaç|false
+DERECE|428|zaten
+ŞERİT|428|Harita Pro|var|öğe=15|fazla=0|çıkan=Bağlantı simgesi|bayt=185728|resim=98||düşen=Bağlantı simgesi|true
+DERECE|429|zaten
+ŞERİT|429|Hava ekranı|var|öğe=15|fazla=0|çıkan=|bayt=323762|resim=99||düşen=|true
+DERECE|430|zaten
+ŞERİT|430|Deneme: gündüz güneşli|var|öğe=15|fazla=0|çıkan=|bayt=266786|resim=91||düşen=|true
+DERECE|431|zaten
+ŞERİT|431|Deneme: gündüz parçalı|var|öğe=15|fazla=0|çıkan=|bayt=278501|resim=91||düşen=|true
+DERECE|432|zaten
+ŞERİT|432|Deneme: gündüz bulutlu|var|öğe=15|fazla=0|çıkan=|bayt=274193|resim=91||düşen=|true
+DERECE|433|zaten
+ŞERİT|433|Deneme: gündüz yağmurlu|var|öğe=15|fazla=0|çıkan=|bayt=275096|resim=91||düşen=|true
+DERECE|434|zaten
+ŞERİT|434|Deneme: akşam açık|var|öğe=15|fazla=0|çıkan=|bayt=260051|resim=91||düşen=|true
+DERECE|435|zaten
+ŞERİT|435|Deneme: akşam parçalı|var|öğe=15|fazla=0|çıkan=|bayt=273420|resim=91||düşen=|true
+DERECE|436|zaten
+ŞERİT|436|Deneme: gece açık|var|öğe=15|fazla=0|çıkan=|bayt=264148|resim=91||düşen=|true
+DERECE|437|zaten
+ŞERİT|437|Deneme: gece parçalı|var|öğe=15|fazla=0|çıkan=|bayt=280584|resim=91||düşen=|true
+DERECE|438|zaten
+ŞERİT|438|Deneme: gece bulutlu|var|öğe=15|fazla=0|çıkan=|bayt=266044|resim=91||düşen=|true
+DERECE|439|zaten
+ŞERİT|439|Sade gökyüzü|yok|öğe=14|fazla=1|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|440|zaten
+ŞERİT|440|Sade: gündüz güneşli|yok|öğe=15|fazla=1|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|441|zaten
+ŞERİT|441|Sade: gündüz parçalı|yok|öğe=15|fazla=1|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|442|zaten
+ŞERİT|442|Sade: gündüz bulutlu|yok|öğe=15|fazla=1|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|443|zaten
+ŞERİT|443|Sade: gündüz yağmurlu|yok|öğe=15|fazla=1|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|444|zaten
+ŞERİT|444|Sade: akşam açık|yok|öğe=15|fazla=1|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|445|zaten
+ŞERİT|445|Sade: akşam parçalı|yok|öğe=15|fazla=1|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|446|zaten
+ŞERİT|446|Sade: gece açık|yok|öğe=15|fazla=1|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|447|zaten
+ŞERİT|447|Sade: gece parçalı|yok|öğe=15|fazla=1|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|448|zaten
+ŞERİT|448|Sade: gece bulutlu|yok|öğe=15|fazla=1|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|449|zaten
+ŞERİT|449|Gökyüzü hava 3|var|öğe=15|fazla=0|çıkan=Bağlantı simgesi|bayt=337720|resim=98|yumuşak küçültme 5|düşen=Bağlantı simgesi|true
+DERECE|450|zaten
+ŞERİT|450|Gökyüzü hava 3 sabit|var|öğe=15|fazla=0|çıkan=Bağlantı simgesi|bayt=337720|resim=98|yumuşak küçültme 5|düşen=Bağlantı simgesi|true
+DERECE|452|zaten
+ŞERİT|452|Liquid Glass|yok|öğe=13|fazla=1|çıkan=|bayt=0|resim=0|yumuşak küçültme 5|düşen=Yüklemesiz sayaç|false
+DERECE|453|zaten
+ŞERİT|453|Liquid Glass koyu|yok|öğe=13|fazla=1|çıkan=|bayt=0|resim=0|yumuşak küçültme 5|düşen=Yüklemesiz sayaç|false
+DERECE|454|zaten
+ŞERİT|454|Liquid Glass saatlik|yok|öğe=12|fazla=1|çıkan=|bayt=0|resim=0|yumuşak küçültme 5|düşen=Yüklemesiz sayaç|false
+DERECE|455|zaten
+ŞERİT|455|Liquid Glass analog|var|öğe=14|fazla=0|çıkan=|bayt=308594|resim=90|yumuşak küçültme 5|düşen=|true
+DERECE|456|zaten
+ŞERİT|456|Liquid Glass ızgara|yok|öğe=11|fazla=1|çıkan=|bayt=0|resim=0|yumuşak küçültme 5|düşen=Yüklemesiz sayaç|false
+DERECE|457|zaten
+ŞERİT|457|Liquid Glass yan panel|yok|öğe=13|fazla=1|çıkan=|bayt=0|resim=0|yumuşak küçültme 5|düşen=Yüklemesiz sayaç|false
+DERECE|458|zaten
+ŞERİT|458|Liquid Glass pil halkası|yok|öğe=13|fazla=1|çıkan=|bayt=0|resim=0|yumuşak küçültme 5|düşen=Yüklemesiz sayaç|false
+DERECE|459|zaten
+ŞERİT|459|Liquid Glass büyük hava|var|öğe=13|fazla=0|çıkan=|bayt=349571|resim=89||düşen=|true
+DERECE|460|zaten
+ŞERİT|460|Liquid Glass baloncuk|yok|öğe=13|fazla=1|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|461|zaten
+ŞERİT|461|Liquid Glass takvim|yok|öğe=10|fazla=1|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|462|zaten
+ŞERİT|462|Liquid Glass analog dijital|yok|öğe=11|fazla=1|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|463|zaten
+ŞERİT|463|Liquid Glass güneş yolu|yok|öğe=10|fazla=1|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|464|zaten
+ŞERİT|464|Liquid Glass çapraz|yok|öğe=11|fazla=1|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|465|zaten
+ŞERİT|465|Liquid Glass dört kutu|yok|öğe=10|fazla=1|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|466|zaten
+ŞERİT|466|Liquid Glass yağmur|yok|öğe=10|fazla=1|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|467|zaten
+ŞERİT|467|Liquid Glass ay|yok|öğe=10|fazla=1|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|468|zaten
+ŞERİT|468|Liquid Glass hafta|var|öğe=12|fazla=0|çıkan=|bayt=331478|resim=87|yumuşak küçültme 1|düşen=|true
+DERECE|469|zaten
+ŞERİT|469|Liquid Glass büyük analog|var|öğe=13|fazla=0|çıkan=|bayt=314092|resim=108|yumuşak küçültme 5|düşen=|true
+DERECE|470|zaten
+ŞERİT|470|Liquid Glass kapaklı|yok|öğe=11|fazla=1|çıkan=|bayt=0|resim=0|yumuşak küçültme 5|düşen=Yüklemesiz sayaç|false
+DERECE|471|zaten
+ŞERİT|471|Liquid Glass gösterge|yok|öğe=11|fazla=1|çıkan=|bayt=0|resim=0|yumuşak küçültme 5|düşen=Yüklemesiz sayaç|false
+DERECE|472|zaten
+ŞERİT|472|Liquid Glass vitray|yok|öğe=10|fazla=1|çıkan=|bayt=0|resim=0|yumuşak küçültme 5|düşen=Yüklemesiz sayaç|false
+DERECE|473|zaten
+ŞERİT|473|Liquid Glass hareket|yok|öğe=13|fazla=1|çıkan=|bayt=0|resim=0|yumuşak küçültme 5|düşen=Yüklemesiz sayaç|false
+DERECE|474|zaten
+ŞERİT|474|Liquid Glass iki hap|yok|öğe=11|fazla=1|çıkan=|bayt=0|resim=0|yumuşak küçültme 5|düşen=Yüklemesiz sayaç|false
+DERECE|475|zaten
+ŞERİT|475|Liquid Glass gökyüzü 3|var|öğe=13|fazla=0|çıkan=|bayt=309425|resim=89|yumuşak küçültme 5|düşen=|true
+DERECE|476|zaten
+ŞERİT|476|Liquid Glass hava ekranı|var|öğe=13|fazla=0|çıkan=|bayt=298494|resim=88|yumuşak küçültme 5|düşen=|true
+DERECE|477|zaten
+ŞERİT|477|Liquid Glass sade gökyüzü|yok|öğe=12|fazla=1|çıkan=|bayt=0|resim=0|yumuşak küçültme 5|düşen=Yüklemesiz sayaç|false
+DERECE|478|zaten
+ŞERİT|478|Liquid Glass modüler tahmin|yok|öğe=13|fazla=1|çıkan=|bayt=0|resim=0|yumuşak küçültme 5|düşen=Yüklemesiz sayaç|false
+DERECE|479|zaten
+ŞERİT|479|Liquid Glass hava dev simge|var|öğe=13|fazla=0|çıkan=|bayt=335706|resim=89|yumuşak küçültme 1|düşen=|true
+DERECE|480|zaten
+ŞERİT|480|Turuncu saniye|var|öğe=14|fazla=0|çıkan=|bayt=188819|resim=99||düşen=|true
+DERECE|481|zaten
+ŞERİT|481|Krem hava|yok|öğe=13|fazla=1|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|482|zaten
+ŞERİT|482|Ana ekran|yok|öğe=14|fazla=2|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|483|zaten
+ŞERİT|483|Sade gri|yok|öğe=15|fazla=3|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|484|eklendi=true|sığar=true
+ŞERİT|484|Kalan gün|var|öğe=7|fazla=0|çıkan=|bayt=144864|resim=43||düşen=|true
+DERECE|485|zaten
+ŞERİT|485|Canlı kartlar|var|öğe=13|fazla=0|çıkan=|bayt=190374|resim=83||düşen=|true
+DERECE|486|zaten
+ŞERİT|486|Kenar çizgili|yok|öğe=12|fazla=1|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|487|zaten
+ŞERİT|487|Kırmızı gece|var|öğe=11|fazla=0|çıkan=|bayt=245717|resim=86||düşen=|true
+DERECE|488|zaten
+ŞERİT|488|Pusula halkası|var|öğe=13|fazla=0|çıkan=|bayt=240533|resim=92||düşen=|true
+DERECE|489|zaten
+ŞERİT|489|Gece saati yeşil|yok|öğe=11|fazla=1|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|490|zaten
+ŞERİT|490|Gece saati kırmızı|yok|öğe=11|fazla=1|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|501|zaten
+ŞERİT|501|Turuncu saniye hava|yok|öğe=11|fazla=1|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|503|eklendi=true|sığar=true
+ŞERİT|503|Gün batımı köyü|var|öğe=7|fazla=0|çıkan=|bayt=298871|resim=37|yumuşak küçültme 5|düşen=|true
+DERECE|504|eklendi=true|sığar=true
+ŞERİT|504|Uzun rakam|var|öğe=9|fazla=0|çıkan=|bayt=210414|resim=65||düşen=|true
+DERECE|505|zaten
+ŞERİT|505|Renkli şerit gün batımı|yok|öğe=11|fazla=1|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|506|zaten
+ŞERİT|506|Renkli şerit canlı|yok|öğe=11|fazla=1|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|507|zaten
+ŞERİT|507|Yapay zekâ kadranı|var|öğe=13|fazla=0|çıkan=|bayt=222590|resim=109||düşen=|true
+DERECE|509|zaten
+ŞERİT|509|Yükselti çizgileri|var|öğe=14|fazla=0|çıkan=|bayt=296274|resim=83||düşen=|true
+DERECE|510|zaten
+ŞERİT|510|Gece dağı|var|öğe=15|fazla=0|çıkan=|bayt=348716|resim=100||düşen=|true
+DERECE|511|zaten
+ŞERİT|511|Saatlik yağmur|var|öğe=11|fazla=0|çıkan=|bayt=217164|resim=75||düşen=|true
+DERECE|512|zaten
+ŞERİT|512|Hava çemberi|var|öğe=12|fazla=0|çıkan=|bayt=265680|resim=78||düşen=|true
+DERECE|513|zaten
+ŞERİT|513|Aslan|yok|öğe=14|fazla=1|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|514|zaten
+ŞERİT|514|Sade siyah|yok|öğe=12|fazla=1|çıkan=|bayt=0|resim=0||düşen=Yüklemesiz sayaç|false
+DERECE|515|eklendi=true|sığar=true
+ŞERİT|515|Yazılı analog|var|öğe=4|fazla=0|çıkan=|bayt=194542|resim=29||düşen=|true
+DERECE|516|eklendi=true|sığar=true
+ŞERİT|516|Tek rakam|var|öğe=5|fazla=0|çıkan=|bayt=257691|resim=39||düşen=|true
+DERECE|517|eklendi=true|sığar=true
+ŞERİT|517|Sade ibre|var|öğe=5|fazla=0|çıkan=|bayt=102062|resim=32||düşen=|true
+DERECE|518|eklendi=false|sığar=true
+ŞERİT|518|Nabız halkası|var|öğe=12|fazla=0|çıkan=Hava durumu|bayt=153768|resim=86||düşen=Hava durumu|true
+DERECE|519|eklendi=true|sığar=true
+ŞERİT|519|Günüm halkası|var|öğe=8|fazla=0|çıkan=|bayt=144425|resim=56||düşen=|true
+DERECE|521|eklendi=true|sığar=true
+ŞERİT|521|Uyku halkası|var|öğe=6|fazla=0|çıkan=|bayt=104166|resim=36||düşen=|true
+ŞERİT|toplam|sığan=255|sığmayan=169
+ŞERİT|uyarı|pil|[29, 5, 1, 0, 0, 2, 20]
+ŞERİT|uyarı|ilac|[29, 5, 1, 0, 0, 0, 10]
+ŞERİT|uyarı|takvim|[29, 5, 1, 0, 0, 0, 10]
+ŞERİT|uyarı|cevapsiz|[29, 5, 1, 0, 0, 3, 2]
+ŞERİT|uyarı|yagis|[29, 5, 1, 0, 0, 4, 0]
+ŞERİT|uyarı|yagmur|[29, 5, 1, 0, 0, 5, 12]
+ŞERİT|uyarı|telefon|[29, 5, 1, 0, 0, 6, 34]
+ŞERİT|uyarı|su|[29, 5, 1, 0, 0, 0, 10]
+ŞERİT|uyarı|boş|nil|nil
+ŞERİT|yağış|%70|8:5|10:00 %70|5,10
+ŞERİT|yağış|%90|8:5|10:00 %90|4,10
+ŞERİT|yağış|%55|8:5|yok|yok
+ŞERİT|yağış|%70|7:5|yok|yok
+ŞERİT|yağış|%70|10:5|yok|yok
+ŞERİT|yağış|%90|5:0|yok|yok
+ŞERİT|altısı|["pil", "ilac", "takvim", "cevapsiz", "yagmur60", "telefon"]|["Sayaç"]
+ŞERİT|adlar|["Sayaç", "Çay", "Fırın"]
+ŞERİT|yer|Hava ekranı|0|102,350
+ŞERİT|yer|Hava ekranı|1|99,422
+ŞERİT|yer|Krem analog|0|102,122
+ŞERİT|yer|Krem analog|1|99,422
+ŞERİT|yer|Orman|0|103,378
+ŞERİT|yer|Orman|1|100,390
+ŞERİT|yer|Bayrak kırmızısı|0|104,10
+ŞERİT|yer|Bayrak kırmızısı|1|99,422
+ŞERİT|yer|Turuncu saniye|0|102,306
+ŞERİT|yer|Turuncu saniye|1|98,330
+ŞERİT|yer|Yazılı analog|0|104,10
+ŞERİT|yer|Yazılı analog|1|99,422
