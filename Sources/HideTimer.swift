@@ -82,7 +82,6 @@ enum HideTimer {
             c.setStrokeColor((big ? Draw.rgb(205, 205, 212) : Draw.rgb(92, 92, 98)).cgColor); c.setLineWidth(big ? 2.4 : 1.4)
             c.move(to: CGPoint(x: cx + sin(a) * (R - 13), y: cy - cos(a) * (R - 13))); c.addLine(to: CGPoint(x: cx + sin(a) * (R - 1), y: cy - cos(a) * (R - 1))); c.strokePath()
         }
-        for y in [-10, 16] as [CGFloat] { Draw.dot(c, cx, cy + y, 2.8, 2.8, .white) }
         let f = UIFont.systemFont(ofSize: 18, weight: .regular), g = Draw.rgb(170, 170, 178)
         Draw.text(b, "dk", f, cx - 8 - CGFloat(w), cy + 58, g); Draw.text(b, "sn", f, cx + 8 + CGFloat(w), cy + 58, g)
         return b
@@ -177,6 +176,8 @@ enum HideTimer {
                 var z: CGFloat = 28
                 while z > 15, Renderer.advance(UIFont.systemFont(ofSize: z, weight: .semibold), list[k].0) > 150 { z -= 1 }
                 Draw.text(b, list[k].0, UIFont.systemFont(ofSize: z, weight: .semibold), cx, cy - 44, look.name(list[k].1))
+                // saatin iki noktası yalnız sayaç açıkken çizilir: zeminde durunca uyarının ortasından görünüyordu (29.12.2026, saatte)
+                for y in [-10, 16] as [CGFloat] { Draw.dot(b.ctx, cx, cy + y, 2.8, 2.8, .white) }
             } else {
                 Draw.dot(b.ctx, cx, cy, R - 14, R - 14, disc)
                 b.draw(Gallery.crop(down, spill), spill.minX, spill.minY)
@@ -186,14 +187,15 @@ enum HideTimer {
             return b
         }
         let open = (0...(list.count + extra.count)).map { face($0) }, half = box.w / 2, now = LiveText.index(LiveText.cities)
-        for x in [0, half] {
-            let r = CGRect(x: x, y: box.y, width: half, height: box.h), shut = Gallery.crop(old, r), o = open.map { Gallery.crop($0, r) }
+        // iki yarı ortada 2 nokta üst üste biner ve genişlikleri çifttir: saatte arada ince bir yarık kalıyordu
+        for x in [0, half - 1] {
+            let r = CGRect(x: x, y: box.y, width: half + 1, height: box.h), shut = Gallery.crop(old, r), o = open.map { Gallery.crop($0, r) }
             // 9 bitti, 8'den aşağı adlar, kalanı kapalı
             var all = [Bitmap](repeating: shut, count: 10)
             all[over] = o[list.count]
             for k in list.indices { all[over - 1 - k] = o[k] }
             for k in extra.indices { all[cityMax + k] = o[list.count + 1 + k] }
-            let it = Renderer.Item(6, all, x, box.y, type: LiveText.typeCity, align: Align.left, dw: half, dh: box.h, sample: show ?? now)
+            let it = Renderer.Item(6, all, x, box.y, type: LiveText.typeCity, align: Align.left, dw: half + 1, dh: box.h, sample: show ?? now)
             it.tag = tag; a.append(it)
         }
         for it in a { it.tag = tag }
