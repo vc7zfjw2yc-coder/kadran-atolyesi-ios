@@ -162,7 +162,7 @@ enum HideTimer {
     static func align() {
         guard ready else { return }
         var a = Timers.list, moved = false
-        for i in a.indices { if let e = a[i].end, e > Date(), !CountFace.whole(e) { a[i].end = CountFace.upMinute(e); moved = true } }
+        for i in a.indices { if let e = a[i].end, e > Date(), !CountFace.whole(e) { a[i].end = CountFace.nearMinute(e); moved = true } }
         if moved { Timers.list = a }
     }
     /// Önizleme ve denetim: örtünün hangi resmi görünsün
@@ -222,7 +222,7 @@ struct HideTimerRow: View {
                         if !note.isEmpty { Text(m.busy ? note : m.status).font(.footnote).foregroundColor(.orange) }
                     }
                 }
-                Text("Bitiş tam dakikaya yuvarlanır, en çok 1 dakika uzar. Dakikayı telefon yollar, telefon yakında dursun. Yeni sayaç eklersen adının görünmesi için kadranı yeniden gönder. Açıkken kadranda cevapsız arama sayısı görünmez. Saat hazır bir kadrana düşerse bunu kapatıp kadranını yeniden gönder.").font(.footnote).foregroundColor(.gray).fixedSize(horizontal: false, vertical: true)
+                Text("Bitiş en yakın tam dakikaya yuvarlanır, süre en çok 30 saniye uzar ya da kısalır. Dakikayı telefon yollar, telefon yakında dursun. Yeni sayaç eklersen adının görünmesi için kadranı yeniden gönder. Açıkken kadranda cevapsız arama sayısı görünmez. Saat hazır bir kadrana düşerse bunu kapatıp kadranını yeniden gönder.").font(.footnote).foregroundColor(.gray).fixedSize(horizontal: false, vertical: true)
             }
         }.onAppear { draw() }
     }

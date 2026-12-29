@@ -16,6 +16,11 @@ enum CountFace {
     static let w = 41, h = 64, m1 = 115, s1 = 213, top = 160
 
     static func upMinute(_ d: Date) -> Date { Date(timeIntervalSinceReferenceDate: ceil(d.timeIntervalSinceReferenceDate / 60) * 60) }
+    /// En yakın tam dakika (en çok 30 saniye oynar); kalan süre least saniyeden az çıkacaksa bir sonraki
+    static func nearMinute(_ d: Date, _ least: Double = 25, now: Date = Date()) -> Date {
+        let g = Date(timeIntervalSinceReferenceDate: (d.timeIntervalSinceReferenceDate / 60).rounded() * 60)
+        return g.timeIntervalSince(now) < least ? upMinute(d) : g
+    }
     static func whole(_ d: Date) -> Bool { abs(d.timeIntervalSince(upMinute(d.addingTimeInterval(-1)))) < 0.05 }
     /// En yakın 10 saniye: süre en çok 5 saniye oynar
     static func near(_ d: Date) -> Date { Date(timeIntervalSinceReferenceDate: (d.timeIntervalSinceReferenceDate / 10).rounded() * 10) }
@@ -135,7 +140,7 @@ extension Coach {
     /// Saniyeli ekran mı (yoksa eskisi)
     static var countTimers: Bool { HideTimer.ready || pref.integer(forKey: "timView") > 0 }
     /// Düz rakam: bitiş tam dakikada. Dakik: 10 saniyenin katında, rakamlar ince çizgili
-    static func goal(_ d: Date) -> Date { (HideTimer.ready || pref.integer(forKey: "timView") == 2) ? CountFace.upMinute(d) : CountFace.near(d) }
+    static func goal(_ d: Date) -> Date { (HideTimer.ready || pref.integer(forKey: "timView") == 2) ? CountFace.nearMinute(d, HideTimer.ready ? 25 : 45) : CountFace.near(d) }
     static var countPomo: Bool { HideTimer.ready || pref.integer(forKey: "pomoView") == 1 }
 
     /// Tek geri sayım: ekran numarası kalan dakikanın onlar basamağı, sonuncusu "bitti"
@@ -191,7 +196,7 @@ struct CountPicker: View {
     private var timers: Bool { key == "timView" }
     private var list: [(id: Int, name: String, note: String)] {
         timers ? [(0, "Şimdiki", "Bütün sayaçları ve bitiş saatlerini listeler."),
-                  (2, "Saniyeli, düz", "Rakamlar düz. Bitiş tam dakikaya yuvarlanır, en çok 1 dakika uzar."),
+                  (2, "Saniyeli, düz", "Rakamlar düz. Bitiş en yakın tam dakikaya yuvarlanır, süre en çok 30 saniye oynar."),
                   (1, "Saniyeli, dakik", "Rakamlar ince çizgili. Süre en çok 5 saniye oynar.")]
             : [(0, "Şimdiki", "Bölümün adını ve bitiş saatini gösterir. Ekran bir kez yüklenir."),
                (1, "Saniyeli", "Kalan süre geriye sayar. Her bölümde saate yeni ekran yüklenir; telefon yakında olmalı, pil biraz fazla gider.")]
