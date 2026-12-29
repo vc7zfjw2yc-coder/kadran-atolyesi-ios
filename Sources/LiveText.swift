@@ -101,7 +101,7 @@ enum LiveText {
                 o[i + 3] = 0; o[i + 4] = 0
                 o[i + 5] = coach.map { UInt8(max(0, min(9, $0))) } ?? UInt8(st.oxy ? RingFace.oxyValue() - 91 : st.night ? NightSwitch.index : alert != nil ? alert!.0 : st.sky ? LiveSky.index() : st.alert && FaceAlert.liveValue > 0 ? FaceAlert.liveValue : index(st.cities))
                 o[i + 6] = UInt8(soft != nil ? soft!.1 : alert != nil ? alert!.1 : st.oxy ? RingFace.oxyValue() : st.wear ? PicFace.wearNow : st.v2 ? value(MissedCalls.count) : oldValue(MissedCalls.count))
-                if st.dice && coach == nil { o[i + 5] = UInt8(DiceFace.sumIndex); o[i + 6] = UInt8(DiceFace.packed) }
+                if st.dice && coach == nil { o[i + 5] = UInt8(DiceFace.total); o[i + 6] = UInt8(DiceFace.packed) }
                 return o
             }
             i += 2 + n

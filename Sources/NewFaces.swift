@@ -101,8 +101,8 @@ enum DiceFace {
         return v >= 11 ? (min(6, v / 10), min(6, max(1, v % 10))) : (5, 2)
     }
     static var packed: Int { value.a * 10 + value.b }
-    /// 0: çift; 1…9: toplam 3…11 (çift olmayan atışta toplam 2 ve 12 olmaz)
-    static var sumIndex: Int { let v = value; return v.a == v.b ? 0 : v.a + v.b - 2 }
+    /// İki zarın toplamı (2…12); saatte rakamla yazılır
+    static var total: Int { value.a + value.b }
     static var onWatch: Bool { LiveText.onFace.dice }
 
     static func roll() {
@@ -169,9 +169,11 @@ enum DiceFace {
         dice.tag = tag
         L.items.append(dice)
 
-        let tf = FaceLook.sys(ofSize: 34, weight: .bold), words = (0..<10).map { $0 == 0 ? "Çift!" : "Toplam \($0 + 2)" }
-        let w = Draw.words(words, tf, Draw.rgb(255, 170, 70), align: 0)
-        let sum = Renderer.Item(6, w.imgs, 205 - w.w / 2, 462 - w.up, type: LiveText.typeCity, align: Align.left, dw: w.w, dh: w.h, sample: sumIndex)
+        // "Toplam" sabit, sayı canlı (10, 11, 12 iki hane)
+        let tf = FaceLook.sys(ofSize: 34, weight: .bold), warm = Draw.rgb(255, 170, 70), td = Draw.Digits(tf, warm)
+        let word = "Toplam ", ww = Renderer.advance(tf, word), tx = 205 - (ww + CGFloat(total > 9 ? 2 : 1) * CGFloat(td.w)) / 2
+        Renderer.drawText(bg, word, tf, tx, 462, warm)
+        let sum = td.item(Int(tx + ww), 462, LiveText.typeCity, Align.left, total)
         sum.tag = tag
         L.items.append(sum)
         return L
