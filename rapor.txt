@@ -1,0 +1,444 @@
+LISTE|100|Neon tabela|Dijital|
+LISTE|101|Terminal|Dijital|
+LISTE|102|Retro LCD|Dijital|
+LISTE|16|Mermer|Dijital|
+LISTE|0|Klasik|Dijital|
+LISTE|1|Modüler|Dijital|
+LISTE|2|Dev rakam|Dijital|
+LISTE|3|Halka|Dijital|
+LISTE|4|Minimal|Dijital|
+LISTE|8|Gradyan rakam|Dijital|
+LISTE|103|Dalgıç|Analog|
+LISTE|104|Lüks altın|Analog|
+LISTE|105|Pilot|Analog|
+LISTE|5|Analog|Analog|
+LISTE|6|Analog spor|Analog|
+LISTE|7|Karma|Analog|
+LISTE|13|Canlı bulut|Hava|Gökyüzü
+LISTE|10|Gökyüzü|Hava|Gökyüzü
+LISTE|12|Hava kadranı|Hava|Bilgili
+LISTE|11|Süper Hava|Hava|Tahminli
+LISTE|9|Hava durumu|Hava|Bilgili
+LISTE|106|Hız göstergesi|Diğer|Araba
+LISTE|107|Devir saati|Diğer|Araba
+LISTE|108|Yarış|Diğer|Araba
+LISTE|109|Gece sürüşü|Diğer|Araba
+LISTE|110|Yakıt|Diğer|Araba
+LISTE|111|Okyanus|Diğer|Doğa
+LISTE|112|Orman|Diğer|Doğa
+LISTE|113|Çöl|Diğer|Doğa
+LISTE|114|Karlı dağ|Diğer|Doğa
+LISTE|14|Kutup ışıkları|Diğer|Doğa
+LISTE|15|Gün batımı|Diğer|Doğa
+LISTE|17|Kozmos|Diğer|Uzay
+LISTE|115|Ay|Diğer|Uzay
+LISTE|116|Galaksi|Diğer|Uzay
+LISTE|117|Synthwave|Dijital|
+LISTE|118|Kağıt|Dijital|
+LISTE|119|Üst üste|Dijital|
+LISTE|120|İkiye bölünmüş|Dijital|
+LISTE|121|Cam kart|Dijital|
+LISTE|122|Pastel|Dijital|
+LISTE|123|Kontrast|Dijital|
+LISTE|124|Dikey şerit|Dijital|
+LISTE|125|Matris|Dijital|
+LISTE|126|Krem klasik|Analog|
+LISTE|127|Beyaz minimal|Analog|
+LISTE|128|Yeşil spor|Analog|
+LISTE|129|Okyanus mavisi|Analog|
+LISTE|130|Bauhaus|Analog|
+LISTE|131|Gece mavisi|Analog|
+LISTE|132|Bordo|Analog|
+LISTE|133|Kırmızı yarış|Analog|
+LISTE|134|Radar|Analog|
+LISTE|135|Plaka|Diğer|Araba
+LISTE|136|Klasik otomobil|Diğer|Araba
+LISTE|137|Kontrol paneli|Diğer|Araba
+LISTE|138|Vites|Diğer|Araba
+LISTE|139|Karbon|Diğer|Araba
+LISTE|140|Lavanta|Diğer|Doğa
+LISTE|141|Sonbahar|Diğer|Doğa
+LISTE|142|Kiraz çiçeği|Diğer|Doğa
+LISTE|143|Göl yansıması|Diğer|Doğa
+LISTE|144|Tropik|Diğer|Doğa
+LISTE|145|Kamp|Diğer|Doğa
+LISTE|146|Nebula|Diğer|Uzay
+LISTE|147|Satürn|Diğer|Uzay
+LISTE|148|Tutulma|Diğer|Uzay
+LISTE|149|Mars|Diğer|Uzay
+LISTE|150|Hava minimal|Hava|Bilgili
+LISTE|151|Hava şeridi|Hava|Tahminli
+LISTE|152|Hava gece|Hava|Gökyüzü
+LISTE|153|Kronograf|Analog|
+LISTE|154|Siyah seramik|Analog|
+LISTE|155|Vintage yeşil|Analog|
+LISTE|156|İskelet|Analog|
+LISTE|157|Pusula|Analog|
+LISTE|158|Hava analog|Hava|Bilgili
+LISTE|159|Hava kartları|Hava|Bilgili
+LISTE|160|Cam pencere|Hava|Gökyüzü
+LISTE|161|Dev sıcaklık|Hava|Bilgili
+LISTE|162|Hava neon|Hava|Bilgili
+LISTE|163|Hava paneli|Hava|Tahminli
+LISTE|164|Çayır|Hava|Gökyüzü
+LISTE|165|Dişli hava|Hava|Tahminli
+LISTE|166|Renkli tahmin|Hava|Tahminli
+LISTE|167|Modüler|Apple|Modüler
+LISTE|168|Aktivite|Apple|Dijital
+LISTE|169|Kaliforniya|Apple|Analog
+LISTE|170|Yardımcı|Apple|Analog
+LISTE|171|Dev sayılar|Apple|Dijital
+LISTE|172|Harita|Hava|Harita
+LISTE|173|İnfograf|Apple|Analog
+LISTE|174|Modüler ikili|Apple|Modüler
+LISTE|175|Meridyen|Apple|Analog
+LISTE|176|Metropol|Apple|Analog
+LISTE|177|Tipograf|Apple|Analog
+LISTE|178|Sayılar tek|Apple|Analog
+LISTE|179|Basit|Apple|Analog
+LISTE|180|Çizgiler|Apple|Analog
+LISTE|181|Gradyan|Apple|Analog
+LISTE|182|Palet|Apple|Dijital
+LISTE|183|Ay evresi|Apple|Dijital
+LISTE|184|Güneş grafiği|Apple|Dijital
+LISTE|185|Çok büyük|Apple|Dijital
+LISTE|186|Köşeli klasik|Apple|Analog
+LISTE|187|Modüler Ultra|Apple|Modüler
+LISTE|188|Yol bulucu|Apple|Analog
+LISTE|189|Kaşif|Apple|Analog
+LISTE|190|Aktivite dijital|Apple|Dijital
+LISTE|191|Kaleydoskop|Apple|Dijital
+LISTE|192|Gradyan dijital|Apple|Dijital
+LISTE|193|Spor turuncu|Spor|
+LISTE|194|Macera|Spor|
+LISTE|195|Rota|Spor|
+LISTE|196|Fotoğraflı hava|Hava|Gökyüzü
+LISTE|197|Gece kırmızı|Dijital|
+LISTE|198|Boş tuval|Dijital|
+LISTE|199|Ay takvimi|Apple|Dijital
+LISTE|200|Rüzgâr pusulası|Apple|Analog
+LISTE|201|Ultra mavi|Apple|Dijital
+LISTE|202|Modüler mavi|Apple|Modüler
+LISTE|203|GT klasik|Markalar|Huawei
+LISTE|204|Renkli saat|Markalar|Huawei
+LISTE|205|Aktif halkalar|Markalar|Huawei
+LISTE|206|Koşu|Markalar|Huawei
+LISTE|207|Bilgi panosu|Markalar|Samsung
+LISTE|208|Galaxy klasik|Markalar|Samsung
+LISTE|209|Büyük rakamlar|Markalar|Samsung
+LISTE|210|Basit analog|Markalar|Samsung
+LISTE|211|Taktik|Markalar|Garmin
+LISTE|212|Fenix analog|Markalar|Garmin
+LISTE|213|Veri ekranı|Markalar|Garmin
+LISTE|214|GTS dijital|Markalar|Amazfit
+LISTE|215|Neon çizgi|Markalar|Amazfit
+LISTE|216|Altın analog|Markalar|Amazfit
+LISTE|217|Mi bant|Markalar|Xiaomi
+LISTE|218|Kartlar|Markalar|Xiaomi
+LISTE|219|Renk blokları|Markalar|Xiaomi
+LISTE|220|Sense|Markalar|Fitbit
+LISTE|221|Pastel|Markalar|Fitbit
+LISTE|222|Yıldızlı gece|Markalar|Huawei
+LISTE|223|Gün batımı|Markalar|Huawei
+LISTE|224|Kristal|Markalar|Huawei
+LISTE|225|Nebula|Markalar|Samsung
+LISTE|226|Pro kronograf|Markalar|Samsung
+LISTE|227|Okyanus|Markalar|Samsung
+LISTE|228|Dağ zirvesi|Markalar|Garmin
+LISTE|229|Kamuflaj|Markalar|Garmin
+LISTE|230|Pusula Pro|Markalar|Garmin
+LISTE|231|Aurora|Markalar|Amazfit
+LISTE|232|Karbon|Markalar|Amazfit
+LISTE|233|Holografik|Markalar|Amazfit
+LISTE|234|Gezegen|Markalar|Xiaomi
+LISTE|235|Bahar|Markalar|Xiaomi
+LISTE|236|Piksel|Markalar|Xiaomi
+LISTE|237|Orman|Markalar|Fitbit
+LISTE|238|Baloncuk|Markalar|Fitbit
+LISTE|239|Zen|Markalar|Fitbit
+LISTE|240|Gökkuşağı çentik|Analog|
+LISTE|241|Kontrol paneli|Dijital|
+LISTE|242|Akıllı yığın|Apple|Modüler
+LISTE|243|Takvimli yığın|Apple|Modüler
+LISTE|244|Kalp ritmi|Apple|Dijital
+LISTE|245|Modüler sade|Apple|Modüler
+LISTE|246|İnfograf modüler|Apple|Modüler
+LISTE|247|Gün batımı modüler|Apple|Modüler
+LISTE|248|Hava şeridi|Hava|Tahminli
+LISTE|249|Halka sayaçları|Hava|Bilgili
+LISTE|250|Güneşli hava|Hava|Tahminli
+LISTE|251|Sade melez|Analog|
+LISTE|252|Turuncu nabız|Apple|Dijital
+LISTE|253|Turuncu pusula|Apple|Analog
+LISTE|254|Ultra modüler pusula|Apple|Modüler
+LISTE|255|Dağ manzarası|Dijital|
+LISTE|256|Etkinlik paneli|Hava|Tahminli
+LISTE|257|Tek kart hava|Hava|Tahminli
+LISTE|258|İnfograf ajanda|Apple|Analog
+LISTE|259|İnfograf analog|Apple|Analog
+LISTE|260|Galata gecesi|Diğer|Doğa
+LISTE|261|Fiorino|Diğer|Araba
+LISTE|262|Turuncu çift pil|Hava|Tahminli
+LISTE|263|Mavi halka hava|Hava|Tahminli
+LISTE|264|Nabız ve halkalar|Dijital|
+LISTE|265|Analog takvim|Apple|Analog
+LISTE|266|Haftalık ajanda|Hava|Tahminli
+LISTE|267|Birlik ışıkları|Apple|Analog
+LISTE|268|İnfograf canlı|Hava|Tahminli
+LISTE|269|Modüler hava grafiği|Hava|Tahminli
+LISTE|270|Modüler ajanda|Hava|Tahminli
+LISTE|271|Meşhur yer|Hava|Harita
+LISTE|272|Meşhur yer büyük|Hava|Harita
+LISTE|273|Hava kartı ve halkalar|Hava|Tahminli
+LISTE|274|Rakamlı melez|Markalar|Huawei
+LISTE|275|Analog ve saatlik yağış|Hava|Tahminli
+LISTE|276|Büyük saat ve güneş|Apple|Dijital
+LISTE|277|Hava kartı ve değerler|Hava|Bilgili
+LISTE|278|Halkalar ve değerler|Apple|Dijital
+LISTE|279|Hava ve 3 gün|Hava|Tahminli
+LISTE|280|Takvim yaprağı|Dijital|
+LISTE|281|Modüler kutular|Dijital|
+LISTE|282|Klasik analog|Analog|
+LISTE|283|Hava odaklı|Hava|Bilgili
+LISTE|284|Aktivite halkaları|Spor|
+LISTE|285|Fotoğraf ve saat|Dijital|
+LISTE|286|Veri bulucu (deneme)|Diğer|Deneme
+LISTE|287|Veri bulucu 2 (deneme)|Diğer|Deneme
+LISTE|288|Veri bulucu 3 (deneme)|Diğer|Deneme
+LISTE|289|Veri bulucu 4 (deneme)|Diğer|Deneme
+LISTE|290|Veri bulucu 5 (deneme)|Diğer|Deneme
+LISTE|291|Sağlık panosu|Spor|
+LISTE|292|Kalp ritmi|Spor|
+LISTE|293|Dört halka|Spor|
+LISTE|294|Sağlık şeridi|Spor|
+LISTE|295|Analog sağlık|Analog|
+LISTE|296|Stres ölçer|Spor|
+LISTE|297|İnce çizgi|Dijital|
+LISTE|298|Pil halkası|Dijital|
+LISTE|299|Büyük tarih|Dijital|
+LISTE|300|Dört köşe|Dijital|
+LISTE|301|Dikey bilgiler|Dijital|
+LISTE|302|Turuncu analog|Analog|
+LISTE|303|Hava ve 3 halka|Hava|Bilgili
+LISTE|304|Güneş saati|Hava|Bilgili
+LISTE|305|Hava merkezi|Hava|Bilgili
+LISTE|306|Saat ve hava yarım|Hava|Bilgili
+LISTE|307|Analog hava|Hava|Bilgili
+LISTE|308|Sıcaklık dev|Hava|Bilgili
+LISTE|309|Hava ve gün kartı|Hava|Tahminli
+LISTE|310|Gece havası|Hava|Gökyüzü
+LISTE|311|Hava şeritli dijital|Hava|Tahminli
+LISTE|312|Yağmurlu gün|Hava|Gökyüzü
+LISTE|313|Hava pusulası|Hava|Bilgili
+LISTE|314|Pastel hava|Hava|Bilgili
+LISTE|315|Sıcaklık halkası|Hava|Bilgili
+LISTE|316|Hava ve sağlık|Hava|Bilgili
+LISTE|317|Dakika çizgileri|Dijital|
+LISTE|318|Yeşil analog spor|Analog|
+LISTE|319|Tam rakamlı analog|Analog|
+LISTE|320|Bayrak kırmızısı|Dijital|
+LISTE|321|Üst üste bilgi|Dijital|
+LISTE|322|Kompakt modüler|Apple|Modüler
+LISTE|323|İnfograf köşe|Apple|Analog
+LISTE|324|Kaliforniya krem|Apple|Analog
+LISTE|325|Faydalı|Apple|Analog
+LISTE|326|Meridyen ak|Apple|Analog
+LISTE|327|Yol bulucu turuncu|Apple|Dijital
+LISTE|328|Güneş eğrisi|Apple|Dijital
+LISTE|329|Tipografi|Apple|Analog
+LISTE|330|İkili rakam|Apple|Dijital
+LISTE|331|Aktivite dijital yeni|Apple|Dijital
+LISTE|332|Kronograf pro|Apple|Analog
+LISTE|333|Basit siyah|Apple|Analog
+LISTE|334|Modüler ikili yeni|Apple|Modüler
+LISTE|335|Ultra modüler yeni|Apple|Modüler
+LISTE|336|Renk paleti|Apple|Analog
+LISTE|337|Kontur|Apple|Analog
+LISTE|338|Gradyan mor mavi|Apple|Dijital
+LISTE|339|Metropol krem|Apple|Analog
+LISTE|340|Aktivite analog yeni|Apple|Analog
+LISTE|341|Sayı ölçüsü|Apple|Dijital
+LISTE|342|Kronograf siyah|Apple|Analog
+LISTE|343|Saydam modüler|Apple|Modüler
+LISTE|344|Saat odası|Apple|Analog
+LISTE|345|Tam ekran saat|Apple|Dijital
+LISTE|346|Ufuk|Apple|Dijital
+LISTE|347|Dört köşe infograf dijital|Apple|Modüler
+LISTE|348|Zümrüt|Apple|Analog
+LISTE|349|Modüler büyük saat|Apple|Modüler
+LISTE|350|Nokta kadran|Apple|Analog
+LISTE|351|Su altı|Apple|Analog
+LISTE|352|Büyük tarih modüler|Apple|Modüler
+LISTE|353|Siyah beyaz|Apple|Analog
+LISTE|354|Hava modüler|Hava|Bilgili
+LISTE|355|Mavi ve turuncu|Apple|Analog
+LISTE|356|Gece modu analog|Apple|Analog
+LISTE|357|Dijital ve halkalar|Apple|Dijital
+LISTE|358|Gök mavisi analog|Apple|Analog
+LISTE|359|Sade modüler|Apple|Modüler
+LISTE|360|Şampanya|Apple|Analog
+LISTE|361|Nabız modüler|Apple|Modüler
+LISTE|362|Dikey çizgiler|Apple|Dijital
+LISTE|363|Gül altın|Apple|Analog
+LISTE|364|Gece kuşu|Apple|Dijital
+LISTE|365|İnfograf modüler büyük|Apple|Modüler
+LISTE|366|Beyaz rakamlı siyah|Apple|Analog
+LISTE|367|Turkuaz modüler|Apple|Modüler
+LISTE|368|Tam daire halka|Apple|Analog
+LISTE|369|Sabah kahvesi|Apple|Dijital
+LISTE|370|Kırmızı modüler|Apple|Modüler
+LISTE|371|Siyah altın rakamlı|Apple|Analog
+LISTE|372|Pembe modüler|Apple|Modüler
+LISTE|373|Krem analog|Apple|Analog
+LISTE|374|Dijital ince mavi|Apple|Dijital
+LISTE|375|Halkalı modüler|Apple|Modüler
+LISTE|376|Mor gradyan analog|Apple|Analog
+LISTE|377|Hava dev simge|Hava|Bilgili
+LISTE|378|İkili analog dijital|Apple|Analog
+LISTE|379|Yeşil modüler|Apple|Modüler
+LISTE|380|Okyanus mavisi analog|Apple|Analog
+LISTE|381|Sade beyaz modüler|Apple|Modüler
+LISTE|382|Gece modüler|Apple|Modüler
+LISTE|383|Turuncu analog rakam|Apple|Analog
+LISTE|384|Mavi halka saat|Apple|Dijital
+LISTE|385|Sıcak tonlu modüler|Apple|Modüler
+LISTE|386|Gri analog|Apple|Analog
+LISTE|387|Büyük saniye halkası|Apple|Dijital
+LISTE|388|Pastel mavi modüler|Apple|Modüler
+LISTE|389|Analog halkalar köşe|Apple|Analog
+LISTE|390|Kalın dijital|Apple|Dijital
+LISTE|391|Mor modüler|Apple|Modüler
+LISTE|392|Yeşil analog rakam|Apple|Analog
+LISTE|393|Minimal bilgi|Apple|Dijital
+LISTE|394|Lacivert altın modüler|Apple|Modüler
+LISTE|395|Saat ve hava kartları|Hava|Bilgili
+LISTE|396|Sağlık modüler|Apple|Modüler
+LISTE|397|Sakin gece|Apple|Dijital
+LISTE|398|Altın kronograf|Apple|Analog
+LISTE|399|Pastel pembe modüler|Apple|Modüler
+LISTE|400|Kutup mavisi|Apple|Analog
+LISTE|401|Hava ve halkalar|Hava|Bilgili
+LISTE|402|Gece sağlık modüler|Apple|Modüler
+LISTE|403|Lavanta analog|Apple|Analog
+LISTE|404|Büyük gün ve saat|Apple|Dijital
+LISTE|405|Kırmızı ultra analog|Apple|Analog
+LISTE|406|Spor dijital|Apple|Dijital
+LISTE|407|Beyaz zarif analog|Apple|Analog
+LISTE|408|Gün batımı modüler yeni|Apple|Modüler
+LISTE|409|İnfograf saatlik hava|Hava|Tahminli
+LISTE|410|İnfograf gün özeti|Apple|Modüler
+LISTE|411|Çelik sade|Apple|Çelik kordon
+LISTE|412|Çelik bilgi|Apple|Çelik kordon
+LISTE|413|Lacivert kronograf|Apple|Analog
+LISTE|414|Pusulalı modüler|Apple|Analog
+LISTE|415|Köşe yazılı analog|Apple|Analog
+LISTE|416|Rakamlı yardımcı|Apple|Analog
+LISTE|417|Gerçek hava|Hava|Gökyüzü
+LISTE|418|Sade yardımcı|Apple|Analog
+LISTE|419|Hareket denemesi|Diğer|Deneme
+LISTE|420|Hareketli hava|Hava|Gökyüzü
+LISTE|421|Güneş yolu|Hava|Gökyüzü
+LISTE|422|Modüler sade hava|Hava|Tahminli
+LISTE|423|Gökyüzü hava|Hava|Gökyüzü
+LISTE|424|Gökyüzü hava sabit|Hava|Gökyüzü
+LISTE|425|Gökyüzü hava 2|Hava|Gökyüzü
+LISTE|426|Gökyüzü hava 2 sabit|Hava|Gökyüzü
+LISTE|427|Modüler tahmin|Hava|Tahminli
+LISTE|428|Harita Pro|Hava|Harita
+LISTE|429|Hava ekranı|Hava|Tahminli
+LISTE|430|Deneme: gündüz güneşli|Hava|Deneme
+LISTE|431|Deneme: gündüz parçalı|Hava|Deneme
+LISTE|432|Deneme: gündüz bulutlu|Hava|Deneme
+LISTE|433|Deneme: gündüz yağmurlu|Hava|Deneme
+LISTE|434|Deneme: akşam açık|Hava|Deneme
+LISTE|435|Deneme: akşam parçalı|Hava|Deneme
+LISTE|436|Deneme: gece açık|Hava|Deneme
+LISTE|437|Deneme: gece parçalı|Hava|Deneme
+LISTE|438|Deneme: gece bulutlu|Hava|Deneme
+LISTE|439|Sade gökyüzü|Hava|Gökyüzü
+LISTE|440|Sade: gündüz güneşli|Hava|Deneme
+LISTE|441|Sade: gündüz parçalı|Hava|Deneme
+LISTE|442|Sade: gündüz bulutlu|Hava|Deneme
+LISTE|443|Sade: gündüz yağmurlu|Hava|Deneme
+LISTE|444|Sade: akşam açık|Hava|Deneme
+LISTE|445|Sade: akşam parçalı|Hava|Deneme
+LISTE|446|Sade: gece açık|Hava|Deneme
+LISTE|447|Sade: gece parçalı|Hava|Deneme
+LISTE|448|Sade: gece bulutlu|Hava|Deneme
+LISTE|449|Gökyüzü hava 3|Hava|Gökyüzü
+LISTE|450|Gökyüzü hava 3 sabit|Hava|Gökyüzü
+LISTE|451|Gökyüzü hava 4|Hava|Gökyüzü
+LISTE|452|Liquid Glass|Hava|Liquid Glass
+LISTE|453|Liquid Glass koyu|Hava|Liquid Glass
+LISTE|454|Liquid Glass saatlik|Hava|Liquid Glass
+LISTE|455|Liquid Glass analog|Hava|Liquid Glass
+LISTE|456|Liquid Glass ızgara|Hava|Liquid Glass
+LISTE|457|Liquid Glass yan panel|Hava|Liquid Glass
+LISTE|458|Liquid Glass pil halkası|Hava|Liquid Glass
+LISTE|459|Liquid Glass büyük hava|Hava|Liquid Glass
+LISTE|460|Liquid Glass baloncuk|Hava|Liquid Glass
+LISTE|461|Liquid Glass takvim|Hava|Liquid Glass
+LISTE|462|Liquid Glass analog dijital|Hava|Liquid Glass
+LISTE|463|Liquid Glass güneş yolu|Hava|Liquid Glass
+LISTE|464|Liquid Glass çapraz|Hava|Liquid Glass
+LISTE|465|Liquid Glass dört kutu|Hava|Liquid Glass
+LISTE|466|Liquid Glass yağmur|Hava|Liquid Glass
+LISTE|467|Liquid Glass ay|Hava|Liquid Glass
+LISTE|468|Liquid Glass hafta|Hava|Liquid Glass
+LISTE|469|Liquid Glass büyük analog|Hava|Liquid Glass
+LISTE|470|Liquid Glass kapaklı|Hava|Liquid Glass
+LISTE|471|Liquid Glass gösterge|Hava|Liquid Glass
+LISTE|472|Liquid Glass vitray|Hava|Liquid Glass
+LISTE|473|Liquid Glass hareket|Hava|Liquid Glass
+LISTE|474|Liquid Glass iki hap|Hava|Liquid Glass
+LISTE|475|Liquid Glass gökyüzü 3|Hava|Liquid Glass
+LISTE|476|Liquid Glass hava ekranı|Hava|Liquid Glass
+LISTE|477|Liquid Glass sade gökyüzü|Hava|Liquid Glass
+LISTE|478|Liquid Glass modüler tahmin|Hava|Liquid Glass
+LISTE|479|Liquid Glass hava dev simge|Hava|Liquid Glass
+LISTE|480|Turuncu saniye|Apple|Analog
+LISTE|481|Krem hava|Hava|Bilgili
+LISTE|482|Ana ekran|Hava|Bilgili
+LISTE|483|Sade gri|Hava|Bilgili
+LISTE|484|Kalan gün|Apple|Dijital
+LISTE|485|Canlı kartlar|Hava|Bilgili
+LISTE|486|Kenar çizgili|Hava|Bilgili
+LISTE|487|Kırmızı gece|Apple|Dijital
+LISTE|488|Pusula halkası|Hava|Bilgili
+LISTE|489|Gece saati yeşil|Apple|Dijital
+LISTE|490|Gece saati kırmızı|Apple|Dijital
+LISTE|491|Pamuk hava|Hava|Bilgili
+LISTE|492|Pamuk ve Arkadaşları|Apple|Dijital
+LISTE|493|Çay bardağı|Apple|Dijital
+LISTE|494|Büyüyen ağaç|Apple|Dijital
+LISTE|495|Akvaryum|Apple|Dijital
+LISTE|496|Gezegen saati|Apple|Analog
+LISTE|497|Tek ibreli saat|Apple|Analog
+LISTE|498|Plak çalar|Apple|Dijital
+LISTE|499|Kedi saati|Apple|Analog
+LISTE|500|Araba kartı|Hava|Bilgili
+LISTE|501|Turuncu saniye hava|Apple|Analog
+LISTE|502|Hava kartı dijital|Hava|Bilgili
+LISTE|503|Gün batımı köyü|Apple|Dijital
+LISTE|504|Uzun rakam|Apple|Dijital
+LISTE|505|Renkli şerit gün batımı|Apple|Dijital
+LISTE|506|Renkli şerit canlı|Apple|Dijital
+LISTE|507|Yapay zekâ kadranı|Apple|Dijital
+LISTE|508|Yapay zekâ gece gündüz|Apple|Dijital
+LISTE|509|Yükselti çizgileri|Apple|Dijital
+LISTE|510|Gece dağı|Apple|Dijital
+LISTE|511|Saatlik yağmur|Hava|Tahminli
+LISTE|512|Hava çemberi|Hava|Tahminli
+LISTE|513|Aslan|Apple|Dijital
+LISTE|514|Sade siyah|Apple|Dijital
+LISTE|515|Yazılı analog|Apple|Analog
+LISTE|516|Tek rakam|Apple|Analog
+LISTE|517|Sade ibre|Apple|Analog
+LISTE|518|Nabız halkası|Apple|Dijital
+LISTE|519|Günüm halkası|Apple|Dijital
+LISTE|520|Oksijen halkası|Apple|Dijital
+LISTE|521|Uyku halkası|Apple|Dijital
+LISTE|522|Rozet|Apple|Dijital
+LISTE|523|Resim ve yazı|Apple|Dijital
+LISTE|524|Zar|Apple|Dijital
+LISTE|525|Sayı|Apple|Dijital
