@@ -338,7 +338,7 @@
     },
     {
      "n": "Yüklemesiz sayaç",
-     "d": "Sayaç ve mola kadranın içinde açılır, “Yükseltiliyor” çıkmaz. Şimdilik Gece dağı kadranında. YENİ"
+     "d": "Sayaç ve mola kadranın içinde açılır, “Yükseltiliyor” çıkmaz. Seçili kadranın en boş yerinde durur, yer yoksa yüklemeli açılır. YENİ"
     },
     {
      "n": "Saatteki ekran",
