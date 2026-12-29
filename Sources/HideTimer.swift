@@ -29,7 +29,10 @@ enum HideTimer {
             e = e.filter { keep.contains($0) }
         }
         // yağmurun ikinci resmi (%80+) yalnız yer varsa
-        return Array((e.count < most ? e.flatMap { $0 == .yagmur ? [.yagis, .yagmur] : [$0] } : e).prefix(most))
+        var o = Array(e.prefix(most))
+        // yağmurun ek resimleri yalnız yer varsa: önce "şu an yağıyor", sonra %80+
+        for extra in [StripAlert.yagiyor, .yagis] { if o.count < most, let i = o.firstIndex(of: .yagmur) { o.insert(extra, at: i) } }
+        return o
     }
     /// Kadrana sığan sayaç adları: genel ad, listedeki sayaçlar, kalan yere Pomodoro'nun bölümleri
     static func names() -> [(String, UIColor)] {

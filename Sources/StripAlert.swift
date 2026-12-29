@@ -6,8 +6,8 @@ import UserNotifications
 /// Aynı anda bir tanesi görünür; öncelik sırası listedeki sıradır. Sayaç çalışıyorsa önce sayaç görünür. Design: Ali Kıyak
 enum StripAlert: String, CaseIterable, Identifiable {
     /// yagis: yağmur uyarısının %80 üstü resmi. Listede ayrı görünmez, yağmurla birlikte açılır
-    case pil, ilac, takvim, cevapsiz, yagis, yagmur, telefon, su
-    static var listed: [StripAlert] { allCases.filter { $0 != .yagis } }
+    case pil, ilac, takvim, cevapsiz, yagiyor, yagis, yagmur, telefon, su
+    static var listed: [StripAlert] { allCases.filter { $0 != .yagis && $0 != .yagiyor } }
     /// Kadrana konan resmin adı. Yağmurun resmi değişti (29.12.2026): eski resmi taşıyan kadranda yeni sayı görünmesin
     var key: String { self == .yagmur ? "yagmur60" : self == .yagis ? "yagmur80" : rawValue }
     var id: String { rawValue }
@@ -19,7 +19,7 @@ enum StripAlert: String, CaseIterable, Identifiable {
         case .ilac: return "İlaç vakti"
         case .takvim: return "Yaklaşan randevu"
         case .cevapsiz: return "Cevapsız arama"
-        case .yagmur, .yagis: return "Yağmur ve kar"
+        case .yagmur, .yagis, .yagiyor: return "Yağmur ve kar"
         case .telefon: return "Telefonun pili"
         case .su: return "Su ve hareket"
         }
@@ -30,7 +30,7 @@ enum StripAlert: String, CaseIterable, Identifiable {
         case .ilac: return "Seçtiğin saatlerde yarım saat durur. Bildirimi basılı tutup \"İlacı aldım\" dersen hemen kalkar."
         case .takvim: return "iPhone takvimindeki randevu yaklaşınca kalan dakika. Adı bildirimde yazar."
         case .cevapsiz: return "Cevapsızların sayısı. Uygulamayı açınca kalkar. Arayanın adını iPhone vermiyor."
-        case .yagmur, .yagis: return "3 saat içinde yağış ihtimali %60'ı geçerse beklenen saati yazar, o saat gelince kalkar. Gece 00-06 arası çıkmaz."
+        case .yagmur, .yagis, .yagiyor: return "Şu an yağıyorsa bunu yazar. 3 saat içinde yağış ihtimali %60'ı geçerse beklenen saati yazar, o saat gelince kalkar. Gece 00-06 arası çıkmaz."
         case .telefon: return "Telefonun pili azalınca ya da şarjı dolunca."
         case .su: return "09:00-21:00 arası su içme aralığında ve uzun oturunca 10 dakika durur."
         }
@@ -41,7 +41,7 @@ enum StripAlert: String, CaseIterable, Identifiable {
         case .ilac: return ["pills.fill"]
         case .takvim: return ["calendar"]
         case .cevapsiz: return ["phone.down.fill"]
-        case .yagmur, .yagis: return ["umbrella.fill"]
+        case .yagmur, .yagis, .yagiyor: return ["umbrella.fill"]
         case .telefon: return ["iphone"]
         case .su: return ["drop.fill"]
         }
@@ -51,12 +51,12 @@ enum StripAlert: String, CaseIterable, Identifiable {
         case .pil, .cevapsiz: return Draw.rgb(255, 96, 86)
         case .ilac: return Draw.rgb(255, 170, 70)
         case .takvim: return Draw.rgb(176, 152, 255)
-        case .yagmur, .yagis, .su: return Draw.rgb(96, 170, 255)
+        case .yagmur, .yagis, .yagiyor, .su: return Draw.rgb(96, 170, 255)
         case .telefon: return Draw.rgb(90, 210, 130)
         }
     }
     /// number: ilk satırın solunda canlı sayı durur
-    var number: Bool { self != .ilac && self != .su }
+    var number: Bool { self != .ilac && self != .su && self != .yagiyor }
     /// clock: canlı sayı saattir, yanına ":00" gelir
     var clock: Bool { self == .yagmur || self == .yagis }
     var lines: (String, String) {
@@ -67,6 +67,7 @@ enum StripAlert: String, CaseIterable, Identifiable {
         case .cevapsiz: return ("cevapsız", "arama")
         case .yagmur: return ("%60+ yağış", "bekleniyor")
         case .yagis: return ("%80+ yağış", "bekleniyor")
+        case .yagiyor: return ("Şu an", "yağıyor")
         case .telefon: return ("yüzde", "telefon")
         case .su: return ("Kalk, yürü", "su iç")
         }
@@ -121,6 +122,11 @@ enum StripAlert: String, CaseIterable, Identifiable {
         for i in (skip + 2)...(skip + 4) where chance(i) > 60 { return ((start + i - 1) % 24, min(100, chance(i))) }
         return nil
     }
+    /// Son hava bilgisine göre (en çok 90 dakikalık) şu an yağış var mı
+    static func raining(_ now: Date = Date()) -> Bool {
+        guard let at = ud.object(forKey: "xAt") as? Date, now.timeIntervalSince(at) < 5400, let w = ud.object(forKey: "cCode") as? Int else { return false }
+        return (51...77).contains(w) || (80...86).contains(w) || (95...99).contains(w)
+    }
     func value(_ now: Date = Date()) -> Int? {
         let ud = UserDefaults.standard, m = StripAlert.minute(now)
         if ud.string(forKey: "stripTest") == rawValue, now < ud.object(forKey: "stripTestTo") as? Date ?? .distantPast { return self == .cevapsiz ? 2 : self == .yagmur ? (m / 60 + 2) % 24 : self == .telefon ? 34 : self == .takvim ? 30 : self == .pil ? FaceAlert.level : 0 }
@@ -130,6 +136,7 @@ enum StripAlert: String, CaseIterable, Identifiable {
         case .takvim: return CalAlert.left(CalAlert.events, now, lead: CalAlert.lead)
         case .cevapsiz: return MissedCalls.count > 0 ? min(99, MissedCalls.count) : nil
         case .yagmur: return StripAlert.rain(now)?.hour
+        case .yagiyor: return StripAlert.raining(now) ? 0 : nil
         case .yagis: return StripAlert.rain(now).flatMap { $0.chance > 80 ? $0.hour : nil }
         case .telefon:
             let d = UIDevice.current, v = Int((d.batteryLevel * 100).rounded())

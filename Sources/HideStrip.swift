@@ -2,7 +2,10 @@ import UIKit
 
 /// Yüklemesiz sayacın küçük hâli: kadranın en boş yerinde "12:41 Çay" şeridi. Kapalıyken yerinde kadranın kendi resmi görünür. Design: Ali Kıyak
 enum HideStrip {
-    static let W = 205, H = 62, w = 25, h = 44, room = 11
+    static let room = 11
+    /// Şerit büyük (1,5 kat) ya da eski boyunda: büyük sığmazsa küçüğü konur
+    struct Size { let k: CGFloat, W: Int, H: Int, w: Int, h: Int, m: Int, s: Int }
+    static let big = Size(k: 1.5, W: 308, H: 93, w: 38, h: 66, m: 14, s: 100), small = Size(k: 1, W: 205, H: 62, w: 25, h: 44, m: 9, s: 67)
     /// Parmakla seçilen yer (kadran başına, sol üst köşe). Canlı bir öğeye denk gelirse en yakın boş yere oturur
     static func place(_ t: Int) -> (x: Int, y: Int)? {
         guard let a = (UserDefaults.standard.dictionary(forKey: "stripPos") as? [String: [Int]])?[String(t)], a.count == 2 else { return nil }
@@ -18,6 +21,12 @@ enum HideStrip {
     private static func images(_ L: Renderer.Layout) -> Int { Set(L.items.flatMap { $0.imgs.map { ObjectIdentifier($0) } }).count + 2 }
 
     static func embed(_ L0: inout Renderer.Layout, _ s: Design) -> Bool {
+        // dosya saate büyük geldiyse (slim) doğrudan küçük boy denenir
+        if HideTimer.slim == 0, embed(&L0, s, big) { return true }
+        return embed(&L0, s, small)
+    }
+    private static func embed(_ L0: inout Renderer.Layout, _ s: Design, _ z: Size) -> Bool {
+        let sc = z.k, W = z.W, H = z.H, w = z.w, h = z.h
         var L = L0
         HideTimer.cut = []; HideTimer.extra = 0
         func fail(_ n: Int) -> Bool { HideTimer.extra = n; HideTimer.cut = []; return false }
@@ -36,19 +45,19 @@ enum HideStrip {
         guard spare >= 1 else { return fail(1) }
         let still = Renderer.bakeSet(L), old = L.bg.copy()
         for it in L.items where still.contains(ObjectIdentifier(it)) { old.draw(it.imgs[0], CGFloat(it.x), CGFloat(it.y)) }
-        guard let at = spot(old, L.items.filter { !still.contains(ObjectIdentifier($0)) }, place(s.template)) else { return fail(1) }
+        guard let at = spot(old, L.items.filter { !still.contains(ObjectIdentifier($0)) }, place(s.template), z) else { return fail(1) }
 
-        let x = at.x, y = at.y, top = y + (H - h) / 2, m1 = x + 9, s1 = x + 67
+        let x = at.x, y = at.y, top = y + (H - h) / 2, m1 = x + z.m, s1 = x + z.s
         let down = old.copy(), c = down.ctx, box = CGRect(x: x, y: y, width: W, height: H), shut = Gallery.crop(old, box)
         let look = StripLook.theme(shut, Renderer.compose(L)), ground = look.panel
-        func panel(_ c: CGContext, _ r: CGRect) { c.setFillColor(ground.cgColor); c.addPath(UIBezierPath(roundedRect: r, cornerRadius: 20).cgPath); c.fillPath() }
+        func panel(_ c: CGContext, _ r: CGRect) { c.setFillColor(ground.cgColor); c.addPath(UIBezierPath(roundedRect: r, cornerRadius: 20 * sc).cgPath); c.fillPath() }
         panel(c, box)
-        for q in [y + 26, y + 39] { Draw.dot(c, CGFloat(x + 63), CGFloat(q), 2.1, 2.1, look.digit) }
-        let f = UIFont.systemFont(ofSize: 40, weight: .light), t = Templates.now(), sec = Calendar(identifier: .gregorian).component(.second, from: Date())
-        func glyph(_ v: Int, _ wide: Int = HideStrip.w) -> Bitmap {
-            let b = Bitmap(wide, h), u = "\(v)"
+        for q in [26, 39] as [CGFloat] { Draw.dot(c, CGFloat(x) + 63 * sc, CGFloat(y) + q * sc, 2.1 * sc, 2.1 * sc, look.digit) }
+        let f = UIFont.systemFont(ofSize: 40 * sc, weight: .light), t = Templates.now(), sec = Calendar(identifier: .gregorian).component(.second, from: Date())
+        func glyph(_ v: Int, _ wide: Int? = nil) -> Bitmap {
+            let b = Bitmap(wide ?? w, h), u = "\(v)"
             b.ctx.setFillColor(ground.cgColor); b.ctx.fill(CGRect(x: 0, y: 0, width: w, height: h))
-            Renderer.drawText(b, u, f, (CGFloat(w) - Renderer.advance(f, u)) / 2, 36, look.digit)
+            Renderer.drawText(b, u, f, (CGFloat(w) - Renderer.advance(f, u)) / 2, 36 * sc, look.digit)
             return b
         }
         let ten: [Bitmap] = (0..<10).map { (i: Int) -> Bitmap in glyph(i) }, units: [Bitmap] = Array(ten.reversed())
@@ -62,39 +71,39 @@ enum HideStrip {
         var all = [Bitmap](repeating: shut, count: 10)
         for (k, n) in list.enumerated() {
             let b = Bitmap(W, H)
-            b.ctx.setFillColor(ground.cgColor); b.ctx.fill(CGRect(x: 67 + 2 * w, y: 4, width: 2 * w, height: H - 8))
-            var z: CGFloat = 19
-            while z > 11, Renderer.advance(UIFont.systemFont(ofSize: z, weight: .semibold), n.0) > 70 { z -= 0.5 }
-            Draw.text(b, n.0, UIFont.systemFont(ofSize: z, weight: .semibold), 160, CGFloat(H) / 2 + z * 0.36, look.name(n.1))
+            b.ctx.setFillColor(ground.cgColor); b.ctx.fill(CGRect(x: z.s + 2 * w, y: 4, width: 2 * w, height: H - 8))
+            var q = 19 * sc
+            while q > 11, Renderer.advance(UIFont.systemFont(ofSize: q, weight: .semibold), n.0) > 70 * sc { q -= 0.5 }
+            Draw.text(b, n.0, UIFont.systemFont(ofSize: q, weight: .semibold), 160 * sc, CGFloat(H) / 2 + q * 0.36, look.name(n.1))
             all[HideTimer.over - 1 - k] = b
         }
         let end = Bitmap(W, H)
         panel(end.ctx, CGRect(x: 0, y: 0, width: W, height: H))
-        Gallery.symAny(end, ["checkmark"], 26, look.name(Draw.rgb(255, 150, 50)), cx: 62, cy: CGFloat(H) / 2)
-        Draw.text(end, "Bitti", UIFont.systemFont(ofSize: 30, weight: .semibold), 122, CGFloat(H) / 2 + 11, look.digit)
+        Gallery.symAny(end, ["checkmark"], 26 * sc, look.name(Draw.rgb(255, 150, 50)), cx: 62 * sc, cy: CGFloat(H) / 2)
+        Draw.text(end, "Bitti", UIFont.systemFont(ofSize: 30 * sc, weight: .semibold), 122 * sc, CGFloat(H) / 2 + 11 * sc, look.digit)
         all[HideTimer.over] = end
         // uyarılar
         for (k, al) in HideTimer.alerts.enumerated() {
             let b = Bitmap(W, H), t = look.on(al.tint), l = al.lines
             panel(b.ctx, CGRect(x: 0, y: 0, width: W, height: H))
             func line(_ u: String, _ size: CGFloat, _ lx: CGFloat, _ ly: CGFloat, _ room: CGFloat, _ col: UIColor) {
-                var q = size
-                while q > 11, Renderer.advance(UIFont.systemFont(ofSize: q, weight: .semibold), u) > room { q -= 0.5 }
-                Renderer.drawText(b, u, UIFont.systemFont(ofSize: q, weight: .semibold), lx, ly, col)
+                var q = size * sc
+                while q > 11, Renderer.advance(UIFont.systemFont(ofSize: q, weight: .semibold), u) > room * sc { q -= 0.5 }
+                Renderer.drawText(b, u, UIFont.systemFont(ofSize: q, weight: .semibold), lx * sc, ly * sc, col)
             }
             if al.number {
                 // sayı dakika rakamlarının yerinde görünür: orası açık bırakılır
-                b.ctx.clear(CGRect(x: 9, y: (H - h) / 2, width: 2 * w, height: h))
+                b.ctx.clear(CGRect(x: z.m, y: (H - h) / 2, width: 2 * w, height: h))
                 if al.clock {
-                    for q in [26, 39] as [CGFloat] { Draw.dot(b.ctx, 63, q, 2.1, 2.1, look.digit) }
-                    for q in 0..<2 { b.draw(ten[0], CGFloat(67 + q * w), CGFloat((H - h) / 2)) }
+                    for q in [26, 39] as [CGFloat] { Draw.dot(b.ctx, 63 * sc, q * sc, 2.1 * sc, 2.1 * sc, look.digit) }
+                    for q in 0..<2 { b.draw(ten[0], CGFloat(z.s + q * w), CGFloat((H - h) / 2)) }
                     line(l.0, 15, 122, 28, 76, look.digit); line(l.1, 14, 122, 47, 76, t)
                 } else {
                     line(l.0, 18, 67, 28, 92, look.digit); line(l.1, 18, 67, 49, al == .pil ? 130 : 92, t)
-                    Gallery.symAny(b, al.symbols, al == .pil ? 17 : 24, t, cx: 181, cy: al == .pil ? 21 : CGFloat(H) / 2)
+                    Gallery.symAny(b, al.symbols, (al == .pil ? 17 : 24) * sc, t, cx: 181 * sc, cy: al == .pil ? 21 * sc : CGFloat(H) / 2)
                 }
             } else {
-                Gallery.symAny(b, al.symbols, 26, t, cx: 31, cy: CGFloat(H) / 2)
+                Gallery.symAny(b, al.symbols, 26 * sc, t, cx: 31 * sc, cy: CGFloat(H) / 2)
                 line(l.0, 22, 60, 29, 136, look.digit); line(l.1, 17, 60, 50, 136, t)
             }
             all[HideTimer.cityMax + k] = b
@@ -108,7 +117,8 @@ enum HideStrip {
     }
 
     /// Canlı öğelere değmeyen, çizimi en sade yer. Yuvarlak köşelere girmez
-    private static func spot(_ b: Bitmap, _ live: [Renderer.Item], _ want: (x: Int, y: Int)? = nil) -> (x: Int, y: Int)? {
+    private static func spot(_ b: Bitmap, _ live: [Renderer.Item], _ want: (x: Int, y: Int)?, _ z: Size) -> (x: Int, y: Int)? {
+        let W = z.W, H = z.H
         let st = 3, FW = Renderer.W, FH = Renderer.H, gw = FW / st, gh = FH / st, sw = gw + 1
         var busy = [Int](repeating: 0, count: sw * (gh + 1)), edge = busy
         var hit = [Bool](repeating: false, count: gw * gh)

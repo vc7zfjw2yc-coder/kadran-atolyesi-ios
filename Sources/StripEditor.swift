@@ -33,7 +33,7 @@ struct StripEditor: View {
             let L = Renderer.layout(d, photo: ph), p = UIImage(cgImage: Renderer.compose(L).cgImage)
             HideTimer.show = nil
             let live = HideTimer.names(in: L).filter { $0 != "Sayaç" }
-            let it = L.items.first { $0.tag == HideTimer.tag && $0.type == LiveText.typeCity && $0.dh == HideStrip.H }
+            let it = L.items.first { $0.tag == HideTimer.tag && $0.type == LiveText.typeCity && [HideStrip.big.H, HideStrip.small.H].contains($0.dh) }
             let r = it.map { CGRect(x: $0.x, y: $0.y, width: $0.dw, height: $0.dh) }
             DispatchQueue.main.async { if my == turn { pic = p; area = r; names = live; drag = .zero } }
         }
