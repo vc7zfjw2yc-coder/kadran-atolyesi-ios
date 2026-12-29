@@ -80,6 +80,15 @@ enum HideTimer {
         return b
     }
 
+    /// Semt adını da örtüyü de aynı sayı seçer: uyarı dururken semt değişemez, gönderildiği yerin adı kalırdı (29.12.2026).
+    /// Saatlerce sürebilen uyarılarda yalnız ilçe yazar, o hep doğrudur; uyarı kalkınca semt geri gelir
+    static func districts(_ L: Renderer.Layout) {
+        let c = LiveText.cities
+        guard c.count > 1, c[1] == LiveText.district(c[0]) else { return }
+        for it in L.items where it.kind == 6 && it.type == LiveText.typeCity && it.tag != tag && it.imgs.count == 10 {
+            for k in alerts.indices { it.imgs[cityMax + k] = it.imgs[1] }
+        }
+    }
     static func embed(_ L: inout Renderer.Layout, _ s: Design) -> Bool {
         guard wanted(s.template) else { return true }
         if Gallery.name(s.template) != PeakFace.name { return HideStrip.embed(&L, s) }
@@ -308,6 +317,13 @@ extension FaceCheck {
         }
         // eklenen simgelerle de sığıyor mu
         HideTimer.on = true
+        do {
+            ud.set("Mamak, Misket", forKey: "xCity")
+            var d = Design(); d.template = t
+            let L = Renderer.layout(d, photo: nil), c = L.items.first { $0.kind == 6 && $0.type == LiveText.typeCity && $0.tag != HideTimer.tag }
+            lines.append("GİZLİ|semt|\(LiveText.cities)|uyarı=\(c.map { $0.imgs[2] === $0.imgs[1] } as Any)|sayaç=\(c.map { $0.imgs[8] === $0.imgs[0] } as Any)")
+            ud.set("Mamak", forKey: "xCity")
+        }
         for n in 1...4 {
             var d = Design(); d.template = t
             for k in ["link", "steps", "heart", "missed"].prefix(n) { d.setExtra(k, true) }
