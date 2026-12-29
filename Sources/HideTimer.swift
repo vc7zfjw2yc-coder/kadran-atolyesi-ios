@@ -6,7 +6,7 @@ import UIKit
 /// Başlatınca, her dakikada ve bitince yalnız küçük hava paketi gider, "Yükseltiliyor" çıkmaz. Gece dağı'nda saatte denendi (29.12.2026).
 /// Öbür kadranlarda sayaç en boş yere küçük bir şerit olarak konur (HideStrip). Design: Ali Kıyak
 enum HideTimer {
-    static let tag = "sabit_sayac", most = 5, cityMax = 2, over = 9
+    static let tag = "sabit_sayac", cityMax = 2, over = 9
     private static var ud: UserDefaults { .standard }
     static var on: Bool { get { ud.bool(forKey: "hideTimer") } set { ud.set(newValue, forKey: "hideTimer") } }
     /// Aynı komutu başka iş için kullanan ya da sayaç eklenince renkleri bozulan kadranlar
@@ -20,6 +20,8 @@ enum HideTimer {
     /// Kadrana konan adlar: Pomodoro'nun iki bölümü, genel ad ve ilk iki sayaç
     static func names() -> [(String, UIColor)] {
         var o: [(String, UIColor)] = [("Sayaç", Draw.rgb(160, 140, 255)), ("Çalış", Draw.rgb(160, 140, 255)), ("Mola", Draw.rgb(240, 84, 78))]
+        // Gece dağı'nın büyük halkası resim sınırına yakın: bir ad az
+        let most = Gallery.name(drawing ?? Model.shared.d.template) == PeakFace.name ? 4 : 5
         for t in Timers.list where o.count < most && t.name.count <= 12 && !o.contains(where: { $0.0 == t.name }) { o.append((t.name, Timers.bright[t.color % Timers.bright.count])) }
         return o
     }
@@ -27,6 +29,9 @@ enum HideTimer {
         let a = ud.stringArray(forKey: "liveTimerNames") ?? [], n = title == "Uzun mola" ? "Mola" : title
         return over - 1 - (a.firstIndex(of: n) ?? 0)
     }
+    /// Pil uyarısının örtüdeki yeri: 2 akşama, 3 sabaha yetmez
+    static let dayAlert = 2, nightAlert = 3
+    static func symbol(_ b: Bitmap, _ size: CGFloat, _ x: CGFloat, _ y: CGFloat) { Gallery.symAny(b, ["battery.25percent", "battery.25"], size, Draw.rgb(255, 96, 86), cx: x, cy: y) }
     /// Pakete konacak iki sayı: örtünün resmi ve kalan dakika
     static func values() -> (Int, Int)? {
         guard running, let p = Coach.plan, let g = p.goal else { return nil }
@@ -111,7 +116,15 @@ enum HideTimer {
             b.ctx.setFillColor(UIColor.black.cgColor); b.ctx.fill(CGRect(x: box.x, y: box.y, width: box.w, height: box.h))
             b.ctx.setBlendMode(.clear); b.ctx.fillEllipse(in: CGRect(x: cx - R - 1, y: cy - R - 1, width: 2 * R + 2, height: 2 * R + 2)); b.ctx.setBlendMode(.normal)
             b.ctx.setFillColor(disc.cgColor)
-            if k < list.count {
+            if k > list.count {   // pil uyarısı
+                let night = k == list.count + 2, red = Draw.rgb(255, 96, 86)
+                Draw.dot(b.ctx, cx, cy, R - 14, R - 14, disc)
+                b.draw(Gallery.crop(down, spill), spill.minX, spill.minY)
+                symbol(b, 46, cx, cy - 50)
+                Draw.text(b, night ? "Pil sabaha" : "Pil akşama", UIFont.systemFont(ofSize: 30, weight: .semibold), cx, cy + 8, .white)
+                Draw.text(b, "yetmez", UIFont.systemFont(ofSize: 30, weight: .semibold), cx, cy + 42, .white)
+                Draw.text(b, "Şarj et", UIFont.systemFont(ofSize: 20, weight: .medium), cx, cy + 74, red)
+            } else if k < list.count {
                 b.draw(Gallery.crop(down, spill), spill.minX, spill.minY)
                 var z: CGFloat = 28
                 while z > 15, Renderer.advance(UIFont.systemFont(ofSize: z, weight: .semibold), list[k].0) > 150 { z -= 1 }
@@ -124,13 +137,14 @@ enum HideTimer {
             }
             return b
         }
-        let open = (0...list.count).map { face($0) }, half = box.w / 2, now = LiveText.index(LiveText.cities)
+        let open = (0...(list.count + 2)).map { face($0) }, half = box.w / 2, now = LiveText.index(LiveText.cities)
         for x in [0, half] {
             let r = CGRect(x: x, y: box.y, width: half, height: box.h), shut = Gallery.crop(old, r), o = open.map { Gallery.crop($0, r) }
             // 9 bitti, 8'den aşağı adlar, kalanı kapalı
             var all = [Bitmap](repeating: shut, count: 10)
             all[over] = o[list.count]
             for k in list.indices { all[over - 1 - k] = o[k] }
+            all[dayAlert] = o[list.count + 1]; all[nightAlert] = o[list.count + 2]
             let it = Renderer.Item(6, all, x, box.y, type: LiveText.typeCity, align: Align.left, dw: half, dh: box.h, sample: show ?? now)
             it.tag = tag; a.append(it)
         }
@@ -248,7 +262,7 @@ extension FaceCheck {
         Timers.list = [MyTimer(name: "Çay", minutes: 12, icon: 0, color: 0), MyTimer(name: "Çamaşır", minutes: 40, icon: 1, color: 2)]
         for q in [false, true] {
             HideTimer.on = q
-            for k in q ? [nil, 9, 8, 6, 5] as [Int?] : [nil] {
+            for k in q ? [nil, 9, 8, 6, 5, 3, 2] as [Int?] : [nil] {
                 HideTimer.show = k
                 var d = Design(); d.template = t
                 let L = Renderer.layout(d, photo: nil), b = Renderer.bakeSet(L)

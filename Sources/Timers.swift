@@ -81,7 +81,7 @@ enum Timers {
         guard !r.isEmpty else { if onWatch { Coach.stop() }; return }
         notify(0)
         let m = Model.shared
-        if m.busy || m.up.busy || FaceAlert.active || FaceAlert.restoring {
+        if m.busy || m.up.busy || FaceAlert.active && !FaceAlert.live || FaceAlert.restoring {
             dirty = true; lastTry = Date()
             note = "Sayaç çalışıyor. Saat şu an meşgul, ekranı birazdan gidecek."
             return

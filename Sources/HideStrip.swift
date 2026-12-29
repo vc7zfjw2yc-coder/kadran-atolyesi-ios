@@ -20,7 +20,7 @@ enum HideStrip {
         for (g, n) in [("havasaat", "Hava güncellendi"), ("havakisa", "Hava saati")] where count(L) > room && L.items.contains(where: { $0.tag == g && $0.kind == 4 }) { L.items.removeAll { $0.tag == g }; HideTimer.cut.append(n) }
         guard count(L) <= room else { return fail(count(L) - room) }
         // resim sınırı (110): sayaç en çok 23 resim ekler
-        guard images(L) + 23 <= 110 else { return fail(1) }
+        guard images(L) + 25 <= 110 else { return fail(1) }
         let still = Renderer.bakeSet(L), old = L.bg.copy()
         for it in L.items where still.contains(ObjectIdentifier(it)) { old.draw(it.imgs[0], CGFloat(it.x), CGFloat(it.y)) }
         guard let at = spot(old, L.items.filter { !still.contains(ObjectIdentifier($0)) }) else { return fail(1) }
@@ -59,6 +59,15 @@ enum HideStrip {
         Gallery.symAny(end, ["checkmark"], 26, Draw.rgb(255, 150, 50), cx: 62, cy: CGFloat(H) / 2)
         Draw.text(end, "Bitti", UIFont.systemFont(ofSize: 30, weight: .semibold), 122, CGFloat(H) / 2 + 11, .white)
         all[HideTimer.over] = end
+        // pil uyarısı
+        for (k, t) in [(HideTimer.dayAlert, "Pil akşama"), (HideTimer.nightAlert, "Pil sabaha")] {
+            let b = Bitmap(W, H)
+            panel(b.ctx, CGRect(x: 0, y: 0, width: W, height: H))
+            HideTimer.symbol(b, 24, 32, CGFloat(H) / 2)
+            Renderer.drawText(b, t, UIFont.systemFont(ofSize: 23, weight: .semibold), 60, 29, .white)
+            Renderer.drawText(b, "yetmez, şarj et", UIFont.systemFont(ofSize: 17, weight: .semibold), 60, 50, Draw.rgb(255, 96, 86))
+            all[k] = b
+        }
         a.append(Renderer.Item(6, all, x, y, type: LiveText.typeCity, align: Align.left, dw: W, dh: H, sample: HideTimer.show ?? LiveText.index(LiveText.cities)))
         for it in a { it.tag = HideTimer.tag }
         L.bg = down
@@ -158,6 +167,19 @@ extension FaceCheck {
         }
         flush()
         lines.append("ŞERİT|toplam|sığan=\(ok)|sığmayan=\(no)")
+        if let t = Gallery.all.first(where: { $0.name == MarkFace.name })?.template {
+            for k in [HideTimer.dayAlert, HideTimer.nightAlert, HideTimer.over, 5] {
+                var d = Design(); d.template = t
+                HideTimer.show = k
+                let L = Renderer.layout(d, photo: nil)
+                HideTimer.show = nil
+                if let png = UIImage(cgImage: Renderer.compose(L).cgImage).pngData() { try? png.write(to: dir.appendingPathComponent("zz-uyari-\(k).png")) }
+            }
+            // paket: uyarı değeri doğru yere mi gidiyor
+            var st = LiveText.State(); st.timer = true
+            for v in [0, 8, 9] { UserDefaults.standard.set(v, forKey: "faLive"); lines.append("ŞERİT|uyarı=\(v)|\(LiveText.patch([0x1d, 5, 1, 7, 7, 7, 7], st))") }
+            UserDefaults.standard.set(0, forKey: "faLive")
+        }
         HideTimer.on = false
     }
 }

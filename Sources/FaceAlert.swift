@@ -105,7 +105,7 @@ enum FaceAlert {
         guard let id = m.deviceId else { done(false, "Önce saati seç."); return }
         guard !Coach.active else { done(false, "Saatte Pomodoro, koşu ya da sayaç ekranı duruyor."); return }
         // kadranın içinde gizli uyarı varsa yükleme gerekmez
-        if !hosts.isEmpty, LiveText.onFace.alert { beginLive(end: end, kind: kind, test: test, done); return }
+        if carries { beginLive(end: end, kind: kind, test: test, done); return }
         guard !m.busy, !m.up.busy else { done(false, "Saate başka bir şey gönderiliyor, biraz sonra yeniden dene."); return }
         let level = BatteryLog.all().last?.v ?? m.battery ?? 20
         guard level > 5 else { done(false, "Pil çok az, kadran yüklenmedi."); return }
@@ -166,7 +166,7 @@ enum FaceAlert {
     /// Uyarı kadranı dursun mu? Süre dolduysa ya da saat şarja takıldıysa geri yüklemeyi başlatır ve false döner
     static func holding() -> Bool {
         if Coach.active { Coach.tick(); return true }
-        if live || LiveText.onFace.alert { liveTick() }
+        if live || carries { liveTick() }
         guard blocking else { return false }
         if !expired { return true }
         ud.set(false, forKey: "faActive")
@@ -300,7 +300,7 @@ struct FaceAlertView: View {
                         Button("Saatteki uyarıyı kapat") { FaceAlert.dismiss(); shown = false; msg = "Uyarı kapatılıyor." }.buttonStyle(Pill())
                     }
                     if !msg.isEmpty { Text(msg).font(.footnote).foregroundColor(.orange) }
-                    Text("Saate kısa süreliğine uyarı kadranı yüklenir ve saat titrer, 3. dakikada bir kez daha haber verir. Süre dolunca ya da saat şarja takılınca kadranın kendiliğinden geri gelir. Telefon saate yakın, \"Hava durumunu arka planda canlı tut\" açık olmalı; yoksa yalnız bildirim gelir.\n\n\"Saatteki uyarıyı kapat\" düğmesi uyarı saatteyken burada, 3. dakikadaki telefon bildiriminde de basılı tutunca çıkar; kadranın yeniden yüklenir. Yazı stilini, rengini ya da bu ayarları değiştirince kadranı bir kez Saate gönder.")
+                    Text((HideTimer.ready ? "Yüklemesiz sayaç açık: uyarı kadranının içinde, sayacın yerinde çıkar, \"Yükseltiliyor\" ekranı gelmez. Aşağıdakiler yalnız yüklenen ekran içindir. " : "") + "Saate kısa süreliğine uyarı kadranı yüklenir ve saat titrer, 3. dakikada bir kez daha haber verir. Süre dolunca ya da saat şarja takılınca kadranın kendiliğinden geri gelir. Telefon saate yakın, \"Hava durumunu arka planda canlı tut\" açık olmalı; yoksa yalnız bildirim gelir.\n\n\"Saatteki uyarıyı kapat\" düğmesi uyarı saatteyken burada, 3. dakikadaki telefon bildiriminde de basılı tutunca çıkar; kadranın yeniden yüklenir. Yazı stilini, rengini ya da bu ayarları değiştirince kadranı bir kez Saate gönder.")
                         .font(.footnote).foregroundColor(.gray).padding(.horizontal, 6)
                 }
                 .padding(18)

@@ -11,6 +11,8 @@ extension FaceAlert {
     /// uyarı her kadranda yükleme ile gelir (FaceAlert.begin).
     static let hosts: Set<String> = []
 
+    /// Saatteki kadran uyarıyı içinde taşıyor mu: yüklemesiz sayacın örtüsü (29.12.2026) ya da eski tam ekran yol
+    static var carries: Bool { HideTimer.ready || !hosts.isEmpty && LiveText.onFace.alert }
     /// Uyarı yüklemesiz yolla mı gösteriliyor
     static var live: Bool { ud.bool(forKey: "faLiveMode") }
     /// Saate gitmesi gereken değer: 0 yok, 8 akşama yetmez, 9 sabaha yetmez
@@ -87,6 +89,7 @@ extension FaceAlert {
     static func push(_ done: @escaping (Bool, String) -> Void) {
         let m = Model.shared
         guard let id = m.deviceId, let last = ud.data(forKey: "lastWx") else { done(false, "Önce kadranı bir kez Saate gönder."); return }
+        guard !Coach.active else { done(false, "Saatte sayaç var, bitince gösterilir."); return }
         guard !m.busy, !m.up.busy else { done(false, "Saate başka bir şey gönderiliyor, biraz sonra yeniden dene."); return }
         let v = liveValue
         m.busy = true
@@ -120,7 +123,7 @@ extension FaceAlert {
     /// Süre dolduysa ya da saat şarja takıldıysa uyarıyı kaldırır; gitmeyen kapatma yeniden denenir
     static func liveTick() {
         if live, active, expired { stopLive() }
-        guard LiveText.onFace.alert, ud.integer(forKey: "faLiveSent") != liveValue else { return }
+        guard LiveText.onFace.alert || LiveText.onFace.timer, !Coach.active, ud.integer(forKey: "faLiveSent") != liveValue else { return }
         push { _, _ in }
     }
     static func stopLive() {

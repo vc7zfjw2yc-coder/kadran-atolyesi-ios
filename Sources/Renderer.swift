@@ -1697,6 +1697,7 @@ enum Renderer {
                     if (qItems || liveSky) && it.kind != 8 && !skyTile { im = quantItem(im) }
                     if it.kind == 8 { im.raw = true; im.dither = 0 }
                     if skyTile { im.dither = 0 }
+                    if soft > 1, it.tag == HideTimer.tag, it.dh > 200 { im = holdRuns(im, min(8, soft)) }   // dağın örtüsü dosyanın yarısı: o da küçülsün
                     sizes[itemName(it), default: 0] += FaceBuilder.encode(im).count
                     return fb.addImage(im)
                 }
