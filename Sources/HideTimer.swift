@@ -117,7 +117,8 @@ enum HideTimer {
             let b = Bitmap(Renderer.W, Renderer.H)
             // halkanın dışı saydam bırakılınca saatte çizgili görünüyordu: düz siyah, yalnız halkanın içi açık
             b.ctx.setFillColor(UIColor.black.cgColor); b.ctx.fill(CGRect(x: box.x, y: box.y, width: box.w, height: box.h))
-            b.ctx.setBlendMode(.clear); b.ctx.fillEllipse(in: CGRect(x: cx - R - 1, y: cy - R - 1, width: 2 * R + 2, height: 2 * R + 2)); b.ctx.setBlendMode(.normal)
+            // kenar yumuşatılmaz: iki yanı da siyah, dosya küçülür
+            b.ctx.setShouldAntialias(false); b.ctx.setBlendMode(.clear); b.ctx.fillEllipse(in: CGRect(x: cx - R - 1, y: cy - R - 1, width: 2 * R + 2, height: 2 * R + 2)); b.ctx.setBlendMode(.normal); b.ctx.setShouldAntialias(true)
             b.ctx.setFillColor(disc.cgColor)
             if k > list.count {   // uyarı
                 let a = extra[k - list.count - 1], t = look.on(a.tint), l = a.lines
