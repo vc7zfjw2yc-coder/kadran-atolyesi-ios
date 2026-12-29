@@ -1097,6 +1097,7 @@ struct ContentView: View {
     @State var customMin = 25
     @State var showHelp = false
     @State var showCounters = false
+    @State private var showAlerts = false
     @State private var showCountersHome = false
 
     static let violet = Color(red: 0.48, green: 0.36, blue: 1)
@@ -1325,6 +1326,8 @@ struct ContentView: View {
                     NavigationLink { counterPage("Sayaçlarım") { AnyView(TimersPage()) } } label: { SetRow(icon: "stopwatch.fill", color: Color(red: 0.14, green: 0.63, blue: 0.42), title: "Sayaçlarım", note: Timers.running.isEmpty ? "Çay, fırın, çamaşır gibi kendi sayaçların" : "\(Timers.running.count) çalışıyor") }
                     NavigationLink { counterPage("Pomodoro") { AnyView(PomodoroPage()) } } label: { SetRow(icon: "hourglass", color: ContentView.violet, title: "Pomodoro", note: Coach.active && Coach.plan?.kind == .pomodoro ? "Çalışıyor" : "Çalışma ve mola") }
                     NavigationLink { counterPage("Kaç gün kaldı") { AnyView(VStack(alignment: .leading, spacing: 12) { panelContent(.sayac) }) } } label: { SetRow(icon: "calendar.badge.clock", color: .orange, title: "Kaç gün kaldı ve zamanlayıcı", note: m.timerEnd != nil ? "Zamanlayıcı çalışıyor" : m.d.showCounter ? m.d.counterText : "Kadranda gün sayar") }
+                    Button { showAlerts = true } label: { SetRow(icon: "bell.badge.fill", color: Color(red: 0.95, green: 0.35, blue: 0.35), title: "Uyarılar", note: "Pil, ilaç, yağmur, randevu kadranda çıksın") }
+                        .buttonStyle(.plain).sheet(isPresented: $showAlerts) { StripEditor(m: m) }
                 }
             }
             .navigationTitle("Sayaçlar").navigationBarTitleDisplayMode(.inline)
