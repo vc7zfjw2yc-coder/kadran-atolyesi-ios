@@ -260,7 +260,7 @@ enum WxStamp {
         // Gökyüzü hava 4: gökyüzü, yazı ve simge hava paketiyle değişir; kadranı yeniden yüklemek gerekmez
         guard ending || (!LiveText.onFace.sky && nowSlot != ud.integer(forKey: "faceWxSlot")) else { return }
         // hava değişti: kadranda çizili bir şey gerçekten değiştiyse yüklenir
-        guard ending else { FaceSame.pend("Hava değişti: kadran yenilenecek"); return }
+        guard ending else { if !WatchSaver.holdWeather { FaceSame.pend("Hava değişti: kadran yenilenecek") }; return }
         Model.keepLog("Güncelleme saatleri bitiyor: kadran yenilenecek")
         ud.set(true, forKey: "facePending")
     }

@@ -13,6 +13,8 @@ enum WatchSaver {
         set { if let v = newValue { ud.set(try? JSONEncoder().encode(v), forKey: "saveOld") } else { ud.removeObject(forKey: "saveOld") } }
     }
     static var active: Bool { old != nil }
+    /// Pil %15 ve altında, şarjda değilken: yalnız hava değişti diye kadran baştan yüklenmez (Ayarlardan kapatılır)
+    static var holdWeather: Bool { ud.object(forKey: "saveNoWx") as? Bool ?? true && StripAlert.nearlyEmpty }
     private static var working = false
     /// Sınırda gidip gelmesin: 5 puan üstüne çıkınca biter
     static func want(_ v: Int, active: Bool, at: Int) -> Bool { active ? v < at + 5 : v <= at }
@@ -75,6 +77,7 @@ struct WatchSaverRows: View {
     @AppStorage("saveAt") private var at = 20
     @AppStorage("saveLight") private var light = 20
     @AppStorage("saveLess") private var less = true
+    @AppStorage("saveNoWx") private var noWeather = true
     init(acc: Color) { self.acc = acc }
     var body: some View {
         Section {
@@ -88,5 +91,10 @@ struct WatchSaverRows: View {
             Text(on ? "Seyrelince nabız saatte bir ölçülür, otomatik stres ve SpO2 durur. Pil %\(at + 5) olunca eski ayarların geri yazılır. Telefon saate yakın olmalı." : "Saatin pili azalınca ekran kısılır, ölçümler seyrekleşir.")
         }
         .onChange(of: "\(on) \(at)") { _ in UserDefaults.standard.removeObject(forKey: "saveTry"); WatchSaver.tick() }
+        Section {
+            Toggle("Pil azken hava için yükleme", isOn: Binding(get: { !noWeather }, set: { noWeather = !$0 })).tint(acc)
+        } footer: {
+            Text(noWeather ? "Kapalı: pil %15 ve altındayken hava değişse de kadran baştan yüklenmez, şarja takınca yeniden güncellenir." : "Açık: pil az olsa da hava değişince kadran baştan yüklenir.")
+        }
     }
 }
