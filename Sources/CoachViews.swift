@@ -88,7 +88,7 @@ struct PomodoroPage: View {
 
     private var state: (text: String, sub: String, part: Double) {
         guard Coach.active, let p = Coach.plan, p.kind == .pomodoro, let i = p.index(track.now) else { return (String(format: "%d:00", work), "Çalışma 1 / \(rounds)", 1) }
-        let q = Coach.span(p, i), left = max(0, Int(q.to.timeIntervalSince(track.now).rounded(.up)))
+        let q = Coach.span(p, i), left = max(0, Int(q.to.timeIntervalSince(track.now).rounded(.down)))
         return (String(format: "%d:%02d", left / 60, left % 60), p.steps[i].spoken, Double(left) / max(1, q.to.timeIntervalSince(q.from)))
     }
     var body: some View {
@@ -284,7 +284,7 @@ struct TimersPage: View {
     init() {}
 
     private func left(_ d: Date) -> String {
-        let s = max(0, Int(d.timeIntervalSince(track.now).rounded(.up)))
+        let s = max(0, Int(d.timeIntervalSince(track.now).rounded(.down)))
         return s >= 3600 ? String(format: "%d:%02d:%02d", s / 3600, s / 60 % 60, s % 60) : String(format: "%02d:%02d", s / 60, s % 60)
     }
     private func row(_ t: MyTimer) -> some View {
