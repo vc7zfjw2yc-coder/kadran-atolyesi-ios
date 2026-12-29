@@ -584,7 +584,7 @@ struct GalleryView: View {
                 .buttonStyle(.plain)
             }
             .padding(.leading, 4)
-            FaceFitLine(fits: FaceFit.fits(t.template))
+            FaceFitLine(fits: FaceFit.fits(t.template), template: t.template)
             if isWx {
                 VStack(alignment: .leading, spacing: 4) {
                     ForEach(cache.features[t.template] ?? []) { FeatureLine(f: $0) }

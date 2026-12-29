@@ -16,15 +16,66 @@ enum FaceFit {
         482, 483, 486, 489, 490, 501, 505, 506, 513, 514
     ]
     static func fits(_ t: Int) -> Bool { !HideTimer.apart(t) && !tight.contains(t) }
+
+    /// Derecesi olan (yüklemesiz güncellenen) kadranlar
+    private static let temp: Set<Int> = [
+        9, 10, 11, 12, 13, 150, 151, 152, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 170, 172,
+        173, 174, 175, 186, 187, 188, 195, 196, 201, 208, 214, 218, 223, 227, 245, 246, 247, 248, 249, 250,
+        251, 253, 254, 255, 257, 258, 259, 260, 261, 262, 263, 266, 268, 269, 270, 271, 272, 273, 276, 277,
+        278, 279, 280, 281, 282, 283, 285, 291, 297, 298, 299, 300, 301, 303, 304, 305, 306, 307, 308, 309,
+        310, 311, 312, 313, 314, 315, 316, 317, 321, 322, 323, 325, 326, 327, 331, 334, 335, 338, 343, 344,
+        345, 346, 347, 349, 351, 352, 354, 359, 362, 364, 365, 367, 369, 370, 372, 374, 376, 377, 378, 381,
+        382, 384, 385, 388, 389, 391, 393, 394, 395, 397, 399, 401, 402, 404, 408, 409, 410, 412, 416, 417,
+        418, 419, 422, 423, 424, 425, 426, 427, 428, 429, 430, 431, 432, 433, 434, 435, 436, 437, 438, 439,
+        440, 441, 442, 443, 444, 445, 446, 447, 448, 449, 450, 452, 453, 454, 455, 456, 457, 458, 459, 460,
+        461, 462, 463, 464, 465, 466, 467, 468, 469, 470, 471, 472, 473, 474, 475, 476, 477, 478, 479, 480,
+        481, 482, 483, 485, 486, 487, 488, 489, 490, 501, 505, 506, 507, 509, 510, 511, 512, 513, 514
+    ]
+    /// Derecesi yok; eklenince de sayaç sığanlar
+    private static let tempFits: Set<Int> = [
+        5, 103, 105, 120, 126, 127, 128, 129, 130, 131, 132, 133, 134, 136, 154, 155, 156, 157, 180, 185,
+        199, 200, 203, 210, 212, 216, 219, 224, 226, 230, 244, 265, 267, 275, 295, 296, 302, 318, 319, 320,
+        324, 328, 329, 330, 332, 333, 336, 337, 339, 341, 342, 348, 350, 353, 355, 356, 358, 360, 363, 366,
+        368, 371, 373, 380, 383, 386, 387, 392, 398, 400, 403, 405, 407, 411, 413, 414, 415, 421, 484, 503,
+        504, 515, 516, 517, 519, 521
+    ]
+    /// Derecesi yok; eklenince sayaç sığmayanlar
+    private static let tempTight: Set<Int> = [
+        2, 3, 137, 153, 171, 190, 204, 205, 209, 217, 241, 252, 284, 340, 375, 390
+    ]
+    static func hasTemp(_ t: Int) -> Bool { temp.contains(t) }
+    /// nil: bu kadrana derece eklenmiyor
+    static func fitsWithTemp(_ t: Int) -> Bool? { HideTimer.apart(t) ? nil : tempFits.contains(t) ? true : tempTight.contains(t) ? false : nil }
 }
 
 struct FaceFitLine: View {
     let fits: Bool
+    var template: Int? = nil
     var body: some View {
-        HStack(spacing: 5) {
-            Image(systemName: fits ? "checkmark" : "arrow.triangle.2.circlepath").font(.system(size: 11, weight: .bold)).frame(width: 15)
-            Text(fits ? "Yüklemesiz sığar" : "Sığmaz, yüklenerek").font(.system(size: 13)).lineLimit(1).minimumScaleFactor(0.8)
+        VStack(alignment: .leading, spacing: 3) {
+            row(fits ? "checkmark" : "arrow.triangle.2.circlepath", fits ? "Yüklemesiz sığar" : "Sığmaz, yüklenerek", fits ? Color.okText : Color.tone(0.6))
+            if let t = template {
+                if FaceFit.hasTemp(t) {
+                    dot("Derece kendiliğinden", Color(red: 0.19, green: 0.82, blue: 0.35))
+                } else if let f = FaceFit.fitsWithTemp(t) {
+                    dot(f ? "Derece eklersen de sığar" : "Derece eklersen sığmaz", Color.tone(0.35))
+                }
+            }
         }
-        .foregroundColor(fits ? Color.okText : Color.tone(0.6)).padding(.leading, 4)
+        .padding(.leading, 4)
+    }
+    private func row(_ icon: String, _ text: String, _ color: Color) -> some View {
+        HStack(spacing: 5) {
+            Image(systemName: icon).font(.system(size: 11, weight: .bold)).frame(width: 15)
+            Text(text).font(.system(size: 13)).lineLimit(1).minimumScaleFactor(0.8)
+        }
+        .foregroundColor(color)
+    }
+    private func dot(_ text: String, _ color: Color) -> some View {
+        HStack(spacing: 5) {
+            Circle().fill(color).frame(width: 8, height: 8).frame(width: 15)
+            Text(text).font(.system(size: 13)).lineLimit(1).minimumScaleFactor(0.8)
+        }
+        .foregroundColor(Color.tone(0.6))
     }
 }
