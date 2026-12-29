@@ -1,0 +1,26 @@
+BOY|3 uyarı|510 |4|son=363156|resim=109|yumuşak küçültme 13|fazla=0|çıkan=[]|düşen=[]
+BOY|3 uyarı|510 |5|son=363156|resim=109|yumuşak küçültme 13|fazla=0|çıkan=[]|düşen=[]
+BOY|3 uyarı|489 |4|son=197935|resim=93||fazla=1|çıkan=[]|düşen=["Yüklemesiz sayaç"]
+BOY|3 uyarı|489 |5|son=197935|resim=93||fazla=1|çıkan=[]|düşen=["Yüklemesiz sayaç"]
+BOY|3 uyarı|489 saat|4|son=181167|resim=76||fazla=1|çıkan=[]|düşen=["Yüklemesiz sayaç"]
+BOY|3 uyarı|489 saat|5|son=196734|resim=94||fazla=1|çıkan=[]|düşen=["Yüklemesiz sayaç"]
+BOY|3 uyarı|489 semt|4|son=197724|resim=93||fazla=1|çıkan=[]|düşen=["Yüklemesiz sayaç"]
+BOY|3 uyarı|489 semt|5|son=197724|resim=93||fazla=1|çıkan=[]|düşen=["Yüklemesiz sayaç"]
+BOY|3 uyarı|489 semt saat|4|son=243064|resim=101||fazla=0|çıkan=[]|düşen=[]
+BOY|3 uyarı|489 semt saat|5|son=196523|resim=94||fazla=1|çıkan=[]|düşen=["Yüklemesiz sayaç"]
+BOY|7 uyarı|510 |4|son=168059|resim=71|sayaç adları azaltıldı 3|fazla=1|çıkan=[]|düşen=["Yüklemesiz sayaç"]
+BOY|  k=1 bayt=402332 sabit_sayac 325 KB, havakisa 52 KB, Öğe 6/21 38 KB, Saat rakamları 28 KB, Önizleme 20 KB
+BOY|  k=2 bayt=392748 sabit_sayac 306 KB, havakisa 52 KB, Öğe 6/21 38 KB, Saat rakamları 28 KB, Önizleme 20 KB
+BOY|  k=3 bayt=168059 havakisa 56 KB, Fotoğraf/arka plan 56 KB, Öğe 6/21 54 KB, Saat rakamları 28 KB, Önizleme 21 KB
+BOY|7 uyarı|510 |5|son=168059|resim=71|sayaç adları azaltıldı 3|fazla=1|çıkan=[]|düşen=["Yüklemesiz sayaç"]
+BOY|  k=1 bayt=402332 sabit_sayac 325 KB, havakisa 52 KB, Öğe 6/21 38 KB, Saat rakamları 28 KB, Önizleme 20 KB
+BOY|  k=2 bayt=392748 sabit_sayac 306 KB, havakisa 52 KB, Öğe 6/21 38 KB, Saat rakamları 28 KB, Önizleme 20 KB
+BOY|  k=3 bayt=168059 havakisa 56 KB, Fotoğraf/arka plan 56 KB, Öğe 6/21 54 KB, Saat rakamları 28 KB, Önizleme 21 KB
+BOY|7 uyarı|489 |4|son=197935|resim=93||fazla=1|çıkan=[]|düşen=["Yüklemesiz sayaç"]
+BOY|7 uyarı|489 |5|son=197935|resim=93||fazla=1|çıkan=[]|düşen=["Yüklemesiz sayaç"]
+BOY|7 uyarı|489 saat|4|son=181167|resim=76||fazla=1|çıkan=[]|düşen=["Yüklemesiz sayaç"]
+BOY|7 uyarı|489 saat|5|son=196734|resim=94||fazla=1|çıkan=[]|düşen=["Yüklemesiz sayaç"]
+BOY|7 uyarı|489 semt|4|son=197724|resim=93||fazla=1|çıkan=[]|düşen=["Yüklemesiz sayaç"]
+BOY|7 uyarı|489 semt|5|son=197724|resim=93||fazla=1|çıkan=[]|düşen=["Yüklemesiz sayaç"]
+BOY|7 uyarı|489 semt saat|4|son=253565|resim=101||fazla=0|çıkan=[]|düşen=[]
+BOY|7 uyarı|489 semt saat|5|son=196523|resim=94||fazla=1|çıkan=[]|düşen=["Yüklemesiz sayaç"]
