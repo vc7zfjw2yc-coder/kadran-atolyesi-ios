@@ -1,0 +1,8 @@
+BOY|link|son=195740|resim=71||düşen=[]
+BOY|  ilk bayt=195740 Fotoğraf/arka plan 74 KB, havakisa 56 KB, Öğe 6/21 43 KB, Önizleme 30 KB, Saat rakamları 28 KB
+BOY|link+battery+loc+wx|son=195740|resim=71||düşen=[]
+BOY|  ilk bayt=195740 Fotoğraf/arka plan 74 KB, havakisa 56 KB, Öğe 6/21 43 KB, Önizleme 30 KB, Saat rakamları 28 KB
+BOY|link+battery+loc+wx+wxshort|son=195740|resim=71||düşen=[]
+BOY|  ilk bayt=195740 Fotoğraf/arka plan 74 KB, havakisa 56 KB, Öğe 6/21 43 KB, Önizleme 30 KB, Saat rakamları 28 KB
+BOY|link+battery+loc+wx+wxshort+missed|son=203527|resim=78||düşen=[]
+BOY|  ilk bayt=203527 Fotoğraf/arka plan 74 KB, havakisa 56 KB, Öğe 6/21 43 KB, Önizleme 30 KB, Saat rakamları 28 KB
