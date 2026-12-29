@@ -458,7 +458,9 @@ final class Model: ObservableObject {
         guard let id = deviceId, let last = UserDefaults.standard.data(forKey: "lastWx") else { return }
         // başka gönderim sürüyorsa dakikayı bekleme, az sonra yeniden bak
         if busy {
-            if !liveWaiting { liveWaiting = true; DispatchQueue.main.asyncAfter(deadline: .now() + 6) { self.liveWaiting = false; LiveText.tick() } }
+            // zar ve sayıda son atış kaybolmasın: kısa süre sonra aynı gönderim yeniden denenir
+            let st = LiveText.onFace, roll = st.dice || st.draw
+            if !liveWaiting { liveWaiting = true; DispatchQueue.main.asyncAfter(deadline: .now() + (roll ? 1.5 : 6)) { self.liveWaiting = false; if roll { self.sendLive() } else { LiveText.tick() } } }
             return
         }
         let n = LiveText.now
