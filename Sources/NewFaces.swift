@@ -130,11 +130,9 @@ enum DiceFace {
         for (x, y) in all[n - 1] { Draw.dot(c, x - o + CGFloat(pad), y - o, r, r, col) }
     }
 
-    static func layout(_ s: Design) -> Renderer.Layout {
-        let bg = Bitmap(Renderer.W, Renderer.H), c = bg.ctx, t = Templates.now()
-        c.setFillColor(UIColor.black.cgColor); c.fillBox(CGRect(x: 0, y: 0, width: Renderer.W, height: Renderer.H))
-        var L = Renderer.Layout(bg: bg)
-
+    /// Üstteki saat ve tarih satırı (Sayı kadranı da kullanır)
+    static func head(_ L: inout Renderer.Layout, _ bg: Bitmap, _ t: (h: Int, m: Int, day: Int, month: Int, dow: Int)) {
+        let c = bg.ctx
         let big = Draw.Digits(FaceLook.sys(ofSize: 112, weight: .bold), .white), colon = 34, x0 = (Renderer.W - 4 * big.w - colon) / 2, yb = 135
         L.items.append(big.item(x0, yb, DataType.hour, Align.left, t.h, pad2: true))
         L.items.append(big.item(x0 + 2 * big.w + colon, yb, DataType.minute, Align.left, t.m, pad2: true))
@@ -157,6 +155,14 @@ enum DiceFace {
         x += 8 + 2 * sp
         Renderer.drawText(bg, "%", f, x, CGFloat(y), grey)
         L.items.append(d.item(Int(x + pc), y, DataType.battery, Align.left, 85))
+    }
+
+    static func layout(_ s: Design) -> Renderer.Layout {
+        let bg = Bitmap(Renderer.W, Renderer.H), c = bg.ctx, t = Templates.now()
+        c.setFillColor(UIColor.black.cgColor); c.fillBox(CGRect(x: 0, y: 0, width: Renderer.W, height: Renderer.H))
+        var L = Renderer.Layout(bg: bg)
+
+        head(&L, bg, t)
 
         // iki zar: tek canlı sayı, her hanesi bir zar
         let faces = (0..<10).map { (n: Int) -> Bitmap in
@@ -184,6 +190,7 @@ enum DiceFace {
 struct NewFaceFields: View {
     @ObservedObject var m: Model
     let accent: Color
+    @State private var range = DrawFace.range
     private func field(_ title: String, _ text: Binding<String>) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(title).font(.system(size: 15, weight: .semibold))
@@ -211,6 +218,17 @@ struct NewFaceFields: View {
             if n == BadgeFace.photo {
                 field("Resmin üstündeki yazı", Binding(get: { m.d.markText ?? BadgeFace.word }, set: { m.d.markText = String($0.prefix(30)) }))
             }
+            if n == DrawFace.name {
+                Text("En büyük sayı").font(.system(size: 15, weight: .semibold))
+                Picker("En büyük sayı", selection: Binding(get: { range }, set: { range = $0; DrawFace.range = $0 })) {
+                    ForEach(DrawFace.ranges, id: \.self) { Text("1-\($0)").tag($0) }
+                }.pickerStyle(.segmented)
+                Button { DrawFace.draw() } label: {
+                    Label("Sayı ver", systemImage: "shuffle").font(.system(size: 17, weight: .semibold)).frame(maxWidth: .infinity).frame(height: 48)
+                        .background(RoundedRectangle(cornerRadius: 14).fill(accent)).foregroundColor(.white)
+                }.buttonStyle(.plain)
+                Text("Aralığı seçip kadranı Saate gönder. Sonra bu düğmeye basınca ya da uygulama açıkken telefonu sallayınca sayı yüklenmeden değişir. Aralığı değiştirirsen yeniden gönder.").font(.footnote).foregroundColor(.gray)
+            }
             if n == DiceFace.name {
                 Button { DiceFace.roll() } label: {
                     Label("Zar at", systemImage: "dice.fill").font(.system(size: 17, weight: .semibold)).frame(maxWidth: .infinity).frame(height: 48)
@@ -226,6 +244,45 @@ extension UIWindow {
     /// Telefonu sallayınca zar at (saatte zar kadranı varsa)
     open override func motionEnded(_ motion: UIEvent.EventSubtype, with event: UIEvent?) {
         if motion == .motionShake, DiceFace.onWatch { DiceFace.roll() }
+        if motion == .motionShake, DrawFace.onWatch { DrawFace.draw() }
         super.motionEnded(motion, with: event)
+    }
+}
+
+/// Sallayınca sayı: telefon sallanınca (ya da düğmeyle) saatteki sayı yüklenmeden değişir. Design: Ali Kıyak
+enum DrawFace {
+    static let name = "Sayı", tag = "sayi"
+    private static var ud: UserDefaults { .standard }
+    static let ranges = [6, 10, 49, 100]
+    static var range: Int { get { ud.object(forKey: "sayiMax") as? Int ?? 100 } set { ud.set(newValue, forKey: "sayiMax") } }
+    static var value: Int { max(1, min(range, ud.object(forKey: "sayi") as? Int ?? 1)) }
+    static var onWatch: Bool { LiveText.onFace.draw }
+
+    static func draw() {
+        // aynı sayı üst üste gelirse sallama işlememiş gibi görünür
+        let old = value
+        var n = Int.random(in: 1...range)
+        if n == old { n = n % range + 1 }
+        ud.set(n, forKey: "sayi")
+        Model.keepLog("Sayı: \(n) (1-\(range))")
+        if onWatch { Model.shared.sendLive() }
+    }
+
+    static func layout(_ s: Design) -> Renderer.Layout {
+        let bg = Bitmap(Renderer.W, Renderer.H), c = bg.ctx, t = Templates.now()
+        c.setFillColor(UIColor.black.cgColor); c.fillBox(CGRect(x: 0, y: 0, width: Renderer.W, height: Renderer.H))
+        var L = Renderer.Layout(bg: bg)
+        DiceFace.head(&L, bg, t)
+
+        let warm = Draw.rgb(255, 170, 70)
+        c.setStrokeColor(warm.cgColor); c.setLineWidth(8); c.strokeEllipse(in: CGRect(x: 80, y: 205, width: 250, height: 250))
+        let font = FaceLook.sys(ofSize: 124, weight: .bold), num = Draw.Digits(font, .white)
+        let it = num.item(205, 330 + Int(font.capHeight / 2), LiveText.typeMissed, Align.center, value)
+        it.tag = tag
+        L.items.append(it)
+
+        let small = FaceLook.sys(ofSize: 26, weight: .bold), text = "1 - \(range) arası"
+        Renderer.drawText(bg, text, small, 205 - Renderer.advance(small, text) / 2, 490, warm)
+        return L
     }
 }

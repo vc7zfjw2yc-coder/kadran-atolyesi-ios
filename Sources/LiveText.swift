@@ -59,7 +59,7 @@ enum LiveText {
     // MARK: cevapsız
     /// Canlı cevapsız yeri boş mu: aynı satırda uzun hava yazısı, not ya da araba yazısı varken eski yöntem kullanılır
     /// Cevapsız aramayı hiç göstermeyen kadranlar: arama gelince kadran boşuna yüklenmesin (gece de uyandırmasın)
-    static func quiet(_ t: Int) -> Bool { if HideTimer.wanted(t) { return true }; let n = Gallery.name(t) ?? ""; return NightClock.names.contains(n) || PicFace.names.contains(n) || n == DinFace.sky || TallFace.list.contains(n) || StripeFace.list.contains(n) || n == AIFace.name || n == AIFace.dual || n == TopoFace.name || n == PeakFace.name || n == RainModular.name || TrioFace.list.contains(n) || n == MarkFace.name || n == BadgeFace.badge || n == BadgeFace.photo || n == DiceFace.name || NumFace.list.contains(n) || RingFace.list.contains(n) }
+    static func quiet(_ t: Int) -> Bool { if HideTimer.wanted(t) { return true }; let n = Gallery.name(t) ?? ""; return NightClock.names.contains(n) || PicFace.names.contains(n) || n == DinFace.sky || TallFace.list.contains(n) || StripeFace.list.contains(n) || n == AIFace.name || n == AIFace.dual || n == TopoFace.name || n == PeakFace.name || n == RainModular.name || TrioFace.list.contains(n) || n == MarkFace.name || n == BadgeFace.badge || n == BadgeFace.photo || n == DiceFace.name || n == DrawFace.name || NumFace.list.contains(n) || RingFace.list.contains(n) }
     static func missedOK(_ s: Design) -> Bool {
         !HideTimer.wanted(s.template) && (!quiet(s.template) || s.extra("missed")) && on && s.showMissed && (!s.showWxTime || Renderer.bare(s.template)) && FaceLine.note == nil && !(Car.onFaceOn && Car.fresh && Car.text != nil)
             && ud.object(forKey: "missedNoRoom") as? Int != s.template && ![97, 98, 99].contains(s.template)
@@ -72,13 +72,14 @@ enum LiveText {
     static var now: Int { MissedCalls.count }
 
     // MARK: saatteki kadranın durumu
-    struct State { var cities: [String] = []; var missed = false; var v2 = true; var sky = false; var alert = false; var wear = false; var night = false; var timer = false; var oxy = false; var dice = false; var slots: [String] = []; var names: [String] = []; var any: Bool { dice || timer || oxy || missed || sky || alert || wear || night || !cities.isEmpty } }
+    struct State { var cities: [String] = []; var missed = false; var v2 = true; var sky = false; var alert = false; var wear = false; var night = false; var timer = false; var oxy = false; var dice = false; var draw = false; var slots: [String] = []; var names: [String] = []; var any: Bool { draw || dice || timer || oxy || missed || sky || alert || wear || night || !cities.isEmpty } }
     static var onFace: State {
-        get { State(cities: ud.stringArray(forKey: "liveCities") ?? [], missed: ud.bool(forKey: "liveMissed"), v2: ud.bool(forKey: "liveV2"), sky: ud.bool(forKey: "liveSky"), alert: ud.bool(forKey: "liveAlert"), wear: ud.bool(forKey: "liveWear"), night: ud.bool(forKey: "liveNight"), timer: ud.bool(forKey: "liveTimer"), oxy: ud.bool(forKey: "liveOxy"), dice: ud.bool(forKey: "liveDice"), slots: ud.stringArray(forKey: "liveSlots") ?? [], names: ud.stringArray(forKey: "liveTimerNames") ?? []) }
-        set { ud.set(newValue.cities, forKey: "liveCities"); ud.set(newValue.missed, forKey: "liveMissed"); ud.set(newValue.v2, forKey: "liveV2"); ud.set(newValue.sky, forKey: "liveSky"); ud.set(newValue.alert, forKey: "liveAlert"); ud.set(newValue.wear, forKey: "liveWear"); ud.set(newValue.night, forKey: "liveNight"); ud.set(newValue.timer, forKey: "liveTimer"); ud.set(newValue.oxy, forKey: "liveOxy"); ud.set(newValue.dice, forKey: "liveDice"); ud.set(newValue.slots, forKey: "liveSlots"); if newValue.timer { StripAlert.mark() }; if newValue.oxy { RingFace.oxyLoaded() }; if newValue.timer { ud.set(newValue.names, forKey: "liveTimerNames") }; if newValue.night { NightSwitch.sent = -1 } }
+        get { State(cities: ud.stringArray(forKey: "liveCities") ?? [], missed: ud.bool(forKey: "liveMissed"), v2: ud.bool(forKey: "liveV2"), sky: ud.bool(forKey: "liveSky"), alert: ud.bool(forKey: "liveAlert"), wear: ud.bool(forKey: "liveWear"), night: ud.bool(forKey: "liveNight"), timer: ud.bool(forKey: "liveTimer"), oxy: ud.bool(forKey: "liveOxy"), dice: ud.bool(forKey: "liveDice"), draw: ud.bool(forKey: "liveDraw"), slots: ud.stringArray(forKey: "liveSlots") ?? [], names: ud.stringArray(forKey: "liveTimerNames") ?? []) }
+        set { ud.set(newValue.cities, forKey: "liveCities"); ud.set(newValue.missed, forKey: "liveMissed"); ud.set(newValue.v2, forKey: "liveV2"); ud.set(newValue.sky, forKey: "liveSky"); ud.set(newValue.alert, forKey: "liveAlert"); ud.set(newValue.wear, forKey: "liveWear"); ud.set(newValue.night, forKey: "liveNight"); ud.set(newValue.timer, forKey: "liveTimer"); ud.set(newValue.oxy, forKey: "liveOxy"); ud.set(newValue.dice, forKey: "liveDice"); ud.set(newValue.draw, forKey: "liveDraw"); ud.set(newValue.slots, forKey: "liveSlots"); if newValue.timer { StripAlert.mark() }; if newValue.oxy { RingFace.oxyLoaded() }; if newValue.timer { ud.set(newValue.names, forKey: "liveTimerNames") }; if newValue.night { NightSwitch.sent = -1 } }
     }
     static func state(_ L: Renderer.Layout) -> State {
         if L.items.contains(where: { $0.tag == DiceFace.tag }) { return State(dice: true) }
+        if L.items.contains(where: { $0.tag == DrawFace.tag }) { return State(draw: true) }
         // Gökyüzü hava 4: aynı kanal gökyüzünü seçer, semt canlı değildir
         if L.items.contains(where: { $0.tag == AIFace.dualTag }) { return State(night: true) }
         if L.items.contains(where: { $0.tag == RingFace.oxyTag }) { return State(oxy: true) }
@@ -102,6 +103,7 @@ enum LiveText {
                 o[i + 5] = coach.map { UInt8(max(0, min(9, $0))) } ?? UInt8(st.oxy ? RingFace.oxyValue() - 91 : st.night ? NightSwitch.index : alert != nil ? alert!.0 : st.sky ? LiveSky.index() : st.alert && FaceAlert.liveValue > 0 ? FaceAlert.liveValue : index(st.cities))
                 o[i + 6] = UInt8(soft != nil ? soft!.1 : alert != nil ? alert!.1 : st.oxy ? RingFace.oxyValue() : st.wear ? PicFace.wearNow : st.v2 ? value(MissedCalls.count) : oldValue(MissedCalls.count))
                 if st.dice && coach == nil { o[i + 5] = UInt8(DiceFace.total); o[i + 6] = UInt8(DiceFace.packed) }
+                if st.draw && coach == nil { o[i + 6] = UInt8(DrawFace.value) }
                 return o
             }
             i += 2 + n

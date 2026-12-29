@@ -145,6 +145,8 @@ extension Gallery {
         a.append((BadgeFace.photo, catNewApple7, pic))
         let dice: Build = { (d: Design) -> Renderer.Layout in DiceFace.layout(d) }
         a.append((DiceFace.name, catNewApple7, dice))
+        let draw: Build = { (d: Design) -> Renderer.Layout in DrawFace.layout(d) }
+        a.append((DrawFace.name, catNewApple7, draw))
         return a
     }()
     static let extra38Names = extra38.map { $0.0 }
