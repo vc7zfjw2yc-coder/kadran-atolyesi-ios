@@ -1097,6 +1097,7 @@ struct ContentView: View {
     @State var customMin = 25
     @State var showHelp = false
     @State var showCounters = false
+    @State private var showCountersHome = false
 
     static let violet = Color(red: 0.48, green: 0.36, blue: 1)
     static let cardFill = Color.tone(0.13).opacity(0.94)
@@ -1228,6 +1229,10 @@ struct ContentView: View {
                 card {
                     row("square.grid.2x2.fill", ContentView.violet, "Tema galerisi") { showGallery = true }
                     line
+                    // Ali'nin isteği (29.12.2026): sayaçlar açılış ekranından da açılsın
+                    row("stopwatch.fill", Color(red: 0.14, green: 0.63, blue: 0.42), "Sayaçlar", !Timers.running.isEmpty ? "\(Timers.running.count) çalışıyor" : Coach.active && Coach.plan?.kind == .pomodoro ? "Pomodoro çalışıyor" : "") { showCountersHome = true }
+                        .sheet(isPresented: $showCountersHome) { countersPage }
+                    line
                     row("wand.and.stars", .pink, "Yapay zekâ kadranı") { extra = .ai }
                     line
                     row("textformat", .orange, "Yazı ve arka plan", styleName) { panel = .sablon }
@@ -1323,7 +1328,7 @@ struct ContentView: View {
                 }
             }
             .navigationTitle("Sayaçlar").navigationBarTitleDisplayMode(.inline)
-            .toolbar { Button("Bitti") { showCounters = false } }
+            .toolbar { Button("Bitti") { showCounters = false; showCountersHome = false } }
         }.navigationViewStyle(.stack)
     }
     private func counterPage(_ t: String, _ v: () -> AnyView) -> some View {
