@@ -1,75 +1,69 @@
 name: Kadran denetimi
 
+# Her gonderimde iki Intel Mac turu ayni anda siraya girer (bu dosya: macos-26-intel, ios-15.yml: macos-15-intel).
+# IPA'yi ilk bitiren verir ve otekini durdurur.
 on:
   workflow_dispatch:
     inputs:
       mac:
         description: Mac turu
+        type: string
         default: macos-26-intel
-      ek:
-        description: Ek secenek (hizli denetim icin -yalnizUyari)
-        default: ''
-      sayfa:
-        description: Ekran goruntusu alinacak sayfalar
-        default: 'battery'
+  workflow_call:
+    inputs:
+      mac:
+        type: string
+        default: macos-26-intel
 
 permissions:
-  contents: write
+  contents: read
+  actions: write
 
 jobs:
-  check:
+  build:
     runs-on: ${{ inputs.mac || 'macos-26-intel' }}
     steps:
       - uses: actions/checkout@v4
+      - name: Xcode surumu
+        run: |
+          # macos-15'te varsayilan Xcode 16; gorunum ayni olsun diye oradaki en yeni Xcode 26 secilir
+          ls -d /Applications/Xcode*.app || true
+          if ! xcodebuild -version | grep -qE "Xcode (2[6-9]|[3-9][0-9])"; then
+            X=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | grep -viE "beta|_rc" | sort -V | tail -1)
+            if [ -n "$X" ]; then sudo xcode-select -s "$X"; fi
+          fi
+          xcodebuild -version; xcodebuild -showsdks | grep iphoneos || true
+      - name: Dunya fotografi (NASA Apollo 17, kamu mali)
+        run: |
+          curl -fSL --retry 3 -A "KadranAtolyesi/1.0 (github actions; vc7zfjw2yc-coder)" -o /tmp/earth_src.jpg "https://upload.wikimedia.org/wikipedia/commons/9/97/The_Earth_seen_from_Apollo_17.jpg" || { curl -fSL --retry 3 -o /tmp/earth_src.jpg "https://images-assets.nasa.gov/image/as17-148-22727/as17-148-22727~medium.jpg" && sips -r 180 /tmp/earth_src.jpg >/dev/null; } || echo "dunya fotografi inmedi"
+          test -f /tmp/earth_src.jpg && sips -Z 420 -s format jpeg /tmp/earth_src.jpg --out Resources/earth.jpg >/dev/null || true
+          ls -la Resources/earth.jpg || true
       - name: Hava fotograflari (Commons, kamu mali / CC0)
         run: bash tools/wx_fetch.sh || true
       - name: XcodeGen
         run: |
           which xcodegen || brew install xcodegen
           xcodegen generate
-      - name: Simulator icin derle
+      - name: Imzasiz derle
         run: |
           set -o pipefail
-          xcodebuild -project KadranAtolyesi.xcodeproj -scheme KadranAtolyesi -configuration Debug -sdk iphonesimulator \
-            -destination 'generic/platform=iOS Simulator' -derivedDataPath build ARCHS=x86_64 CODE_SIGNING_ALLOWED=NO build 2>&1 | tee build.log | tail -20
+          xcodebuild -project KadranAtolyesi.xcodeproj -scheme KadranAtolyesi -configuration Release -sdk iphoneos CURRENT_PROJECT_VERSION=$(date +%s) \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" clean build 2>&1 | tee build.log | tail -40
       - name: Hatalari goster
         if: failure()
-        run: grep -E "error:" build.log | sort -u | head -40 | while IFS= read -r l; do echo "::error::$l"; done
-      - name: Kadranlari ciz
         run: |
-          APP=$(find build -type d -name "KadranAtolyesi.app" -path "*iphonesimulator*" | head -1)
-          UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print([x['udid'] for k,v in d.items() if 'iOS' in k for x in v if x['name'].startswith('iPhone')][0])")
-          xcrun simctl boot "$UDID" || true
-          xcrun simctl bootstatus "$UDID" -b
-          xcrun simctl install "$UDID" "$APP"
-          xcrun simctl launch --console-pty --terminate-running-process "$UDID" com.alikiyak.kadranatolyesi -faceCheck ${{ inputs.ek }} > launch.log 2>&1 || true
-          sleep 5
-          DATA=$(xcrun simctl get_app_container "$UDID" com.alikiyak.kadranatolyesi data)
-          mkdir -p out
-          for p in ${{ inputs.sayfa }}; do
-            xcrun simctl launch --terminate-running-process "$UDID" com.alikiyak.kadranatolyesi -sayfa $p -sAutoFace YES -sMsg YES -sMorning YES -sRain YES -sPhoneBat YES -ccModeC 1 -ccModeF 0 >/dev/null 2>&1 || true
-            sleep 32; xcrun simctl io "$UDID" screenshot out/zz-sayfa-$p.png || true
-            PID=$(pgrep -f "KadranAtolyesi.app/KadranAtolyesi" | head -1); [ -n "$PID" ] && sample $PID 1 -file /tmp/s-$p.txt >/dev/null 2>&1 && head -c 60000 /tmp/s-$p.txt > out/zz-ornek-$p.bin || echo "sureç yok: $p"
-          done
-          cp -R "$DATA/Documents/facecheck/." out/ || true
-          ls out | wc -l
-          grep -c KISACHECK out/rapor.txt || tail -50 launch.log
-          grep TASMA out/rapor.txt || echo TASMA-yok
-          # günlük uzun çıktıyı yarıda kesiyor: yalnız sorunlular
-          grep KISACHECK out/rapor.txt | grep -E "YOK|ÇAKIŞMA|Hava saati|Modüler sade" | cut -c11- || true
-          grep -E 'APPLECEV|BULUT|BOYUT' out/rapor.txt || true
-          sleep 10
-      - name: Apple kadran resimlerini dala koy
+          grep -E "error:" build.log | sort -u | head -40 | while IFS= read -r l; do echo "::error::$l"; done
+      - name: IPA paketle
         run: |
-          mkdir -p /tmp/pub && cd /tmp/pub
-          for t in $(grep APPLECEV $GITHUB_WORKSPACE/out/rapor.txt | cut -d'|' -f2); do f=$(printf "%03d" $t); cp $GITHUB_WORKSPACE/out/$f-cevapsiz.png . 2>/dev/null || true; done
-          cp $GITHUB_WORKSPACE/out/rapor.txt .
-          for f in $(ls $GITHUB_WORKSPACE/out/*.png | grep -v zz- | sort | tail -8); do cp $f .; done
-          cp $GITHUB_WORKSPACE/out/zz-*.png $GITHUB_WORKSPACE/out/zz-*.bin . 2>/dev/null || true
-          git init -q && git checkout -q -b facecheck-out
-          git add -A && git -c user.name=ci -c user.email=ci@x commit -qm out
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" facecheck-out
+          APP=$(find build -type d -name "KadranAtolyesi.app" -path "*Release-iphoneos*" | head -1)
+          test -n "$APP" || { echo "::error::uygulama uretilmedi"; exit 1; }
+          rm -rf Payload && mkdir Payload && cp -R "$APP" Payload/
+          zip -qr Kadran-Atolyesi.ipa Payload
+          ls -la *.ipa
+          echo "=== IPA"; unzip -l Kadran-Atolyesi.ipa | grep -E 'Info.plist|\.app/$|appex/$|KadranAtolyesi$|files'
+          for f in Payload/*.app/Info.plist Payload/*.app/PlugIns/*.appex/Info.plist; do echo "=== $f"; plutil -lint "$f"; plutil -p "$f"; done
+          test -f Payload/KadranAtolyesi.app/KadranAtolyesi && echo "calistirilabilir VAR" || echo "calistirilabilir YOK"
       - uses: actions/upload-artifact@v4
         with:
-          name: kadran-denetimi
-          path: out
+          name: Kadran-Atolyesi-ipa
+          path: Kadran-Atolyesi.ipa
