@@ -117,7 +117,10 @@ enum StripAlert: String, CaseIterable, Identifiable {
     }
     /// Gösterilecek uyarının örtüdeki yeri ve sayısı. slots: saatteki kadrana konan uyarılar
     static func current(_ slots: [String], _ now: Date = Date()) -> (Int, Int)? {
-        for a in allCases { if let i = slots.firstIndex(of: a.rawValue), let v = a.value(now) { return (HideTimer.cityMax + i, v) } }
+        // denenen uyarı hepsinin önünde; sonra ilaç (yarım saat sürer, kaçmasın), sonra pil ve ötekiler
+        let ud = UserDefaults.standard, trying = now < ud.object(forKey: "stripTestTo") as? Date ?? .distantPast ? ud.string(forKey: "stripTest").flatMap { StripAlert(rawValue: $0) } : nil
+        let order = [trying, .ilac].compactMap { $0 } + allCases
+        for a in order { if let i = slots.firstIndex(of: a.rawValue), let v = a.value(now) { return (HideTimer.cityMax + i, v) } }
         return nil
     }
     private static func code() -> String { current(LiveText.onFace.slots).map { "\($0.0)-\($0.1)" } ?? "" }
