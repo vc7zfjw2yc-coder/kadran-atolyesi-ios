@@ -33,6 +33,13 @@ enum HideTimer {
         // yağmurun ek resimleri yalnız yer varsa: önce "şu an yağıyor", sonra %80+
         // Gece dağı'nda yer dar, büyük dosyada da: %80 resmi konmaz, "Şu an yağıyor" kalır
         let peak = Gallery.name(drawing ?? Model.shared.d.template) == PeakFace.name
+        // Gece dağı resim sınırında (110): en çok 5 uyarı resmi, bir de "Sayaç". Fazlaysa önce su, telefon pili, randevu çıkar
+        if peak {
+            var p = e
+            if let i = p.firstIndex(of: .yagmur) { p.insert(.yagiyor, at: i) }
+            for d in [StripAlert.su, .telefon, .takvim] where p.count > 5 { p.removeAll { $0 == d } }
+            return Array(p.prefix(5))
+        }
         for extra in peak || slim > 1 ? [StripAlert.yagiyor] : [StripAlert.yagiyor, .yagis] { if o.count < most, let i = o.firstIndex(of: .yagmur) { o.insert(extra, at: i) } }
         return o
     }
