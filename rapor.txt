@@ -1,0 +1,10 @@
+SERIT|yazı tipi|true|toplam=444
+SERIT|Renkli şerit gün batımı|0|no=405|şablon=505|bölüm=Dijital|öğe=11|resim=89|bayt=329174|küçültme=|düşen=|12:- 13:- 52:- 17:- 51:- 248:sabit_hava 4:sabit_hava 9:- 2:- 0:- 1:-
+SERIT|Renkli şerit gün batımı|1|no=405|şablon=505|bölüm=Dijital|öğe=11|resim=89|bayt=329514|küçültme=|düşen=|12:- 13:- 52:- 17:- 51:- 248:sabit_hava 4:sabit_hava 9:- 2:- 0:- 1:-
+SERIT|Renkli şerit gün batımı|2|no=405|şablon=505|bölüm=Dijital|öğe=11|resim=89|bayt=329546|küçültme=|düşen=|12:- 13:- 52:- 17:- 51:- 248:sabit_hava 4:sabit_hava 9:- 2:- 0:- 1:-
+SERIT|Renkli şerit canlı|0|no=406|şablon=506|bölüm=Dijital|öğe=11|resim=89|bayt=330805|küçültme=|düşen=|12:- 13:- 52:- 17:- 51:- 248:sabit_hava 4:sabit_hava 9:- 2:- 0:- 1:-
+SERIT|Renkli şerit canlı|1|no=406|şablon=506|bölüm=Dijital|öğe=11|resim=89|bayt=331113|küçültme=|düşen=|12:- 13:- 52:- 17:- 51:- 248:sabit_hava 4:sabit_hava 9:- 2:- 0:- 1:-
+SERIT|Renkli şerit canlı|2|no=406|şablon=506|bölüm=Dijital|öğe=11|resim=89|bayt=331178|küçültme=|düşen=|12:- 13:- 52:- 17:- 51:- 248:sabit_hava 4:sabit_hava 9:- 2:- 0:- 1:-
+YUKLEME|505|Renkli şerit gün batımı|kararli=true|hava=false|tahmin=false|semt=false|damga=false
+YUKLEME|506|Renkli şerit canlı|kararli=true|hava=false|tahmin=false|semt=false|damga=false
+YUKLEMETOPLAM|444|kararli=2|hava=0|tahmin=0|semt=0|damga=0
