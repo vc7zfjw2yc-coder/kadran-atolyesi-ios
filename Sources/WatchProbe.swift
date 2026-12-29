@@ -127,6 +127,8 @@ final class WatchProbe: NSObject, ObservableObject, CBCentralManagerDelegate, CB
         guard write != nil, let n = cmd.first(where: { $0.uuid == CBUUID(string: "33F2") }) else {
             // başka sistem (KS Pro): hiçbir şey yazılmaz; yalnız standart cihaz bilgisi okunur
             for c in all.first(where: { $0.uuid == CBUUID(string: "180A") })?.characteristics ?? [] where c.properties.contains(.read) { p.readValue(for: c) }
+            // KS Pro: okunabilen tek özel kanal. Yalnız okunur
+            for c in all.first(where: { $0.uuid == CBUUID(string: "1530") })?.characteristics ?? [] where c.uuid == CBUUID(string: "1532") && c.properties.contains(.read) { log.append("1532 okunuyor…"); p.readValue(for: c) }
             later(3) { [weak self] in self?.finish("Hizmet listesi aşağıda (\(all.count) hizmet). \"Sonucu kopyala\"ya basıp gönder.") }
             return
         }
@@ -138,7 +140,14 @@ final class WatchProbe: NSObject, ObservableObject, CBCentralManagerDelegate, CB
         asked = true; next()
     }
     func peripheral(_ p: CBPeripheral, didUpdateValueFor ch: CBCharacteristic, error: Error?) {
-        guard p == target, let v = ch.value else { return }
+        guard p == target else { return }
+        if ch.uuid == CBUUID(string: "1532") {
+            if let e = error { log.append("1532 okunamadı: \(e.localizedDescription)"); return }
+            let v = ch.value ?? Data()
+            log.append("1532: \(v.count) bayt [\(hex([UInt8](v)))] \(String(decoding: v.filter { $0 >= 32 && $0 < 127 }, as: UTF8.self))")
+            return
+        }
+        guard let v = ch.value else { return }
         if ch.service?.uuid == CBUUID(string: "180A") {
             log.append("bilgi \(ch.uuid.uuidString): \(String(decoding: v.filter { $0 >= 32 && $0 < 127 }, as: UTF8.self)) [\(hex([UInt8](v)))]"); return
         }
