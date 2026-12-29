@@ -34,14 +34,15 @@ final class WatchProbe: NSObject, ObservableObject, CBCentralManagerDelegate, CB
     }
     private func scan() {
         guard central.state == .poweredOn else { return }
-        for p in central.retrieveConnectedPeripherals(withServices: [CBUUID(string: "55FF")]) { note(p, p.name) }
+        // telefona bağlı saat yayın yapmaz: KS Pro (6006/1530) ve öbürleri buradan bulunur
+        for p in central.retrieveConnectedPeripherals(withServices: ["55FF", "6006", "1530", "180A"].map { CBUUID(string: $0) }) { note(p, p.name) }
         central.scanForPeripherals(withServices: nil, options: nil)
     }
     private func note(_ p: CBPeripheral, _ name: String?) {
         guard let n = name, !n.isEmpty, devices[p.identifier] == nil else { return }
         devices[p.identifier] = p
         let l = n.lowercased(), f = Found(id: p.identifier, name: n)
-        if l.contains("qcy") || l.hasPrefix("kr(id") { found.insert(f, at: 0) } else { found.append(f) }
+        if l.contains("qcy") || l.hasPrefix("kr(id") || Uploader.looksLikeKieslect(n) { found.insert(f, at: 0) } else { found.append(f) }
     }
 
     func ask(_ f: Found) {
@@ -123,7 +124,12 @@ final class WatchProbe: NSObject, ObservableObject, CBCentralManagerDelegate, CB
         hasData = all.contains { $0.uuid == CBUUID(string: "56FF") }
         let cmd = all.first { $0.uuid == CBUUID(string: "55FF") }?.characteristics ?? []
         write = cmd.first { $0.uuid == CBUUID(string: "33F1") }
-        guard write != nil, let n = cmd.first(where: { $0.uuid == CBUUID(string: "33F2") }) else { finish("Bu saat Kr'nin sisteminden değil (55FF yok)."); return }
+        guard write != nil, let n = cmd.first(where: { $0.uuid == CBUUID(string: "33F2") }) else {
+            // başka sistem (KS Pro): hiçbir şey yazılmaz; yalnız standart cihaz bilgisi okunur
+            for c in all.first(where: { $0.uuid == CBUUID(string: "180A") })?.characteristics ?? [] where c.properties.contains(.read) { p.readValue(for: c) }
+            later(3) { [weak self] in self?.finish("Hizmet listesi aşağıda (\(all.count) hizmet). \"Sonucu kopyala\"ya basıp gönder.") }
+            return
+        }
         p.setNotifyValue(true, for: n)
     }
     func peripheral(_ p: CBPeripheral, didUpdateNotificationStateFor ch: CBCharacteristic, error: Error?) {
@@ -133,6 +139,9 @@ final class WatchProbe: NSObject, ObservableObject, CBCentralManagerDelegate, CB
     }
     func peripheral(_ p: CBPeripheral, didUpdateValueFor ch: CBCharacteristic, error: Error?) {
         guard p == target, let v = ch.value else { return }
+        if ch.service?.uuid == CBUUID(string: "180A") {
+            log.append("bilgi \(ch.uuid.uuidString): \(String(decoding: v.filter { $0 >= 32 && $0 < 127 }, as: UTF8.self)) [\(hex([UInt8](v)))]"); return
+        }
         got([UInt8](v))
     }
 }

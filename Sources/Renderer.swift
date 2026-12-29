@@ -1077,7 +1077,7 @@ enum Renderer {
         if cnt() > 15, L.items.contains(where: { $0.kind == 5 && $0.type == typeLink }) { L.items.removeAll { $0.kind == 5 && $0.type == typeLink }; dropped.append("Bağlantı simgesi") }
         if cnt() > 15, L.items.contains(where: { $0.tag == "havasaat" }) { L.items.removeAll { $0.tag == "havasaat" }; dropped.append("Hava güncellendi") }
         if cnt() > 15, L.items.contains(where: { $0.tag == "havakisa" }) { L.items.removeAll { $0.tag == "havakisa" }; dropped.append("Hava saati") }
-        if !HideTimer.embed(&L, s) { dropped.append("Yüklemesiz sayaç") } else { HideTimer.districts(L) }
+        if !HideTimer.embed(&L, s) { dropped.append("Yüklemesiz sayaç") } else if HideTimer.wanted(s.template) { HideTimer.districts(L) }
         if HideTimer.wanted(s.template) { dropped += HideTimer.cut }
         FaceAlert.embed(&L, s)   // pil uyarısı kadranın içinde gizli bekler (yer varsa)
         lastDropped = dropped
