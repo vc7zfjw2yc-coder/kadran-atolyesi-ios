@@ -34,21 +34,6 @@ targets:
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         NSCalendarsUsageDescription: Yaklaşan randevularını saatte göstermek için takvimin okunur.
         NSCalendarsFullAccessUsageDescription: Yaklaşan randevularını saatte göstermek için takvimin okunur. Hiçbir yere gönderilmez.
-        UTExportedTypeDeclarations:
-          - UTTypeIdentifier: com.alikiyak.kadranatolyesi.kadran
-            UTTypeDescription: Kadran Atölyesi kadranı
-            UTTypeConformsTo:
-              - public.data
-            UTTypeTagSpecification:
-              public.filename-extension:
-                - kadran
-        CFBundleDocumentTypes:
-          - CFBundleTypeName: Kadran Atölyesi kadranı
-            CFBundleTypeRole: Editor
-            LSHandlerRank: Owner
-            LSItemContentTypes:
-              - com.alikiyak.kadranatolyesi.kadran
-        LSSupportsOpeningDocumentsInPlace: false
         NSBluetoothAlwaysUsageDescription: Kadranı Kieslect saatine göndermek için Bluetooth kullanılır.
         NSLocationWhenInUseUsageDescription: Saatine bulunduğun yerin hava durumunu göndermek için konum kullanılır.
         NSLocationAlwaysAndWhenInUseUsageDescription: Uygulama kapalıyken de konumun değişince saatteki semt adı, hava durumu ve harita kadranı yenilenir.

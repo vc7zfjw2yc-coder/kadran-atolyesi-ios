@@ -2,7 +2,8 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 /// Kadran dosyası (.kadran): seçili kadran, yalnız o kadranın yazı, arka plan ve eklenen simgeleri, varsa fotoğrafı ve şeridin yeri.
-/// WhatsApp'ta dosyaya dokununca uygulama açılır, önce resmi görünür, onaylanınca seçilir. Design: Ali Kıyak
+/// Gelen dosya Yedekle ve paylaş sayfasından seçilir, önce resmi görünür, onaylanınca seçilir.
+/// Info.plist'e dosya türü yazılmıyor: eklenince Sideloadly kurulumu "Missing bundle ID" verdi (29.12.2026). Design: Ali Kıyak
 struct FacePack: Codable, Identifiable {
     var id = UUID()
     var name: String, design: Design

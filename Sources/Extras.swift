@@ -264,7 +264,7 @@ struct BackupView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             if let u = fileURL { ShareLink(item: u) { Label("Kadranı paylaş", systemImage: "square.and.arrow.up") }.buttonStyle(.borderedProminent) }
-            Text("WhatsApp, Mail ya da AirDrop ile gönderebilirsin. Karşı taraf dosyaya dokunup Kadran Atölyesi ile açar, önce resmini görür. Yazısı, arka planı ve varsa fotoğrafı da gider.")
+            Text("WhatsApp, Mail ya da AirDrop ile gönderebilirsin. Karşı taraf dosyayı Dosyalar'a kaydeder, bu sayfadan seçer, önce resmini görür. Yazısı, arka planı ve varsa fotoğrafı da gider.")
                 .font(.footnote).foregroundColor(.gray)
             Button { exporting = true } label: { Label("Dosyalar'a yedekle", systemImage: "externaldrive") }.buttonStyle(.bordered)
             Button { importing = true } label: { Label("Dosyadan yükle", systemImage: "square.and.arrow.down") }.buttonStyle(.bordered)
