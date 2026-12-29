@@ -96,11 +96,11 @@ enum FaceLook {
     }
     static let enough = 0.4
     /// Zeminini kendi çizenler (siyahı boyamaya gerek yok)
-    static func own(_ name: String) -> Bool { [RainModular.name, TrioFace.ring, TrioFace.plain, MarkFace.name].contains(name) }
+    static func own(_ name: String) -> Bool { [RainModular.name, TrioFace.ring, TrioFace.plain, MarkFace.name, BadgeFace.badge, BadgeFace.photo, DiceFace.name].contains(name) }
     /// Kendi arka plan ayarı olanlar ya da zemini saatte kendiliğinden değişenler
     static func apart(_ t: Int) -> Bool {
         let n = Gallery.name(t) ?? ""
-        return t < 100 || n == "Boş tuval" || n == TallFace.tall || n == AIFace.name || n == AIFace.dual || Glass.isGlass(t)
+        return t < 100 || n == "Boş tuval" || n == DiceFace.name || n == TallFace.tall || n == AIFace.name || n == AIFace.dual || Glass.isGlass(t)
     }
     /// Siyah yerler seçilen zemine döner; yazı, simge ve resimler üstünde kalır, koyu kutular yarı saydam olur
     static func paint(_ L: inout Renderer.Layout) {
@@ -185,6 +185,7 @@ struct LookRows: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             if Gallery.name(m.d.template) == MarkFace.name { MarkField(text: Binding(get: { m.d.markText ?? MarkFace.first }, set: { m.d.markText = $0 })) }
+            if [BadgeFace.badge, BadgeFace.photo, DiceFace.name].contains(Gallery.name(m.d.template) ?? "") { NewFaceFields(m: m, accent: acc) }
             if Gallery.name(m.d.template) == NumFace.one { NumField(style: Binding(get: { NumFace.style(m.d.numStyle) }, set: { m.d.numStyle = $0 }), color: Binding(get: { m.d.numColor }, set: { m.d.numColor = $0 }), accent: acc) }
             if !wordless { AnyView(styleGrid) }
             if !FaceLook.apart(m.d.template) { AnyView(grounds) }

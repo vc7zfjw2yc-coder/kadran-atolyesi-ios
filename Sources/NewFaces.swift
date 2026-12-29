@@ -1,0 +1,220 @@
+import SwiftUI
+import UIKit
+
+/// Rozet, Resim ve yazı, Zar: 29.12.2026'da gösterilen önizlemelerin birebir hali. Design: Ali Kıyak
+enum BadgeFace {
+    static let badge = "Rozet", photo = "Resim ve yazı"
+    static let top = "GÜLÜMSEMEYİ UNUTMA", bottom = "ALİ KIYAK", word = "Yazın burada"
+    static let colors: [(String, UIColor)] = [("Yeşil", Draw.rgb(190, 235, 70)), ("Sarı", Draw.rgb(255, 214, 66)), ("Turuncu", Draw.rgb(255, 160, 60)),
+                                              ("Pembe", Draw.rgb(255, 140, 190)), ("Mavi", Draw.rgb(120, 195, 255)), ("Beyaz", Draw.rgb(240, 240, 244))]
+
+    private static func black(_ b: Bitmap) { b.ctx.setFillColor(UIColor.black.cgColor); b.ctx.fillBox(CGRect(x: 0, y: 0, width: b.w, height: b.h)) }
+    /// Büyük dijital saat, ortalı
+    private static func clock(_ L: inout Renderer.Layout, _ c: CGContext, size: CGFloat, base: Int) {
+        let t = Templates.now(), big = Draw.Digits(FaceLook.sys(ofSize: size, weight: .bold), .white)
+        let colon = Int(size * 0.3), x0 = (Renderer.W - 4 * big.w - colon) / 2
+        L.items.append(big.item(x0, base, DataType.hour, Align.left, t.h, pad2: true))
+        L.items.append(big.item(x0 + 2 * big.w + colon, base, DataType.minute, Align.left, t.m, pad2: true))
+        let cap = size * 0.72, r = size * 0.11
+        for q in [0.22, 0.7] as [CGFloat] { Draw.dot(c, CGFloat(x0 + 2 * big.w) + CGFloat(colon) / 2, CGFloat(base) - cap * q, r / 2, r / 2, .white) }
+    }
+    /// Daire boyunca harf harf yazı
+    private static func ring(_ b: Bitmap, _ text: String, center: CGPoint, radius: CGFloat, size: CGFloat, _ col: UIColor, top: Bool) {
+        guard !text.isEmpty else { return }
+        var z = size
+        func total(_ f: UIFont) -> CGFloat { text.reduce(0) { $0 + Renderer.advance(f, String($1)) + 3 } / radius }
+        while z > 12, total(FaceLook.sys(ofSize: z, weight: .bold)) > 2.6 { z -= 1 }
+        let f = FaceLook.sys(ofSize: z, weight: .bold)
+        var a: CGFloat = top ? -.pi / 2 - total(f) / 2 : .pi / 2 + total(f) / 2
+        let side = Int(z * 2)
+        for ch in text {
+            let g = String(ch), step = (Renderer.advance(f, g) + 3) / radius, m = a + (top ? step / 2 : -step / 2)
+            let tile = Bitmap(side, side)
+            Renderer.drawText(tile, g, f, (CGFloat(side) - Renderer.advance(f, g)) / 2, CGFloat(side) / 2 + f.capHeight / 2, col)
+            let c = b.ctx
+            c.saveGState()
+            c.translateBy(x: center.x + cos(m) * radius, y: center.y + sin(m) * radius)
+            c.rotate(by: m + (top ? .pi / 2 : -.pi / 2))
+            b.draw(tile, -CGFloat(side) / 2, -CGFloat(side) / 2)
+            c.restoreGState()
+            a += top ? step : -step
+        }
+    }
+
+    static func badgeLayout(_ s: Design) -> Renderer.Layout {
+        let bg = Bitmap(Renderer.W, Renderer.H), c = bg.ctx
+        black(bg)
+        var L = Renderer.Layout(bg: bg)
+        clock(&L, c, size: 70, base: 87)
+        let o = CGPoint(x: 205, y: 300), R: CGFloat = 190, circle = CGRect(x: o.x - R, y: o.y - R, width: 2 * R, height: 2 * R)
+        let i = s.badgeColor ?? 0, col = colors[colors.indices.contains(i) ? i : 0].1
+        c.setFillColor(col.cgColor); c.fillEllipse(in: circle)
+        let own = FaceLook.now?.look.bg == FaceLook.photo ? FaceLook.picture(s.template)?.cgImage : nil
+        if let im = own, im.width > 0, im.height > 0 {
+            // fotoğraf ortadaki dairede; renkli halka yazılara kalır
+            let r: CGFloat = 132, k = 2 * r / CGFloat(min(im.width, im.height)), w = CGFloat(im.width) * k, h = CGFloat(im.height) * k
+            c.saveGState()
+            c.addEllipse(in: CGRect(x: o.x - r, y: o.y - r, width: 2 * r, height: 2 * r)); c.clip()
+            bg.draw(im, CGRect(x: o.x - w / 2, y: o.y - h / 2, width: w, height: h))
+            c.restoreGState()
+        }
+        let ink = Draw.rgb(20, 40, 10)
+        ring(bg, s.badgeTop ?? top, center: o, radius: 162, size: 28, ink, top: true)
+        ring(bg, s.badgeBottom ?? bottom, center: o, radius: 162, size: 28, ink, top: false)
+        if own == nil {
+            Draw.dot(c, o.x - 42, o.y - 36, 16, 24, ink); Draw.dot(c, o.x + 42, o.y - 36, 16, 24, ink)
+            c.setStrokeColor(ink.cgColor); c.setLineWidth(14); c.setLineCap(.round)
+            c.addArc(center: CGPoint(x: o.x, y: o.y + 5), radius: 75, startAngle: .pi * 25 / 180, endAngle: .pi * 155 / 180, clockwise: false)
+            c.strokePath()
+        }
+        return L
+    }
+
+    static func photoLayout(_ s: Design) -> Renderer.Layout {
+        let own = FaceLook.ground(), bg = own ?? Bitmap(Renderer.W, Renderer.H), c = bg.ctx
+        if own == nil {
+            black(bg)
+            if let u = Bundle.main.url(forResource: "dag_bg", withExtension: "png"), let im = UIImage(contentsOfFile: u.path)?.cgImage {
+                bg.draw(im, CGRect(x: 0, y: 0, width: Renderer.W, height: Renderer.H))
+            }
+        }
+        var L = Renderer.Layout(bg: bg)
+        clock(&L, c, size: 92, base: 113)
+        let t = (s.markText ?? word).trimmingCharacters(in: .whitespaces)
+        if !t.isEmpty {
+            var z: CGFloat = 32
+            while z > 12, Renderer.advance(FaceLook.sys(ofSize: z, weight: .bold), t) > 370 { z -= 1 }
+            let f = FaceLook.sys(ofSize: z, weight: .bold)
+            Renderer.drawText(bg, t, f, 205 - Renderer.advance(f, t) / 2, 162, Draw.rgb(255, 190, 80))
+        }
+        return L
+    }
+}
+
+/// Zar telefonda atılır, saat yalnız gösterir. İki zar canlı "cevapsız" sayısının iki hanesi, toplam yazısı semt sırasıdır:
+/// hava paketiyle gider, kadran yeniden yüklenmez. Design: Ali Kıyak
+enum DiceFace {
+    static let name = "Zar", tag = "zar"
+    private static var ud: UserDefaults { .standard }
+    static var value: (a: Int, b: Int) {
+        let v = ud.integer(forKey: "zar")
+        return v >= 11 ? (min(6, v / 10), min(6, max(1, v % 10))) : (5, 2)
+    }
+    static var packed: Int { value.a * 10 + value.b }
+    /// 0: çift; 1…9: toplam 3…11 (çift olmayan atışta toplam 2 ve 12 olmaz)
+    static var sumIndex: Int { let v = value; return v.a == v.b ? 0 : v.a + v.b - 2 }
+    static var onWatch: Bool { LiveText.onFace.dice }
+
+    static func roll() {
+        ud.set(Int.random(in: 1...6) * 10 + Int.random(in: 1...6), forKey: "zar")
+        Model.keepLog("Zar atıldı: \(value.a) ve \(value.b)")
+        if onWatch { Model.shared.sendLive() }
+    }
+
+    private static func die(_ b: Bitmap, _ n: Int) {
+        let c = b.ctx, w: CGFloat = 150
+        func box(_ x: CGFloat, _ y: CGFloat, _ col: UIColor) { Draw.fill(c, UIBezierPath(roundedRect: CGRect(x: x, y: y, width: w, height: w), cornerRadius: 30), col) }
+        box(6, 9, Draw.rgb(70, 70, 78)); box(0, 0, Draw.rgb(245, 245, 248))
+        let p: CGFloat = w * 0.26, m = w * 0.5, q = w * 0.74
+        let dots: [[(CGFloat, CGFloat)]] = [[(m, m)], [(p, p), (q, q)], [(p, p), (m, m), (q, q)], [(p, p), (q, p), (p, q), (q, q)],
+            [(p, p), (q, p), (m, m), (p, q), (q, q)], [(p, p), (q, p), (p, m), (q, m), (p, q), (q, q)]]
+        let r = w * (n == 1 ? 0.13 : 0.085), col = n == 1 ? Draw.rgb(220, 45, 50) : Draw.rgb(25, 25, 30)
+        for (x, y) in dots[n - 1] { Draw.dot(c, x, y, r, r, col) }
+    }
+
+    static func layout(_ s: Design) -> Renderer.Layout {
+        let bg = Bitmap(Renderer.W, Renderer.H), c = bg.ctx, t = Templates.now()
+        c.setFillColor(UIColor.black.cgColor); c.fillBox(CGRect(x: 0, y: 0, width: Renderer.W, height: Renderer.H))
+        var L = Renderer.Layout(bg: bg)
+
+        let big = Draw.Digits(FaceLook.sys(ofSize: 112, weight: .bold), .white), colon = 34, x0 = (Renderer.W - 4 * big.w - colon) / 2, yb = 135
+        L.items.append(big.item(x0, yb, DataType.hour, Align.left, t.h, pad2: true))
+        L.items.append(big.item(x0 + 2 * big.w + colon, yb, DataType.minute, Align.left, t.m, pad2: true))
+        for q in [0.22, 0.7] as [CGFloat] { Draw.dot(c, CGFloat(x0 + 2 * big.w + colon / 2), CGFloat(yb) - 80 * q, 7, 7, .white) }
+
+        // SAL 29 ARA · %85
+        let f = FaceLook.sys(ofSize: 25, weight: .bold), grey = Draw.rgb(150, 150, 160), d = Draw.Digits(f, grey), sp = Renderer.advance(f, " ")
+        let wd = Draw.words(Renderer.days, f, grey, align: 1), mo = Draw.words(Renderer.months, f, grey, align: -1)
+        let dayW = Renderer.advance(f, Renderer.days[t.dow]), monW = Renderer.advance(f, Renderer.months[t.month]), pc = Renderer.advance(f, "%")
+        let all = dayW + sp + CGFloat(2 * d.w) + sp + monW + 2 * sp + 8 + 2 * sp + pc + CGFloat(2 * d.w)
+        var x = 205 - all / 2 + dayW
+        let y = 189
+        L.items.append(Renderer.Item(5, wd.imgs, Int(x) + 2 - wd.w, y - wd.up, type: DataType.weekday, sample: t.dow))
+        x += sp
+        L.items.append(d.item(Int(x), y, DataType.day, Align.left, t.day))
+        x += CGFloat(2 * d.w) + sp
+        L.items.append(Renderer.Item(5, mo.imgs, Int(x) - 2, y - mo.up, type: DataType.month, sample: t.month))
+        x += monW + 2 * sp
+        Draw.dot(c, x + 4, CGFloat(y) - 9, 3, 3, grey)
+        x += 8 + 2 * sp
+        Renderer.drawText(bg, "%", f, x, CGFloat(y), grey)
+        L.items.append(d.item(Int(x + pc), y, DataType.battery, Align.left, 85))
+
+        // iki zar: tek canlı sayı, her hanesi bir zar
+        let faces = (0..<10).map { (n: Int) -> Bitmap in
+            let b = Bitmap(156, 159)
+            if n >= 1, n <= 6 { die(b, n) }
+            return b
+        }
+        let dice = Renderer.Item(6, faces, 40, 240, type: LiveText.typeMissed, align: Align.left, dw: 180, dh: 159, sample: packed)
+        dice.tag = tag
+        L.items.append(dice)
+
+        let tf = FaceLook.sys(ofSize: 34, weight: .bold), words = (0..<10).map { $0 == 0 ? "Çift!" : "Toplam \($0 + 2)" }
+        let w = Draw.words(words, tf, Draw.rgb(255, 170, 70), align: 0)
+        let sum = Renderer.Item(6, w.imgs, 205 - w.w / 2, 462 - w.up, type: LiveText.typeCity, align: Align.left, dw: w.w, dh: w.h, sample: sumIndex)
+        sum.tag = tag
+        L.items.append(sum)
+        return L
+    }
+}
+
+/// Kadran ayarlarında yeni üç kadranın kutusu
+struct NewFaceFields: View {
+    @ObservedObject var m: Model
+    let accent: Color
+    private func field(_ title: String, _ text: Binding<String>) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(title).font(.system(size: 15, weight: .semibold))
+            TextField("Boş bırakırsan yazı çıkmaz", text: text).autocorrectionDisabled().font(.system(size: 17))
+                .padding(.horizontal, 14).frame(height: 46).background(RoundedRectangle(cornerRadius: 13).fill(Color.gray.opacity(0.16)))
+        }
+    }
+    var body: some View {
+        let n = Gallery.name(m.d.template)
+        VStack(alignment: .leading, spacing: 10) {
+            if n == BadgeFace.badge {
+                field("Üstteki yazı", Binding(get: { m.d.badgeTop ?? BadgeFace.top }, set: { m.d.badgeTop = String($0.prefix(24)) }))
+                field("Alttaki yazı", Binding(get: { m.d.badgeBottom ?? BadgeFace.bottom }, set: { m.d.badgeBottom = String($0.prefix(18)) }))
+                Text("Rozet rengi").font(.system(size: 15, weight: .semibold))
+                HStack(spacing: 10) {
+                    ForEach(BadgeFace.colors.indices, id: \.self) { i in
+                        Button { m.d.badgeColor = i } label: {
+                            Circle().fill(Color(uiColor: BadgeFace.colors[i].1)).frame(width: 34, height: 34)
+                                .overlay(Circle().stroke((m.d.badgeColor ?? 0) == i ? accent : Color.clear, lineWidth: 3).padding(-4))
+                        }.buttonStyle(.plain)
+                    }
+                }
+                Text("Ortaya kendi fotoğrafını koymak için aşağıdaki \"Arka plana kendi fotoğrafını koy\"a bas.").font(.footnote).foregroundColor(.gray)
+            }
+            if n == BadgeFace.photo {
+                field("Resmin üstündeki yazı", Binding(get: { m.d.markText ?? BadgeFace.word }, set: { m.d.markText = String($0.prefix(30)) }))
+            }
+            if n == DiceFace.name {
+                Button { DiceFace.roll() } label: {
+                    Label("Zar at", systemImage: "dice.fill").font(.system(size: 17, weight: .semibold)).frame(maxWidth: .infinity).frame(height: 48)
+                        .background(RoundedRectangle(cornerRadius: 14).fill(accent)).foregroundColor(.white)
+                }.buttonStyle(.plain)
+                Text("Kadranı bir kez Saate gönder. Sonra bu düğmeye basınca ya da uygulama açıkken telefonu sallayınca saatteki zarlar yüklenmeden değişir.").font(.footnote).foregroundColor(.gray)
+            }
+        }
+    }
+}
+
+extension UIWindow {
+    /// Telefonu sallayınca zar at (saatte zar kadranı varsa)
+    open override func motionEnded(_ motion: UIEvent.EventSubtype, with event: UIEvent?) {
+        if motion == .motionShake, DiceFace.onWatch { DiceFace.roll() }
+        super.motionEnded(motion, with: event)
+    }
+}

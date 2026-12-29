@@ -128,6 +128,7 @@ struct Design: Codable {
     var tallStyle: Int? = nil, tallH: Double? = nil, tallRev: Int? = nil, tallBg: Int? = nil, tallDim: Double? = nil   // Uzun rakam, Gün batımı köyü: yazı stili, yükseklik, fotoğraf değişti
     var numStyle: Int? = nil, numColor: Int? = nil   // "Tek rakam" kadranının rakam stili ve rengi
     var markText: String? = nil   // "Yazılı analog" kadranının yazısı
+    var badgeTop: String? = nil, badgeBottom: String? = nil, badgeColor: Int? = nil   // "Rozet"
     var looks: [String: Look1]? = nil   // kadran başına yazı stili ve arka plan (FaceLook)
     var extras: [String: [String]]? = nil   // kadran başına eklenen simge ve yazılar (FaceExtras)
     var locOn: Bool? = nil      // her kadranda konum (semt) yazısı

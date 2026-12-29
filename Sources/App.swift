@@ -467,7 +467,7 @@ final class Model: ObservableObject {
         up.upload(id: id, file: nil, faceId: 0, weather: WxStamp.outgoing([UInt8](last), at: at)) { ok, m in
             self.busy = false
             if ok { LiveText.sent = n }
-            Model.keepLog(ok ? "Tamam: Cevapsız (\(n)) gönderildi" : "Cevapsız gitmedi: " + m)
+            Model.keepLog(LiveText.onFace.dice ? (ok ? "Tamam: zar saate gönderildi" : "Zar gitmedi: " + m) : ok ? "Tamam: Cevapsız (\(n)) gönderildi" : "Cevapsız gitmedi: " + m)
             if ok, LiveText.now != n { LiveText.tick() }
         }
     }

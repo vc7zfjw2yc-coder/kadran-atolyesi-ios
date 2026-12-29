@@ -139,6 +139,12 @@ extension Gallery {
             let make: Build = { (_: Design) -> Renderer.Layout in RingFace.build(n) }
             a.append((n, catNewApple7, make))
         }
+        let badge: Build = { (d: Design) -> Renderer.Layout in BadgeFace.badgeLayout(d) }
+        a.append((BadgeFace.badge, catNewApple7, badge))
+        let pic: Build = { (d: Design) -> Renderer.Layout in BadgeFace.photoLayout(d) }
+        a.append((BadgeFace.photo, catNewApple7, pic))
+        let dice: Build = { (d: Design) -> Renderer.Layout in DiceFace.layout(d) }
+        a.append((DiceFace.name, catNewApple7, dice))
         return a
     }()
     static let extra38Names = extra38.map { $0.0 }
