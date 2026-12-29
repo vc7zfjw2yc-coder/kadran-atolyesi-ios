@@ -3,7 +3,16 @@ import UIKit
 /// Yüklemesiz sayacın küçük hâli: kadranın en boş yerinde "12:41 Çay" şeridi. Kapalıyken yerinde kadranın kendi resmi görünür. Design: Ali Kıyak
 enum HideStrip {
     static let W = 205, H = 62, w = 30, h = 44, room = 11
-    private static let ground = Draw.rgb(16, 16, 16)
+    /// Parmakla seçilen yer (kadran başına, sol üst köşe). Canlı bir öğeye denk gelirse en yakın boş yere oturur
+    static func place(_ t: Int) -> (x: Int, y: Int)? {
+        guard let a = (UserDefaults.standard.dictionary(forKey: "stripPos") as? [String: [Int]])?[String(t)], a.count == 2 else { return nil }
+        return (a[0], a[1])
+    }
+    static func setPlace(_ t: Int, _ p: (x: Int, y: Int)?) {
+        var d = UserDefaults.standard.dictionary(forKey: "stripPos") as? [String: [Int]] ?? [:]
+        d[String(t)] = p.map { [$0.x, $0.y] }
+        UserDefaults.standard.set(d, forKey: "stripPos")
+    }
 
     private static func count(_ L: Renderer.Layout) -> Int { let b = Renderer.bakeSet(L); return L.items.filter { $0.kind != 8 && !b.contains(ObjectIdentifier($0)) }.count }
     private static func images(_ L: Renderer.Layout) -> Int { Set(L.items.flatMap { $0.imgs.map { ObjectIdentifier($0) } }).count + 2 }
@@ -23,18 +32,19 @@ enum HideStrip {
         guard images(L) + 25 <= 110 else { return fail(1) }
         let still = Renderer.bakeSet(L), old = L.bg.copy()
         for it in L.items where still.contains(ObjectIdentifier(it)) { old.draw(it.imgs[0], CGFloat(it.x), CGFloat(it.y)) }
-        guard let at = spot(old, L.items.filter { !still.contains(ObjectIdentifier($0)) }) else { return fail(1) }
+        guard let at = spot(old, L.items.filter { !still.contains(ObjectIdentifier($0)) }, place(s.template)) else { return fail(1) }
 
         let x = at.x, y = at.y, top = y + (H - h) / 2, m1 = x + 8, s1 = x + 80
-        let down = old.copy(), c = down.ctx, box = CGRect(x: x, y: y, width: W, height: H)
+        let down = old.copy(), c = down.ctx, box = CGRect(x: x, y: y, width: W, height: H), shut = Gallery.crop(old, box)
+        let look = StripLook.theme(shut, Renderer.compose(L)), ground = look.panel
         func panel(_ c: CGContext, _ r: CGRect) { c.setFillColor(ground.cgColor); c.addPath(UIBezierPath(roundedRect: r, cornerRadius: 20).cgPath); c.fillPath() }
         panel(c, box)
-        for q in [y + 25, y + 40] { Draw.dot(c, CGFloat(x + 74), CGFloat(q), 2.4, 2.4, .white) }
+        for q in [y + 25, y + 40] { Draw.dot(c, CGFloat(x + 74), CGFloat(q), 2.4, 2.4, look.digit) }
         let f = UIFont.systemFont(ofSize: 48, weight: .light), t = Templates.now(), sec = Calendar(identifier: .gregorian).component(.second, from: Date())
         func glyph(_ v: Int, _ wide: Int = HideStrip.w) -> Bitmap {
             let b = Bitmap(wide, h), u = "\(v)"
             b.ctx.setFillColor(ground.cgColor); b.ctx.fill(CGRect(x: 0, y: 0, width: w, height: h))
-            Renderer.drawText(b, u, f, (CGFloat(w) - Renderer.advance(f, u)) / 2, 39, .white)
+            Renderer.drawText(b, u, f, (CGFloat(w) - Renderer.advance(f, u)) / 2, 39, look.digit)
             return b
         }
         let ten: [Bitmap] = (0..<10).map { (i: Int) -> Bitmap in glyph(i) }, units: [Bitmap] = Array(ten.reversed())
@@ -44,30 +54,40 @@ enum HideStrip {
         a.append(Renderer.Item(6, tens, s1, top, type: 14, align: Align.left, dw: 2 * w, dh: h, sample: sec, pad2: true))
         a.append(Renderer.Item(6, ten, m1 + 2 * w, top, type: LiveText.typeMissed, align: Align.right, dw: w, dh: h, sample: 12))
         // örtü: kapalıyken kadranın kendisi; açıkken saniyenin taşan hanesini kapatır, adı yazar
-        let list = HideTimer.names(), shut = Gallery.crop(old, box)
+        let list = HideTimer.names()
         var all = [Bitmap](repeating: shut, count: 10)
         for (k, n) in list.enumerated() {
             let b = Bitmap(W, H)
             b.ctx.setFillColor(ground.cgColor); b.ctx.fill(CGRect(x: 80 + 2 * w, y: 4, width: 2 * w, height: H - 8))
             var z: CGFloat = 19
             while z > 11, Renderer.advance(UIFont.systemFont(ofSize: z, weight: .semibold), n.0) > 57 { z -= 0.5 }
-            Draw.text(b, n.0, UIFont.systemFont(ofSize: z, weight: .semibold), 172, CGFloat(H) / 2 + z * 0.36, n.1)
+            Draw.text(b, n.0, UIFont.systemFont(ofSize: z, weight: .semibold), 172, CGFloat(H) / 2 + z * 0.36, look.name(n.1))
             all[HideTimer.over - 1 - k] = b
         }
         let end = Bitmap(W, H)
         panel(end.ctx, CGRect(x: 0, y: 0, width: W, height: H))
-        Gallery.symAny(end, ["checkmark"], 26, Draw.rgb(255, 150, 50), cx: 62, cy: CGFloat(H) / 2)
-        Draw.text(end, "Bitti", UIFont.systemFont(ofSize: 30, weight: .semibold), 122, CGFloat(H) / 2 + 11, .white)
+        Gallery.symAny(end, ["checkmark"], 26, look.name(Draw.rgb(255, 150, 50)), cx: 62, cy: CGFloat(H) / 2)
+        Draw.text(end, "Bitti", UIFont.systemFont(ofSize: 30, weight: .semibold), 122, CGFloat(H) / 2 + 11, look.digit)
         all[HideTimer.over] = end
-        // pil uyarısı
-        for (k, t) in [(HideTimer.dayAlert, "akşama yetmez"), (HideTimer.nightAlert, "sabaha yetmez")] {
-            let b = Bitmap(W, H)
+        // uyarılar
+        for (k, al) in HideTimer.alerts.enumerated() {
+            let b = Bitmap(W, H), t = look.on(al.tint), l = al.lines
             panel(b.ctx, CGRect(x: 0, y: 0, width: W, height: H))
-            // pilin yüzdesi dakika rakamlarının yerinde görünür: orası açık bırakılır
-            b.ctx.clear(CGRect(x: 8, y: (H - h) / 2, width: 2 * w, height: h))
-            Renderer.drawText(b, "yüzde pil", UIFont.systemFont(ofSize: 19, weight: .semibold), 76, 28, .white)
-            Renderer.drawText(b, t, UIFont.systemFont(ofSize: 17, weight: .semibold), 76, 49, Draw.rgb(255, 96, 86))
-            all[k] = b
+            func line(_ u: String, _ size: CGFloat, _ lx: CGFloat, _ ly: CGFloat, _ room: CGFloat, _ col: UIColor) {
+                var q = size
+                while q > 11, Renderer.advance(UIFont.systemFont(ofSize: q, weight: .semibold), u) > room { q -= 0.5 }
+                Renderer.drawText(b, u, UIFont.systemFont(ofSize: q, weight: .semibold), lx, ly, col)
+            }
+            if al.number {
+                // sayı dakika rakamlarının yerinde görünür: orası açık bırakılır
+                b.ctx.clear(CGRect(x: 8, y: (H - h) / 2, width: 2 * w, height: h))
+                line(l.0, 18, 76, 28, 84, look.digit); line(l.1, 18, 76, 49, al == .pil ? 122 : 84, t)
+                Gallery.symAny(b, al.symbols, al == .pil ? 17 : 24, t, cx: 181, cy: al == .pil ? 21 : CGFloat(H) / 2)
+            } else {
+                Gallery.symAny(b, al.symbols, 26, t, cx: 31, cy: CGFloat(H) / 2)
+                line(l.0, 22, 60, 29, 136, look.digit); line(l.1, 17, 60, 50, 136, t)
+            }
+            all[HideTimer.cityMax + k] = b
         }
         a.append(Renderer.Item(6, all, x, y, type: LiveText.typeCity, align: Align.left, dw: W, dh: H, sample: HideTimer.show ?? LiveText.index(LiveText.cities)))
         for it in a { it.tag = HideTimer.tag }
@@ -78,7 +98,7 @@ enum HideStrip {
     }
 
     /// Canlı öğelere değmeyen, çizimi en sade yer. Yuvarlak köşelere girmez
-    private static func spot(_ b: Bitmap, _ live: [Renderer.Item]) -> (x: Int, y: Int)? {
+    private static func spot(_ b: Bitmap, _ live: [Renderer.Item], _ want: (x: Int, y: Int)? = nil) -> (x: Int, y: Int)? {
         let st = 3, FW = Renderer.W, FH = Renderer.H, gw = FW / st, gh = FH / st, sw = gw + 1
         var busy = [Int](repeating: 0, count: sw * (gh + 1)), edge = busy
         var hit = [Bool](repeating: false, count: gw * gh)
@@ -118,6 +138,11 @@ enum HideStrip {
             // ekranın köşe yarıçapı 92
             let near = min(y, FH - y - H), u = Double(max(0, 92 - near)), side = 6 + Int(92 - (92 * 92 - u * u).squareRoot())
             for x in stride(from: side, through: FW - W - side, by: 4) where sum(busy, x, y) == 0 {
+                if let w = want {   // seçilen yere en yakın boş yer
+                    let d = (x - w.x) * (x - w.x) + (y - w.y) * (y - w.y)
+                    if best == nil || d < best!.0 { best = (d, x, y) }
+                    continue
+                }
                 var c = sum(edge, x, y) * 3 + abs(x + W / 2 - FW / 2) / 3
                 // ibrelerin en çok geçtiği yer göbeğin çevresi
                 if analog { let d = hypot(Double(x + W / 2 - FW / 2), Double(y + H / 2 - FH / 2)); c += Int(max(0, 170 - d)) }
@@ -169,18 +194,41 @@ extension FaceCheck {
         flush()
         lines.append("ŞERİT|toplam|sığan=\(ok)|sığmayan=\(no)")
         if let t = Gallery.all.first(where: { $0.name == MarkFace.name })?.template {
-            for k in [HideTimer.dayAlert, HideTimer.nightAlert, HideTimer.over, 5] {
+            StripAlert.enabled = StripAlert.allCases
+            for k in 2...9 {
                 var d = Design(); d.template = t
                 HideTimer.show = k
                 let L = Renderer.layout(d, photo: nil)
                 HideTimer.show = nil
                 if let png = UIImage(cgImage: Renderer.compose(L).cgImage).pngData() { try? png.write(to: dir.appendingPathComponent("zz-uyari-\(k).png")) }
             }
-            // paket: uyarı değeri doğru yere mi gidiyor
-            var st = LiveText.State(); st.timer = true
-            for v in [0, 8, 9] { UserDefaults.standard.set(v, forKey: "faLive"); lines.append("ŞERİT|uyarı=\(v)|\(LiveText.patch([0x1d, 5, 1, 7, 7, 7, 7], st))") }
-            UserDefaults.standard.set(0, forKey: "faLive")
+            // paket: uyarı doğru yere mi gidiyor; yer: seçilen yere mi oturuyor
+            var st = LiveText.State(); st.timer = true; st.slots = StripAlert.enabled.map { $0.rawValue }
+            for a in StripAlert.allCases {
+                ud.set(a.rawValue, forKey: "stripTest"); ud.set(Date().addingTimeInterval(60), forKey: "stripTestTo")
+                lines.append("ŞERİT|uyarı|\(a.rawValue)|\(LiveText.patch([0x1d, 5, 1, 7, 7, 7, 7], st))")
+            }
+            ud.removeObject(forKey: "stripTest"); MissedCalls.count = 0; ud.set([Int](repeating: 3, count: 12), forKey: "hCodes"); ud.set([Int](repeating: 10, count: 12), forKey: "hPop")
+            lines.append("ŞERİT|uyarı|boş|\(StripAlert.cevapsiz.value() as Any)|\(StripAlert.rain() as Any)")
+            StripAlert.enabled = [.pil, .cevapsiz, .yagmur]
+            lines.append("ŞERİT|adlar|\(HideTimer.names().map { $0.0 })")
         }
+        for (i, n) in ["Hava ekranı", "Krem analog", "Orman", "Bayrak kırmızısı", "Turuncu saniye", "Yazılı analog"].enumerated() {
+            guard let t = Gallery.all.first(where: { $0.name == n })?.template else { continue }
+            for (j, set) in [(0, (-1, -1)), (1, (1, 2))] {
+                StripLook.ink = set.0; StripLook.panel = set.1
+                if j == 1 { HideStrip.setPlace(t, (100, 420)) }
+                var d = Design(); d.template = t
+                HideTimer.show = HideTimer.over - 2
+                let L = Renderer.layout(d, photo: nil)
+                HideTimer.show = nil
+                let it = L.items.first { $0.tag == HideTimer.tag && $0.type == LiveText.typeCity }
+                lines.append("ŞERİT|yer|\(n)|\(j)|\(it?.x ?? -1),\(it?.y ?? -1)")
+                if let png = UIImage(cgImage: Renderer.compose(L).cgImage).pngData() { try? png.write(to: dir.appendingPathComponent("zz-renk-\(i)-\(j).png")) }
+                HideStrip.setPlace(t, nil)
+            }
+        }
+        StripLook.ink = -1; StripLook.panel = -1
         HideTimer.on = false
     }
 }

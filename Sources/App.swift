@@ -51,7 +51,11 @@ struct KadranApp: App {
                     MoveView(span: CommandLine.arguments.contains("-hafta") ? 1 : 0)
                 } else if CommandLine.arguments[i + 1] == "parlaklik" {
                     let _ = LightUse.sample()
-                    ScrollView { VStack(spacing: 18) { DrainCard(samples: DrainCard.recent()); LightUseCard() }.padding(18) }.background(Color.uiPage.ignoresSafeArea())
+                    let _ = MeasureUse.sample()
+                    ScrollView { VStack(spacing: 18) { DrainCard(samples: DrainCard.recent()); LightUseCard(); MeasureUseCard() }.padding(18) }.background(Color.uiPage.ignoresSafeArea())
+                } else if CommandLine.arguments[i + 1] == "serit" {
+                    let _ = { HideTimer.on = true; HideTimer.drawing = nil; if let t = Gallery.all.first(where: { $0.name == "Hava ekranı" })?.template { Model.shared.d.template = t }; StripAlert.enabled = [.pil, .ilac, .cevapsiz, .yagmur]; StripAlert.medicine = [540, 1260] }()
+                    StripEditor(m: Model.shared)
                 } else if CommandLine.arguments[i + 1] == "egri" {
                     let _ = LightUse.sample()
                     ScrollView { BatteryCurveCard(samples: BatteryLog.all(), level: 54).padding(18) }.background(Color.uiPage.ignoresSafeArea())
@@ -384,6 +388,7 @@ final class Model: ObservableObject {
     /// Meşgulse ya da sinyal zayıfsa facePending işaretli kalır, dakikalık kontrolde gönderilir.
     func missedChanged(delay: Double = 5) {
         render()
+        if HideTimer.ready { for k in [delay + 1, delay + 6] { DispatchQueue.main.asyncAfter(deadline: .now() + k) { StripAlert.tick() } } }
         // cevapsız sayısı canlıysa kadranı yükleme: küçük paket yeter
         if LiveText.missedOK(d), LiveText.now != LiveText.sent || MissedCalls.count > 0 {
             if LiveText.onFace.missed { DispatchQueue.main.asyncAfter(deadline: .now() + delay) { LiveText.tick() } }

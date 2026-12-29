@@ -56,6 +56,7 @@ final class WatchPrefs: ObservableObject {
             guard !a.isEmpty else { self.note = "Saat ayarlarını göndermedi, yeniden dene."; return }
             self.v = WatchPrefs.parse(a, self.v); self.known = true; self.note = ""
             if a[0x07]?.first != nil { LightUse.seen(self.v.light) }
+            if a[0x5c] != nil, a[0x90] != nil { MeasureUse.seen(self.v) }
             if let on = a[0x90].flatMap({ WatchPrefs.bit($0, WatchPrefs.aodKey) }) { Model.shared.aod = on }
         }
     }
@@ -64,7 +65,7 @@ final class WatchPrefs: ObservableObject {
         let old = v
         change(&v); note = "Saate gönderiliyor…"
         run([(code, 0x71, p)]) { ok in
-            if ok { self.note = "Saate gönderildi."; if code == 0x07 { LightUse.seen(self.v.light) } } else { self.v = old }
+            if ok { self.note = "Saate gönderildi."; if code == 0x07 { LightUse.seen(self.v.light) }; if code == 0x5c || code == 0x90 { MeasureUse.seen(self.v) } } else { self.v = old }
         }
     }
     func flag(_ key: UInt8, _ on: Bool, _ change: (inout Values) -> Void) { set(change, 0x90, [1, key, on ? 1 : 0]) }

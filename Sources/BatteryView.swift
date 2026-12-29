@@ -339,6 +339,7 @@ struct BatteryView: View {
                     faceCard(a)
                     BatteryCurveCard(samples: a, level: level)
                     LightUseCard()
+                    MeasureUseCard()
                     DrainCard(samples: a)
                     notifCard(a)
 

@@ -234,7 +234,7 @@ extension Model {
             } else if wantInact {
                 ud.set(now, forKey: "sInactAt")
                 let last = HealthLog.steps.filter { now.timeIntervalSince($0.t) <= 3600 }.reduce(0) { $0 + $1.steps }
-                if last < 100 { msg = ("Hareket et", "Son bir saatte \(last) adım attın. Biraz kalk, yürü.") }
+                if last < 100 { ud.set(now, forKey: "stripMoveAt"); msg = ("Hareket et", "Son bir saatte \(last) adım attın. Biraz kalk, yürü.") }
             }
             if let m = msg { DispatchQueue.main.asyncAfter(deadline: .now() + 2) { self.sendNotice(m.0, m.1, quiet: true) } }
         }

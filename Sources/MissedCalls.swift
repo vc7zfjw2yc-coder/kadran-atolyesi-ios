@@ -40,7 +40,7 @@ final class MissedCalls: NSObject, CXCallObserverDelegate {
         if call.hasConnected { connected.insert(call.uuid) }
         guard call.hasEnded, ended.insert(call.uuid).inserted else { return }
         let answered = connected.remove(call.uuid) != nil
-        guard !call.isOutgoing, !answered, Model.shared.d.showMissed else { return }
+        guard !call.isOutgoing, !answered, Model.shared.d.showMissed || LiveText.onFace.slots.contains("cevapsiz") else { return }
         MissedCalls.count += 1
         Model.keepLog("Cevapsız arama (\(MissedCalls.count)): kadran yenilenecek")
         Model.shared.missedChanged()

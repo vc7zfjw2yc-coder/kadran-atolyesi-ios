@@ -17,21 +17,23 @@ enum HideTimer {
     /// Süren geri sayım bu yolla mı gösteriliyor
     static var running: Bool { Coach.active && ud.bool(forKey: "coachSoft") }
 
-    /// Kadrana konan adlar: Pomodoro'nun iki bölümü, genel ad ve ilk iki sayaç
+    /// Örtünün on resmi: önce semtler, sonra açık uyarılar, sonra sayaç adları, 9 bitti
+    static var alerts: [StripAlert] { Array(StripAlert.enabled.prefix(over - cityMax - 1)) }
+    /// Kadrana sığan sayaç adları: genel ad, listedeki sayaçlar, kalan yere Pomodoro'nun bölümleri
     static func names() -> [(String, UIColor)] {
-        var o: [(String, UIColor)] = [("Sayaç", Draw.rgb(160, 140, 255)), ("Çalış", Draw.rgb(160, 140, 255)), ("Mola", Draw.rgb(240, 84, 78))]
-        // Gece dağı'nın büyük halkası resim sınırına yakın: bir ad az
-        let most = Gallery.name(drawing ?? Model.shared.d.template) == PeakFace.name ? 4 : 5
+        let violet = Draw.rgb(160, 140, 255)
+        var o: [(String, UIColor)] = [("Sayaç", violet)]
+        // Gece dağı'nın büyük halkası resim sınırına yakın: orada toplam altı ad ve uyarı
+        let peak = Gallery.name(drawing ?? Model.shared.d.template) == PeakFace.name
+        let most = max(1, min(over - cityMax - alerts.count, (peak ? 6 : 7) - alerts.count))
         for t in Timers.list where o.count < most && t.name.count <= 12 && !o.contains(where: { $0.0 == t.name }) { o.append((t.name, Timers.bright[t.color % Timers.bright.count])) }
+        for (n, c) in [("Mola", Draw.rgb(240, 84, 78)), ("Çalış", violet)] where o.count < most && !o.contains(where: { $0.0 == n }) { o.append((n, c)) }
         return o
     }
     static func slot(_ title: String) -> Int {
         let a = ud.stringArray(forKey: "liveTimerNames") ?? [], n = title == "Uzun mola" ? "Mola" : title
         return over - 1 - (a.firstIndex(of: n) ?? 0)
     }
-    /// Pil uyarısının örtüdeki yeri: 2 akşama, 3 sabaha yetmez
-    static let dayAlert = 2, nightAlert = 3
-    static func symbol(_ b: Bitmap, _ size: CGFloat, _ x: CGFloat, _ y: CGFloat) { Gallery.symAny(b, ["battery.25percent", "battery.25"], size, Draw.rgb(255, 96, 86), cx: x, cy: y) }
     /// Pakete konacak iki sayı: örtünün resmi ve kalan dakika
     static func values() -> (Int, Int)? {
         guard running, let p = Coach.plan, let g = p.goal else { return nil }
@@ -110,43 +112,48 @@ enum HideTimer {
                  Renderer.Item(6, ten, m1 + 2 * w, top, type: LiveText.typeMissed, align: Align.right, dw: w, dh: h, sample: 12)]
         // açık örtü: ad ve saniyenin sağa taşan ikinci hanesini kapatan zemin
         let list = names(), spill = CGRect(x: s1 + 2 * w, y: top, width: 2 * w, height: h)
+        let extra = alerts, look = StripLook.Theme(panel: disc, digit: .white, accent: StripLook.ink == -2 ? nil : StripLook.ink >= 0 && StripLook.ink < StripLook.inks.count ? StripLook.inks[StripLook.ink].1 : StripLook.accent(Renderer.compose(L)) ?? .white)
         func face(_ k: Int) -> Bitmap {
             let b = Bitmap(Renderer.W, Renderer.H)
             // halkanın dışı saydam bırakılınca saatte çizgili görünüyordu: düz siyah, yalnız halkanın içi açık
             b.ctx.setFillColor(UIColor.black.cgColor); b.ctx.fill(CGRect(x: box.x, y: box.y, width: box.w, height: box.h))
             b.ctx.setBlendMode(.clear); b.ctx.fillEllipse(in: CGRect(x: cx - R - 1, y: cy - R - 1, width: 2 * R + 2, height: 2 * R + 2)); b.ctx.setBlendMode(.normal)
             b.ctx.setFillColor(disc.cgColor)
-            if k > list.count {   // pil uyarısı
-                let night = k == list.count + 2, red = Draw.rgb(255, 96, 86)
+            if k > list.count {   // uyarı
+                let a = extra[k - list.count - 1], t = look.on(a.tint), l = a.lines
                 Draw.dot(b.ctx, cx, cy, R - 14, R - 14, disc)
                 b.draw(Gallery.crop(down, spill), spill.minX, spill.minY)
-                // pilin yüzdesi dakika rakamlarının yerinde görünür: orası açık bırakılır
-                b.ctx.clear(CGRect(x: m1, y: top, width: 2 * w, height: h))
-                symbol(b, 38, cx, cy - 58)
-                Renderer.drawText(b, "yüzde", UIFont.systemFont(ofSize: 26, weight: .semibold), cx + 6, CGFloat(top) + 53, .white)
-                Draw.text(b, night ? "Pil sabaha yetmez" : "Pil akşama yetmez", UIFont.systemFont(ofSize: 20, weight: .semibold), cx, cy + 56, .white)
-                Draw.text(b, "Şarj et", UIFont.systemFont(ofSize: 20, weight: .semibold), cx, cy + 82, red)
+                Gallery.symAny(b, a.symbols, 36, t, cx: cx, cy: cy - 60)
+                if a.number {
+                    // sayı dakika rakamlarının yerinde görünür: orası açık bırakılır
+                    b.ctx.clear(CGRect(x: m1, y: top, width: 2 * w, height: h))
+                    Renderer.drawText(b, l.0, UIFont.systemFont(ofSize: 24, weight: .semibold), cx + 6, CGFloat(top) + 53, .white)
+                    Draw.text(b, l.1, UIFont.systemFont(ofSize: 24, weight: .semibold), cx, cy + 62, t)
+                } else {
+                    Draw.text(b, l.0, UIFont.systemFont(ofSize: 32, weight: .semibold), cx, cy + 14, .white)
+                    Draw.text(b, l.1, UIFont.systemFont(ofSize: 22, weight: .semibold), cx, cy + 48, t)
+                }
             } else if k < list.count {
                 b.draw(Gallery.crop(down, spill), spill.minX, spill.minY)
                 var z: CGFloat = 28
                 while z > 15, Renderer.advance(UIFont.systemFont(ofSize: z, weight: .semibold), list[k].0) > 150 { z -= 1 }
-                Draw.text(b, list[k].0, UIFont.systemFont(ofSize: z, weight: .semibold), cx, cy - 44, list[k].1)
+                Draw.text(b, list[k].0, UIFont.systemFont(ofSize: z, weight: .semibold), cx, cy - 44, look.name(list[k].1))
             } else {
                 Draw.dot(b.ctx, cx, cy, R - 14, R - 14, disc)
                 b.draw(Gallery.crop(down, spill), spill.minX, spill.minY)
-                Gallery.symAny(b, ["checkmark"], 44, Draw.rgb(255, 150, 50), cx: cx, cy: cy - 24)
+                Gallery.symAny(b, ["checkmark"], 44, look.name(Draw.rgb(255, 150, 50)), cx: cx, cy: cy - 24)
                 Draw.text(b, "Bitti", UIFont.systemFont(ofSize: 42, weight: .semibold), cx, cy + 46, .white)
             }
             return b
         }
-        let open = (0...(list.count + 2)).map { face($0) }, half = box.w / 2, now = LiveText.index(LiveText.cities)
+        let open = (0...(list.count + extra.count)).map { face($0) }, half = box.w / 2, now = LiveText.index(LiveText.cities)
         for x in [0, half] {
             let r = CGRect(x: x, y: box.y, width: half, height: box.h), shut = Gallery.crop(old, r), o = open.map { Gallery.crop($0, r) }
             // 9 bitti, 8'den aşağı adlar, kalanı kapalı
             var all = [Bitmap](repeating: shut, count: 10)
             all[over] = o[list.count]
             for k in list.indices { all[over - 1 - k] = o[k] }
-            all[dayAlert] = o[list.count + 1]; all[nightAlert] = o[list.count + 2]
+            for k in extra.indices { all[cityMax + k] = o[list.count + 1 + k] }
             let it = Renderer.Item(6, all, x, box.y, type: LiveText.typeCity, align: Align.left, dw: half, dh: box.h, sample: show ?? now)
             it.tag = tag; a.append(it)
         }
@@ -200,7 +207,7 @@ enum HideTimer {
         m.busy = true; m.up.keep(id: id)
         m.up.upload(id: id, file: nil, faceId: 0, weather: WxStamp.outgoing([UInt8](wx), at: ud.object(forKey: "xAt") as? Date ?? Date())) { ok, t in
             m.busy = false
-            if ok { ud.set(false, forKey: "hideBack") }
+            if ok { ud.set(false, forKey: "hideBack"); StripAlert.mark() }
             Model.keepLog("Yüklemesiz sayaç kapandı" + (ok ? "" : ", gitmedi: " + t))
         }
     }
@@ -210,6 +217,7 @@ enum HideTimer {
 struct HideTimerRow: View {
     @ObservedObject private var m = Model.shared
     @State private var on = HideTimer.on
+    @State private var edit = false
     @State private var note = ""
     @State private var pic: UIImage?
     @State private var tight = 0
@@ -238,9 +246,13 @@ struct HideTimerRow: View {
                         if !note.isEmpty { Text(m.busy ? note : m.status).font(.footnote).foregroundColor(.orange) }
                     }
                 }
-                Text("Bitiş en yakın tam dakikaya yuvarlanır, süre en çok 30 saniye uzar ya da kısalır. Dakikayı telefon yollar, telefon yakında dursun. Yeni sayaç eklersen adının görünmesi için kadranı yeniden gönder. Açıkken kadranda cevapsız arama sayısı görünmez. Saat hazır bir kadrana düşerse bunu kapatıp kadranını yeniden gönder.").font(.footnote).foregroundColor(.gray).fixedSize(horizontal: false, vertical: true)
+                Text("Bitiş en yakın tam dakikaya yuvarlanır, süre en çok 30 saniye uzar ya da kısalır. Dakikayı telefon yollar, telefon yakında dursun. Yeni sayaç eklersen adının görünmesi için kadranı yeniden gönder. Açıkken kadranın kendi cevapsız arama yazısı görünmez; istersen aşağıdaki listeden uyarı olarak aç. Saat hazır bir kadrana düşerse bunu kapatıp kadranını yeniden gönder.").font(.footnote).foregroundColor(.gray).fixedSize(horizontal: false, vertical: true)
+                Button { edit = true } label: {
+                    HStack { Image(systemName: "slider.horizontal.3"); Text("Yeri, rengi ve uyarılar"); Spacer(); Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundColor(.gray) }
+                        .font(.system(size: 16, weight: .medium)).foregroundColor(ContentView.violet).frame(minHeight: 40).contentShape(Rectangle())
+                }.buttonStyle(.plain)
             }
-        }.onAppear { draw() }
+        }.onAppear { draw() }.sheet(isPresented: $edit, onDismiss: { draw() }) { StripEditor(m: m) }
     }
     private func draw() {
         guard on else { return }
@@ -264,7 +276,7 @@ extension FaceCheck {
         Timers.list = [MyTimer(name: "Çay", minutes: 12, icon: 0, color: 0), MyTimer(name: "Çamaşır", minutes: 40, icon: 1, color: 2)]
         for q in [false, true] {
             HideTimer.on = q
-            for k in q ? [nil, 9, 8, 6, 5, 3, 2] as [Int?] : [nil] {
+            for k in q ? [nil, 9, 8, 7, 4, 3, 2] as [Int?] : [nil] {
                 HideTimer.show = k
                 var d = Design(); d.template = t
                 let L = Renderer.layout(d, photo: nil), b = Renderer.bakeSet(L)

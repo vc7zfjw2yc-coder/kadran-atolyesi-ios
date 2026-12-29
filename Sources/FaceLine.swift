@@ -58,6 +58,7 @@ enum FaceLine {
         SkyAuto.tick()
         RingFace.tick()
         HideTimer.back()
+        StripAlert.tick()
         Glass.tick()
         LiveText.tick()
         let m = Model.shared
