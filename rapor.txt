@@ -1,0 +1,1583 @@
+CHECK|100|Neon tabela|canli=13|dusen=|konum=CANLI y=78-110
+KISACHECK|100|Neon tabela|saat=120,453-214,490|cevapsiz=138,376-272,408|dusen=|resim=103|semt=canli
+CEVAPSIZ|100|Neon tabela|var
+CHECK|101|Terminal|canli=12|dusen=|konum=CANLI y=98-130
+KISACHECK|101|Terminal|saat=120,57-214,94|cevapsiz=138,380-272,412|dusen=|resim=103|semt=canli
+CEVAPSIZ|101|Terminal|var
+CHECK|102|Retro LCD|canli=12|dusen=|konum=CANLI y=418-450
+KISACHECK|102|Retro LCD|saat=120,81-214,118|cevapsiz=138,300-272,332|dusen=|resim=103|semt=canli
+CEVAPSIZ|102|Retro LCD|var
+CHECK|16|Mermer|canli=13|dusen=|konum=CANLI y=78-110
+KISACHECK|16|Mermer|saat=120,408-214,445|cevapsiz=174,372-308,404|dusen=|resim=103|semt=canli
+CEVAPSIZ|16|Mermer|var
+CHECK|0|Klasik|canli=13|dusen=|konum=CANLI y=258-290
+KISACHECK|0|Klasik|saat=310,192-389,224|cevapsiz=138,356-272,388|dusen=|resim=103|semt=canli
+CEVAPSIZ|0|Klasik|var
+CHECK|1|Modüler|canli=14|dusen=|konum=CANLI y=222-254
+KISACHECK|1|Modüler|saat=283,51-377,88|cevapsiz=138,328-272,360|dusen=|resim=103|semt=canli
+CEVAPSIZ|1|Modüler|var
+CHECK|2|Dev rakam|canli=11|dusen=Pil|konum=CANLI y=80-112 ÇAKIŞMA:saat
+KISACHECK|2|Dev rakam|saat=309,68-388,100|cevapsiz=138,390-272,422|dusen=Pil|resim=80|semt=canli
+CEVAPSIZ|2|Dev rakam|var
+CHECK|3|Halka|canli=12|dusen=|konum=CANLI y=202-234
+KISACHECK|3|Halka|saat=310,140-389,172|cevapsiz=138,404-272,436|dusen=|resim=112|semt=canli
+CEVAPSIZ|3|Halka|var
+CHECK|4|Minimal|canli=14|dusen=|konum=CANLI y=78-110
+KISACHECK|4|Minimal|saat=309,68-388,100|cevapsiz=138,380-272,412|dusen=|resim=92|semt=canli
+CEVAPSIZ|4|Minimal|var
+CHECK|8|Gradyan rakam|canli=13|dusen=|konum=CANLI y=266-298
+KISACHECK|8|Gradyan rakam|saat=207,12-286,44|cevapsiz=138,380-272,412|dusen=|resim=103|semt=canli
+CEVAPSIZ|8|Gradyan rakam|var
+CHECK|103|Dalgıç|canli=10|dusen=|konum=CANLI y=146-178
+KISACHECK|103|Dalgıç|saat=120,412-214,449|cevapsiz=138,332-272,364|dusen=|resim=84|semt=canli
+CEVAPSIZ|103|Dalgıç|var
+CHECK|104|Lüks altın|canli=11|dusen=|konum=CANLI y=30-62
+KISACHECK|104|Lüks altın|saat=120,412-214,449|cevapsiz=134,348-268,380|dusen=|resim=96|semt=canli
+CEVAPSIZ|104|Lüks altın|var
+CHECK|105|Pilot|canli=10|dusen=|konum=CANLI y=142-174
+KISACHECK|105|Pilot|saat=120,412-214,449|cevapsiz=138,276-272,308|dusen=|resim=84|semt=canli
+CEVAPSIZ|105|Pilot|var
+CHECK|5|Analog|canli=11|dusen=|konum=CANLI y=102-134
+KISACHECK|5|Analog|saat=283,51-377,88|cevapsiz=138,380-272,412|dusen=|resim=84|semt=canli
+CEVAPSIZ|5|Analog|var
+CHECK|6|Analog spor|canli=13|dusen=|konum=CANLI y=78-110
+KISACHECK|6|Analog spor|saat=283,51-377,88|cevapsiz=138,416-272,448|dusen=|resim=95|semt=canli
+CEVAPSIZ|6|Analog spor|var
+CHECK|7|Karma|canli=15|dusen=|konum=CANLI y=78-110
+KISACHECK|7|Karma|saat=283,51-377,88|cevapsiz=138,400-272,432|dusen=|resim=105|semt=canli
+CEVAPSIZ|7|Karma|var
+CHECK|13|Canlı bulut|canli=15|dusen=|konum=CANLI y=86-118
+KISACHECK|13|Canlı bulut|saat=142,76-236,113|cevapsiz=138,380-272,412|dusen=|resim=117|semt=canli
+CEVAPSIZ|13|Canlı bulut|var
+CHECK|10|Gökyüzü|canli=14|dusen=|konum=CANLI y=398-430 ÇAKIŞMA:pil
+KISACHECK|10|Gökyüzü|saat=286,176-365,208|cevapsiz=222,388-356,420|dusen=|resim=105|semt=canli
+CEVAPSIZ|10|Gökyüzü|var
+CHECK|12|Hava kadranı|canli=15|dusen=|konum=CANLI y=82-114
+KISACHECK|12|Hava kadranı|saat=158,394-252,431|cevapsiz=138,312-272,344|dusen=|resim=118|semt=canli
+CEVAPSIZ|12|Hava kadranı|var
+CHECK|11|Süper Hava|canli=15|dusen=|konum=CANLI y=426-458
+KISACHECK|11|Süper Hava|saat=38,240-117,272|cevapsiz=214,456-348,488|dusen=|resim=103|semt=canli
+CEVAPSIZ|11|Süper Hava|var
+CHECK|9|Hava durumu|canli=15|dusen=|konum=CANLI y=378-410 ÇAKIŞMA:pil
+KISACHECK|9|Hava durumu|saat=270,120-349,152|cevapsiz=138,368-272,400|dusen=|resim=104|semt=canli
+CEVAPSIZ|9|Hava durumu|var
+CHECK|106|Hız göstergesi|canli=11|dusen=|konum=CANLI y=138-170
+KISACHECK|106|Hız göstergesi|saat=120,406-214,443|cevapsiz=230,264-364,296|dusen=|resim=77|semt=canli
+CEVAPSIZ|106|Hız göstergesi|var
+CHECK|107|Devir saati|canli=11|dusen=|konum=CANLI y=142-174
+KISACHECK|107|Devir saati|saat=120,406-214,443|cevapsiz=230,264-364,296|dusen=|resim=77|semt=canli
+CEVAPSIZ|107|Devir saati|var
+CHECK|108|Yarış|canli=15|dusen=|konum=CANLI y=446-478
+KISACHECK|108|Yarış|saat=120,97-214,134|cevapsiz=162,380-296,412|dusen=|resim=116|semt=canli
+CEVAPSIZ|108|Yarış|var
+CHECK|109|Gece sürüşü|canli=14|dusen=|konum=CANLI y=406-438
+KISACHECK|109|Gece sürüşü|saat=46,200-125,232|cevapsiz=138,360-272,392|dusen=|resim=103|semt=canli
+CEVAPSIZ|109|Gece sürüşü|var
+CHECK|110|Yakıt|canli=12|dusen=|konum=CANLI y=254-286
+KISACHECK|110|Yakıt|saat=207,12-286,44|cevapsiz=138,348-272,380|dusen=|resim=114|semt=canli
+CEVAPSIZ|110|Yakıt|var
+CHECK|111|Okyanus|canli=12|dusen=|konum=CANLI y=226-258
+KISACHECK|111|Okyanus|saat=120,412-214,449|cevapsiz=138,376-272,408|dusen=|resim=103|semt=canli
+CEVAPSIZ|111|Okyanus|var
+CHECK|112|Orman|canli=12|dusen=|konum=CANLI y=322-354
+KISACHECK|112|Orman|saat=120,412-214,449|cevapsiz=138,376-272,408|dusen=|resim=103|semt=canli
+CEVAPSIZ|112|Orman|var
+CHECK|113|Çöl|canli=12|dusen=|konum=CANLI y=226-258
+KISACHECK|113|Çöl|saat=120,412-214,449|cevapsiz=138,376-272,408|dusen=|resim=116|semt=canli
+CEVAPSIZ|113|Çöl|var
+CHECK|114|Karlı dağ|canli=12|dusen=|konum=CANLI y=406-438
+KISACHECK|114|Karlı dağ|saat=120,412-214,449|cevapsiz=138,368-272,400|dusen=|resim=103|semt=canli
+CEVAPSIZ|114|Karlı dağ|var
+CHECK|14|Kutup ışıkları|canli=15|dusen=|konum=CANLI y=170-202
+KISACHECK|14|Kutup ışıkları|saat=39,416-118,448|cevapsiz=138,132-272,164|dusen=|resim=103|semt=canli
+CEVAPSIZ|14|Kutup ışıkları|var
+CHECK|15|Gün batımı|canli=12|dusen=|konum=CANLI y=402-434
+KISACHECK|15|Gün batımı|saat=120,408-214,445|cevapsiz=138,372-272,404|dusen=|resim=103|semt=canli
+CEVAPSIZ|15|Gün batımı|var
+CHECK|17|Kozmos|canli=13|dusen=|konum=CANLI y=66-98
+KISACHECK|17|Kozmos|saat=120,408-214,445|cevapsiz=138,352-272,384|dusen=|resim=116|semt=canli
+CEVAPSIZ|17|Kozmos|var
+CHECK|115|Ay|canli=12|dusen=|konum=CANLI y=250-282
+KISACHECK|115|Ay|saat=120,412-214,449|cevapsiz=138,360-272,392|dusen=|resim=116|semt=canli
+CEVAPSIZ|115|Ay|var
+CHECK|116|Galaksi|canli=13|dusen=|konum=CANLI y=58-90
+KISACHECK|116|Galaksi|saat=120,47-214,84|cevapsiz=138,452-272,484|dusen=|resim=103|semt=canli
+CEVAPSIZ|116|Galaksi|var
+CHECK|117|Synthwave|canli=13|dusen=|konum=CANLI y=350-382
+KISACHECK|117|Synthwave|saat=120,392-214,429|cevapsiz=138,208-272,240|dusen=|resim=103|semt=canli
+CEVAPSIZ|117|Synthwave|var
+CHECK|118|Kağıt|canli=12|dusen=|konum=CANLI y=78-110
+KISACHECK|118|Kağıt|saat=120,49-214,86|cevapsiz=138,380-272,412|dusen=|resim=103|semt=canli
+CEVAPSIZ|118|Kağıt|var
+CHECK|119|Üst üste|canli=12|dusen=|konum=CANLI y=290-322
+KISACHECK|119|Üst üste|saat=171,416-250,448|cevapsiz=138,380-272,412|dusen=|resim=112|semt=canli
+CEVAPSIZ|119|Üst üste|var
+CHECK|120|İkiye bölünmüş|canli=9|dusen=|konum=CANLI y=402-434
+KISACHECK|120|İkiye bölünmüş|saat=120,408-214,445|cevapsiz=138,372-272,404|dusen=|resim=83|semt=canli
+CEVAPSIZ|120|İkiye bölünmüş|var
+CHECK|121|Cam kart|canli=13|dusen=|konum=CANLI y=78-110
+KISACHECK|121|Cam kart|saat=120,382-214,419|cevapsiz=218,380-352,412|dusen=|resim=116|semt=canli
+CEVAPSIZ|121|Cam kart|var
+CHECK|122|Pastel|canli=13|dusen=|konum=CANLI y=78-110
+KISACHECK|122|Pastel|saat=120,388-214,425|cevapsiz=138,352-272,384|dusen=|resim=103|semt=canli
+CEVAPSIZ|122|Pastel|var
+CHECK|123|Kontrast|canli=14|dusen=|konum=CANLI y=290-322
+KISACHECK|123|Kontrast|saat=150,344-229,376|cevapsiz=138,216-272,248|dusen=|resim=103|semt=canli
+CEVAPSIZ|123|Kontrast|var
+CHECK|124|Dikey şerit|canli=13|dusen=|konum=CANLI y=78-110
+KISACHECK|124|Dikey şerit|saat=120,402-214,439|cevapsiz=138,364-272,396|dusen=|resim=116|semt=canli
+CEVAPSIZ|124|Dikey şerit|var
+CHECK|125|Matris|canli=13|dusen=|konum=CANLI y=78-110
+KISACHECK|125|Matris|saat=283,51-377,88|cevapsiz=134,396-268,428|dusen=|resim=103|semt=canli
+CEVAPSIZ|125|Matris|var
+CHECK|126|Krem klasik|canli=10|dusen=|konum=CANLI y=98-130
+KISACHECK|126|Krem klasik|saat=120,412-214,449|cevapsiz=138,276-272,308|dusen=|resim=97|semt=canli
+CEVAPSIZ|126|Krem klasik|var
+CHECK|127|Beyaz minimal|canli=10|dusen=|konum=CANLI y=78-110
+KISACHECK|127|Beyaz minimal|saat=120,412-214,449|cevapsiz=138,376-272,408|dusen=|resim=84|semt=canli
+CEVAPSIZ|127|Beyaz minimal|var
+CHECK|128|Yeşil spor|canli=10|dusen=|konum=CANLI y=26-58
+KISACHECK|128|Yeşil spor|saat=120,412-214,449|cevapsiz=138,360-272,392|dusen=|resim=84|semt=canli
+CEVAPSIZ|128|Yeşil spor|var
+CHECK|129|Okyanus mavisi|canli=10|dusen=|konum=CANLI y=78-110
+KISACHECK|129|Okyanus mavisi|saat=120,412-214,449|cevapsiz=138,360-272,392|dusen=|resim=84|semt=canli
+CEVAPSIZ|129|Okyanus mavisi|var
+CHECK|130|Bauhaus|canli=10|dusen=|konum=CANLI y=78-110
+KISACHECK|130|Bauhaus|saat=120,412-214,449|cevapsiz=138,360-272,392|dusen=|resim=97|semt=canli
+CEVAPSIZ|130|Bauhaus|var
+CHECK|131|Gece mavisi|canli=10|dusen=|konum=CANLI y=126-158
+KISACHECK|131|Gece mavisi|saat=120,412-214,449|cevapsiz=138,364-272,396|dusen=|resim=84|semt=canli
+CEVAPSIZ|131|Gece mavisi|var
+CHECK|132|Bordo|canli=10|dusen=|konum=CANLI y=22-54
+KISACHECK|132|Bordo|saat=120,412-214,449|cevapsiz=138,360-272,392|dusen=|resim=84|semt=canli
+CEVAPSIZ|132|Bordo|var
+CHECK|133|Kırmızı yarış|canli=10|dusen=|konum=CANLI y=142-174
+KISACHECK|133|Kırmızı yarış|saat=120,412-214,449|cevapsiz=138,360-272,392|dusen=|resim=84|semt=canli
+CEVAPSIZ|133|Kırmızı yarış|var
+CHECK|134|Radar|canli=8|dusen=|konum=CANLI y=22-54
+KISACHECK|134|Radar|saat=120,412-214,449|cevapsiz=218,420-352,452|dusen=|resim=66|semt=canli
+CEVAPSIZ|134|Radar|var
+CHECK|135|Plaka|canli=13|dusen=|konum=CANLI y=110-142
+KISACHECK|135|Plaka|saat=120,101-214,138|cevapsiz=138,24-272,56|dusen=|resim=103|semt=canli
+CEVAPSIZ|135|Plaka|var
+CHECK|136|Klasik otomobil|canli=10|dusen=|konum=CANLI y=98-130
+KISACHECK|136|Klasik otomobil|saat=120,412-214,449|cevapsiz=138,276-272,308|dusen=|resim=97|semt=canli
+CEVAPSIZ|136|Klasik otomobil|var
+CHECK|137|Kontrol paneli|canli=14|dusen=|konum=CANLI y=170-202
+KISACHECK|137|Kontrol paneli|saat=310,116-388,148|cevapsiz=YOK|dusen=|resim=134|semt=canli
+CEVAPSIZ|137|Kontrol paneli|var
+CHECK|138|Vites|canli=12|dusen=|konum=CANLI y=226-258
+KISACHECK|138|Vites|saat=120,412-214,449|cevapsiz=134,376-268,408|dusen=|resim=103|semt=canli
+CEVAPSIZ|138|Vites|var
+CHECK|139|Karbon|canli=15|dusen=|konum=CANLI y=78-110
+KISACHECK|139|Karbon|saat=120,433-214,470|cevapsiz=138,340-272,372|dusen=|resim=103|semt=canli
+CEVAPSIZ|139|Karbon|var
+CHECK|140|Lavanta|canli=12|dusen=|konum=CANLI y=226-258
+KISACHECK|140|Lavanta|saat=120,412-214,449|cevapsiz=138,376-272,408|dusen=|resim=103|semt=canli
+CEVAPSIZ|140|Lavanta|var
+CHECK|141|Sonbahar|canli=12|dusen=|konum=CANLI y=406-438
+KISACHECK|141|Sonbahar|saat=120,412-214,449|cevapsiz=222,380-356,412|dusen=|resim=116|semt=canli
+CEVAPSIZ|141|Sonbahar|var
+CHECK|142|Kiraz çiçeği|canli=13|dusen=|konum=CANLI y=78-110
+KISACHECK|142|Kiraz çiçeği|saat=120,51-214,88|cevapsiz=150,136-284,168|dusen=|resim=103|semt=canli
+CEVAPSIZ|142|Kiraz çiçeği|var
+CHECK|143|Göl yansıması|canli=12|dusen=|konum=CANLI y=218-250
+KISACHECK|143|Göl yansıması|saat=120,412-214,449|cevapsiz=138,340-272,372|dusen=|resim=103|semt=canli
+CEVAPSIZ|143|Göl yansıması|var
+CHECK|144|Tropik|canli=12|dusen=|konum=CANLI y=230-262
+KISACHECK|144|Tropik|saat=120,412-214,449|cevapsiz=138,376-272,408|dusen=|resim=103|semt=canli
+CEVAPSIZ|144|Tropik|var
+CHECK|145|Kamp|canli=12|dusen=|konum=CANLI y=226-258
+KISACHECK|145|Kamp|saat=120,412-214,449|cevapsiz=138,324-272,356|dusen=|resim=116|semt=canli
+CEVAPSIZ|145|Kamp|var
+CHECK|146|Nebula|canli=13|dusen=|konum=CANLI y=138-170
+KISACHECK|146|Nebula|saat=120,412-214,449|cevapsiz=138,376-272,408|dusen=|resim=103|semt=canli
+CEVAPSIZ|146|Nebula|var
+CHECK|147|Satürn|canli=13|dusen=|konum=CANLI y=406-438
+KISACHECK|147|Satürn|saat=120,412-214,449|cevapsiz=138,308-272,340|dusen=|resim=116|semt=canli
+CEVAPSIZ|147|Satürn|var
+CHECK|148|Tutulma|canli=15|dusen=|konum=CANLI y=150-182
+KISACHECK|148|Tutulma|saat=74,256-153,288|cevapsiz=138,200-272,232|dusen=|resim=101|semt=canli
+CEVAPSIZ|148|Tutulma|var
+CHECK|149|Mars|canli=12|dusen=|konum=CANLI y=226-258
+KISACHECK|149|Mars|saat=120,412-214,449|cevapsiz=138,376-272,408|dusen=|resim=103|semt=canli
+CEVAPSIZ|149|Mars|var
+CHECK|150|Hava minimal|canli=13|dusen=|konum=CANLI y=80-112 ÇAKIŞMA:hava
+KISACHECK|150|Hava minimal|saat=82,224-161,256|cevapsiz=138,152-272,184|dusen=|resim=105|semt=canli
+CEVAPSIZ|150|Hava minimal|var
+CHECK|151|Hava şeridi|canli=15|dusen=|konum=kendi semti
+KISACHECK|151|Hava şeridi|saat=131,343-225,380|cevapsiz=138,308-272,340|dusen=|resim=103|semt=yok
+CEVAPSIZ|151|Hava şeridi|var
+CHECK|152|Hava gece|canli=15|dusen=|konum=CANLI y=158-190
+KISACHECK|152|Hava gece|saat=151,149-245,186|cevapsiz=138,380-272,412|dusen=|resim=105|semt=canli
+CEVAPSIZ|152|Hava gece|var
+CHECK|153|Kronograf|canli=12|dusen=|konum=CANLI y=310-342 ÇAKIŞMA:pil
+KISACHECK|153|Kronograf|saat=283,51-377,88|cevapsiz=138,380-272,412|dusen=|resim=106|semt=canli
+CEVAPSIZ|153|Kronograf|var
+CHECK|154|Siyah seramik|canli=11|dusen=|konum=CANLI y=130-162
+KISACHECK|154|Siyah seramik|saat=120,412-214,449|cevapsiz=138,356-272,388|dusen=|resim=84|semt=canli
+CEVAPSIZ|154|Siyah seramik|var
+CHECK|155|Vintage yeşil|canli=10|dusen=|konum=CANLI y=26-58
+KISACHECK|155|Vintage yeşil|saat=120,412-214,449|cevapsiz=138,356-272,388|dusen=|resim=84|semt=canli
+CEVAPSIZ|155|Vintage yeşil|var
+CHECK|156|İskelet|canli=8|dusen=|konum=CANLI y=34-66
+KISACHECK|156|İskelet|saat=120,416-214,453|cevapsiz=218,408-352,440|dusen=|resim=67|semt=canli
+CEVAPSIZ|156|İskelet|var
+CHECK|157|Pusula|canli=8|dusen=|konum=CANLI y=22-54
+KISACHECK|157|Pusula|saat=120,414-214,451|cevapsiz=138,356-272,388|dusen=|resim=67|semt=canli
+CEVAPSIZ|157|Pusula|var
+CHECK|158|Hava analog|canli=12|dusen=|konum=CANLI y=66-98
+KISACHECK|158|Hava analog|saat=190,188-269,220|cevapsiz=138,284-272,316|dusen=|resim=86|semt=canli
+CEVAPSIZ|158|Hava analog|var
+CHECK|159|Hava kartları|canli=13|dusen=|konum=CANLI y=190-222
+KISACHECK|159|Hava kartları|saat=153,179-245,216|cevapsiz=138,404-272,436|dusen=|resim=112|semt=canli
+CEVAPSIZ|159|Hava kartları|var
+CHECK|160|Cam pencere|canli=13|dusen=|konum=CANLI y=110-142
+KISACHECK|160|Cam pencere|saat=114,228-193,260|cevapsiz=138,384-272,416|dusen=|resim=118|semt=canli
+CEVAPSIZ|160|Cam pencere|var
+CHECK|161|Dev sıcaklık|canli=14|dusen=|konum=CANLI y=80-112 ÇAKIŞMA:saat
+KISACHECK|161|Dev sıcaklık|saat=47,416-126,448|cevapsiz=250,160-384,192|dusen=|resim=105|semt=canli
+CEVAPSIZ|161|Dev sıcaklık|var
+CHECK|162|Hava neon|canli=15|dusen=|konum=CANLI y=80-112 ÇAKIŞMA:hava
+KISACHECK|162|Hava neon|saat=54,300-133,332|cevapsiz=250,200-384,232|dusen=|resim=103|semt=canli
+CEVAPSIZ|162|Hava neon|var
+CHECK|163|Hava paneli|canli=14|dusen=|konum=kendi semti
+KISACHECK|163|Hava paneli|saat=98,176-177,208|cevapsiz=138,408-272,440|dusen=|resim=102|semt=yok
+CEVAPSIZ|163|Hava paneli|var
+CHECK|164|Çayır|canli=15|dusen=|konum=CANLI y=446-478
+KISACHECK|164|Çayır|saat=272,64-351,96|cevapsiz=138,368-272,400|dusen=|resim=103|semt=canli
+CEVAPSIZ|164|Çayır|var
+CHECK|165|Dişli hava|canli=12|dusen=|konum=CANLI y=58-90
+KISACHECK|165|Dişli hava|saat=98,290-192,327|cevapsiz=138,404-272,436|dusen=|resim=93|semt=canli
+CEVAPSIZ|165|Dişli hava|var
+CHECK|166|Renkli tahmin|canli=13|dusen=|konum=CANLI y=290-322
+KISACHECK|166|Renkli tahmin|saat=146,282-240,319|cevapsiz=138,380-272,412|dusen=|resim=104|semt=canli
+CEVAPSIZ|166|Renkli tahmin|var
+CHECK|167|Modüler|canli=14|dusen=|konum=CANLI y=98-130
+KISACHECK|167|Modüler|saat=122,271-216,308|cevapsiz=138,436-272,468|dusen=|resim=103|semt=canli
+CEVAPSIZ|167|Modüler|var
+CHECK|168|Aktivite|canli=15|dusen=Bağlantı simgesi|konum=CANLI y=80-112 ÇAKIŞMA:halka
+KISACHECK|168|Aktivite|saat=165,36-243,68|cevapsiz=YOK|dusen=Bağlantı simgesi|resim=142|semt=canli
+CEVAPSIZ|168|Aktivite|var
+CHECK|169|Kaliforniya|canli=12|dusen=|konum=CANLI y=82-114
+KISACHECK|169|Kaliforniya|saat=283,51-377,88|cevapsiz=138,380-272,412|dusen=|resim=96|semt=canli
+CEVAPSIZ|169|Kaliforniya|var
+CHECK|170|Yardımcı|canli=12|dusen=|konum=CANLI y=90-122
+KISACHECK|170|Yardımcı|saat=160,379-254,416|cevapsiz=138,192-272,224|dusen=|resim=97|semt=canli
+CEVAPSIZ|170|Yardımcı|var
+CHECK|171|Dev sayılar|canli=12|dusen=|konum=CANLI y=80-112 ÇAKIŞMA:saat,tarih
+KISACHECK|171|Dev sayılar|saat=318,80-397,112|cevapsiz=246,380-380,412|dusen=|resim=99|semt=canli
+CEVAPSIZ|171|Dev sayılar|var
+CHECK|172|Harita|canli=13|dusen=|konum=kendi semti
+KISACHECK|172|Harita|saat=42,454-136,491|cevapsiz=138,332-272,364|dusen=|resim=102|semt=yok
+CEVAPSIZ|172|Harita|var
+CHECK|173|İnfograf|canli=11|dusen=|konum=CANLI y=138-170
+KISACHECK|173|İnfograf|saat=302,50-396,87|cevapsiz=138,336-272,368|dusen=|resim=84|semt=canli
+CEVAPSIZ|173|İnfograf|var
+CHECK|174|Modüler ikili|canli=13|dusen=|konum=CANLI y=98-130
+KISACHECK|174|Modüler ikili|saat=120,278-214,315|cevapsiz=138,400-272,432|dusen=|resim=103|semt=canli
+CEVAPSIZ|174|Modüler ikili|var
+CHECK|175|Meridyen|canli=10|dusen=|konum=CANLI y=82-114
+KISACHECK|175|Meridyen|saat=161,362-255,399|cevapsiz=138,444-272,476|dusen=|resim=76|semt=canli
+CEVAPSIZ|175|Meridyen|var
+CHECK|176|Metropol|canli=12|dusen=|konum=CANLI y=78-110
+KISACHECK|176|Metropol|saat=283,51-377,88|cevapsiz=138,380-272,412|dusen=|resim=96|semt=canli
+CEVAPSIZ|176|Metropol|var
+CHECK|177|Tipograf|canli=12|dusen=|konum=CANLI y=90-122
+KISACHECK|177|Tipograf|saat=283,51-377,88|cevapsiz=138,380-272,412|dusen=|resim=96|semt=canli
+CEVAPSIZ|177|Tipograf|var
+CHECK|178|Sayılar tek|canli=11|dusen=|konum=CANLI y=66-98
+KISACHECK|178|Sayılar tek|saat=283,51-377,88|cevapsiz=138,396-272,428|dusen=|resim=77|semt=canli
+CEVAPSIZ|178|Sayılar tek|var
+CHECK|179|Basit|canli=12|dusen=|konum=CANLI y=122-154
+KISACHECK|179|Basit|saat=283,51-377,88|cevapsiz=138,380-272,412|dusen=|resim=96|semt=canli
+CEVAPSIZ|179|Basit|var
+CHECK|180|Çizgiler|canli=8|dusen=|konum=CANLI y=410-442
+KISACHECK|180|Çizgiler|saat=283,51-377,88|cevapsiz=138,380-272,412|dusen=|resim=80|semt=canli
+CEVAPSIZ|180|Çizgiler|var
+CHECK|181|Gradyan|canli=11|dusen=|konum=CANLI y=78-110
+KISACHECK|181|Gradyan|saat=283,51-377,88|cevapsiz=138,380-272,412|dusen=|resim=96|semt=canli
+CEVAPSIZ|181|Gradyan|var
+CHECK|182|Palet|canli=13|dusen=|konum=CANLI y=78-110
+KISACHECK|182|Palet|saat=283,51-377,88|cevapsiz=138,392-272,424|dusen=|resim=116|semt=canli
+CEVAPSIZ|182|Palet|var
+CHECK|183|Ay evresi|canli=13|dusen=|konum=CANLI y=410-442
+KISACHECK|183|Ay evresi|saat=318,80-397,112|cevapsiz=138,348-272,380|dusen=|resim=103|semt=canli
+CEVAPSIZ|183|Ay evresi|var
+CHECK|184|Güneş grafiği|canli=13|dusen=|konum=CANLI y=166-198
+KISACHECK|184|Güneş grafiği|saat=318,80-397,112|cevapsiz=138,380-272,412|dusen=|resim=103|semt=canli
+CEVAPSIZ|184|Güneş grafiği|var
+CHECK|185|Çok büyük|canli=11|dusen=|konum=CANLI y=174-206 ÇAKIŞMA:saat
+KISACHECK|185|Çok büyük|saat=283,51-377,88|cevapsiz=138,272-272,304|dusen=|resim=73|semt=canli
+CEVAPSIZ|185|Çok büyük|var
+CHECK|186|Köşeli klasik|canli=14|dusen=|konum=CANLI y=158-190
+KISACHECK|186|Köşeli klasik|saat=27,65-121,102|cevapsiz=138,470-272,502|dusen=|resim=110|semt=canli
+CEVAPSIZ|186|Köşeli klasik|var
+CHECK|187|Modüler Ultra|canli=13|dusen=|konum=CANLI y=242-274
+KISACHECK|187|Modüler Ultra|saat=191,60-270,92|cevapsiz=138,380-272,412|dusen=|resim=91|semt=canli
+CEVAPSIZ|187|Modüler Ultra|var
+CHECK|188|Yol bulucu|canli=11|dusen=|konum=CANLI y=22-54
+KISACHECK|188|Yol bulucu|saat=298,389-392,426|cevapsiz=138,448-272,480|dusen=|resim=74|semt=canli
+CEVAPSIZ|188|Yol bulucu|var
+CHECK|189|Kaşif|canli=11|dusen=|konum=CANLI y=178-210
+KISACHECK|189|Kaşif|saat=283,51-377,88|cevapsiz=138,276-272,308|dusen=|resim=96|semt=canli
+CEVAPSIZ|189|Kaşif|var
+CHECK|190|Aktivite dijital|canli=15|dusen=|konum=CANLI y=110-142
+KISACHECK|190|Aktivite dijital|saat=310,104-388,136|cevapsiz=YOK|dusen=Bağlantı simgesi|resim=129|semt=canli
+CEVAPSIZ|190|Aktivite dijital|var
+CHECK|191|Kaleydoskop|canli=12|dusen=|konum=CANLI y=158-190
+KISACHECK|191|Kaleydoskop|saat=283,51-377,88|cevapsiz=138,336-272,368|dusen=|resim=116|semt=canli
+CEVAPSIZ|191|Kaleydoskop|var
+CHECK|192|Gradyan dijital|canli=13|dusen=|konum=CANLI y=80-112 ÇAKIŞMA:saat
+KISACHECK|192|Gradyan dijital|saat=283,51-377,88|cevapsiz=242,380-376,412|dusen=|resim=103|semt=canli
+CEVAPSIZ|192|Gradyan dijital|var
+CHECK|193|Spor turuncu|canli=13|dusen=|konum=CANLI y=80-112 ÇAKIŞMA:saat
+KISACHECK|193|Spor turuncu|saat=207,12-285,44|cevapsiz=138,380-272,412|dusen=|resim=118|semt=canli
+CEVAPSIZ|193|Spor turuncu|var
+CHECK|194|Macera|canli=14|dusen=|konum=CANLI y=282-314
+KISACHECK|194|Macera|saat=207,12-286,44|cevapsiz=138,356-272,388|dusen=|resim=80|semt=canli
+CEVAPSIZ|194|Macera|var
+CHECK|195|Rota|canli=14|dusen=|konum=CANLI y=346-378
+KISACHECK|195|Rota|saat=289,202-383,239|cevapsiz=138,380-272,412|dusen=|resim=110|semt=canli
+CEVAPSIZ|195|Rota|var
+CHECK|196|Fotoğraflı hava|canli=14|dusen=|konum=CANLI y=254-286
+KISACHECK|196|Fotoğraflı hava|saat=294,200-372,232|cevapsiz=138,372-272,404|dusen=|resim=88|semt=canli
+CEVAPSIZ|196|Fotoğraflı hava|var
+CHECK|197|Gece kırmızı|canli=14|dusen=|konum=CANLI y=78-110
+KISACHECK|197|Gece kırmızı|saat=283,51-377,88|cevapsiz=138,380-272,412|dusen=|resim=103|semt=canli
+CEVAPSIZ|197|Gece kırmızı|var
+CHECK|198|Boş tuval|canli=11|dusen=|konum=CANLI y=342-374
+KISACHECK|198|Boş tuval|saat=141,332-235,369|cevapsiz=138,380-272,412|dusen=|resim=103|semt=canli
+CEVAPSIZ|198|Boş tuval|var
+CHECK|199|Ay takvimi|canli=10|dusen=|konum=CANLI y=302-334
+KISACHECK|199|Ay takvimi|saat=310,124-389,156|cevapsiz=198,380-332,412|dusen=|resim=74|semt=canli
+CEVAPSIZ|199|Ay takvimi|var
+CHECK|200|Rüzgâr pusulası|canli=9|dusen=|konum=CANLI y=78-110
+KISACHECK|200|Rüzgâr pusulası|saat=283,51-377,88|cevapsiz=138,308-272,340|dusen=|resim=67|semt=canli
+CEVAPSIZ|200|Rüzgâr pusulası|var
+CHECK|201|Ultra mavi|canli=15|dusen=|konum=CANLI y=322-354
+KISACHECK|201|Ultra mavi|saat=38,112-130,149|cevapsiz=138,360-272,392|dusen=|resim=135|semt=canli
+CEVAPSIZ|201|Ultra mavi|var
+CHECK|202|Modüler mavi|canli=14|dusen=|konum=CANLI y=146-178
+KISACHECK|202|Modüler mavi|saat=299,183-393,220|cevapsiz=138,336-272,368|dusen=|resim=106|semt=canli
+CEVAPSIZ|202|Modüler mavi|var
+CHECK|203|GT klasik|canli=10|dusen=|konum=CANLI y=66-98
+KISACHECK|203|GT klasik|saat=283,51-377,88|cevapsiz=138,380-272,412|dusen=|resim=86|semt=canli
+CEVAPSIZ|203|GT klasik|var
+CHECK|204|Renkli saat|canli=13|dusen=|konum=CANLI y=80-112 ÇAKIŞMA:saat
+KISACHECK|204|Renkli saat|saat=120,388-214,425|cevapsiz=218,380-352,412|dusen=|resim=100|semt=canli
+CEVAPSIZ|204|Renkli saat|var
+CHECK|205|Aktif halkalar|canli=15|dusen=|konum=CANLI y=410-442
+KISACHECK|205|Aktif halkalar|saat=207,12-285,44|cevapsiz=138,456-272,488|dusen=|resim=148|semt=sabit
+CEVAPSIZ|205|Aktif halkalar|var
+CHECK|206|Koşu|canli=14|dusen=|konum=CANLI y=410-442
+KISACHECK|206|Koşu|saat=283,51-377,88|cevapsiz=138,384-272,416|dusen=|resim=109|semt=canli
+CEVAPSIZ|206|Koşu|var
+CHECK|207|Bilgi panosu|canli=15|dusen=|konum=CANLI y=254-286
+KISACHECK|207|Bilgi panosu|saat=283,51-377,88|cevapsiz=138,452-272,484|dusen=|resim=112|semt=canli
+CEVAPSIZ|207|Bilgi panosu|var
+CHECK|208|Galaxy klasik|canli=11|dusen=|konum=CANLI y=94-126
+KISACHECK|208|Galaxy klasik|saat=98,192-177,224|cevapsiz=138,448-272,480|dusen=|resim=84|semt=canli
+CEVAPSIZ|208|Galaxy klasik|var
+CHECK|209|Büyük rakamlar|canli=13|dusen=|konum=CANLI y=410-442
+KISACHECK|209|Büyük rakamlar|saat=283,51-377,88|cevapsiz=138,398-272,430|dusen=|resim=100|semt=canli
+CEVAPSIZ|209|Büyük rakamlar|var
+CHECK|210|Basit analog|canli=10|dusen=|konum=CANLI y=78-110
+KISACHECK|210|Basit analog|saat=283,51-377,88|cevapsiz=138,380-272,412|dusen=|resim=84|semt=canli
+CEVAPSIZ|210|Basit analog|var
+CHECK|211|Taktik|canli=13|dusen=|konum=CANLI y=162-194
+KISACHECK|211|Taktik|saat=283,51-377,88|cevapsiz=138,380-272,412|dusen=|resim=100|semt=canli
+CEVAPSIZ|211|Taktik|var
+CHECK|212|Fenix analog|canli=9|dusen=|konum=CANLI y=98-130
+KISACHECK|212|Fenix analog|saat=283,51-377,88|cevapsiz=138,380-272,412|dusen=|resim=76|semt=canli
+CEVAPSIZ|212|Fenix analog|var
+CHECK|213|Veri ekranı|canli=15|dusen=|konum=CANLI y=286-318
+KISACHECK|213|Veri ekranı|saat=154,216-233,248|cevapsiz=138,368-272,400|dusen=|resim=112|semt=canli
+CEVAPSIZ|213|Veri ekranı|var
+CHECK|214|GTS dijital|canli=13|dusen=|konum=CANLI y=80-112 ÇAKIŞMA:saat
+KISACHECK|214|GTS dijital|saat=192,32-271,64|cevapsiz=138,400-272,432|dusen=|resim=109|semt=canli
+CEVAPSIZ|214|GTS dijital|var
+CHECK|215|Neon çizgi|canli=13|dusen=|konum=CANLI y=238-270
+KISACHECK|215|Neon çizgi|saat=284,51-376,88|cevapsiz=138,380-272,412|dusen=|resim=131|semt=canli
+CEVAPSIZ|215|Neon çizgi|var
+CHECK|216|Altın analog|canli=10|dusen=|konum=CANLI y=78-110
+KISACHECK|216|Altın analog|saat=283,51-377,88|cevapsiz=138,396-272,428|dusen=|resim=84|semt=canli
+CEVAPSIZ|216|Altın analog|var
+CHECK|217|Mi bant|canli=14|dusen=|konum=CANLI y=80-112 ÇAKIŞMA:saat,halka
+KISACHECK|217|Mi bant|saat=284,51-376,88|cevapsiz=218,396-352,428|dusen=|resim=148|semt=canli
+CEVAPSIZ|217|Mi bant|var
+CHECK|218|Kartlar|canli=15|dusen=|konum=CANLI y=330-362
+KISACHECK|218|Kartlar|saat=26,325-118,362|cevapsiz=214,388-348,420|dusen=|resim=120|semt=canli
+CEVAPSIZ|218|Kartlar|var
+CHECK|219|Renk blokları|canli=11|dusen=|konum=CANLI y=322-354
+KISACHECK|219|Renk blokları|saat=283,51-377,88|cevapsiz=138,280-272,312|dusen=|resim=80|semt=canli
+CEVAPSIZ|219|Renk blokları|var
+CHECK|220|Sense|canli=15|dusen=|konum=CANLI y=222-254
+KISACHECK|220|Sense|saat=283,51-377,88|cevapsiz=138,380-272,412|dusen=|resim=100|semt=canli
+CEVAPSIZ|220|Sense|var
+CHECK|221|Pastel|canli=12|dusen=|konum=CANLI y=286-318
+KISACHECK|221|Pastel|saat=283,51-377,88|cevapsiz=138,364-272,396|dusen=|resim=113|semt=canli
+CEVAPSIZ|221|Pastel|var
+CHECK|222|Yıldızlı gece|canli=12|dusen=|konum=CANLI y=266-298
+KISACHECK|222|Yıldızlı gece|saat=120,382-214,419|cevapsiz=218,388-352,420|dusen=|resim=91|semt=canli
+CEVAPSIZ|222|Yıldızlı gece|var
+CHECK|223|Gün batımı|canli=13|dusen=|konum=CANLI y=394-426
+KISACHECK|223|Gün batımı|saat=156,253-250,290|cevapsiz=138,380-272,412|dusen=|resim=103|semt=canli
+CEVAPSIZ|223|Gün batımı|var
+CHECK|224|Kristal|canli=10|dusen=|konum=CANLI y=78-110
+KISACHECK|224|Kristal|saat=283,51-377,88|cevapsiz=138,380-272,412|dusen=|resim=84|semt=canli
+CEVAPSIZ|224|Kristal|var
+CHECK|225|Nebula|canli=13|dusen=|konum=CANLI y=254-286
+KISACHECK|225|Nebula|saat=120,382-214,419|cevapsiz=138,344-272,376|dusen=|resim=116|semt=canli
+CEVAPSIZ|225|Nebula|var
+CHECK|226|Pro kronograf|canli=9|dusen=|konum=CANLI y=82-114
+KISACHECK|226|Pro kronograf|saat=283,51-377,88|cevapsiz=138,400-272,432|dusen=|resim=76|semt=canli
+CEVAPSIZ|226|Pro kronograf|var
+CHECK|227|Okyanus|canli=14|dusen=|konum=CANLI y=394-426
+KISACHECK|227|Okyanus|saat=158,269-252,306|cevapsiz=134,392-268,424|dusen=|resim=103|semt=canli
+CEVAPSIZ|227|Okyanus|var
+CHECK|228|Dağ zirvesi|canli=13|dusen=|konum=CANLI y=346-378
+KISACHECK|228|Dağ zirvesi|saat=150,344-229,376|cevapsiz=234,356-368,388|dusen=|resim=102|semt=canli
+CEVAPSIZ|228|Dağ zirvesi|var
+CHECK|229|Kamuflaj|canli=14|dusen=|konum=CANLI y=434-466
+KISACHECK|229|Kamuflaj|saat=120,425-214,462|cevapsiz=138,348-272,380|dusen=|resim=91|semt=canli
+CEVAPSIZ|229|Kamuflaj|var
+CHECK|230|Pusula Pro|canli=10|dusen=|konum=CANLI y=78-110
+KISACHECK|230|Pusula Pro|saat=283,51-377,88|cevapsiz=214,344-348,376|dusen=|resim=77|semt=canli
+CEVAPSIZ|230|Pusula Pro|var
+CHECK|231|Aurora|canli=12|dusen=|konum=CANLI y=346-378
+KISACHECK|231|Aurora|saat=120,382-214,419|cevapsiz=138,344-272,376|dusen=|resim=91|semt=canli
+CEVAPSIZ|231|Aurora|var
+CHECK|232|Karbon|canli=13|dusen=|konum=CANLI y=178-210
+KISACHECK|232|Karbon|saat=310,172-388,204|cevapsiz=138,440-272,472|dusen=|resim=130|semt=canli
+CEVAPSIZ|232|Karbon|var
+CHECK|233|Holografik|canli=13|dusen=|konum=CANLI y=58-90
+KISACHECK|233|Holografik|saat=120,453-214,490|cevapsiz=138,376-272,408|dusen=|resim=116|semt=canli
+CEVAPSIZ|233|Holografik|var
+CHECK|234|Gezegen|canli=13|dusen=|konum=CANLI y=274-306
+KISACHECK|234|Gezegen|saat=120,259-214,296|cevapsiz=138,380-272,412|dusen=|resim=91|semt=canli
+CEVAPSIZ|234|Gezegen|var
+CHECK|235|Bahar|canli=14|dusen=|konum=CANLI y=282-314
+KISACHECK|235|Bahar|saat=120,271-214,308|cevapsiz=138,380-272,412|dusen=|resim=116|semt=canli
+CEVAPSIZ|235|Bahar|var
+CHECK|236|Piksel|canli=13|dusen=|konum=CANLI y=78-110
+KISACHECK|236|Piksel|saat=120,390-214,427|cevapsiz=138,344-272,376|dusen=|resim=116|semt=canli
+CEVAPSIZ|236|Piksel|var
+CHECK|237|Orman|canli=12|dusen=|konum=CANLI y=346-378
+KISACHECK|237|Orman|saat=120,392-214,429|cevapsiz=218,380-352,412|dusen=|resim=91|semt=canli
+CEVAPSIZ|237|Orman|var
+CHECK|238|Baloncuk|canli=13|dusen=|konum=CANLI y=330-362
+KISACHECK|238|Baloncuk|saat=120,453-214,490|cevapsiz=166,380-300,412|dusen=|resim=103|semt=canli
+CEVAPSIZ|238|Baloncuk|var
+CHECK|239|Zen|canli=14|dusen=|konum=CANLI y=262-294
+KISACHECK|239|Zen|saat=120,252-214,289|cevapsiz=138,380-272,412|dusen=|resim=116|semt=canli
+CEVAPSIZ|239|Zen|var
+CHECK|240|Gökkuşağı çentik|canli=13|dusen=|konum=CANLI y=78-110
+KISACHECK|240|Gökkuşağı çentik|saat=283,51-377,88|cevapsiz=138,380-272,412|dusen=|resim=95|semt=canli
+CEVAPSIZ|240|Gökkuşağı çentik|var
+CHECK|241|Kontrol paneli|canli=13|dusen=|konum=CANLI y=282-314
+KISACHECK|241|Kontrol paneli|saat=166,136-245,168|cevapsiz=134,400-268,432|dusen=|resim=138|semt=canli
+CEVAPSIZ|241|Kontrol paneli|var
+CHECK|242|Akıllı yığın|canli=14|dusen=|konum=CANLI y=58-90
+KISACHECK|242|Akıllı yığın|saat=194,393-288,430|cevapsiz=138,226-272,258|dusen=|resim=122|semt=canli
+CEVAPSIZ|242|Akıllı yığın|var
+CHECK|243|Takvimli yığın|canli=12|dusen=|konum=CANLI y=58-90
+KISACHECK|243|Takvimli yığın|saat=192,403-286,440|cevapsiz=138,224-272,256|dusen=|resim=103|semt=canli
+CEVAPSIZ|243|Takvimli yığın|var
+CHECK|244|Kalp ritmi|canli=4|dusen=|konum=yok
+KISACHECK|244|Kalp ritmi|saat=YOK|cevapsiz=YOK|dusen=|resim=21|semt=yok
+CEVAPSIZ|244|Kalp ritmi|YOK
+CHECK|245|Modüler sade|canli=13|dusen=|konum=kendi semti
+KISACHECK|245|Modüler sade|saat=18,308-97,340|cevapsiz=138,360-272,392|dusen=|resim=91|semt=canli
+CEVAPSIZ|245|Modüler sade|var
+CHECK|246|İnfograf modüler|canli=14|dusen=|konum=CANLI y=230-262
+KISACHECK|246|İnfograf modüler|saat=10,248-88,280|cevapsiz=138,198-272,230|dusen=|resim=133|semt=canli
+CEVAPSIZ|246|İnfograf modüler|var
+CHECK|247|Gün batımı modüler|canli=10|dusen=|konum=CANLI y=142-174
+KISACHECK|247|Gün batımı modüler|saat=78,360-157,392|cevapsiz=138,196-272,228|dusen=|resim=67|semt=canli
+CEVAPSIZ|247|Gün batımı modüler|var
+CHECK|248|Hava şeridi|canli=12|dusen=|konum=kendi semti
+KISACHECK|248|Hava şeridi|saat=10,320-89,352|cevapsiz=138,336-272,368|dusen=|resim=114|semt=yok
+CEVAPSIZ|248|Hava şeridi|var
+CHECK|249|Halka sayaçları|canli=15|dusen=|konum=kendi semti
+KISACHECK|249|Halka sayaçları|saat=118,268-196,300|cevapsiz=138,368-272,400|dusen=|resim=122|semt=yok
+CEVAPSIZ|249|Halka sayaçları|var
+CHECK|250|Güneşli hava|canli=12|dusen=|konum=CANLI y=206-238
+KISACHECK|250|Güneşli hava|saat=162,336-241,368|cevapsiz=138,186-272,218|dusen=|resim=79|semt=canli
+CEVAPSIZ|250|Güneşli hava|var
+CHECK|251|Sade melez|canli=14|dusen=|konum=CANLI y=222-254
+KISACHECK|251|Sade melez|saat=303,76-382,108|cevapsiz=138,380-272,412|dusen=|resim=106|semt=canli
+CEVAPSIZ|251|Sade melez|var
+CHECK|252|Turuncu nabız|canli=15|dusen=|konum=CANLI y=242-274
+KISACHECK|252|Turuncu nabız|saat=290,232-368,264|cevapsiz=138,340-272,372|dusen=|resim=132|semt=canli
+CEVAPSIZ|252|Turuncu nabız|var
+CHECK|253|Turuncu pusula|canli=10|dusen=|konum=kendi semti
+KISACHECK|253|Turuncu pusula|saat=54,277-148,314|cevapsiz=138,152-272,184|dusen=|resim=85|semt=yok
+CEVAPSIZ|253|Turuncu pusula|var
+CHECK|254|Ultra modüler pusula|canli=13|dusen=|konum=CANLI y=206-238
+KISACHECK|254|Ultra modüler pusula|saat=85,440-164,472|cevapsiz=138,470-272,502|dusen=|resim=107|semt=canli
+CEVAPSIZ|254|Ultra modüler pusula|var
+CHECK|255|Dağ manzarası|canli=13|dusen=|konum=CANLI y=94-126
+KISACHECK|255|Dağ manzarası|saat=30,84-109,116|cevapsiz=246,300-380,332|dusen=|resim=71|semt=canli
+CEVAPSIZ|255|Dağ manzarası|var
+CHECK|256|Etkinlik paneli|canli=15|dusen=|konum=kendi semti
+KISACHECK|256|Etkinlik paneli|saat=159,28-237,60|cevapsiz=YOK|dusen=Bağlantı simgesi|resim=135|semt=yok
+CEVAPSIZ|256|Etkinlik paneli|var
+CHECK|257|Tek kart hava|canli=15|dusen=|konum=CANLI y=226-258
+KISACHECK|257|Tek kart hava|saat=86,288-165,320|cevapsiz=138,392-272,424|dusen=|resim=117|semt=canli
+CEVAPSIZ|257|Tek kart hava|var
+CHECK|258|İnfograf ajanda|canli=13|dusen=|konum=kendi semti
+KISACHECK|258|İnfograf ajanda|saat=61,456-140,488|cevapsiz=138,340-272,372|dusen=|resim=118|semt=yok
+CEVAPSIZ|258|İnfograf ajanda|var
+CHECK|259|İnfograf analog|canli=13|dusen=|konum=CANLI y=262-294
+KISACHECK|259|İnfograf analog|saat=246,236-325,268|cevapsiz=138,108-272,140|dusen=|resim=133|semt=canli
+CEVAPSIZ|259|İnfograf analog|var
+CHECK|260|Galata gecesi|canli=13|dusen=|konum=CANLI y=122-154
+KISACHECK|260|Galata gecesi|saat=318,292-397,324|cevapsiz=210,96-344,128|dusen=|resim=92|semt=canli
+CEVAPSIZ|260|Galata gecesi|var
+CHECK|261|Fiorino|canli=14|dusen=|konum=CANLI y=222-254
+KISACHECK|261|Fiorino|saat=10,220-89,252|cevapsiz=134,276-268,308|dusen=|resim=105|semt=canli
+CEVAPSIZ|261|Fiorino|var
+CHECK|262|Turuncu çift pil|canli=13|dusen=|konum=CANLI y=446-478
+KISACHECK|262|Turuncu çift pil|saat=170,56-249,88|cevapsiz=138,430-272,462|dusen=|resim=103|semt=canli
+CEVAPSIZ|262|Turuncu çift pil|var
+CHECK|263|Mavi halka hava|canli=15|dusen=|konum=kendi semti
+KISACHECK|263|Mavi halka hava|saat=140,48-218,80|cevapsiz=138,456-272,488|dusen=|resim=109|semt=yok
+CEVAPSIZ|263|Mavi halka hava|var
+CHECK|264|Nabız ve halkalar|canli=15|dusen=|konum=CANLI y=170-202
+KISACHECK|264|Nabız ve halkalar|saat=310,112-388,144|cevapsiz=YOK|dusen=Bağlantı simgesi|resim=120|semt=canli
+CEVAPSIZ|264|Nabız ve halkalar|var
+CHECK|265|Analog takvim|canli=7|dusen=|konum=CANLI y=114-146
+KISACHECK|265|Analog takvim|saat=283,51-377,88|cevapsiz=138,192-272,224|dusen=|resim=67|semt=canli
+CEVAPSIZ|265|Analog takvim|var
+CHECK|266|Haftalık ajanda|canli=6|dusen=|konum=CANLI y=82-114
+KISACHECK|266|Haftalık ajanda|saat=215,60-294,92|cevapsiz=138,470-272,502|dusen=|resim=63|semt=canli
+CEVAPSIZ|266|Haftalık ajanda|var
+CHECK|267|Birlik ışıkları|canli=8|dusen=|konum=CANLI y=262-294
+KISACHECK|267|Birlik ışıkları|saat=283,51-377,88|cevapsiz=138,380-272,412|dusen=|resim=67|semt=canli
+CEVAPSIZ|267|Birlik ışıkları|var
+CHECK|268|İnfograf canlı|canli=13|dusen=|konum=CANLI y=90-122
+KISACHECK|268|İnfograf canlı|saat=246,200-325,232|cevapsiz=138,384-272,416|dusen=|resim=107|semt=canli
+CEVAPSIZ|268|İnfograf canlı|var
+CHECK|269|Modüler hava grafiği|canli=14|dusen=|konum=CANLI y=146-178 ÇAKIŞMA:sabit_hava
+KISACHECK|269|Modüler hava grafiği|saat=10,200-89,232|cevapsiz=138,336-272,368|dusen=|resim=121|semt=canli
+CEVAPSIZ|269|Modüler hava grafiği|var
+CHECK|270|Modüler ajanda|canli=15|dusen=|konum=CANLI y=146-178 ÇAKIŞMA:tarih
+KISACHECK|270|Modüler ajanda|saat=61,456-140,488|cevapsiz=138,344-272,376|dusen=|resim=125|semt=canli
+CEVAPSIZ|270|Modüler ajanda|var
+CHECK|271|Meşhur yer|canli=12|dusen=|konum=kendi semti
+KISACHECK|271|Meşhur yer|saat=138,385-232,422|cevapsiz=138,312-272,344|dusen=|resim=102|semt=yok
+CEVAPSIZ|271|Meşhur yer|var
+CHECK|272|Meşhur yer büyük|canli=11|dusen=|konum=kendi semti
+KISACHECK|272|Meşhur yer büyük|saat=94,419-188,456|cevapsiz=138,380-272,412|dusen=|resim=102|semt=yok
+CEVAPSIZ|272|Meşhur yer büyük|var
+CHECK|273|Hava kartı ve halkalar|canli=14|dusen=|konum=CANLI y=80-112 ÇAKIŞMA:saat
+KISACHECK|273|Hava kartı ve halkalar|saat=34,320-112,352|cevapsiz=138,440-272,472|dusen=|resim=110|semt=canli
+CEVAPSIZ|273|Hava kartı ve halkalar|var
+CHECK|274|Rakamlı melez|canli=15|dusen=|konum=CANLI y=150-182
+KISACHECK|274|Rakamlı melez|saat=166,56-245,88|cevapsiz=138,412-272,444|dusen=|resim=90|semt=canli
+CEVAPSIZ|274|Rakamlı melez|var
+CHECK|275|Analog ve saatlik yağış|canli=11|dusen=|konum=CANLI y=114-146
+KISACHECK|275|Analog ve saatlik yağış|saat=283,51-377,88|cevapsiz=138,288-272,320|dusen=|resim=84|semt=canli
+CEVAPSIZ|275|Analog ve saatlik yağış|var
+CHECK|276|Büyük saat ve güneş|canli=10|dusen=|konum=CANLI y=230-262
+KISACHECK|276|Büyük saat ve güneş|saat=141,221-235,258|cevapsiz=138,470-272,502|dusen=|resim=73|semt=canli
+CEVAPSIZ|276|Büyük saat ve güneş|var
+CHECK|277|Hava kartı ve değerler|canli=9|dusen=|konum=CANLI y=122-154
+KISACHECK|277|Hava kartı ve değerler|saat=27,257-121,294|cevapsiz=138,470-272,502|dusen=|resim=73|semt=canli
+CEVAPSIZ|277|Hava kartı ve değerler|var
+CHECK|278|Halkalar ve değerler|canli=15|dusen=Bağlantı simgesi,Hava güncellendi|konum=CANLI y=150-182
+KISACHECK|278|Halkalar ve değerler|saat=10,176-88,208|cevapsiz=YOK|dusen=Bağlantı simgesi|resim=100|semt=canli
+CEVAPSIZ|278|Halkalar ve değerler|YOK
+CHECK|279|Hava ve 3 gün|canli=12|dusen=|konum=CANLI y=326-358
+KISACHECK|279|Hava ve 3 gün|saat=18,332-97,364|cevapsiz=138,156-272,188|dusen=|resim=75|semt=canli
+CEVAPSIZ|279|Hava ve 3 gün|var
+CHECK|280|Takvim yaprağı|canli=9|dusen=|konum=yok
+KISACHECK|280|Takvim yaprağı|saat=YOK|cevapsiz=YOK|dusen=|resim=75|semt=yok
+CEVAPSIZ|280|Takvim yaprağı|YOK
+CHECK|281|Modüler kutular|canli=13|dusen=|konum=kendi semti
+KISACHECK|281|Modüler kutular|saat=YOK|cevapsiz=232,396-280,450|dusen=|resim=102|semt=canli
+CEVAPSIZ|281|Modüler kutular|YOK
+CHECK|282|Klasik analog|canli=10|dusen=|konum=yok
+KISACHECK|282|Klasik analog|saat=YOK|cevapsiz=YOK|dusen=|resim=89|semt=yok
+CEVAPSIZ|282|Klasik analog|YOK
+CHECK|283|Hava odaklı|canli=8|dusen=|konum=kendi semti
+KISACHECK|283|Hava odaklı|saat=YOK|cevapsiz=YOK|dusen=|resim=72|semt=canli
+CEVAPSIZ|283|Hava odaklı|YOK
+CHECK|284|Aktivite halkaları|canli=9|dusen=|konum=yok
+KISACHECK|284|Aktivite halkaları|saat=YOK|cevapsiz=YOK|dusen=|resim=65|semt=yok
+CEVAPSIZ|284|Aktivite halkaları|YOK
+CHECK|285|Fotoğraf ve saat|canli=10|dusen=|konum=yok
+KISACHECK|285|Fotoğraf ve saat|saat=YOK|cevapsiz=YOK|dusen=|resim=74|semt=yok
+CEVAPSIZ|285|Fotoğraf ve saat|YOK
+CHECK|286|Veri bulucu (deneme)|canli=12|dusen=|konum=yok
+KISACHECK|286|Veri bulucu (deneme)|saat=YOK|cevapsiz=YOK|dusen=|resim=120|semt=yok
+CEVAPSIZ|286|Veri bulucu (deneme)|YOK
+CHECK|287|Veri bulucu 2 (deneme)|canli=12|dusen=|konum=yok
+KISACHECK|287|Veri bulucu 2 (deneme)|saat=YOK|cevapsiz=YOK|dusen=|resim=120|semt=yok
+CEVAPSIZ|287|Veri bulucu 2 (deneme)|YOK
+CHECK|288|Veri bulucu 3 (deneme)|canli=12|dusen=|konum=yok
+KISACHECK|288|Veri bulucu 3 (deneme)|saat=YOK|cevapsiz=YOK|dusen=|resim=120|semt=yok
+CEVAPSIZ|288|Veri bulucu 3 (deneme)|YOK
+CHECK|289|Veri bulucu 4 (deneme)|canli=12|dusen=|konum=yok
+KISACHECK|289|Veri bulucu 4 (deneme)|saat=YOK|cevapsiz=YOK|dusen=|resim=120|semt=yok
+CEVAPSIZ|289|Veri bulucu 4 (deneme)|YOK
+CHECK|290|Veri bulucu 5 (deneme)|canli=12|dusen=|konum=yok
+KISACHECK|290|Veri bulucu 5 (deneme)|saat=YOK|cevapsiz=YOK|dusen=|resim=120|semt=yok
+CEVAPSIZ|290|Veri bulucu 5 (deneme)|YOK
+CHECK|291|Sağlık panosu|canli=13|dusen=|konum=yok
+KISACHECK|291|Sağlık panosu|saat=YOK|cevapsiz=YOK|dusen=|resim=114|semt=yok
+CEVAPSIZ|291|Sağlık panosu|YOK
+CHECK|292|Kalp ritmi|canli=7|dusen=|konum=yok
+KISACHECK|292|Kalp ritmi|saat=YOK|cevapsiz=YOK|dusen=|resim=51|semt=yok
+CEVAPSIZ|292|Kalp ritmi|YOK
+CHECK|293|Dört halka|canli=11|dusen=|konum=yok
+KISACHECK|293|Dört halka|saat=YOK|cevapsiz=YOK|dusen=|resim=85|semt=yok
+CEVAPSIZ|293|Dört halka|YOK
+CHECK|294|Sağlık şeridi|canli=8|dusen=|konum=yok
+KISACHECK|294|Sağlık şeridi|saat=YOK|cevapsiz=YOK|dusen=|resim=58|semt=yok
+CEVAPSIZ|294|Sağlık şeridi|YOK
+CHECK|295|Analog sağlık|canli=5|dusen=|konum=yok
+KISACHECK|295|Analog sağlık|saat=YOK|cevapsiz=YOK|dusen=|resim=44|semt=yok
+CEVAPSIZ|295|Analog sağlık|YOK
+CHECK|296|Stres ölçer|canli=6|dusen=|konum=yok
+KISACHECK|296|Stres ölçer|saat=YOK|cevapsiz=YOK|dusen=|resim=41|semt=yok
+CEVAPSIZ|296|Stres ölçer|YOK
+CHECK|297|İnce çizgi|canli=9|dusen=|konum=yok
+KISACHECK|297|İnce çizgi|saat=YOK|cevapsiz=YOK|dusen=|resim=84|semt=yok
+CEVAPSIZ|297|İnce çizgi|YOK
+CHECK|298|Pil halkası|canli=11|dusen=|konum=yok
+KISACHECK|298|Pil halkası|saat=YOK|cevapsiz=YOK|dusen=|resim=85|semt=yok
+CEVAPSIZ|298|Pil halkası|YOK
+CHECK|299|Büyük tarih|canli=9|dusen=|konum=yok
+KISACHECK|299|Büyük tarih|saat=YOK|cevapsiz=YOK|dusen=|resim=75|semt=yok
+CEVAPSIZ|299|Büyük tarih|YOK
+CHECK|300|Dört köşe|canli=11|dusen=|konum=yok
+KISACHECK|300|Dört köşe|saat=YOK|cevapsiz=YOK|dusen=|resim=106|semt=yok
+CEVAPSIZ|300|Dört köşe|YOK
+CHECK|301|Dikey bilgiler|canli=9|dusen=|konum=yok
+KISACHECK|301|Dikey bilgiler|saat=YOK|cevapsiz=YOK|dusen=|resim=59|semt=yok
+CEVAPSIZ|301|Dikey bilgiler|YOK
+CHECK|302|Turuncu analog|canli=3|dusen=|konum=yok
+KISACHECK|302|Turuncu analog|saat=YOK|cevapsiz=YOK|dusen=|resim=20|semt=yok
+CEVAPSIZ|302|Turuncu analog|YOK
+CHECK|303|Hava ve 3 halka|canli=10|dusen=|konum=kendi semti
+KISACHECK|303|Hava ve 3 halka|saat=YOK|cevapsiz=YOK|dusen=|resim=81|semt=canli
+CEVAPSIZ|303|Hava ve 3 halka|YOK
+CHECK|304|Güneş saati|canli=8|dusen=|konum=yok
+KISACHECK|304|Güneş saati|saat=YOK|cevapsiz=YOK|dusen=|resim=63|semt=yok
+CEVAPSIZ|304|Güneş saati|YOK
+CHECK|305|Hava merkezi|canli=9|dusen=|konum=kendi semti
+KISACHECK|305|Hava merkezi|saat=166,428-244,460|cevapsiz=YOK|dusen=|resim=44|semt=canli
+CEVAPSIZ|305|Hava merkezi|YOK
+CHECK|306|Saat ve hava yarım|canli=12|dusen=|konum=kendi semti
+KISACHECK|306|Saat ve hava yarım|saat=215,428-293,460|cevapsiz=YOK|dusen=|resim=61|semt=canli
+CEVAPSIZ|306|Saat ve hava yarım|YOK
+CHECK|307|Analog hava|canli=6|dusen=|konum=kendi semti
+KISACHECK|307|Analog hava|saat=248,421-320,451|cevapsiz=YOK|dusen=|resim=33|semt=yok
+CEVAPSIZ|307|Analog hava|YOK
+CHECK|308|Sıcaklık dev|canli=11|dusen=|konum=kendi semti
+KISACHECK|308|Sıcaklık dev|saat=288,436-366,468|cevapsiz=YOK|dusen=|resim=44|semt=canli
+CEVAPSIZ|308|Sıcaklık dev|YOK
+CHECK|309|Hava ve gün kartı|canli=12|dusen=|konum=kendi semti
+KISACHECK|309|Hava ve gün kartı|saat=261,362-333,392|cevapsiz=YOK|dusen=|resim=72|semt=canli
+CEVAPSIZ|309|Hava ve gün kartı|YOK
+CHECK|310|Gece havası|canli=10|dusen=|konum=kendi semti
+KISACHECK|310|Gece havası|saat=166,432-244,464|cevapsiz=YOK|dusen=|resim=44|semt=canli
+CEVAPSIZ|310|Gece havası|YOK
+CHECK|311|Hava şeritli dijital|canli=13|dusen=|konum=kendi semti
+KISACHECK|311|Hava şeritli dijital|saat=286,60-358,90|cevapsiz=YOK|dusen=|resim=93|semt=canli
+CEVAPSIZ|311|Hava şeritli dijital|YOK
+CHECK|312|Yağmurlu gün|canli=11|dusen=|konum=kendi semti
+KISACHECK|312|Yağmurlu gün|saat=213,422-291,454|cevapsiz=YOK|dusen=|resim=44|semt=canli
+CEVAPSIZ|312|Yağmurlu gün|YOK
+CHECK|313|Hava pusulası|canli=7|dusen=|konum=kendi semti
+KISACHECK|313|Hava pusulası|saat=169,348-241,378|cevapsiz=YOK|dusen=|resim=35|semt=canli
+CEVAPSIZ|313|Hava pusulası|YOK
+CHECK|314|Pastel hava|canli=12|dusen=|konum=kendi semti
+KISACHECK|314|Pastel hava|saat=156,373-224,402|cevapsiz=YOK|dusen=|resim=61|semt=canli
+CEVAPSIZ|314|Pastel hava|YOK
+CHECK|315|Sıcaklık halkası|canli=9|dusen=|konum=kendi semti
+KISACHECK|315|Sıcaklık halkası|saat=213,436-291,468|cevapsiz=YOK|dusen=|resim=43|semt=canli
+CEVAPSIZ|315|Sıcaklık halkası|YOK
+CHECK|316|Hava ve sağlık|canli=10|dusen=|konum=kendi semti
+KISACHECK|316|Hava ve sağlık|saat=286,249-354,278|cevapsiz=YOK|dusen=|resim=63|semt=canli
+CEVAPSIZ|316|Hava ve sağlık|YOK
+CHECK|317|Dakika çizgileri|canli=9|dusen=|konum=yok
+KISACHECK|317|Dakika çizgileri|saat=YOK|cevapsiz=YOK|dusen=|resim=74|semt=yok
+CEVAPSIZ|317|Dakika çizgileri|YOK
+CHECK|318|Yeşil analog spor|canli=2|dusen=|konum=yok
+KISACHECK|318|Yeşil analog spor|saat=YOK|cevapsiz=YOK|dusen=|resim=14|semt=yok
+CEVAPSIZ|318|Yeşil analog spor|YOK
+CHECK|319|Tam rakamlı analog|canli=1|dusen=|konum=yok
+KISACHECK|319|Tam rakamlı analog|saat=YOK|cevapsiz=YOK|dusen=|resim=4|semt=yok
+CEVAPSIZ|319|Tam rakamlı analog|YOK
+CHECK|320|Bayrak kırmızısı|canli=5|dusen=|konum=yok
+KISACHECK|320|Bayrak kırmızısı|saat=YOK|cevapsiz=YOK|dusen=|resim=28|semt=yok
+CEVAPSIZ|320|Bayrak kırmızısı|YOK
+CHECK|321|Üst üste bilgi|canli=9|dusen=|konum=yok
+KISACHECK|321|Üst üste bilgi|saat=YOK|cevapsiz=YOK|dusen=|resim=83|semt=yok
+CEVAPSIZ|321|Üst üste bilgi|YOK
+CHECK|322|Kompakt modüler|canli=12|dusen=|konum=kendi semti
+KISACHECK|322|Kompakt modüler|saat=277,276-358,307|cevapsiz=139,446-272,478|dusen=|resim=98|semt=canli
+APPLECEV|322|Kompakt modüler|VAR|yer 139,446|canli=12|Gün adı,Gün,Saat rakamları,Saat rakamları,sabit_konum,sabit_hava,havakisa,havakisa,halka,halka,halka,cevapsiz
+CEVAPSIZ|322|Kompakt modüler|YOK
+CHECK|323|İnfograf köşe|canli=12|dusen=|konum=yok
+KISACHECK|323|İnfograf köşe|saat=YOK|cevapsiz=139,446-272,478|dusen=|resim=91|semt=yok
+APPLECEV|323|İnfograf köşe|VAR|yer 139,446|canli=12|halka,sabit_hava,sabit_hava,halka,Nabız,halka,Pil,Sabit resim,Gün adı,Gün,Sabit resim,cevapsiz
+CEVAPSIZ|323|İnfograf köşe|YOK
+CHECK|324|Kaliforniya krem|canli=2|dusen=|konum=yok
+KISACHECK|324|Kaliforniya krem|saat=YOK|cevapsiz=139,446-272,478|dusen=|resim=9|semt=yok
+APPLECEV|324|Kaliforniya krem|VAR|yer 139,446|canli=2|Sabit resim,cevapsiz
+CEVAPSIZ|324|Kaliforniya krem|YOK
+CHECK|325|Faydalı|canli=8|dusen=|konum=yok
+KISACHECK|325|Faydalı|saat=YOK|cevapsiz=139,446-272,478|dusen=|resim=71|semt=yok
+APPLECEV|325|Faydalı|VAR|yer 139,446|canli=8|Gün adı,Gün,Hava simgesi,sabit_hava,sabit_hava,Adım,Sabit resim,cevapsiz
+CEVAPSIZ|325|Faydalı|YOK
+CHECK|326|Meridyen ak|canli=8|dusen=|konum=yok
+KISACHECK|326|Meridyen ak|saat=YOK|cevapsiz=139,319-272,351|dusen=|resim=53|semt=yok
+APPLECEV|326|Meridyen ak|VAR|yer 139,319|canli=8|sabit_hava,sabit_hava,halka,halka,Pil,Sabit resim,Sabit resim,cevapsiz
+CEVAPSIZ|326|Meridyen ak|YOK
+CHECK|327|Yol bulucu turuncu|canli=9|dusen=|konum=yok
+KISACHECK|327|Yol bulucu turuncu|saat=YOK|cevapsiz=139,364-272,396|dusen=|resim=68|semt=yok
+APPLECEV|327|Yol bulucu turuncu|VAR|yer 139,364|canli=9|Saat rakamları,Sabit resim,Saat rakamları,Gün adı,Gün,Hava simgesi,sabit_hava,sabit_hava,cevapsiz
+CEVAPSIZ|327|Yol bulucu turuncu|YOK
+CHECK|328|Güneş eğrisi|canli=4|dusen=|konum=yok
+KISACHECK|328|Güneş eğrisi|saat=YOK|cevapsiz=139,446-272,478|dusen=|resim=16|semt=yok
+APPLECEV|328|Güneş eğrisi|VAR|yer 139,446|canli=4|Saat rakamları,Sabit resim,Saat rakamları,cevapsiz
+CEVAPSIZ|328|Güneş eğrisi|YOK
+CHECK|329|Tipografi|canli=2|dusen=|konum=yok
+KISACHECK|329|Tipografi|saat=YOK|cevapsiz=139,446-272,478|dusen=|resim=9|semt=yok
+APPLECEV|329|Tipografi|VAR|yer 139,446|canli=2|Sabit resim,cevapsiz
+CEVAPSIZ|329|Tipografi|YOK
+CHECK|330|İkili rakam|canli=3|dusen=|konum=yok
+KISACHECK|330|İkili rakam|saat=YOK|cevapsiz=139,446-272,478|dusen=|resim=25|semt=yok
+APPLECEV|330|İkili rakam|VAR|yer 139,446|canli=3|Saat rakamları,Saat rakamları,cevapsiz
+CEVAPSIZ|330|İkili rakam|YOK
+CHECK|331|Aktivite dijital yeni|canli=13|dusen=|konum=yok
+KISACHECK|331|Aktivite dijital yeni|saat=YOK|cevapsiz=139,446-272,478|dusen=|resim=97|semt=yok
+APPLECEV|331|Aktivite dijital yeni|VAR|yer 139,446|canli=13|halka,halka,halka,Gün,Gün adı,sabit_hava,sabit_hava,Saat rakamları,Sabit resim,Saat rakamları,Adım,Nabız,cevapsiz
+CEVAPSIZ|331|Aktivite dijital yeni|YOK
+CHECK|332|Kronograf pro|canli=4|dusen=|konum=yok
+KISACHECK|332|Kronograf pro|saat=YOK|cevapsiz=107,244-157,277|dusen=|resim=30|semt=yok
+APPLECEV|332|Kronograf pro|VAR|yer 107,244|canli=4|Adım,Pil,Sabit resim,cevapsiz
+CEVAPSIZ|332|Kronograf pro|YOK
+CHECK|333|Basit siyah|canli=4|dusen=|konum=yok
+KISACHECK|333|Basit siyah|saat=YOK|cevapsiz=147,449-263,478|dusen=|resim=26|semt=yok
+APPLECEV|333|Basit siyah|VAR|yer 147,449|canli=4|Gün adı,Gün,Sabit resim,cevapsiz
+CEVAPSIZ|333|Basit siyah|YOK
+CHECK|334|Modüler ikili yeni|canli=15|dusen=|konum=kendi semti
+KISACHECK|334|Modüler ikili yeni|saat=52,239-130,269|cevapsiz=139,310-272,342|dusen=|resim=86|semt=canli
+APPLECEV|334|Modüler ikili yeni|VAR|yer 139,310|canli=15|Gün adı,Gün,Saat rakamları,Sabit resim,Saat rakamları,sabit_konum,sabit_hava,sabit_hava,Sabit resim,havakisa,havakisa,havakisa,Adım,halka,cevapsiz
+CEVAPSIZ|334|Modüler ikili yeni|YOK
+CHECK|335|Ultra modüler yeni|canli=13|dusen=|konum=yok
+KISACHECK|335|Ultra modüler yeni|saat=YOK|cevapsiz=139,446-272,478|dusen=|resim=94|semt=yok
+APPLECEV|335|Ultra modüler yeni|VAR|yer 139,446|canli=13|Saat rakamları,Sabit resim,Saat rakamları,Gün adı,Gün,sabit_hava,sabit_hava,Nabız,Pil,Adım,Öğe 6/18,Öğe 6/26,cevapsiz
+CEVAPSIZ|335|Ultra modüler yeni|YOK
+CHECK|336|Renk paleti|canli=2|dusen=|konum=yok
+KISACHECK|336|Renk paleti|saat=YOK|cevapsiz=139,446-272,478|dusen=|resim=8|semt=yok
+APPLECEV|336|Renk paleti|VAR|yer 139,446|canli=2|Sabit resim,cevapsiz
+CEVAPSIZ|336|Renk paleti|YOK
+CHECK|337|Kontur|canli=2|dusen=|konum=yok
+KISACHECK|337|Kontur|saat=YOK|cevapsiz=139,24-272,56|dusen=|resim=9|semt=yok
+APPLECEV|337|Kontur|VAR|yer 139,24|canli=2|Sabit resim,cevapsiz
+CEVAPSIZ|337|Kontur|YOK
+CHECK|338|Gradyan mor mavi|canli=10|dusen=|konum=yok
+KISACHECK|338|Gradyan mor mavi|saat=YOK|cevapsiz=139,446-272,478|dusen=|resim=78|semt=yok
+APPLECEV|338|Gradyan mor mavi|VAR|yer 139,446|canli=10|Gün adı,Gün,Saat rakamları,Sabit resim,Saat rakamları,Hava simgesi,sabit_hava,sabit_hava,Nabız,cevapsiz
+CEVAPSIZ|338|Gradyan mor mavi|YOK
+CHECK|339|Metropol krem|canli=2|dusen=|konum=yok
+KISACHECK|339|Metropol krem|saat=YOK|cevapsiz=139,446-272,478|dusen=|resim=9|semt=yok
+APPLECEV|339|Metropol krem|VAR|yer 139,446|canli=2|Sabit resim,cevapsiz
+CEVAPSIZ|339|Metropol krem|YOK
+CHECK|340|Aktivite analog yeni|canli=5|dusen=|konum=yok
+KISACHECK|340|Aktivite analog yeni|saat=YOK|cevapsiz=147,24-263,53|dusen=|resim=42|semt=yok
+APPLECEV|340|Aktivite analog yeni|VAR|yer 147,24|canli=5|halka,halka,halka,Sabit resim,cevapsiz
+CEVAPSIZ|340|Aktivite analog yeni|YOK
+CHECK|341|Sayı ölçüsü|canli=6|dusen=|konum=yok
+KISACHECK|341|Sayı ölçüsü|saat=YOK|cevapsiz=139,394-272,426|dusen=|resim=43|semt=yok
+APPLECEV|341|Sayı ölçüsü|VAR|yer 139,394|canli=6|Saat rakamları,Sabit resim,Saat rakamları,Gün,Gün adı,cevapsiz
+CEVAPSIZ|341|Sayı ölçüsü|YOK
+CHECK|342|Kronograf siyah|canli=3|dusen=|konum=yok
+KISACHECK|342|Kronograf siyah|saat=YOK|cevapsiz=147,449-263,478|dusen=|resim=19|semt=yok
+APPLECEV|342|Kronograf siyah|VAR|yer 147,449|canli=3|Nabız,Sabit resim,cevapsiz
+CEVAPSIZ|342|Kronograf siyah|YOK
+CHECK|343|Saydam modüler|canli=11|dusen=|konum=yok
+KISACHECK|343|Saydam modüler|saat=YOK|cevapsiz=139,446-272,478|dusen=|resim=75|semt=yok
+APPLECEV|343|Saydam modüler|VAR|yer 139,446|canli=11|Gün adı,Gün,Saat rakamları,Sabit resim,Saat rakamları,sabit_hava,sabit_hava,Nabız,Adım,Pil,cevapsiz
+CEVAPSIZ|343|Saydam modüler|YOK
+CHECK|344|Saat odası|canli=10|dusen=|konum=kendi semti
+KISACHECK|344|Saat odası|saat=168,320-242,349|cevapsiz=139,446-272,478|dusen=|resim=58|semt=canli
+APPLECEV|344|Saat odası|VAR|yer 139,446|canli=10|sabit_konum,Sabit resim,sabit_hava,sabit_hava,Gün adı,Gün,havakisa,havakisa,Sabit resim,cevapsiz
+CEVAPSIZ|344|Saat odası|YOK
+CHECK|345|Tam ekran saat|canli=8|dusen=|konum=yok
+KISACHECK|345|Tam ekran saat|saat=YOK|cevapsiz=179,410-312,442|dusen=|resim=77|semt=yok
+APPLECEV|345|Tam ekran saat|VAR|yer 179,410|canli=8|Saat rakamları,Saat rakamları,Gün adı,Gün,Hava simgesi,sabit_hava,sabit_hava,cevapsiz
+CEVAPSIZ|345|Tam ekran saat|YOK
+CHECK|346|Ufuk|canli=10|dusen=|konum=kendi semti
+KISACHECK|346|Ufuk|saat=YOK|cevapsiz=247,262-380,294|dusen=|resim=70|semt=canli
+APPLECEV|346|Ufuk|VAR|yer 247,262|canli=10|Gün adı,Gün,Saat rakamları,Sabit resim,Saat rakamları,Hava simgesi,sabit_hava,sabit_hava,sabit_konum,cevapsiz
+CEVAPSIZ|346|Ufuk|YOK
+CHECK|347|Dört köşe infograf dijital|canli=14|dusen=|konum=yok
+KISACHECK|347|Dört köşe infograf dijital|saat=YOK|cevapsiz=139,446-272,478|dusen=|resim=98|semt=yok
+APPLECEV|347|Dört köşe infograf dijital|VAR|yer 139,446|canli=14|halka,sabit_hava,sabit_hava,halka,Nabız,halka,Pil,Sabit resim,Saat rakamları,Sabit resim,Saat rakamları,Gün adı,Gün,cevapsiz
+CEVAPSIZ|347|Dört köşe infograf dijital|YOK
+CHECK|348|Zümrüt|canli=2|dusen=|konum=yok
+KISACHECK|348|Zümrüt|saat=YOK|cevapsiz=147,449-263,478|dusen=|resim=9|semt=yok
+APPLECEV|348|Zümrüt|VAR|yer 147,449|canli=2|Sabit resim,cevapsiz
+CEVAPSIZ|348|Zümrüt|YOK
+CHECK|349|Modüler büyük saat|canli=13|dusen=|konum=kendi semti
+KISACHECK|349|Modüler büyük saat|saat=290,294-364,323|cevapsiz=179,24-312,56|dusen=|resim=94|semt=yok
+APPLECEV|349|Modüler büyük saat|VAR|yer 179,24|canli=13|Gün adı,Gün,Saat rakamları,Sabit resim,Saat rakamları,sabit_hava,sabit_hava,havakisa,havakisa,Adım,Nabız,Pil,cevapsiz
+CEVAPSIZ|349|Modüler büyük saat|YOK
+CHECK|350|Nokta kadran|canli=2|dusen=|konum=yok
+KISACHECK|350|Nokta kadran|saat=YOK|cevapsiz=139,446-272,478|dusen=|resim=8|semt=yok
+APPLECEV|350|Nokta kadran|VAR|yer 139,446|canli=2|Sabit resim,cevapsiz
+CEVAPSIZ|350|Nokta kadran|YOK
+CHECK|351|Su altı|canli=7|dusen=|konum=yok
+KISACHECK|351|Su altı|saat=YOK|cevapsiz=139,446-272,478|dusen=|resim=61|semt=yok
+APPLECEV|351|Su altı|VAR|yer 139,446|canli=7|Gün adı,Gün,Hava simgesi,sabit_hava,sabit_hava,Sabit resim,cevapsiz
+CEVAPSIZ|351|Su altı|YOK
+CHECK|352|Büyük tarih modüler|canli=12|dusen=|konum=yok
+KISACHECK|352|Büyük tarih modüler|saat=YOK|cevapsiz=247,394-380,426|dusen=|resim=101|semt=yok
+APPLECEV|352|Büyük tarih modüler|VAR|yer 247,394|canli=12|Gün adı,Gün,Ay,Saat rakamları,Sabit resim,Saat rakamları,Hava simgesi,sabit_hava,Nabız,Pil,Sabit resim,cevapsiz
+CEVAPSIZ|352|Büyük tarih modüler|YOK
+CHECK|353|Siyah beyaz|canli=2|dusen=|konum=yok
+KISACHECK|353|Siyah beyaz|saat=YOK|cevapsiz=139,385-272,417|dusen=|resim=9|semt=yok
+APPLECEV|353|Siyah beyaz|VAR|yer 139,385|canli=2|Sabit resim,cevapsiz
+CEVAPSIZ|353|Siyah beyaz|YOK
+CHECK|354|Hava modüler|canli=12|dusen=|konum=kendi semti
+KISACHECK|354|Hava modüler|saat=284,276-358,305|cevapsiz=139,446-272,478|dusen=|resim=99|semt=canli
+APPLECEV|354|Hava modüler|VAR|yer 139,446|canli=12|Gün adı,Gün,Saat rakamları,Saat rakamları,sabit_konum,sabit_hava,havakisa,havakisa,halka,halka,halka,cevapsiz
+CEVAPSIZ|354|Hava modüler|YOK
+CHECK|355|Mavi ve turuncu|canli=2|dusen=|konum=yok
+KISACHECK|355|Mavi ve turuncu|saat=YOK|cevapsiz=139,446-272,478|dusen=|resim=9|semt=yok
+APPLECEV|355|Mavi ve turuncu|VAR|yer 139,446|canli=2|Sabit resim,cevapsiz
+CEVAPSIZ|355|Mavi ve turuncu|YOK
+CHECK|356|Gece modu analog|canli=4|dusen=|konum=yok
+KISACHECK|356|Gece modu analog|saat=YOK|cevapsiz=139,446-272,478|dusen=|resim=25|semt=yok
+APPLECEV|356|Gece modu analog|VAR|yer 139,446|canli=4|Gün adı,Gün,Sabit resim,cevapsiz
+CEVAPSIZ|356|Gece modu analog|YOK
+CHECK|357|Dijital ve halkalar|canli=12|dusen=|konum=yok
+KISACHECK|357|Dijital ve halkalar|saat=YOK|cevapsiz=139,446-272,478|dusen=|resim=87|semt=yok
+APPLECEV|357|Dijital ve halkalar|VAR|yer 139,446|canli=12|Gün adı,Gün,Saat rakamları,Sabit resim,Saat rakamları,halka,halka,halka,Nabız,Pil,Sabit resim,cevapsiz
+CEVAPSIZ|357|Dijital ve halkalar|YOK
+CHECK|358|Gök mavisi analog|canli=2|dusen=|konum=yok
+KISACHECK|358|Gök mavisi analog|saat=YOK|cevapsiz=139,446-272,478|dusen=|resim=9|semt=yok
+APPLECEV|358|Gök mavisi analog|VAR|yer 139,446|canli=2|Sabit resim,cevapsiz
+CEVAPSIZ|358|Gök mavisi analog|YOK
+CHECK|359|Sade modüler|canli=12|dusen=|konum=kendi semti
+KISACHECK|359|Sade modüler|saat=158,411-236,441|cevapsiz=139,202-272,234|dusen=|resim=65|semt=canli
+APPLECEV|359|Sade modüler|VAR|yer 139,202|canli=12|Gün adı,Gün,Saat rakamları,Sabit resim,Saat rakamları,sabit_hava,sabit_hava,sabit_konum,havakisa,havakisa,havakisa,cevapsiz
+CEVAPSIZ|359|Sade modüler|YOK
+CHECK|360|Şampanya|canli=2|dusen=|konum=yok
+KISACHECK|360|Şampanya|saat=YOK|cevapsiz=139,446-272,478|dusen=|resim=9|semt=yok
+APPLECEV|360|Şampanya|VAR|yer 139,446|canli=2|Sabit resim,cevapsiz
+CEVAPSIZ|360|Şampanya|YOK
+CHECK|361|Nabız modüler|canli=9|dusen=|konum=yok
+KISACHECK|361|Nabız modüler|saat=YOK|cevapsiz=139,446-272,478|dusen=|resim=63|semt=yok
+APPLECEV|361|Nabız modüler|VAR|yer 139,446|canli=9|Gün adı,Gün,Saat rakamları,Sabit resim,Saat rakamları,Nabız,Öğe 6/26,Öğe 6/18,cevapsiz
+CEVAPSIZ|361|Nabız modüler|YOK
+CHECK|362|Dikey çizgiler|canli=10|dusen=|konum=yok
+KISACHECK|362|Dikey çizgiler|saat=YOK|cevapsiz=139,446-272,478|dusen=|resim=79|semt=yok
+APPLECEV|362|Dikey çizgiler|VAR|yer 139,446|canli=10|halka,Saat rakamları,Sabit resim,Saat rakamları,Gün adı,Gün,Hava simgesi,sabit_hava,sabit_hava,cevapsiz
+CEVAPSIZ|362|Dikey çizgiler|YOK
+CHECK|363|Gül altın|canli=4|dusen=|konum=yok
+KISACHECK|363|Gül altın|saat=YOK|cevapsiz=147,449-263,478|dusen=|resim=26|semt=yok
+APPLECEV|363|Gül altın|VAR|yer 147,449|canli=4|Gün adı,Gün,Sabit resim,cevapsiz
+CEVAPSIZ|363|Gül altın|YOK
+CHECK|364|Gece kuşu|canli=9|dusen=|konum=yok
+KISACHECK|364|Gece kuşu|saat=YOK|cevapsiz=139,446-272,478|dusen=|resim=68|semt=yok
+APPLECEV|364|Gece kuşu|VAR|yer 139,446|canli=9|Saat rakamları,Sabit resim,Saat rakamları,Gün adı,Gün,Hava simgesi,sabit_hava,sabit_hava,cevapsiz
+CEVAPSIZ|364|Gece kuşu|YOK
+CHECK|365|İnfograf modüler büyük|canli=15|dusen=|konum=yok
+KISACHECK|365|İnfograf modüler büyük|saat=YOK|cevapsiz=139,24-272,56|dusen=|resim=121|semt=yok
+APPLECEV|365|İnfograf modüler büyük|VAR|yer 139,24|canli=15|halka,halka,Pil,Sabit resim,Saat rakamları,Sabit resim,Saat rakamları,Gün adı,Gün,Hava simgesi,sabit_hava,sabit_hava,Nabız,Öğe 6/26,cevapsiz
+CEVAPSIZ|365|İnfograf modüler büyük|YOK
+CHECK|366|Beyaz rakamlı siyah|canli=2|dusen=|konum=yok
+KISACHECK|366|Beyaz rakamlı siyah|saat=YOK|cevapsiz=139,446-272,478|dusen=|resim=9|semt=yok
+APPLECEV|366|Beyaz rakamlı siyah|VAR|yer 139,446|canli=2|Sabit resim,cevapsiz
+CEVAPSIZ|366|Beyaz rakamlı siyah|YOK
+CHECK|367|Turkuaz modüler|canli=12|dusen=|konum=yok
+KISACHECK|367|Turkuaz modüler|saat=YOK|cevapsiz=179,24-312,56|dusen=|resim=99|semt=yok
+APPLECEV|367|Turkuaz modüler|VAR|yer 179,24|canli=12|Gün adı,Gün,Saat rakamları,Sabit resim,Saat rakamları,Hava simgesi,sabit_hava,sabit_hava,Nabız,Adım,Pil,cevapsiz
+CEVAPSIZ|367|Turkuaz modüler|YOK
+CHECK|368|Tam daire halka|canli=4|dusen=|konum=yok
+KISACHECK|368|Tam daire halka|saat=YOK|cevapsiz=139,336-272,368|dusen=|resim=30|semt=yok
+APPLECEV|368|Tam daire halka|VAR|yer 139,336|canli=4|halka,Adım,Sabit resim,cevapsiz
+CEVAPSIZ|368|Tam daire halka|YOK
+CHECK|369|Sabah kahvesi|canli=12|dusen=|konum=kendi semti
+KISACHECK|369|Sabah kahvesi|saat=YOK|cevapsiz=139,378-272,410|dusen=|resim=91|semt=canli
+APPLECEV|369|Sabah kahvesi|VAR|yer 139,378|canli=12|Gün adı,Gün,Saat rakamları,Sabit resim,Saat rakamları,Hava simgesi,sabit_hava,sabit_hava,sabit_konum,Nabız,Pil,cevapsiz
+CEVAPSIZ|369|Sabah kahvesi|YOK
+CHECK|370|Kırmızı modüler|canli=12|dusen=|konum=yok
+KISACHECK|370|Kırmızı modüler|saat=YOK|cevapsiz=179,24-312,56|dusen=|resim=99|semt=yok
+APPLECEV|370|Kırmızı modüler|VAR|yer 179,24|canli=12|Gün adı,Gün,Saat rakamları,Sabit resim,Saat rakamları,Nabız,Öğe 6/26,Hava simgesi,sabit_hava,sabit_hava,Pil,cevapsiz
+CEVAPSIZ|370|Kırmızı modüler|YOK
+CHECK|371|Siyah altın rakamlı|canli=2|dusen=|konum=yok
+KISACHECK|371|Siyah altın rakamlı|saat=YOK|cevapsiz=139,446-272,478|dusen=|resim=9|semt=yok
+APPLECEV|371|Siyah altın rakamlı|VAR|yer 139,446|canli=2|Sabit resim,cevapsiz
+CEVAPSIZ|371|Siyah altın rakamlı|YOK
+CHECK|372|Pembe modüler|canli=11|dusen=|konum=yok
+KISACHECK|372|Pembe modüler|saat=YOK|cevapsiz=247,100-380,132|dusen=|resim=99|semt=yok
+APPLECEV|372|Pembe modüler|VAR|yer 247,100|canli=11|Gün adı,Gün,Saat rakamları,Sabit resim,Saat rakamları,sabit_hava,Hava simgesi,Nabız,Adım,Pil,cevapsiz
+CEVAPSIZ|372|Pembe modüler|YOK
+CHECK|373|Krem analog|canli=4|dusen=|konum=yok
+KISACHECK|373|Krem analog|saat=YOK|cevapsiz=147,449-263,478|dusen=|resim=26|semt=yok
+APPLECEV|373|Krem analog|VAR|yer 147,449|canli=4|Gün adı,Gün,Sabit resim,cevapsiz
+CEVAPSIZ|373|Krem analog|YOK
+CHECK|374|Dijital ince mavi|canli=8|dusen=|konum=yok
+KISACHECK|374|Dijital ince mavi|saat=YOK|cevapsiz=206,437-328,467|dusen=|resim=77|semt=yok
+APPLECEV|374|Dijital ince mavi|VAR|yer 206,437|canli=8|Gün adı,Gün,Saat rakamları,Saat rakamları,Hava simgesi,sabit_hava,sabit_hava,cevapsiz
+CEVAPSIZ|374|Dijital ince mavi|YOK
+CHECK|375|Halkalı modüler|canli=12|dusen=|konum=yok
+KISACHECK|375|Halkalı modüler|saat=YOK|cevapsiz=139,446-272,478|dusen=|resim=97|semt=yok
+APPLECEV|375|Halkalı modüler|VAR|yer 139,446|canli=12|Gün adı,Gün,Saat rakamları,Sabit resim,Saat rakamları,halka,halka,halka,Adım,Nabız,Pil,cevapsiz
+CEVAPSIZ|375|Halkalı modüler|YOK
+CHECK|376|Mor gradyan analog|canli=6|dusen=|konum=yok
+KISACHECK|376|Mor gradyan analog|saat=YOK|cevapsiz=139,446-272,478|dusen=|resim=36|semt=yok
+APPLECEV|376|Mor gradyan analog|VAR|yer 139,446|canli=6|Gün adı,Gün,sabit_hava,sabit_hava,Sabit resim,cevapsiz
+CEVAPSIZ|376|Mor gradyan analog|YOK
+CHECK|377|Hava dev simge|canli=11|dusen=|konum=kendi semti
+KISACHECK|377|Hava dev simge|saat=213,424-298,456|cevapsiz=147,100-263,129|dusen=|resim=48|semt=canli
+APPLECEV|377|Hava dev simge|VAR|yer 147,100|canli=11|Saat rakamları,Sabit resim,Saat rakamları,Sabit resim,sabit_hava,sabit_hava,sabit_konum,havakisa,havakisa,havakisa,cevapsiz
+CEVAPSIZ|377|Hava dev simge|YOK
+CHECK|378|İkili analog dijital|canli=10|dusen=|konum=yok
+KISACHECK|378|İkili analog dijital|saat=YOK|cevapsiz=179,400-312,432|dusen=|resim=71|semt=yok
+APPLECEV|378|İkili analog dijital|VAR|yer 179,400|canli=10|Saat rakamları,Sabit resim,Saat rakamları,Gün adı,Gün,Hava simgesi,sabit_hava,sabit_hava,Sabit resim,cevapsiz
+CEVAPSIZ|378|İkili analog dijital|YOK
+CHECK|379|Yeşil modüler|canli=10|dusen=|konum=yok
+KISACHECK|379|Yeşil modüler|saat=YOK|cevapsiz=147,449-263,478|dusen=|resim=75|semt=yok
+APPLECEV|379|Yeşil modüler|VAR|yer 147,449|canli=10|Gün adı,Gün,Saat rakamları,Sabit resim,Saat rakamları,Adım,halka,Nabız,Pil,cevapsiz
+CEVAPSIZ|379|Yeşil modüler|YOK
+CHECK|380|Okyanus mavisi analog|canli=2|dusen=|konum=yok
+KISACHECK|380|Okyanus mavisi analog|saat=YOK|cevapsiz=139,446-272,478|dusen=|resim=9|semt=yok
+APPLECEV|380|Okyanus mavisi analog|VAR|yer 139,446|canli=2|Sabit resim,cevapsiz
+CEVAPSIZ|380|Okyanus mavisi analog|YOK
+CHECK|381|Sade beyaz modüler|canli=12|dusen=|konum=yok
+KISACHECK|381|Sade beyaz modüler|saat=YOK|cevapsiz=179,24-312,56|dusen=|resim=99|semt=yok
+APPLECEV|381|Sade beyaz modüler|VAR|yer 179,24|canli=12|Gün adı,Gün,Saat rakamları,Sabit resim,Saat rakamları,Hava simgesi,sabit_hava,sabit_hava,Nabız,Adım,Pil,cevapsiz
+CEVAPSIZ|381|Sade beyaz modüler|YOK
+CHECK|382|Gece modüler|canli=12|dusen=|konum=yok
+KISACHECK|382|Gece modüler|saat=YOK|cevapsiz=179,24-312,56|dusen=|resim=99|semt=yok
+APPLECEV|382|Gece modüler|VAR|yer 179,24|canli=12|Gün adı,Gün,Saat rakamları,Sabit resim,Saat rakamları,Hava simgesi,sabit_hava,sabit_hava,Nabız,Adım,Pil,cevapsiz
+CEVAPSIZ|382|Gece modüler|YOK
+CHECK|383|Turuncu analog rakam|canli=2|dusen=|konum=yok
+KISACHECK|383|Turuncu analog rakam|saat=YOK|cevapsiz=139,446-272,478|dusen=|resim=9|semt=yok
+APPLECEV|383|Turuncu analog rakam|VAR|yer 139,446|canli=2|Sabit resim,cevapsiz
+CEVAPSIZ|383|Turuncu analog rakam|YOK
+CHECK|384|Mavi halka saat|canli=11|dusen=|konum=yok
+KISACHECK|384|Mavi halka saat|saat=YOK|cevapsiz=147,24-263,53|dusen=|resim=89|semt=yok
+APPLECEV|384|Mavi halka saat|VAR|yer 147,24|canli=11|halka,Saat rakamları,Sabit resim,Saat rakamları,Adım,Gün adı,Gün,Hava simgesi,sabit_hava,sabit_hava,cevapsiz
+CEVAPSIZ|384|Mavi halka saat|YOK
+CHECK|385|Sıcak tonlu modüler|canli=15|dusen=|konum=kendi semti
+KISACHECK|385|Sıcak tonlu modüler|saat=56,267-134,297|cevapsiz=139,446-272,478|dusen=|resim=85|semt=canli
+APPLECEV|385|Sıcak tonlu modüler|VAR|yer 139,446|canli=15|Gün adı,Gün,Saat rakamları,Sabit resim,Saat rakamları,sabit_konum,sabit_hava,sabit_hava,Sabit resim,havakisa,havakisa,havakisa,Nabız,Adım,cevapsiz
+CEVAPSIZ|385|Sıcak tonlu modüler|YOK
+CHECK|386|Gri analog|canli=2|dusen=|konum=yok
+KISACHECK|386|Gri analog|saat=YOK|cevapsiz=139,446-272,478|dusen=|resim=9|semt=yok
+APPLECEV|386|Gri analog|VAR|yer 139,446|canli=2|Sabit resim,cevapsiz
+CEVAPSIZ|386|Gri analog|YOK
+CHECK|387|Büyük saniye halkası|canli=6|dusen=|konum=yok
+KISACHECK|387|Büyük saniye halkası|saat=YOK|cevapsiz=139,372-272,404|dusen=|resim=33|semt=yok
+APPLECEV|387|Büyük saniye halkası|VAR|yer 139,372|canli=6|Saat rakamları,Sabit resim,Saat rakamları,Gün adı,Gün,cevapsiz
+CEVAPSIZ|387|Büyük saniye halkası|YOK
+CHECK|388|Pastel mavi modüler|canli=12|dusen=|konum=yok
+KISACHECK|388|Pastel mavi modüler|saat=YOK|cevapsiz=179,24-312,56|dusen=|resim=99|semt=yok
+APPLECEV|388|Pastel mavi modüler|VAR|yer 179,24|canli=12|Gün adı,Gün,Saat rakamları,Sabit resim,Saat rakamları,Hava simgesi,sabit_hava,sabit_hava,Nabız,Adım,Pil,cevapsiz
+CEVAPSIZ|388|Pastel mavi modüler|YOK
+CHECK|389|Analog halkalar köşe|canli=12|dusen=|konum=yok
+KISACHECK|389|Analog halkalar köşe|saat=YOK|cevapsiz=139,24-272,56|dusen=|resim=104|semt=yok
+APPLECEV|389|Analog halkalar köşe|VAR|yer 139,24|canli=12|halka,halka,Pil,Sabit resim,Gün adı,Gün,Hava simgesi,sabit_hava,sabit_hava,Nabız,Sabit resim,cevapsiz
+CEVAPSIZ|389|Analog halkalar köşe|YOK
+CHECK|390|Kalın dijital|canli=5|dusen=|konum=yok
+KISACHECK|390|Kalın dijital|saat=YOK|cevapsiz=139,404-272,436|dusen=|resim=42|semt=yok
+APPLECEV|390|Kalın dijital|VAR|yer 139,404|canli=5|Saat rakamları,Saat rakamları,Gün adı,Gün,cevapsiz
+CEVAPSIZ|390|Kalın dijital|YOK
+CHECK|391|Mor modüler|canli=13|dusen=|konum=yok
+KISACHECK|391|Mor modüler|saat=YOK|cevapsiz=179,446-312,478|dusen=|resim=109|semt=yok
+APPLECEV|391|Mor modüler|VAR|yer 179,446|canli=13|Gün adı,Gün,Saat rakamları,Sabit resim,Saat rakamları,Nabız,Öğe 6/18,Öğe 6/26,Hava simgesi,sabit_hava,sabit_hava,Pil,cevapsiz
+CEVAPSIZ|391|Mor modüler|YOK
+CHECK|392|Yeşil analog rakam|canli=2|dusen=|konum=yok
+KISACHECK|392|Yeşil analog rakam|saat=YOK|cevapsiz=139,446-272,478|dusen=|resim=9|semt=yok
+APPLECEV|392|Yeşil analog rakam|VAR|yer 139,446|canli=2|Sabit resim,cevapsiz
+CEVAPSIZ|392|Yeşil analog rakam|YOK
+CHECK|393|Minimal bilgi|canli=12|dusen=|konum=yok
+KISACHECK|393|Minimal bilgi|saat=YOK|cevapsiz=139,446-272,478|dusen=|resim=89|semt=yok
+APPLECEV|393|Minimal bilgi|VAR|yer 139,446|canli=12|Saat rakamları,Sabit resim,Saat rakamları,Gün adı,Gün,Hava simgesi,sabit_hava,sabit_hava,Nabız,Pil,Sabit resim,cevapsiz
+CEVAPSIZ|393|Minimal bilgi|YOK
+CHECK|394|Lacivert altın modüler|canli=12|dusen=|konum=yok
+KISACHECK|394|Lacivert altın modüler|saat=YOK|cevapsiz=179,24-312,56|dusen=|resim=99|semt=yok
+APPLECEV|394|Lacivert altın modüler|VAR|yer 179,24|canli=12|Gün adı,Gün,Saat rakamları,Sabit resim,Saat rakamları,Hava simgesi,sabit_hava,sabit_hava,Nabız,Adım,Pil,cevapsiz
+CEVAPSIZ|394|Lacivert altın modüler|YOK
+CHECK|395|Saat ve hava kartları|canli=14|dusen=|konum=kendi semti
+KISACHECK|395|Saat ve hava kartları|saat=280,428-354,457|cevapsiz=139,200-272,232|dusen=|resim=66|semt=canli
+APPLECEV|395|Saat ve hava kartları|VAR|yer 139,200|canli=14|Gün adı,Gün,Saat rakamları,Sabit resim,Saat rakamları,sabit_konum,sabit_hava,sabit_hava,Sabit resim,sabit_hava,havakisa,havakisa,havakisa,cevapsiz
+CEVAPSIZ|395|Saat ve hava kartları|YOK
+CHECK|396|Sağlık modüler|canli=10|dusen=|konum=yok
+KISACHECK|396|Sağlık modüler|saat=YOK|cevapsiz=179,24-312,56|dusen=|resim=73|semt=yok
+APPLECEV|396|Sağlık modüler|VAR|yer 179,24|canli=10|Gün adı,Gün,Saat rakamları,Sabit resim,Saat rakamları,Nabız,Öğe 6/26,Öğe 6/18,Öğe 6/19,cevapsiz
+CEVAPSIZ|396|Sağlık modüler|YOK
+CHECK|397|Sakin gece|canli=13|dusen=|konum=kendi semti
+KISACHECK|397|Sakin gece|saat=163,342-248,374|cevapsiz=139,446-272,478|dusen=|resim=65|semt=canli
+APPLECEV|397|Sakin gece|VAR|yer 139,446|canli=13|Gün adı,Gün,Saat rakamları,Sabit resim,Saat rakamları,Sabit resim,sabit_hava,sabit_hava,sabit_konum,havakisa,havakisa,havakisa,cevapsiz
+CEVAPSIZ|397|Sakin gece|YOK
+CHECK|398|Altın kronograf|canli=5|dusen=|konum=yok
+KISACHECK|398|Altın kronograf|saat=YOK|cevapsiz=147,449-263,478|dusen=|resim=40|semt=yok
+APPLECEV|398|Altın kronograf|VAR|yer 147,449|canli=5|Adım,Nabız,Pil,Sabit resim,cevapsiz
+CEVAPSIZ|398|Altın kronograf|YOK
+CHECK|399|Pastel pembe modüler|canli=12|dusen=|konum=yok
+KISACHECK|399|Pastel pembe modüler|saat=YOK|cevapsiz=179,24-312,56|dusen=|resim=99|semt=yok
+APPLECEV|399|Pastel pembe modüler|VAR|yer 179,24|canli=12|Gün adı,Gün,Saat rakamları,Sabit resim,Saat rakamları,Hava simgesi,sabit_hava,sabit_hava,Nabız,Adım,Pil,cevapsiz
+CEVAPSIZ|399|Pastel pembe modüler|YOK
+CHECK|400|Kutup mavisi|canli=4|dusen=|konum=yok
+KISACHECK|400|Kutup mavisi|saat=YOK|cevapsiz=147,449-263,478|dusen=|resim=26|semt=yok
+APPLECEV|400|Kutup mavisi|VAR|yer 147,449|canli=4|Gün adı,Gün,Sabit resim,cevapsiz
+CEVAPSIZ|400|Kutup mavisi|YOK
+CHECK|401|Hava ve halkalar|canli=15|dusen=|konum=kendi semti
+KISACHECK|401|Hava ve halkalar|saat=196,98-270,127|cevapsiz=264,303-380,332|dusen=|resim=98|semt=canli
+APPLECEV|401|Hava ve halkalar|VAR|yer 264,303|canli=15|sabit_hava,sabit_hava,sabit_konum,havakisa,havakisa,havakisa,Saat rakamları,Sabit resim,Saat rakamları,Gün adı,Gün,halka,halka,halka,cevapsiz
+CEVAPSIZ|401|Hava ve halkalar|YOK
+CHECK|402|Gece sağlık modüler|canli=12|dusen=|konum=yok
+KISACHECK|402|Gece sağlık modüler|saat=YOK|cevapsiz=179,24-312,56|dusen=|resim=98|semt=yok
+APPLECEV|402|Gece sağlık modüler|VAR|yer 179,24|canli=12|Gün adı,Gün,Saat rakamları,Sabit resim,Saat rakamları,Hava simgesi,sabit_hava,sabit_hava,Nabız,Öğe 6/26,Adım,cevapsiz
+CEVAPSIZ|402|Gece sağlık modüler|YOK
+CHECK|403|Lavanta analog|canli=2|dusen=|konum=yok
+KISACHECK|403|Lavanta analog|saat=YOK|cevapsiz=139,446-272,478|dusen=|resim=9|semt=yok
+APPLECEV|403|Lavanta analog|VAR|yer 139,446|canli=2|Sabit resim,cevapsiz
+CEVAPSIZ|403|Lavanta analog|YOK
+CHECK|404|Büyük gün ve saat|canli=13|dusen=|konum=yok
+KISACHECK|404|Büyük gün ve saat|saat=YOK|cevapsiz=139,446-272,478|dusen=|resim=101|semt=yok
+APPLECEV|404|Büyük gün ve saat|VAR|yer 139,446|canli=13|Gün,Gün adı,Ay,Saat rakamları,Sabit resim,Saat rakamları,Hava simgesi,sabit_hava,sabit_hava,Nabız,Pil,Sabit resim,cevapsiz
+CEVAPSIZ|404|Büyük gün ve saat|YOK
+CHECK|405|Kırmızı ultra analog|canli=2|dusen=|konum=yok
+KISACHECK|405|Kırmızı ultra analog|saat=YOK|cevapsiz=147,449-263,478|dusen=|resim=9|semt=yok
+APPLECEV|405|Kırmızı ultra analog|VAR|yer 147,449|canli=2|Sabit resim,cevapsiz
+CEVAPSIZ|405|Kırmızı ultra analog|YOK
+CHECK|406|Spor dijital|canli=10|dusen=|konum=yok
+KISACHECK|406|Spor dijital|saat=YOK|cevapsiz=139,446-272,478|dusen=|resim=74|semt=yok
+APPLECEV|406|Spor dijital|VAR|yer 139,446|canli=10|Gün adı,Gün,Saat rakamları,Sabit resim,Saat rakamları,Adım,halka,Kalori,Nabız,cevapsiz
+CEVAPSIZ|406|Spor dijital|YOK
+CHECK|407|Beyaz zarif analog|canli=2|dusen=|konum=yok
+KISACHECK|407|Beyaz zarif analog|saat=YOK|cevapsiz=139,446-272,478|dusen=|resim=9|semt=yok
+APPLECEV|407|Beyaz zarif analog|VAR|yer 139,446|canli=2|Sabit resim,cevapsiz
+CEVAPSIZ|407|Beyaz zarif analog|YOK
+CHECK|408|Gün batımı modüler yeni|canli=12|dusen=|konum=yok
+KISACHECK|408|Gün batımı modüler yeni|saat=YOK|cevapsiz=179,24-312,56|dusen=|resim=99|semt=yok
+APPLECEV|408|Gün batımı modüler yeni|VAR|yer 179,24|canli=12|Gün adı,Gün,Saat rakamları,Sabit resim,Saat rakamları,Hava simgesi,sabit_hava,sabit_hava,Nabız,Adım,Pil,cevapsiz
+CEVAPSIZ|408|Gün batımı modüler yeni|YOK
+CHECK|409|İnfograf saatlik hava|canli=13|dusen=|konum=yok
+KISACHECK|409|İnfograf saatlik hava|saat=294,192-372,222|cevapsiz=139,446-272,478|dusen=|resim=116|semt=yok
+APPLECEV|409|İnfograf saatlik hava|VAR|yer 139,446|canli=13|Gün,Gün adı,Saat rakamları,Saat rakamları,sabit_hava,havakisa,havakisa,halka,halka,halka,Nabız,sabit_hava,cevapsiz
+CEVAPSIZ|409|İnfograf saatlik hava|YOK
+CHECK|410|İnfograf gün özeti|canli=15|dusen=|konum=kendi semti
+KISACHECK|410|İnfograf gün özeti|saat=294,205-372,235|cevapsiz=139,446-272,478|dusen=|resim=113|semt=canli
+APPLECEV|410|İnfograf gün özeti|VAR|yer 139,446|canli=15|Gün,Gün adı,Saat rakamları,Saat rakamları,Gün adı,Gün,Ay,havakisa,havakisa,sabit_konum,sabit_hava,Nabız,Adım,sabit_hava,cevapsiz
+CEVAPSIZ|410|İnfograf gün özeti|YOK
+CHECK|411|Çelik sade|canli=2|dusen=|konum=yok
+KISACHECK|411|Çelik sade|saat=YOK|cevapsiz=139,357-272,389|dusen=|resim=9|semt=yok
+APPLECEV|411|Çelik sade|VAR|yer 139,357|canli=2|Sabit resim,cevapsiz
+CEVAPSIZ|411|Çelik sade|YOK
+CHECK|412|Çelik bilgi|canli=12|dusen=|konum=kendi semti
+KISACHECK|412|Çelik bilgi|saat=165,403-246,434|cevapsiz=141,443-269,474|dusen=|resim=65|semt=canli
+APPLECEV|412|Çelik bilgi|VAR|yer 141,443|canli=12|Gün adı,Gün,Saat rakamları,Sabit resim,Saat rakamları,sabit_hava,sabit_hava,sabit_konum,havakisa,havakisa,havakisa,cevapsiz
+CEVAPSIZ|412|Çelik bilgi|YOK
+CHECK|413|Lacivert kronograf|canli=3|dusen=|konum=yok
+KISACHECK|413|Lacivert kronograf|saat=YOK|cevapsiz=144,447-266,477|dusen=|resim=20|semt=yok
+APPLECEV|413|Lacivert kronograf|VAR|yer 144,447|canli=3|halka,Sabit resim,cevapsiz
+CEVAPSIZ|413|Lacivert kronograf|YOK
+CHECK|414|Pusulalı modüler|canli=4|dusen=|konum=yok
+KISACHECK|414|Pusulalı modüler|saat=YOK|cevapsiz=139,424-272,456|dusen=|resim=26|semt=yok
+APPLECEV|414|Pusulalı modüler|VAR|yer 139,424|canli=4|Gün adı,Gün,Sabit resim,cevapsiz
+CEVAPSIZ|414|Pusulalı modüler|YOK
+CHECK|415|Köşe yazılı analog|canli=2|dusen=|konum=yok
+KISACHECK|415|Köşe yazılı analog|saat=YOK|cevapsiz=139,355-272,387|dusen=|resim=9|semt=yok
+APPLECEV|415|Köşe yazılı analog|VAR|yer 139,355|canli=2|Sabit resim,cevapsiz
+CEVAPSIZ|415|Köşe yazılı analog|YOK
+CHECK|416|Rakamlı yardımcı|canli=11|dusen=|konum=yok
+KISACHECK|416|Rakamlı yardımcı|saat=22,57-89,83|cevapsiz=147,444-263,473|dusen=|resim=60|semt=yok
+APPLECEV|416|Rakamlı yardımcı|VAR|yer 147,444|canli=11|sabit_hava,sabit_hava,havakisa,havakisa,havakisa,halka,Saat rakamları,Sabit resim,Saat rakamları,Sabit resim,cevapsiz
+CEVAPSIZ|416|Rakamlı yardımcı|YOK
+CHECK|417|Gerçek hava|canli=14|dusen=|konum=kendi semti
+KISACHECK|417|Gerçek hava|saat=166,313-244,343|cevapsiz=141,345-269,376|dusen=|resim=72|semt=canli
+APPLECEV|417|Gerçek hava|VAR|yer 141,345|canli=14|Saat rakamları,Sabit resim,Saat rakamları,Sabit resim,halka,Pil,Öğe 5/181,sabit_konum,sabit_hava,sabit_hava,sabit_hava,havakisa,havakisa,cevapsiz
+CEVAPSIZ|417|Gerçek hava|YOK
+CHECK|418|Sade yardımcı|canli=11|dusen=|konum=yok
+KISACHECK|418|Sade yardımcı|saat=22,57-89,83|cevapsiz=147,444-263,473|dusen=|resim=60|semt=yok
+APPLECEV|418|Sade yardımcı|VAR|yer 147,444|canli=11|sabit_hava,sabit_hava,havakisa,havakisa,havakisa,halka,Saat rakamları,Sabit resim,Saat rakamları,Sabit resim,cevapsiz
+CEVAPSIZ|418|Sade yardımcı|YOK
+CHECK|419|Hareket denemesi|canli=8|dusen=|konum=yok
+KISACHECK|419|Hareket denemesi|saat=YOK|cevapsiz=YOK|dusen=|resim=76|semt=canli
+TASMA|419|Hareket denemesi|küçüldü Öğe 6/14 660x60; küçüldü Öğe 6/14 660x80
+CEVAPSIZ|419|Hareket denemesi|YOK
+CHECK|420|Hareketli hava|canli=12|dusen=|konum=kendi semti
+KISACHECK|420|Hareketli hava|saat=166,313-244,343|cevapsiz=141,345-269,376|dusen=|resim=82|semt=canli
+APPLECEV|420|Hareketli hava|VAR|yer 141,345|canli=12|bulut,Saat rakamları,Saat rakamları,halka,Pil,Öğe 5/181,sabit_konum,sabit_hava,sabit_hava,havakisa,havakisa,cevapsiz
+CEVAPSIZ|420|Hareketli hava|YOK
+CHECK|421|Güneş yolu|canli=4|dusen=|konum=yok
+KISACHECK|421|Güneş yolu|saat=YOK|cevapsiz=141,371-269,402|dusen=|resim=16|semt=yok
+APPLECEV|421|Güneş yolu|VAR|yer 141,371|canli=4|Saat rakamları,Sabit resim,Saat rakamları,cevapsiz
+CEVAPSIZ|421|Güneş yolu|YOK
+CHECK|422|Modüler sade hava|canli=13|dusen=|konum=kendi semti
+KISACHECK|422|Modüler sade hava|saat=34,298-108,327|cevapsiz=141,455-269,486|dusen=|resim=65|semt=canli
+APPLECEV|422|Modüler sade hava|VAR|yer 141,455|canli=13|Gün adı,Gün,Saat rakamları,Sabit resim,Saat rakamları,sabit_konum,sabit_hava,sabit_hava,sabit_hava,havakisa,havakisa,havakisa,cevapsiz
+CEVAPSIZ|422|Modüler sade hava|YOK
+CHECK|423|Gökyüzü hava|canli=14|dusen=|konum=kendi semti
+KISACHECK|423|Gökyüzü hava|saat=166,313-244,343|cevapsiz=141,345-269,376|dusen=|resim=72|semt=canli
+APPLECEV|423|Gökyüzü hava|VAR|yer 141,345|canli=14|Saat rakamları,Sabit resim,Saat rakamları,Sabit resim,halka,Pil,Öğe 5/181,sabit_konum,sabit_hava,sabit_hava,sabit_hava,havakisa,havakisa,cevapsiz
+CEVAPSIZ|423|Gökyüzü hava|YOK
+CHECK|424|Gökyüzü hava sabit|canli=14|dusen=|konum=kendi semti
+KISACHECK|424|Gökyüzü hava sabit|saat=166,313-244,343|cevapsiz=141,345-269,376|dusen=|resim=72|semt=canli
+APPLECEV|424|Gökyüzü hava sabit|VAR|yer 141,345|canli=14|Saat rakamları,Sabit resim,Saat rakamları,Sabit resim,halka,Pil,Öğe 5/181,sabit_konum,sabit_hava,sabit_hava,sabit_hava,havakisa,havakisa,cevapsiz
+CEVAPSIZ|424|Gökyüzü hava sabit|YOK
+CHECK|425|Gökyüzü hava 2|canli=14|dusen=|konum=kendi semti
+KISACHECK|425|Gökyüzü hava 2|saat=166,313-244,343|cevapsiz=141,345-269,376|dusen=|resim=72|semt=canli
+APPLECEV|425|Gökyüzü hava 2|VAR|yer 141,345|canli=14|Saat rakamları,Sabit resim,Saat rakamları,Sabit resim,halka,Pil,Öğe 5/181,sabit_konum,sabit_hava,sabit_hava,sabit_hava,havakisa,havakisa,cevapsiz
+CEVAPSIZ|425|Gökyüzü hava 2|YOK
+CHECK|426|Gökyüzü hava 2 sabit|canli=14|dusen=|konum=kendi semti
+KISACHECK|426|Gökyüzü hava 2 sabit|saat=166,313-244,343|cevapsiz=141,345-269,376|dusen=|resim=72|semt=canli
+APPLECEV|426|Gökyüzü hava 2 sabit|VAR|yer 141,345|canli=14|Saat rakamları,Sabit resim,Saat rakamları,Sabit resim,halka,Pil,Öğe 5/181,sabit_konum,sabit_hava,sabit_hava,sabit_hava,havakisa,havakisa,cevapsiz
+CEVAPSIZ|426|Gökyüzü hava 2 sabit|YOK
+CHECK|427|Modüler tahmin|canli=15|dusen=|konum=kendi semti
+KISACHECK|427|Modüler tahmin|saat=313,188-380,214|cevapsiz=144,339-266,369|dusen=|resim=97|semt=canli
+APPLECEV|427|Modüler tahmin|VAR|yer 144,339|canli=15|halka,halka,halka,Gün,Gün adı,Saat rakamları,Sabit resim,Saat rakamları,sabit_konum,sabit_hava,sabit_hava,havakisa,havakisa,havakisa,cevapsiz
+CEVAPSIZ|427|Modüler tahmin|YOK
+CHECK|428|Harita Pro|canli=15|dusen=|konum=kendi semti
+KISACHECK|428|Harita Pro|saat=176,466-234,491|cevapsiz=144,157-266,187|dusen=|resim=72|semt=canli
+APPLECEV|428|Harita Pro|VAR|yer 144,157|canli=15|Saat rakamları,Sabit resim,Saat rakamları,Sabit resim,sabit_hava,sabit_hava,Öğe 5/181,Öğe 5/54,Pil,Sabit resim,sabit_konum,havakisa,havakisa,havakisa,cevapsiz
+CEVAPSIZ|428|Harita Pro|YOK
+CHECK|429|Hava ekranı|canli=13|dusen=|konum=kendi semti
+KISACHECK|429|Hava ekranı|saat=291,242-378,275|cevapsiz=257,124-322,154|dusen=|resim=71|semt=canli
+APPLECEV|429|Hava ekranı|VAR||canli=13|Saat rakamları,Sabit resim,Saat rakamları,Öğe 5/54,Pil,cevapsiz,Öğe 5/181,sabit_konum,sabit_hava,sabit_hava,sabit_hava,havakisa,havakisa
+CEVAPSIZ|429|Hava ekranı|YOK
+CHECK|430|Deneme: gündüz güneşli|canli=12|dusen=|konum=kendi semti
+KISACHECK|430|Deneme: gündüz güneşli|saat=291,242-378,275|cevapsiz=257,124-322,154|dusen=|resim=70|semt=canli
+APPLECEV|430|Deneme: gündüz güneşli|VAR||canli=12|Saat rakamları,Sabit resim,Saat rakamları,Öğe 5/54,Pil,cevapsiz,Öğe 5/181,sabit_konum,sabit_hava,sabit_hava,havakisa,havakisa
+CEVAPSIZ|430|Deneme: gündüz güneşli|YOK
+CHECK|431|Deneme: gündüz parçalı|canli=12|dusen=|konum=kendi semti
+KISACHECK|431|Deneme: gündüz parçalı|saat=291,242-378,275|cevapsiz=257,124-322,154|dusen=|resim=70|semt=canli
+APPLECEV|431|Deneme: gündüz parçalı|VAR||canli=12|Saat rakamları,Sabit resim,Saat rakamları,Öğe 5/54,Pil,cevapsiz,Öğe 5/181,sabit_konum,sabit_hava,sabit_hava,havakisa,havakisa
+CEVAPSIZ|431|Deneme: gündüz parçalı|YOK
+CHECK|432|Deneme: gündüz bulutlu|canli=12|dusen=|konum=kendi semti
+KISACHECK|432|Deneme: gündüz bulutlu|saat=291,242-378,275|cevapsiz=257,124-322,154|dusen=|resim=70|semt=canli
+APPLECEV|432|Deneme: gündüz bulutlu|VAR||canli=12|Saat rakamları,Sabit resim,Saat rakamları,Öğe 5/54,Pil,cevapsiz,Öğe 5/181,sabit_konum,sabit_hava,sabit_hava,havakisa,havakisa
+CEVAPSIZ|432|Deneme: gündüz bulutlu|YOK
+CHECK|433|Deneme: gündüz yağmurlu|canli=12|dusen=|konum=kendi semti
+KISACHECK|433|Deneme: gündüz yağmurlu|saat=291,242-378,275|cevapsiz=257,124-322,154|dusen=|resim=70|semt=canli
+APPLECEV|433|Deneme: gündüz yağmurlu|VAR||canli=12|Saat rakamları,Sabit resim,Saat rakamları,Öğe 5/54,Pil,cevapsiz,Öğe 5/181,sabit_konum,sabit_hava,sabit_hava,havakisa,havakisa
+CEVAPSIZ|433|Deneme: gündüz yağmurlu|YOK
+CHECK|434|Deneme: akşam açık|canli=12|dusen=|konum=kendi semti
+KISACHECK|434|Deneme: akşam açık|saat=291,242-378,275|cevapsiz=237,168-302,198|dusen=|resim=70|semt=canli
+APPLECEV|434|Deneme: akşam açık|VAR||canli=12|Saat rakamları,Sabit resim,Saat rakamları,Öğe 5/54,Pil,cevapsiz,Öğe 5/181,sabit_konum,sabit_hava,sabit_hava,havakisa,havakisa
+CEVAPSIZ|434|Deneme: akşam açık|YOK
+CHECK|435|Deneme: akşam parçalı|canli=12|dusen=|konum=kendi semti
+KISACHECK|435|Deneme: akşam parçalı|saat=291,242-378,275|cevapsiz=321,64-386,94|dusen=|resim=70|semt=canli
+APPLECEV|435|Deneme: akşam parçalı|VAR||canli=12|Saat rakamları,Sabit resim,Saat rakamları,Öğe 5/54,Pil,cevapsiz,Öğe 5/181,sabit_konum,sabit_hava,sabit_hava,havakisa,havakisa
+CEVAPSIZ|435|Deneme: akşam parçalı|YOK
+CHECK|436|Deneme: gece açık|canli=12|dusen=|konum=kendi semti
+KISACHECK|436|Deneme: gece açık|saat=291,242-378,275|cevapsiz=237,168-302,198|dusen=|resim=70|semt=canli
+APPLECEV|436|Deneme: gece açık|VAR||canli=12|Saat rakamları,Sabit resim,Saat rakamları,Öğe 5/54,Pil,cevapsiz,Öğe 5/181,sabit_konum,sabit_hava,sabit_hava,havakisa,havakisa
+CEVAPSIZ|436|Deneme: gece açık|YOK
+CHECK|437|Deneme: gece parçalı|canli=12|dusen=|konum=kendi semti
+KISACHECK|437|Deneme: gece parçalı|saat=291,242-378,275|cevapsiz=321,64-386,94|dusen=|resim=70|semt=canli
+APPLECEV|437|Deneme: gece parçalı|VAR||canli=12|Saat rakamları,Sabit resim,Saat rakamları,Öğe 5/54,Pil,cevapsiz,Öğe 5/181,sabit_konum,sabit_hava,sabit_hava,havakisa,havakisa
+CEVAPSIZ|437|Deneme: gece parçalı|YOK
+CHECK|438|Deneme: gece bulutlu|canli=12|dusen=|konum=kendi semti
+KISACHECK|438|Deneme: gece bulutlu|saat=291,242-378,275|cevapsiz=257,124-322,154|dusen=|resim=70|semt=canli
+APPLECEV|438|Deneme: gece bulutlu|VAR||canli=12|Saat rakamları,Sabit resim,Saat rakamları,Öğe 5/54,Pil,cevapsiz,Öğe 5/181,sabit_konum,sabit_hava,sabit_hava,havakisa,havakisa
+CEVAPSIZ|438|Deneme: gece bulutlu|YOK
+CHECK|439|Sade gökyüzü|canli=15|dusen=|konum=kendi semti
+KISACHECK|439|Sade gökyüzü|saat=248,419-339,453|cevapsiz=273,104-338,134|dusen=|resim=100|semt=canli
+APPLECEV|439|Sade gökyüzü|VAR||canli=15|Saat rakamları,Saat rakamları,Öğe 5/54,Pil,cevapsiz,Öğe 5/181,sabit_konum,sabit_hava,sabit_hava,sabit_hava,Gün adı,Gün,Ay,havakisa,havakisa
+CEVAPSIZ|439|Sade gökyüzü|YOK
+CHECK|440|Sade: gündüz güneşli|canli=14|dusen=|konum=kendi semti
+KISACHECK|440|Sade: gündüz güneşli|saat=248,419-339,453|cevapsiz=229,124-294,154|dusen=|resim=99|semt=canli
+APPLECEV|440|Sade: gündüz güneşli|VAR||canli=14|Saat rakamları,Saat rakamları,Öğe 5/54,Pil,cevapsiz,Öğe 5/181,sabit_konum,sabit_hava,sabit_hava,Gün adı,Gün,Ay,havakisa,havakisa
+CEVAPSIZ|440|Sade: gündüz güneşli|YOK
+CHECK|441|Sade: gündüz parçalı|canli=14|dusen=|konum=kendi semti
+KISACHECK|441|Sade: gündüz parçalı|saat=248,419-339,453|cevapsiz=273,104-338,134|dusen=|resim=99|semt=canli
+APPLECEV|441|Sade: gündüz parçalı|VAR||canli=14|Saat rakamları,Saat rakamları,Öğe 5/54,Pil,cevapsiz,Öğe 5/181,sabit_konum,sabit_hava,sabit_hava,Gün adı,Gün,Ay,havakisa,havakisa
+CEVAPSIZ|441|Sade: gündüz parçalı|YOK
+CHECK|442|Sade: gündüz bulutlu|canli=14|dusen=|konum=kendi semti
+KISACHECK|442|Sade: gündüz bulutlu|saat=248,419-339,453|cevapsiz=229,124-294,154|dusen=|resim=99|semt=canli
+APPLECEV|442|Sade: gündüz bulutlu|VAR||canli=14|Saat rakamları,Saat rakamları,Öğe 5/54,Pil,cevapsiz,Öğe 5/181,sabit_konum,sabit_hava,sabit_hava,Gün adı,Gün,Ay,havakisa,havakisa
+CEVAPSIZ|442|Sade: gündüz bulutlu|YOK
+CHECK|443|Sade: gündüz yağmurlu|canli=14|dusen=|konum=kendi semti
+KISACHECK|443|Sade: gündüz yağmurlu|saat=248,419-339,453|cevapsiz=229,124-294,154|dusen=|resim=99|semt=canli
+APPLECEV|443|Sade: gündüz yağmurlu|VAR||canli=14|Saat rakamları,Saat rakamları,Öğe 5/54,Pil,cevapsiz,Öğe 5/181,sabit_konum,sabit_hava,sabit_hava,Gün adı,Gün,Ay,havakisa,havakisa
+CEVAPSIZ|443|Sade: gündüz yağmurlu|YOK
+CHECK|444|Sade: akşam açık|canli=14|dusen=|konum=kendi semti
+KISACHECK|444|Sade: akşam açık|saat=248,419-339,453|cevapsiz=229,124-294,154|dusen=|resim=99|semt=canli
+APPLECEV|444|Sade: akşam açık|VAR||canli=14|Saat rakamları,Saat rakamları,Öğe 5/54,Pil,cevapsiz,Öğe 5/181,sabit_konum,sabit_hava,sabit_hava,Gün adı,Gün,Ay,havakisa,havakisa
+CEVAPSIZ|444|Sade: akşam açık|YOK
+CHECK|445|Sade: akşam parçalı|canli=14|dusen=|konum=kendi semti
+KISACHECK|445|Sade: akşam parçalı|saat=248,419-339,453|cevapsiz=321,64-386,94|dusen=|resim=99|semt=canli
+APPLECEV|445|Sade: akşam parçalı|VAR||canli=14|Saat rakamları,Saat rakamları,Öğe 5/54,Pil,cevapsiz,Öğe 5/181,sabit_konum,sabit_hava,sabit_hava,Gün adı,Gün,Ay,havakisa,havakisa
+CEVAPSIZ|445|Sade: akşam parçalı|YOK
+CHECK|446|Sade: gece açık|canli=14|dusen=|konum=kendi semti
+KISACHECK|446|Sade: gece açık|saat=248,419-339,453|cevapsiz=229,124-294,154|dusen=|resim=99|semt=canli
+APPLECEV|446|Sade: gece açık|VAR||canli=14|Saat rakamları,Saat rakamları,Öğe 5/54,Pil,cevapsiz,Öğe 5/181,sabit_konum,sabit_hava,sabit_hava,Gün adı,Gün,Ay,havakisa,havakisa
+CEVAPSIZ|446|Sade: gece açık|YOK
+CHECK|447|Sade: gece parçalı|canli=14|dusen=|konum=kendi semti
+KISACHECK|447|Sade: gece parçalı|saat=248,419-339,453|cevapsiz=229,124-294,154|dusen=|resim=99|semt=canli
+APPLECEV|447|Sade: gece parçalı|VAR||canli=14|Saat rakamları,Saat rakamları,Öğe 5/54,Pil,cevapsiz,Öğe 5/181,sabit_konum,sabit_hava,sabit_hava,Gün adı,Gün,Ay,havakisa,havakisa
+CEVAPSIZ|447|Sade: gece parçalı|YOK
+CHECK|448|Sade: gece bulutlu|canli=14|dusen=|konum=kendi semti
+KISACHECK|448|Sade: gece bulutlu|saat=248,419-339,453|cevapsiz=229,124-294,154|dusen=|resim=99|semt=canli
+APPLECEV|448|Sade: gece bulutlu|VAR||canli=14|Saat rakamları,Saat rakamları,Öğe 5/54,Pil,cevapsiz,Öğe 5/181,sabit_konum,sabit_hava,sabit_hava,Gün adı,Gün,Ay,havakisa,havakisa
+CEVAPSIZ|448|Sade: gece bulutlu|YOK
+CHECK|449|Gökyüzü hava 3|canli=14|dusen=|konum=kendi semti
+KISACHECK|449|Gökyüzü hava 3|saat=166,313-244,343|cevapsiz=141,345-269,376|dusen=|resim=72|semt=canli
+APPLECEV|449|Gökyüzü hava 3|VAR|yer 141,345|canli=14|Saat rakamları,Sabit resim,Saat rakamları,Sabit resim,halka,Pil,Öğe 5/181,sabit_konum,sabit_hava,sabit_hava,sabit_hava,havakisa,havakisa,cevapsiz
+CEVAPSIZ|449|Gökyüzü hava 3|YOK
+CHECK|450|Gökyüzü hava 3 sabit|canli=14|dusen=|konum=kendi semti
+KISACHECK|450|Gökyüzü hava 3 sabit|saat=166,313-244,343|cevapsiz=141,345-269,376|dusen=|resim=72|semt=canli
+APPLECEV|450|Gökyüzü hava 3 sabit|VAR|yer 141,345|canli=14|Saat rakamları,Sabit resim,Saat rakamları,Sabit resim,halka,Pil,Öğe 5/181,sabit_konum,sabit_hava,sabit_hava,sabit_hava,havakisa,havakisa,cevapsiz
+CEVAPSIZ|450|Gökyüzü hava 3 sabit|YOK
+CHECK|451|Gökyüzü hava 4|canli=15|dusen=|konum=kendi semti
+KISACHECK|451|Gökyüzü hava 4|saat=185,313-244,343|cevapsiz=139,346-272,378|dusen=|resim=92|semt=canli
+APPLECEV|451|Gökyüzü hava 4|VAR||canli=15|sabit_gok,sabit_gok,sabit_gok,sabit_gok,sabit_gokust,sabit_gokalt,sabit_gokyazi,halka,Saat rakamları,Saat rakamları,Pil,sabit_hava,havakisa,havakisa,cevapsiz
+CEVAPSIZ|451|Gökyüzü hava 4|YOK
+CHECK|452|Liquid Glass|canli=14|dusen=|konum=kendi semti
+KISACHECK|452|Liquid Glass|saat=280,329-367,362|cevapsiz=296,431-336,458|dusen=|resim=100|semt=canli
+APPLECEV|452|Liquid Glass|VAR||canli=14|havakisa,havakisa,sabit_konum,Öğe 5/181,Gün adı,Gün,Ay,Saat rakamları,Saat rakamları,sabit_hava,Öğe 5/54,Pil,Adım,cevapsiz
+CEVAPSIZ|452|Liquid Glass|YOK
+CHECK|453|Liquid Glass koyu|canli=14|dusen=|konum=kendi semti
+KISACHECK|453|Liquid Glass koyu|saat=280,329-367,362|cevapsiz=296,431-336,458|dusen=|resim=100|semt=canli
+APPLECEV|453|Liquid Glass koyu|VAR||canli=14|havakisa,havakisa,sabit_konum,Öğe 5/181,Gün adı,Gün,Ay,Saat rakamları,Saat rakamları,sabit_hava,Öğe 5/54,Pil,Adım,cevapsiz
+CEVAPSIZ|453|Liquid Glass koyu|YOK
+CHECK|454|Liquid Glass saatlik|canli=13|dusen=|konum=kendi semti
+KISACHECK|454|Liquid Glass saatlik|saat=166,441-244,471|cevapsiz=303,440-341,466|dusen=|resim=98|semt=canli
+APPLECEV|454|Liquid Glass saatlik|VAR||canli=13|sabit_konum,Öğe 5/181,Gün adı,Gün,Ay,Saat rakamları,Saat rakamları,Öğe 5/54,Pil,sabit_hava,havakisa,havakisa,cevapsiz
+CEVAPSIZ|454|Liquid Glass saatlik|YOK
+CHECK|455|Liquid Glass analog|canli=11|dusen=|konum=kendi semti
+KISACHECK|455|Liquid Glass analog|saat=163,300-248,332|cevapsiz=40,443-78,469|dusen=|resim=81|semt=canli
+APPLECEV|455|Liquid Glass analog|VAR||canli=11|havakisa,havakisa,Gün adı,Gün,sabit_hava,Öğe 5/54,Pil,cevapsiz,Öğe 5/181,sabit_konum,Sabit resim
+CEVAPSIZ|455|Liquid Glass analog|YOK
+CHECK|456|Liquid Glass ızgara|canli=12|dusen=|konum=kendi semti
+KISACHECK|456|Liquid Glass ızgara|saat=67,282-152,314|cevapsiz=82,399-136,432|dusen=|resim=105|semt=yok
+APPLECEV|456|Liquid Glass ızgara|VAR||canli=12|sabit_hava,havakisa,havakisa,Gün adı,Gün,Ay,Saat rakamları,Saat rakamları,Öğe 5/54,Pil,cevapsiz,Adım
+CEVAPSIZ|456|Liquid Glass ızgara|YOK
+CHECK|457|Liquid Glass yan panel|canli=14|dusen=|konum=kendi semti
+KISACHECK|457|Liquid Glass yan panel|saat=298,129-376,159|cevapsiz=317,287-357,314|dusen=|resim=109|semt=canli
+APPLECEV|457|Liquid Glass yan panel|VAR||canli=14|havakisa,havakisa,sabit_hava,Öğe 5/54,Pil,cevapsiz,Adım,Öğe 5/181,Gün adı,Gün,Ay,Saat rakamları,Saat rakamları,sabit_konum
+CEVAPSIZ|457|Liquid Glass yan panel|YOK
+CHECK|458|Liquid Glass pil halkası|canli=13|dusen=|konum=kendi semti
+KISACHECK|458|Liquid Glass pil halkası|saat=210,277-291,308|cevapsiz=YOK|dusen=|resim=118|semt=yok
+APPLECEV|458|Liquid Glass pil halkası|YOK|boş yer yok|canli=13|havakisa,havakisa,Öğe 5/54,Gün adı,Gün,Ay,Saat rakamları,Saat rakamları,Pil,sabit_hava,Nabız,Adım,Kalori
+CEVAPSIZ|458|Liquid Glass pil halkası|YOK
+CHECK|459|Liquid Glass büyük hava|canli=10|dusen=|konum=kendi semti
+KISACHECK|459|Liquid Glass büyük hava|saat=163,114-248,146|cevapsiz=139,438-272,470|dusen=|resim=70|semt=canli
+APPLECEV|459|Liquid Glass büyük hava|VAR|yer 139,438|canli=10|sabit_hava,havakisa,havakisa,Saat rakamları,Saat rakamları,Öğe 5/181,Öğe 5/54,Pil,sabit_konum,cevapsiz
+CEVAPSIZ|459|Liquid Glass büyük hava|YOK
+CHECK|460|Liquid Glass baloncuk|canli=14|dusen=|konum=kendi semti
+KISACHECK|460|Liquid Glass baloncuk|saat=130,317-211,348|cevapsiz=339,304-377,330|dusen=|resim=109|semt=canli
+APPLECEV|460|Liquid Glass baloncuk|VAR||canli=14|havakisa,havakisa,sabit_hava,Gün adı,Gün,Ay,Saat rakamları,Saat rakamları,sabit_konum,cevapsiz,Öğe 5/54,Pil,Adım,Öğe 5/181
+CEVAPSIZ|460|Liquid Glass baloncuk|YOK
+CHECK|461|Liquid Glass takvim|canli=10|dusen=|konum=kendi semti
+KISACHECK|461|Liquid Glass takvim|saat=175,443-253,473|cevapsiz=YOK|dusen=|resim=89|semt=yok
+APPLECEV|461|Liquid Glass takvim|YOK|boş yer yok|canli=10|sabit_hava,havakisa,havakisa,Gün adı,Gün,Ay,Saat rakamları,Saat rakamları,Öğe 5/54,Pil
+CEVAPSIZ|461|Liquid Glass takvim|YOK
+CHECK|462|Liquid Glass analog dijital|canli=11|dusen=|konum=kendi semti
+KISACHECK|462|Liquid Glass analog dijital|saat=166,446-244,476 ÇAKIŞMA:-/51,-/52|cevapsiz=YOK|dusen=|resim=93|semt=yok
+APPLECEV|462|Liquid Glass analog dijital|YOK|boş yer yok|canli=11|havakisa,havakisa,sabit_hava,Öğe 5/54,Pil,Saat rakamları,Saat rakamları,Gün adı,Gün,Ay,Sabit resim
+CEVAPSIZ|462|Liquid Glass analog dijital|YOK
+CHECK|463|Liquid Glass güneş yolu|canli=11|dusen=|konum=kendi semti
+KISACHECK|463|Liquid Glass güneş yolu|saat=165,341-246,372|cevapsiz=282,420-326,449|dusen=|resim=94|semt=yok
+APPLECEV|463|Liquid Glass güneş yolu|VAR||canli=11|havakisa,havakisa,sabit_hava,Gün adı,Gün,Ay,Saat rakamları,Saat rakamları,Öğe 5/54,Pil,cevapsiz
+CEVAPSIZ|463|Liquid Glass güneş yolu|YOK
+CHECK|464|Liquid Glass çapraz|canli=12|dusen=|konum=kendi semti
+KISACHECK|464|Liquid Glass çapraz|saat=290,85-364,114|cevapsiz=78,316-124,346|dusen=|resim=115|semt=yok
+APPLECEV|464|Liquid Glass çapraz|VAR||canli=12|sabit_hava,havakisa,havakisa,Saat rakamları,Saat rakamları,Öğe 5/54,Pil,Gün adı,Gün,Ay,cevapsiz,Adım
+CEVAPSIZ|464|Liquid Glass çapraz|YOK
+CHECK|465|Liquid Glass dört kutu|canli=10|dusen=|konum=kendi semti
+KISACHECK|465|Liquid Glass dört kutu|saat=92,447-166,476|cevapsiz=YOK|dusen=|resim=89|semt=yok
+APPLECEV|465|Liquid Glass dört kutu|YOK|boş yer yok|canli=10|sabit_hava,havakisa,havakisa,Saat rakamları,Saat rakamları,Gün adı,Gün,Ay,Öğe 5/54,Pil
+CEVAPSIZ|465|Liquid Glass dört kutu|YOK
+CHECK|466|Liquid Glass yağmur|canli=11|dusen=|konum=kendi semti
+KISACHECK|466|Liquid Glass yağmur|saat=254,379-339,411|cevapsiz=258,443-296,469|dusen=|resim=96|semt=yok
+APPLECEV|466|Liquid Glass yağmur|VAR||canli=11|sabit_hava,havakisa,havakisa,Gün adı,Gün,Ay,Saat rakamları,Saat rakamları,Öğe 5/54,Pil,cevapsiz
+CEVAPSIZ|466|Liquid Glass yağmur|YOK
+CHECK|467|Liquid Glass ay|canli=11|dusen=|konum=kendi semti
+KISACHECK|467|Liquid Glass ay|saat=81,418-162,449|cevapsiz=285,420-321,445|dusen=|resim=95|semt=yok
+APPLECEV|467|Liquid Glass ay|VAR||canli=11|sabit_hava,havakisa,havakisa,Saat rakamları,Saat rakamları,Gün adı,Gün,Ay,Öğe 5/54,Pil,cevapsiz
+CEVAPSIZ|467|Liquid Glass ay|YOK
+CHECK|468|Liquid Glass hafta|canli=9|dusen=|konum=kendi semti
+KISACHECK|468|Liquid Glass hafta|saat=284,368-365,399|cevapsiz=233,434-274,461|dusen=|resim=69|semt=yok
+APPLECEV|468|Liquid Glass hafta|VAR||canli=9|sabit_hava,havakisa,havakisa,Saat rakamları,Saat rakamları,Öğe 5/54,Pil,cevapsiz,Öğe 5/181
+CEVAPSIZ|468|Liquid Glass hafta|YOK
+CHECK|469|Liquid Glass büyük analog|canli=9|dusen=|konum=kendi semti
+KISACHECK|469|Liquid Glass büyük analog|saat=79,188-157,218|cevapsiz=YOK|dusen=|resim=83|semt=yok
+APPLECEV|469|Liquid Glass büyük analog|YOK|boş yer yok|canli=9|havakisa,havakisa,sabit_hava,Öğe 5/54,Pil,Gün adı,Gün,Ay,Sabit resim
+CEVAPSIZ|469|Liquid Glass büyük analog|YOK
+CHECK|470|Liquid Glass kapaklı|canli=12|dusen=|konum=kendi semti
+KISACHECK|470|Liquid Glass kapaklı|saat=272,345-357,377|cevapsiz=233,422-274,449|dusen=|resim=98|semt=yok
+APPLECEV|470|Liquid Glass kapaklı|VAR||canli=12|sabit_hava,havakisa,havakisa,Saat rakamları,Saat rakamları,Gün adı,Gün,Ay,Öğe 5/54,Pil,cevapsiz,Öğe 5/181
+CEVAPSIZ|470|Liquid Glass kapaklı|YOK
+CHECK|471|Liquid Glass gösterge|canli=12|dusen=|konum=kendi semti
+KISACHECK|471|Liquid Glass gösterge|saat=163,300-248,332|cevapsiz=305,434-345,461|dusen=|resim=105|semt=yok
+APPLECEV|471|Liquid Glass gösterge|VAR||canli=12|havakisa,havakisa,Öğe 5/54,Gün adı,Gün,Ay,Saat rakamları,Saat rakamları,Pil,sabit_hava,Adım,cevapsiz
+CEVAPSIZ|471|Liquid Glass gösterge|YOK
+CHECK|472|Liquid Glass vitray|canli=11|dusen=|konum=kendi semti
+KISACHECK|472|Liquid Glass vitray|saat=63,359-144,390|cevapsiz=316,338-359,366|dusen=|resim=95|semt=yok
+APPLECEV|472|Liquid Glass vitray|VAR||canli=11|sabit_hava,havakisa,havakisa,Saat rakamları,Saat rakamları,Gün adı,Gün,Ay,Öğe 5/54,Pil,cevapsiz
+CEVAPSIZ|472|Liquid Glass vitray|YOK
+CHECK|473|Liquid Glass hareket|canli=13|dusen=|konum=kendi semti
+KISACHECK|473|Liquid Glass hareket|saat=285,293-366,324|cevapsiz=YOK|dusen=|resim=118|semt=yok
+APPLECEV|473|Liquid Glass hareket|YOK|boş yer yok|canli=13|havakisa,havakisa,Gün adı,Gün,Ay,Saat rakamları,Saat rakamları,Adım,sabit_hava,Nabız,Kalori,Öğe 5/54,Pil
+CEVAPSIZ|473|Liquid Glass hareket|YOK
+CHECK|474|Liquid Glass iki hap|canli=11|dusen=|konum=kendi semti
+KISACHECK|474|Liquid Glass iki hap|saat=245,310-348,347|cevapsiz=YOK|dusen=|resim=101|semt=yok
+APPLECEV|474|Liquid Glass iki hap|YOK|boş yer yok|canli=11|sabit_hava,havakisa,havakisa,Saat rakamları,Saat rakamları,Gün adı,Gün,Ay,Öğe 5/54,Pil,Öğe 5/181
+CEVAPSIZ|474|Liquid Glass iki hap|YOK
+CHECK|475|Liquid Glass gökyüzü 3|canli=9|dusen=|konum=kendi semti
+KISACHECK|475|Liquid Glass gökyüzü 3|saat=163,325-248,357|cevapsiz=YOK|dusen=|resim=65|semt=canli
+APPLECEV|475|Liquid Glass gökyüzü 3|YOK|boş yer yok|canli=9|havakisa,havakisa,Öğe 5/54,Pil,Saat rakamları,Saat rakamları,sabit_konum,sabit_hava,Öğe 5/181
+CEVAPSIZ|475|Liquid Glass gökyüzü 3|YOK
+CHECK|476|Liquid Glass hava ekranı|canli=10|dusen=|konum=kendi semti
+KISACHECK|476|Liquid Glass hava ekranı|saat=298,255-372,284|cevapsiz=139,446-272,478|dusen=|resim=69|semt=canli
+APPLECEV|476|Liquid Glass hava ekranı|VAR|yer 139,446|canli=10|havakisa,havakisa,Saat rakamları,Saat rakamları,Öğe 5/181,Öğe 5/54,Pil,sabit_konum,sabit_hava,cevapsiz
+CEVAPSIZ|476|Liquid Glass hava ekranı|YOK
+CHECK|477|Liquid Glass sade gökyüzü|canli=13|dusen=|konum=kendi semti
+KISACHECK|477|Liquid Glass sade gökyüzü|saat=168,453-242,482 ÇAKIŞMA:-/51,-/52|cevapsiz=81,28-116,53|dusen=|resim=99|semt=canli
+APPLECEV|477|Liquid Glass sade gökyüzü|VAR||canli=13|havakisa,havakisa,cevapsiz,Öğe 5/181,Öğe 5/54,Pil,sabit_konum,sabit_hava,Saat rakamları,Saat rakamları,Gün adı,Gün,Ay
+CEVAPSIZ|477|Liquid Glass sade gökyüzü|YOK
+CHECK|478|Liquid Glass modüler tahmin|canli=13|dusen=|konum=kendi semti
+KISACHECK|478|Liquid Glass modüler tahmin|saat=290,210-364,239|cevapsiz=YOK|dusen=|resim=102|semt=canli
+APPLECEV|478|Liquid Glass modüler tahmin|YOK|boş yer yok|canli=13|havakisa,havakisa,halka,halka,halka,Gün adı,Gün,Saat rakamları,Saat rakamları,sabit_konum,Öğe 5/181,sabit_hava,Nabız
+CEVAPSIZ|478|Liquid Glass modüler tahmin|YOK
+CHECK|479|Liquid Glass hava dev simge|canli=9|dusen=|konum=kendi semti
+KISACHECK|479|Liquid Glass hava dev simge|saat=206,443-291,475|cevapsiz=YOK|dusen=|resim=65|semt=canli
+APPLECEV|479|Liquid Glass hava dev simge|YOK|boş yer yok|canli=9|havakisa,havakisa,Öğe 5/181,Saat rakamları,Saat rakamları,Öğe 5/54,Pil,sabit_hava,sabit_konum
+CEVAPSIZ|479|Liquid Glass hava dev simge|YOK
+CHECK|480|Turuncu saniye|canli=10|dusen=|konum=kendi semti
+KISACHECK|480|Turuncu saniye|saat=312,103-364,132|cevapsiz=YOK|dusen=|resim=72|semt=canli
+APPLECEV|480|Turuncu saniye|YOK||canli=10|Saat rakamları,Saat rakamları,sabit_hava,havakisa,havakisa,Gün adı,Ay,Gün,sabit_konum,Sabit resim
+CEVAPSIZ|480|Turuncu saniye|YOK
+CHECK|481|Krem hava|canli=13|dusen=|konum=kendi semti
+KISACHECK|481|Krem hava|saat=267,457-337,492|cevapsiz=YOK|dusen=|resim=98|semt=canli
+APPLECEV|481|Krem hava|YOK||canli=13|Gün adı,Gün,Öğe 5/239,Öğe 5/219,Öğe 5/54,sabit_konum,sabit_hava,sabit_hava,sabit_hava,Saat rakamları,Saat rakamları,havakisa,havakisa
+CEVAPSIZ|481|Krem hava|YOK
+CHECK|482|Ana ekran|canli=15|dusen=|konum=kendi semti
+KISACHECK|482|Ana ekran|saat=329,323-379,349|cevapsiz=71,395-101,425|dusen=|resim=106|semt=canli
+APPLECEV|482|Ana ekran|VAR||canli=15|Saat rakamları,Saat rakamları,Pil,Gün adı,Gün,Öğe 5/239,Öğe 5/54,sabit_hava,sabit_konum,Adım,havakisa,havakisa,Kalori,Nabız,cevapsiz
+CEVAPSIZ|482|Ana ekran|YOK
+CHECK|483|Sade gri|canli=15|dusen=|konum=kendi semti
+KISACHECK|483|Sade gri|saat=220,442-286,475|cevapsiz=YOK|dusen=|resim=121|semt=canli
+APPLECEV|483|Sade gri|YOK||canli=15|Öğe 5/54,Pil,sabit_yuzde,Saat rakamları,Saat rakamları,Gün adı,Ay,Gün,Öğe 5/239,Adım,Nabız,sabit_konum,sabit_hava,havakisa,havakisa
+CEVAPSIZ|483|Sade gri|YOK
+CHECK|484|Kalan gün|canli=3|dusen=|konum=kendi semti
+KISACHECK|484|Kalan gün|saat=YOK|cevapsiz=YOK|dusen=|resim=17|semt=yok
+APPLECEV|484|Kalan gün|YOK||canli=3|Saat rakamları,Saat rakamları,Gün adı
+CEVAPSIZ|484|Kalan gün|YOK
+CHECK|485|Canlı kartlar|canli=10|dusen=|konum=kendi semti
+KISACHECK|485|Canlı kartlar|saat=289,235-361,270|cevapsiz=48,371-82,400|dusen=|resim=62|semt=canli
+APPLECEV|485|Canlı kartlar|VAR||canli=10|Saat rakamları,Saat rakamları,Gün adı,sabit_konum,sabit_hava,havakisa,havakisa,cevapsiz,Adım,Pil
+CEVAPSIZ|485|Canlı kartlar|YOK
+CHECK|486|Kenar çizgili|canli=12|dusen=|konum=kendi semti
+KISACHECK|486|Kenar çizgili|saat=300,195-361,226|cevapsiz=YOK|dusen=|resim=89|semt=canli
+APPLECEV|486|Kenar çizgili|YOK||canli=12|Gün adı,Gün,sabit_hava,Saat rakamları,Saat rakamları,havakisa,havakisa,sabit_konum,Öğe 5/239,Öğe 5/219,Öğe 5/54,Nabız
+CEVAPSIZ|486|Kenar çizgili|YOK
+CHECK|487|Kırmızı gece|canli=7|dusen=|konum=kendi semti
+KISACHECK|487|Kırmızı gece|saat=307,304-366,334|cevapsiz=YOK|dusen=|resim=60|semt=yok
+APPLECEV|487|Kırmızı gece|YOK||canli=7|Öğe 5/239,Öğe 5/219,Öğe 5/54,Saat rakamları,Saat rakamları,havakisa,havakisa
+CEVAPSIZ|487|Kırmızı gece|YOK
+CHECK|488|Pusula halkası|canli=10|dusen=|konum=kendi semti
+KISACHECK|488|Pusula halkası|saat=186,441-247,472|cevapsiz=183,292-227,324|dusen=|resim=71|semt=canli
+APPLECEV|488|Pusula halkası|VAR||canli=10|sabit_konum,cevapsiz,sabit_hava,Nabız,Pil,Öğe 5/239,Öğe 5/219,Öğe 5/54,havakisa,havakisa
+CEVAPSIZ|488|Pusula halkası|YOK
+CHECK|489|Gece saati yeşil|canli=11|dusen=|konum=kendi semti
+KISACHECK|489|Gece saati yeşil|saat=218,440-284,473|cevapsiz=YOK|dusen=|resim=89|semt=canli
+APPLECEV|489|Gece saati yeşil|YOK||canli=11|Saat rakamları,Saat rakamları,Öğe 5/54,Pil,Gün adı,Gün,Ay,sabit_konum,sabit_hava,havakisa,havakisa
+CEVAPSIZ|489|Gece saati yeşil|YOK
+CHECK|490|Gece saati kırmızı|canli=11|dusen=|konum=kendi semti
+KISACHECK|490|Gece saati kırmızı|saat=218,440-284,473|cevapsiz=YOK|dusen=|resim=89|semt=canli
+APPLECEV|490|Gece saati kırmızı|YOK||canli=11|Saat rakamları,Saat rakamları,Öğe 5/54,Pil,Gün adı,Gün,Ay,sabit_konum,sabit_hava,havakisa,havakisa
+CEVAPSIZ|490|Gece saati kırmızı|YOK
+CHECK|491|Pamuk hava|canli=13|dusen=|konum=kendi semti
+KISACHECK|491|Pamuk hava|saat=330,399-384,427 ÇAKIŞMA:sabit_konum/21|cevapsiz=YOK|dusen=|resim=108|semt=canli
+APPLECEV|491|Pamuk hava|YOK||canli=13|sabit_pamuk,sabit_pamuk,Saat rakamları,Saat rakamları,sabit_hava,sabit_pamuk,Gün adı,Gün,Ay,sabit_konum,havakisa,havakisa,Pil
+CEVAPSIZ|491|Pamuk hava|YOK
+CHECK|492|Pamuk ve Arkadaşları|canli=11|dusen=|konum=kendi semti
+KISACHECK|492|Pamuk ve Arkadaşları|saat=YOK|cevapsiz=YOK|dusen=|resim=75|semt=canli
+APPLECEV|492|Pamuk ve Arkadaşları|YOK||canli=11|sabit_arkadas,sabit_arkadas,sabit_arkadas,sabit_arkadas,Saat rakamları,Saat rakamları,Gün adı,Gün,Ay,sabit_hava,sabit_konum
+CEVAPSIZ|492|Pamuk ve Arkadaşları|YOK
+CHECK|493|Çay bardağı|canli=11|dusen=|konum=kendi semti
+KISACHECK|493|Çay bardağı|saat=248,455-302,483|cevapsiz=YOK|dusen=|resim=89|semt=canli
+APPLECEV|493|Çay bardağı|YOK||canli=11|Öğe 5/54,Saat rakamları,Saat rakamları,Pil,sabit_hava,sabit_konum,Gün adı,Gün,Ay,havakisa,havakisa
+CEVAPSIZ|493|Çay bardağı|YOK
+CHECK|494|Büyüyen ağaç|canli=11|dusen=|konum=kendi semti
+KISACHECK|494|Büyüyen ağaç|saat=331,180-382,207 ÇAKIŞMA:-/52|cevapsiz=YOK|dusen=|resim=88|semt=canli
+APPLECEV|494|Büyüyen ağaç|YOK||canli=11|Öğe 5/239,Öğe 5/239,Saat rakamları,Saat rakamları,Adım,sabit_hava,sabit_konum,Gün adı,Gün,havakisa,havakisa
+CEVAPSIZ|494|Büyüyen ağaç|YOK
+CHECK|495|Akvaryum|canli=14|dusen=|konum=kendi semti
+KISACHECK|495|Akvaryum|saat=YOK|cevapsiz=YOK|dusen=|resim=85|semt=canli
+APPLECEV|495|Akvaryum|YOK||canli=14|sabit_su,sabit_su,sabit_su,sabit_su,sabit_yazi,sabit_yazi,Saat rakamları,Saat rakamları,sabit_konum,sabit_hava,Gün adı,Gün,Ay,Pil
+CEVAPSIZ|495|Akvaryum|YOK
+CHECK|496|Gezegen saati|canli=9|dusen=|konum=kendi semti
+KISACHECK|496|Gezegen saati|saat=332,456-384,483|cevapsiz=YOK|dusen=|resim=70|semt=canli
+APPLECEV|496|Gezegen saati|YOK||canli=9|Saat rakamları,Saat rakamları,Gün adı,Gün,Ay,sabit_konum,sabit_hava,havakisa,havakisa
+CEVAPSIZ|496|Gezegen saati|YOK
+CHECK|497|Tek ibreli saat|canli=10|dusen=|konum=kendi semti
+KISACHECK|497|Tek ibreli saat|saat=330,459-384,487|cevapsiz=YOK|dusen=|resim=79|semt=canli
+APPLECEV|497|Tek ibreli saat|YOK||canli=10|Saat rakamları,Saat rakamları,Gün adı,Gün,Ay,sabit_hava,Pil,sabit_konum,havakisa,havakisa
+CEVAPSIZ|497|Tek ibreli saat|YOK
+CHECK|498|Plak çalar|canli=7|dusen=|konum=kendi semti
+KISACHECK|498|Plak çalar|saat=YOK|cevapsiz=YOK|dusen=|resim=52|semt=canli
+APPLECEV|498|Plak çalar|YOK||canli=7|Saat rakamları,Saat rakamları,sabit_konum,sabit_hava,Gün adı,Gün,Ay
+CEVAPSIZ|498|Plak çalar|YOK
+CHECK|499|Kedi saati|canli=10|dusen=|konum=kendi semti
+KISACHECK|499|Kedi saati|saat=332,456-384,483|cevapsiz=YOK|dusen=|resim=60|semt=canli
+APPLECEV|499|Kedi saati|YOK||canli=10|Saat rakamları,Saat rakamları,Gün adı,Gün,sabit_konum,sabit_hava,havakisa,havakisa,sabit_kedi,sabit_kedi
+CEVAPSIZ|499|Kedi saati|YOK
+CHECK|500|Araba kartı|canli=11|dusen=|konum=kendi semti
+KISACHECK|500|Araba kartı|saat=300,430-352,457|cevapsiz=YOK|dusen=|resim=83|semt=canli
+APPLECEV|500|Araba kartı|YOK||canli=11|Saat rakamları,Saat rakamları,Gün adı,Gün,Ay,sabit_konum,sabit_hava,havakisa,havakisa,Öğe 5/54,Sabit resim
+CEVAPSIZ|500|Araba kartı|YOK
+CHECK|501|Turuncu saniye hava|canli=11|dusen=|konum=kendi semti
+KISACHECK|501|Turuncu saniye hava|saat=312,103-364,132|cevapsiz=YOK|dusen=|resim=82|semt=canli
+APPLECEV|501|Turuncu saniye hava|YOK||canli=11|Saat rakamları,Saat rakamları,sabit_hava,sabit_pamuk,havakisa,havakisa,Gün adı,Ay,Gün,sabit_konum,Sabit resim
+CEVAPSIZ|501|Turuncu saniye hava|YOK
+CHECK|502|Hava kartı dijital|canli=13|dusen=|konum=kendi semti
+KISACHECK|502|Hava kartı dijital|saat=138,452-199,483|cevapsiz=YOK|dusen=|resim=92|semt=canli
+APPLECEV|502|Hava kartı dijital|YOK||canli=13|Gün adı,Gün,Ay,Saat rakamları,Saat rakamları,sabit_konum,sabit_hava,sabit_pamuk,Adım,havakisa,havakisa,Pil,Sabit resim
+CEVAPSIZ|502|Hava kartı dijital|YOK
+CHECK|503|Gün batımı köyü|canli=3|dusen=|konum=kendi semti
+KISACHECK|503|Gün batımı köyü|saat=YOK|cevapsiz=YOK|dusen=|resim=11|semt=yok
+APPLECEV|503|Gün batımı köyü|YOK||canli=3|Saat rakamları,Saat rakamları,sabit_dag
+CEVAPSIZ|503|Gün batımı köyü|YOK
+CHECK|504|Uzun rakam|canli=5|dusen=|konum=kendi semti
+KISACHECK|504|Uzun rakam|saat=YOK|cevapsiz=YOK|dusen=|resim=39|semt=yok
+APPLECEV|504|Uzun rakam|YOK||canli=5|Gün adı,Gün,Ay,Saat rakamları,Saat rakamları
+CEVAPSIZ|504|Uzun rakam|YOK
+CHECK|505|Renkli şerit gün batımı|canli=11|dusen=|konum=kendi semti
+KISACHECK|505|Renkli şerit gün batımı|saat=YOK|cevapsiz=YOK|dusen=|resim=93|semt=yok
+APPLECEV|505|Renkli şerit gün batımı|YOK||canli=11|Saat rakamları,Saat rakamları,Gün adı,Gün,Ay,sabit_hava,sabit_hava,Pil,Nabız,Adım,Kalori
+CEVAPSIZ|505|Renkli şerit gün batımı|YOK
+CHECK|506|Renkli şerit canlı|canli=11|dusen=|konum=kendi semti
+KISACHECK|506|Renkli şerit canlı|saat=YOK|cevapsiz=YOK|dusen=|resim=93|semt=yok
+APPLECEV|506|Renkli şerit canlı|YOK||canli=11|Saat rakamları,Saat rakamları,Gün adı,Gün,Ay,sabit_hava,sabit_hava,Pil,Nabız,Adım,Kalori
+CEVAPSIZ|506|Renkli şerit canlı|YOK
+CHECK|507|Yapay zekâ kadranı|canli=9|dusen=|konum=kendi semti
+KISACHECK|507|Yapay zekâ kadranı|saat=112,83-178,117|cevapsiz=YOK|dusen=|resim=85|semt=yok
+APPLECEV|507|Yapay zekâ kadranı|YOK||canli=9|Saat rakamları,Saat rakamları,Gün,Ay,Gün adı,sabit_hava,havakisa,Öğe 5/54,Pil
+CEVAPSIZ|507|Yapay zekâ kadranı|YOK
+CHECK|508|Yapay zekâ gece gündüz|canli=14|dusen=|konum=kendi semti
+KISACHECK|508|Yapay zekâ gece gündüz|saat=113,87-178,113|cevapsiz=YOK|dusen=|resim=82|semt=canli
+APPLECEV|508|Yapay zekâ gece gündüz|YOK||canli=14|sabit_gece,sabit_gece,sabit_gece,sabit_gece,Saat rakamları,Saat rakamları,Gün,Ay,Gün adı,sabit_hava,havakisa,havakisa,Öğe 5/54,Pil
+CEVAPSIZ|508|Yapay zekâ gece gündüz|YOK
+CHECK|509|Yükselti çizgileri|canli=10|dusen=|konum=kendi semti
+KISACHECK|509|Yükselti çizgileri|saat=307,187-376,214|cevapsiz=YOK|dusen=|resim=56|semt=yok
+APPLECEV|509|Yükselti çizgileri|YOK||canli=10|Saat rakamları,Saat rakamları,Pil,Öğe 5/54,Gün,Gün adı,sabit_hava,sabit_hava,havakisa,havakisa
+CEVAPSIZ|509|Yükselti çizgileri|YOK
+CHECK|510|Gece dağı|canli=10|dusen=|konum=kendi semti
+KISACHECK|510|Gece dağı|saat=311,201-380,228|cevapsiz=YOK|dusen=|resim=67|semt=canli
+APPLECEV|510|Gece dağı|YOK||canli=10|Saat rakamları,Saat rakamları,Öğe 5/54,Pil,Gün,Gün adı,sabit_hava,Öğe 6/21,havakisa,havakisa
+CEVAPSIZ|510|Gece dağı|YOK
+CHECK|511|Saatlik yağmur|canli=7|dusen=|konum=kendi semti
+KISACHECK|511|Saatlik yağmur|saat=174,401-236,426|cevapsiz=YOK|dusen=|resim=48|semt=yok
+APPLECEV|511|Saatlik yağmur|YOK||canli=7|Saat rakamları,Saat rakamları,sabit_hava,havakisa,havakisa,sabit_halka,Pil
+CEVAPSIZ|511|Saatlik yağmur|YOK
+CHECK|512|Hava çemberi|canli=8|dusen=|konum=kendi semti
+KISACHECK|512|Hava çemberi|saat=188,343-242,366|cevapsiz=YOK|dusen=|resim=51|semt=canli
+APPLECEV|512|Hava çemberi|YOK||canli=8|Öğe 5/181,Pil,Saat rakamları,Saat rakamları,sabit_konum,sabit_hava,havakisa,havakisa
+CEVAPSIZ|512|Hava çemberi|YOK
+CHECK|513|Aslan|canli=14|dusen=|konum=kendi semti
+KISACHECK|513|Aslan|saat=313,462-372,489|cevapsiz=YOK|dusen=|resim=80|semt=canli
+APPLECEV|513|Aslan|YOK||canli=14|Öğe 6/21,sabit_hava,Saat rakamları,Saat rakamları,Ay,Gün,Gün adı,Nabız,Adım,Kalori,Öğe 5/181,Pil,havakisa,havakisa
+CEVAPSIZ|513|Aslan|YOK
+CHECK|514|Sade siyah|canli=12|dusen=|konum=kendi semti
+KISACHECK|514|Sade siyah|saat=63,110-128,136|cevapsiz=YOK|dusen=|resim=79|semt=canli
+APPLECEV|514|Sade siyah|YOK||canli=12|Öğe 6/21,sabit_hava,havakisa,havakisa,Öğe 5/181,Öğe 5/54,Gün,Gün adı,Saat rakamları,Saat rakamları,Nabız,Pil
+CEVAPSIZ|514|Sade siyah|YOK
+CHECK|515|Yazılı analog|canli=0|dusen=|konum=kendi semti
+KISACHECK|515|Yazılı analog|saat=YOK|cevapsiz=YOK|dusen=|resim=3|semt=yok
+APPLECEV|515|Yazılı analog|YOK||canli=0|
+CEVAPSIZ|515|Yazılı analog|YOK
+CHECK|516|Tek rakam|canli=1|dusen=|konum=kendi semti
+KISACHECK|516|Tek rakam|saat=YOK|cevapsiz=YOK|dusen=|resim=13|semt=yok
+APPLECEV|516|Tek rakam|YOK||canli=1|Saat rakamları
+CEVAPSIZ|516|Tek rakam|YOK
+CHECK|517|Sade ibre|canli=1|dusen=|konum=kendi semti
+KISACHECK|517|Sade ibre|saat=YOK|cevapsiz=YOK|dusen=|resim=14|semt=yok
+APPLECEV|517|Sade ibre|YOK||canli=1|Öğe 5/54
+CEVAPSIZ|517|Sade ibre|YOK
+CHECK|518|Nabız halkası|canli=8|dusen=|konum=kendi semti
+KISACHECK|518|Nabız halkası|saat=YOK|cevapsiz=YOK|dusen=|resim=60|semt=yok
+APPLECEV|518|Nabız halkası|YOK||canli=8|Saat rakamları,Saat rakamları,Öğe 6/19,Öğe 6/18,Nabız,Öğe 6/26,Adım,Pil
+CEVAPSIZ|518|Nabız halkası|YOK
+CHECK|519|Günüm halkası|canli=4|dusen=|konum=kendi semti
+KISACHECK|519|Günüm halkası|saat=YOK|cevapsiz=YOK|dusen=|resim=30|semt=yok
+APPLECEV|519|Günüm halkası|YOK||canli=4|Saat rakamları,Saat rakamları,Nabız,Adım
+CEVAPSIZ|519|Günüm halkası|YOK
+CHECK|520|Oksijen halkası|canli=2|dusen=|konum=kendi semti
+KISACHECK|520|Oksijen halkası|saat=YOK|cevapsiz=YOK|dusen=|resim=10|semt=yok
+APPLECEV|520|Oksijen halkası|YOK||canli=2|Saat rakamları,Saat rakamları
+CEVAPSIZ|520|Oksijen halkası|YOK
+CHECK|521|Uyku halkası|canli=2|dusen=|konum=kendi semti
+KISACHECK|521|Uyku halkası|saat=YOK|cevapsiz=YOK|dusen=|resim=10|semt=yok
+APPLECEV|521|Uyku halkası|YOK||canli=2|Saat rakamları,Saat rakamları
+CEVAPSIZ|521|Uyku halkası|YOK
+BOYUT|gercek|acik_gunduz|301835|yumuşak küçültme 5
+BOYUT|gercek|acik_gece|329068|yumuşak küçültme 10
+BOYUT|gercek|parcali_gunduz|371673|renk azaltıldı
+BULUT|gercek|parcali_gunduz|kind=6 x=410 y=104 dw=205 n=10 w=205 h=140 sample=13 ortAlfa=29 dolu=19288
+BOYUT|gercek|parcali_gece|363393|yumuşak küçültme 13
+BULUT|gercek|parcali_gece|kind=6 x=410 y=104 dw=205 n=10 w=205 h=140 sample=13 ortAlfa=29 dolu=19288
+BOYUT|gercek|bulutlu|368243|yumuşak küçültme 13
+BULUT|gercek|bulutlu|kind=6 x=410 y=104 dw=205 n=10 w=205 h=140 sample=13 ortAlfa=29 dolu=19288
+BOYUT|gercek|sisli|369745|yumuşak küçültme 13
+BULUT|gercek|sisli|kind=6 x=410 y=104 dw=205 n=10 w=205 h=140 sample=13 ortAlfa=29 dolu=19288
+BOYUT|gercek|yagmurlu|344280|yumuşak küçültme 13
+BULUT|gercek|yagmurlu|kind=6 x=410 y=110 dw=205 n=10 w=205 h=220 sample=14 ortAlfa=3 dolu=1183
+BOYUT|gercek|karli|348580|yumuşak küçültme 8
+BULUT|gercek|karli|kind=6 x=410 y=110 dw=205 n=10 w=205 h=220 sample=14 ortAlfa=2 dolu=1144
+BOYUT|gercek|firtina|318921|yumuşak küçültme 5
+BULUT|gercek|firtina|kind=6 x=410 y=110 dw=205 n=10 w=205 h=220 sample=14 ortAlfa=3 dolu=1183
+BOYUT|gok|acik_gunduz|262048|yumuşak küçültme 5
+BOYUT|gok|acik_gece|324322|yumuşak küçültme 10
+BOYUT|gok|parcali_gunduz|341537|yumuşak küçültme 5
+BOYUT|gok|parcali_gece|352596|
+BOYUT|gok|bulutlu|258805|yumuşak küçültme 5
+BOYUT|gok|sisli|326565|yumuşak küçültme 5
+BOYUT|gok|yagmurlu|267794|yumuşak küçültme 5
+BULUT|gok|yagmurlu|kind=6 x=410 y=110 dw=205 n=10 w=205 h=220 sample=14 ortAlfa=3 dolu=1183
+BOYUT|gok|karli|350662|
+BULUT|gok|karli|kind=6 x=410 y=110 dw=205 n=10 w=205 h=220 sample=14 ortAlfa=2 dolu=1144
+BOYUT|gok|firtina|296692|yumuşak küçültme 5
+BULUT|gok|firtina|kind=6 x=410 y=110 dw=205 n=10 w=205 h=220 sample=14 ortAlfa=3 dolu=1183
+BOYUT|gok|bulutlu_gece|338072|
+BOYUT|gok|gunesli|349621|yumuşak küçültme 1
+BOYUT|gok|alacakaranlik|346526|yumuşak küçültme 1
+BOYUT|goks|acik_gunduz|262048|yumuşak küçültme 5
+BOYUT|goks|acik_gece|324322|yumuşak küçültme 10
+BOYUT|goks|parcali_gunduz|341537|yumuşak küçültme 5
+BOYUT|goks|parcali_gece|352596|
+BOYUT|goks|bulutlu|258805|yumuşak küçültme 5
+BOYUT|goks|sisli|326565|yumuşak küçültme 5
+BOYUT|goks|yagmurlu|334231|yumuşak küçültme 1
+BOYUT|goks|karli|326224|
+BOYUT|goks|firtina|340924|yumuşak küçültme 1
+BOYUT|goks|bulutlu_gece|338072|
+BOYUT|goks|gunesli|349621|yumuşak küçültme 1
+BOYUT|goks|alacakaranlik|346526|yumuşak küçültme 1
+BOYUT|gok2|acik_gunduz|262048|yumuşak küçültme 5
+BOYUT|gok2|acik_gece|324322|yumuşak küçültme 10
+BOYUT|gok2|parcali_gunduz|341537|yumuşak küçültme 5
+BOYUT|gok2|parcali_gece|239649|yumuşak küçültme 5
+BOYUT|gok2|bulutlu|258805|yumuşak küçültme 5
+BOYUT|gok2|sisli|326565|yumuşak küçültme 5
+BOYUT|gok2|yagmurlu|267794|yumuşak küçültme 5
+BULUT|gok2|yagmurlu|kind=6 x=410 y=110 dw=205 n=10 w=205 h=220 sample=14 ortAlfa=3 dolu=1183
+BOYUT|gok2|karli|350662|
+BULUT|gok2|karli|kind=6 x=410 y=110 dw=205 n=10 w=205 h=220 sample=14 ortAlfa=2 dolu=1144
+BOYUT|gok2|firtina|296692|yumuşak küçültme 5
+BULUT|gok2|firtina|kind=6 x=410 y=110 dw=205 n=10 w=205 h=220 sample=14 ortAlfa=3 dolu=1183
+BOYUT|gok2|bulutlu_gece|247899|yumuşak küçültme 5
+BOYUT|gok2|gunesli|349621|yumuşak küçültme 1
+BOYUT|gok2|alacakaranlik|346526|yumuşak küçültme 1
+BOYUT|uyari|pil|66719|4 öğe
+GIZLI|uyari|damga=false|öğe=13|var=false|resim=74|bayt=235554|düşen=|6/12/- 4/0/- 6/13/- 5/54/- 6/9/- 6/20/cevapsiz 5/181/- 6/21/sabit_konum 6/4/sabit_hava 4/0/sabit_hava 4/0/sabit_hava 5/248/havakisa 5/248/havakisa
+PARCA|false|68,51|[41, 42, 42, 42, 42, 42, 43, 44, 41, 41]
+GIZLI|uyari|damga=true|öğe=13|var=false|resim=74|bayt=235554|düşen=|6/12/- 4/0/- 6/13/- 5/54/- 6/9/- 6/20/cevapsiz 5/181/- 6/21/sabit_konum 6/4/sabit_hava 4/0/sabit_hava 4/0/sabit_hava 5/248/havakisa 5/248/havakisa
+PARCA|true|68,51|[41, 42, 42, 42, 42, 42, 43, 44, 41, 41]
