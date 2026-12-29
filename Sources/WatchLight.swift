@@ -8,13 +8,19 @@ enum WatchLight {
     static func level(_ i: Int) -> Int { ud.object(forKey: keys[i]) as? Int ?? first[i] }
     static var from: Int { ud.object(forKey: "lightFrom") as? Int ?? 22 * 60 }
     static var to: Int { ud.object(forKey: "lightTo") as? Int ?? 7 * 60 }
-    /// 0 gündüz, 1 akşam, 2 gece. Gece saatleri önce gelir; gece bitince gündüz, güneş batınca akşam
-    static func part(_ minute: Int, day: Bool, _ a: Int, _ b: Int) -> Int { NightSwitch.night(minute, a, b) ? 2 : day || minute < 720 ? 0 : 1 }
+    /// Elle seçilen akşam başlangıcı; güneş batınca başlasın deniyorsa yok
+    static var evening: Int? { ud.object(forKey: "lightEveSun") as? Bool ?? true ? nil : ud.object(forKey: "lightEveAt") as? Int ?? 18 * 60 }
+    /// 0 gündüz, 1 akşam, 2 gece. Gece saatleri önce gelir; gece bitince gündüz, akşam saati gelince (ya da güneş batınca) akşam
+    static func part(_ minute: Int, day: Bool, _ a: Int, _ b: Int, _ eve: Int? = nil) -> Int {
+        if NightSwitch.night(minute, a, b) { return 2 }
+        if let e = eve { return (minute - b + 1440) % 1440 < (e - b + 1440) % 1440 ? 0 : 1 }
+        return day || minute < 720 ? 0 : 1
+    }
     /// Bugünkü gün batımı ("17:28")
     static var sunset: String { (ud.stringArray(forKey: "xSet") ?? []).first.map { String($0.suffix(5)) } ?? "gün batımı" }
     static var now: Int {
         let c = Calendar.current.dateComponents([.hour, .minute], from: Date())
-        return part((c.hour ?? 0) * 60 + (c.minute ?? 0), day: WeatherFetcher.dayNow, from, to)
+        return part((c.hour ?? 0) * 60 + (c.minute ?? 0), day: WeatherFetcher.dayNow, from, to, evening)
     }
     /// Son gönderilen bölüm ve değer: elle yapılan ayar bir sonraki geçişe kadar kalır
     static var key: String { let p = now; return "\(p)-\(level(p))" }
@@ -40,6 +46,8 @@ struct WatchLightRows: View {
     @AppStorage("lightNight") private var night = 20
     @AppStorage("lightFrom") private var from = 22 * 60
     @AppStorage("lightTo") private var to = 7 * 60
+    @AppStorage("lightEveSun") private var sun = true
+    @AppStorage("lightEveAt") private var eveAt = 18 * 60
     init(acc: Color) { self.acc = acc }
     private func hm(_ m: Int) -> String { String(format: "%02d:%02d", m / 60, m % 60) }
     private func pick(_ t: String, _ sub: String, _ v: Binding<Int>) -> some View {
@@ -60,20 +68,17 @@ struct WatchLightRows: View {
             Toggle("Otomatik parlaklık", isOn: $on).tint(acc)
                 .onChange(of: on) { v in UserDefaults.standard.removeObject(forKey: "lightSent"); if v { WatchLight.tick() } }
             if on {
-                pick("Gündüz", hm(to) + " ile " + WatchLight.sunset + " arası", $day)
-                pick("Akşam", WatchLight.sunset + " ile " + hm(from) + " arası", $eve)
+                let eveStart = sun ? WatchLight.sunset : hm(eveAt)
+                pick("Gündüz", hm(to) + " ile " + eveStart + " arası", $day)
+                pick("Akşam", eveStart + " ile " + hm(from) + " arası", $eve)
                 pick("Gece", hm(from) + " ile " + hm(to) + " arası", $night)
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("Gece saatleri")
-                    HStack(spacing: 10) {
-                        DatePicker("Gecenin başı", selection: clock($from), displayedComponents: .hourAndMinute).labelsHidden()
-                        Text("ile").foregroundColor(.gray)
-                        DatePicker("Gecenin sonu", selection: clock($to), displayedComponents: .hourAndMinute).labelsHidden()
-                        Text("arası").foregroundColor(.gray)
-                    }
-                }.padding(.vertical, 2)
+                DatePicker("Gündüz başlar", selection: clock($to), displayedComponents: .hourAndMinute)
+                Toggle("Akşam güneş batınca başlasın", isOn: $sun).tint(acc)
+                if !sun { DatePicker("Akşam başlar", selection: clock($eveAt), displayedComponents: .hourAndMinute) }
+                DatePicker("Gece başlar", selection: clock($from), displayedComponents: .hourAndMinute)
+                if from == to { Text("Gece başlangıcı ile gündüz başlangıcı aynı: gece hiç olmaz.").font(.subheadline).foregroundColor(.orange) }
             }
-        } header: { if on { Text("Şu an: \(WatchLight.names[WatchLight.now]), %\(WatchLight.level(WatchLight.now))") } } footer: { Text(on ? "Akşam, güneş batınca kendiliğinden başlar. Parlaklığı elle değiştirirsen sonraki geçişe kadar öyle kalır. Telefon saate yakın olmalı." : "Parlaklık gündüz, akşam ve gece kendiliğinden değişir.") }
-        .onChange(of: "\(day) \(eve) \(night) \(from) \(to)") { _ in WatchLight.tick() }
+        } header: { if on { Text("Şu an: \(WatchLight.names[WatchLight.now]), %\(WatchLight.level(WatchLight.now))") } } footer: { Text(on ? "Parlaklığı elle değiştirirsen sonraki geçişe kadar öyle kalır. Telefon saate yakın olmalı." : "Parlaklık gündüz, akşam ve gece kendiliğinden değişir.") }
+        .onChange(of: "\(day) \(eve) \(night) \(from) \(to) \(sun) \(eveAt)") { _ in WatchLight.tick() }
     }
 }

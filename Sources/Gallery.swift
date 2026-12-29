@@ -414,7 +414,7 @@ enum Gallery {
         }
         text(bg, tacho ? "x1000 d/dk" : "km/s", 2, 17, UIColor(white: 1, alpha: 0.6), cx: CGFloat(CX), cy: CGFloat(CY) - 64)
         // dijital ekran
-        let lcd = CGRect(x: CX - 90, y: CY + 52, width: 180, height: 70)
+        let lcd = CGRect(x: CX - 90, y: CY + 46, width: 180, height: 62)
         c.setFillColor(col(6, 8, 12).cgColor); c.fillPart(UIBezierPath(roundedRect: lcd, cornerRadius: 12))
         c.setStrokeColor(acc.withAlphaComponent(0.6).cgColor); c.setLineWidth(2); c.strokePart(UIBezierPath(roundedRect: lcd, cornerRadius: 12))
         var L = Renderer.Layout(bg: bg)

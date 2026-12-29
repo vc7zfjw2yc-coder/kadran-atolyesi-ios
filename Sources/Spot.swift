@@ -53,7 +53,7 @@ struct SpotMap {
     /// İstenen yere en yakın gerçekten boş yer; yoksa nil
     func find(_ w: Int, _ h: Int, near: CGPoint) -> (x: Int, y: Int)? {
         // önce yakında tertemiz bir yer; yoksa eski ölçüyle en yakın boş yer
-        if let p = scan(w, h, near, clear), hypot(CGFloat(p.x) + CGFloat(w) / 2 - near.x, CGFloat(p.y) + CGFloat(h) / 2 - near.y) < 100 { return p }
+        if let p = scan(w, h, near, clear), hypot(CGFloat(p.x) + CGFloat(w) / 2 - near.x, CGFloat(p.y) + CGFloat(h) / 2 - near.y) < 170 { return p }
         return scan(w, h, near, free)
     }
     private func scan(_ w: Int, _ h: Int, _ near: CGPoint, _ ok: (CGRect) -> Bool) -> (x: Int, y: Int)? {

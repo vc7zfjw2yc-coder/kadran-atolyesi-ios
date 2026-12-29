@@ -211,7 +211,7 @@
     },
     {
      "n": "Pil ve şarj",
-     "d": "Telefonun ve saatin pili azalınca haber verir."
+     "d": "Telefonun ve saatin pili azalınca haber verir. Kadrana pil uyarısı sığmıyorsa %15 altında telefona bildirim gelir."
     },
     {
      "n": "Sağlık",
@@ -600,11 +600,15 @@
     },
     {
      "n": "Otomatik parlaklık",
-     "d": "Gündüz, akşam ve gece için ayrı parlaklık."
+     "d": "Gündüz, akşam ve gece için ayrı parlaklık. Üçünün başlama saatini sen seçersin."
     },
     {
      "n": "Pil azalınca tasarruf",
      "d": "Saatin pili azalınca ekran kısılır, ölçümler seyrekleşir. YENİ"
+    },
+    {
+     "n": "Pil azken hava için yükleme",
+     "d": "Kapalıyken pil %15 altında hava değişse de kadran yeniden yüklenmez. YENİ"
     },
     {
      "n": "Saati yeniden başlat",
