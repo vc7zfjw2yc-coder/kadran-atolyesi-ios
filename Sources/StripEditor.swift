@@ -22,7 +22,7 @@ struct StripEditor: View {
     @State private var denied = StripAlert.enabled.contains(.takvim) && !CalAlert.allowed
     @State private var names: [String] = []
     var low = false   // denetim resmi: yalnız alt yarı
-    private let k: CGFloat = 0.56
+    private let k: CGFloat = 0.46   // ön izleme üstte sabit durur, listeye yer kalsın
     private var peak: Bool { Gallery.name(m.d.template) == PeakFace.name }
 
     private func draw() {
@@ -55,7 +55,7 @@ struct StripEditor: View {
                     })
             }
         }
-        .frame(width: 410 * k, height: 502 * k).clipShape(RoundedRectangle(cornerRadius: 52)).frame(maxWidth: .infinity)
+        .frame(width: 410 * k, height: 502 * k).clipShape(RoundedRectangle(cornerRadius: 43)).frame(maxWidth: .infinity)
     }
     private func dots(_ title: String, _ list: [(String, UIColor)], _ now: Int, own: Bool, _ set: @escaping (Int) -> Void) -> some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -139,9 +139,10 @@ struct StripEditor: View {
     }
     var body: some View {
         NavigationView {
+            VStack(spacing: 0) {
+            if !low { preview.padding(.vertical, 10) }
             ScrollView {
                 VStack(spacing: 16) {
-                    if !low { preview }
                     Text(area != nil ? "Şeridi parmağınla sürükle. Saat, pil gibi canlı bir öğenin üstüne gelirse en yakın boş yere oturur." : peak ? "Gece dağı'nda sayaç dağın yerinde durur, yeri değişmez." : "Bu kadranda şeride yer yok.")
                         .font(.footnote).foregroundColor(.gray).multilineTextAlignment(.center)
                     if area != nil, HideStrip.place(m.d.template) != nil { chip("Yeri otomatik olsun", false) { HideStrip.setPlace(m.d.template, nil); save() } }
@@ -163,6 +164,7 @@ struct StripEditor: View {
                     }.buttonStyle(.plain).disabled(m.busy || m.deviceId == nil)
                     Text(m.busy || !changed && !m.status.isEmpty ? m.status : "Değişiklikler kadranı bir kez gönderince saate geçer.").font(.footnote).foregroundColor(.gray).multilineTextAlignment(.center)
                 }.padding(18)
+            }
             }
             .background(Color.uiPage.ignoresSafeArea())
             .navigationTitle("Yüklemesiz şerit").navigationBarTitleDisplayMode(.inline)
