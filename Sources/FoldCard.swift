@@ -9,7 +9,7 @@ struct FoldCard<V: View>: View {
         self.icon = icon; self.title = title; self.note = note; self.content = content
         _open = AppStorage(wrappedValue: start, "pilKart." + key)
     }
-    private var shown: Bool { open || CommandLine.arguments.contains("parlaklik") || CommandLine.arguments.contains("egri") }
+    private var shown: Bool { open || CommandLine.arguments.contains("parlaklik") || CommandLine.arguments.contains("egri") || CommandLine.arguments.contains("olcum") }
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Button { withAnimation(.easeOut(duration: 0.18)) { open.toggle() } } label: {

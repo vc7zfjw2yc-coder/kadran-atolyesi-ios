@@ -72,10 +72,10 @@ enum LiveText {
     static var now: Int { MissedCalls.count }
 
     // MARK: saatteki kadranın durumu
-    struct State { var cities: [String] = []; var missed = false; var v2 = true; var sky = false; var alert = false; var wear = false; var night = false; var timer = false; var oxy = false; var slots: [String] = []; var any: Bool { timer || oxy || missed || sky || alert || wear || night || !cities.isEmpty } }
+    struct State { var cities: [String] = []; var missed = false; var v2 = true; var sky = false; var alert = false; var wear = false; var night = false; var timer = false; var oxy = false; var slots: [String] = []; var names: [String] = []; var any: Bool { timer || oxy || missed || sky || alert || wear || night || !cities.isEmpty } }
     static var onFace: State {
-        get { State(cities: ud.stringArray(forKey: "liveCities") ?? [], missed: ud.bool(forKey: "liveMissed"), v2: ud.bool(forKey: "liveV2"), sky: ud.bool(forKey: "liveSky"), alert: ud.bool(forKey: "liveAlert"), wear: ud.bool(forKey: "liveWear"), night: ud.bool(forKey: "liveNight"), timer: ud.bool(forKey: "liveTimer"), oxy: ud.bool(forKey: "liveOxy"), slots: ud.stringArray(forKey: "liveSlots") ?? []) }
-        set { ud.set(newValue.cities, forKey: "liveCities"); ud.set(newValue.missed, forKey: "liveMissed"); ud.set(newValue.v2, forKey: "liveV2"); ud.set(newValue.sky, forKey: "liveSky"); ud.set(newValue.alert, forKey: "liveAlert"); ud.set(newValue.wear, forKey: "liveWear"); ud.set(newValue.night, forKey: "liveNight"); ud.set(newValue.timer, forKey: "liveTimer"); ud.set(newValue.oxy, forKey: "liveOxy"); ud.set(newValue.slots, forKey: "liveSlots"); if newValue.timer { StripAlert.mark() }; if newValue.oxy { RingFace.oxyLoaded() }; if newValue.timer { ud.set(HideTimer.names().map { $0.0 }, forKey: "liveTimerNames") }; if newValue.night { NightSwitch.sent = -1 } }
+        get { State(cities: ud.stringArray(forKey: "liveCities") ?? [], missed: ud.bool(forKey: "liveMissed"), v2: ud.bool(forKey: "liveV2"), sky: ud.bool(forKey: "liveSky"), alert: ud.bool(forKey: "liveAlert"), wear: ud.bool(forKey: "liveWear"), night: ud.bool(forKey: "liveNight"), timer: ud.bool(forKey: "liveTimer"), oxy: ud.bool(forKey: "liveOxy"), slots: ud.stringArray(forKey: "liveSlots") ?? [], names: ud.stringArray(forKey: "liveTimerNames") ?? []) }
+        set { ud.set(newValue.cities, forKey: "liveCities"); ud.set(newValue.missed, forKey: "liveMissed"); ud.set(newValue.v2, forKey: "liveV2"); ud.set(newValue.sky, forKey: "liveSky"); ud.set(newValue.alert, forKey: "liveAlert"); ud.set(newValue.wear, forKey: "liveWear"); ud.set(newValue.night, forKey: "liveNight"); ud.set(newValue.timer, forKey: "liveTimer"); ud.set(newValue.oxy, forKey: "liveOxy"); ud.set(newValue.slots, forKey: "liveSlots"); if newValue.timer { StripAlert.mark() }; if newValue.oxy { RingFace.oxyLoaded() }; if newValue.timer { ud.set(newValue.names, forKey: "liveTimerNames") }; if newValue.night { NightSwitch.sent = -1 } }
     }
     static func state(_ L: Renderer.Layout) -> State {
         // Gökyüzü hava 4: aynı kanal gökyüzünü seçer, semt canlı değildir
@@ -83,7 +83,7 @@ enum LiveText {
         if L.items.contains(where: { $0.tag == RingFace.oxyTag }) { return State(oxy: true) }
         if LiveSky.has(L) { return State(cities: [], missed: L.items.contains { $0.tag == "cevapsiz" }, sky: true) }
         return State(cities: L.items.contains { $0.kind == 6 && $0.type == typeCity && $0.tag != FaceAlert.tag && $0.tag != HideTimer.tag } ? cities : [], missed: L.items.contains { $0.tag == "cevapsiz" },
-                     alert: L.items.contains { $0.tag == FaceAlert.tag }, wear: L.items.contains { $0.tag == PicFace.wearTag }, timer: L.items.contains { $0.tag == HideTimer.tag }, slots: L.items.contains { $0.tag == HideTimer.tag } ? HideTimer.alerts.map { $0.rawValue } : [])
+                     alert: L.items.contains { $0.tag == FaceAlert.tag }, wear: L.items.contains { $0.tag == PicFace.wearTag }, timer: L.items.contains { $0.tag == HideTimer.tag }, slots: L.items.contains { $0.tag == HideTimer.tag } ? HideTimer.alerts.map { $0.rawValue } : [], names: HideTimer.names(in: L))
     }
     static var sent: Int { get { ud.integer(forKey: "missedSent") } set { ud.set(newValue, forKey: "missedSent") } }
 

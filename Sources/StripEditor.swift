@@ -15,6 +15,8 @@ struct StripEditor: View {
     @State private var show = 8
     @State private var changed = false
     @State private var turn = 0
+    @State private var names: [String] = []
+    var low = false   // denetim resmi: yalnız alt yarı
     private let k: CGFloat = 0.56
     private var peak: Bool { Gallery.name(m.d.template) == PeakFace.name }
 
@@ -26,9 +28,10 @@ struct StripEditor: View {
             HideTimer.show = at
             let L = Renderer.layout(d, photo: ph), p = UIImage(cgImage: Renderer.compose(L).cgImage)
             HideTimer.show = nil
+            let live = HideTimer.names(in: L).filter { $0 != "Sayaç" }
             let it = L.items.first { $0.tag == HideTimer.tag && $0.type == LiveText.typeCity && $0.dh == HideStrip.H }
             let r = it.map { CGRect(x: $0.x, y: $0.y, width: $0.dw, height: $0.dh) }
-            DispatchQueue.main.async { if my == turn { pic = p; area = r; drag = .zero } }
+            DispatchQueue.main.async { if my == turn { pic = p; area = r; names = live; drag = .zero } }
         }
     }
     private func save() { changed = true; draw() }
@@ -116,19 +119,19 @@ struct StripEditor: View {
         NavigationView {
             ScrollView {
                 VStack(spacing: 16) {
-                    preview
+                    if !low { preview }
                     Text(area != nil ? "Şeridi parmağınla sürükle. Saat, pil gibi canlı bir öğenin üstüne gelirse en yakın boş yere oturur." : peak ? "Gece dağı'nda sayaç dağın yerinde durur, yeri değişmez." : "Bu kadranda şeride yer yok.")
                         .font(.footnote).foregroundColor(.gray).multilineTextAlignment(.center)
                     if area != nil, HideStrip.place(m.d.template) != nil { chip("Yeri otomatik olsun", false) { HideStrip.setPlace(m.d.template, nil); save() } }
-                    AnyView(box {
+                    if !low { AnyView(box {
                         dots("Yazı rengi", StripLook.inks, ink, own: true) { v in ink = v; StripLook.ink = v; show = 8; save() }
                         if !peak { dots("Zemin rengi", StripLook.panels, panel, own: false) { v in panel = v; StripLook.panel = v; save() } }
                         Text("Otomatikte zemin şeridin durduğu yere, yazı kadranın öne çıkan rengine uyar. Uyarıların kendi rengi değişmez.").font(.footnote).foregroundColor(.gray).fixedSize(horizontal: false, vertical: true)
-                    })
+                    }) }
                     AnyView(box {
                         Text("Kadranda çıkacak uyarılar").font(.system(size: 16, weight: .semibold))
                         ForEach(StripAlert.allCases) { a in AnyView(alertRow(a)) }
-                        Text("Adı yazılacak sayaçlar: " + HideTimer.names().map { $0.0 }.filter { $0 != "Sayaç" }.joined(separator: ", ") + ". Öbürlerinde \"Sayaç\" yazar. Her açık uyarı bir addan yer alır.").font(.footnote).foregroundColor(.gray).fixedSize(horizontal: false, vertical: true)
+                        Text((names.isEmpty ? "Bütün sayaçlarda \"Sayaç\" yazar." : "Adı yazılacak sayaçlar: " + names.joined(separator: ", ") + ". Öbürlerinde \"Sayaç\" yazar.") + " Her açık uyarı bir addan yer alır.").font(.footnote).foregroundColor(.gray).fixedSize(horizontal: false, vertical: true)
                     })
                     Button { m.send(); changed = false } label: {
                         Text(m.busy ? "Gönderiliyor…" : "Kadranı saate gönder").font(.system(size: 18, weight: .semibold)).foregroundColor(.white).frame(maxWidth: .infinity).frame(height: 54)

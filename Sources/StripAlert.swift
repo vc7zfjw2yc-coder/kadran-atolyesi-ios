@@ -92,7 +92,7 @@ enum StripAlert: String, CaseIterable, Identifiable {
         var best = 0
         for i in skip..<min(codes.count, skip + 4) {
             let w = codes[i], wet = (51...67).contains(w) || (80...82).contains(w) || (95...99).contains(w), p = i < pop.count ? pop[i] : wet ? 70 : 0
-            if p >= 60 || wet && p >= 40 { best = max(best, p) }
+            if p > 60 { best = max(best, p) }
         }
         return best > 0 ? min(99, best) : nil
     }

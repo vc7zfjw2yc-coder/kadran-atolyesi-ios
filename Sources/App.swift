@@ -53,9 +53,13 @@ struct KadranApp: App {
                     let _ = LightUse.sample()
                     let _ = MeasureUse.sample()
                     ScrollView { VStack(spacing: 18) { DrainCard(samples: DrainCard.recent()); LightUseCard(); MeasureUseCard() }.padding(18) }.background(Color.uiPage.ignoresSafeArea())
-                } else if CommandLine.arguments[i + 1] == "serit" {
+                } else if ["serit", "serit2"].contains(CommandLine.arguments[i + 1]) {
                     let _ = { HideTimer.on = true; HideTimer.drawing = nil; if let t = Gallery.all.first(where: { $0.name == "Hava ekranı" })?.template { Model.shared.d.template = t }; StripAlert.enabled = [.pil, .ilac, .cevapsiz, .yagmur]; StripAlert.medicine = [540, 1260] }()
-                    StripEditor(m: Model.shared)
+                    StripEditor(m: Model.shared, low: CommandLine.arguments[i + 1] == "serit2")
+                } else if CommandLine.arguments[i + 1] == "olcum" {
+                    let _ = LightUse.sample()
+                    let _ = MeasureUse.sample()
+                    ScrollView { MeasureUseCard().padding(18) }.background(Color.uiPage.ignoresSafeArea())
                 } else if CommandLine.arguments[i + 1] == "egri" {
                     let _ = LightUse.sample()
                     ScrollView { BatteryCurveCard(samples: BatteryLog.all(), level: 54).padding(18) }.background(Color.uiPage.ignoresSafeArea())

@@ -28,8 +28,9 @@ enum HideStrip {
         // yazısı ya da oku zemine çizili olan kadranda saat silinirse yarım kalır: orada sayaç yüklemeli açılsın
         for (g, n) in [("havasaat", "Hava güncellendi"), ("havakisa", "Hava saati")] where count(L) > room && L.items.contains(where: { $0.tag == g && $0.kind == 4 }) { L.items.removeAll { $0.tag == g }; HideTimer.cut.append(n) }
         guard count(L) <= room else { return fail(count(L) - room) }
-        // resim sınırı (110): sayaç en çok 23 resim ekler
-        guard images(L) + 25 <= 110 else { return fail(1) }
+        // resim sınırı (110): rakamlar 16, kapalı hâl ve Bitti 2, her uyarı ve ad bir resim. Yer darsa son adlar yazılmaz, onlarda "Sayaç" çıkar
+        let spare = 110 - images(L) - 18 - HideTimer.alerts.count
+        guard spare >= 1 else { return fail(1) }
         let still = Renderer.bakeSet(L), old = L.bg.copy()
         for it in L.items where still.contains(ObjectIdentifier(it)) { old.draw(it.imgs[0], CGFloat(it.x), CGFloat(it.y)) }
         guard let at = spot(old, L.items.filter { !still.contains(ObjectIdentifier($0)) }, place(s.template)) else { return fail(1) }
@@ -54,7 +55,7 @@ enum HideStrip {
         a.append(Renderer.Item(6, tens, s1, top, type: 14, align: Align.left, dw: 2 * w, dh: h, sample: sec, pad2: true))
         a.append(Renderer.Item(6, ten, m1 + 2 * w, top, type: LiveText.typeMissed, align: Align.right, dw: w, dh: h, sample: 12))
         // örtü: kapalıyken kadranın kendisi; açıkken saniyenin taşan hanesini kapatır, adı yazar
-        let list = HideTimer.names()
+        let list = Array(HideTimer.names().prefix(spare))
         var all = [Bitmap](repeating: shut, count: 10)
         for (k, n) in list.enumerated() {
             let b = Bitmap(W, H)

@@ -30,6 +30,13 @@ enum HideTimer {
         for (n, c) in [("Mola", Draw.rgb(240, 84, 78)), ("Çalış", violet)] where o.count < most && !o.contains(where: { $0.0 == n }) { o.append((n, c)) }
         return o
     }
+    /// Bu çizimde örtüye konan adlar: 8'den aşağı, kapalı hâlle aynı resim gelene kadar
+    static func names(in L: Renderer.Layout) -> [String] {
+        guard let g = L.items.first(where: { $0.tag == tag && $0.type == LiveText.typeCity })?.imgs, g.count == 10 else { return [] }
+        var n = 0
+        while over - 1 - n >= cityMax + alerts.count, g[over - 1 - n] !== g[0] { n += 1 }
+        return names().prefix(n).map { $0.0 }
+    }
     static func slot(_ title: String) -> Int {
         let a = ud.stringArray(forKey: "liveTimerNames") ?? [], n = title == "Uzun mola" ? "Mola" : title
         return over - 1 - (a.firstIndex(of: n) ?? 0)
@@ -128,7 +135,9 @@ enum HideTimer {
                 if a.number {
                     // sayı dakika rakamlarının yerinde görünür: orası açık bırakılır
                     b.ctx.clear(CGRect(x: m1, y: top, width: 2 * w, height: h))
-                    Renderer.drawText(b, l.0, UIFont.systemFont(ofSize: 24, weight: .semibold), cx + 6, CGFloat(top) + 53, .white)
+                    var z: CGFloat = 24
+                    while z > 15, Renderer.advance(UIFont.systemFont(ofSize: z, weight: .semibold), l.0) > 82 { z -= 0.5 }
+                    Renderer.drawText(b, l.0, UIFont.systemFont(ofSize: z, weight: .semibold), cx + 6, CGFloat(top) + 53, .white)
                     Draw.text(b, l.1, UIFont.systemFont(ofSize: 24, weight: .semibold), cx, cy + 62, t)
                 } else {
                     Draw.text(b, l.0, UIFont.systemFont(ofSize: 32, weight: .semibold), cx, cy + 14, .white)
