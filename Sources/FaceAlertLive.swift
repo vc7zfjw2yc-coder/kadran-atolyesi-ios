@@ -17,6 +17,10 @@ extension FaceAlert {
     static var live: Bool { ud.bool(forKey: "faLiveMode") }
     /// Saate gitmesi gereken değer: 0 yok, 8 akşama yetmez, 9 sabaha yetmez
     static var liveValue: Int { ud.integer(forKey: "faLive") }
+    /// Uyarıda yazan pil yüzdesi
+    static var level: Int { max(1, min(99, BatteryLog.all().last?.v ?? Model.shared.battery ?? 20)) }
+    /// Saatte duranın özeti: uyarı türü ve yazan yüzde
+    private static var code: Int { liveValue == 0 ? 0 : LiveText.onFace.timer ? liveValue * 100 + level : liveValue }
     /// Uyarı kadranı yüklü: saate başka bir şey yüklenmesin (yüklemesiz uyarıda hava ve kadran gidebilir)
     static var blocking: Bool { active && !live || Coach.active }
 
@@ -91,12 +95,12 @@ extension FaceAlert {
         guard let id = m.deviceId, let last = ud.data(forKey: "lastWx") else { done(false, "Önce kadranı bir kez Saate gönder."); return }
         guard !Coach.active else { done(false, "Saatte sayaç var, bitince gösterilir."); return }
         guard !m.busy, !m.up.busy else { done(false, "Saate başka bir şey gönderiliyor, biraz sonra yeniden dene."); return }
-        let v = liveValue
+        let v = liveValue, sent = code
         m.busy = true
         m.up.keep(id: id)
         m.up.upload(id: id, file: nil, faceId: 0, weather: WxStamp.outgoing([UInt8](last), at: ud.object(forKey: "xAt") as? Date ?? Date())) { ok, t in
             m.busy = false
-            if ok { ud.set(v, forKey: "faLiveSent") }
+            if ok { ud.set(sent, forKey: "faLiveSent") }
             Model.keepLog((v == 0 ? "Pil uyarısı kapatma" : "Pil uyarısı") + (ok ? ": gitti, yüklemesiz" : " gitmedi: " + t))
             done(ok, t)
         }
@@ -123,7 +127,7 @@ extension FaceAlert {
     /// Süre dolduysa ya da saat şarja takıldıysa uyarıyı kaldırır; gitmeyen kapatma yeniden denenir
     static func liveTick() {
         if live, active, expired { stopLive() }
-        guard LiveText.onFace.alert || LiveText.onFace.timer, !Coach.active, ud.integer(forKey: "faLiveSent") != liveValue else { return }
+        guard LiveText.onFace.alert || LiveText.onFace.timer, !Coach.active, ud.integer(forKey: "faLiveSent") != code else { return }
         push { _, _ in }
     }
     static func stopLive() {

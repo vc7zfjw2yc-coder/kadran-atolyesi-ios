@@ -120,10 +120,12 @@ enum HideTimer {
                 let night = k == list.count + 2, red = Draw.rgb(255, 96, 86)
                 Draw.dot(b.ctx, cx, cy, R - 14, R - 14, disc)
                 b.draw(Gallery.crop(down, spill), spill.minX, spill.minY)
-                symbol(b, 46, cx, cy - 50)
-                Draw.text(b, night ? "Pil sabaha" : "Pil akşama", UIFont.systemFont(ofSize: 30, weight: .semibold), cx, cy + 8, .white)
-                Draw.text(b, "yetmez", UIFont.systemFont(ofSize: 30, weight: .semibold), cx, cy + 42, .white)
-                Draw.text(b, "Şarj et", UIFont.systemFont(ofSize: 20, weight: .medium), cx, cy + 74, red)
+                // pilin yüzdesi dakika rakamlarının yerinde görünür: orası açık bırakılır
+                b.ctx.clear(CGRect(x: m1, y: top, width: 2 * w, height: h))
+                symbol(b, 38, cx, cy - 58)
+                Renderer.drawText(b, "yüzde", UIFont.systemFont(ofSize: 26, weight: .semibold), cx + 6, CGFloat(top) + 53, .white)
+                Draw.text(b, night ? "Pil sabaha yetmez" : "Pil akşama yetmez", UIFont.systemFont(ofSize: 20, weight: .semibold), cx, cy + 56, .white)
+                Draw.text(b, "Şarj et", UIFont.systemFont(ofSize: 20, weight: .semibold), cx, cy + 82, red)
             } else if k < list.count {
                 b.draw(Gallery.crop(down, spill), spill.minX, spill.minY)
                 var z: CGFloat = 28

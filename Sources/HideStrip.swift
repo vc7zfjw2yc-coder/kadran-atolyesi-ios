@@ -60,12 +60,13 @@ enum HideStrip {
         Draw.text(end, "Bitti", UIFont.systemFont(ofSize: 30, weight: .semibold), 122, CGFloat(H) / 2 + 11, .white)
         all[HideTimer.over] = end
         // pil uyarısı
-        for (k, t) in [(HideTimer.dayAlert, "Pil akşama"), (HideTimer.nightAlert, "Pil sabaha")] {
+        for (k, t) in [(HideTimer.dayAlert, "akşama yetmez"), (HideTimer.nightAlert, "sabaha yetmez")] {
             let b = Bitmap(W, H)
             panel(b.ctx, CGRect(x: 0, y: 0, width: W, height: H))
-            HideTimer.symbol(b, 24, 32, CGFloat(H) / 2)
-            Renderer.drawText(b, t, UIFont.systemFont(ofSize: 23, weight: .semibold), 60, 29, .white)
-            Renderer.drawText(b, "yetmez, şarj et", UIFont.systemFont(ofSize: 17, weight: .semibold), 60, 50, Draw.rgb(255, 96, 86))
+            // pilin yüzdesi dakika rakamlarının yerinde görünür: orası açık bırakılır
+            b.ctx.clear(CGRect(x: 8, y: (H - h) / 2, width: 2 * w, height: h))
+            Renderer.drawText(b, "yüzde pil", UIFont.systemFont(ofSize: 19, weight: .semibold), 76, 28, .white)
+            Renderer.drawText(b, t, UIFont.systemFont(ofSize: 17, weight: .semibold), 76, 49, Draw.rgb(255, 96, 86))
             all[k] = b
         }
         a.append(Renderer.Item(6, all, x, y, type: LiveText.typeCity, align: Align.left, dw: W, dh: H, sample: HideTimer.show ?? LiveText.index(LiveText.cities)))
