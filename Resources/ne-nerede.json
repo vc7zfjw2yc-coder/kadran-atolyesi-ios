@@ -341,6 +341,14 @@
      "d": "Sayaç ve mola kadranın içinde açılır, “Yükseltiliyor” çıkmaz. Seçili kadranın en boş yerinde durur, yer yoksa yüklemeli açılır. YENİ"
     },
     {
+     "n": "Yeri, rengi ve uyarılar",
+     "d": "Yüklemesiz şeridi parmağınla taşı, rengini seç. Pil, ilaç, cevapsız, yağmur, telefon pili ve su uyarılarını aç. YENİ"
+    },
+    {
+     "n": "Saatte dene",
+     "d": "Uyarıyı saatte 20 saniye gösterir. Kadranı bir kez gönderdikten sonra çıkar. YENİ"
+    },
+    {
      "n": "Saatteki ekran",
      "d": "Şimdiki ekran ya da saniye saniye geri sayan ekran. YENİ"
     },
@@ -540,6 +548,10 @@
      "d": "Hangi parlaklıkta pil ne hızla iniyor."
     },
     {
+     "n": "Ölçümlere göre pil",
+     "d": "Otomatik nabız, oksijen ve stres ölçümü ne kadar pil yiyor. YENİ"
+    },
+    {
      "n": "Bildirim deneyi",
      "d": "Bildirim açıkken ve kapalıyken harcamayı kıyaslar."
     }
@@ -649,6 +661,10 @@
   {
    "q": "Sayacı yüklemeden açmak",
    "a": "Araçlar › Sayaçlar › Sayaçlarım › Yüklemesiz sayaç"
+  },
+  {
+   "q": "Kadranda ilaç, yağmur, pil uyarısı",
+   "a": "Araçlar › Sayaçlar › Sayaçlarım › Yeri, rengi ve uyarılar"
   },
   {
    "q": "Nabız, uyku, oksijen kadranı",
