@@ -194,7 +194,6 @@ enum HideTimer {
 struct HideTimerRow: View {
     @ObservedObject private var m = Model.shared
     @State private var on = HideTimer.on
-    @State private var large = HideStrip.big
     @State private var note = ""
     @State private var pic: UIImage?
     @State private var tight = 0
@@ -210,8 +209,6 @@ struct HideTimerRow: View {
                 }
             }.tint(ContentView.violet).onChange(of: on) { v in HideTimer.on = v; note = ""; draw() }
             if on {
-                Toggle("Yazısı büyük olsun", isOn: $large).font(.system(size: 15)).tint(ContentView.violet).onChange(of: large) { v in HideStrip.big = v; draw() }
-                if large { Text("Yer açmak için bağlantı simgesi ve hava saati kadrandan kalkabilir. Yine sığmazsa küçük yazar.").font(.footnote).foregroundColor(.gray).fixedSize(horizontal: false, vertical: true) }
                 HStack(alignment: .top, spacing: 14) {
                     ZStack { Color.black; if let p = pic { Image(uiImage: p).resizable() } }.frame(width: 92, height: 112).clipShape(RoundedRectangle(cornerRadius: 19))
                     VStack(alignment: .leading, spacing: 8) {
