@@ -1412,6 +1412,7 @@ struct ContentView: View {
                 m.d.showShift = true; m.render(); m.send()
                 return
             }
+            if WayFinder.receive(url) { tab = 3; showWay = true; return }
             if let msg = StripAlert.receive(url) {
                 m.status = msg; m.statusColor = .green; tab = 0
                 m.render(); m.send()

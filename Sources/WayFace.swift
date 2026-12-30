@@ -100,6 +100,27 @@ final class WayFinder: NSObject, ObservableObject, CLLocationManagerDelegate {
         set { ud.set(try? JSONEncoder().encode(newValue), forKey: "wayPlaces") }
     }
     static var title: String { get { ud.string(forKey: "wayTitle") ?? "Arabam" } set { ud.set(newValue, forKey: "wayTitle") } }
+    /// Arabanın yeri: buradaki kayıt ya da Araçlarım'dan gelen, hangisi yeniyse
+    static var car: Place? {
+        let a = ud.dictionary(forKey: "wayCar"), t = a?["t"] as? Date
+        if let a = a, let t = t, let la = a["lat"] as? Double, let lo = a["lon"] as? Double, t >= (Car.at ?? .distantPast) { return Place(id: "araba", name: "Arabam", lat: la, lon: lo) }
+        guard Car.at != nil, ud.object(forKey: "carLat") != nil else { return nil }
+        return Place(id: "araba", name: "Arabam", lat: ud.double(forKey: "carLat"), lon: ud.double(forKey: "carLon"))
+    }
+    /// Araçlarım › Fatura Takip › Park: kadranatolyesi://yon?d=base64({t,lat,lon}). Yeri saklar, kadran saatteyse hemen başlar
+    static func receive(_ url: URL) -> Bool {
+        guard url.scheme == "kadranatolyesi", url.host == "yon",
+              let q = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first(where: { $0.name == "d" })?.value,
+              let data = Data(base64Encoded: q.replacingOccurrences(of: " ", with: "+")),
+              let o = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let la = (o["lat"] as? NSNumber)?.doubleValue, let lo = (o["lon"] as? NSNumber)?.doubleValue,
+              abs(la) <= 90, abs(lo) <= 180, let t = (o["t"] as? NSNumber)?.doubleValue else { return false }
+        ud.set(["t": Date(timeIntervalSince1970: t / 1000), "lat": la, "lon": lo], forKey: "wayCar")
+        if !onWatch { title = "Arabam" }
+        // uygulama yeni açıldıysa saat bağlantısı kurulsun
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { shared.start(Place(id: "araba", name: "Arabam", lat: la, lon: lo)) }
+        return true
+    }
     /// Pakete konacak iki sayı
     static var state = 0, tens = 0
     static var onWatch: Bool { LiveText.onFace.way }
@@ -199,11 +220,7 @@ struct WayPage: View {
     @State private var saving = false
     @State private var note = ""
 
-    private var car: WayFinder.Place? {
-        let ud = UserDefaults.standard
-        guard Car.at != nil, ud.object(forKey: "carLat") != nil else { return nil }
-        return .init(id: "araba", name: "Arabam", lat: ud.double(forKey: "carLat"), lon: ud.double(forKey: "carLon"))
-    }
+    private var car: WayFinder.Place? { WayFinder.car }
     private func line(_ p: WayFinder.Place, _ icon: String) -> some View {
         Button {
             note = WayFinder.onWatch && WayFinder.title != p.name ? "Saatte \"\(WayFinder.title)\" yazıyor, ok yine de \(p.name) yönünü gösterir. Adı değiştirmek için kadranı yeniden gönder." : ""
@@ -217,7 +234,7 @@ struct WayPage: View {
         NavigationView {
             Form {
                 if let t = way.target {
-                    Section { Text(way.text).font(.system(size: 20, weight: .semibold)); Button("Durdur", role: .destructive) { way.stop() } } header: { Text(t.name) }
+                    Section { if !WayFinder.onWatch { Text("Kadran saatte değil. Aşağıdan \"Kadranı saate gönder\"e bas.").font(.footnote).foregroundColor(.orange) }; Text(way.text).font(.system(size: 20, weight: .semibold)); Button("Durdur", role: .destructive) { way.stop() } } header: { Text(t.name) }
                 }
                 Section {
                     if let c = car { line(c, "car.fill") } else { Text("Arabanın yeri kayıtlı değil.").foregroundColor(.gray) }
