@@ -1,0 +1,44 @@
+GİZLİ|false|öğe=10|düşen=[]|bayt=191557|resim=69||durum=false|semt=2
+GİZLİ|true|öğe=15|düşen=[]|bayt=348699|resim=109|sayaç adları/uyarılar azaltıldı 3|durum=true|semt=2
+GİZLİ|yemek|öğe=10|bayt=244438|resim=70|halka=true
+GİZLİ|yonic|Gece dağı|bayt=348699|resim=109|sayaç adları/uyarılar azaltıldı 3|düşen=[]|["pil", "cevapsiz", "yagiyor", "yagmur60", "yon"]|["Sayaç"]
+GİZLİ|yonic|Yazılı analog|bayt=215984|resim=35||düşen=[]|["pil", "cevapsiz", "yagiyor", "yagmur80", "yagmur60", "yon"]|["Sayaç"]
+GİZLİ|yonic|Hava ekranı|bayt=335273|resim=103||düşen=["Bağlantı simgesi"]|["pil", "cevapsiz", "yagiyor", "yagmur80", "yagmur60", "yon"]|["Sayaç"]
+GİZLİ|sığma|yazı=0|link|bayt=354650|resim=109|sayaç adları/uyarılar azaltıldı 5|düşen=["Bağlantı simgesi"]|fazla=0|sayaç=true|["pil", "ilac", "yagiyor", "yagmur60", "yon"]|["Sayaç"]|sabit_sayac 314 KB, havakisa 52 KB, Öğe 6/21 40 KB, Saat rakamları 28 KB, Önizleme 21 KB
+GİZLİ|sığma|yazı=0|link+wxtext|bayt=354650|resim=109|sayaç adları/uyarılar azaltıldı 5|düşen=["Hava yazısı", "Bağlantı simgesi"]|fazla=0|sayaç=true|["pil", "ilac", "yagiyor", "yagmur60", "yon"]|["Sayaç"]|sabit_sayac 314 KB, havakisa 52 KB, Öğe 6/21 40 KB, Saat rakamları 28 KB, Önizleme 21 KB
+GİZLİ|sığma|yazı=0|link+battery+wxtext+wx|bayt=354650|resim=109|sayaç adları/uyarılar azaltıldı 5|düşen=["Hava yazısı", "Bağlantı simgesi"]|fazla=0|sayaç=true|["pil", "ilac", "yagiyor", "yagmur60", "yon"]|["Sayaç"]|sabit_sayac 314 KB, havakisa 52 KB, Öğe 6/21 40 KB, Saat rakamları 28 KB, Önizleme 21 KB
+GİZLİ|sığma|yazı=2|link|bayt=354156|resim=109|sayaç adları/uyarılar azaltıldı 5|düşen=["Bağlantı simgesi"]|fazla=0|sayaç=true|["pil", "ilac", "yagiyor", "yagmur60", "yon"]|["Sayaç"]|sabit_sayac 314 KB, havakisa 51 KB, Öğe 6/21 40 KB, Saat rakamları 28 KB, Önizleme 21 KB
+GİZLİ|sığma|yazı=2|link+wxtext|bayt=354156|resim=109|sayaç adları/uyarılar azaltıldı 5|düşen=["Hava yazısı", "Bağlantı simgesi"]|fazla=0|sayaç=true|["pil", "ilac", "yagiyor", "yagmur60", "yon"]|["Sayaç"]|sabit_sayac 314 KB, havakisa 51 KB, Öğe 6/21 40 KB, Saat rakamları 28 KB, Önizleme 21 KB
+GİZLİ|sığma|yazı=2|link+battery+wxtext+wx|bayt=354156|resim=109|sayaç adları/uyarılar azaltıldı 5|düşen=["Hava yazısı", "Bağlantı simgesi"]|fazla=0|sayaç=true|["pil", "ilac", "yagiyor", "yagmur60", "yon"]|["Sayaç"]|sabit_sayac 314 KB, havakisa 51 KB, Öğe 6/21 40 KB, Saat rakamları 28 KB, Önizleme 21 KB
+GİZLİ|yon|öğe=7|bayt=291772|resim=61||düşen=[]|yön=true
+GİZLİ|kanal|true|true|Patates sote||1798630512|1798630812|5|0
+GİZLİ|semt|["Mamak, Misket", "Mamak"]|uyarı=Optional(true)|sayaç=Optional(true)
+GİZLİ|ek=1|öğe=15|düşen=["Bağlantı simgesi"]|fazla=0|çıkan=["Bağlantı simgesi"]|bayt=361015|resim=110|uyarı kartları küçültüldü|durum=true
+GİZLİ|ek=2|öğe=15|düşen=["Adım", "Bağlantı simgesi"]|fazla=0|çıkan=["Adım", "Bağlantı simgesi"]|bayt=361015|resim=110|uyarı kartları küçültüldü|durum=true
+GİZLİ|ek=3|öğe=15|düşen=["Nabız", "Adım", "Bağlantı simgesi"]|fazla=0|çıkan=["Nabız", "Adım", "Bağlantı simgesi"]|bayt=361015|resim=110|uyarı kartları küçültüldü|durum=true
+GİZLİ|ek=4|öğe=15|düşen=["Nabız", "Adım", "Bağlantı simgesi"]|fazla=0|çıkan=["Nabız", "Adım", "Bağlantı simgesi"]|bayt=361015|resim=110|uyarı kartları küçültüldü|durum=true
+GİZLİ|yazılı=0|öğe=14|sayaç=true|düşen=[]|çıkan=[]|fazla=0|resim=110|["6.20.sabit_sayac", "6.14.sabit_sayac", "6.14.sabit_sayac", "6.20.sabit_sayac", "6.21.sabit_sayac", "6.9.pil", "5.54.pil", "5.181.-", "4.0.havakisa", "5.248.havakisa", "5.248.havakisa", "6.21.konum", "6.12.dijital", "6.13.dijital"]
+GİZLİ|yazılı=1|öğe=15|sayaç=true|düşen=[]|çıkan=[]|fazla=0|resim=110|["6.20.sabit_sayac", "6.14.sabit_sayac", "6.14.sabit_sayac", "6.20.sabit_sayac", "6.21.sabit_sayac", "6.9.pil", "5.54.pil", "5.181.-", "4.0.havakisa", "5.248.havakisa", "5.248.havakisa", "6.21.konum", "6.4.ekhava", "6.12.dijital", "6.13.dijital"]
+GİZLİ|yazılı=2|öğe=7|sayaç=true|düşen=[]|çıkan=[]|fazla=0|resim=110|["6.20.sabit_sayac", "6.14.sabit_sayac", "6.14.sabit_sayac", "6.20.sabit_sayac", "6.21.sabit_sayac", "5.248.ekhava", "6.4.ekhava"]
+GİZLİ|ali|yazı=0|2|bayt=349265|resim=109|sayaç adları/uyarılar azaltıldı 3|düşen=["Bağlantı simgesi"]|sabit_sayac 309 KB, havakisa 52 KB, Öğe 6/21 40 KB, Saat rakamları 28 KB, Önizleme 21 KB
+GİZLİ|ali|yazı=0|7|bayt=349265|resim=109|sayaç adları/uyarılar azaltıldı 3|düşen=["Hava yazısı", "Nabız", "Adım", "Bağlantı simgesi"]|sabit_sayac 309 KB, havakisa 52 KB, Öğe 6/21 40 KB, Saat rakamları 28 KB, Önizleme 21 KB
+GİZLİ|ali|yazı=1|2|bayt=349265|resim=109|sayaç adları/uyarılar azaltıldı 3|düşen=["Bağlantı simgesi"]|sabit_sayac 309 KB, havakisa 52 KB, Öğe 6/21 40 KB, Saat rakamları 28 KB, Önizleme 21 KB
+GİZLİ|ali|yazı=1|7|bayt=349265|resim=109|sayaç adları/uyarılar azaltıldı 3|düşen=["Hava yazısı", "Nabız", "Adım", "Bağlantı simgesi"]|sabit_sayac 309 KB, havakisa 52 KB, Öğe 6/21 40 KB, Saat rakamları 28 KB, Önizleme 21 KB
+GİZLİ|ali|yazı=4|2|bayt=335148|resim=109|sayaç adları/uyarılar azaltıldı 3|düşen=["Bağlantı simgesi"]|sabit_sayac 309 KB, havakisa 48 KB, Öğe 6/21 35 KB, Saat rakamları 22 KB, Önizleme 20 KB
+GİZLİ|ali|yazı=4|7|bayt=335166|resim=109|sayaç adları/uyarılar azaltıldı 3|düşen=["Hava yazısı", "Nabız", "Adım", "Bağlantı simgesi"]|sabit_sayac 309 KB, havakisa 48 KB, Öğe 6/21 35 KB, Saat rakamları 22 KB, Önizleme 20 KB
+YENİ|liste|sığan=263|sığmayan=165
+YENİ|takvim|[-1, 30, 30, 5, 5]
+YENİ|günler|1,3,2,4
+YENİ|tasarruf|false,true,true,false
+YENİ|deprem|2|["2"]|["1"]|Deprem 4,6 / Gölbaşı (Adıyaman), 480 km uzakta, saat 05:27. 1 deprem daha var.
+YENİ|nabız|57|[64, 64, 64]|true|true|Az uyuduğun günlerde 3,000 adım az atıyorsun.
+YENİ|paylaş|Gece dağı.kadran|true|true|true
+GİZLİ|değer=8,12|paket=[29, 5, 1, 0, 0, 8, 12]
+HALKA|bos|Nabız halkası|518|no=418|öğe=8|bayt=91721||0
+HALKA|bos|Günüm halkası|519|no=419|öğe=4|bayt=81984||-|0
+HALKA|bos|Oksijen halkası|520|no=420|öğe=2|bayt=37635||0
+HALKA|bos|Uyku halkası|521|no=421|öğe=2|bayt=42041||-
+HALKA|dolu|Nabız halkası|518|no=418|öğe=8|bayt=117117||70
+HALKA|dolu|Günüm halkası|519|no=419|öğe=4|bayt=89059||1798587060-1798613460|70
+HALKA|dolu|Oksijen halkası|520|no=420|öğe=5|bayt=244453||1798626743
+HALKA|dolu|Uyku halkası|521|no=421|öğe=2|bayt=64551||1798587060-1798613460
