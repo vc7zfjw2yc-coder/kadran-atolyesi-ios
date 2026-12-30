@@ -1621,7 +1621,9 @@ enum Renderer {
         for t in [1, 5, 6, 8, 10, 13] where data.count > sizeLimit { soft = t; data = build(L, s, kind: kind, soft: t) }
         // basamaklı görünen renk azaltma yalnız dosya saate hiç sığmayacaksa (sizeLimit değil hardLimit)
         // yüklemesiz sayaçlı kadranda renk azaltılmaz (koyu yerler çizgileniyordu): önce kartlar küçülür ve arka plan sadeleşir, adlar ve uyarılar en son azalır
-        for k in 1...8 where data.count > hardLimit && HideTimer.wanted(s.template) {
+        // Gece dağı'nda resim sayısı sınırı aşılınca kadranın kendi yazıları (hava saati) değil, uyarılar azalsın
+        let ring = Gallery.name(s.template) == "Gece dağı"
+        for k in 1...8 where (data.count > hardLimit || ring && k < 7 && FaceBuilder.lastImageCount > imageLimit) && HideTimer.wanted(s.template) {
             HideTimer.slim = k
             L = layout(s, photo: photo)
             data = build(L, s, kind: kind, soft: 13)

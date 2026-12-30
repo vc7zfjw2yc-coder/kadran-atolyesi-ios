@@ -194,7 +194,7 @@ enum HideTimer {
                  Renderer.Item(6, tens, s1, top, type: 14, align: Align.left, dw: 2 * w, dh: h, sample: sec, pad2: true),
                  Renderer.Item(6, ten, m1 + 2 * w, top, type: LiveText.typeMissed, align: Align.right, dw: w, dh: h, sample: WayFinder.sample ?? 12)]
         // arabanın oku: sayının birler hanesi; onlar hanesi hep örtülüdür
-        let ac = 64, ax = Int(cx) - 32, ay = Int(cy) - 98
+        let ac = 56, ax = Int(cx) - 28, ay = Int(cy) - 90
         if way { a.insert(Renderer.Item(6, arrows(ac, .white), ax - ac, ay, type: LiveText.typeMissed, align: Align.left, dw: ac, dh: ac, sample: WayFinder.sample ?? 32), at: 0) }
         // açık örtü: ad ve saniyenin sağa taşan ikinci hanesini kapatan zemin
         let list = names(), spill = CGRect(x: s1 + 2 * w, y: top, width: 2 * w, height: h)
@@ -240,7 +240,11 @@ enum HideTimer {
                 }
             } else if k < list.count {
                 // alttaki ok sayacın dakikasıyla da değişir: sayaçta görünmesin
-                if way { b.ctx.fill(CGRect(x: ax - ac, y: ay, width: 2 * ac, height: ac)) }
+                if way {
+                    // halkanın çentiklerine değmesin
+                    b.ctx.saveGState(); b.ctx.addEllipse(in: CGRect(x: cx - R + 14, y: cy - R + 14, width: 2 * R - 28, height: 2 * R - 28)); b.ctx.clip()
+                    b.ctx.fill(CGRect(x: ax - ac, y: ay, width: 2 * ac, height: ac)); b.ctx.restoreGState()
+                }
                 b.draw(Gallery.crop(down, spill), spill.minX, spill.minY)
                 var z: CGFloat = 28
                 while z > 15, Renderer.advance(UIFont.systemFont(ofSize: z, weight: .semibold), list[k].0) > 150 { z -= 1 }
@@ -349,7 +353,7 @@ struct HideTimerRow: View {
                 HStack(alignment: .top, spacing: 14) {
                     ZStack { Color.black; if let p = pic { Image(uiImage: p).resizable() } }.frame(width: 92, height: 112).clipShape(RoundedRectangle(cornerRadius: 19))
                     VStack(alignment: .leading, spacing: 8) {
-                        if tight > 0 { Text("\(face) kadranında sayaca yer yok, saatte görünmez. \"Yüklemesiz sığar\" yazan bir kadran seç.").font(.footnote.weight(.semibold)).foregroundColor(.red).fixedSize(horizontal: false, vertical: true) }
+                        if tight > 0 { Text("\(face) kadranında sayaca yer yok, saatte görünmez. Galeride altında \"Yüklemesiz\" yazan bir kadran seç.").font(.footnote.weight(.semibold)).foregroundColor(.red).fixedSize(horizontal: false, vertical: true) }
                         if !gone.isEmpty { Text("Yer açmak için bu kadrandan çıkarıldı: " + gone.joined(separator: ", ") + ". Yüklemesiz sayacı kapatınca geri gelir.").font(.footnote).foregroundColor(.orange).fixedSize(horizontal: false, vertical: true) }
                         if tight == 0 { Text(set ? "Kadranında hazır. Sayacı ya da Pomodoro'yu başlat." : "Henüz saatte yok. \(face) kadranını bir kez gönder, sonra sayaçlar yüklemeden açılır.").font(.footnote).foregroundColor(.uiInk).fixedSize(horizontal: false, vertical: true) }
                         if tight == 0 { Button(set ? "Kadranı yeniden gönder" : "Kadranı gönder") {
@@ -425,6 +429,7 @@ extension FaceCheck {
             for (i, n) in [PeakFace.name, MarkFace.name, "Hava ekranı"].enumerated() {
                 guard let y = Gallery.all.first(where: { $0.name == n })?.template else { continue }
                 var d = Design(); d.template = y; d.markText = "Topak Kıyak"
+                HideTimer.slim = 0
                 let L0 = Renderer.layout(d, photo: nil), st = LiveText.state(L0)
                 lines.append("GİZLİ|yonic|\(n)|bayt=\(Renderer.buildFile(d, photo: nil).count)|resim=\(FaceBuilder.lastImageCount)|\(Renderer.lastSqueeze)|düşen=\(Renderer.lastDropped)|\(LiveText.state(Renderer.layout(d, photo: nil)).slots)|\(st.names)")
                 HideTimer.slim = 0

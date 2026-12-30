@@ -1,20 +1,27 @@
 import SwiftUI
 
-/// Yüklemesiz sayaç ve uyarılar hangi kadrana sığıyor. Liste bütün kadranlar çizilerek çıkarıldı (FaceCheck.strips, 29.12.2026),
+/// Yüklemesiz sayaç ve uyarılar hangi kadrana sığıyor. Liste bütün kadranlar çizilerek çıkarıldı (FaceCheck.strips, 30.12.2026),
 /// kadranın ilk hâline göredir: sonradan eklenen simge ve yazılar yeri daraltabilir. Design: Ali Kıyak
 enum FaceFit {
-    static let yes = "Yüklemesiz sığan", no = "Yüklemesiz sığmayan"
+    static let yes = "Yüklemesiz", no = "Yüklemesiz değil"
     private static let tight: Set<Int> = [
-        1, 2, 3, 6, 9, 10, 11, 12, 13, 14, 108, 109, 137, 139, 148, 150, 151, 152, 153, 158,
-        159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 170, 171, 172, 173, 174, 186, 190, 195, 196, 201,
-        204, 205, 209, 214, 217, 218, 223, 227, 229, 234, 235, 239, 241, 245, 246, 248, 249, 252, 255,
-        256, 257, 258, 259, 260, 261, 262, 263, 264, 269, 270, 271, 272, 273, 274, 278, 280, 281, 282, 284,
-        286, 287, 288, 289, 290, 291, 298, 299, 300, 308, 311, 322, 323, 331, 334, 335, 340, 345, 347, 349,
-        352, 354, 365, 367, 369, 370, 372, 374, 375, 377, 381, 382, 384, 385, 388, 389, 390, 391, 394, 399,
-        401, 402, 404, 408, 409, 410, 419, 427, 439, 440, 441, 442, 443, 444, 445, 446, 447, 448, 452, 453,
-        454, 456, 457, 458, 460, 461, 462, 463, 464, 465, 466, 467, 470, 471, 472, 473, 474, 477, 478, 481,
-        482, 483, 486, 489, 490, 501, 505, 506, 513, 514
+        1, 2, 3, 6, 9, 10, 11, 12, 13, 14, 108, 109, 137, 139, 148, 150, 151, 152, 158, 159,
+        160, 161, 162, 163, 164, 165, 166, 167, 168, 170, 171, 172, 174, 186, 190, 195, 196, 201, 204, 205,
+        209, 214, 217, 218, 223, 227, 229, 234, 235, 239, 241, 245, 246, 248, 249, 255, 256, 257, 258, 259,
+        261, 262, 263, 264, 269, 270, 271, 272, 273, 274, 278, 280, 281, 284, 286, 287, 288, 289, 290, 291,
+        298, 299, 300, 308, 311, 322, 331, 334, 335, 340, 345, 347, 349, 352, 354, 365, 367, 370, 372, 374,
+        375, 377, 381, 382, 384, 385, 388, 389, 390, 391, 394, 399, 401, 402, 404, 408, 409, 410, 419, 427,
+        439, 440, 441, 442, 443, 444, 445, 446, 447, 448, 452, 453, 454, 456, 457, 458, 460, 461, 462, 464,
+        465, 466, 470, 471, 473, 474, 477, 478, 481, 482, 483, 486, 489, 490, 501, 505, 506, 513
     ]
+    /// Sayaç sığıyor ama arabanın okuna yer yok (30.12.2026, bütün uyarılar açıkken ölçüldü)
+    private static let noArrow: Set<Int> = [
+        15, 16, 17, 100, 101, 102, 111, 112, 113, 114, 115, 116, 117, 118, 121, 122, 123, 124, 135, 138,
+        140, 141, 142, 143, 144, 145, 146, 147, 149, 153, 173, 187, 215, 225, 228, 232, 233, 236, 238, 242,
+        251, 252, 253, 260, 282, 293, 297, 303, 321, 323, 357, 369, 393, 395, 417, 423, 424, 425, 426, 428,
+        449, 450, 463, 467, 469, 472, 507, 514, 527
+    ]
+    static func arrow(_ t: Int) -> Bool { fits(t) && !noArrow.contains(t) }
     static func fits(_ t: Int) -> Bool { !HideTimer.apart(t) && !tight.contains(t) }
 
     /// Derecesi olan (yüklemesiz güncellenen) kadranlar
@@ -53,7 +60,8 @@ struct FaceFitLine: View {
     var template: Int? = nil
     var body: some View {
         VStack(alignment: .leading, spacing: 3) {
-            row(fits ? "checkmark" : "arrow.triangle.2.circlepath", fits ? "Yüklemesiz sığar" : "Sayaç bu kadranda çıkmaz", fits ? Color.okText : Color.tone(0.6))
+            row(fits ? "checkmark" : "xmark", fits ? "Yüklemesiz" : "Yüklemesiz değil", fits ? Color.okText : Color.tone(0.6))
+            if fits { dot(template.map { FaceFit.arrow($0) } ?? false ? "Sayaç ve araba oku" : "Yalnız sayaç", Color.okText) }
             if let t = template {
                 if FaceFit.hasTemp(t) {
                     dot("Derece kendiliğinden", Color(red: 0.19, green: 0.82, blue: 0.35))
