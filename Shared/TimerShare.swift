@@ -9,11 +9,13 @@ import SwiftUI
 
 /// Uygulamadan widget'a kısa yazı geçirir. Ücretsiz imzada ortak klasör (App Group) güvenilir olmadığı için iOS'un bildirim
 /// sayılarına 8'er bayt yazılır; uygulama açık kaldıkça durur, widget okuyunca kendi yanında saklar. Design: Ali Kıyak
-enum TimerLink {
-    private static let count = 15
-    private static let tokens: [Int32] = (0...count).map { i in var t: Int32 = -1; return kRegister("com.alikiyak.sayac.\(i)", &t) == 0 ? t : -1 }
-    private static func sum(_ b: [UInt8]) -> UInt64 { b.reduce(UInt64(5381)) { ($0 &* 33 &+ UInt64($1)) & 0xffffffff } }
-    static func write(_ s: String) {
+struct TimerLink {
+    static let food = TimerLink("sayac"), way = TimerLink("yon")
+    private let count = 15
+    private let tokens: [Int32]
+    init(_ n: String) { tokens = (0...15).map { i in var t: Int32 = -1; return kRegister("com.alikiyak.\(n).\(i)", &t) == 0 ? t : -1 } }
+    private func sum(_ b: [UInt8]) -> UInt64 { b.reduce(UInt64(5381)) { ($0 &* 33 &+ UInt64($1)) & 0xffffffff } }
+    func write(_ s: String) {
         let b = Array(s.utf8)
         guard b.count <= count * 8, !tokens.contains(-1) else { return }
         _ = kSet(tokens[0], 0)
@@ -24,7 +26,7 @@ enum TimerLink {
         }
         _ = kSet(tokens[0], 77 << 48 | UInt64(b.count) << 32 | sum(b))
     }
-    static func read() -> String? {
+    func read() -> String? {
         var h: UInt64 = 0
         guard !tokens.contains(-1), kGet(tokens[0], &h) == 0, h >> 48 == 77 else { return nil }
         let n = Int(h >> 32 & 0xffff)

@@ -20,10 +20,11 @@ enum TimerCard {
         for n in [UIApplication.didBecomeActiveNotification, UIApplication.willResignActiveNotification] { NotificationCenter.default.addObserver(forName: n, object: nil, queue: .main) { _ in sync() } }
         sync()
     }
+    /// Adı kadranda hep yazacak Yemek sayacı
+    static var food: MyTimer? { Timers.list.first { $0.id == ud.string(forKey: "timPair") } ?? Timers.list.first { $0.name.lowercased(with: Locale(identifier: "tr_TR")).contains("yemek") } }
     /// Widget'a bağlı sayaç: seçilen, yoksa adında "yemek" geçen, o da yoksa listenin ilki
     static func pair() -> MyTimer? {
-        let a = Timers.list, tr = Locale(identifier: "tr_TR")
-        return a.first { $0.id == ud.string(forKey: "timPair") } ?? a.first { $0.name.lowercased(with: tr).contains("yemek") } ?? a.first
+        food ?? Timers.list.first
     }
     /// t: gösterilecek sayaç; çalışıyorsa bitişiyle
     private static func state(_ t: MyTimer?, more: Int) -> TimerCardState {
@@ -42,7 +43,7 @@ enum TimerCard {
         // widget yalnız bağlı sayacı gösterir
         if home.packed != lastHome {
             lastHome = home.packed
-            TimerLink.write(home.packed)
+            TimerLink.food.write(home.packed)
             WidgetCenter.shared.reloadTimelines(ofKind: "YemekSayaci")
         }
         guard s.packed != last else { return }
@@ -71,12 +72,15 @@ struct TimerCheckView: View {
     private let now = Date()
     private func s(_ q: Bool) -> TimerCardState { var x = TimerCardState(); x.name = "Patates sote"; x.minutes = 5; if q { x.start = now.addingTimeInterval(-100); x.end = now.addingTimeInterval(200) }; return x }
     private func home(_ x: TimerCardState, _ t: Date) -> some View { TimerHomeView(s: x, now: t).padding(14).frame(width: 158, height: 158).background(RoundedRectangle(cornerRadius: 24).fill(.black)) }
+    private func way(_ d: Int, _ on: Bool) -> WayCardState { var x = WayCardState(); x.place = "Misket"; x.ready = true; x.on = on; x.dir = d; x.meters = on ? 120 : 0; return x }
+    private func car(_ d: Int, _ on: Bool) -> some View { WayHomeView(s: way(d, on)).padding(14).frame(width: 150, height: 150).background(RoundedRectangle(cornerRadius: 24).fill(d == 9 ? WayLook.green : .black)) }
     var body: some View {
-        VStack(spacing: 18) {
+        VStack(spacing: 10) {
             HStack(spacing: 18) { home(s(false), now); home(s(true), now) }
-            home(s(true), now.addingTimeInterval(300))
             TimerLockView(s: s(true), over: false).background(RoundedRectangle(cornerRadius: 22).fill(.black))
-            TimerLockView(s: s(true), over: true).background(RoundedRectangle(cornerRadius: 22).fill(.black))
+            HStack(spacing: 8) { car(0, false); car(2, true) }
+            HStack(spacing: 8) { home(s(true), now.addingTimeInterval(300)); car(9, true) }
+            WayLockView(s: way(2, true)).background(RoundedRectangle(cornerRadius: 22).fill(.black))
         }.padding(14).frame(maxWidth: .infinity, maxHeight: .infinity).background(Color.gray)
     }
 }

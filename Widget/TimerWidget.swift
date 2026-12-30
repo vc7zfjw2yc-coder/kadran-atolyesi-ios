@@ -9,7 +9,7 @@ struct TimerProvider: TimelineProvider {
     /// Uygulamanın bıraktığı son sayaç; uygulama kapalıysa saklanan
     static func now() -> TimerCardState {
         let ud = UserDefaults.standard
-        if let s = TimerLink.read() { ud.set(s, forKey: "timerCard") }
+        if let s = TimerLink.food.read() { ud.set(s, forKey: "timerCard") }
         return ud.string(forKey: "timerCard").flatMap { TimerCardState(packed: $0) } ?? TimerCardState()
     }
     func placeholder(in c: Context) -> TimerEntry { TimerEntry(date: Date(), state: TimerCardState()) }

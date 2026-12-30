@@ -60,7 +60,7 @@ enum HideStrip {
             return b
         }
         let ten: [Bitmap] = (0..<10).map { (i: Int) -> Bitmap in glyph(i) }, units: [Bitmap] = Array(ten.reversed())
-        let tens: [Bitmap] = (0..<10).map { (i: Int) -> Bitmap in glyph(max(0, 5 - i), 2 * w) }
+        let low: [Bitmap] = (0..<6).map { (i: Int) -> Bitmap in glyph(5 - i, 2 * w) }, tens = low + [Bitmap](repeating: low[5], count: 4)
         var a: [Renderer.Item] = []
         a.append(Renderer.Item(6, units, s1, top, type: 14, align: Align.left, dw: w, dh: h, sample: sec, pad2: true))
         a.append(Renderer.Item(6, tens, s1, top, type: 14, align: Align.left, dw: 2 * w, dh: h, sample: sec, pad2: true))
@@ -84,13 +84,23 @@ enum HideStrip {
         // uyarılar
         for (k, al) in HideTimer.alerts.enumerated() {
             let b = Bitmap(W, H), t = look.on(al.tint), l = al.lines
-            panel(b.ctx, CGRect(x: 0, y: 0, width: W, height: H))
+            if let g = al.fill { b.ctx.setFillColor(g.cgColor); b.ctx.addPath(UIBezierPath(roundedRect: CGRect(x: 0, y: 0, width: W, height: H), cornerRadius: 20 * sc).cgPath); b.ctx.fillPath() }
+            else { panel(b.ctx, CGRect(x: 0, y: 0, width: W, height: H)) }
             func line(_ u: String, _ size: CGFloat, _ lx: CGFloat, _ ly: CGFloat, _ room: CGFloat, _ col: UIColor) {
                 var q = size * sc
                 while q > 11, Renderer.advance(UIFont.systemFont(ofSize: q, weight: .semibold), u) > room * sc { q -= 0.5 }
                 Renderer.drawText(b, u, UIFont.systemFont(ofSize: q, weight: .semibold), lx * sc, ly * sc, col)
             }
-            if al.number {
+            if al.way, al.number {
+                // "120 m sağda →": son sıfır çizilidir, öndeki sayı canlı (onar metre)
+                b.ctx.clear(CGRect(x: z.m, y: (H - h) / 2, width: 2 * w, height: h))
+                b.draw(ten[0], CGFloat(z.m + 2 * w), CGFloat((H - h) / 2))
+                line(l.0, 19, CGFloat(z.m + 3 * w) / sc + 4, 45, 24, look.digit); line(l.1, 14, 107, 45, 52, look.digit)
+                Gallery.symAny(b, al.symbols, 25 * sc, look.digit, cx: 180 * sc, cy: CGFloat(H) / 2)
+            } else if al.fill != nil {
+                Gallery.symAny(b, al.symbols, 32 * sc, .white, cx: 33 * sc, cy: CGFloat(H) / 2)
+                line(l.0, 22, 60, 29, 136, .white); line(l.1, 17, 60, 50, 136, .white)
+            } else if al.number {
                 // sayı dakika rakamlarının yerinde görünür: orası açık bırakılır
                 b.ctx.clear(CGRect(x: z.m, y: (H - h) / 2, width: 2 * w, height: h))
                 if al.clock {

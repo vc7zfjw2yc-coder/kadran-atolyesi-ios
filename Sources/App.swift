@@ -14,7 +14,7 @@ struct KadranApp: App {
         if ProcessInfo.processInfo.arguments.contains("-faceCheck") { FaceCheck.run(); exit(0) }
         BackgroundSync.shared.register()
         KrWeather.start()   // hava yenilenince yuvarlak Kr saate de gönderilir
-        DispatchQueue.main.async { TimerCard.setUp() }   // kilit ekranı kartı ve widget
+        DispatchQueue.main.async { TimerCard.setUp(); WayCard.setUp() }   // kilit ekranı kartı ve widget
         AlertActions.setUp()   // bildirimdeki "Saatteki uyarıyı kapat"
         Gallery.EarthPhoto.fetch()   // İnfograf kadranlarındaki gerçek dünya fotoğrafı
         // iOS konum değişince uygulamayı arka planda yeniden başlatırsa ekran açılmaz; konum takibini yeniden kurmak için modeli hemen oluştur
