@@ -292,6 +292,7 @@ struct WayPage: View {
                     if inFace {
                         let n = Gallery.name(m.d.template) ?? ""
                         Text(HideTimer.apart(m.d.template) ? "\(n) kadranında olmaz, başka kadran seç." : WayFinder.onStrip ? "Saatte hazır. Başlatınca ok, \(n) kadranının içinde çıkar." : "\(n) kadranını bir kez gönder, sonra ok yüklemeden çıkar.").font(.footnote).foregroundColor(WayFinder.onStrip && !HideTimer.apart(m.d.template) ? .green : .orange)
+                        if !m.busy, !WayFinder.onStrip, m.status.contains("Yüklemesiz sayaç") { Text("Ok bu kadrana sığmadı. Kadrandan bir iki ek bilgiyi (hava yazısı, bağlantı simgesi) kaldırıp yeniden gönder ya da başka kadran seç.").font(.footnote).foregroundColor(.red) }
                         Button(m.busy ? "Gönderiliyor…" : "Kadranı saate gönder") { m.render(); m.send() }.disabled(m.busy || m.deviceId == nil || HideTimer.apart(m.d.template))
                     } else {
                     if WayFinder.onWatch { Label("Kadran saatte hazır.", systemImage: "checkmark.circle.fill").foregroundColor(.green) }

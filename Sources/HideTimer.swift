@@ -23,7 +23,7 @@ enum HideTimer {
         if Gallery.name(drawing ?? Model.shared.d.template) == StepFace.name { return [] }   // halka yalnız sayaç için
         var e = StripAlert.enabled
         // arabanın yönü beş resim ister: uyarılardan yalnız pil yanında kalır
-        if WayFinder.inFace { return (e.contains(.pil) && slim < 4 ? [.pil] : []) + StripAlert.ways }
+        if WayFinder.inFace { return (e.contains(.pil) && slim < 4 ? [.pil] : []) + (slim < 5 ? StripAlert.ways : Array(StripAlert.ways.dropLast())) }
         // Yemek sayacının adı her kadranda yazsın: bir yer ona ayrılır
         let most = over - cityMax - (TimerCard.food == nil ? 1 : 2)
         // dosya saate sığmıyorsa bütün örtü kalkmasın: önce az önemli uyarılar çıkar (en son pil kalır)
@@ -393,6 +393,17 @@ extension FaceCheck {
                 }
                 HideTimer.show = nil
             }
+            // Ali'nin Gece dağı'na benzer hâller: ek simgeler, yazı stilleri, bütün uyarılar açık
+            let keepA = StripAlert.enabled, keepC = ud.string(forKey: "xCity")
+            StripAlert.enabled = StripAlert.listed; ud.set("Mamak, Misket", forKey: "xCity")
+            for q in [true, false] { for fnt in [0, 2] { for ks in [["link"], ["link", "wxtext"], ["link", "battery", "wxtext", "wx"]] {
+                WayFinder.inFace = q
+                var d = Design(); d.template = t; d.look = Look1(font: fnt == 0 ? nil : fnt); d.showLoc = true; d.showWxTime = true
+                for k in ks { d.setExtra(k, true) }
+                let n = Renderer.buildFile(d, photo: nil).count
+                lines.append("GİZLİ|sığma|yön=\(q)|yazı=\(fnt)|\(ks.joined(separator: "+"))|bayt=\(n)|resim=\(FaceBuilder.lastImageCount)|\(Renderer.lastSqueeze)|düşen=\(Renderer.lastDropped)|fazla=\(HideTimer.extra)|\(Renderer.lastBreakdown)")
+            } } }
+            StripAlert.enabled = keepA; ud.set(keepC, forKey: "xCity")
             WayFinder.inFace = false
         }
         if let y = Gallery.all.first(where: { $0.name == WayFace.name })?.template {

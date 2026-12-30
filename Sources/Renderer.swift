@@ -1746,7 +1746,7 @@ enum Renderer {
                     if it.kind == 8 { im.raw = true; im.dither = 0 }
                     if skyTile { im.dither = 0 }
                     // dağın örtüsü dosyanın yarısı: yalnız dağ resmi sadeleşir. Halkalı resimler düz renktir, dokunulunca çizgi çıkıyordu (29.12.2026)
-                    if it.tag == HideTimer.tag, it.dh > 200 { if bm === it.imgs[0], soft > 1 || HideTimer.slim > 0 { im = holdDark(im, HideTimer.slim > 0 ? 30 : min(18, soft + 5)) }; HideTimer.seen?(bm === it.imgs[0], it.x, im) }
+                    if it.tag == HideTimer.tag, it.dh > 200 { if bm === it.imgs[0], soft > 1 || HideTimer.slim > 0 { im = holdDark(im, HideTimer.slim > 5 ? 60 : HideTimer.slim > 4 ? 45 : HideTimer.slim > 0 ? 30 : min(18, soft + 5)) }; HideTimer.seen?(bm === it.imgs[0], it.x, im) }
                     sizes[itemName(it), default: 0] += FaceBuilder.encode(im).count
                     return fb.addImage(im)
                 }

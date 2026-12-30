@@ -995,6 +995,7 @@ final class Model: ObservableObject {
             let wxSlot = WxStamp.nowSlot
             self.up.upload(id: id, file: data, faceId: FaceBuilder.crc16(data), weather: file == nil ? WxStamp.withFace(weather, stamped: stamped, start: wxStart, live: live) : weather) { ok, m in
                 self.busy = false
+                if file == nil, Renderer.lastDropped.contains("Yüklemesiz sayaç") { Model.keepLog("Yüklemesiz sayaç konmadı: fazla öğe \(HideTimer.extra), \(Renderer.lastSqueeze). En çok yer: \(Renderer.lastBreakdown)") }
                 Model.keepLog((ok ? "Tamam: " : "") + m + (file == nil ? " [\(data.count / 1024) KB\(Renderer.lastSqueeze.isEmpty ? "" : ", " + Renderer.lastSqueeze)]" : "") + (weather == nil && !self.faceInBg ? " (hava alınamadı)" : ""))
                 // yarıda kaldıysa (saat "Yükseltme başarısız" der, eski kadranda kalır) 2 dakika sonra yeniden dene
                 if !ok { self.retrySoon() } else { self.faceInBg = false }
