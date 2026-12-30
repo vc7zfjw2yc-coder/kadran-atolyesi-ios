@@ -1,0 +1,351 @@
+Analysis of sampling KadranAtolyesi (pid 32088) every 1 millisecond
+Process:         KadranAtolyesi [32088]
+Path:            /Users/USER/Library/Developer/CoreSimulator/Devices/2D8D9F01-6CC7-4742-84BA-1765E18F126D/data/Containers/Bundle/Application/11CDD529-6FDB-48B3-903E-49791A447621/KadranAtolyesi.app/KadranAtolyesi
+Load Address:    0x10c0d1000
+Identifier:      com.alikiyak.kadranatolyesi
+Version:         1.0 (1)
+Code Type:       X86-64
+Platform:        iOS Simulator
+Parent Process:  launchd_sim [17526]
+Target Type:     live task
+
+Date/Time:       2026-12-30 09:54:39.027 +0000
+Launch Time:     2026-12-30 09:53:43.673 +0000
+OS Version:      macOS 26.7.3 (25G342)
+Report Version:  7
+Analysis Tool:   /usr/bin/sample
+
+Physical footprint:         20.5M
+Physical footprint (peak):  24.2M
+Idle exit:                  untracked
+----
+
+Call graph:
+    427 Thread_92434   DispatchQueue_1: com.apple.main-thread  (serial)
+    + 427 start  (in dyld) + 3240  [0x110d0f1d8]
+    +   427 start_sim  (in dyld_sim) + 10  [0x10d8c0c63]
+    +     427 main  (in KadranAtolyesi) + 30  [0x10c15454e]  App.swift:0
+    +       427 static App.main()  (in SwiftUI) + 137  [0x7ffb074135a9]
+    +         427 runApp<A>(_:)  (in SwiftUI) + 166  [0x7ffb0768b426]
+    +           427 closure #1 in KitRendererCommon(_:)  (in SwiftUI) + 183  [0x7ffb0768b6e7]
+    +             427 UIApplicationMain  (in UIKitCore) + 120  [0x7ff809e9ff94]
+    +               427 -[UIApplication _run]  (in UIKitCore) + 842  [0x7ff80959bbd1]
+    +                 427 GSEventRunModal  (in GraphicsServices) + 94  [0x7ff81755790c]
+    +                   427 _CFRunLoopRunSpecificWithOptions  (in CoreFoundation) + 496  [0x7ff802af7986]
+    +                     423 __CFRunLoopRun  (in CoreFoundation) + 1358  [0x7ff802afcbe5]
+    +                     ! 423 __CFRunLoopServiceMachPort  (in CoreFoundation) + 145  [0x7ff802afda42]
+    +                     !   423 mach_msg  (in libsystem_kernel.dylib) + 19  [0x10d773e56]
+    +                     !     423 mach_msg_overwrite  (in libsystem_kernel.dylib) + 586  [0x10d77ab66]
+    +                     !       423 mach_msg2_internal  (in libsystem_kernel.dylib) + 83  [0x10d781f57]
+    +                     !         423 mach_msg2_trap  (in libsystem_kernel.dylib) + 10  [0x10d773b4e]
+    +                     4 __CFRunLoopRun  (in CoreFoundation) + 920  [0x7ff802afca2f]
+    +                       4 __CFRunLoopDoSources0  (in CoreFoundation) + 203  [0x7ff802afd8bd]
+    +                         4 __CFRunLoopDoSource0  (in CoreFoundation) + 157  [0x7ff802afe0db]
+    +                           4 __CFRUNLOOP_IS_CALLING_OUT_TO_A_SOURCE0_PERFORM_FUNCTION__  (in CoreFoundation) + 17  [0x7ff802afe199]
+    +                             4 UC::DriverCore::continueProcessing()  (in UpdateCycle) + 68  [0x7ffd066ee2fc]
+    +                               4 schedulerStepScheduledMainSectionContinue  (in UIKitCore) + 57  [0x7ff8094670d4]
+    +                                 4 _UIUpdateSequenceRunNext  (in UIKitCore) + 95  [0x7ff8086577cb]
+    +                                   4 __setupUpdateSequence_block_invoke_2  (in UIKitCore) + 437  [0x7ff809466cb5]
+    +                                     4 _UIApplicationFlushCATransaction  (in UIKitCore) + 57  [0x7ff80959a159]
+    +                                       4 CA::Transaction::flush_as_runloop_observer(bool)  (in QuartzCore) + 60  [0x7ff8109b50ca]
+    +                                         4 CA::Transaction::commit()  (in QuartzCore) + 748  [0x7ff8109b3820]
+    +                                           4 CA::Context::commit_transaction(CA::Transaction*, double, double*)  (in QuartzCore) + 814  [0x7ff810976f70]
+    +                                             4 CA::Layer::layout_and_display_if_needed(CA::Transaction*)  (in QuartzCore) + 110  [0x7ff810a81f4e]
+    +                                               4 CA::Layer::update_if_needed_(CA::Transaction*, CA::LayerUpdateReason)  (in QuartzCore) + 700  [0x7ff810a75864]
+    +                                                 4 CA::Layer::perform_update_(CA::Layer*, CALayer*, unsigned int, CA::LayerUpdateReason, CA::Transaction*)  (in QuartzCore) + 393  [0x7ff810a75f87]
+    +                                                   4 -[UIView(CALayerDelegate) layoutSublayersOfLayer:]  (in UIKitCore) + 3265  [0x7ff809d6b539]
+    +                                                     4 ???  (in UIKitCore)  load address 0x7ff807e93000 + 0x465eb5  [0x7ff8082f8eb5]
+    +                                                       4 ???  (in UIKitCore)  load address 0x7ff807e93000 + 0x465b06  [0x7ff8082f8b06]
+    +                                                         4 @objc _UIHostingView.layoutSubviews()  (in SwiftUI) + 21  [0x7ffb07c60895]
+    +                                                           4 _UIHostingView.layoutSubviews()  (in SwiftUI) + 76  [0x7ffb07c6086c]
+    +                                                             4 ???  (in UIKitCore)  load address 0x7ff807e93000 + 0x186ac4  [0x7ff808019ac4]
+    +                                                               4 ViewGraphRootValueUpdater.render(interval:updateDisplayList:targetTimestamp:)  (in SwiftUICore) + 449  [0x7ffb08ce3231]
+    +                                                                 4 closure #1 in ViewGraphRootValueUpdater.render(interval:updateDisplayList:targetTimestamp:)  (in SwiftUICore) + 701  [0x7ffb08ce4bcd]
+    +                                                                   4 ViewGraph.updateOutputs(at:)  (in SwiftUICore) + 194  [0x7ffb08ceb0d2]
+    +                                                                     4 specialized GraphHost.runTransaction(_:do:id:)  (in SwiftUICore) + 431  [0x7ffb087c7dff]
+    +                                                                       4 AG::Subgraph::update(unsigned int)  (in AttributeGraph) + 1125  [0x7ffa0f36ddb1]
+    +                                                                         4 AG::Graph::UpdateStack::update()  (in AttributeGraph) + 539  [0x7ffa0f35f5cb]
+    +                                                                           2 specialized implicit closure #1 in closure #1 in closure #1 in Attribute.init<A>(_:)  (in SwiftUICore) + 15  [0x7ffb08907b4f]
+    +                                                                           : 2 ResolvedTextFilter.updateValue()  (in SwiftUICore) + 1148  [0x7ffb0847161c]
+    +                                                                           :   2 ResolvedTextHelper.resolve(_:with:sizeFitting:)  (in SwiftUICore) + 3068  [0x7ffb0846c40c]
+    +                                                                           :     2 Text.resolveAttributedStringAndProperties(in:includeDefaultAttributes:options:idiom:)  (in SwiftUICore) + 837  [0x7ffb084305e5]
+    +                                                                           :       2 specialized Text.resolve<A>(into:in:with:)  (in SwiftUICore) + 356  [0x7ffb08171784]
+    +                                                                           :         2 TimeDataFormattingStorage.resolve<A>(into:in:with:)  (in SwiftUICore) + 647  [0x7ffb08acd397]
+    +                                                                           :           2 TimeDataSource<A>.DateBox.resolve<A>(_:)  (in SwiftUICore) + 131  [0x7ffb08ac6383]
+    +                                                                           :             2 TimeDataFormattingStorage.Resolver.resolve<A>(_:)  (in SwiftUICore) + 643  [0x7ffb08acd953]
+    +                                                                           :               2 TimeDataFormattingStorage.Resolver.resolve()  (in SwiftUICore) + 3842  [0x7ffb08acea42]
+    +                                                                           :                 2 Text.Resolved.append<A>(resolvable:in:with:transition:)  (in SwiftUICore) + 431  [0x7ffb08aa11af]
+    +                                                                           :                   2 static ResolvableTextSegmentAttribute.buildDynamicTextSegment<A>(for:style:environment:includeDefaultAttributes:options:properties:)  (in SwiftUICore) + 62  [0x7ffb0865f5fe]
+    +                                                                           :                     2 static ResolvableTextSegmentAttribute.buildUpdatableTextSegment<A>(for:style:environment:includeDefaultAttributes:options:properties:)  (in SwiftUICore) + 660  [0x7ffb08660214]
+    +                                                                           :                       2 static ResolvableTextSegmentAttribute.buildStaticTextSegment<A>(for:style:environment:includeDefaultAttributes:options:properties:)  (in SwiftUICore) + 955  [0x7ffb0866077b]
+    +                                                                           :                         1 NSAttributedString.init(_:)  (in Foundation) + 1646  [0x7ff80309350e]
+    +                                                                           :                         | 1 +[NSMutableAttributedString allocWithZone:]  (in Foundation) + 25  [0x7ff80379d5b5]
+    +                                                                           :                         |   1 DYLD-STUB$$objc_opt_self  (in Foundation) + 0  [0x7ff8039e2d64]
+    +                                                                           :                         1 NSAttributedString.init(_:)  (in Foundation) + 3147  [0x7ff803093aeb]
+    +                                                                           :                           1 objc_object::sidetable_release(bool, bool)  (in libobjc.A.dylib) + 198  [0x7ff80271b4c6]
+    +                                                                           :                             1 -[NSConcreteMutableAttributedString dealloc]  (in Foundation) + 42  [0x7ff80379e55b]
+    +                                                                           :                               1 _CFRelease  (in CoreFoundation) + 285  [0x7ff802affc60]
+    +                                                                           :                                 1 __CFStringDeallocate  (in CoreFoundation) + 138  [0x7ff802b22951]
+    +                                                                           :                                   1 __CFStrDeallocateMutableContents  (in CoreFoundation) + 0  [0x7ff802b3fff8]
+    +                                                                           1 implicit closure #1 in closure #1 in closure #1 in Attribute.init<A>(_:)  (in SwiftUICore) + 124  [0x7ffb085f53fc]
+    +                                                                           : 1 TextChildQuery.value.getter  (in SwiftUICore) + 473  [0x7ffb084720d9]
+    +                                                                           :   1 AccessibilityStyledTextContentView.body.getter  (in SwiftUICore) + 218  [0x7ffb0847222a]
+    +                                                                           :     1 protocol witness for static TextAccessibilityProvider.makeView(content:text:resolved:) in conformance SwiftUITextAccessibilityProvider  (in SwiftUI) + 253  [0x7ffb0764802d]
+    +                                                                           :       1 specialized AccessibilityStaticTextModifier.body(content:)  (in SwiftUI) + 492  [0x7ffb076463bc]
+    +                                                                           :         1 AccessibilityProperties.init(reserving:)  (in SwiftUICore) + 135  [0x7ffb08c27777]
+    +                                                                           :           1 type metadata accessor for AnyAccessibilityPropertiesEntry  (in SwiftUICore) + 7  [0x7ffb08229087]
+    +                                                                           1 specialized implicit closure #1 in closure #1 in closure #1 in Attribute.init<A>(_:)  (in SwiftUICore) + 48  [0x7ffb086b57f0]
+    +                                                                             1 RootGeometry.value.getter  (in SwiftUICore) + 646  [0x7ffb08cf2696]
+    +                                                                               1 LayoutEngineBox.sizeThatFits(_:)  (in SwiftUICore) + 72  [0x7ffb08a772b8]
+    +                                                                                 1 ViewLayoutEngine.sizeThatFits(_:)  (in SwiftUICore) + 652  [0x7ffb0862f89c]
+    +                                                                                   1 closure #1 in ViewLayoutEngine.sizeThatFits(_:)  (in SwiftUICore) + 123  [0x7ffb0862fc6b]
+    +                                                                                     1 <deduplicated_symbol>  (in SwiftUICore) + 84  [0x7ffb083ad4d4]
+    +                                                                                       1 StackLayout.UnmanagedImplementation.placeChildren(in:)  (in SwiftUICore) + 184  [0x7ffb08b43318]
+    +                                                                                         1 specialized StackLayout.UnmanagedImplementation.placeChildren1(in:minorProposalForChild:)  (in SwiftUICore) + 116  [0x7ffb08b45534]
+    +                                                                                           1 specialized StackLayout.UnmanagedImplementation.sizeChildrenGenerallyWithConcreteMajorProposal(in:minorProposalForChild:)  (in SwiftUICore) + 752  [0x7ffb08b43ea0]
+    +                                                                                             1 StackLayout.UnmanagedImplementation.resize(_:proposal:proxy:)  (in SwiftUICore) + 90  [0x7ffb08b434aa]
+    +                                                                                               1 LayoutProxy.dimensions(in:)  (in SwiftUICore) + 243  [0x7ffb083db193]
+    +                                                                                                 1 LayoutEngineBox.sizeThatFits(_:)  (in SwiftUICore) + 72  [0x7ffb08a772b8]
+    +                                                                                                   1 ???  (in SwiftUICore)  load address 0x7ffb08086000 + 0x56e999  [0x7ffb085f4999]
+    +                                                                                                     1 UnaryLayoutEngine.sizeThatFits(_:)  (in SwiftUICore) + 1056  [0x7ffb085f4e00]
+    +                                                                                                       1 protocol witness for UnaryLayout.sizeThatFits(in:context:child:) in conformance _FlexFrameLayout  (in SwiftUICore) + 82  [0x7ffb08843922]
+    +                                                                                                         1 _FlexFrameLayout.sizeThatFits(in:context:child:)  (in SwiftUICore) + 425  [0x7ffb08842dd9]
+    +                                                                                                           1 LayoutProxy.size(in:)  (in SwiftUICore) + 213  [0x7ffb083da7d5]
+    +                                                                                                             1 LayoutEngineBox.sizeThatFits(_:)  (in SwiftUICore) + 72  [0x7ffb08a772b8]
+    +                                                                                                               1 ???  (in SwiftUICore)  load address 0x7ffb08086000 + 0x56e999  [0x7ffb085f4999]
+    +                                                                                                                 1 UnaryLayoutEngine.sizeThatFits(_:)  (in SwiftUICore) + 1056  [0x7ffb085f4e00]
+    +                                                                                                                   1 protocol witness for UnaryLayout.sizeThatFits(in:context:child:) in conformance _PaddingLayout  (in SwiftUICore) + 46  [0x7ffb082d9eee]
+    +                                                                                                                     1 _PaddingLayout.sizeThatFits(in:context:child:)  (in SwiftUICore) + 254  [0x7ffb082d93ce]
+    +                                                                                                                       1 LayoutProxy.size(in:)  (in SwiftUICore) + 213  [0x7ffb083da7d5]
+    +                                                                                                                         1 LayoutEngineBox.sizeThatFits(_:)  (in SwiftUICore) + 72  [0x7ffb08a772b8]
+    +                                                                                                                           1 ViewLayoutEngine.sizeThatFits(_:)  (in SwiftUICore) + 652  [0x7ffb0862f89c]
+    +                                                                                                                             1 closure #1 in ViewLayoutEngine.sizeThatFits(_:)  (in SwiftUICore) + 123  [0x7ffb0862fc6b]
+    +                                                                                                                               1 <deduplicated_symbol>  (in SwiftUICore) + 84  [0x7ffb083ad4d4]
+    +                                                                                                                                 1 StackLayout.UnmanagedImplementation.placeChildren(in:)  (in SwiftUICore) + 184  [0x7ffb08b43318]
+    +                                                                                                                                   1 specialized StackLayout.UnmanagedImplementation.placeChildren1(in:minorProposalForChild:)  (in SwiftUICore) + 116  [0x7ffb08b45534]
+    +                                                                                                                                     1 specialized StackLayout.UnmanagedImplementation.sizeChildrenGenerallyWithConcreteMajorProposal(in:minorProposalForChild:)  (in SwiftUICore) + 105  [0x7ffb08b43c19]
+    +                                                                                                                                       1 StackLayout.UnmanagedImplementation.prioritize(_:proposedSize:)  (in SwiftUICore) + 1064  [0x7ffb08b44438]
+    +                                                                                                                                         1 LayoutEngineBox.lengthThatFits(_:in:)  (in SwiftUICore) + 72  [0x7ffb08a77308]
+    +                                                                                                                                           1 LayoutEngine.lengthThatFits(_:in:)  (in SwiftUICore) + 55  [0x7ffb08a75617]
+    +                                                                                                                                             1 ???  (in SwiftUICore)  load address 0x7ffb08086000 + 0x56e999  [0x7ffb085f4999]
+    +                                                                                                                                               1 UnaryLayoutEngine.sizeThatFits(_:)  (in SwiftUICore) + 1056  [0x7ffb085f4e00]
+    +                                                                                                                                                 1 protocol witness for UnaryLayout.sizeThatFits(in:context:child:) in conformance _PaddingLayout  (in SwiftUICore) + 46  [0x7ffb082d9eee]
+    +                                                                                                                                                   1 _PaddingLayout.sizeThatFits(in:context:child:)  (in SwiftUICore) + 254  [0x7ffb082d93ce]
+    +                                                                                                                                                     1 LayoutProxy.size(in:)  (in SwiftUICore) + 213  [0x7ffb083da7d5]
+    +                                                                                                                                                       1 LayoutEngineBox.sizeThatFits(_:)  (in SwiftUICore) + 72  [0x7ffb08a772b8]
+    +                                                                                                                                                         1 ViewLayoutEngine.sizeThatFits(_:)  (in SwiftUICore) + 652  [0x7ffb0862f89c]
+    +                                                                                                                                                           1 closure #1 in ViewLayoutEngine.sizeThatFits(_:)  (in SwiftUICore) + 123  [0x7ffb0862fc6b]
+    +                                                                                                                                                             1 <deduplicated_symbol>  (in SwiftUICore) + 84  [0x7ffb083ad4d4]
+    +                                                                                                                                                               1 StackLayout.UnmanagedImplementation.placeChildren(in:)  (in SwiftUICore) + 184  [0x7ffb08b43318]
+    +                                                                                                                                                                 1 specialized StackLayout.UnmanagedImplementation.placeChildren1(in:minorProposalForChild:)  (in SwiftUICore) + 116  [0x7ffb08b45534]
+    +                                                                                                                                                                   1 specialized StackLayout.UnmanagedImplementation.sizeChildrenGenerallyWithConcreteMajorProposal(in:minorProposalForChild:)  (in SwiftUICore) + 752  [0x7ffb08b43ea0]
+    +                                                                                                                                                                     1 StackLayout.UnmanagedImplementation.resize(_:proposal:proxy:)  (in SwiftUICore) + 152  [0x7ffb08b434e8]
+    +                                                                                                                                                                       1 ViewDimensions.subscript.getter  (in SwiftUICore) + 135  [0x7ffb081fedb7]
+    +                                                                                                                                                                         1 LayoutEngineBox.explicitAlignment(_:at:)  (in SwiftUICore) + 57  [0x7ffb08a77399]
+    +                                                                                                                                                                           1 UnaryLayoutEngine.explicitAlignment(_:at:)  (in SwiftUICore) + 60  [0x7ffb085f436c]
+    +                                                                                                                                                                             1 UnaryLayoutEngine.childPlacement(at:)  (in SwiftUICore) + 976  [0x7ffb085f4870]
+    +                                                                                                                                                                               1 protocol witness for UnaryLayout.placement(of:in:) in conformance _FrameLayout  (in SwiftUICore) + 234  [0x7ffb088425ca]
+    +                                                                                                                                                                                 1 specialized FrameLayoutCommon.commonPlacement(of:in:childProposal:)  (in SwiftUICore) + 373  [0x7ffb08841965]
+    +                                                                                                                                                                                   1 LayoutProxy.dimensions(in:)  (in SwiftUICore) + 243  [0x7ffb083db193]
+    +                                                                                                                                                                                     1 LayoutEngineBox.sizeThatFits(_:)  (in SwiftUICore) + 72  [0x7ffb08a772b8]
+    +                                                                                                                                                                                       1 ViewLayoutEngine.sizeThatFits(_:)  (in SwiftUICore) + 652  [0x7ffb0862f89c]
+    +                                                                                                                                                                                         1 closure #1 in ViewLayoutEngine.sizeThatFits(_:)  (in SwiftUICore) + 123  [0x7ffb0862fc6b]
+    +                                                                                                                                                                                           1 protocol witness for Layout.sizeThatFits(proposal:subviews:cache:) in conformance _ZStackLayout  (in SwiftUICore) + 22  [0x7ffb081117b6]
+    +                                                                                                                                                                                             1 _ZStackLayout.sizeThatFits(proposal:subviews:cache:)  (in SwiftUICore) + 444  [0x7ffb0811136c]
+    +                                                                                                                                                                                               1 specialized Sequence.reduce<A>(_:_:)  (in SwiftUICore) + 505  [0x7ffb08110379]
+    +                                                                                                                                                                                                 1 partial apply for closure #3 in _ZStackLayout.sizeThatFits(proposal:subviews:cache:)  (in SwiftUICore) + 72  [0x7ffb08114388]
+    +                                                                                                                                                                                                   1 LayoutProxy.dimensions(in:)  (in SwiftUICore) + 243  [0x7ffb083db193]
+    +                                                                                                                                                                                                     1 LayoutEngineBox.sizeThatFits(_:)  (in SwiftUICore) + 72  [0x7ffb08a772b8]
+    +                                                                                                                                                                                                       1 ???  (in SwiftUICore)  load address 0x7ffb08086000 + 0x56e999  [0x7ffb085f4999]
+    +                                                                                                                                                                                                         1 UnaryLayoutEngine.sizeThatFits(_:)  (in SwiftUICore) + 1056  [0x7ffb085f4e00]
+    +                                                                                                                                                                                                           1 _FrameLayout.sizeThatFits(in:context:child:)  (in SwiftUICore) + 142  [0x7ffb088416de]
+    +                                                                                                                                                                                                             1 LayoutProxy.size(in:)  (in SwiftUICore) + 213  [0x7ffb083da7d5]
+    +                                                                                                                                                                                                               1 LayoutEngineBox.sizeThatFits(_:)  (in SwiftUICore) + 72  [0x7ffb08a772b8]
+    +                                                                                                                                                                                                                 1 StyledTextLayoutEngine.sizeThatFits(_:)  (in SwiftUICore) + 246  [0x7ffb08472676]
+    +                                                                                                                                                                                                                   1 ResolvedStyledText.TextLayoutManager.sizeThatFits(_:)  (in SwiftUICore) + 139  [0x7ffb089228db]
+    +                                                                                                                                                                                                                     1 specialized ResolvedStyledText.TextLayoutManager.metrics(in:layoutMargins:)  (in SwiftUICore) + 584  [0x7ffb08929a88]
+    +                                                                                                                                                                                                                       1 ResolvedStyledText.TextLayoutManager.computeMetrics(scale:requestedSize:minorAxisIsFlexible:)  (in SwiftUICore) + 611  [0x7ffb08922ca3]
+    +                                                                                                                                                                                                                         1 ResolvedStyledText.TextLayoutManager.layout(with:in:at:shape:)  (in SwiftUICore) + 1020  [0x7ffb0892421c]
+    +                                                                                                                                                                                                                           1 -[NSTextLayoutManager ensureLayoutForRange:]  (in UIFoundation) + 262  [0x7ff807d5d149]
+    +                                                                                                                                                                                                                             1 -[NSTextLayoutManager enumerateTextLayoutFragmentsFromLocation:options:usingBlock:]  (in UIFoundation) + 1441  [0x7ff807d5f170]
+    +                                                                                                                                                                                                                               1 -[NSTextContentStorage enumerateTextElementsFromLocation:options:usingBlock:]  (in UIFoundation) + 7176  [0x7ff807dcdddb]
+    +                                                                                                                                                                                                                                 1 __83-[NSTextLayoutManager enumerateTextLayoutFragmentsFromLocation:options:usingBlock:]_block_invoke  (in UIFoundation) + 1595  [0x7ff807d5fb70]
+    +                                                                                                                                                                                                                                   1 -[__NSSingleObjectArrayI enumerateObjectsWithOptions:usingBlock:]  (in CoreFoundation) + 80  [0x7ff802beba8e]
+    +                                                                                                                                                                                                                                     1 __NSARRAY_IS_CALLING_OUT_TO_A_BLOCK__  (in CoreFoundation) + 7  [0x7ff802b01464]
+    +                                                                                                                                                                                                                                       1 __83-[NSTextLayoutManager enumerateTextLayoutFragmentsFromLocation:options:usingBlock:]_block_invoke.435  (in UIFoundation) + 394  [0x7ff807d6007c]
+    +                                                                                                                                                                                                                                         1 -[NSTextLayoutFragment _layout]  (in UIFoundation) + 7009  [0x7ff807d12972]
+    +                                                                                                                                                                                                                                           1 -[NSCoreTypesetter layoutWithYOrigin:]  (in UIFoundation) + 592  [0x7ff807dbf204]
+    +                                                                                                                                                                                                                                             1 -[NSCoreTypesetter _stringDrawingCoreTextEngineWithOriginalString:rect:padding:graphicsContext:forceClipping:attributes:stringDrawingOptions:drawingContext:stringDrawingInterface:]  (in UIFoundation) + 3822  [0x7ff807dc2e85]
+    +                                                                                                                                                                                                                                               1 __NSCoreTypesetterCreateBaseLineFromAttributedString  (in UIFoundation) + 873  [0x7ff807dbeb36]
+    +                                                                                                                                                                                                                                                 1 CTTypesetterCreateWithAttributedStringAndOptions  (in CoreText) + 79  [0x7ff804749162]
+    +                                                                                                                                                                                                                                                   1 TTypesetterAttrString::TTypesetterAttrString(__CFAttributedString const*, __CFDictionary const*, bool)  (in CoreText) + 176  [0x7ff80474e178]
+    +                                                                                                                                                                                                                                                     1 TTypesetterAttrString::Initialize(__CFAttributedString const*, bool)  (in CoreText) + 4150  [0x7ff80474f1be]
+    +                                                                                                                                                                                                                                                       1 TTypesetter::FinishEncoding(std::tuple<TLine const*, TCharStream const*, void const* (*)(__CTRun const*, __CFString const*, void*), void*, std::shared_ptr<TBidiLevelsProvider>*, unsigned int, unsigned char, bool, long*> const&, TRunGlue&, signed char*)  (in CoreText) + 2920  [0x7ff8047307fe]
+    +                                                                                                                                                                                                                                                         1 TShapingEngine::ShapeGlyphs(TRunGlue&, TCharStream const&)  (in CoreText) + 301  [0x7ff804727755]
+    +                                                                                                                                                                                                                                                           1 TOpenTypeMorph::ShapeGlyphs(SyncState&)  (in CoreText) + 6267  [0x7ff8047dfab5]
+    +                                                                                                                                                                                                                                                             1 OTL::GSUB::ApplyLookups(TRunGlue&, int, OTL::GlyphLookups&, SyncState&, void (*)(void*, CFRange, long), void*) const  (in CoreText) + 1509  [0x7ff804706279]
+    +                                                                                                                                                                                                                                                               1 os_unfair_lock_unlock  (in libsystem_platform.dylib) + 0  [0x10d7f1838]
+    427 Thread_92679
+    + 427 start_wqthread  (in libsystem_pthread.dylib) + 15  [0x10d88c81b]
+    +   427 _pthread_wqthread  (in libsystem_pthread.dylib) + 387  [0x10d88d878]
+    +     427 __workq_kernreturn  (in libsystem_kernel.dylib) + 10  [0x10d7752a6]
+    427 Thread_92734: com.apple.uikit.eventfetch-thread
+    + 427 thread_start  (in libsystem_pthread.dylib) + 15  [0x10d88c82f]
+    +   427 _pthread_start  (in libsystem_pthread.dylib) + 115  [0x10d890d49]
+    +     427 __NSThread__start__  (in Foundation) + 1014  [0x7ff8038df1a2]
+    +       427 -[UIEventFetcher threadMain]  (in UIKitCore) + 506  [0x7ff8091ec8be]
+    +         427 -[NSRunLoop(NSRunLoop) runUntilDate:]  (in Foundation) + 72  [0x7ff8038b5a55]
+    +           427 -[NSRunLoop(NSRunLoop) runMode:beforeDate:]  (in Foundation) + 213  [0x7ff8038b57e3]
+    +             427 _CFRunLoopRunSpecificWithOptions  (in CoreFoundation) + 496  [0x7ff802af7986]
+    +               427 __CFRunLoopRun  (in CoreFoundation) + 1358  [0x7ff802afcbe5]
+    +                 427 __CFRunLoopServiceMachPort  (in CoreFoundation) + 145  [0x7ff802afda42]
+    +                   427 mach_msg  (in libsystem_kernel.dylib) + 19  [0x10d773e56]
+    +                     427 mach_msg_overwrite  (in libsystem_kernel.dylib) + 586  [0x10d77ab66]
+    +                       427 mach_msg2_internal  (in libsystem_kernel.dylib) + 83  [0x10d781f57]
+    +                         427 mach_msg2_trap  (in libsystem_kernel.dylib) + 10  [0x10d773b4e]
+    427 Thread_92982
+      427 start_wqthread  (in libsystem_pthread.dylib) + 15  [0x10d88c81b]
+        427 _pthread_wqthread  (in libsystem_pthread.dylib) + 387  [0x10d88d878]
+          427 __workq_kernreturn  (in libsystem_kernel.dylib) + 10  [0x10d7752a6]
+
+Total number in stack (recursive counted multiple, when >=5):
+        8       LayoutEngineBox.sizeThatFits(_:)  (in SwiftUICore) + 72  [0x7ffb08a772b8]
+
+Sort by top of stack, same collapsed (when >= 5):
+        __workq_kernreturn  (in libsystem_kernel.dylib)        854
+        mach_msg2_trap  (in libsystem_kernel.dylib)        850
+
+Binary Images:
+       0x10c0d1000 -        0x10ca13197 +com.alikiyak.kadranatolyesi (1.0 - 1) <881ECAC0-37B3-3FCC-97BA-ECCFE0AC7396> /Users/*/Library/Developer/CoreSimulator/Devices/2D8D9F01-6CC7-4742-84BA-1765E18F126D/data/Containers/Bundle/Application/11CDD529-6FDB-48B3-903E-49791A447621/KadranAtolyesi.app/KadranAtolyesi
+       0x10d773000 -        0x10d7b15cf  libsystem_kernel.dylib (12377.161.15.701.48) <A6D8C216-4F74-3793-BD68-0156D505DE47> /usr/lib/system/libsystem_kernel.dylib
+       0x10d7f1000 -        0x10d7faebf  libsystem_platform.dylib (375.120.2) <65F36C58-B39A-3429-A3AD-F64D891FE817> /usr/lib/system/libsystem_platform.dylib
+       0x10d88b000 -        0x10d896ebf  libsystem_pthread.dylib (539.100.4) <091A35D0-ECF6-3370-BF9B-860E41CD07E2> /usr/lib/system/libsystem_pthread.dylib
+       0x10d8b6000 -        0x10d9198ab +dyld_sim (1376.8) <7C9C124F-CB96-3180-8917-A4F8999B3DF4> /Volumes/*/dyld_sim
+       0x10dc00000 -        0x10dc0c03f +libobjc-trampolines.dylib (951.7) <4F11AE5B-6147-34DD-AF4E-0854783BA169> /Volumes/*/libobjc-trampolines.dylib
+       0x110cfc000 -        0x110da884f  dyld (1.0.0 - 1387.2) <22CC4F6A-197F-37C2-BBFD-3B5E8229E756> /usr/lib/dyld
+    0x7ff8026f5000 -     0x7ff80272f2a4 +libobjc.A.dylib (951.7) <29658F84-124D-348F-8617-526B2C5DD87C> /Volumes/*/libobjc.A.dylib
+    0x7ff802730000 -     0x7ff80275d9e7 +libdyld.dylib (1376.8) <07DC740A-5042-3F4B-A7C4-27C31C192936> /Volumes/*/libdyld.dylib
+    0x7ff80275e000 -     0x7ff80277b555 +libsystem_trace.dylib (1861.100.19) <5087E861-909A-3A11-83DB-655BF6C23955> /Volumes/*/libsystem_trace.dylib
+    0x7ff80277c000 -     0x7ff8027bf381 +libxpc.dylib (3102.102.1) <97E0E0E5-DBB2-336F-84DC-AE1142108B13> /Volumes/*/libxpc.dylib
+    0x7ff8027c0000 -     0x7ff8027c30c0 +libsystem_blocks.dylib (96) <474072FA-DA27-3A4D-9EB9-32C1E85D9B3C> /Volumes/*/libsystem_blocks.dylib
+    0x7ff8027c4000 -     0x7ff802848d1f +libsystem_c.dylib (1752.100.10) <E8E93C78-2CB7-349C-9AA9-E75616F8CFDF> /Volumes/*/libsystem_c.dylib
+    0x7ff802849000 -     0x7ff80288d6b1 +libdispatch.dylib (1542.100.32) <9148AC25-B9F1-30F5-B41A-B84FFA33B805> /Volumes/*/libdispatch.dylib
+    0x7ff80288e000 -     0x7ff8028d49f7 +libsystem_malloc.dylib (812.100.31) <40D0A5A9-B35C-39D7-9470-5A3522050185> /Volumes/*/libsystem_malloc.dylib
+    0x7ff8028d5000 -     0x7ff802999f73 +libcorecrypto.dylib (1922.102.2) <98EB4D2C-1F31-3AA1-88E5-653AF7B35067> /Volumes/*/libcorecrypto.dylib
+    0x7ff80299a000 -     0x7ff8029b1097 +libc++abi.dylib (2100.43) <6DE0B321-BED6-3C69-9FDA-104D8FA15247> /Volumes/*/libc++abi.dylib
+    0x7ff8029b2000 -     0x7ff8029bad73 +libsystem_darwin.dylib (1752.100.10) <E7BCF74A-E628-329E-A98D-3028DF00B1BC> /Volumes/*/libsystem_darwin.dylib
+    0x7ff8029bb000 -     0x7ff802a44c33 +libc++.1.dylib (2100.43) <B52AE7B0-C449-3647-A857-23261EEDAFF1> /Volumes/*/libc++.1.dylib
+    0x7ff802a45000 -     0x7ff802a6a1bf +libsystem_info.dylib (600) <77EBD75A-B232-364C-A263-24CAC6FC16C4> /Volumes/*/libsystem_info.dylib
+    0x7ff802a6b000 -     0x7ff802dfe88e  com.apple.CoreFoundation (6.9 - 4424.1.101) <CA5E6F28-66CB-356B-9617-19CD8155B449> /Volumes/*/CoreFoundation.framework/CoreFoundation
+    0x7ff802dff000 -     0x7ff802e78a17  com.apple.SystemConfiguration (1.21 - 1.21) <7604C6BB-8A3A-3182-974F-3735FAEFBAB5> /Volumes/*/SystemConfiguration.framework/SystemConfiguration
+    0x7ff802e79000 -     0x7ff803d54f6d  com.apple.Foundation (6.9 - 4424.1.101) <3075A8DA-7C96-3E4A-B42D-4344309B2FDC> /Volumes/*/Foundation.framework/Foundation
+    0x7ff803d55000 -     0x7ff803d848ff +libCRFSuite.dylib (55) <424F25F0-82E6-3046-8222-F640AD47F290> /Volumes/*/libCRFSuite.dylib
+    0x7ff803d85000 -     0x7ff803ff55d5  com.apple.CoreServices (839 - 839) <7C5310F6-8320-3041-97F0-C3D0DEAB4EFA> /Volumes/*/CoreServices.framework/CoreServices
+    0x7ff803ff6000 -     0x7ff8041c95fb +libSparse.dylib (184.80.2) <B567D501-271B-3ACA-948B-FFFB789172FE> /Volumes/*/Accelerate.framework/Frameworks/vecLib.framework/libSparse.dylib
+    0x7ff8041ca000 -     0x7ff8046f8ca7  com.apple.ImageIO (3.3.0 - 2784.4.10) <D7CA1027-E028-37DF-9F72-824BB87F90D0> /Volumes/*/ImageIO.framework/ImageIO
+    0x7ff8046fc000 -     0x7ff80490cd42  com.apple.CoreText (877.4.0.7 - 877.4.0.7) <A062CE40-3437-3501-80D9-A2ACE3F386DD> /Volumes/*/CoreText.framework/CoreText
+    0x7ff80490d000 -     0x7ff804ae5a9a  com.apple.Security (10.0 - 61901.102.2) <7FFCAD7C-3376-32E6-845B-BEB7B132264B> /Volumes/*/Security.framework/Security
+    0x7ff804ae6000 -     0x7ff804b8c4d3  com.apple.framework.IOKit (2.0.2 - 100231.100.18.0.1) <A0616251-540B-3CE3-84C6-8A358191EEF6> /Volumes/*/IOKit.framework/Versions/A/IOKit
+    0x7ff804b8d000 -     0x7ff804bd1559 +libMobileGestalt.dylib (1484.100.29.0.1) <394D3CBE-283E-3CE8-B372-31E5018A592B> /Volumes/*/libMobileGestalt.dylib
+    0x7ff804bd2000 -     0x7ff804c28747 +libprotobuf.dylib (7019) <17841C29-382E-326B-BC4F-CC0774E8A4AA> /Volumes/*/libprotobuf.dylib
+    0x7ff804c29000 -     0x7ff804c397cb +libprotobuf-lite.dylib (7019) <AC7843AE-B98C-3187-A6BC-3E920810BFB7> /Volumes/*/libprotobuf-lite.dylib
+    0x7ff804c3a000 -     0x7ff804ef276b +libicucore.A.dylib (76142.4.7) <B9E5B34B-0345-3110-8AFB-CDC487F99B31> /Volumes/*/libicucore.A.dylib
+    0x7ff804ef3000 -     0x7ff804f25c37  com.apple.CoreServicesInternal (505 - 505) <C50298F6-DD02-3F59-A6B9-2C8766EA2CD9> /Volumes/*/CoreServicesInternal.framework/CoreServicesInternal
+    0x7ff804f26000 -     0x7ff804f5e563  com.apple.awd (1.0 - 998) <5C23F326-514B-3C9C-8322-2423E314E95C> /Volumes/*/WirelessDiagnostics.framework/WirelessDiagnostics
+    0x7ff804f5f000 -     0x7ff804f8ff6b +libAWDSupport.dylib (998) <866CD3C7-46AE-35E6-AF30-D197BC3185F2> /Volumes/*/libAWDSupport.dylib
+    0x7ff804f90000 -     0x7ff8053eb13b  com.apple.audio.CoreAudio (5.0 - 5.0) <29932A66-F022-38AE-BF18-66269BD40562> /Volumes/*/CoreAudio.framework/CoreAudio
+    0x7ff8053ec000 -     0x7ff80591711a  com.apple.CoreImage (19.0.0 - 1592.80.2) <37813A0B-D8B3-3DF6-B145-59DEE4D0AD50> /Volumes/*/CoreImage.framework/CoreImage
+    0x7ff805918000 -     0x7ff805abeef1  com.apple.LanguageModeling (1.0 - 433.5) <4410031B-433D-30D6-84A5-DF69695723EC> /Volumes/*/LanguageModeling.framework/LanguageModeling
+    0x7ff805abf000 -     0x7ff805bc4c7a  com.apple.Lexicon-framework (1.0 - 195.12) <BC6F3696-B6A9-3FD7-B466-496E3F23A2FD> /Volumes/*/Lexicon.framework/Lexicon
+    0x7ff805bc5000 -     0x7ff805d7acbb +libsqlite3.dylib (381) <F6B9F152-8C2A-3E7E-A41B-61E82E8C06FA> /Volumes/*/libsqlite3.dylib
+    0x7ff805d7b000 -     0x7ff805d87707 +libsystem_notify.dylib (348.100.7) <90E19624-69E0-39D9-9E78-25AE5C4F85B3> /Volumes/*/libsystem_notify.dylib
+    0x7ff805d88000 -     0x7ff805fe4fff  com.apple.CoreDuet (1.0 - 1) <D5B45BA0-E47E-30D8-A183-4122862C7662> /Volumes/*/CoreDuet.framework/CoreDuet
+    0x7ff805fe5000 -     0x7ff8061df6b6  com.apple.Montreal (1.0 - 178) <C268BB02-5A25-3256-B606-6281A82D6777> /Volumes/*/Montreal.framework/Montreal
+    0x7ff8061e0000 -     0x7ff8062cd901  com.apple.NLP (1.0 - 233) <9535E551-7E2F-3CD9-8288-AE7142D4B850> /Volumes/*/NLP.framework/NLP
+    0x7ff8062ce000 -     0x7ff8062e9ba0  com.apple.CellularPlanManager (1.0 - 13173.1.3) <70EAACCC-63D1-397A-B964-D7E7441E3EED> /Volumes/*/CellularPlanManager.framework/CellularPlanManager
+    0x7ff8062ea000 -     0x7ff80632a579  com.apple.AppSupport (1.0.0 - 29) <8A84A2BC-2CA2-35A7-9094-218C16A08231> /Volumes/*/AppSupport.framework/AppSupport
+    0x7ff80632b000 -     0x7ff806483f69  com.apple.managedconfiguration (1.0 - 1.0) <44E4E41F-0CB2-31FF-BB65-089ABE14852A> /Volumes/*/ManagedConfiguration.framework/ManagedConfiguration
+    0x7ff806484000 -     0x7ff8064be396  com.apple.CSStore (1141.1 - 1141.1) <BC705F4C-5B37-3CD0-A01C-0950D2BD21FC> /Volumes/*/CoreServicesStore.framework/CoreServicesStore
+    0x7ff8064bf000 -     0x7ff8064ddcff  com.apple.UserManagement (1.0 - 1) <7BEF20F6-D2B6-390E-AF56-F13410D7BEF0> /Volumes/*/UserManagement.framework/UserManagement
+    0x7ff8064de000 -     0x7ff806a691b7  com.apple.CoreML (1.0 - 3520.5.1) <C2FB4EB6-A874-340D-B401-2E847BA50829> /Volumes/*/CoreML.framework/CoreML
+    0x7ff806a6a000 -     0x7ff806a85a25  com.apple.ProtocolBuffer (1 - 310.34.7.28.7) <66E1D9BD-0F3E-32BB-AE4B-F3A8E3DDD4C1> /Volumes/*/ProtocolBuffer.framework/ProtocolBuffer
+    0x7ff806a86000 -     0x7ff806a9afb6  com.apple.commonutilities (8.0 - 900) <1E356F46-C0B8-3089-A89B-A11BDF7E638D> /Volumes/*/CommonUtilities.framework/CommonUtilities
+    0x7ff806a9b000 -     0x7ff806aff8f5  com.apple.RunningBoardServices (1.0 - 1015.100.16) <3666EE91-2DFA-32CD-8A59-79FB3D92475D> /Volumes/*/RunningBoardServices.framework/RunningBoardServices
+    0x7ff806b00000 -     0x7ff806bf0445  com.apple.BaseBoard (732.1.1 - 732.1.1) <CE69B81A-9C73-3FED-A74C-FA3458C47E29> /Volumes/*/BaseBoard.framework/BaseBoard
+    0x7ff806bf1000 -     0x7ff8075d4af1  com.apple.siri.tts.SiriTTS (1 - 1) <30330D06-92FD-3EB0-A632-C3098FB1FA1D> /Volumes/*/SiriTTS.framework/SiriTTS
+    0x7ff8075d5000 -     0x7ff8078c6c34  com.apple.corelocation (3072.0.46.0.2 - 3072.0.46.0.2) <D7900485-3C70-3E15-A32B-5836044F5636> /Volumes/*/CoreLocation.framework/CoreLocation
+    0x7ff8078d0000 -     0x7ff807958aee  com.apple.Accounts (113 - 113) <4C20A9DB-3012-33EF-9E50-85F3E7C3A051> /Volumes/*/Accounts.framework/Accounts
+    0x7ff807959000 -     0x7ff80797b9a0  com.apple.SharedWebCredentials (1001 - 1021.2) <E54EE048-3FF5-3ECE-AD3D-2B36CC92A779> /Volumes/*/SharedWebCredentials.framework/SharedWebCredentials
+    0x7ff80797c000 -     0x7ff807d06ff6  com.apple.CFNetwork (1.0 - 3860.500.112) <6727FB4C-9D1A-32D7-94C7-9E2B01479473> /Volumes/*/CFNetwork.framework/CFNetwork
+    0x7ff807d07000 -     0x7ff807e92284  com.apple.UIFoundation (1.0 - 1018.1) <0A1A34B6-A458-33BE-8785-0E8290EE8AC8> /Volumes/*/UIFoundation.framework/UIFoundation
+    0x7ff807e93000 -     0x7ff80a68f921  com.apple.UIKitCore (1.0 - 9126.4.27.1.107) <B3B435AE-68B1-3250-9B3A-B728F41E8B46> /Volumes/*/UIKitCore.framework/UIKitCore
+    0x7ff80a690000 -     0x7ff80a69cd4b  com.apple.AssertionServices (1.0 - 1015.100.16) <7402A23E-CBE7-3D91-A4AA-5217B78065F7> /Volumes/*/AssertionServices.framework/AssertionServices
+    0x7ff80a69d000 -     0x7ff80a901741  com.apple.CoreTelephony (113 - 13173.1.3) <E9BF9942-E350-3B14-A6CD-1906C8C7005D> /Volumes/*/CoreTelephony.framework/CoreTelephony
+    0x7ff80a902000 -     0x7ff80a902e28  com.apple.AggregateDictionary (1.0 - 1) <34D150A8-5F1E-347A-83CE-96781A6F5A46> /Volumes/*/AggregateDictionary.framework/AggregateDictionary
+    0x7ff80a903000 -     0x7ff80a919e6b +libsystem_asl.dylib (406) <7BEE0EAF-2FD1-3E23-A683-B4B8DA947A03> /Volumes/*/libsystem_asl.dylib
+    0x7ff80a91a000 -     0x7ff80a9e7561  com.apple.CloudDocs (1.0 - 4479.100.103) <072711B2-5749-3465-896F-B98A7262F493> /Volumes/*/CloudDocs.framework/CloudDocs
+    0x7ff80a9e8000 -     0x7ff80ae04cc8  com.apple.CoreData (120 - 1526) <1F205402-EF89-3833-8A44-A9321DA8A73D> /Volumes/*/CoreData.framework/CoreData
+    0x7ff80ae05000 -     0x7ff80b464f4c  com.apple.VN (9.5.4 - 9.5.4) <54FBFFF1-9C0F-3BA1-AABF-50151B3A9025> /Volumes/*/Vision.framework/Vision
+    0x7ff80b465000 -     0x7ff80b476c42  com.apple.PhotoFoundation (1.0 - 842.0.102) <ECFFCA22-F3AA-3ABE-A15A-8AC241F6CCAE> /Volumes/*/PhotoFoundation.framework/PhotoFoundation
+    0x7ff80b477000 -     0x7ff80b5081cc  com.apple.BoardServices (1.0 - 732.1.1) <1A0536E9-985B-3D50-A786-3CD51FE65415> /Volumes/*/BoardServices.framework/BoardServices
+    0x7ff80b509000 -     0x7ff80b5ebf5d +libboringssl.dylib (532.102.3) <BFC8ABF5-F471-3077-963D-98C41D470C3C> /Volumes/*/libboringssl.dylib
+    0x7ff80b5ec000 -     0x7ff80b619c88  com.apple.analyticsd (1.0 - 1) <4D95777F-948E-31A2-B073-CBFD705E09E2> /Volumes/*/CoreAnalytics.framework/CoreAnalytics
+    0x7ff80b61a000 -     0x7ff80ba2143f  com.apple.cloudkit.CloudKit (2350.34 - 2350.34) <E0CA05BA-8469-301F-8E20-C2FF19AD34D4> /Volumes/*/CloudKit.framework/CloudKit
+    0x7ff80ba22000 -     0x7ff80baceb52  com.apple.SpringBoardServices (1.0 - 1.0) <E758E891-7FED-3804-A2EF-D538D174CC88> /Volumes/*/SpringBoardServices.framework/SpringBoardServices
+    0x7ff80bacf000 -     0x7ff80bbb94a8  com.apple.FrontBoardServices (1000.4.11 - 1000.4.11) <186AA073-72F8-39B1-B568-AF144E6E992A> /Volumes/*/FrontBoardServices.framework/FrontBoardServices
+    0x7ff80bbba000 -     0x7ff80d331b0d  com.apple.Network (1.0 - 5812.102.3) <A4493851-C496-3087-B932-EA0E0EFB2ADE> /Volumes/*/Network.framework/Network
+    0x7ff80d332000 -     0x7ff80d3a43ff +libusrtcp.dylib (5812.102.3) <4C8EB3CE-00ED-3F7E-9833-919F893ACB98> /Volumes/*/libusrtcp.dylib
+    0x7ff80d3a5000 -     0x7ff80f4e0a33  com.apple.GeoServices (1.0 - 2031.34.7.17.33) <3F6A98ED-BE97-3E94-B8B6-9DB0E628A396> /Volumes/*/GeoServices.framework/GeoServices
+    0x7ff80f4e1000 -     0x7ff80f4f8573  com.apple.TCC (1.0 - 1) <2BBAD317-00BF-359A-AA0C-F0847D35E4B8> /Volumes/*/TCC.framework/TCC
+    0x7ff80f4f9000 -     0x7ff80f5617c0  com.apple.imfoundation (10.0 - 1000) <D9E6D721-8DDE-33E4-88D1-0B1F6254A876> /Volumes/*/IMFoundation.framework/IMFoundation
+    0x7ff80f562000 -     0x7ff80f6c7a5d  com.apple.CoreUtils (8.2 - 820.46) <6E60E2E0-E01A-3D30-AAD1-F990B9549EDD> /Volumes/*/CoreUtils.framework/CoreUtils
+    0x7ff80fa9a000 -     0x7ff80fad4470  com.apple.ImageCaptureCore (2020.2.2 - 2020.2.2) <E224C5C1-D56D-35DA-B453-DBF736D08B85> /Volumes/*/ImageCaptureCore.framework/ImageCaptureCore
+    0x7ff80fad5000 -     0x7ff80fb08ba3 +libsystem_containermanager.dylib (725.100.37) <2CDB2E71-78F8-34E7-BC9B-91C063957D4A> /Volumes/*/libsystem_containermanager.dylib
+    0x7ff80fb09000 -     0x7ff80fcf5547  com.apple.AppleAccount (1.0 - 1.0) <EA623E07-9A0D-380C-9496-A4AF84DDC048> /Volumes/*/AppleAccount.framework/AppleAccount
+    0x7ff80fcf6000 -     0x7ff80fd2302a  com.apple.aps.framework (4.0 - 4.0) <9B557710-5338-32D4-A5A7-3203CCAEF14C> /Volumes/*/ApplePushService.framework/ApplePushService
+    0x7ff80fd24000 -     0x7ff80ff4bf46  com.apple.ids (10.0 - 1000) <801A50F3-F2B1-3BB5-ABDF-EA2971AF82CD> /Volumes/*/IDS.framework/IDS
+    0x7ff80ff4c000 -     0x7ff81054af4b  com.apple.idsfoundation (10.0 - 1000) <79E81BB1-F0CC-3987-9B4C-0DCC59EC7935> /Volumes/*/IDSFoundation.framework/IDSFoundation
+    0x7ff81054b000 -     0x7ff81054c637 +libCTGreenTeaLogger.dylib (13173.1.3) <FAA3C564-9F49-338C-814C-F486C3020F3D> /Volumes/*/libCTGreenTeaLogger.dylib
+    0x7ff810602000 -     0x7ff81076d01a  com.apple.CoreMedia (1.0 - 3305.24.1.2) <18113FAF-F57F-3839-B3EC-A92869A1D412> /Volumes/*/CoreMedia.framework/CoreMedia
+    0x7ff81076e000 -     0x7ff8107a5574  com.apple.UIKitServices (1.0 - 9126.4.27.1.107) <96D75434-8C03-398A-B50D-2353C6B61E05> /Volumes/*/UIKitServices.framework/UIKitServices
+    0x7ff8107a6000 -     0x7ff81085b6a1  com.apple.BackBoardServices (1.0 - 1.0) <E103E715-F344-3011-8773-214D27AEEBD4> /Volumes/*/BackBoardServices.framework/BackBoardServices
+    0x7ff81085c000 -     0x7ff810bdfb5a  com.apple.QuartzCore (1195.9 - 1195.9) <D70B2359-ED20-3D18-BE47-32C580389515> /Volumes/*/QuartzCore.framework/QuartzCore
+    0x7ff810be0000 -     0x7ff8114da8ba  com.apple.CoreGraphics (2.0 - 1965.4.3) <E047103C-6744-3D9D-ADBD-6A94C20E56CD> /Volumes/*/CoreGraphics.framework/CoreGraphics
+    0x7ff8114db000 -     0x7ff811775652  com.apple.contacts (1.0 - 3804.500.181.2.3) <121F4D23-D638-3573-94C2-1C9CCD1158BF> /Volumes/*/Contacts.framework/Contacts
+    0x7ff811776000 -     0x7ff8117c2fe8  com.apple.UserNotifications (1.0 - 640.4.40.103) <45FF4DAD-3CF0-3D07-BBA6-2686015867A5> /Volumes/*/UserNotifications.framework/UserNotifications
+    0x7ff8117c3000 -     0x7ff8117f6b5e  com.apple.locationsupport (3072.0.46.0.2 - 3072.0.46.0.2) <EF0A64A2-A604-3F1C-BD67-6731DF971B48> /Volumes/*/LocationSupport.framework/LocationSupport
+    0x7ff8117f7000 -     0x7ff811bbee7f  com.apple.Sharing (2094.51.31.2.3 - 2094.51.31.2.3) <055419D6-54B1-38C8-8AB0-E93E7AAE306F> /Volumes/*/Sharing.framework/Sharing
+    0x7ff811bbf000 -     0x7ff812fb964d  com.apple.WebKit (8624 - 8624.1.16.10.6) <A22AABB9-6351-35DF-9B6D-635B4A70F95C> /Volumes/*/WebKit.framework/WebKit
+    0x7ff812fba000 -     0x7ff816b418cb  com.apple.WebCore (8624 - 8624.1.16.10.6) <A6A3DF1C-BBEF-38D3-86ED-A83BE665B716> /Volumes/*/WebCore.framework/WebCore
+    0x7ff816b42000 -     0x7ff816b733e1 +libAccessibility.dylib (3191.28) <5F0C8407-9051-3195-851A-9B03439836B1> /Volumes/*/libAccessibility.dylib
+    0x7ff816b74000 -     0x7ff816c5f53a  com.apple.accessibility.AXCoreUtilities (1.0 - 1) <6EFD085C-DBFE-386C-951C-48DACF936286> /Volumes/*/AXCoreUtilities.framework/AXCoreUtilities
+    0x7ff816c60000 -     0x7ff816d27e88  com.apple.AddressBook.ContactsFoundation (8.0 - 1397.500.101) <29AF5A39-35FF-3158-BAB8-D826698F1831> /Volumes/*/ContactsFoundation.framework/ContactsFoundation
+    0x7ff816d28000 -     0x7ff816d3b249  com.apple.IOSurface (393.5.7 - 393.5.7) <DE442FD5-FD89-3B42-81BF-824F4BC496B0> /Volumes/*/IOSurface.framework/IOSurface
+    0x7ff816d3c000 -     0x7ff817554e9d  com.apple.MediaToolbox (1.0 - 3305.24.1.2) <A4727DA3-2968-3BEA-BFE4-56719CF24CE6> /Volumes/*/MediaToolbox.framework/MediaToolbox
+    0x7ff817555000 -     0x7ff81755c7f2  com.apple.GraphicsServices (1.0 - 1.0) <263BCDC7-76BE-3095-BCD5-23D90807E366> /Volumes/*/GraphicsServices.framework/GraphicsServices
+    0x7ff81770b000 -     0x7ff81770b537  com.apple.avfoundation (2.0 - 2410.24.1.1) <DE579D49-B759-3203-BC8C-1268F86AF8C4> /Volumes/*/AVFoundation.framework/AVFoundation
+    0x7ff81770c000 -     0x7ff81778030c  com.apple.OnBoardingKit (1.0 - 1) <91F73956-12CA-3091-BC25-0E6079598342> /Volumes/*/OnBoardingKit.framework/OnBoardingKit
+    0x7ff817781000 -     0x7ff8178653d9  com.apple.MobileAssets (1.0 - 1837.102.1) <F4C70530-2347-370F-89DA-44621C60D563> /Volumes/*/MobileAsset.framework/MobileAsset
+    0x7ff817866000 -     0x7ff817871553 +libGSFont.dylib (157.4.0.2) <21CC6ECA-D6F9-32F1-8DDB-C89179DE04BE> /Volumes/*/FontServices.framework/libGSFont.dylib
+    0x7ff817872000 -     0x7ff81788707c  com.apple.FontServices (1.0 - 1) <295E62FD-3411-33F6-8FD1-7CE962BBC0F0> /Volumes/*/FontServices.framework/FontServices
+    0x7ff817888000 -     0x7ff817b41167 +libFontParser.dylib (435.4.0.2) <4EBFC7F9-2FEF-3BF7-B979-723146A70DB4> /Volumes/*/FontServices.framework/libFontParser.dylib
+    0x7ff817b42000 -     0x7ff817baf3df  com.apple.AXRuntime (1.0.0 - 1) <890F791C-C5B2-3C25-9CAF-7EA688DE360E> /Volumes/*/AXRuntime.framework/AXRuntime
+    0x7ff817bb0000 -     0x7ff817bb2916 +libAXSafeCategoryBundle.dylib (3191.28) <2FE7C1BE-3633-37A6-89D7-20B9A81A7CAA> /Volumes/*/libAXSafeCategoryBundle.dylib
+    0x7ff817bb3000 -     0x7ff81815a328  com.apple.SearchFoundation (1.0 - 3520.80.3) <79B3C467-388B-35A3-A957-7C700669EA73> /Volumes/*/SearchFoundation.framework/SearchFoundation
+    0x7ff8182ae000 -     0x7ff818d2798d  com.apple.PhotoLibraryServices (1.0 - 842.0.102) <413D8091-0FAB-337E-91A8-4CA19B3B8F8A> /Volumes/*/PhotoLibraryServices.framework/PhotoLibraryServices
+    0x7ff818d28000 -     0x7ff8198d51bf  com.apple.vImage (8.1 - 632.100.6) <CC728D31-0E7B-351B-BA23-DF7D7D1E1229> /Volumes/*/Accelerate.framework/Frameworks/vImage.framework/vImage
+    0x7ff8198d6000 -     0x7ff819a5b37c  com.apple.audio.toolbox.AudioToolbox (1.8 - 1.8) <9DEB2A9B-AA0F-304F-AFB7-32DE15E43DEA> /Volumes/*/AudioToolbox.framework/AudioToolbox
+    0x7ff819a5c000 -     0x7ff819a7cfd7 +libAudioToolboxUtility.dylib (1556.528) <99955A4D-62F3-31C5-B53B-E58A4C9842FE> /Volumes/*/libAudioToolboxUtility.dylib
+    0x7ff819a7d000 -     0x7ff819fd3db7  com.apple.ContactsUI (1.0.0 - 1424.500.181.2.2) <8B47AD26-6287-3CE9-92B4-4FF32330CF07> /Volumes/*/ContactsUI.framework/ContactsUI
+    0x7ff81a084000 -     0x7ff81a4b8ace  com.apple.Photos (1.0 - 842.0.102) <1E064533-A177-372F-B129-FD1D4E745A98> /Volumes/*/Photos.framework/Photos
+    0x7ff81a4b9000 -     0x7ff81a611179  com.apple.ShareSheet (2094.51.31.2.3 - 2094.51.31.2.3) <7D91696E-A52B-35E6-9262-08273D5A9719> /Volumes/*/ShareSheet.framework/ShareSheet
+    0x7ff81a612000 -     0x7ff81a63f195  com.apple.BaseBoardUI (732.1.1 - 732.1.1) <36E2DCFF-24F5-3D5F-A69C-38DFD1A9A15E> /Volumes/*/BaseBoardUI.framework/BaseBoardUI
+    0x7ff81a640000 -     0x7ff81a76da1c  com.apple.PDFKit (1.0 - 1451.4.2) <15B918E8-F25C-368F-BCBE-3A8A9726298F> /Volumes/*/PDFKit.framework/PDFKit
+    0x7ff81a76e000 -     0x7ff81a83fdab  com.apple.FrontBoard (1000.4.11 - 1000.4.11) <F36D7342-432B-31E5-A4F1-54896C5FFF54> /Volumes/*/FrontBoard.framework/FrontBoard
+    0x7ff81a840000 -     0x7ff81a89ba76  com.apple.DocumentManager (1.0 - 367.4.8) <DE40FD05-AD9C-379B-A90C-7C51AF73D008> /Volumes/*/DocumentManager.framework/DocumentManager
+    0x7ff81ab53000 -     0x7ff81ad49388  com.apple.AuthKit (1.0 - 1) <C510942E-D8DA-3377-A6B8-6711785DE5F2> /Volumes/*/AuthKit.framework/AuthKit
+    0x7ff81ad4a000 -     0x7ff81b40d015  com.apple.Intents (1.0 - 1) <CB45B19A-E417-3657-988F-E71ECFE7EF58> /Volumes/*/Intents.framework/Intents
+    0x7ff81b40e000 -     0x7ff81b42aa47 +libCGInterfaces.dylib (632.100.6) <157871E8-B246-3937-99D1-64CACE72EA8B> /Volumes/*/Accelerate.framework/Frameworks/vImage.framework/Libraries/libCGInterfaces.dylib
+    0x7ff81b42b000 -     0x7ff81b5f8f23  com.apple.WebKitLegacy (8624 - 8624.1.16.10.6) <7918ED3A-0026-3C61-B599-0294779B7241> /Volumes/*/WebKitLegacy.framework/WebKitLegacy
+    0x7ff81b5f9000 -     0x7ff81b7cee75  com.apple.TextInput (1.0 - 1.0) <0BDDF1A0-BA52-32F3-A5DA-65C07F526D6A> /Volumes/*/TextInput.framework/TextInput
+    0x7ff81b7
