@@ -490,6 +490,8 @@ final class Model: ObservableObject {
 
     func linked() {
         UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: ["kopma"])
+        // telefon uzaktayken biten sayaç: bağlantı gelince saatten hemen kalksın (uygulama açılmadan)
+        for k in [2.0, 8, 20] { DispatchQueue.main.asyncAfter(deadline: .now() + k) { HideTimer.back() } }
         DispatchQueue.main.asyncAfter(deadline: .now() + 25) { self.smartTick() }
         DispatchQueue.main.asyncAfter(deadline: .now() + 50) { self.dailyTick() }
         let age = Date().timeIntervalSince(lastSync ?? .distantPast)
