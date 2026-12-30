@@ -116,7 +116,7 @@ enum NewFaceTick {
 
 extension FaceCheck {
     /// (-yeni3): üç yeni kadran
-    static func fresh(_ lines: inout [String], _ dir: URL) {
+    static func newThree(_ lines: inout [String], _ dir: URL) {
         func one(_ name: String, _ tag: String, _ photo: UIImage?, _ look: Look1 = Look1()) {
             guard let t = Gallery.all.first(where: { $0.name == name })?.template else { lines.append("YENİ|\(name)|YOK"); return }
             var d = Design(); d.template = t; d.look = look

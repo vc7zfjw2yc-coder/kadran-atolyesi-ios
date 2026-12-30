@@ -68,7 +68,7 @@ enum FaceCheck {
             return
         }
         if CommandLine.arguments.contains("-yeni3") {
-            fresh(&lines, dir)
+            newThree(&lines, dir)
             try? lines.joined(separator: "\n").write(to: dir.appendingPathComponent("rapor.txt"), atomically: true, encoding: .utf8)
             return
         }
