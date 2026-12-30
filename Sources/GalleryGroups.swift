@@ -324,9 +324,9 @@ struct SkyHoursView: View {
 struct FeatureLine: View {
     let f: FaceFeature
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 6) {
-            Circle().fill(f.color).frame(width: 8, height: 8)
-            Text(f.text).font(.system(size: 12.5)).foregroundColor(Color.tone(0.77)).lineLimit(2).fixedSize(horizontal: false, vertical: true)
+        HStack(alignment: .firstTextBaseline, spacing: 5) {
+            Circle().fill(f.color).frame(width: 8, height: 8).frame(width: 15)
+            Text(f.text).font(.system(size: 13)).foregroundColor(Color.tone(0.6)).lineLimit(2).fixedSize(horizontal: false, vertical: true)
         }
     }
 }
