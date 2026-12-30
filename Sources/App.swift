@@ -1219,7 +1219,7 @@ struct ContentView: View {
                         .buttonStyle(.plain)
                     }
                     HStack(spacing: 8) {
-                        Text("Öğeleri sürükleyerek taşıyabilirsin").font(.caption).foregroundColor(.gray)
+                        Text(Gallery.name(m.d.template) == DepthFace.name && !DepthFace.note.isEmpty ? DepthFace.note : "Öğeleri sürükleyerek taşıyabilirsin").font(.caption).foregroundColor(.gray)
                         if m.d.hasOffsets { Button("Sıfırla") { m.d.resetOffsets() }.font(.caption.weight(.semibold)) }
                     }
                 }

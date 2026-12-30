@@ -26,7 +26,7 @@ enum DepthFace {
         if let t = testMask { return Cut(mask: t, box: bounds(t) ?? .zero) }
         let k = key(im)
         lock.lock()
-        if let c = done[k] { lock.unlock(); return c }
+        if let c = done[k] { lock.unlock(); if Thread.isMainThread { note = c == nil ? missing : "" }; return c }
         let wait = busy.contains(k)
         if !wait { busy.insert(k) }
         lock.unlock()
@@ -49,9 +49,10 @@ enum DepthFace {
             return nil
         }
         if !wait {
+            note = "Fotoğraftaki nesne aranıyor…"
             DispatchQueue.global(qos: .userInitiated).async {
                 let c = work()
-                DispatchQueue.main.async { if c != nil { Model.shared.render() } }
+                DispatchQueue.main.async { note = c == nil ? missing : ""; Model.shared.objectWillChange.send(); if c != nil { Model.shared.render() } }
             }
         }
         return nil
@@ -114,6 +115,33 @@ enum DepthFace {
         return nil
     }
 
+    /// Fotoğrafın üstünde kalan boşluk: üst kısmın bulanık yansıması, kenarı yumuşak
+    private static func fill(_ bg: Bitmap, _ im: CGImage, _ r: CGRect) {
+        let sw = 26, sh = 32, kx = CGFloat(sw) / CGFloat(bg.w), ky = CGFloat(sh) / CGFloat(bg.h)
+        let s = Bitmap(sw, sh), q = CGRect(x: r.minX * kx, y: r.minY * ky, width: r.width * kx, height: r.height * ky)
+        s.draw(im, q)
+        s.ctx.saveGState()
+        s.ctx.clip(to: CGRect(x: 0, y: 0, width: CGFloat(sw), height: q.minY + 0.5))
+        s.ctx.translateBy(x: 0, y: 2 * q.minY); s.ctx.scaleBy(x: 1, y: -1)
+        s.draw(im, q)
+        s.ctx.restoreGState()
+        let c = bg.ctx, end = r.minY + 34, all = CGRect(x: 0, y: 0, width: bg.w, height: bg.h)
+        c.saveGState()
+        c.clip(to: CGRect(x: 0, y: 0, width: CGFloat(bg.w), height: end))
+        c.beginTransparencyLayer(auxiliaryInfo: nil)
+        bg.draw(s.cgImage, all)
+        c.setBlendMode(.destinationIn)
+        if let g = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: [UIColor(white: 0, alpha: 1).cgColor, UIColor(white: 0, alpha: 0).cgColor] as CFArray, locations: [0, 1]) {
+            c.drawLinearGradient(g, start: CGPoint(x: 0, y: r.minY), end: CGPoint(x: 0, y: end), options: [.drawsBeforeStartLocation, .drawsAfterEndLocation])
+        }
+        c.endTransparencyLayer()
+        c.restoreGState()
+    }
+
+    /// Kadran sayfasında gösterilen kısa bilgi
+    private(set) static var note = ""
+    private static let missing = "Bu fotoğrafta öne çıkan bir şey bulunamadı, saat önde kalır."
+
     static func layout(_ s: Design) -> Renderer.Layout {
         let W = Renderer.W, H = Renderer.H, fw = CGFloat(W), fh = CGFloat(H), t = Templates.now(), ink = UIColor.white
         // büyük saat: kenarlara değmeyen en büyük boy
@@ -130,16 +158,18 @@ enum DepthFace {
             if let c = cut(im), c.box.width > 0 {
                 let top = c.box.minY * ph, wide = c.box.width * pw, goal = CGFloat(yb) - cap * 0.27
                 // nesne ekranın enine otursun; fotoğraf her kenarı doldursun, çok da büyümesin
-                k = min(max(cover, 0.92 * fw / wide, goal / max(1, top), (fh - goal) / max(1, ph - top)), cover * 1.9)
-                y = min(0, max(fh - ph * k, goal - top * k))
+                k = min(max(cover, 0.92 * fw / wide, goal / max(1, top), (fh - goal) / max(1, ph - top)), cover * 2.6)
+                // nesne fotoğrafın üst kenarına yakınsa fotoğraf aşağı kayar, üstte kalan yer kendi renkleriyle dolar
+                y = max(fh - ph * k, goal - top * k)
                 x = min(0, max(fw - pw * k, fw / 2 - c.box.midX * pw * k))
-                yb = Int(min(330, max(168, y + top * k + cap * 0.27)).rounded())
+                yb = Int(min(400, max(168, y + top * k + cap * 0.27)).rounded())
                 cutOut = c
             }
             let r = CGRect(x: x, y: y, width: pw * k, height: ph * k)
             place = r
             bg = Bitmap(W, H)
             bg.draw(im, r)
+            if y > 0.5 { fill(bg, im, r) }
         } else {
             bg = FaceLook.ground() ?? {
                 let b = Bitmap(W, H)

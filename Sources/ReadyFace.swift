@@ -146,6 +146,12 @@ extension FaceCheck {
             one(DepthFace.name, "yazi", im, Look1(font: 6))
             DepthFace.testMask = nil
         }
+        for n in ["ust", "yakin", "kucuk"] {
+            guard let a = Bundle.main.url(forResource: "deneme-" + n, withExtension: "png"), let m = Bundle.main.url(forResource: "deneme-" + n + "-maske", withExtension: "png"), let im = UIImage(contentsOfFile: a.path) else { continue }
+            DepthFace.testMask = UIImage(contentsOfFile: m.path)?.cgImage
+            one(DepthFace.name, n, im)
+            DepthFace.testMask = nil
+        }
         StripAlert.enabled = keep
     }
 }
