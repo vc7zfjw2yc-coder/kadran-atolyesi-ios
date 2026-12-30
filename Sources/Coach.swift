@@ -223,13 +223,7 @@ enum Coach {
         guard !m.busy, !m.up.busy else { done(false, "Saate başka bir şey gönderiliyor, biraz sonra yeniden dene."); return }
         guard let wx = ud.data(forKey: "lastWx") else { done(false, "Önce kadranını bir kez Saate gönder: ekranlar hava paketiyle değişiyor."); return }
         let first = make()
-        // yüklemesiz sayaç açıksa saate hiçbir zaman yükleme yapılmaz (Ali, 30.12.2026): kadranda sayaç yoksa yalnız telefonda sürer
-        if HideTimer.on, first.kind != .run, !first.test, !was || HideTimer.running, !HideTimer.can(first) {
-            Model.keepLog("Yüklemesiz sayaç olmadı, yükleme yapılmadı: " + (!LiveText.onFace.timer ? "saatteki kadranda sayaç yok" : first.count != true ? "süre çok uzun" : "bitiş tam dakikada değil"))
-            CoachTracker.shared.ensure()
-            done(false, LiveText.onFace.timer ? "Bu süre saatte yüklemesiz gösterilemiyor." : "Saatteki kadranda sayaç yok, kadranını bir kez Saate gönder.")
-            return
-        }
+        // kadranda sayaç varsa yüklemesiz açılır; yoksa (galeride "Yüklemeli") ekranı yüklenir: sayaç her türlü saate gelir (Ali, 30.12.2026)
         CoachTracker.shared.start(first.kind, route: ud.object(forKey: "runRoute") as? Bool ?? true)
         ud.set(first.steps.first?.screen ?? 0, forKey: "coachVal")
         ud.set(true, forKey: "coachOn"); ud.set(true, forKey: "coachLoading")

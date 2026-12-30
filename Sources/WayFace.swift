@@ -150,9 +150,8 @@ final class WayFinder: NSObject, ObservableObject, CLLocationManagerDelegate {
     }
     /// Denetim: örnek sayı
     static var sample: Int?
-    /// Ok seçili kadranın içinde değilse Yön bul kadranı geçici gidip gelsin mi. Ali saate kendiliğinden yükleme istemiyor (30.12.2026):
-    /// o zaman ok yalnız telefonda
-    static let mayLoad = false
+    /// Ok seçili kadranın içinde değilse Yön bul kadranı geçici gidip gelsin mi. Ok her türlü saate gelsin (Ali, 30.12.2026)
+    static let mayLoad = true
     /// Yön bul kadranı saatte geçici duruyor: bitince seçili kadran geri gelir. O sırada başka kadran gönderilmez
     static private(set) var temp: Bool { get { ud.bool(forKey: "wayTemp") } set { ud.set(newValue, forKey: "wayTemp") } }
     /// Uygulama yön sürerken kapandıysa kadranı geri getir
@@ -355,9 +354,10 @@ struct WayPage: View {
                     }.disabled(saving || name.trimmingCharacters(in: .whitespaces).isEmpty)
                 } header: { Text("Yeni yer") }
                 Section {
-                    if WayFinder.onStrip || WayFinder.onWatch { Label("Ok saatte hazır, yükleme olmaz.", systemImage: "checkmark.circle.fill").foregroundColor(.green) }
-                    else if FaceFit.arrow(m.d.template) { Text("Ok şimdilik yalnız telefonda. Saatte de çıksın diye kadranını bir kez Saate gönder.").foregroundColor(.orange) }
-                    else { Text("Seçili kadranda oka yer yok, ok yalnız telefonda çıkar. Galeride \"Sayaç ve araba oku\" yazan bir kadran seç.").foregroundColor(.orange) }
+                    if way.loading { Label("Ok saate yükleniyor…", systemImage: "arrow.up.circle").foregroundColor(.orange) }
+                    else if WayFinder.onStrip || WayFinder.onWatch { Label("Ok saatte hazır, yükleme olmaz.", systemImage: "checkmark.circle.fill").foregroundColor(.green) }
+                    else if FaceFit.arrow(m.d.template) { Text("Ok yüklemesiz gelsin diye kadranını bir kez Saate gönder. Göndermezsen başlatınca yüklenir.").foregroundColor(.orange) }
+                    else { Text("Seçili kadranda oka yer yok: başlatınca ok ekranı saate yüklenir, bitince kadranın geri gelir. Yüklemesiz istersen galeride \"Sayaç ve araba oku\" yazan bir kadran seç.").foregroundColor(.orange) }
                 } header: { Text("Saat") } footer: { Text("Yaklaşınca saat haber verir ve 2 dakika sonra kendisi biter. Yön yürürken doğrudur. Kapalı otoparkta çalışmaz.") }
             }
             .navigationTitle("Yön bul").navigationBarTitleDisplayMode(.inline)
