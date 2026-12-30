@@ -358,7 +358,7 @@ extension FaceCheck {
             var d = Design(); d.template = y
             for k in [0, 8, 5, 9, 7] {
                 HideTimer.show = k
-                if k == 7 { d.stepText = "Fırında tavuklu makarna"; d.stepAt = 12; d.stepAll = 20; d.look.bg = 3 }
+                if k == 7 { d.stepText = "Fırında tavuklu makarna"; d.look.bg = 3 }
                 let L = Renderer.layout(d, photo: nil)
                 if k == 0 { lines.append("GİZLİ|yemek|öğe=\(L.items.count)|bayt=\(Renderer.buildFile(d, photo: nil).count)|resim=\(FaceBuilder.lastImageCount)|halka=\(LiveText.state(L).ring)") }
                 if let png = UIImage(cgImage: Renderer.compose(L).cgImage).pngData() { try? png.write(to: dir.appendingPathComponent("zz-gizli-yemek-\(k).png")) }
@@ -377,15 +377,10 @@ extension FaceCheck {
             WayFinder.show = nil
         }
         if #available(iOS 17.0, *) {
-            var s = TimerCardState(); s.name = "Patates sote"; s.step = "3/9"; s.minutes = 5
-            let idle = s, now = Date()
+            var s = TimerCardState(); s.name = "Patates sote"; s.minutes = 5
+            let now = Date()
             s.start = now.addingTimeInterval(-198); s.end = now.addingTimeInterval(102)
             TimerLink.write(s.packed); lines.append("GİZLİ|kanal|\(TimerLink.read() == s.packed)|\(TimerCardState(packed: s.packed) != nil)|\(s.packed)")
-            func shot(_ n: String, _ v: AnyView) { MainActor.assumeIsolated { let r = ImageRenderer(content: v); r.scale = 2; if let p = r.uiImage?.pngData() { try? p.write(to: dir.appendingPathComponent("zz-gizli-\(n).png")) } } }
-            if Thread.isMainThread {
-                for (n, x, t) in [("ev-hazir", idle, now), ("ev-sayar", s, now), ("ev-bitti", s, now.addingTimeInterval(200))] { shot(n, AnyView(TimerHomeView(s: x, now: t).padding(14).frame(width: 158, height: 158).background(Color.black))) }
-                for q in [false, true] { shot("kilit-\(q)", AnyView(TimerLockView(s: s, over: q).frame(width: 366).background(Color.black))) }
-            }
         }
         // eklenen simgelerle de sığıyor mu
         HideTimer.on = true

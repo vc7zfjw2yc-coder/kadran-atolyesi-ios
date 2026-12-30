@@ -32,7 +32,9 @@ struct KadranApp: App {
         WindowGroup {
             // denetimde sayfa görüntüsü: -sayfa ana / faces / morning …
             if let i = CommandLine.arguments.firstIndex(of: "-sayfa"), i + 1 < CommandLine.arguments.count, !CommandLine.arguments[i + 1].hasPrefix("sekme") {
-                if CommandLine.arguments[i + 1] == "secici" {
+                if CommandLine.arguments[i + 1] == "telefon", #available(iOS 17.0, *) {
+                    AnyView(TimerCheckView())
+                } else if CommandLine.arguments[i + 1] == "secici" {
                     let v = SmartView(m: Model.shared)
                     NavigationView { FacePick(faces: v.faces, last: true, design: Model.shared.d, cache: ThumbCache(), pick: .constant(AutoFace.last)) }.navigationViewStyle(.stack)
                 } else if CommandLine.arguments[i + 1] == "egzdetay", let w = WorkoutLog.all.first {

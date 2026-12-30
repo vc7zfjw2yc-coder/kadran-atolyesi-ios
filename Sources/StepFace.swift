@@ -1,17 +1,19 @@
 import SwiftUI
 import UIKit
 
-/// Yemek sayacı: Ali'nin gönderdiği görseldeki düzen. Üstte gün ve saat, solda adım çizgisi, ortada geri sayan mor-mavi halka.
+/// Yemek sayacı: üstte gün ve saat, altında yemeğin adı, ortada geri sayan büyük mor-mavi halka. Adımlı ilk hâli: 6c4d0c7 (30.12.2026).
 /// Halka yüklemesiz sayaçla (HideTimer) çalışır: halkanın resmini hava paketindeki sayı seçer, dakikayı telefon yollar,
-/// saniyeyi saat kendi sayar. Başlık ve adım noktaları sabittir. Design: Ali Kıyak
+/// saniyeyi saat kendi sayar. Design: Ali Kıyak
 enum StepFace {
     static let name = "Yemek sayacı", first = "Patates sote"
-    static let side = 256            // canlı halka resminin kenarı
-    private static let cx: CGFloat = 240, cy: CGFloat = 292, R: CGFloat = 112, stroke: CGFloat = 30, w = 26, h = 46
-    private static let box = (x: 112, y: 164)
-    private static var m1: Int { Int(cx) - 6 - 2 * w }
-    private static var s1: Int { Int(cx) + 6 }
-    private static var top: Int { Int(cy) - 23 }
+    static let side = 310            // canlı halka resminin kenarı
+    private static let cx: CGFloat = 205, cy: CGFloat = 312, R: CGFloat = 138, stroke: CGFloat = 32, w = 40, h = 66
+    private static let box = (x: 50, y: 157)
+    // tek ve iki haneli dakika birlikte ortalı dursun diye rakamlar 10 nokta solda
+    private static let mid = 195
+    private static var m1: Int { mid - 8 - 2 * w }
+    private static var s1: Int { mid + 8 }
+    private static var top: Int { Int(cy) - 33 }
     private static let days = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"]
     private static let months = ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"]
 
@@ -54,32 +56,16 @@ enum StepFace {
         L.items.append(cd.item(x0, base, DataType.hour, Align.left, t.h, pad2: true))
         L.items.append(cd.item(x0 + 2 * cd.w + colon, base, DataType.minute, Align.left, t.m, pad2: true))
         Renderer.drawText(bg, ":", cf, CGFloat(x0 + 2 * cd.w) + (CGFloat(colon) - Renderer.advance(cf, ":")) / 2, CGFloat(base) - 1, ink)
-        c.setFillColor(Draw.rgb(34, 34, 34).cgColor); c.fillBox(CGRect(x: 30, y: 92, width: 350, height: 2))
 
-        // "3/9 Patates sote"
-        let big = FaceLook.sys(ofSize: 44, weight: .bold)
-        let at = String(s.stepAt ?? 3), all = "/\(s.stepAll ?? 9)", sf = FaceLook.sys(ofSize: 26, weight: .regular)
-        Renderer.drawText(bg, at, big, 40, 146, ink)
-        Renderer.drawText(bg, all, sf, 40 + Renderer.advance(big, at), 146, gray)
-        let title = (s.stepText ?? first).trimmingCharacters(in: .whitespaces), tx = max(122, 40 + Renderer.advance(big, at) + Renderer.advance(sf, all) + 14)
-        var z: CGFloat = 29
-        while z > 13, Renderer.advance(FaceLook.sys(ofSize: z, weight: .regular), title) > 372 - tx { z -= 0.5 }
-        Renderer.drawText(bg, title, FaceLook.sys(ofSize: z, weight: .regular), tx, 141, gray)
-
-        // adım çizgisi
-        c.setFillColor(Draw.rgb(119, 119, 119).cgColor); c.fillBox(CGRect(x: 55, y: 165, width: 3, height: 255))
-        Draw.dot(c, 56.5, 182, 11, 11, ink)
-        for y in [300, 420] as [CGFloat] {
-            Draw.dot(c, 56.5, y, 9.5, 9.5, Draw.rgb(204, 204, 204))
-            Draw.dot(c, 56.5, y, 6.5, 6.5, .black)
-        }
-        // alt ok
-        c.setStrokeColor(Draw.rgb(170, 170, 170).cgColor); c.setLineWidth(4); c.setLineCap(.round); c.setLineJoin(.round)
-        c.move(to: CGPoint(x: 188, y: 448)); c.addLine(to: CGPoint(x: 205, y: 462)); c.addLine(to: CGPoint(x: 222, y: 448)); c.strokePath()
+        // yemeğin adı ortada
+        let title = (s.stepText ?? first).trimmingCharacters(in: .whitespaces)
+        var z: CGFloat = 38
+        while z > 15, Renderer.advance(FaceLook.sys(ofSize: z, weight: .medium), title) > 320 { z -= 0.5 }
+        Draw.text(bg, title, FaceLook.sys(ofSize: z, weight: .medium), cx, 128, ink)
 
         // sayaç çalışmazken duran hâli
         ring(c, 0)
-        word(bg, "Hazır", 34, .medium, gray)
+        word(bg, "Hazır", 46, .medium, gray)
         return L
     }
 
@@ -87,11 +73,11 @@ enum StepFace {
     static func embed(_ L: inout Renderer.Layout) -> Bool {
         HideTimer.extra = 0; HideTimer.cut = []
         let t = Templates.now(), sec = Calendar(identifier: .gregorian).component(.second, from: Date())
-        let f = UIFont.systemFont(ofSize: 44, weight: .regular)
+        let f = UIFont.systemFont(ofSize: 62, weight: .regular)
         func glyph(_ v: Int?, _ wide: Int = StepFace.w) -> Bitmap {
             let b = Bitmap(wide, h)
             b.ctx.setFillColor(UIColor.black.cgColor); b.ctx.fill(CGRect(x: 0, y: 0, width: w, height: h))
-            if let v = v { Renderer.drawText(b, "\(v)", f, (CGFloat(w) - Renderer.advance(f, "\(v)")) / 2, 39, .white) }
+            if let v = v { Renderer.drawText(b, "\(v)", f, (CGFloat(w) - Renderer.advance(f, "\(v)")) / 2, 55, .white) }
             return b
         }
         let ten = (0..<10).map { glyph($0) }
@@ -104,15 +90,14 @@ enum StepFace {
         func face(_ k: Int) -> Bitmap {
             let b = L.bg.copy()
             if k == HideTimer.over {
-                ring(b.ctx, 1); word(b, "Bitti", 46, .semibold, .white)
+                ring(b.ctx, 1); word(b, "Bitti", 62, .semibold, .white)
             } else if k >= HideTimer.cityMax {
                 ring(b.ctx, CGFloat(k - HideTimer.cityMax + 1) / 7)
                 b.ctx.clear(CGRect(x: m1, y: top, width: 2 * w, height: h))
                 b.ctx.clear(CGRect(x: s1, y: top, width: 2 * w, height: h))
-                for y in [-8, 10] as [CGFloat] { Draw.dot(b.ctx, cx, cy + y, 3, 3, .white) }
-                Renderer.drawText(b, "m", UIFont.systemFont(ofSize: 28, weight: .regular), CGFloat(s1 + 2 * w + 2), CGFloat(top) + 39, .white)
+                for y in [-15, 14] as [CGFloat] { Draw.dot(b.ctx, CGFloat(mid), cy + y, 4.5, 4.5, .white) }
             } else {
-                ring(b.ctx, 0); word(b, "Hazır", 34, .medium, Draw.rgb(153, 153, 160))
+                ring(b.ctx, 0); word(b, "Hazır", 46, .medium, Draw.rgb(153, 153, 160))
             }
             return b
         }
@@ -144,14 +129,11 @@ enum StepFace {
 struct StepField: View {
     @ObservedObject var m: Model
     var body: some View {
-        let all = m.d.stepAll ?? 9, at = min(all, m.d.stepAt ?? 3)
-        return VStack(alignment: .leading, spacing: 10) {
-            Text("Kadrandaki yazı").font(.system(size: 15, weight: .semibold))
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Yemeğin adı").font(.system(size: 15, weight: .semibold))
             TextField("Boş bırakırsan yazı çıkmaz", text: Binding(get: { m.d.stepText ?? StepFace.first }, set: { m.d.stepText = String($0.prefix(24)) }))
                 .autocorrectionDisabled().font(.system(size: 17))
                 .padding(.horizontal, 14).frame(height: 46).background(RoundedRectangle(cornerRadius: 13).fill(Color.gray.opacity(0.16)))
-            Stepper("Adım: \(at)", value: Binding(get: { at }, set: { m.d.stepAt = $0 }), in: 1...all)
-            Stepper("Toplam adım: \(all)", value: Binding(get: { all }, set: { m.d.stepAll = $0; if at > $0 { m.d.stepAt = $0 } }), in: 1...20)
             Text("Halkanın sayması için Sayaçlar sayfasında \"Yüklemesiz sayaç\" açık olmalı.").font(.footnote).foregroundColor(.gray).fixedSize(horizontal: false, vertical: true)
         }
     }

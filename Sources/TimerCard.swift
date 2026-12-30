@@ -1,4 +1,5 @@
 import ActivityKit
+import SwiftUI
 import UIKit
 import WidgetKit
 
@@ -32,7 +33,6 @@ enum TimerCard {
         if Gallery.name(d.template) == StepFace.name {
             let w = (d.stepText ?? StepFace.first).trimmingCharacters(in: .whitespaces)
             if !w.isEmpty { s.name = String(w.prefix(24)) }
-            s.step = "\(d.stepAt ?? 3)/\(d.stepAll ?? 9)"
         }
         if let e = run.first?.end { s.end = e; s.start = min(e.addingTimeInterval(-Double(t.minutes * 60)), Date()); s.more = run.count - 1 }
         return s
@@ -63,5 +63,21 @@ enum TimerCard {
         else if ActivityAuthorizationInfo().areActivitiesEnabled {
             do { _ = try Activity.request(attributes: TimerCardAttributes(), content: c) } catch { Model.keepLog("Kilit ekranı sayacı açılmadı: \(error.localizedDescription)") }
         }
+    }
+}
+
+/// Denetim: telefondaki kart ve widget'ın görünüşü (-sayfa telefon)
+@available(iOS 17.0, *)
+struct TimerCheckView: View {
+    private let now = Date()
+    private func s(_ q: Bool) -> TimerCardState { var x = TimerCardState(); x.name = "Patates sote"; x.minutes = 5; if q { x.start = now.addingTimeInterval(-100); x.end = now.addingTimeInterval(200) }; return x }
+    private func home(_ x: TimerCardState, _ t: Date) -> some View { TimerHomeView(s: x, now: t).padding(14).frame(width: 158, height: 158).background(RoundedRectangle(cornerRadius: 24).fill(.black)) }
+    var body: some View {
+        VStack(spacing: 18) {
+            HStack(spacing: 18) { home(s(false), now); home(s(true), now) }
+            home(s(true), now.addingTimeInterval(300))
+            TimerLockView(s: s(true), over: false).background(RoundedRectangle(cornerRadius: 22).fill(.black))
+            TimerLockView(s: s(true), over: true).background(RoundedRectangle(cornerRadius: 22).fill(.black))
+        }.padding(14).frame(maxWidth: .infinity, maxHeight: .infinity).background(Color.gray)
     }
 }
