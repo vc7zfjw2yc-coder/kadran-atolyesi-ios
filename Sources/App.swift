@@ -1025,7 +1025,7 @@ final class Model: ObservableObject {
                     // bu kadranda canlı cevapsıza yer yoksa eski yönteme dön
                     if file == nil, !live.missed, LiveText.missedOK(s) { UserDefaults.standard.set(s.template, forKey: "missedNoRoom") }
                 }
-                if ok { FaceSame.saved(mark, sun: sun) }
+                if ok { FaceSame.saved(mark, sun: sun); if file == nil { NewFaceTick.sent() } }
                 if ok { WxStamp.onFace = stamped; WxStamp.faceStart = stamped ? wxStart : nil; UserDefaults.standard.set(wxSlot, forKey: "faceWxSlot") }
                 if ok { FaceLine.onFace = line; UserDefaults.standard.set(lm, forKey: "lmOnFace")
                     // kadran fotoğrafsız gitti ama gönderim sırasında fotoğraf bulunduysa bir kez daha gitsin
