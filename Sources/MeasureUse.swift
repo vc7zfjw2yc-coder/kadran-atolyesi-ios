@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Otomatik nabız, stres ve oksijen ölçümü açıkken ve kapalıyken pil ne hızla indi. Saat ölçümlerin payını bildirmez:
-/// yalnız bir ölçümü farklı olan dönemler karşılaştırılır, böylece ötekilerin payı karışmaz. Design: Ali Kıyak
+/// yalnız bir ölçümü farklı olan dönemler karşılaştırılır, böylece ötekilerin payı karışmaz. Yönetici: Ali Kıyak
 struct MeasureMark: Codable, Equatable { var t: Date; var heart: Bool; var stress: Bool; var oxygen: Bool
     var key: Int { (heart ? 1 : 0) | (stress ? 2 : 0) | (oxygen ? 4 : 0) }
 }

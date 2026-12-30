@@ -1,6 +1,6 @@
 import UIKit
 
-/// Hava durumu kadranı ve kendi çizdiğimiz 24 hava simgesi. Design: Ali Kıyak
+/// Hava durumu kadranı ve kendi çizdiğimiz 24 hava simgesi. Yönetici: Ali Kıyak
 enum Weather {
     static let W = FaceBuilder.W, H = FaceBuilder.H
     // Saatin veri türleri (orijinal kadrandan): simge listesi, sıcaklık, birim (°C/°F)

@@ -1,7 +1,7 @@
 import UIKit
 
 /// Hava kadranlarında pil göstergesi azalınca kırmızı olur. Saat yüzdeyi 10'a yuvarlayıp 11 kareden birini seçer:
-/// ilk üç kare (yaklaşık %25'in altı) kırmızıya boyanır, öğe sayısı değişmez. Design: Ali Kıyak
+/// ilk üç kare (yaklaşık %25'in altı) kırmızıya boyanır, öğe sayısı değişmez. Yönetici: Ali Kıyak
 enum BatteryRed {
     static func apply(_ L: Renderer.Layout, _ s: Design) {
         guard let t = Gallery.all.first(where: { $0.template == s.template }), GalleryGroup.place(t).group == .wx else { return }

@@ -1,6 +1,6 @@
 import UIKit
 
-/// Ali'nin gönderdiği üç saatin düzeninde üç kadran; simgeler kendi çizimimiz. Design: Ali Kıyak
+/// Ali'nin gönderdiği üç saatin düzeninde üç kadran; simgeler kendi çizimimiz. Yönetici: Ali Kıyak
 enum UltraFace {
     static let edge = "Kenar çizgili", night = "Kırmızı gece", compass = "Pusula halkası"
     static let names: Set<String> = [edge, night, compass]

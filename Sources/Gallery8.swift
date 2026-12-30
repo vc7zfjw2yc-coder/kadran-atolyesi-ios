@@ -1,6 +1,6 @@
 import UIKit
 
-/// Fotoğraflı hava: arka plan kullanıcının galeriden seçtiği fotoğraf; üstte adım, nabız, hava, pil; büyük sarı saat. Design: Ali Kıyak
+/// Fotoğraflı hava: arka plan kullanıcının galeriden seçtiği fotoğraf; üstte adım, nabız, hava, pil; büyük sarı saat. Yönetici: Ali Kıyak
 extension Gallery {
     /// Renderer.layout çağrısında verilen fotoğraf (galeri temaları için)
     static var photo: UIImage?

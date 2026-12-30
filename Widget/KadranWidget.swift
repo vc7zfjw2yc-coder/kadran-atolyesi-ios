@@ -3,7 +3,7 @@ import AppIntents
 import SwiftUI
 import CoreLocation
 
-/// Kadran Atölyesi widget'ı: ana ekranda ve kilit ekranında anlık hava durumu. Design: Ali Kıyak
+/// Kadran Atölyesi widget'ı: ana ekranda ve kilit ekranında anlık hava durumu. Yönetici: Ali Kıyak
 struct WxDay { let name: String; let code: Int; let lo: Int; let hi: Int }
 
 struct WxEntry: TimelineEntry {
@@ -259,7 +259,7 @@ struct KadranWidget: Widget {
             }
         }
         .configurationDisplayName("Hava durumu")
-        .description("Bulunduğun yerin anlık hava durumu. Design: Ali Kıyak")
+        .description("Bulunduğun yerin anlık hava durumu. Yönetici: Ali Kıyak")
         .supportedFamilies([.systemSmall, .systemMedium, .accessoryInline, .accessoryCircular, .accessoryRectangular])
     }
 }

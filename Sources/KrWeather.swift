@@ -1,7 +1,7 @@
 import UIKit
 
 /// Kr'ye hava gönderme: 33F1'e CB 01 (bugün), CB 02 (2–5. gün), CB 03 (6–7. gün); saat aynı ilk iki baytla yanıt verir.
-/// Uygulamanın kaydettiği havayı kullanır, KS Pro'nun gönderdiği pakete dokunmaz. Design: Ali Kıyak
+/// Uygulamanın kaydettiği havayı kullanır, KS Pro'nun gönderdiği pakete dokunmaz. Yönetici: Ali Kıyak
 enum KrWeather {
     struct Day: Equatable { let code: Int, hi: Int, lo: Int }
 

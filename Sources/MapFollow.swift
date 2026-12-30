@@ -1,6 +1,6 @@
 import CoreLocation
 
-/// "Harita beni takip etsin": konum belirgin şekilde değişince (yaklaşık 500 m) haber verir; uygulama kapalıyken de iOS uyandırır. Design: Ali Kıyak
+/// "Harita beni takip etsin": konum belirgin şekilde değişince (yaklaşık 500 m) haber verir; uygulama kapalıyken de iOS uyandırır. Yönetici: Ali Kıyak
 final class MapFollow: NSObject, CLLocationManagerDelegate {
     private let lm = CLLocationManager()
     var onMove: ((CLLocation) -> Void)?

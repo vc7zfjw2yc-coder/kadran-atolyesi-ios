@@ -1,7 +1,7 @@
 import SwiftUI
 import UserNotifications
 
-/// Saatin pili ne zaman biter, günde ne kadar gidiyor, sabaha yeter mi, normalden hızlı mı bitiyor. Design: Ali Kıyak
+/// Saatin pili ne zaman biter, günde ne kadar gidiyor, sabaha yeter mi, normalden hızlı mı bitiyor. Yönetici: Ali Kıyak
 enum BatteryForecast {
     private static var ud: UserDefaults { .standard }
 

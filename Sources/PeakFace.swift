@@ -1,7 +1,7 @@
 import UIKit
 
 /// Dağ: Ali'nin gönderdiği fotoğraftaki düzen. Sağ üstte gün ve büyük saat, altta gece dağı; solda pil,
-/// saatin altında semt, derece ve havanın güncellendiği saat. Design: Ali Kıyak
+/// saatin altında semt, derece ve havanın güncellendiği saat. Yönetici: Ali Kıyak
 enum PeakFace {
     static let name = "Gece dağı"
     static func layout(_ s: Design) -> Renderer.Layout {
@@ -73,7 +73,7 @@ enum PeakFace {
 }
 
 /// Saatlik yağmur: Ali'nin gönderdiği fotoğraftaki düzen. Solda rüzgâr, sağda büyük saat, semt ve yağmur ihtimali, beş saatlik tahmin,
-/// altta derece, havanın güncellendiği saat ve pil. Tahmin çizilidir, 3 saatte bir kadranla yenilenir (SkyAuto.hoursOld). Design: Ali Kıyak
+/// altta derece, havanın güncellendiği saat ve pil. Tahmin çizilidir, 3 saatte bir kadranla yenilenir (SkyAuto.hoursOld). Yönetici: Ali Kıyak
 enum RainModular {
     static let name = "Saatlik yağmur"
     private static let tr = Locale(identifier: "tr_TR")

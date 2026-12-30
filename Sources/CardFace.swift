@@ -2,7 +2,7 @@ import UIKit
 
 /// Kartlı iki kadran: siyah zemin, sağ üstte saat, büyük gri gün adı, iki gri kart. Ali'nin gönderdiği resmin düzeni.
 /// Kalan gün: Ali'nin yazdığı iki güne kaç gün kaldığı (günde bir kısa yükleme). Canlı kartlar: hava, cevapsız, adım, pil.
-/// Design: Ali Kıyak
+/// Yönetici: Ali Kıyak
 enum CardFace {
     static let daysName = "Kalan gün", liveName = "Canlı kartlar"
     static let names: Set<String> = [daysName, liveName]

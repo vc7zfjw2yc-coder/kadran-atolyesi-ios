@@ -1,7 +1,7 @@
 import UIKit
 
 /// Tema galerisi, otuz dördüncü paket: hareketli bulut denemesi. Saatin kendi kendine değişen değerlerinden biri
-/// saniye mi diye bakılır; üç bulut şeridi üç farklı değere bağlıdır, hangisi akıyorsa o değer saniyedir. Design: Ali Kıyak
+/// saniye mi diye bakılır; üç bulut şeridi üç farklı değere bağlıdır, hangisi akıyorsa o değer saniyedir. Yönetici: Ali Kıyak
 extension Gallery {
     static let extra34: [(String, String, Build)] = [
         ("Hareket denemesi", "Dijital", { motionProbe($0) }),
@@ -338,7 +338,7 @@ extension Gallery {
     }
 
     /// Harita Pro: tam ekran harita, ortada yön oklu mavi konum noktası, üstte büyük saat, köşelerde hava ve pil,
-    /// altta cadde ve semt adı. Yakınlaştırma ayarlardan (mahalle / ilçe / şehir). Design: Ali Kıyak
+    /// altta cadde ve semt adı. Yakınlaştırma ayarlardan (mahalle / ilçe / şehir). Yönetici: Ali Kıyak
     static func mapPro(_ s: Design) -> Renderer.Layout {
         let bg = Bitmap(W, H)
         let c = bg.ctx

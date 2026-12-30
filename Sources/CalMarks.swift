@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Takvim işaretleri: fazla mesai, izin, nöbet… Kadrandaki aylık takvimde o gün renkli görünür. Design: Ali Kıyak
+/// Takvim işaretleri: fazla mesai, izin, nöbet… Kadrandaki aylık takvimde o gün renkli görünür. Yönetici: Ali Kıyak
 enum CalMarks {
     static let types: [(name: String, rgb: [Double])] = [
         ("Fazla mesai", [255, 150, 40]), ("İzin", [70, 210, 110]), ("Nöbet", [160, 110, 255]),

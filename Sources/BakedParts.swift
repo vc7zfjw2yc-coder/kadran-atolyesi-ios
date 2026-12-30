@@ -2,7 +2,7 @@ import UIKit
 
 /// Zemine çizili küçük parçalar (saatin iki noktası, derece işareti, %, yenileme oku, pil çerçevesi) yanındaki canlı öğeyle birlikte
 /// taşınsın ve silinsin. Kadran çizilirken her küçük çizimin önceki ve sonraki pikselleri saklanır; öğe sürüklenmişse parça zeminden
-/// çıkarılıp yeni yerine konur. Kadranların kodu değişmez. Design: Ali Kıyak
+/// çıkarılıp yeni yerine konur. Kadranların kodu değişmez. Yönetici: Ali Kıyak
 enum BakedParts {
     final class Part {
         let x: Int, y: Int, w: Int, h: Int

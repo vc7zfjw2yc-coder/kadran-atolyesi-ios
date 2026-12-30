@@ -2,7 +2,7 @@ import Foundation
 import CoreLocation
 
 /// Konuma göre hava durumunu Open-Meteo'dan (ücretsiz, anahtarsız) alır ve saatin hava komutu (0x78)
-/// için veri paketini hazırlar. Paket biçimi KIE OS Bluetooth kaydından çıkarıldı. Design: Ali Kıyak
+/// için veri paketini hazırlar. Paket biçimi KIE OS Bluetooth kaydından çıkarıldı. Yönetici: Ali Kıyak
 final class WeatherFetcher: NSObject, CLLocationManagerDelegate {
     /// Simge testi: hava kodu = n, sıcaklık = n (saatte hangi kodun hangi simge olduğunu görmek için)
     static func codeTest(_ n: Int) -> [UInt8] {

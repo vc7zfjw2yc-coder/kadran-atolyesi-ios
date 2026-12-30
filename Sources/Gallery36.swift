@@ -1,7 +1,7 @@
 import UIKit
 
 /// Deneme kadranları: Hava ekranı'nın gökyüzü her hava ve günün her saati için nasıl duruyor, beklemeden bakmak için.
-/// Gökyüzü ve durum yazısı sabittir; saat, pil, konum, derece ve tahminler gerçektir. Design: Ali Kıyak
+/// Gökyüzü ve durum yazısı sabittir; saat, pil, konum, derece ve tahminler gerçektir. Yönetici: Ali Kıyak
 extension Gallery {
     static let catHavaDeneme = "Hava denemesi"
 

@@ -3,7 +3,7 @@ import UserNotifications
 
 /// Uyarı kadranın içinde gizli bekler: semt adını seçen sayının (tür 21) boş duran 8 ve 9 değerleri uyarı resmini gösterir.
 /// Küçük hava paketiyle gelir ve gider, "Yükseltiliyor" ekranı çıkmaz. Saat tam ekran canlı resmi açamadığı için
-/// resim dört parçadır (Gökyüzü hava 4'te denenen ölçü). Design: Ali Kıyak
+/// resim dört parçadır (Gökyüzü hava 4'te denenen ölçü). Yönetici: Ali Kıyak
 extension FaceAlert {
     private static var ud: UserDefaults { .standard }
     static let tag = "sabit_uyari"

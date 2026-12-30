@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Saat pili sayfasının açılır kapanır kartı: kapalıyken başlık ve tek satır özet. Açık kalan kart hatırlanır. Design: Ali Kıyak
+/// Saat pili sayfasının açılır kapanır kartı: kapalıyken başlık ve tek satır özet. Açık kalan kart hatırlanır. Yönetici: Ali Kıyak
 struct FoldCard<V: View>: View {
     let icon: String, title: String, note: String
     @AppStorage private var open: Bool

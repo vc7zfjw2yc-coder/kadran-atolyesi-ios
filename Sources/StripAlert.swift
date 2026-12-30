@@ -3,7 +3,7 @@ import UIKit
 import UserNotifications
 
 /// Yüklemesiz uyarılar: sayacın yerinde çıkan kısa yazılar (pil, ilaç, cevapsız, yağmur, telefon pili, su ve hareket).
-/// Aynı anda bir tanesi görünür; öncelik sırası listedeki sıradır. Sayaç çalışıyorsa önce sayaç görünür. Design: Ali Kıyak
+/// Aynı anda bir tanesi görünür; öncelik sırası listedeki sıradır. Sayaç çalışıyorsa önce sayaç görünür. Yönetici: Ali Kıyak
 enum StripAlert: String, CaseIterable, Identifiable {
     /// yagis: yağmur uyarısının %80 üstü resmi. Listede ayrı görünmez, yağmurla birlikte açılır
     /// yon: arabanın yönü (Yön bul). Tek resim; oku ve uzaklığı canlı sayının iki hanesi gösterir (zar gibi). Listede görünmez

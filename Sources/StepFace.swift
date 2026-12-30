@@ -3,7 +3,7 @@ import UIKit
 
 /// Yemek sayacı: üstte gün ve saat, altında yemeğin adı, ortada geri sayan büyük mor-mavi halka. Adımlı ilk hâli: 6c4d0c7 (30.12.2026).
 /// Halka yüklemesiz sayaçla (HideTimer) çalışır: halkanın resmini hava paketindeki sayı seçer, dakikayı telefon yollar,
-/// saniyeyi saat kendi sayar. Design: Ali Kıyak
+/// saniyeyi saat kendi sayar. Yönetici: Ali Kıyak
 enum StepFace {
     static let name = "Yemek sayacı"
     /// Yazı değiştirilmediyse bağlı sayacın adı

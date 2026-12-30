@@ -4,7 +4,7 @@ import UIKit
 /// Cevapsız sayısı ve semt adı, kadran yeniden yüklenmeden değişir. Saat iki sayıyı hava paketinden canlı okuyor:
 /// tür 21 = bugünün en düşüğü, tür 20 = bugünün en yükseği (o günün hava kodu 0 olmalı, yoksa saat üstüne 1-2 ekliyor; 17.12.2026'da videoyla ölçüldü).
 /// Bu sayıların rakam resimleri yerine semt adları ve cevapsız yazıları konur: sayı değişince saat başka resmi gösterir.
-/// Design: Ali Kıyak
+/// Yönetici: Ali Kıyak
 enum LiveText {
     static let typeCity = 21, typeMissed = 20
     private static var ud: UserDefaults { .standard }

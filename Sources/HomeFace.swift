@@ -74,7 +74,7 @@ enum Draw {
 
 /// Ana ekran: Ali'nin gönderdiği telefon ekranı düzeni, kendi çizimimiz olan simgelerle. Kutucuklar canlı bilgi gösterir.
 /// Canlı 15 öğe (saatin sınırı): gün adı, gün, saat, dakika, derece, 2 halka, semt, adım, güncelleme saati (2), cevapsız, kalori, nabız, pil.
-/// Design: Ali Kıyak
+/// Yönetici: Ali Kıyak
 enum HomeFace {
     static let name = "Ana ekran"
 
@@ -237,7 +237,7 @@ enum HomeFace {
 }
 
 /// Sade gri: Ali'nin gönderdiği fotoğrafın aynısı. Siyah zemin, gri tonlar. Fotoğraftan fazlası: semt, derece, havanın güncellendiği saat.
-/// Hiçbir bilgi zemine çizili değildir, hava değişince kadranın yüklenmesi gerekmez. Design: Ali Kıyak
+/// Hiçbir bilgi zemine çizili değildir, hava değişince kadranın yüklenmesi gerekmez. Yönetici: Ali Kıyak
 enum GrayFace {
     static let name = "Sade gri"
 

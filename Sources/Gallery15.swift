@@ -1,6 +1,6 @@
 import UIKit
 
-/// Tema galerisi, on beşinci paket: hava ağırlıklı kadranlar (kendi çizimimiz). Design: Ali Kıyak
+/// Tema galerisi, on beşinci paket: hava ağırlıklı kadranlar (kendi çizimimiz). Yönetici: Ali Kıyak
 extension Gallery {
     /// Kübik Bézier noktası (derleyici uzun ifadede zorlanmasın diye ayrı)
     static func cubic(_ p0: CGPoint, _ p1: CGPoint, _ p2: CGPoint, _ p3: CGPoint, _ t: CGFloat, _ u: CGFloat) -> CGPoint {

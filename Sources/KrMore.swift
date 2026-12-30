@@ -3,7 +3,7 @@ import UIKit
 /// KS Pro kadranlarından Kr'ye ve QCY'ye uyarlanan yedi kadran (Ali'nin onayladığı önizleme, 26.12.2026):
 /// İnfograf modüler, Birlik ışıkları, Çay bardağı, Pamuk hava, Güneş yolu, Canlı kartlar, Krem hava.
 /// Bir öğe türü dosyada bir kez bulunur; bu yüzden hava yazısı ile hava resmi aynı öğede birlikte çizilir.
-/// Design: Ali Kıyak
+/// Yönetici: Ali Kıyak
 extension KrFace.Maker {
     private var q: Bool { face.model == .qcy }
     private var ud: UserDefaults { UserDefaults.standard }

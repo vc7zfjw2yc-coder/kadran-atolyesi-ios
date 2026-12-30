@@ -4,7 +4,7 @@ import UIKit
 /// Yapı, saatin kabul ettiği bir mağaza kadranı (D15722001) ve GloryFit günlüğüyle doğrulandı (25.12.2026):
 /// 24 baytlık başlık, her öğe için 24 baytlık kayıt, 2 boş bayt, sonra RGB565 (büyük uçlu) resimler.
 /// 0x0000 saydamdır. İbreler ham, öbür resimler satır satır sıkıştırılmış durur.
-/// Design: Ali Kıyak
+/// Yönetici: Ali Kıyak
 /// Bu sistemi kullanan saatlerim. screen: 26 01 yanıtının 10. baytı ve kadran başlığının 16. baytı (0 yuvarlak, 1 dikdörtgen)
 enum KrModel: String {
     case kr, qcy

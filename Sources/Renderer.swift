@@ -1,7 +1,7 @@
 import UIKit
 import CoreText
 
-/// Sol üst köşeden başlayan (y aşağı) bir çizim yüzeyi. Design: Ali Kıyak
+/// Sol üst köşeden başlayan (y aşağı) bir çizim yüzeyi. Yönetici: Ali Kıyak
 final class Bitmap {
     let w: Int, h: Int
     let ctx: CGContext

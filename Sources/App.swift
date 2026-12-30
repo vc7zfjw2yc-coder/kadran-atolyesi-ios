@@ -7,7 +7,7 @@ import ActivityKit
 import UniformTypeIdentifiers
 import BackgroundTasks
 
-/// Kadran Atölyesi — Kieslect KS Pro için kendi kadranını tasarla ve gönder. Design: Ali Kıyak
+/// Kadran Atölyesi — Kieslect KS Pro için kendi kadranını tasarla ve gönder. Yönetici: Ali Kıyak
 @main
 struct KadranApp: App {
     init() {
@@ -1154,7 +1154,7 @@ struct ContentView: View {
         Text(t).font(.system(size: 14, weight: .semibold)).foregroundColor(Color.tone(0.62)).padding(.leading, 6).padding(.top, 8)
     }
     var credit: some View {
-        Text("Design: Ali Kıyak").font(.footnote).foregroundColor(Color.tone(0.42)).frame(maxWidth: .infinity).padding(.top, 6)
+        Text("Yönetici: Ali Kıyak").font(.footnote).foregroundColor(Color.tone(0.42)).frame(maxWidth: .infinity).padding(.top, 6)
     }
 
     var linked: Bool { m.deviceId != nil && m.deviceName.contains("bağlı") }

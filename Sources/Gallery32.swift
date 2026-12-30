@@ -1,7 +1,7 @@
 import UIKit
 
 /// Tema galerisi, otuz ikinci paket: "Çelik kordon" bölümü. Gümüş çelik kordona uygun iki kadran:
-/// sade analog ve derece / güncelleme saati / kısa tarih / semt olan dijital. Yazı SF. Design: Ali Kıyak
+/// sade analog ve derece / güncelleme saati / kısa tarih / semt olan dijital. Yazı SF. Yönetici: Ali Kıyak
 extension Gallery {
     static let catSteel = "Çelik kordon"
 

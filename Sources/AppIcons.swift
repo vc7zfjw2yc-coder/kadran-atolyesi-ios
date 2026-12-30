@@ -1,7 +1,7 @@
 import SwiftUI
 import PhotosUI
 
-/// Uygulama simgesi: hazır simgelerden biçim ve renk seçilir ya da kendi fotoğrafından simge yapılır. Design: Ali Kıyak
+/// Uygulama simgesi: hazır simgelerden biçim ve renk seçilir ya da kendi fotoğrafından simge yapılır. Yönetici: Ali Kıyak
 enum AppIcons {
     static let shapes = ["Dijital", "Analog", "İkisi birlikte", "İki saat", "Halka"]
     static let colors: [(String, UInt32, UInt32)] = [

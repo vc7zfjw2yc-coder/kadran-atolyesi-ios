@@ -5,7 +5,7 @@ import Foundation
 /// Ayarın haritası (17.12.2026, saatte tek tek denendi; n: sayı, m: mesaj): kadran {1 öğeler, 4 n, 5 tür, 6 n}. Öğe türleri:
 /// 3 {1 m, 2 m, 3-5 n}, 4 resim {1 no, 2 yer, 3 n}, 5 liste, 6 sayı, 8 ibre, 9 {1 n (0-255), 2 {x, y, en, boy}, 3 n} görünmez,
 /// 10 {1 n, 2 m, 3 m, 4-8 n}, 11 {1 m, 2 m, 3-7 n}. Dokununca uygulama açma arandı (9. tür 0-255, resmin 3. alanı 1-60): saat cevap vermiyor.
-/// Design: Ali Kıyak
+/// Yönetici: Ali Kıyak
 struct FaceImage {
     let w: Int
     let h: Int

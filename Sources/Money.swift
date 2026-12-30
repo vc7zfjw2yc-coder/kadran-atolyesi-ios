@@ -2,7 +2,7 @@ import SwiftUI
 import UserNotifications
 
 /// Market ve fatura özeti. Veriler Araçlarım uygulamasından "Saate gönder" ile
-/// kadranatolyesi://harcama?d=<base64 JSON> bağlantısıyla gelir. Design: Ali Kıyak
+/// kadranatolyesi://harcama?d=<base64 JSON> bağlantısıyla gelir. Yönetici: Ali Kıyak
 enum Money {
     struct Bill: Codable { var n: String; var a: Double; var due: String }
     struct Market: Codable { var month: String; var total: Double; var prev: Double?; var prevSame: Double?; var count: Int? }
@@ -168,7 +168,7 @@ struct MoneyView: View {
                             .onChange(of: remind) { Money.remindDays = $0 }
                         Text("Son ödeme gününden önce ve son gün saat 10:00'da uyarı gelir. Saatte görmek için KIE OS'ta Kadran Atölyesi bildirimlerine izin ver. Son ödeme günü geçen fatura listeden kendiliğinden düşer. Yeni fatura girince Fatura Takip'ten yeniden gönder.").font(.footnote).foregroundColor(.gray)
                     }
-                    Text("Design: Ali Kıyak").font(.footnote).foregroundColor(.gray).frame(maxWidth: .infinity)
+                    Text("Yönetici: Ali Kıyak").font(.footnote).foregroundColor(.gray).frame(maxWidth: .infinity)
                 }
                 .padding(18)
             }

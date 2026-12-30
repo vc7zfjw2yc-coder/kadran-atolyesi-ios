@@ -1,7 +1,7 @@
 import UIKit
 
 /// Yükselti çizgileri: Ali'nin gönderdiği fotoğraftaki düzen. Siyah zemin, ince harita çizgileri, sağda pil, gün, büyük saat;
-/// altında derece ile havanın adı ve aynı yazıyla havanın güncellendiği saat. Design: Ali Kıyak
+/// altında derece ile havanın adı ve aynı yazıyla havanın güncellendiği saat. Yönetici: Ali Kıyak
 enum TopoFace {
     static let name = "Yükselti çizgileri"
     private static let tr = Locale(identifier: "tr_TR")

@@ -19,7 +19,7 @@ private let red2 = Color(red: 0.92, green: 0.3, blue: 0.3)
 
 // MARK: - Hava ve otomatik güncelleme
 
-/// Ana sayfada yalnız ana anahtar ve bölümler; ayrıntılar kendi sayfasında. Design: Ali Kıyak
+/// Ana sayfada yalnız ana anahtar ve bölümler; ayrıntılar kendi sayfasında. Yönetici: Ali Kıyak
 struct WeatherSettings: View {
     @ObservedObject var m: Model
     let acc: Color

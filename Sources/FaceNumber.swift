@@ -2,7 +2,7 @@ import Foundation
 
 /// Kadran numaraları: galerideki bölümlerin sırasıyla, 1'den başlayıp boşluksuz gider ("Tum_kadranlar" listesiyle aynı).
 /// Kaldırılan kadran numara almaz. Sonradan eklenen kadranlar sondan devam eder.
-/// Design: Ali Kıyak
+/// Yönetici: Ali Kıyak
 enum FaceNumber {
     private static let order: [Int] = [
         479, 478, 477, 476, 475, 474, 473, 472, 471, 470, 469, 468, 467, 466, 465, 464, 463, 462, 461, 460,

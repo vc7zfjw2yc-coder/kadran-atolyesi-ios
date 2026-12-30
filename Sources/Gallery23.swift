@@ -1,6 +1,6 @@
 import UIKit
 
-/// Tema galerisi, yirmi üçüncü paket: öneri 21, 24, 27, 28, 32, 33, 36, 38. Design: Ali Kıyak
+/// Tema galerisi, yirmi üçüncü paket: öneri 21, 24, 27, 28, 32, 33, 36, 38. Yönetici: Ali Kıyak
 extension Gallery {
     static let extra23: [(String, String, Build)] = [
         ("İnce çizgi", "Dijital", { thinLine($0) }),

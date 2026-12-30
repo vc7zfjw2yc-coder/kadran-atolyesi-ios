@@ -1,7 +1,7 @@
 import UIKit
 
 /// Tema galerisi, on birinci paket: Garmin, Amazfit, Xiaomi ve Fitbit tarzı kadranlar.
-/// KS Pro'nun dikdörtgen ekranına (410×502) göre çizildi; birebir kopya değil. Design: Ali Kıyak
+/// KS Pro'nun dikdörtgen ekranına (410×502) göre çizildi; birebir kopya değil. Yönetici: Ali Kıyak
 extension Gallery {
     static let extra10: [(String, String, Build)] = [
         ("Taktik", "Garmin tarzı", { gmTactical($0) }),

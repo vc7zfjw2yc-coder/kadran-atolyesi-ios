@@ -1,6 +1,6 @@
 import UIKit
 
-/// Tema galerisi, yedinci paket: spor/macera tarzı kadranlar (Spor turuncu, Macera, Rota). Design: Ali Kıyak
+/// Tema galerisi, yedinci paket: spor/macera tarzı kadranlar (Spor turuncu, Macera, Rota). Yönetici: Ali Kıyak
 extension Gallery {
     static let extra6: [(String, String, Build)] = [
         ("Spor turuncu", "Spor", { spOrange($0) }),

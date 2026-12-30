@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Halka kadranları (Ali'nin gönderdiği halkalı örneklerden, 28.12.2026): Nabız, Günüm, Oksijen, Uyku. Nabız, en düşük, en yüksek,
-/// stres, adım ve pil canlıdır; noktalar, uyku ve oksijen çizilidir, yeni ölçüm gelince kadran kendiliğinden yenilenir. Design: Ali Kıyak
+/// stres, adım ve pil canlıdır; noktalar, uyku ve oksijen çizilidir, yeni ölçüm gelince kadran kendiliğinden yenilenir. Yönetici: Ali Kıyak
 enum RingFace {
     static let heart = "Nabız halkası", day = "Günüm halkası", oxygen = "Oksijen halkası", sleep = "Uyku halkası"
     static let list = [heart, day, oxygen, sleep]

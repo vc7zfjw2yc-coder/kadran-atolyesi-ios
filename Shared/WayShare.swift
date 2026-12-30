@@ -3,7 +3,7 @@ import AppIntents
 import Foundation
 import SwiftUI
 
-/// Telefonda görünen araba yönü. Design: Ali Kıyak
+/// Telefonda görünen araba yönü. Yönetici: Ali Kıyak
 struct WayCardState: Codable, Hashable {
     var name = "Arabam", place = ""     // place: park edilen semt
     var ready = false                   // arabanın yeri kayıtlı mı

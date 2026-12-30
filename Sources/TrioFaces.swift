@@ -1,6 +1,6 @@
 import UIKit
 
-/// Ali'nin gönderdiği üç fotoğraf (28.12.2026): Hava çemberi, Aslan, Sade siyah. Kr'deki yuvarlak halleri KrTrio.swift'te. Design: Ali Kıyak
+/// Ali'nin gönderdiği üç fotoğraf (28.12.2026): Hava çemberi, Aslan, Sade siyah. Kr'deki yuvarlak halleri KrTrio.swift'te. Yönetici: Ali Kıyak
 enum TrioFace {
     static let ring = "Hava çemberi", lion = "Aslan", plain = "Sade siyah"
     static let list = [ring, lion, plain]

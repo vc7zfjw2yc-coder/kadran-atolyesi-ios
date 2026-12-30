@@ -1,6 +1,6 @@
 import UIKit
 
-/// Tema galerisi, yirmi dokuzuncu paket: "Yeni Apple tarzı 4" bölümü (öneri 253, 256, 258). Design: Ali Kıyak
+/// Tema galerisi, yirmi dokuzuncu paket: "Yeni Apple tarzı 4" bölümü (öneri 253, 256, 258). Yönetici: Ali Kıyak
 extension Gallery {
     static let catNewApple4 = "Yeni Apple tarzı 4"
 

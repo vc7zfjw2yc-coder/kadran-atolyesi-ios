@@ -1,7 +1,7 @@
 import UIKit
 import MapKit
 
-/// Son bilinen konumun harita görüntüsü (MapKit), "Harita" kadranının arka planı için. Design: Ali Kıyak
+/// Son bilinen konumun harita görüntüsü (MapKit), "Harita" kadranının arka planı için. Yönetici: Ali Kıyak
 enum MapSnap {
     static var url: URL { FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0].appendingPathComponent("harita.png") }
 

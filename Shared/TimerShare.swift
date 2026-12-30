@@ -8,7 +8,7 @@ import SwiftUI
 @_silgen_name("notify_get_state") private func kGet(_ token: Int32, _ state: UnsafeMutablePointer<UInt64>) -> UInt32
 
 /// Uygulamadan widget'a kısa yazı geçirir. Ücretsiz imzada ortak klasör (App Group) güvenilir olmadığı için iOS'un bildirim
-/// sayılarına 8'er bayt yazılır; uygulama açık kaldıkça durur, widget okuyunca kendi yanında saklar. Design: Ali Kıyak
+/// sayılarına 8'er bayt yazılır; uygulama açık kaldıkça durur, widget okuyunca kendi yanında saklar. Yönetici: Ali Kıyak
 struct TimerLink {
     static let food = TimerLink("sayac"), way = TimerLink("yon")
     /// Sayaç listesi: ilk dört yer Sayaçlarım widget'ında görünür, hepsi Tek sayaç'ta seçilebilir. step alanında sayacın kısa kimliği durur

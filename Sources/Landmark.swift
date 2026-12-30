@@ -3,7 +3,7 @@ import CoreLocation
 import Vision
 
 /// Bulunduğun ilçenin meşhur yeri: Vikipedi'den yakındaki en çok okunan, fotoğraflı yer.
-/// İlçe değişince bir kez aranır, fotoğraf telefonda saklanır. Design: Ali Kıyak
+/// İlçe değişince bir kez aranır, fotoğraf telefonda saklanır. Yönetici: Ali Kıyak
 enum Landmark {
     static var ud: UserDefaults { .standard }
     static var file: URL { FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("meshur-yer.jpg") }

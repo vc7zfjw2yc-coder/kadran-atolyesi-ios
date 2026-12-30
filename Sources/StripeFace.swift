@@ -3,7 +3,7 @@ import CoreText
 
 /// Renkli şerit: beş dikey renk şeridi, dört şeritte birer dev rakam. İki renk: Gün batımı ve Canlı. Ali'nin onayladığı önizlemenin ölçüleri.
 /// Canlı 11 öğe: saat, dakika, gün adı, gün, ay, derece, hava simgesi, pil, nabız, adım, kalori. Zemine çizili tek bilgi ayın şekli (8 kademe).
-/// Design: Ali Kıyak
+/// Yönetici: Ali Kıyak
 enum StripeFace {
     static let sunset = "Renkli şerit gün batımı", vivid = "Renkli şerit canlı"
     static let list = [sunset, vivid]

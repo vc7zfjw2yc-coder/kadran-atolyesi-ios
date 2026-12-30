@@ -1,6 +1,6 @@
 import UIKit
 
-/// Tema galerisi, ikinci paket: her kategoriye yeni ve birbirinden farklı temalar. Design: Ali Kıyak
+/// Tema galerisi, ikinci paket: her kategoriye yeni ve birbirinden farklı temalar. Yönetici: Ali Kıyak
 extension Gallery {
     typealias Build = (Design) -> Renderer.Layout
 

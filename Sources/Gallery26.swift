@@ -1,7 +1,7 @@
 import UIKit
 
 /// Tema galerisi, yirmi altıncı paket: "Yeni Apple tarzı" bölümü (öneri 181–204). Apple Watch kadranlarından esinlenildi,
-/// birebir kopya değil. Design: Ali Kıyak
+/// birebir kopya değil. Yönetici: Ali Kıyak
 extension Gallery {
     static let catNewApple = "Yeni Apple tarzı"
 

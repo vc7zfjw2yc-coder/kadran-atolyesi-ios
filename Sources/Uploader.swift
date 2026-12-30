@@ -3,7 +3,7 @@ import CoreBluetooth
 
 /// KS Pro'ya kadran dosyası gönderir (KIE OS Bluetooth kaydından çıkarılan akış).
 /// Komut kanalı 6006/8001 (yaz) + 8002 (bildirim), dosya kanalı 1530/1531 (kontrol) + 1532 (veri).
-/// Design: Ali Kıyak
+/// Yönetici: Ali Kıyak
 final class Uploader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
 
     static let sCmd = CBUUID(string: "6006"), cCmdW = CBUUID(string: "8001"), cCmdN = CBUUID(string: "8002"), cAuxN = CBUUID(string: "8004")

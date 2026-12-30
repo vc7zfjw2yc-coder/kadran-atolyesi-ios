@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Kadran takvimi: hafta içi, hafta sonu, fazla mesai ve vardiya günlerinde, seçilen saatler arasında o günün kadranı.
-/// Aralık bitince önceki kadran döner. Aralığın içinde elle seçilen kadrana dokunmaz. Gece kadranı saatinde gece kadranı kalır. Design: Ali Kıyak
+/// Aralık bitince önceki kadran döner. Aralığın içinde elle seçilen kadrana dokunmaz. Gece kadranı saatinde gece kadranı kalır. Yönetici: Ali Kıyak
 enum DayPlan {
     private static var ud: UserDefaults { .standard }
     static let work = "is", rest = "son", over = "fm"

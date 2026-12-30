@@ -6,7 +6,7 @@ import CoreImage
 /// Liquid Glass (renkli) ve Liquid Glass koyu: buzlu cam kartlar. Arka planı kullanıcı seçer (hazır renkler ya da kendi fotoğrafı).
 /// Canlı 14 öğe: semt, bağlantı, gün adı, gün, ay, saat, dakika, derece, güncelleme saati (2), pil halkası, pil, adım, cevapsız.
 /// Hava simgesi ve yazısı güncelleme saatiyle aynı kanalı kullandığı için çizilidir, hava değişince kadran yenilenir (WxStamp).
-/// Design: Ali Kıyak
+/// Yönetici: Ali Kıyak
 enum Glass {
     static let names = ["Liquid Glass", "Liquid Glass koyu"] + family.map { $0.name } + family2.map { $0.name }
     /// Kendi rengi koyu olan kadranlar

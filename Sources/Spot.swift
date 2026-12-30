@@ -1,7 +1,7 @@
 import UIKit
 
 /// Kadranda boş yer arama ve okunaklılık: eklenen simge ve yazılar başka öğenin üstüne binmesin, zemin renginde kaybolmasın.
-/// Design: Ali Kıyak
+/// Yönetici: Ali Kıyak
 struct SpotMap {
     private let st = 3, gw: Int, gh: Int, sw: Int
     private var edge: [Int]

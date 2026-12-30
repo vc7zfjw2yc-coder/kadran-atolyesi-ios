@@ -1,7 +1,7 @@
 import SwiftUI
 import UIKit
 
-/// "Kadranda görünenler" sayfası: Göster, Yazı, Boyut, Simge. Uzun açıklamalar ⓘ ile açılır. Design: Ali Kıyak
+/// "Kadranda görünenler" sayfası: Göster, Yazı, Boyut, Simge. Uzun açıklamalar ⓘ ile açılır. Yönetici: Ali Kıyak
 extension ContentView {
     /// Mor seçmeli bölüm düğmeleri
     func seg(_ items: [String], _ sel: Int, _ set: @escaping (Int) -> Void) -> some View {

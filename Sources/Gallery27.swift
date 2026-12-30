@@ -1,6 +1,6 @@
 import UIKit
 
-/// Tema galerisi, yirmi yedinci paket: "Yeni Apple tarzı 2" bölümü (öneri 205–228). Design: Ali Kıyak
+/// Tema galerisi, yirmi yedinci paket: "Yeni Apple tarzı 2" bölümü (öneri 205–228). Yönetici: Ali Kıyak
 extension Gallery {
     static let catNewApple2 = "Yeni Apple tarzı 2"
 

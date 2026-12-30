@@ -4,7 +4,7 @@ import UserNotifications
 
 /// Pomodoro ve Koşu programı: başlayınca saate kendi ekranımız (geçici kadran) bir kez yüklenir, aşamalar yeniden yüklenmeden
 /// küçük hava paketiyle değişir (Gökyüzü hava 4'teki yöntem: tür 21 sayısının 10 değeri), bitince seçili kadran geri gelir.
-/// Bütün zamanlar mutlak saattir: uygulama kapanıp açılsa da doğru aşamadan devam eder. Design: Ali Kıyak
+/// Bütün zamanlar mutlak saattir: uygulama kapanıp açılsa da doğru aşamadan devam eder. Yönetici: Ali Kıyak
 enum Coach {
     enum Kind: String, Codable { case pomodoro, run, timers
         var name: String { self == .run ? "Koşu" : self == .timers ? "Sayaç" : "Pomodoro" }

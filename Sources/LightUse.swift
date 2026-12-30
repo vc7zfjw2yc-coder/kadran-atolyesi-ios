@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Saatin parlaklığı hangi değerdeyken pil ne hızla indi. Design: Ali Kıyak
+/// Saatin parlaklığı hangi değerdeyken pil ne hızla indi. Yönetici: Ali Kıyak
 struct LightMark: Codable { var t: Date; var n: Int }
 
 enum LightUse {

@@ -2,7 +2,7 @@ import UIKit
 
 /// Turuncu saniye: Ali'nin gönderdiği resmin aynısı. Siyah zemin, ince DIN yazılı saat, koyu gri ibreler, turuncu saniye.
 /// Resimdeki etkinlik satırının yerinde semt, derecenin altında havanın güncellendiği saat vardır.
-/// Design: Ali Kıyak
+/// Yönetici: Ali Kıyak
 enum DinFace {
     static let name = "Turuncu saniye"
     /// Aynı kadran, derecenin solunda hava simgesi (canlı: Pamuk hava'daki kanal, yükleme gerekmez)

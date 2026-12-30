@@ -1,7 +1,7 @@
 import UIKit
 
 /// Kadranı yüklemeden önce bakar: yeniden çizilse saattekinden farklı olur mu? Aynıysa yüklenmez, "Yükseltiliyor" ekranı çıkmaz.
-/// Kadran adına göre liste tutulmaz; her kadran kendi çizimiyle karşılaştırılır. Design: Ali Kıyak
+/// Kadran adına göre liste tutulmaz; her kadran kendi çizimiyle karşılaştırılır. Yönetici: Ali Kıyak
 enum FaceSame {
     private static var ud: UserDefaults { .standard }
     private(set) static var checking = false

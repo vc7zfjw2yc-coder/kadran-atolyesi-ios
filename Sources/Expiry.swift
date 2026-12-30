@@ -1,7 +1,7 @@
 import Foundation
 import UserNotifications
 
-/// Ücretsiz Apple kimliğiyle yüklenen uygulamanın bitiş tarihi (imzadaki embedded.mobileprovision'dan). Design: Ali Kıyak
+/// Ücretsiz Apple kimliğiyle yüklenen uygulamanın bitiş tarihi (imzadaki embedded.mobileprovision'dan). Yönetici: Ali Kıyak
 enum AppExpiry {
     static let date: Date? = {
         guard let p = Bundle.main.path(forResource: "embedded", ofType: "mobileprovision"),

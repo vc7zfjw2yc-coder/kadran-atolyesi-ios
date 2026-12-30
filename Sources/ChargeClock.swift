@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Daima açık ekranı kendiliğinden açıp kapatır: saat şarjdayken ve şarjda değilken ayrı ayrı seçilen saat aralıklarında.
 /// Saatin şarj ekranı değiştirilemiyor ama daima açık ekran onun önüne geçiyor (Ali saatte denedi, 26 Aralık 2026).
-/// Saat şarjda olduğunu söylemiyor; pilin artıp artmadığından anlaşılır. Design: Ali Kıyak
+/// Saat şarjda olduğunu söylemiyor; pilin artıp artmadığından anlaşılır. Yönetici: Ali Kıyak
 enum ChargeClock {
     /// Saat aralığı (gece yarısından dakika). Başlangıç ve bitiş aynıysa bütün gün
     struct Span: Codable, Equatable {

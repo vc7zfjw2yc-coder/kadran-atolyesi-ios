@@ -3,7 +3,7 @@ import UIKit
 
 /// "Hava güncellendi" saatini kadranı yeniden yüklemeden değiştirir. Saat, hava koduna göre kadrandaki 24 resimden birini
 /// seçiyor; o resimlerin yerine saat yazıları konur ve hava koduna güncelleme saati yazılır. Hava simgesi bu sırada kadrana
-/// çizili gider, hava değişince kadran bir kez yenilenir. Design: Ali Kıyak
+/// çizili gider, hava değişince kadran bir kez yenilenir. Yönetici: Ali Kıyak
 enum WxStamp {
     private static var ud: UserDefaults { .standard }
 

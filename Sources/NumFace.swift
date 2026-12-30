@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Ali'nin gönderdiği iki ibreli kadran (28.12.2026). Tek rakam: üstte yalnız o saatin rakamı.
 /// Sade ibre: siyah zemin, ibreler ve pilin rengini gösteren şimşek.
-/// Rakam resimleri tek_*.png (kendi çizimimiz, Inter yazısından). Design: Ali Kıyak
+/// Rakam resimleri tek_*.png (kendi çizimimiz, Inter yazısından). Yönetici: Ali Kıyak
 enum NumFace {
     static let one = "Tek rakam", plain = "Sade ibre"
     static let list = [one, plain]

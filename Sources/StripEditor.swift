@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Yüklemesiz şeridin yeri, renkleri ve uyarıları. Design: Ali Kıyak
+/// Yüklemesiz şeridin yeri, renkleri ve uyarıları. Yönetici: Ali Kıyak
 struct StripEditor: View {
     @ObservedObject var m: Model
     @Environment(\.dismiss) private var dismiss

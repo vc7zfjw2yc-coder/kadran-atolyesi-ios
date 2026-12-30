@@ -2,7 +2,7 @@ import ActivityKit
 import SwiftUI
 import WidgetKit
 
-/// Arabam: park yerine yön gösteren widget ve kilit ekranı kartı. Design: Ali Kıyak
+/// Arabam: park yerine yön gösteren widget ve kilit ekranı kartı. Yönetici: Ali Kıyak
 struct WayEntry: TimelineEntry { let date: Date; let state: WayCardState }
 
 struct WayProvider: TimelineProvider {
@@ -28,7 +28,7 @@ struct WayWidget: Widget {
             WayHomeView(s: e.state).containerBackground(e.state.on && e.state.dir == 9 ? WayLook.green : .black, for: .widget)
         }
         .configurationDisplayName("Arabam")
-        .description("Park ettiğin yerin yönünü gösterir. Design: Ali Kıyak")
+        .description("Park ettiğin yerin yönünü gösterir. Yönetici: Ali Kıyak")
         .supportedFamilies([.systemSmall])
     }
 }

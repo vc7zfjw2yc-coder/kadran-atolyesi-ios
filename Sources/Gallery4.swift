@@ -1,6 +1,6 @@
 import UIKit
 
-/// Tema galerisi, dördüncü paket: ayrıntılı hava kadranları (Hava paneli, Çayır). Design: Ali Kıyak
+/// Tema galerisi, dördüncü paket: ayrıntılı hava kadranları (Hava paneli, Çayır). Yönetici: Ali Kıyak
 /// Canlı: saat, tarih, hava simgesi/sıcaklık/durum, pil, adım. Sabit çizilen (her gönderimde güncel):
 /// şehir, nem, rüzgâr, gün doğumu/batımı, yağış olasılığı, UV, 4 günlük tahmin, en düşük/en yüksek, ay evresi.
 extension Gallery {

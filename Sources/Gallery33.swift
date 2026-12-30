@@ -1,7 +1,7 @@
 import UIKit
 
 /// Tema galerisi, otuz üçüncü paket: "Yeni Apple tarzı 7". Kullanıcının gönderdiği altı Apple Watch kadranının aynısı
-/// (yazı SF). Havalı olanlarda güncelleme saati; hepsinde cevapsız çağrı (AppleMissed.manual). Design: Ali Kıyak
+/// (yazı SF). Havalı olanlarda güncelleme saati; hepsinde cevapsız çağrı (AppleMissed.manual). Yönetici: Ali Kıyak
 extension Gallery {
     static let catNewApple7 = "Yeni Apple tarzı 7"
 

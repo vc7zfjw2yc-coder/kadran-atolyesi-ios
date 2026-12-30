@@ -2,7 +2,7 @@ import AppIntents
 import SwiftUI
 
 /// Saatin içinde hazır duran bildirim simgeleri. Numaralar Ks Pro'da tek tek denenip fotoğraftan okundu (17.12.2026).
-/// Saat kendi resmimizi kabul etmez, yalnız bunlardan biri seçilebilir. Design: Ali Kıyak
+/// Saat kendi resmimizi kabul etmez, yalnız bunlardan biri seçilebilir. Yönetici: Ali Kıyak
 enum WatchIcon: String, AppEnum, CaseIterable, Identifiable {
     case mesaj, eposta, takvim, hoparlor
     case whatsapp, instagram, facebook, messenger, telegram, twitter, gmail, linkedin, pinterest

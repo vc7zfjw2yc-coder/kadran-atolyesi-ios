@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// "Pil nereye gitti?": son 24 saat günün bölümleri halinde, düz cümleyle (Ali'nin onayladığı sade hal, 28.12.2026).
-/// Satıra basınca saat saat açılır. Design: Ali Kıyak
+/// Satıra basınca saat saat açılır. Yönetici: Ali Kıyak
 struct DrainCard: View {
     let samples: [BatterySample]
     @State private var open: Date?

@@ -2,7 +2,7 @@ import ActivityKit
 import WidgetKit
 import SwiftUI
 
-/// Kilit ekranında saat pili. Design: Ali Kıyak
+/// Kilit ekranında saat pili. Yönetici: Ali Kıyak
 struct BatteryLive: Widget {
     static func color(_ v: Int) -> Color { v < 20 ? .red : (v < 40 ? .orange : Color(red: 0.3, green: 0.9, blue: 0.45)) }
     static func symbol(_ v: Int) -> String { v >= 88 ? "battery.100" : v >= 63 ? "battery.75" : v >= 38 ? "battery.50" : v >= 13 ? "battery.25" : "battery.0" }

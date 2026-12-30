@@ -3,7 +3,7 @@ import SwiftUI
 import UserNotifications
 
 /// Yaklaşan randevu: iPhone takviminden okunur, kadranda "30 dakika sonra randevu" çıkar, randevunun adı bildirimde yazar.
-/// Takvim yalnız okunur, hiçbir yere gönderilmez. Tüm gün süren etkinlikler sayılmaz. Design: Ali Kıyak
+/// Takvim yalnız okunur, hiçbir yere gönderilmez. Tüm gün süren etkinlikler sayılmaz. Yönetici: Ali Kıyak
 enum CalAlert {
     struct Event: Codable, Equatable { var title: String, place: String, at: Date }
     private static var ud: UserDefaults { .standard }

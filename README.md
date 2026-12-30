@@ -5,4 +5,4 @@ Android sürümü: kadran-atolyesi deposu.
 
 Derleme: GitHub Actions (iOS IPA olustur) veya Codemagic, imzasız IPA üretir. Sideloadly ile Apple kimliğinle imzalayıp kur.
 
-Design: Ali Kıyak
+Yönetici: Ali Kıyak

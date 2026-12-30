@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Araçlar › Kr saat ve QCY saat: kadran seçme ve gönderme. Design: Ali Kıyak
+/// Araçlar › Kr saat ve QCY saat: kadran seçme ve gönderme. Yönetici: Ali Kıyak
 struct KrView: View {
     @Environment(\.dismiss) private var dismiss
     private let model: KrModel
@@ -81,7 +81,7 @@ struct KrView: View {
                         }
                         .font(.subheadline)
                     }
-                    Text("Design: Ali Kıyak").font(.footnote).foregroundColor(.gray).frame(maxWidth: .infinity)
+                    Text("Yönetici: Ali Kıyak").font(.footnote).foregroundColor(.gray).frame(maxWidth: .infinity)
                 }
                 .padding(18)
             }

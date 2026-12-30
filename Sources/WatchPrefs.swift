@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Saatin kendi ayarları: parlaklık, ekran süresi, bileği kaldırınca açılma, otomatik nabız, stres, SpO2, nabız uyarısı.
-/// Komutlar KIE OS kaydından (27.12.2026 22:51): 07 parlaklık, 25 ekran süresi, 5c nabız aralığı, 5d nabız uyarısı, 90 aç/kapa. Design: Ali Kıyak
+/// Komutlar KIE OS kaydından (27.12.2026 22:51): 07 parlaklık, 25 ekran süresi, 5c nabız aralığı, 5d nabız uyarısı, 90 aç/kapa. Yönetici: Ali Kıyak
 final class WatchPrefs: ObservableObject {
     struct Values: Equatable { var light = 60, seconds = 5, wrist = true, every = 60, stress = true, oxygen = true, high = 255, low = 0 }
     @Published var v = Values()

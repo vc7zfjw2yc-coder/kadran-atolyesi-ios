@@ -4,7 +4,7 @@ import UIKit
 /// Cevapsız aramalar: iPhone arayanın adını uygulamalara vermez, yalnız "arama geldi / açıldı / bitti" bilgisi gelir.
 /// Açılmadan biten gelen arama cevapsız sayılır (reddedilen ve başka cihazda açılan da). Uygulama arka planda canlıyken çalışır.
 /// Sayı kadranda "Hava güncellendi" satırının yerinde görünür, uygulama açılınca, arama yapınca ya da "Cevapsızı sıfırla" kestirmesiyle sıfırlanır.
-/// Design: Ali Kıyak
+/// Yönetici: Ali Kıyak
 final class MissedCalls: NSObject, CXCallObserverDelegate {
     static let shared = MissedCalls()
     private let observer = CXCallObserver()

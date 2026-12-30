@@ -1,6 +1,6 @@
 import UIKit
 
-/// Analog kadranlar: ibreleri saatin kendisi döndürür. Design: Ali Kıyak
+/// Analog kadranlar: ibreleri saatin kendisi döndürür. Yönetici: Ali Kıyak
 enum Analog {
     static let W = FaceBuilder.W, H = FaceBuilder.H, CX = FaceBuilder.W / 2, CY = FaceBuilder.H / 2
 

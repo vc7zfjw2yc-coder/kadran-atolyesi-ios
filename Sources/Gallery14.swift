@@ -1,6 +1,6 @@
 import UIKit
 
-/// Tema galerisi, on dördüncü paket: Apple tarzı modüler kadranlar (kendi çizimimiz). Design: Ali Kıyak
+/// Tema galerisi, on dördüncü paket: Apple tarzı modüler kadranlar (kendi çizimimiz). Yönetici: Ali Kıyak
 extension Gallery {
     static let extra13: [(String, String, Build)] = [
         ("Modüler sade", "Apple tarzı", { modSimple($0) }),

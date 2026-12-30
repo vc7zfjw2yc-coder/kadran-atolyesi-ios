@@ -1,6 +1,6 @@
 import UIKit
 
-/// Tema galerisi, yirminci paket: Ks Pro kadran önerilerinden "Takvim yaprağı" (öneri 13). Design: Ali Kıyak
+/// Tema galerisi, yirminci paket: Ks Pro kadran önerilerinden "Takvim yaprağı" (öneri 13). Yönetici: Ali Kıyak
 extension Gallery {
     static let extra20: [(String, String, Build)] = [
         ("Takvim yaprağı", "Dijital", { calendarLeaf($0) }),

@@ -1,7 +1,7 @@
 import Charts
 import SwiftUI
 
-/// Nabız, SpO2 ve stres ayrıntısı: gün ölçüm ölçüm, hafta ve ay gün gün. Design: Ali Kıyak
+/// Nabız, SpO2 ve stres ayrıntısı: gün ölçüm ölçüm, hafta ve ay gün gün. Yönetici: Ali Kıyak
 struct MeasureView: View {
     enum Kind: Int, Identifiable {
         case heart, oxygen, stress

@@ -3,7 +3,7 @@ import MapKit
 import UserNotifications
 import Photos
 
-// MARK: - Namaz vakitleri (Aladhan, Diyanet yöntemi). Design: Ali Kıyak
+// MARK: - Namaz vakitleri (Aladhan, Diyanet yöntemi). Yönetici: Ali Kıyak
 
 enum Prayer {
     static let names = ["İmsak", "Güneş", "Öğle", "İkindi", "Akşam", "Yatsı"]

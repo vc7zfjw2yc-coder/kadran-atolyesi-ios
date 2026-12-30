@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Ne nerede: bütün sayfalar ve düğmeler, aranabilir. Dokununca o sayfa açılır. İçerik: Resources/ne-nerede.json. Design: Ali Kıyak
+/// Ne nerede: bütün sayfalar ve düğmeler, aranabilir. Dokununca o sayfa açılır. İçerik: Resources/ne-nerede.json. Yönetici: Ali Kıyak
 struct Guide: Decodable {
     struct Item: Decodable, Hashable { let n: String, d: String }
     struct Page: Decodable, Hashable { let tab: String, name: String, go: String, what: String, items: [Item] }
