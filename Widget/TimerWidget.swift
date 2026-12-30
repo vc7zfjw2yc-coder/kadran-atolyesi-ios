@@ -1,0 +1,63 @@
+import ActivityKit
+import SwiftUI
+import WidgetKit
+
+/// Yemek sayacı: ana ekran widget'ı ve kilit ekranı kartı. Design: Ali Kıyak
+struct TimerEntry: TimelineEntry { let date: Date; let state: TimerCardState }
+
+struct TimerProvider: TimelineProvider {
+    /// Uygulamanın bıraktığı son sayaç; uygulama kapalıysa saklanan
+    static func now() -> TimerCardState {
+        let ud = UserDefaults.standard
+        if let s = TimerLink.read() { ud.set(s, forKey: "timerCard") }
+        return ud.string(forKey: "timerCard").flatMap { TimerCardState(packed: $0) } ?? TimerCardState()
+    }
+    func placeholder(in c: Context) -> TimerEntry { TimerEntry(date: Date(), state: TimerCardState()) }
+    func getSnapshot(in c: Context, completion: @escaping (TimerEntry) -> Void) { completion(TimerEntry(date: Date(), state: Self.now())) }
+    func getTimeline(in c: Context, completion: @escaping (Timeline<TimerEntry>) -> Void) {
+        var s = Self.now()
+        let now = Date()
+        guard let a = s.start, let e = s.end, e.addingTimeInterval(600) > now else {
+            s.start = nil; s.end = nil
+            completion(Timeline(entries: [TimerEntry(date: now, state: s)], policy: .never)); return
+        }
+        // halka 60 adımda azalır, rakamları iOS kendi sayar
+        var list = [TimerEntry(date: now, state: s)]
+        let step = max(5, e.timeIntervalSince(a) / 60)
+        var t = a.addingTimeInterval(step)
+        while t < e { if t > now { list.append(TimerEntry(date: t, state: s)) }; t = t.addingTimeInterval(step) }
+        if e > now { list.append(TimerEntry(date: e, state: s)) }
+        var idle = s; idle.start = nil; idle.end = nil
+        list.append(TimerEntry(date: e.addingTimeInterval(600), state: idle))
+        completion(Timeline(entries: list, policy: .never))
+    }
+}
+
+struct TimerWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "YemekSayaci", provider: TimerProvider()) { e in
+            TimerHomeView(s: e.state, now: e.date).containerBackground(.black, for: .widget)
+        }
+        .configurationDisplayName("Yemek sayacı")
+        .description("Çalışan sayacın geri sayar. Design: Ali Kıyak")
+        .supportedFamilies([.systemSmall])
+    }
+}
+
+struct TimerLive: Widget {
+    var body: some WidgetConfiguration {
+        ActivityConfiguration(for: TimerCardAttributes.self) { ctx in
+            TimerLockView(s: ctx.state, over: ctx.isStale || (ctx.state.end ?? .distantPast) <= Date())
+                .activityBackgroundTint(.black).activitySystemActionForegroundColor(.white)
+        } dynamicIsland: { ctx in
+            let s = ctx.state, e = max(Date(), s.end ?? Date())
+            return DynamicIsland {
+                DynamicIslandExpandedRegion(.leading) { Image(systemName: "timer").foregroundColor(TimerLook.violet) }
+                DynamicIslandExpandedRegion(.trailing) { Text(timerInterval: Date()...e, countsDown: true).monospacedDigit().frame(width: 60) }
+                DynamicIslandExpandedRegion(.bottom) { Text(s.name) }
+            } compactLeading: { Image(systemName: "timer").foregroundColor(TimerLook.violet) } compactTrailing: {
+                Text(timerInterval: Date()...e, countsDown: true).monospacedDigit().frame(width: 44)
+            } minimal: { Image(systemName: "timer").foregroundColor(TimerLook.violet) }
+        }
+    }
+}

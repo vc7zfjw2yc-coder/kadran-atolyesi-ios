@@ -269,5 +269,7 @@ struct KadranWidgets: WidgetBundle {
     var body: some Widget {
         KadranWidget()
         BatteryLive()
+        TimerWidget()
+        TimerLive()
     }
 }

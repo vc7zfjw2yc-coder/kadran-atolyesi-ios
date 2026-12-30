@@ -274,6 +274,7 @@ struct TimersPage: View {
     @AppStorage("coachOn") private var on = false
     @AppStorage("timNote") private var note = ""
     @AppStorage("timPhone") private var phone = true
+    @AppStorage("timCard") private var card = true
     @AppStorage("findAct") private var find = WatchFind.ring
     @AppStorage("musicAct") private var music = WatchFind.off
     @AppStorage("cameraAct") private var camera = WatchFind.off
@@ -338,6 +339,7 @@ struct TimersPage: View {
             Box {
                 Toggle("Bitince saat titresin", isOn: $buzz).tint(ContentView.violet)
                 Toggle("Bitince telefon da çalsın", isOn: $phone).tint(ContentView.violet)
+                Toggle("Telefonun kilit ekranında göster", isOn: $card).tint(ContentView.violet)
                 Toggle("Telefon uzaktaysa saatin alarmı çalsın", isOn: $alarm).tint(ContentView.violet)
                 Text("Sayaç başlayınca saate alarm da kurulur. Telefon yakındaysa bitince kapatılır, uzaktaysa saat en geç 1 dakika içinde kendisi çalar.").font(.footnote).foregroundColor(.gray)
             }
@@ -350,6 +352,7 @@ struct TimersPage: View {
                 Text("Saatin hızlı menüsüne Müzik'i ya da Kamera'yı ekle, kısa yoldan basarsın. Kamera'da çekim tuşuna basman gerekebilir. İkisini de kendi işinde kullanıyorsan \"Bir şey olmasın\" kalsın.").font(.footnote).foregroundColor(.gray)
             }
             .onChange(of: alarm) { _ in TimerAlarm.resume() }
+            .onChange(of: card) { v in TimerCard.on = v }
             .onChange(of: phone) { _ in Timers.notify(Timers.onWatch ? 25 : 0) }
             if !busy {
                 if on, Coach.plan?.kind == .timers {
