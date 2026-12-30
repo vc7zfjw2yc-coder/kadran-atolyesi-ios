@@ -157,8 +157,8 @@ enum DepthFace {
             var k = cover, x = (fw - pw * k) / 2, y = (fh - ph * k) / 2
             if let c = cut(im), c.box.width > 0 {
                 let top = c.box.minY * ph, wide = c.box.width * pw, goal = CGFloat(yb) - cap * 0.27
-                // nesne ekranın enine otursun; fotoğraf her kenarı doldursun, çok da büyümesin
-                k = min(max(cover, 0.92 * fw / wide, goal / max(1, top), (fh - goal) / max(1, ph - top)), cover * 2.6)
+                // nesne ekranın enine otursun; üstte yer yoksa büyütmek yerine fotoğraf aşağı kayar (yüz kesilmesin)
+                k = min(max(cover, 0.92 * fw / wide, (fh - goal) / max(1, ph - top)), cover * 2.6)
                 // nesne fotoğrafın üst kenarına yakınsa fotoğraf aşağı kayar, üstte kalan yer kendi renkleriyle dolar
                 y = max(fh - ph * k, goal - top * k)
                 x = min(0, max(fw - pw * k, fw / 2 - c.box.midX * pw * k))
