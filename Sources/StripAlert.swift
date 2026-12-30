@@ -6,13 +6,9 @@ import UserNotifications
 /// Aynı anda bir tanesi görünür; öncelik sırası listedeki sıradır. Sayaç çalışıyorsa önce sayaç görünür. Design: Ali Kıyak
 enum StripAlert: String, CaseIterable, Identifiable {
     /// yagis: yağmur uyarısının %80 üstü resmi. Listede ayrı görünmez, yağmurla birlikte açılır
-    /// yonIleri…yonVar: arabanın yönü (Yön bul). Listede görünmez, "Seçili kadranımda çıksın" açıkken konur
-    case pil, ilac, takvim, cevapsiz, yagiyor, yagis, yagmur, telefon, su, yonIleri, yonSag, yonArka, yonSol, yonVar
-    static let ways: [StripAlert] = [.yonIleri, .yonSag, .yonArka, .yonSol, .yonVar]
-    var way: Bool { StripAlert.ways.contains(self) }
-    /// Kendi zemini olan uyarı: yanına gelince yeşil
-    var fill: UIColor? { self == .yonVar ? Draw.rgb(80, 184, 96) : nil }
-    static var listed: [StripAlert] { allCases.filter { $0 != .yagis && $0 != .yagiyor && !$0.way } }
+    /// yon: arabanın yönü (Yön bul). Tek resim; oku ve uzaklığı canlı sayının iki hanesi gösterir (zar gibi). Listede görünmez
+    case pil, ilac, takvim, cevapsiz, yagiyor, yagis, yagmur, telefon, su, yon
+    static var listed: [StripAlert] { allCases.filter { $0 != .yagis && $0 != .yagiyor && $0 != .yon } }
     /// Kadrana konan resmin adı. Yağmurun resmi değişti (29.12.2026): eski resmi taşıyan kadranda yeni sayı görünmesin
     var key: String { self == .yagmur ? "yagmur60" : self == .yagis ? "yagmur80" : rawValue }
     var id: String { rawValue }
@@ -27,7 +23,7 @@ enum StripAlert: String, CaseIterable, Identifiable {
         case .yagmur, .yagis, .yagiyor: return "Yağmur ve kar"
         case .telefon: return "Telefonun pili"
         case .su: return "Su ve hareket"
-        case .yonIleri, .yonSag, .yonArka, .yonSol, .yonVar: return "Arabanın yönü"
+        case .yon: return "Arabanın yönü"
         }
     }
     var note: String {
@@ -39,7 +35,7 @@ enum StripAlert: String, CaseIterable, Identifiable {
         case .yagmur, .yagis, .yagiyor: return "Şu an yağıyorsa bunu yazar. 3 saat içinde yağış ihtimali %60'ı geçerse beklenen saati yazar, o saat gelince kalkar. Gece 00-06 arası çıkmaz."
         case .telefon: return "Telefonun pili azalınca ya da şarjı dolunca."
         case .su: return "09:00-21:00 arası su içme aralığında ve uzun oturunca 10 dakika durur."
-        case .yonIleri, .yonSag, .yonArka, .yonSol, .yonVar: return ""
+        case .yon: return ""
         }
     }
     var symbols: [String] {
@@ -51,11 +47,7 @@ enum StripAlert: String, CaseIterable, Identifiable {
         case .yagmur, .yagis, .yagiyor: return ["umbrella.fill"]
         case .telefon: return ["iphone"]
         case .su: return ["drop.fill"]
-        case .yonIleri: return ["arrow.up"]
-        case .yonSag: return ["arrow.right"]
-        case .yonArka: return ["arrow.down"]
-        case .yonSol: return ["arrow.left"]
-        case .yonVar: return ["checkmark.circle.fill"]
+        case .yon: return ["car.fill"]
         }
     }
     var tint: UIColor {
@@ -65,11 +57,11 @@ enum StripAlert: String, CaseIterable, Identifiable {
         case .takvim: return Draw.rgb(176, 152, 255)
         case .yagmur, .yagis, .yagiyor, .su: return Draw.rgb(96, 170, 255)
         case .telefon: return Draw.rgb(90, 210, 130)
-        case .yonIleri, .yonSag, .yonArka, .yonSol, .yonVar: return .white
+        case .yon: return .white
         }
     }
     /// number: ilk satırın solunda canlı sayı durur
-    var number: Bool { self != .ilac && self != .su && self != .yagiyor && self != .yonVar }
+    var number: Bool { self != .ilac && self != .su && self != .yagiyor }
     /// clock: canlı sayı saattir, yanına ":00" gelir
     var clock: Bool { self == .yagmur || self == .yagis }
     var lines: (String, String) {
@@ -83,11 +75,7 @@ enum StripAlert: String, CaseIterable, Identifiable {
         case .yagiyor: return ("Şu an", "yağıyor")
         case .telefon: return ("yüzde", "telefon")
         case .su: return ("Kalk, yürü", "su iç")
-        case .yonIleri: return ("m", "ileride")
-        case .yonSag: return ("m", "sağda")
-        case .yonArka: return ("m", "arkanda")
-        case .yonSol: return ("m", "solda")
-        case .yonVar: return ("Yaklaştın", "çevrene bak")
+        case .yon: return ("m", "içinde")
         }
     }
 
@@ -176,8 +164,7 @@ enum StripAlert: String, CaseIterable, Identifiable {
         let ud = UserDefaults.standard, m = StripAlert.minute(now)
         if ud.string(forKey: "stripTest") == rawValue, now < ud.object(forKey: "stripTestTo") as? Date ?? .distantPast { return self == .cevapsiz ? 2 : self == .yagmur ? (m / 60 + 2) % 24 : self == .telefon ? 34 : self == .takvim ? 30 : self == .pil ? FaceAlert.level : 0 }
         switch self {
-        case .yonIleri, .yonSag, .yonArka, .yonSol: return WayFinder.state != 9 && WayFinder.quad > 0 && StripAlert.ways[WayFinder.quad - 1] == self ? WayFinder.tens : nil
-        case .yonVar: return WayFinder.state == 9 ? 0 : nil
+        case .yon: return WayFinder.packed
         case .pil: return FaceAlert.liveValue > 0 || StripAlert.nearlyEmpty ? FaceAlert.level : nil
         case .ilac: return StripAlert.due(now) == nil ? nil : 0
         case .takvim: return CalAlert.left(CalAlert.events, now, lead: CalAlert.lead)
@@ -215,7 +202,7 @@ enum StripAlert: String, CaseIterable, Identifiable {
     static func current(_ slots: [String], _ now: Date = Date()) -> (Int, Int)? {
         // denenen uyarı hepsinin önünde; sonra ilaç (yarım saat sürer, kaçmasın), sonra pil ve ötekiler
         let ud = UserDefaults.standard, trying = now < ud.object(forKey: "stripTestTo") as? Date ?? .distantPast ? ud.string(forKey: "stripTest").flatMap { StripAlert(rawValue: $0) } : nil
-        let order = [trying].compactMap { $0 } + ways + [.ilac] + allCases
+        let order = [trying].compactMap { $0 } + [.yon, .ilac] + allCases
         for a in order { if let i = slots.firstIndex(of: a.key), let v = a.value(now) { return (HideTimer.cityMax + i, v) } }
         return nil
     }
@@ -237,7 +224,7 @@ enum StripAlert: String, CaseIterable, Identifiable {
             if ok { ud.set(want, forKey: "stripSent") }
             let who = LiveText.onFace.slots.enumerated().first { want.hasPrefix("\(HideTimer.cityMax + $0.offset)-") }.flatMap { q in allCases.first { $0.key == q.element }?.name }
             // yön birkaç saniyede bir değişir: günlüğü doldurmasın
-            if !ok || who != StripAlert.yonVar.name { Model.keepLog("Kadran uyarısı: " + (who ?? "kalktı") + (ok ? "" : ", gitmedi: " + t)) }
+            if !ok || who != StripAlert.yon.name { Model.keepLog("Kadran uyarısı: " + (who ?? "kalktı") + (ok ? "" : ", gitmedi: " + t)) }
         }
     }
     func test() {

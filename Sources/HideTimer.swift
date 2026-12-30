@@ -19,14 +19,16 @@ enum HideTimer {
     static var running: Bool { Coach.active && ud.bool(forKey: "coachSoft") }
 
     /// Örtünün on resmi: önce semtler, sonra açık uyarılar, sonra sayaç adları, 9 bitti
-    static var alerts: [StripAlert] {
+    static var alerts: [StripAlert] { let a = basic; return way ? Array(a.prefix(5)) + [.yon] : a }
+    /// Arabanın yönü bu çizimde var mı: yer ya da dosya darsa önce o çıkar, sayaç ve uyarılar kalır
+    static var way: Bool { !noWay && slim < 4 && Gallery.name(drawing ?? Model.shared.d.template) != StepFace.name }
+    private static var noWay: Bool { get { slotOf("yonsuz") as? Bool ?? false } set { put("yonsuz", newValue ? true : nil) } }
+    private static var basic: [StripAlert] {
         if Gallery.name(drawing ?? Model.shared.d.template) == StepFace.name { return [] }   // halka yalnız sayaç için
         if slim > 6 { return [] }   // son çare: uyarılar çıkar, sayaç kalır
         var e = StripAlert.enabled
-        // arabanın yönü beş resim ister: uyarılardan yalnız pil yanında kalır
-        if WayFinder.inFace { return (e.contains(.pil) && slim < 4 ? [.pil] : []) + (slim < 5 ? StripAlert.ways : Array(StripAlert.ways.dropLast())) }
         // Yemek sayacının adı her kadranda yazsın: bir yer ona ayrılır
-        let most = over - cityMax - (TimerCard.food == nil ? 1 : 2)
+        let most = over - cityMax - (TimerCard.food == nil ? 1 : 2) - (way ? 1 : 0)
         // dosya saate sığmıyorsa bütün örtü kalkmasın: önce az önemli uyarılar çıkar (en son pil kalır)
         if slim > 3 {
             let first: [StripAlert] = [.pil, .yagmur, .ilac, .cevapsiz, .takvim, .telefon, .su]
@@ -90,6 +92,20 @@ enum HideTimer {
     private static var s1: Int { Int(cx) + 8 }
     private static var top: Int { Int(cy) - 30 }
 
+    /// Sayının hanesine göre ok: 1 ileri, 2 sağ, 3 arka, 4 sol, 9 yaklaştın; ötekiler boş
+    static func arrows(_ n: Int, _ col: UIColor) -> [Bitmap] {
+        let none = Bitmap(n, n)
+        return (0..<10).map { (i: Int) -> Bitmap in
+            guard (1...4).contains(i) || i == 9 else { return none }
+            let b = Bitmap(n, n), c = b.ctx, m = CGFloat(n) / 2, k = CGFloat(n) / 64
+            if i == 9 { Gallery.symAny(b, ["checkmark.circle.fill"], 44 * k, Draw.rgb(80, 200, 96), cx: m, cy: m); return b }
+            let a = CGFloat(i - 1) * .pi / 2
+            func p(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: m + (x * cos(a) - y * sin(a)) * k, y: m + (x * sin(a) + y * cos(a)) * k) }
+            c.setStrokeColor(col.cgColor); c.setLineWidth(9 * k); c.setLineCap(.round); c.setLineJoin(.round)
+            c.move(to: p(0, 24)); c.addLine(to: p(0, -22)); c.move(to: p(-19, -4)); c.addLine(to: p(0, -23)); c.addLine(to: p(19, -4)); c.strokePath()
+            return b
+        }
+    }
     /// Geri sayımın zemini: halka, iki nokta, dk ve sn
     private static func base(_ from: Bitmap) -> Bitmap {
         let b = from.copy(), c = b.ctx
@@ -115,22 +131,33 @@ enum HideTimer {
         }
     }
     static func embed(_ L: inout Renderer.Layout, _ s: Design) -> Bool {
+        noWay = false
+        let before = L, items = L.items.map { ($0, $0.x, $0.y) }
+        if fit(&L, s) { return true }
+        guard way else { return false }
+        // araba yönüyle sığmadı: onsuz dene, sayaç kalsın
+        for (i, x, y) in items { i.x = x; i.y = y }
+        L = before; noWay = true
+        return fit(&L, s)
+    }
+    private static func fit(_ L: inout Renderer.Layout, _ s: Design) -> Bool {
         guard wanted(s.template) else { return true }
         if slim > 7 { extra = 1; cut = []; return false }
         if Gallery.name(s.template) == StepFace.name { return StepFace.embed(&L) }
         if Gallery.name(s.template) != PeakFace.name { return HideStrip.embed(&L, s) }
         func count() -> Int { let b = Renderer.bakeSet(L); return L.items.filter { $0.kind != 8 && !b.contains(ObjectIdentifier($0)) }.count }
-        let before = L.items
+        let before = L.items, cap = way ? 9 : 10
         // yer yoksa önce hava saati tek parçaya iner, yetmezse semt adı çizili olur (yer değişince kadran bir kez yenilenir)
-        if count() > 10 { WxStamp.mergeShort(&L) }
-        if count() > 10, let i = L.items.firstIndex(where: { $0.kind == 6 && $0.type == LiveText.typeCity }) {
+        if count() > cap { WxStamp.mergeShort(&L) }
+        // (araba yönü için semt çizili yapılmaz: yer değişince yükleme isterdi)
+        if !way, count() > cap, let i = L.items.firstIndex(where: { $0.kind == 6 && $0.type == LiveText.typeCity }) {
             let k = L.items[i], one = Renderer.Item(4, [k.imgs[max(0, min(9, k.sample))]], k.x, k.y)
             one.tag = k.tag; L.items[i] = one
         }
         // yine sığmıyorsa sonradan eklenen öğeler bu kadrana konmaz (ayarı silinmez: sayaç kapatılınca geri gelirler)
         cut = []
         func drop(_ n: String, _ f: (Renderer.Item) -> Bool) {
-            guard count() > 10, L.items.contains(where: f) else { return }
+            guard count() > cap, L.items.contains(where: f) else { return }
             L.items.removeAll(where: f); cut.append(n)
         }
         for (g, n) in FaceExtras.removable { drop(n) { $0.tag == g } }
@@ -142,7 +169,7 @@ enum HideTimer {
         }
         let live = Renderer.bakeSet(L)
         // dakika cevapsız sayısının kanalını kullanır; ikisi birlikte olmaz
-        guard count() <= 10, !L.items.contains(where: { $0.type == LiveText.typeMissed && $0.kind == 6 }) else { extra = count() - 10; L.items = before; cut = []; return false }
+        guard count() <= cap, !L.items.contains(where: { $0.type == LiveText.typeMissed && $0.kind == 6 }) else { extra = count() - cap; L.items = before; cut = []; return false }
         extra = 0
         // sabit yazılar örtünün resmine girsin
         let old = L.bg.copy()
@@ -161,7 +188,10 @@ enum HideTimer {
         let units: [Bitmap] = Array(ten.reversed()), low: [Bitmap] = (0..<6).map { (i: Int) -> Bitmap in glyph(5 - i, 2 * w) }, tens = low + [Bitmap](repeating: low[5], count: 4)
         var a: [Renderer.Item] = [Renderer.Item(6, units, s1, top, type: 14, align: Align.left, dw: w, dh: h, sample: sec, pad2: true),
                  Renderer.Item(6, tens, s1, top, type: 14, align: Align.left, dw: 2 * w, dh: h, sample: sec, pad2: true),
-                 Renderer.Item(6, ten, m1 + 2 * w, top, type: LiveText.typeMissed, align: Align.right, dw: w, dh: h, sample: 12)]
+                 Renderer.Item(6, ten, m1 + 2 * w, top, type: LiveText.typeMissed, align: Align.right, dw: w, dh: h, sample: WayFinder.sample ?? 12)]
+        // arabanın oku: sayının birler hanesi; onlar hanesi hep örtülüdür
+        let ac = 64, ax = Int(cx) - 32, ay = Int(cy) - 98
+        if way { a.insert(Renderer.Item(6, arrows(ac, .white), ax - ac, ay, type: LiveText.typeMissed, align: Align.left, dw: ac, dh: ac, sample: WayFinder.sample ?? 32), at: 0) }
         // açık örtü: ad ve saniyenin sağa taşan ikinci hanesini kapatan zemin
         let list = names(), spill = CGRect(x: s1 + 2 * w, y: top, width: 2 * w, height: h)
         let extra = alerts, look = StripLook.Theme(panel: disc, digit: .white, accent: StripLook.ink == -2 ? nil : StripLook.ink >= 0 && StripLook.ink < StripLook.inks.count ? StripLook.inks[StripLook.ink].1 : StripLook.accent(Renderer.compose(L)) ?? .white)
@@ -176,17 +206,16 @@ enum HideTimer {
                 let a = extra[k - list.count - 1], t = look.on(a.tint), l = a.lines
                 Draw.dot(b.ctx, cx, cy, R - 14, R - 14, disc)
                 b.draw(Gallery.crop(down, spill), spill.minX, spill.minY)
-                if let g = a.fill { Draw.dot(b.ctx, cx, cy, R - 14, R - 14, g) }
-                if a.way, a.number {
-                    // ok, "120 m" ve yön: son sıfır çizilidir, öndeki sayı canlı (onar metre)
-                    b.ctx.clear(CGRect(x: m1, y: top, width: 2 * w, height: h))
-                    Gallery.symAny(b, a.symbols, 50, .white, cx: cx, cy: cy - 62)
-                    b.draw(ten[0], CGFloat(m1 + 2 * w), CGFloat(top))
+                if a == .yon {
+                    // ok, "300 m içinde": yüzler hanesi ve ok canlı
+                    b.ctx.clear(CGRect(x: ax, y: ay, width: ac, height: ac))
+                    b.ctx.clear(CGRect(x: m1, y: top, width: w, height: h))
+                    for q in 1...2 { b.draw(ten[0], CGFloat(m1 + q * w), CGFloat(top)) }
                     Renderer.drawText(b, l.0, UIFont.systemFont(ofSize: 34, weight: .regular), CGFloat(m1 + 3 * w + 7), CGFloat(top) + 53, Draw.rgb(170, 170, 178))
                     Draw.text(b, l.1, UIFont.systemFont(ofSize: 24, weight: .semibold), cx, cy + 62, .white)
                     return b
                 }
-                Gallery.symAny(b, a.symbols, a.fill == nil ? 36 : 50, a.fill == nil ? t : .white, cx: cx, cy: cy - 60)
+                Gallery.symAny(b, a.symbols, 36, t, cx: cx, cy: cy - 60)
                 if a.number {
                     // sayı dakika rakamlarının yerinde görünür: orası açık bırakılır
                     b.ctx.clear(CGRect(x: m1, y: top, width: 2 * w, height: h))
@@ -203,9 +232,11 @@ enum HideTimer {
                     Draw.text(b, l.1, UIFont.systemFont(ofSize: 24, weight: .semibold), cx, cy + 62, t)
                 } else {
                     Draw.text(b, l.0, UIFont.systemFont(ofSize: 32, weight: .semibold), cx, cy + 14, .white)
-                    Draw.text(b, l.1, UIFont.systemFont(ofSize: 22, weight: .semibold), cx, cy + 48, a.fill == nil ? t : .white)
+                    Draw.text(b, l.1, UIFont.systemFont(ofSize: 22, weight: .semibold), cx, cy + 48, t)
                 }
             } else if k < list.count {
+                // alttaki ok sayacın dakikasıyla da değişir: sayaçta görünmesin
+                if way { b.ctx.fill(CGRect(x: ax - ac, y: ay, width: 2 * ac, height: ac)) }
                 b.draw(Gallery.crop(down, spill), spill.minX, spill.minY)
                 var z: CGFloat = 28
                 while z > 15, Renderer.advance(UIFont.systemFont(ofSize: z, weight: .semibold), list[k].0) > 150 { z -= 1 }
@@ -385,32 +416,31 @@ extension FaceCheck {
             if let p = UIImage(cgImage: Renderer.compose(Gallery.photoTime(Design())).cgImage).pngData() { try? p.write(to: dir.appendingPathComponent("zz-gizli-foto.png")) }
             HideTimer.show = nil
         }
-        // arabanın yönü seçili kadranın içinde: Gece dağı ve şeritli bir kadran
+        // arabanın yönü seçili kadranın içinde: Gece dağı ve şeritli kadranlar; sayaç ve yön
         do {
-            WayFinder.inFace = true
             for (i, n) in [PeakFace.name, MarkFace.name, "Hava ekranı"].enumerated() {
                 guard let y = Gallery.all.first(where: { $0.name == n })?.template else { continue }
                 var d = Design(); d.template = y; d.markText = "Topak Kıyak"
-                let L0 = Renderer.layout(d, photo: nil)
-                lines.append("GİZLİ|yonic|\(n)|bayt=\(Renderer.buildFile(d, photo: nil).count)|resim=\(FaceBuilder.lastImageCount)|\(Renderer.lastSqueeze)|düşen=\(Renderer.lastDropped)|\(LiveText.state(L0).slots)|\(LiveText.state(L0).names)")
-                for k in [3, 4, 5, 7] {
-                    HideTimer.show = k
-                    if let png = UIImage(cgImage: Renderer.compose(Renderer.layout(d, photo: nil)).cgImage).pngData() { try? png.write(to: dir.appendingPathComponent("zz-gizli-yonic-\(i)-\(k).png")) }
+                let L0 = Renderer.layout(d, photo: nil), st = LiveText.state(L0)
+                lines.append("GİZLİ|yonic|\(n)|bayt=\(Renderer.buildFile(d, photo: nil).count)|resim=\(FaceBuilder.lastImageCount)|\(Renderer.lastSqueeze)|düşen=\(Renderer.lastDropped)|\(st.slots)|\(st.names)")
+                let at = HideTimer.cityMax + (st.slots.firstIndex(of: "yon") ?? 0)
+                for (k, v) in [(at, 31), (at, 32), (at, 19), (8, 12)] {
+                    HideTimer.show = k; WayFinder.sample = v
+                    if let png = UIImage(cgImage: Renderer.compose(Renderer.layout(d, photo: nil)).cgImage).pngData() { try? png.write(to: dir.appendingPathComponent("zz-gizli-yonic-\(i)-\(v).png")) }
                 }
-                HideTimer.show = nil
+                HideTimer.show = nil; WayFinder.sample = nil
             }
             // Ali'nin Gece dağı'na benzer hâller: ek simgeler, yazı stilleri, bütün uyarılar açık
             let keepA = StripAlert.enabled, keepC = ud.string(forKey: "xCity")
             StripAlert.enabled = StripAlert.listed; ud.set("Mamak, Misket", forKey: "xCity")
-            for q in [true, false] { for fnt in [0, 2] { for ks in [["link"], ["link", "wxtext"], ["link", "battery", "wxtext", "wx"]] {
-                WayFinder.inFace = q
+            do { for fnt in [0, 2] { for ks in [["link"], ["link", "wxtext"], ["link", "battery", "wxtext", "wx"]] {
                 var d = Design(); d.template = t; d.look = Look1(font: fnt == 0 ? nil : fnt); d.showLoc = true; d.showWxTime = true
                 for k in ks { d.setExtra(k, true) }
-                let n = Renderer.buildFile(d, photo: nil).count
-                lines.append("GİZLİ|sığma|yön=\(q)|yazı=\(fnt)|\(ks.joined(separator: "+"))|bayt=\(n)|resim=\(FaceBuilder.lastImageCount)|\(Renderer.lastSqueeze)|düşen=\(Renderer.lastDropped)|fazla=\(HideTimer.extra)|\(Renderer.lastBreakdown)")
+                let n = Renderer.buildFile(d, photo: nil).count, st = LiveText.state(Renderer.layout(d, photo: nil))
+                lines.append("GİZLİ|sığma|yazı=\(fnt)|\(ks.joined(separator: "+"))|bayt=\(n)|resim=\(FaceBuilder.lastImageCount)|\(Renderer.lastSqueeze)|düşen=\(Renderer.lastDropped)|fazla=\(HideTimer.extra)|sayaç=\(st.timer)|\(st.slots)|\(st.names)|\(Renderer.lastBreakdown)")
             } } }
+            HideTimer.slim = 0
             StripAlert.enabled = keepA; ud.set(keepC, forKey: "xCity")
-            WayFinder.inFace = false
         }
         if let y = Gallery.all.first(where: { $0.name == WayFace.name })?.template {
             var d = Design(); d.template = y

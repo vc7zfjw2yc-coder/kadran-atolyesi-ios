@@ -2,7 +2,7 @@ import UIKit
 
 /// Yüklemesiz sayacın küçük hâli: kadranın en boş yerinde "12:41 Çay" şeridi. Kapalıyken yerinde kadranın kendi resmi görünür. Design: Ali Kıyak
 enum HideStrip {
-    static let room = 11
+    static var room: Int { HideTimer.way ? 10 : 11 }
     /// Şerit büyük (1,5 kat) ya da eski boyunda: büyük sığmazsa küçüğü konur
     struct Size { let k: CGFloat, W: Int, H: Int, w: Int, h: Int, m: Int, s: Int }
     static let big = Size(k: 1.5, W: 308, H: 93, w: 38, h: 66, m: 14, s: 100), small = Size(k: 1, W: 205, H: 62, w: 25, h: 44, m: 9, s: 67)
@@ -41,11 +41,11 @@ enum HideStrip {
         for (g, n) in FaceExtras.removable where count(L) > room && L.items.contains(where: { $0.tag == g }) { L.items.removeAll { $0.tag == g }; HideTimer.cut.append(n) }
         if count(L) > room, L.items.contains(where: { $0.kind == 5 && $0.type == Renderer.typeLink }) { L.items.removeAll { $0.kind == 5 && $0.type == Renderer.typeLink }; HideTimer.cut.append("Bağlantı simgesi") }
         // yazısı ya da oku zemine çizili olan kadranda saat silinirse yarım kalır: orada sayaç yüklemeli açılsın
-        for (g, n) in [("havasaat", "Hava güncellendi"), ("havakisa", "Hava saati")] where count(L) > room && L.items.contains(where: { $0.tag == g && $0.kind == 4 }) { L.items.removeAll { $0.tag == g }; HideTimer.cut.append(n) }
+        for (g, n) in [("havasaat", "Hava güncellendi"), ("havakisa", "Hava saati")] where !HideTimer.way && count(L) > room && L.items.contains(where: { $0.tag == g && $0.kind == 4 }) { L.items.removeAll { $0.tag == g }; HideTimer.cut.append(n) }
         guard count(L) <= room else { return fail(count(L) - room) }
         // resim sınırı (110): rakamlar 16, kapalı hâl ve Bitti 2, her uyarı ve ad bir resim. Yer darsa son adlar yazılmaz, onlarda "Sayaç" çıkar
-        for (g, n) in FaceExtras.removable where 110 - images(L) - 18 - HideTimer.alerts.count < 1 && L.items.contains(where: { $0.tag == g }) { L.items.removeAll { $0.tag == g }; HideTimer.cut.append(n) }
-        let spare = 110 - images(L) - 18 - HideTimer.alerts.count
+        for (g, n) in FaceExtras.removable where 110 - images(L) - 18 - (HideTimer.way ? 6 : 0) - HideTimer.alerts.count < 1 && L.items.contains(where: { $0.tag == g }) { L.items.removeAll { $0.tag == g }; HideTimer.cut.append(n) }
+        let spare = 110 - images(L) - 18 - (HideTimer.way ? 6 : 0) - HideTimer.alerts.count
         if spare < 1, !HideTimer.alerts.isEmpty, HideTimer.slim < 7 {
             // resim sınırı doldu: uyarılar azalır, sayaç kalır
             let was = HideTimer.slim
@@ -77,13 +77,18 @@ enum HideStrip {
         var a: [Renderer.Item] = []
         a.append(Renderer.Item(6, units, s1, top, type: 14, align: Align.left, dw: w, dh: h, sample: sec, pad2: true))
         a.append(Renderer.Item(6, tens, s1, top, type: 14, align: Align.left, dw: 2 * w, dh: h, sample: sec, pad2: true))
-        a.append(Renderer.Item(6, ten, m1 + 2 * w, top, type: LiveText.typeMissed, align: Align.right, dw: w, dh: h, sample: 12))
+        a.append(Renderer.Item(6, ten, m1 + 2 * w, top, type: LiveText.typeMissed, align: Align.right, dw: w, dh: h, sample: WayFinder.sample ?? 12))
+        // arabanın oku: sayının birler hanesi; onlar hanesi hep örtülüdür
+        let ac = Int(40 * sc), ax = Int(160 * sc), ay = (H - Int(40 * sc)) / 2
+        if HideTimer.way { a.insert(Renderer.Item(6, HideTimer.arrows(ac, look.digit), x + ax - ac, y + ay, type: LiveText.typeMissed, align: Align.left, dw: ac, dh: ac, sample: WayFinder.sample ?? 32), at: 0) }
         // örtü: kapalıyken kadranın kendisi; açıkken saniyenin taşan hanesini kapatır, adı yazar
         let list = Array(HideTimer.names().prefix(spare))
         var all = [Bitmap](repeating: shut, count: 10)
         for (k, n) in list.enumerated() {
             let b = Bitmap(W, H)
             b.ctx.setFillColor(ground.cgColor); b.ctx.fill(CGRect(x: z.s + 2 * w, y: 4, width: 2 * w, height: H - 8))
+            // alttaki ok sayacın dakikasıyla da değişir: sayaçta görünmesin
+            if HideTimer.way { b.ctx.fill(CGRect(x: ax - ac, y: ay, width: 2 * ac, height: ac)) }
             var q = 19 * sc
             while q > 11, Renderer.advance(UIFont.systemFont(ofSize: q, weight: .semibold), n.0) > 70 * sc { q -= 0.5 }
             Draw.text(b, n.0, UIFont.systemFont(ofSize: q, weight: .semibold), 160 * sc, CGFloat(H) / 2 + q * 0.36, look.name(n.1))
@@ -97,22 +102,18 @@ enum HideStrip {
         // uyarılar
         for (k, al) in HideTimer.alerts.enumerated() {
             let b = Bitmap(W, H), t = look.on(al.tint), l = al.lines
-            if let g = al.fill { b.ctx.setFillColor(g.cgColor); b.ctx.addPath(UIBezierPath(roundedRect: CGRect(x: 0, y: 0, width: W, height: H), cornerRadius: 20 * sc).cgPath); b.ctx.fillPath() }
-            else { panel(b.ctx, CGRect(x: 0, y: 0, width: W, height: H)) }
+            panel(b.ctx, CGRect(x: 0, y: 0, width: W, height: H))
             func line(_ u: String, _ size: CGFloat, _ lx: CGFloat, _ ly: CGFloat, _ room: CGFloat, _ col: UIColor) {
                 var q = size * sc
                 while q > 11, Renderer.advance(UIFont.systemFont(ofSize: q, weight: .semibold), u) > room * sc { q -= 0.5 }
                 Renderer.drawText(b, u, UIFont.systemFont(ofSize: q, weight: .semibold), lx * sc, ly * sc, col)
             }
-            if al.way, al.number {
-                // "120 m sağda →": son sıfır çizilidir, öndeki sayı canlı (onar metre)
-                b.ctx.clear(CGRect(x: z.m, y: (H - h) / 2, width: 2 * w, height: h))
-                b.draw(ten[0], CGFloat(z.m + 2 * w), CGFloat((H - h) / 2))
-                line("metre", 16, 91, 28, 70, look.digit); line(l.1, 16, 91, 49, 70, look.digit)
-                Gallery.symAny(b, al.symbols, 25 * sc, look.digit, cx: 180 * sc, cy: CGFloat(H) / 2)
-            } else if al.fill != nil {
-                Gallery.symAny(b, al.symbols, 32 * sc, .white, cx: 33 * sc, cy: CGFloat(H) / 2)
-                line(l.0, 22, 60, 29, 136, .white); line(l.1, 17, 60, 50, 136, .white)
+            if al == .yon {
+                // "300 metre içinde →": yüzler hanesi ve ok canlı
+                b.ctx.clear(CGRect(x: z.m, y: (H - h) / 2, width: w, height: h))
+                for q in 1...2 { b.draw(ten[0], CGFloat(z.m + q * w), CGFloat((H - h) / 2)) }
+                b.ctx.clear(CGRect(x: ax, y: ay, width: ac, height: ac))
+                line("metre", 16, 91, 28, 64, look.digit); line(l.1, 16, 91, 49, 64, look.digit)
             } else if al.number {
                 // sayı dakika rakamlarının yerinde görünür: orası açık bırakılır
                 b.ctx.clear(CGRect(x: z.m, y: (H - h) / 2, width: 2 * w, height: h))
