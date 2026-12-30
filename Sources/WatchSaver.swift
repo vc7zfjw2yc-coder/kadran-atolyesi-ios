@@ -23,7 +23,7 @@ enum WatchSaver {
         let m = Model.shared
         guard let v = BatteryLog.all().last?.v else { return }
         let go = on && want(v, active: active, at: at)
-        guard go != active, !working, !m.busy, !m.up.busy, m.deviceId != nil, !Coach.active, !WatchSport.active else { return }
+        guard go != active, !SleepMode.holds, !working, !m.busy, !m.up.busy, m.deviceId != nil, !Coach.active, !WatchSport.active else { return }
         // saat uzaktaysa on dakikada bir denenir
         guard Date().timeIntervalSince(ud.object(forKey: "saveTry") as? Date ?? .distantPast) > 590 else { return }
         ud.set(Date(), forKey: "saveTry")

@@ -45,9 +45,11 @@ enum HideTimer {
             var p = e
             if let i = p.firstIndex(of: .yagmur) { p.insert(.yagiyor, at: i) }
             for d in [StripAlert.su, .telefon, .takvim] where p.count > 5 { p.removeAll { $0 == d } }
+            if p.count < 5, let i = p.firstIndex(of: .vardiya) { p.insert(.vardk, at: i) }
             return Array(p.prefix(5))
         }
         for extra in peak || slim > 1 ? [StripAlert.yagiyor] : [StripAlert.yagiyor, .yagis] { if o.count < most, let i = o.firstIndex(of: .yagmur) { o.insert(extra, at: i) } }
+        if o.count < most, let i = o.firstIndex(of: .vardiya) { o.insert(.vardk, at: i) }
         return o
     }
     /// Kadrana sığan sayaç adları: genel ad, listedeki sayaçlar, kalan yere Pomodoro'nun bölümleri

@@ -68,9 +68,9 @@ jobs:
           for f in $(ls $GITHUB_WORKSPACE/out/*.png | grep -v zz- | sort | tail -8); do cp $f .; done
           cp $GITHUB_WORKSPACE/out/zz-*.png $GITHUB_WORKSPACE/out/zz-*.bin . 2>/dev/null || true
           cp $GITHUB_WORKSPACE/out/zz-*.jpg . 2>/dev/null || true
-          git init -q && git checkout -q -b yeni-out
+          git init -q && git checkout -q -b iki-out
           git add -A && git -c user.name=ci -c user.email=ci@x commit -qm out
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" yeni-out
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" iki-out
       - uses: actions/upload-artifact@v4
         with:
           name: kadran-denetimi

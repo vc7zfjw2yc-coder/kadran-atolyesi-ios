@@ -208,7 +208,7 @@ struct WatchSettings: View {
     @State private var head = ""
     @State private var text = ""
 
-    enum Page: String, CaseIterable { case aod, ekran, alarm, hazir, bildirim, profil, simge, arkaplan, yedek, bulucu }
+    enum Page: String, CaseIterable { case aod, ekran, alarm, hazir, bildirim, profil, simge, arkaplan, yedek, bulucu, widget }
 
     func title(_ p: Page) -> String {
         switch p {
@@ -220,6 +220,7 @@ struct WatchSettings: View {
         case .profil: return "Profil"
         case .simge: return "Uygulama simgesi"
         case .arkaplan: return "Uygulama arka planı"
+        case .widget: return "Widget ve modlar"
         case .yedek: return "Yedekle ve paylaş"
         case .bulucu: return "Deneme araçları"
         }
@@ -259,6 +260,7 @@ struct WatchSettings: View {
                     Picker("Uygulama rengi", selection: $look) { ForEach(Look.names.indices, id: \.self) { Text(Look.names[$0]).tag($0) } }
                     link(.simge, "app.fill", acc, AppIcons.summary)
                     link(.arkaplan, "paintbrush.fill", Color(red: 1, green: 0.62, blue: 0.04), AppBackground.names[min(max(0, appBg), AppBackground.names.count - 1)])
+                    link(.widget, "square.grid.2x2.fill", Color(red: 0.95, green: 0.45, blue: 0.2), "Dört kadran, Araba, İş, Uyku, vardiya")
                     link(.yedek, "square.and.arrow.up", Color(red: 0.2, green: 0.74, blue: 0.36), FullBackup.last.map { "Son tam yedek: " + FullBackup.day($0) } ?? "Tam yedek henüz alınmadı")
                 } header: { Text("Uygulama") } footer: {
                     Text(AppExpiry.text() + "\nBitmeden 1 gün ve 2 saat önce hatırlatılır.")
@@ -280,6 +282,7 @@ struct WatchSettings: View {
             case .profil: Form { Section { ProfileView(m: m) } }
             case .simge: AppIconPage(acc: acc)
             case .arkaplan: backPage
+            case .widget: ModesPage(m: m, acc: acc)
             case .yedek: Form { FullBackupRows(); Section { BackupView(m: m) } header: { Text("Yalnız seçili kadran") } }
             case .bulucu: probePage
             }
@@ -359,6 +362,7 @@ struct SettingsShot: View {
         NavigationView {
             Group {
                 if name == "ayar-durum" { StatusPage(m: Model.shared) }
+                else if name == "ayar-widgetlar", #available(iOS 17.0, *) { ModesShot() }
                 else if name == "hava-ay" { WxMonthShot() }
                 else if name == "hava-apple" { AppleWxPage() }
                 else if name == "hava-islem" { OpShot() }
