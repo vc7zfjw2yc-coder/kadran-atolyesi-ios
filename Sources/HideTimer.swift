@@ -11,7 +11,7 @@ enum HideTimer {
     private static var ud: UserDefaults { .standard }
     static var on: Bool { get { ud.bool(forKey: "hideTimer") } set { ud.set(newValue, forKey: "hideTimer") } }
     /// Aynı komutu başka iş için kullanan ya da sayaç eklenince renkleri bozulan kadranlar
-    static func apart(_ t: Int) -> Bool { let n = Gallery.name(t) ?? ""; return n == LiveSky.faceName || n == DiceFace.name || n == DrawFace.name || n == RingFace.oxygen || n == AIFace.dual || PicFace.names.contains(n) || ["Sayılar tek", "Hareketli hava"].contains(n) || [97, 98, 99].contains(t) }
+    static func apart(_ t: Int) -> Bool { let n = Gallery.name(t) ?? ""; return n == LiveSky.faceName || n == DiceFace.name || n == DrawFace.name || n == WayFace.name || n == RingFace.oxygen || n == AIFace.dual || PicFace.names.contains(n) || ["Sayılar tek", "Hareketli hava"].contains(n) || [97, 98, 99].contains(t) }
     static func wanted(_ t: Int) -> Bool { on && !apart(t) }
     /// Saatteki kadranda hazır mı
     static var ready: Bool { on && LiveText.onFace.timer }
@@ -365,6 +365,16 @@ extension FaceCheck {
             }
             if let p = UIImage(cgImage: Renderer.compose(Gallery.photoTime(Design())).cgImage).pngData() { try? p.write(to: dir.appendingPathComponent("zz-gizli-foto.png")) }
             HideTimer.show = nil
+        }
+        if let y = Gallery.all.first(where: { $0.name == WayFace.name })?.template {
+            var d = Design(); d.template = y
+            for k in 0..<10 {
+                WayFinder.show = k
+                let L = Renderer.layout(d, photo: nil)
+                if k == 0 { lines.append("GİZLİ|yon|öğe=\(L.items.count)|bayt=\(Renderer.buildFile(d, photo: nil).count)|resim=\(FaceBuilder.lastImageCount)|\(Renderer.lastSqueeze)|düşen=\(Renderer.lastDropped)|yön=\(LiveText.state(L).way)") }
+                if let png = UIImage(cgImage: Renderer.compose(L).cgImage).pngData() { try? png.write(to: dir.appendingPathComponent("zz-gizli-yon-\(k).png")) }
+            }
+            WayFinder.show = nil
         }
         // eklenen simgelerle de sığıyor mu
         HideTimer.on = true

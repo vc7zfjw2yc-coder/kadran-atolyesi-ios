@@ -100,7 +100,7 @@ enum FaceLook {
     /// Kendi arka plan ayarı olanlar ya da zemini saatte kendiliğinden değişenler
     static func apart(_ t: Int) -> Bool {
         let n = Gallery.name(t) ?? ""
-        return t < 100 || n == "Boş tuval" || n == DiceFace.name || n == DrawFace.name || n == TallFace.tall || n == AIFace.name || n == AIFace.dual || Glass.isGlass(t)
+        return t < 100 || n == "Boş tuval" || n == WayFace.name || n == DiceFace.name || n == DrawFace.name || n == TallFace.tall || n == AIFace.name || n == AIFace.dual || Glass.isGlass(t)
     }
     /// Siyah yerler seçilen zemine döner; yazı, simge ve resimler üstünde kalır, koyu kutular yarı saydam olur
     static func paint(_ L: inout Renderer.Layout) {

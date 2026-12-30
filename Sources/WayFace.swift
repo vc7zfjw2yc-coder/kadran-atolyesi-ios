@@ -1,0 +1,253 @@
+import CoreLocation
+import SwiftUI
+import UIKit
+
+/// Yön bul: Ali'nin gönderdiği görseldeki düzen. Üstte hedefin adı ve saat, ortada ok, altta mesafe. Kadran bir kez gönderilir;
+/// okun resmini (tür 21) ve mesafeyi (tür 20, onar metre) küçük paket değiştirir, yükleme olmaz. Design: Ali Kıyak
+enum WayFace {
+    static let name = "Yön bul", tag = "yon"
+    /// 0 bekliyor, 1…8 yön (ileriden saat yönünde), 9 yaklaştın
+    static let words = [("", "ileride"), ("sağ ", "önde"), ("", "sağda"), ("sağ ", "arkanda"), ("", "arkanda"), ("sol ", "arkanda"), ("", "solda"), ("sol ", "önde")]
+    private static let cx: CGFloat = 205, cy: CGFloat = 226, R: CGFloat = 106, base = 402
+
+    private static func arrow(_ c: CGContext, _ deg: CGFloat) {
+        let a = deg * .pi / 180
+        func p(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: cx + x * cos(a) - y * sin(a), y: cy + x * sin(a) + y * cos(a)) }
+        c.setStrokeColor(UIColor.white.cgColor); c.setLineWidth(23); c.setLineCap(.round); c.setLineJoin(.round)
+        c.move(to: p(0, 52)); c.addLine(to: p(0, -48)); c.move(to: p(-41, -9)); c.addLine(to: p(0, -50)); c.addLine(to: p(41, -9)); c.strokePath()
+    }
+    private static func spot(_ deg: CGFloat) -> CGPoint { let a = deg * .pi / 180; return CGPoint(x: cx + R * sin(a), y: cy - R * cos(a)) }
+
+    static func layout(_ s: Design) -> Renderer.Layout {
+        let W = Renderer.W, H = Renderer.H, t = Templates.now(), bg = Bitmap(W, H)
+        bg.ctx.setFillColor(UIColor.black.cgColor); bg.ctx.fillBox(CGRect(x: 0, y: 0, width: W, height: H))
+        var L = Renderer.Layout(bg: bg)
+        let gray = Draw.rgb(142, 142, 147), green = Draw.rgb(80, 184, 96), ink = UIColor.white
+
+        // mesafe: "120 m". Sayı örtünün altında durur, yalnız yön gösterilirken açılan yerden görünür
+        let nf = FaceLook.sys(ofSize: 50, weight: .regular), nd = Draw.Digits(nf, ink), nx = 48
+        let num = nd.item(nx + 2 * nd.w, base, LiveText.typeMissed, Align.right, 12)
+        num.tag = tag
+        L.items.append(num)
+        let hole = CGRect(x: nx, y: base - nd.up, width: 2 * nd.w, height: nd.h)
+
+        let hf = FaceLook.sys(ofSize: 31, weight: .regular), hd = Draw.Digits(hf, ink), colon = 10, x0 = 362 - 4 * hd.w - colon
+        var title = WayFinder.title, z: CGFloat = 31
+        if title.isEmpty { title = "Hedef" }
+        while z > 14, Renderer.advance(FaceLook.sys(ofSize: z, weight: .medium), title) > CGFloat(x0 - 62) { z -= 0.5 }
+        let tf = FaceLook.sys(ofSize: z, weight: .medium), wf = FaceLook.sys(ofSize: 33, weight: .regular)
+
+        let faces: [Bitmap] = (0..<10).map { (k: Int) -> Bitmap in
+            let b = Bitmap(W, H), c = b.ctx
+            c.setFillColor((k == 9 ? green : .black).cgColor); c.fillBox(CGRect(x: 0, y: 0, width: W, height: H))
+            Renderer.drawText(b, title, tf, 48, 82, ink)
+            Renderer.drawText(b, ":", hf, CGFloat(x0 + 2 * hd.w) + (CGFloat(colon) - Renderer.advance(hf, ":")) / 2, 81, ink)
+            if k == 0 {
+                c.setStrokeColor(Draw.rgb(74, 74, 78).cgColor); c.setLineWidth(16)
+                c.strokeEllipse(in: CGRect(x: cx - R, y: cy - R, width: 2 * R, height: 2 * R))
+                Gallery.symAny(b, ["location.north.fill"], 70, gray, cx: cx, cy: cy)
+                Renderer.drawText(b, "Yön bekleniyor", FaceLook.sys(ofSize: 33, weight: .regular), 48, 402, ink)
+                Renderer.drawText(b, "başlat ve yürü", FaceLook.sys(ofSize: 27, weight: .regular), 48, 442, gray)
+            } else if k == 9 {
+                Draw.dot(c, cx, cy, R - 6, R - 6, ink)
+                c.setStrokeColor(Draw.rgb(47, 138, 67).cgColor); c.setLineWidth(21); c.setLineCap(.round); c.setLineJoin(.round)
+                c.move(to: CGPoint(x: cx - 46, y: cy + 4)); c.addLine(to: CGPoint(x: cx - 13, y: cy + 38)); c.addLine(to: CGPoint(x: cx + 48, y: cy - 36)); c.strokePath()
+                Renderer.drawText(b, "Yaklaştın", FaceLook.sys(ofSize: 42, weight: .regular), 48, 408, ink)
+                Renderer.drawText(b, "çevrene bak", FaceLook.sys(ofSize: 27, weight: .regular), 48, 446, ink)
+            } else {
+                let i = k - 1, right = i <= 4, d = CGFloat(right ? i * 45 : (8 - i) * 45), to = CGFloat(i * 45)
+                if i > 0 {
+                    // tepeden hedefe giden yay; iki uçtaki noktalara değmez
+                    let gap: CGFloat = 16, from = right ? gap : -gap, end = right ? d - gap : -(d - gap)
+                    c.setStrokeColor(Draw.rgb(106, 106, 110).cgColor); c.setLineWidth(15); c.setLineCap(.round)
+                    c.addArc(center: CGPoint(x: cx, y: cy), radius: R, startAngle: from * .pi / 180 - .pi / 2, endAngle: end * .pi / 180 - .pi / 2, clockwise: !right)
+                    c.strokePath()
+                    Draw.dot(c, cx, cy - R, 8, 8, Draw.rgb(90, 90, 94))
+                }
+                let p = spot(to)
+                Draw.dot(c, p.x, p.y, 12, 12, ink)
+                arrow(c, to)
+                c.clear(hole)
+                Renderer.drawText(b, "0", nf, hole.maxX + 1, CGFloat(base), ink)
+                Renderer.drawText(b, "m", nf, hole.maxX + 1 + Renderer.advance(nf, "0 "), CGFloat(base), gray)
+                Renderer.drawText(b, words[i].0, wf, 48, 447, gray)
+                Renderer.drawText(b, words[i].1, wf, 48 + Renderer.advance(wf, words[i].0), 447, ink)
+            }
+            return b
+        }
+        // saat tam ekran canlı resim açamıyor: dört parça; ortada 2 nokta üst üste biner, genişlikler çift
+        let pw = W / 2 + 1, ph = H / 2 + 1
+        for (x, y) in [(0, 0), (W - pw, 0), (0, H - ph), (W - pw, H - ph)] {
+            let r = CGRect(x: x, y: y, width: pw, height: ph)
+            let it = Renderer.Item(6, faces.map { Gallery.crop($0, r) }, x, y, type: LiveText.typeCity, align: Align.left, dw: pw, dh: ph, sample: WayFinder.show ?? 2)
+            it.tag = tag
+            L.items.append(it)
+        }
+        L.items.append(hd.item(x0, 82, DataType.hour, Align.left, t.h, pad2: true))
+        L.items.append(hd.item(x0 + 2 * hd.w + colon, 82, DataType.minute, Align.left, t.m, pad2: true))
+        return L
+    }
+}
+
+/// Hedefin yönünü ve uzaklığını telefonun konumundan hesaplar, saate küçük paketle yollar
+final class WayFinder: NSObject, ObservableObject, CLLocationManagerDelegate {
+    struct Place: Codable, Identifiable, Equatable { var id = UUID().uuidString; var name: String; var lat: Double; var lon: Double }
+    static let shared = WayFinder()
+    static var show: Int?      // denetim: hangi resim
+    private static var ud: UserDefaults { .standard }
+    static var places: [Place] {
+        get { ud.data(forKey: "wayPlaces").flatMap { try? JSONDecoder().decode([Place].self, from: $0) } ?? [] }
+        set { ud.set(try? JSONEncoder().encode(newValue), forKey: "wayPlaces") }
+    }
+    static var title: String { get { ud.string(forKey: "wayTitle") ?? "Arabam" } set { ud.set(newValue, forKey: "wayTitle") } }
+    /// Pakete konacak iki sayı
+    static var state = 0, tens = 0
+    static var onWatch: Bool { LiveText.onFace.way }
+
+    @Published private(set) var target: Place?
+    @Published private(set) var text = ""
+    private let lm = CLLocationManager()
+    private var timer: Timer?
+    private var sent = -1, lastTry = Date.distantPast, began = Date.distantPast, closeAt: Date?
+    private var loc: CLLocation?, course: (deg: Double, at: Date)?, compass: (deg: Double, at: Date)?
+
+    func start(_ p: Place) {
+        target = p; loc = nil; course = nil; compass = nil; closeAt = nil; sent = -1; began = Date()
+        Self.state = 0; Self.tens = 0; text = "Konum aranıyor…"
+        lm.delegate = self
+        if lm.authorizationStatus == .notDetermined { lm.requestWhenInUseAuthorization() }
+        lm.desiredAccuracy = kCLLocationAccuracyBest; lm.distanceFilter = kCLDistanceFilterNone; lm.activityType = .fitness
+        lm.pausesLocationUpdatesAutomatically = false; lm.allowsBackgroundLocationUpdates = true
+        lm.startUpdatingLocation(); lm.headingFilter = 5; lm.startUpdatingHeading()
+        if let id = Model.shared.deviceId { Model.shared.up.keep(id: id) }
+        timer?.invalidate(); timer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in self?.tick() }
+        Model.keepLog("Yön bul başladı: " + p.name)
+    }
+    /// Kadranı "Yön bekleniyor"a döndürür; paket gidene kadar en çok 1 dakika dener
+    func stop() {
+        guard target != nil else { return }
+        target = nil; text = ""; Self.state = 0; Self.tens = 0; closeAt = Date().addingTimeInterval(60)
+        Model.keepLog("Yön bul durdu")
+        tick()
+    }
+    private func close() {
+        timer?.invalidate(); timer = nil; closeAt = nil
+        lm.stopUpdatingLocation(); lm.stopUpdatingHeading()
+    }
+    private func angle(_ a: Double) -> Double { let x = a.truncatingRemainder(dividingBy: 360); return x > 180 ? x - 360 : x < -180 ? x + 360 : x }
+
+    private func measure(_ p: Place) {
+        if Date().timeIntervalSince(began) > 3600 { stop(); return }
+        guard let l = loc else { return }
+        if Date().timeIntervalSince(l.timestamp) > 20 { text = "Konum gelmiyor, açık bir yere çık."; return }
+        let d = l.distance(from: CLLocation(latitude: p.lat, longitude: p.lon))
+        if Self.state == 9 { if d < 35 { return } } else if d <= 15, l.horizontalAccuracy <= 25 {
+            Self.state = 9; Self.tens = 0; text = "Yaklaştın, çevrene bak."
+            closeWhenNear = Date().addingTimeInterval(120); Model.shared.buzzWatch()
+            return
+        }
+        Self.tens = max(1, min(99, Int((d / 10).rounded())))
+        let far = d >= 1000 ? String(format: "%.1f km", d / 1000).replacingOccurrences(of: ".", with: ",") : "\(Int(d)) m"
+        // yürürken GPS'in gidiş yönü; yürümüyorsa ve uygulama açıksa telefonun pusulası; ikisi de yoksa son yön kalır
+        var way: Double?
+        if let c = course, Date().timeIntervalSince(c.at) < 6 { way = c.deg }
+        else if UIApplication.shared.applicationState == .active, let c = compass, Date().timeIntervalSince(c.at) < 6 { way = c.deg }
+        if let w = way {
+            let a = l.coordinate.latitude * .pi / 180, b = p.lat * .pi / 180, dl = (p.lon - l.coordinate.longitude) * .pi / 180
+            let to = atan2(sin(dl) * cos(b), cos(a) * sin(b) - sin(a) * cos(b) * cos(dl)) * 180 / .pi
+            let rel = angle(to - w)
+            // sınırda ok gidip gelmesin: 45 derecelik dilimden biraz taşana kadar aynı kalır
+            let now = Self.state
+            if !(1...8).contains(now) || abs(angle(rel - Double(now - 1) * 45)) > 29 { Self.state = (Int((rel / 45).rounded()) + 8) % 8 + 1 }
+        } else if Self.state == 9 { Self.state = 0 }
+        text = (1...8).contains(Self.state) ? far + " · " + WayFace.words[Self.state - 1].0 + WayFace.words[Self.state - 1].1 : far + " · yön için biraz yürü"
+    }
+    private var closeWhenNear: Date?
+
+    private func tick() {
+        if let p = target { measure(p) }
+        if target != nil, Self.state == 9, let c = closeWhenNear, Date() > c { stop(); return }
+        let v = Self.state * 100 + Self.tens, m = Model.shared
+        if let c = closeAt, sent == v || Date() > c || !Self.onWatch { close(); return }
+        guard Self.onWatch, sent != v, !Coach.active, !m.busy, !m.up.busy, Date().timeIntervalSince(lastTry) > 3, let id = m.deviceId, let wx = Self.ud.data(forKey: "lastWx") else { return }
+        lastTry = Date(); m.busy = true; m.up.keep(id: id)
+        m.up.upload(id: id, file: nil, faceId: 0, weather: WxStamp.outgoing([UInt8](wx), at: Self.ud.object(forKey: "xAt") as? Date ?? Date())) { [weak self] ok, t in
+            m.busy = false
+            if ok { self?.sent = v } else { Model.keepLog("Yön gitmedi: " + t) }
+        }
+    }
+    func locationManager(_ m: CLLocationManager, didUpdateLocations locs: [CLLocation]) {
+        for l in locs where l.horizontalAccuracy > 0 && l.horizontalAccuracy < 60 {
+            loc = l
+            if l.speed > 0.6, l.course >= 0 { course = (l.course, Date()) }
+        }
+    }
+    func locationManager(_ m: CLLocationManager, didUpdateHeading h: CLHeading) {
+        guard h.headingAccuracy >= 0 else { return }
+        compass = (h.trueHeading >= 0 ? h.trueHeading : h.magneticHeading, Date())
+    }
+    func locationManager(_ m: CLLocationManager, didFailWithError error: Error) {}
+}
+
+/// Araçlar › Yön bul
+struct WayPage: View {
+    @ObservedObject var m: Model
+    @ObservedObject private var way = WayFinder.shared
+    @Environment(\.dismiss) private var dismiss
+    @State private var places = WayFinder.places
+    @State private var name = ""
+    @State private var saving = false
+    @State private var note = ""
+
+    private var car: WayFinder.Place? {
+        let ud = UserDefaults.standard
+        guard Car.at != nil, ud.object(forKey: "carLat") != nil else { return nil }
+        return .init(id: "araba", name: "Arabam", lat: ud.double(forKey: "carLat"), lon: ud.double(forKey: "carLon"))
+    }
+    private func line(_ p: WayFinder.Place, _ icon: String) -> some View {
+        Button {
+            note = WayFinder.onWatch && WayFinder.title != p.name ? "Saatte \"\(WayFinder.title)\" yazıyor, ok yine de \(p.name) yönünü gösterir. Adı değiştirmek için kadranı yeniden gönder." : ""
+            if !WayFinder.onWatch || note.isEmpty { WayFinder.title = p.name }
+            way.start(p)
+        } label: {
+            HStack { Image(systemName: icon).frame(width: 28).foregroundColor(ContentView.violet); Text(p.name); Spacer(); Text("Başlat").foregroundColor(ContentView.violet) }.contentShape(Rectangle())
+        }.buttonStyle(.plain)
+    }
+    var body: some View {
+        NavigationView {
+            Form {
+                if let t = way.target {
+                    Section { Text(way.text).font(.system(size: 20, weight: .semibold)); Button("Durdur", role: .destructive) { way.stop() } } header: { Text(t.name) }
+                }
+                Section {
+                    if let c = car { line(c, "car.fill") } else { Text("Arabanın yeri kayıtlı değil.").foregroundColor(.gray) }
+                    Button(saving ? "Konum alınıyor…" : "Arabam burada") { saving = true; Task { let ok = await Car.park(); saving = false; note = ok ? "Arabanın yeri kaydedildi." : "Konum alınamadı, açık bir yerde yeniden dene." } }.disabled(saving)
+                    ForEach(places) { p in line(p, "mappin.circle.fill") }.onDelete { i in places.remove(atOffsets: i); WayFinder.places = places }
+                    if !note.isEmpty { Text(note).font(.footnote).foregroundColor(.orange) }
+                } header: { Text("Nereye") } footer: { Text("Kaydettiğin yeri silmek için sola kaydır.") }
+                Section {
+                    TextField("Adı, örneğin Ev", text: Binding(get: { name }, set: { name = String($0.prefix(14)) }))
+                    Button(saving ? "Konum alınıyor…" : "Bulunduğum yeri kaydet") {
+                        saving = true
+                        Task {
+                            let l = await SpotFinder.shared.find(); saving = false
+                            guard let l = l else { note = "Konum alınamadı, açık bir yerde yeniden dene."; return }
+                            places.append(.init(name: name.trimmingCharacters(in: .whitespaces), lat: l.coordinate.latitude, lon: l.coordinate.longitude))
+                            WayFinder.places = places; name = ""; note = "Kaydedildi."
+                        }
+                    }.disabled(saving || name.trimmingCharacters(in: .whitespaces).isEmpty)
+                } header: { Text("Yeni yer") }
+                Section {
+                    if WayFinder.onWatch { Label("Kadran saatte hazır.", systemImage: "checkmark.circle.fill").foregroundColor(.green) }
+                    Button(m.busy ? "Gönderiliyor…" : WayFinder.onWatch ? "Kadranı yeniden gönder" : "Kadranı saate gönder") {
+                        if let p = way.target { WayFinder.title = p.name }
+                        if let t = Gallery.all.first(where: { $0.name == WayFace.name })?.template { m.d.template = t; note = ""; m.send() }
+                    }.disabled(m.busy || m.deviceId == nil)
+                    if !m.status.isEmpty { Text(m.status).font(.footnote).foregroundColor(.gray) }
+                } header: { Text("Kadran") } footer: { Text("Kadran bir kez gönderilir, sonra ok yüklenmeden değişir. Telefon yanında olsun. Yön yürürken doğrudur, saat birkaç saniye geriden gelir. Ekrandaki mesafe en çok 990 m yazar. Kapalı otoparkta çalışmaz. Yaklaşınca saat haber verir ve 2 dakika sonra kendisi durur.") }
+            }
+            .navigationTitle("Yön bul").navigationBarTitleDisplayMode(.inline)
+            .toolbar { Button("Bitti") { dismiss() } }
+        }.navigationViewStyle(.stack)
+    }
+}

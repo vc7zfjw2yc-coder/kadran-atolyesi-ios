@@ -3,7 +3,7 @@ import UIKit
 /// Fotoğraf saati: tam ekran kendi fotoğrafın, üstte küçük gün ve büyük saat (Ali'nin gönderdiği görseldeki düzen). Design: Ali Kıyak
 extension Gallery {
     static let photoTimeName = "Fotoğraf saati"
-    static let extra39: [(String, String, Build)] = [(photoTimeName, catNewApple7, { photoTime($0) }), (StepFace.name, catNewApple7, { StepFace.layout($0) })]
+    static let extra39: [(String, String, Build)] = [(photoTimeName, catNewApple7, { photoTime($0) }), (StepFace.name, catNewApple7, { StepFace.layout($0) }), (WayFace.name, catNewApple7, { WayFace.layout($0) })]
 
     static func photoTime(_ s: Design) -> Renderer.Layout {
         let t = Templates.now()

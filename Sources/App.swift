@@ -1096,6 +1096,7 @@ struct ContentView: View {
     @State var iconTab = 0
     @State var customMin = 25
     @State var showHelp = false
+    @State var showWay = false
     @State var showCounters = false
     @State private var showAlerts = false
     @State private var showCountersHome = false
@@ -1356,8 +1357,11 @@ struct ContentView: View {
                 card {
                     row("sun.max.fill", Color(red: 1, green: 0.72, blue: 0), "Günlük hayat", "Kamera, liste, namaz") { showDaily = true }
                     line
+                    row("location.north.circle.fill", Color(red: 0.31, green: 0.72, blue: 0.38), "Yön bul", "Arabana ya da kaydettiğin yere") { showWay = true }
+                    line
                     row("cart.fill", .green, "Market ve faturalar", Money.bills.map { "Bu ay \(Money.tl($0.monthTotal))" } ?? "") { showMoney = true }
                 }
+                .sheet(isPresented: $showWay) { WayPage(m: m) }
                 group("Diğer saatlerim")
                 card {
                     row("circle.circle", .orange, "Kr saat", "Yuvarlak kadranlar") { showKr = true }
