@@ -169,7 +169,8 @@ enum HideTimer {
             if k > list.count {   // uyarı
                 let a = extra[k - list.count - 1], t = look.on(a.tint), l = a.lines
                 Draw.dot(b.ctx, cx, cy, R - 14, R - 14, disc)
-                if let g = a.fill { Draw.dot(b.ctx, cx, cy, R - 14, R - 14, g) } else { b.draw(Gallery.crop(down, spill), spill.minX, spill.minY) }
+                b.draw(Gallery.crop(down, spill), spill.minX, spill.minY)
+                if let g = a.fill { Draw.dot(b.ctx, cx, cy, R - 14, R - 14, g) }
                 if a.way, a.number {
                     // ok, "120 m" ve yön: son sıfır çizilidir, öndeki sayı canlı (onar metre)
                     b.ctx.clear(CGRect(x: m1, y: top, width: 2 * w, height: h))

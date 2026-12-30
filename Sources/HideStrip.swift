@@ -95,7 +95,7 @@ enum HideStrip {
                 // "120 m sağda →": son sıfır çizilidir, öndeki sayı canlı (onar metre)
                 b.ctx.clear(CGRect(x: z.m, y: (H - h) / 2, width: 2 * w, height: h))
                 b.draw(ten[0], CGFloat(z.m + 2 * w), CGFloat((H - h) / 2))
-                line(l.0, 19, CGFloat(z.m + 3 * w) / sc + 4, 45, 24, look.digit); line(l.1, 14, 107, 45, 52, look.digit)
+                line("metre", 16, 91, 28, 70, look.digit); line(l.1, 16, 91, 49, 70, look.digit)
                 Gallery.symAny(b, al.symbols, 25 * sc, look.digit, cx: 180 * sc, cy: CGFloat(H) / 2)
             } else if al.fill != nil {
                 Gallery.symAny(b, al.symbols, 32 * sc, .white, cx: 33 * sc, cy: CGFloat(H) / 2)
