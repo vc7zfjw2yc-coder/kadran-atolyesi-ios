@@ -125,10 +125,12 @@ enum TrioFace {
 
     // MARK: 2 · Aslan
     static func barlow(_ z: CGFloat) -> UIFont { FaceLook.fit(UIFont(name: "BarlowSemiCondensed-Light", size: z) ?? UIFont.systemFont(ofSize: z, weight: .light)) }
-    private static func lionFace() -> Renderer.Layout {
+    /// art: aslanın yerine çizilecek resim (Siyahta kendi resmim)
+    static func lionFace(_ art: ((Bitmap) -> Void)? = nil) -> Renderer.Layout {
         let W = Renderer.W, H = Renderer.H, bg = Bitmap(W, H), c = bg.ctx, t = Templates.now()
         c.setFillColor(UIColor.black.cgColor); c.fillBox(CGRect(x: 0, y: 0, width: W, height: H))
-        if FaceLook.now?.look.bg != FaceLook.photo, let u = Bundle.main.url(forResource: "aslan_bg", withExtension: "png"), let im = UIImage(contentsOfFile: u.path)?.cgImage { bg.draw(im, CGRect(x: 0, y: 0, width: W, height: H)) }
+        if let art = art { art(bg) }
+        else if FaceLook.now?.look.bg != FaceLook.photo, let u = Bundle.main.url(forResource: "aslan_bg", withExtension: "png"), let im = UIImage(contentsOfFile: u.path)?.cgImage { bg.draw(im, CGRect(x: 0, y: 0, width: W, height: H)) }
         var L = Renderer.Layout(bg: bg)
         let f = barlow(27), d = Draw.Digits(f, white)
         place(&L, barlow, 27, d, f, 205, 46, maxW: 260, align: 0)

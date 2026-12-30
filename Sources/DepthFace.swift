@@ -23,7 +23,7 @@ enum DepthFace {
         return "\(im.width)x\(im.height)-" + String(h, radix: 16)
     }
     /// Ana ekranda bekletmeden: sonuç hazır değilse nil döner, bulununca kadran yeniden çizilir
-    private static func cut(_ im: CGImage) -> Cut? {
+    static func cut(_ im: CGImage) -> Cut? {
         if let t = testMask { return Cut(mask: t, box: bounds(t) ?? .zero) }
         let k = key(im)
         lock.lock()
@@ -58,7 +58,7 @@ enum DepthFace {
         }
         return nil
     }
-    private static func gray(_ px: [UInt8], _ w: Int, _ h: Int) -> CGImage? {
+    static func gray(_ px: [UInt8], _ w: Int, _ h: Int) -> CGImage? {
         guard let p = CGDataProvider(data: Data(px) as CFData) else { return nil }
         return CGImage(width: w, height: h, bitsPerComponent: 8, bitsPerPixel: 8, bytesPerRow: w, space: CGColorSpaceCreateDeviceGray(),
                        bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.none.rawValue), provider: p, decode: nil, shouldInterpolate: true, intent: .defaultIntent)
@@ -106,7 +106,7 @@ enum DepthFace {
 
     // MARK: çizim
     /// Seçilen fotoğraf: kadranın kendi arka planı, yoksa "Fotoğraf seç" ile seçilen, o da yoksa Fotoğraf saati'ninki
-    private static func picture(_ s: Design) -> (CGImage, CGFloat)? {
+    static func picture(_ s: Design) -> (CGImage, CGFloat)? {
         if let n = FaceLook.now, let pick = n.look.bg {
             guard pick == FaceLook.photo, let im = FaceLook.picture(n.template)?.cgImage else { return nil }
             return (im, CGFloat(min(0.8, max(0, n.look.dim ?? 0.35))))
@@ -144,6 +144,11 @@ enum DepthFace {
 
     /// Kadran sayfasında gösterilen kısa bilgi
     private(set) static var note = ""
+    /// Seçili kadranın altındaki satır
+    static func line(_ t: Int) -> String? {
+        guard !note.isEmpty, let n = Gallery.name(t) else { return nil }
+        return n == name ? note : n == OwnPicFace.name ? (note == missing ? "Resimde ayrılacak bir şey bulunamadı, resim bütün hâliyle kondu." : note) : nil
+    }
     private static let missing = "Bu fotoğrafta öne çıkan bir şey bulunamadı, saat önde kalır."
 
     static func layout(_ s: Design) -> Renderer.Layout {
