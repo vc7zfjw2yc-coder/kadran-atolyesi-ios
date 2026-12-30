@@ -18,7 +18,9 @@ enum AppleWx {
         let c = find("°\\s*F") != nil ? (v - 32) / 1.8 : v
         return c > -60 && c < 60 ? c : nil
     }
-    static func take(_ v: Double) { ud.set(v, forKey: "awTemp"); ud.set(Date(), forKey: "awAt") }
+    static func take(_ v: Double, _ code: Int?) { ud.set(v, forKey: "awTemp"); ud.set(code ?? -1, forKey: "awCode"); ud.set(Date(), forKey: "awAt") }
+    private static var code: Int { ud.object(forKey: "awCode") as? Int ?? -1 }
+    private static var was: Int { ud.object(forKey: "awWas") as? Int ?? -1 }
 
     /// Hava her alındığında: yeni Apple derecesi geldiyse fark ölçülür, sonra uygulanır
     static func adjust(_ j: [String: Any]) -> [String: Any] {
@@ -26,15 +28,16 @@ enum AppleWx {
         if ud.object(forKey: "awDiffAt") as? Date != at {
             guard Date().timeIntervalSince(at) < 2700, let raw = ((j["current"] as? [String: Any])?["temperature_2m"] as? NSNumber)?.doubleValue else { return j }
             let diff = max(-8, min(8, a - raw))
+            ud.set(((j["current"] as? [String: Any])?["weather_code"] as? NSNumber)?.intValue ?? -1, forKey: "awWas")
             ud.set(diff, forKey: "awDiff"); ud.set(at, forKey: "awDiffAt")
-            TimerLink.degree.write(AppleShift.pack(diff, at))
+            TimerLink.degree.write(AppleShift.pack(diff, at, code, was))
             let line = String(format: "Apple derecesi %.0f°, bizimki %.1f°: fark uygulandı", a, raw)
             DispatchQueue.main.async { Model.keepLog(line); WidgetCenter.shared.reloadTimelines(ofKind: "KadranHava") }
         }
-        return AppleShift.apply(j, ud.double(forKey: "awDiff"), at)
+        return AppleShift.apply(j, ud.double(forKey: "awDiff"), at, code, was)
     }
     /// Uygulama yeniden başlayınca widget'ın okuyacağı değer yeniden yazılır
-    static func share() { if let t = ud.object(forKey: "awDiffAt") as? Date { TimerLink.degree.write(AppleShift.pack(ud.double(forKey: "awDiff"), t)) } }
+    static func share() { if let t = ud.object(forKey: "awDiffAt") as? Date { TimerLink.degree.write(AppleShift.pack(ud.double(forKey: "awDiff"), t, code, was)) } }
 }
 
 struct AppleDegreeIntent: AppIntent {
@@ -50,7 +53,8 @@ struct AppleDegreeIntent: AppIntent {
             Model.keepLog("Apple derecesi okunamadı: " + String(text.prefix(60)))
             return .result(dialog: "Derece okunamadı. Hava durumu eylemi bu eylemin hemen üstünde olmalı.")
         }
-        AppleWx.take(v)
+        AppleWx.take(v, AppleShift.code(text))
+        Model.keepLog("Apple'dan gelen: " + String(text.prefix(60)))
         let m = Model.shared
         guard m.deviceId != nil, !m.busy else { return .result(dialog: "Apple derecesi alındı: \(Int(v.rounded()))°. Saate birazdan gider.") }
         var bt = UIBackgroundTaskIdentifier.invalid

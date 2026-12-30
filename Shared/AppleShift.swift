@@ -7,8 +7,15 @@ enum AppleShift {
         return h < -0.2 || h >= 8 ? 0 : h <= 3 ? 1 : (8 - h) / 5
     }
     /// Şimdiki derece, saatlik tahmin ve günün en düşük/en yükseği birlikte kayar ki birbirini tutsun
-    static func apply(_ j: [String: Any], _ diff: Double, _ at: Date, now: Date = Date()) -> [String: Any] {
+    /// code: Apple'ın hava durumu (yoksa -1), was: o anda bizim kaynağın kodu. Kaynak başka bir havaya geçince Apple'ınki bırakılır
+    static func apply(_ j0: [String: Any], _ diff: Double, _ at: Date, _ code: Int = -1, _ was: Int = -1, now: Date = Date()) -> [String: Any] {
         let f = factor(at, now)
+        var j = j0
+        if f == 1, code >= 0, var cur = j["current"] as? [String: Any], let w = (cur["weather_code"] as? NSNumber)?.intValue, group(w) == group(was) {
+            cur["weather_code"] = code
+            j["current"] = cur
+            if var h = j["hourly"] as? [String: Any], var a = h["weather_code"] as? [Int], !a.isEmpty { a[0] = code; h["weather_code"] = a; j["hourly"] = h }
+        }
         guard f > 0, abs(diff) >= 0.05, var cur = j["current"] as? [String: Any], let raw = (cur["temperature_2m"] as? NSNumber)?.doubleValue else { return j }
         var out = j
         let t = raw + diff * f
@@ -29,10 +36,33 @@ enum AppleShift {
         }
         return out
     }
-    static func pack(_ diff: Double, _ at: Date) -> String { "\(diff)|\(Int(at.timeIntervalSince1970))" }
-    static func unpack(_ s: String) -> (Double, Date)? {
+    private static func group(_ w: Int) -> Int { w <= 1 ? 0 : w <= 3 ? 1 : w < 50 ? 2 : (71...77).contains(w) || w == 85 || w == 86 ? 4 : w < 95 ? 3 : 5 }
+    /// Apple'ın yazısından hava kodu: "1°C ve Çok Bulutlu"
+    static func code(_ s: String) -> Int? {
+        let t = s.lowercased(with: Locale(identifier: "tr_TR")), e = s.lowercased()
+        func has(_ a: String...) -> Bool { a.contains { t.contains($0) || e.contains($0) } }
+        if has("gök gür", "fırtına", "thunder", "storm") { return 95 }
+        if has("karla karışık", "sulu kar", "sulusepken", "sleet", "wintry", "donan", "freezing") { return 66 }
+        if has("kar sağanağı", "snow shower") { return 85 }
+        if has("yoğun kar", "tipi", "heavy snow", "blizzard") { return 75 }
+        if has("hafif kar", "flurr") { return 71 }
+        if t.range(of: "(^|[^a-zçğıöşü])kar([^a-zçğıöşü]|$)|karlı|kar yağış", options: .regularExpression) != nil || has("snow") { return 73 }
+        if has("çise", "drizzle") { return 53 }
+        if has("sağanak", "shower") { return 80 }
+        if has("şiddetli yağ", "kuvvetli yağ", "yoğun yağ", "heavy rain") { return 65 }
+        if has("hafif yağ", "light rain") { return 61 }
+        if has("yağmur", "yağış", "rain") { return 63 }
+        if has("sis", "pus", "duman", "fog", "haze", "smok") { return 45 }
+        if has("parçalı", "az bulut", "partly") { return 2 }
+        if has("çoğunlukla açık", "çoğunlukla güneş", "mostly clear", "mostly sunny") { return 1 }
+        if has("bulut", "kapalı", "cloud", "overcast") { return 3 }
+        if has("açık", "güneş", "clear", "sunny") { return 0 }
+        return nil
+    }
+    static func pack(_ diff: Double, _ at: Date, _ code: Int, _ was: Int) -> String { "\(diff)|\(Int(at.timeIntervalSince1970))|\(code)|\(was)" }
+    static func unpack(_ s: String) -> (diff: Double, at: Date, code: Int, was: Int)? {
         let p = s.components(separatedBy: "|")
-        guard p.count == 2, let d = Double(p[0]), let t = Double(p[1]) else { return nil }
-        return (d, Date(timeIntervalSince1970: t))
+        guard p.count >= 2, let d = Double(p[0]), let t = Double(p[1]) else { return nil }
+        return (d, Date(timeIntervalSince1970: t), p.count > 3 ? Int(p[2]) ?? -1 : -1, p.count > 3 ? Int(p[3]) ?? -1 : -1)
     }
 }

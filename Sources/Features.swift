@@ -70,7 +70,6 @@ enum HealthLog {
         save("hBody", b.values.filter { $0.t > cut }.sorted { $0.t < $1.t })
         DayLog.refresh()
         RestHeart.check()
-        AppleHealth.shared.sync()
         Model.shared.objectWillChange.send()
     }
     /// Kart: son ölçüm, bugünün en yüksek ve en düşüğü, ölçümün saati

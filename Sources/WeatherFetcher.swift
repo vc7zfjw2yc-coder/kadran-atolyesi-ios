@@ -146,9 +146,10 @@ final class WeatherFetcher: NSObject, CLLocationManagerDelegate {
     }
 
     static func name(_ w: Int) -> String {
-        if w <= 1 { return "Açık" }
+        if w == 0 { return "Açık" }
+        if w == 1 { return "Az bulutlu" }
         if w == 2 { return "Parçalı bulutlu" }
-        if w == 3 { return "Kapalı" }
+        if w == 3 { return "Çok bulutlu" }
         if w == 45 || w == 48 { return "Sisli" }
         if (51...67).contains(w) { return "Yağmurlu" }
         if (71...77).contains(w) { return "Karlı" }

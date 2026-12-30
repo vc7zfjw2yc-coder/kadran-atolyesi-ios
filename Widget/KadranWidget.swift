@@ -37,9 +37,10 @@ enum Wx {
     }
 
     static func name(_ w: Int) -> String {
-        if w <= 1 { return "Açık" }
+        if w == 0 { return "Açık" }
+        if w == 1 { return "Az bulutlu" }
         if w == 2 { return "Parçalı bulutlu" }
-        if w == 3 { return "Kapalı" }
+        if w == 3 { return "Çok bulutlu" }
         if w == 45 || w == 48 { return "Sisli" }
         if (51...67).contains(w) { return "Yağmurlu" }
         if (71...77).contains(w) { return "Karlı" }
@@ -164,7 +165,7 @@ struct Provider: AppIntentTimelineProvider {
         var j = await blend(j0, l.coordinate.latitude, l.coordinate.longitude)
         // Apple derecesi farkı: uygulamadan gelir, widget kendi yanında da saklar
         if let s = TimerLink.degree.read(), !s.isEmpty { UserDefaults.standard.set(s, forKey: "awShift") }
-        if let s = UserDefaults.standard.string(forKey: "awShift"), let (d, at) = AppleShift.unpack(s) { j = AppleShift.apply(j, d, at) }
+        if let s = UserDefaults.standard.string(forKey: "awShift"), let x = AppleShift.unpack(s) { j = AppleShift.apply(j, x.diff, x.at, x.code, x.was) }
         guard let cur = j["current"] as? [String: Any], let daily = j["daily"] as? [String: Any] else { return fail }
         var city = "Konum"
         if let p = try? await CLGeocoder().reverseGeocodeLocation(l, preferredLocale: Locale(identifier: "tr_TR")).first {

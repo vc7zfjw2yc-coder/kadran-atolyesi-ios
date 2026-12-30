@@ -121,7 +121,6 @@ struct HealthView: View {
                     Text("Ayrıntı için karta dokun, saat simgesi kartın kadranını açar. Saatte yapılan ölçümler buraya gelir. SpO2 ve stres için önce saatte ölçüm yap, sonra aşağıdaki düğmeye bas. Tıbbi ölçüm değildir.")
                         .font(.caption).foregroundColor(HealthUI.sub).padding(.horizontal, 20)
 
-                    AppleHealthRow()
                     Button { m.readHealth() } label: {
                         Label(m.busy ? "Alınıyor…" : "Saatten verileri al", systemImage: "arrow.triangle.2.circlepath")
                             .font(.headline).frame(maxWidth: .infinity).frame(height: 48)
