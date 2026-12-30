@@ -204,6 +204,8 @@ extension FaceCheck {
         if ud.string(forKey: "xCity") == nil { ud.set("Mamak", forKey: "xCity") }
         Timers.list = [MyTimer(name: "Çay", minutes: 12, icon: 0, color: 0), MyTimer(name: "Fırın", minutes: 40, icon: 1, color: 1)]
         HideTimer.on = true
+        let keepA = StripAlert.enabled; StripAlert.enabled = StripAlert.listed
+        defer { StripAlert.enabled = keepA }
         var ok = 0, no = 0, sheet: [UIImage] = [], names: [String] = [], page = 0
         func flush() {
             guard !sheet.isEmpty else { return }
@@ -222,14 +224,20 @@ extension FaceCheck {
         for t in Gallery.all where !HideTimer.apart(t.template) {
             autoreleasepool {
                 var d = Design(); d.template = t.template
-                HideTimer.show = HideTimer.over - 2
+                // bütün uyarılar açıkken; ok varsa kartı "300 m içinde, sağ" ile çizilir
+                HideTimer.slim = 0
+                let slots = LiveText.state(Renderer.layout(d, photo: nil)).slots, arrow = slots.firstIndex(of: "yon")
+                HideTimer.show = arrow.map { HideTimer.cityMax + $0 } ?? HideTimer.over - 2; WayFinder.sample = arrow == nil ? nil : 32
                 let L = Renderer.layout(d, photo: nil)
-                HideTimer.show = nil
+                HideTimer.show = nil; WayFinder.sample = nil
                 let b = Renderer.bakeSet(L), n = L.items.filter { $0.kind != 8 && !b.contains(ObjectIdentifier($0)) }.count
                 let has = LiveText.state(L).timer
                 if has { ok += 1 } else { no += 1 }
                 var size = 0, imgs = 0, left = has
-                if has { size = Renderer.buildFile(d, photo: nil).count; imgs = FaceBuilder.lastImageCount; left = !Renderer.lastDropped.contains("Yüklemesiz sayaç") }
+                var final: [String] = []
+                if has { size = Renderer.buildFile(d, photo: nil).count; imgs = FaceBuilder.lastImageCount; left = !Renderer.lastDropped.contains("Yüklemesiz sayaç"); final = LiveText.state(Renderer.layout(d, photo: nil)).slots }
+                lines.append("OKLU|\(t.template)|\(FaceNumber.of(t.template) ?? 0)|\(t.name)|sayaç=\(left)|ok=\(final.contains("yon"))|\(final.count)|bayt=\(size)|resim=\(imgs)|\(Renderer.lastSqueeze)")
+                HideTimer.slim = 0
                 lines.append("ŞERİT|\(t.template)|\(t.name)|\(has ? "var" : "yok")|öğe=\(n)|fazla=\(HideTimer.extra)|çıkan=\(HideTimer.cut.joined(separator: ","))|bayt=\(size)|resim=\(imgs)|\(Renderer.lastSqueeze)|düşen=\(Renderer.lastDropped.joined(separator: ","))|\(left)")
                 if has { sheet.append(UIImage(cgImage: Renderer.compose(L).cgImage)); names.append(t.name); if sheet.count == 40 { flush() } }
             }
