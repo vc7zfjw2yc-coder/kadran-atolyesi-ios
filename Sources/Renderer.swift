@@ -1623,10 +1623,26 @@ enum Renderer {
         // yüklemesiz sayaçlı kadranda renk azaltılmaz (koyu yerler çizgileniyordu): önce kartlar küçülür ve arka plan sadeleşir, adlar ve uyarılar en son azalır
         // Gece dağı'nda resim sayısı sınırı aşılınca kadranın kendi yazıları (hava saati) değil, uyarılar azalsın
         let ring = Gallery.name(s.template) == "Gece dağı"
-        for k in 1...8 where (data.count > hardLimit || ring && k < 7 && FaceBuilder.lastImageCount > imageLimit) && HideTimer.wanted(s.template) {
-            HideTimer.slim = k
+        var linkGone = false
+        // önce görünmeyen farklar (gösterge kareleri) ve bağlantı simgesi: uyarılar ve arabanın oku boş yere azalmasın
+        func thin(_ soft: Int) {
+            guard ring, HideTimer.wanted(s.template), FaceBuilder.lastImageCount > imageLimit else { return }
+            for it in L.items where it.kind == 5 && [Templates.gaugeSteps, Templates.gaugeBattery, Templates.gaugeHeart].contains(it.type) && it.imgs.count == 11 {
+                let src = it.imgs
+                it.imgs = (0...10).map { src[min(10, ($0 + 1) / 2 * 2)] }
+            }
+            data = build(L, s, kind: kind, soft: soft)
+            guard FaceBuilder.lastImageCount > imageLimit, L.items.contains(where: { $0.kind == 5 && $0.type == typeLink }) else { return }
+            L.items.removeAll { $0.kind == 5 && $0.type == typeLink }; linkGone = true
+            data = build(L, s, kind: kind, soft: soft)
+        }
+        thin(soft)
+        // resim sayısı için 5'ten öteye gidilmez: 6'da arabanın oku çıkıyor
+        for k in 1...8 where (data.count > hardLimit || ring && k < 6 && FaceBuilder.lastImageCount > imageLimit) && HideTimer.wanted(s.template) {
+            HideTimer.slim = k; linkGone = false
             L = layout(s, photo: photo)
             data = build(L, s, kind: kind, soft: 13)
+            thin(13)
         }
         if data.count > hardLimit { poster = true; data = build(L, s, kind: kind, poster: true) }
         lastSqueeze = poster ? "renk azaltıldı" : HideTimer.slim > 2 ? "sayaç adları/uyarılar azaltıldı \(HideTimer.slim)" : HideTimer.slim > 0 ? "uyarı kartları küçültüldü" : soft > 0 ? "yumuşak küçültme \(soft)" : ""
@@ -1654,7 +1670,7 @@ enum Renderer {
         lastShrink = total
         // saat ~120'den fazla resimli kadranda siyah ekranda kalıyor: güvenli sınırın (imageLimit) altına inene kadar
         // sırayla küçült: önce görünmez farklar (gösterge kareleri), sonra önemsizden önemliye öğeler
-        var removed: [String] = []
+        var removed: [String] = linkGone ? ["Bağlantı simgesi"] : []
         var L2 = L
         // 1) göstergeler (halka, çubuk, pil simgesi): 11 kare yerine 6 farklı kare, aradakiler tekrar (tekrarlar bir kez yazılır)
         if FaceBuilder.lastImageCount > imageLimit {
