@@ -88,7 +88,7 @@ enum GalleryGroup: String, CaseIterable, Identifiable {
     /// Bütün kadranlar: en son yapılan başta, ilk yapılan sonda (şablon numarası yapılış sırasıdır)
     static let byDate: [Gallery.T] = Gallery.all.filter { !FaceNumber.hidden($0.template) }.sorted { $0.template > $1.template }
     /// Saate en son gönderilen farklı kadranlar, yeniden eskiye
-    static var used: [Gallery.T] {
+    static var lastUsed: [Gallery.T] {
         var seen = Set<String>(), out: [Gallery.T] = []
         for m in FaceUse.all().reversed() where seen.insert(m.n).inserted {
             if let t = Gallery.all.first(where: { $0.name == m.n && !FaceNumber.hidden($0.template) }) { out.append(t); if out.count == 8 { break } }
@@ -97,7 +97,7 @@ enum GalleryGroup: String, CaseIterable, Identifiable {
     }
     static func faces(_ g: GalleryGroup, _ sub: String, favs: [Int]) -> [Gallery.T] {
         if g == .new { return newest }
-        if g == .used { return used }
+        if g == .used { return lastUsed }
         if g == .all { return byDate }
         if g == .fav { return favs.filter { !FaceNumber.hidden($0) }.compactMap { f in Gallery.all.first { $0.template == f } } }
         return Gallery.all.filter { if FaceNumber.hidden($0.template) { return false }; let p = place($0); return p.group == g && (g.subs.isEmpty || p.sub == sub) }.sorted { $0.template > $1.template }
@@ -459,7 +459,7 @@ struct GalleryView: View {
 
     private var groupGrid: some View {
         VStack(spacing: 8) {
-        if !GalleryGroup.used.isEmpty { wideButton(.used, "Son \(GalleryGroup.used.count)") }
+        if !GalleryGroup.lastUsed.isEmpty { wideButton(.used, "Son \(GalleryGroup.lastUsed.count)") }
         wideButton(.new, "Son \(GalleryGroup.newCount)")
         wideButton(.all, "\(GalleryGroup.byDate.count) kadran")
         LazyVGrid(columns: groupCols, spacing: 8) {
