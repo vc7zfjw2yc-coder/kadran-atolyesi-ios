@@ -19,19 +19,25 @@ struct ModesPage: View {
             let c = Calendar.current.dateComponents([.hour, .minute], from: d); set((c.hour ?? 0) * 60 + (c.minute ?? 0))
         })
     }
+    private struct Box: Identifiable { let id: Int }
+    @State private var open: Box?
+    /// Aynı satırda dört NavigationLink olunca iOS hepsini birden açıyor ve ok koyuyor: ayrı sayfa açılır
     private func slot(_ i: Int) -> some View {
-        NavigationLink {
+        Button { open = Box(id: i) } label: {
+            VStack(spacing: 6) {
+                FaceThumb(cache: thumbs, t: four[i], design: m.d, w: 68)
+                Text("Değiştir").font(.system(size: 13, weight: .medium)).foregroundColor(acc)
+            }.frame(maxWidth: .infinity).contentShape(Rectangle())
+        }.buttonStyle(.plain)
+    }
+    private func picker(_ i: Int) -> some View {
+        NavigationView {
             FacePick(faces: faces, last: false, design: m.d, cache: thumbs, pick: Binding(get: { four[i] }, set: { v in
                 var a = four
                 if let k = a.firstIndex(of: v) { a[k] = a[i] }   // başka kutudaysa yer değiştirirler
                 a[i] = v; four = a; Modes.four = a
             }))
-        } label: {
-            VStack(spacing: 6) {
-                FaceThumb(cache: thumbs, t: four[i], design: m.d, w: 70)
-                Text("Değiştir").font(.system(size: 13, weight: .medium)).foregroundColor(acc)
-            }.frame(maxWidth: .infinity)
-        }.buttonStyle(.plain)
+        }.navigationViewStyle(.stack)
     }
     private func mode(_ icon: String, _ c: Color, _ t: String, _ s: String) -> some View {
         HStack(spacing: 14) {
@@ -58,7 +64,7 @@ struct ModesPage: View {
     var body: some View {
         Form {
             Section {
-                HStack(spacing: 8) { ForEach(0..<min(4, four.count), id: \.self) { slot($0) } }.padding(.vertical, 6)
+                HStack(spacing: 8) { ForEach(0..<min(4, four.count), id: \.self) { slot($0) } }.padding(.vertical, 6).sheet(item: $open) { b in picker(b.id) }
             } header: { Text("Kadranlarım widget'ı") } footer: { Text("Widget'ta dokunduğun kadran sormadan saate yüklenir.") }
             Section {
                 mode("car.fill", .blue, "Araba", "Park yerini kaydeder")
@@ -77,10 +83,10 @@ struct ModesPage: View {
                 }
                 Toggle("Kilit ekranında", isOn: $lock).tint(acc).onChange(of: lock) { ShiftClock.lock = $0 }
                 if onFace, !LiveText.onFace.slots.contains(StripAlert.vardiya.key) {
-                    Text(HideTimer.on ? "Kadranı bir kez saate gönder, sonra yüklemeden çıkar." : "Önce Uyarılar sayfasında yüklemesiz sayacı aç.").font(.footnote).foregroundColor(.orange)
+                    Text(HideTimer.on ? "Kadranı bir kez saate gönder, sonra yüklemeden çıkar. Gönderdiğin hâlde bu yazı kalıyorsa kadranda yer yoktur: Uyarılar'dan birini kapat." : "Önce Uyarılar sayfasında yüklemesiz sayacı aç.").font(.footnote).foregroundColor(.orange)
                     if HideTimer.on { Button(m.busy ? "Gönderiliyor…" : "Kadranı saate gönder") { m.send() }.disabled(m.busy || m.deviceId == nil) }
                 }
-            } header: { Text("Vardiya sayacı nerede dursun") } footer: { Text("Saatte önce kalan saat, sonra dakika yazar; o sırada semt yerine yalnız ilçe görünür. Kilit ekranı kartı uygulamayı ya da İş düğmesini açınca başlar.") }
+            } header: { Text("Vardiya sayacı nerede dursun") } footer: { Text("Saatte kalan saat yazar, kadranda yer varsa son 99 dakikayı tek tek sayar; o sırada semt yerine yalnız ilçe görünür. Kilit ekranı kartı uygulamayı ya da İş düğmesini açınca başlar.") }
             Section { Text("Ana ekranda boş yere basılı tut, Düzenle › Araç Takımı Ekle › Kadran Atölyesi. Kadranlarım, Modlar ve Vardiya sayacı sonda.").font(.subheadline) } header: { Text("Widget nasıl eklenir") }
         }
     }
@@ -144,6 +150,8 @@ extension FaceCheck {
             guard let t = Gallery.all.first(where: { $0.name == n })?.template else { continue }
             var d = Design(); d.template = t; HideTimer.slim = 0; HideTimer.drawing = t
             lines.append("MOD|uyarı|\(n)|\(HideTimer.alerts.map(\.key))")
+            _ = Renderer.buildFile(d, photo: nil)
+            lines.append("MOD|sığan|\(n)|slim=\(HideTimer.slim)|\(HideTimer.alerts.map(\.key))")
             for (k, a) in HideTimer.alerts.enumerated() where a == .vardiya || a == .vardk {
                 HideTimer.show = HideTimer.cityMax + k; WayFinder.sample = a == .vardiya ? 3 : 85
                 if let png = UIImage(cgImage: Renderer.compose(Renderer.layout(d, photo: nil)).cgImage).pngData() { try? png.write(to: dir.appendingPathComponent("zz-mod-\(i)-\(a.rawValue).png")) }
