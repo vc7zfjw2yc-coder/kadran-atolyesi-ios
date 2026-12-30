@@ -168,7 +168,7 @@ struct MoneyView: View {
                             .onChange(of: remind) { Money.remindDays = $0 }
                         Text("Son ödeme gününden önce ve son gün saat 10:00'da uyarı gelir. Saatte görmek için KIE OS'ta Kadran Atölyesi bildirimlerine izin ver. Son ödeme günü geçen fatura listeden kendiliğinden düşer. Yeni fatura girince Fatura Takip'ten yeniden gönder.").font(.footnote).foregroundColor(.gray)
                     }
-                    Text("Design: Ali Kıyak").font(.footnote).foregroundColor(.gray).frame(maxWidth: .infinity)
+                    Text("Yönetici: Ali Kıyak").font(.footnote).foregroundColor(.gray).frame(maxWidth: .infinity)
                 }
                 .padding(18)
             }

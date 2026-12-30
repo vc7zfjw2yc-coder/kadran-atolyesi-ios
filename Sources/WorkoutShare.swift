@@ -62,7 +62,7 @@ enum WorkoutCard {
                 text(s.1, 66, .semibold, ink, CGRect(x: X + 10, y: y, width: cw - 20, height: 84))
                 text(s.0, 34, .regular, gray, CGRect(x: X + 10, y: y + 84, width: cw - 20, height: 46))
             }
-            text("Kadran Atölyesi · Design: Ali Kıyak", 28, .regular, gray, CGRect(x: 40, y: H - 66, width: W - 80, height: 40))
+            text("Kadran Atölyesi · Yönetici: Ali Kıyak", 28, .regular, gray, CGRect(x: 40, y: H - 66, width: W - 80, height: 40))
         }
     }
 }

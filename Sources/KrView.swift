@@ -81,7 +81,7 @@ struct KrView: View {
                         }
                         .font(.subheadline)
                     }
-                    Text("Design: Ali Kıyak").font(.footnote).foregroundColor(.gray).frame(maxWidth: .infinity)
+                    Text("Yönetici: Ali Kıyak").font(.footnote).foregroundColor(.gray).frame(maxWidth: .infinity)
                 }
                 .padding(18)
             }

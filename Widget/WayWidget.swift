@@ -28,7 +28,7 @@ struct WayWidget: Widget {
             WayHomeView(s: e.state).containerBackground(e.state.on && e.state.dir == 9 ? WayLook.green : .black, for: .widget)
         }
         .configurationDisplayName("Arabam")
-        .description("Park ettiğin yerin yönünü gösterir. Design: Ali Kıyak")
+        .description("Park ettiğin yerin yönünü gösterir. Yönetici: Ali Kıyak")
         .supportedFamilies([.systemSmall])
     }
 }

@@ -39,6 +39,8 @@ targets:
         NSLocationAlwaysAndWhenInUseUsageDescription: Uygulama kapalıyken de konumun değişince saatteki semt adı, hava durumu ve harita kadranı yenilenir.
         NSPhotoLibraryUsageDescription: Kadran arka planı için fotoğraf seçmek amacıyla kullanılır.
         NSPhotoLibraryAddUsageDescription: Saatten uzaktan çekilen fotoğrafları galeriye kaydetmek için kullanılır.
+        NSHealthUpdateUsageDescription: Saatten alınan nabız, uyku ve oksijen kayıtları Apple Sağlık'a yazılır.
+        NSHealthShareUsageDescription: Saatten alınan kayıtlar Apple Sağlık'a yazılır. Sağlık kayıtların okunmaz.
         NSCameraUsageDescription: Saatten uzaktan fotoğraf çekmek için kamera kullanılır.
         UIAppFonts:
           - Anton-Regular.ttf

@@ -40,7 +40,7 @@ struct TimerWidget: Widget {
             TimerHomeView(s: e.state, now: e.date).containerBackground(.black, for: .widget)
         }
         .configurationDisplayName("Yemek sayacı")
-        .description("Çalışan sayacın geri sayar. Design: Ali Kıyak")
+        .description("Çalışan sayacın geri sayar. Yönetici: Ali Kıyak")
         .supportedFamilies([.systemSmall])
     }
 }
@@ -87,7 +87,7 @@ struct TimerListWidget: Widget {
             TimerListView(list: e.list, now: e.date).padding(12).containerBackground(.black, for: .widget)
         }
         .configurationDisplayName("Sayaçlarım")
-        .description("Dört sayaç yan yana, dokununca başlar. Design: Ali Kıyak")
+        .description("Dört sayaç yan yana, dokununca başlar. Yönetici: Ali Kıyak")
         .supportedFamilies([.systemMedium])
         .contentMarginsDisabled()
     }
@@ -124,7 +124,7 @@ struct TimerOneWidget: Widget {
             }.containerBackground(.black, for: .widget)
         }
         .configurationDisplayName("Tek sayaç")
-        .description("Mola, Çay ya da başka bir sayaç. Basılı tutup Düzenle'den seç. Design: Ali Kıyak")
+        .description("Mola, Çay ya da başka bir sayaç. Basılı tutup Düzenle'den seç. Yönetici: Ali Kıyak")
         .supportedFamilies([.systemSmall])
     }
 }

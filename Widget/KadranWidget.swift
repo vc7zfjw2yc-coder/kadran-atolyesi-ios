@@ -259,7 +259,7 @@ struct KadranWidget: Widget {
             }
         }
         .configurationDisplayName("Hava durumu")
-        .description("Bulunduğun yerin anlık hava durumu. Design: Ali Kıyak")
+        .description("Bulunduğun yerin anlık hava durumu. Yönetici: Ali Kıyak")
         .supportedFamilies([.systemSmall, .systemMedium, .accessoryInline, .accessoryCircular, .accessoryRectangular])
     }
 }

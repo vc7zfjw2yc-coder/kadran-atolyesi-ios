@@ -408,7 +408,7 @@ struct GalleryView: View {
                         Text("Henüz favorin yok. Beğendiğin kadranın adının yanındaki kalbe dokun, burada durur.")
                             .font(.callout).foregroundColor(.gray).multilineTextAlignment(.center).padding(30)
                     }
-                    Text("Bir temaya dokun, sonra ana ekranda Saate gönder'e bas. Design: Ali Kıyak")
+                    Text("Bir temaya dokun, sonra ana ekranda Saate gönder'e bas. Yönetici: Ali Kıyak")
                         .font(.footnote).foregroundColor(.gray).multilineTextAlignment(.center).padding(.horizontal, 16).padding(.bottom, 20)
                 }
                 .id(text.isEmpty ? group.rawValue + sub + (group == .all ? order.rawValue + filter : "") : "ara")   // bölüm değişince liste baştan başlasın
