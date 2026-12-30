@@ -68,7 +68,7 @@ struct FaceFitLine: View {
         Button(action: open) {
             HStack(spacing: 5) {
                 Image(systemName: fits ? "checkmark" : "arrow.up").font(.system(size: 11, weight: .bold)).frame(width: 15)
-                Text(arrow ? "Yüklemesiz" : fits ? "Yalnız sayaç yüklemesiz" : "Yüklemeli").font(.system(size: 13)).lineLimit(1).minimumScaleFactor(0.75)
+                Text(arrow ? "Yüklemesiz" : fits ? "Yalnız sayaç" : "Yüklemeli").font(.system(size: 13)).lineLimit(1).minimumScaleFactor(0.75)
                 Image(systemName: "info.circle").font(.system(size: 12)).foregroundColor(Color.tone(0.5))
                 Spacer(minLength: 0)
             }
