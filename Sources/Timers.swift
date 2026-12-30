@@ -23,7 +23,7 @@ enum Timers {
             return [MyTimer(id: "cay", name: "Çay", minutes: 15, icon: 0, color: 0), MyTimer(id: "firin", name: "Fırın", minutes: 40, icon: 1, color: 1),
                     MyTimer(id: "camasir", name: "Çamaşır", minutes: 90, icon: 2, color: 2), MyTimer(id: "mola", name: "Mola", minutes: 30, icon: 3, color: 3)]
         }
-        set { let old = list; ud.set(try? JSONEncoder().encode(newValue), forKey: "timList"); TimerCard.changed(newValue, old) }
+        set { ud.set(try? JSONEncoder().encode(newValue), forKey: "timList"); TimerCard.changed() }
     }
     static var running: [MyTimer] { list.filter { $0.end != nil }.sorted { $0.end! < $1.end! } }
     /// Bitince telefon da uzun çalsın (24 saniyelik bildirim sesi)

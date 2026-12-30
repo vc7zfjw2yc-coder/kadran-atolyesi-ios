@@ -275,6 +275,7 @@ struct TimersPage: View {
     @AppStorage("timNote") private var note = ""
     @AppStorage("timPhone") private var phone = true
     @AppStorage("timCard") private var card = true
+    @AppStorage("timPair") private var pairId = ""
     @AppStorage("findAct") private var find = WatchFind.ring
     @AppStorage("musicAct") private var music = WatchFind.off
     @AppStorage("cameraAct") private var camera = WatchFind.off
@@ -340,6 +341,7 @@ struct TimersPage: View {
                 Toggle("Bitince saat titresin", isOn: $buzz).tint(ContentView.violet)
                 Toggle("Bitince telefon da çalsın", isOn: $phone).tint(ContentView.violet)
                 Toggle("Telefonun kilit ekranında göster", isOn: $card).tint(ContentView.violet)
+                Picker("Yemek widget'ının sayacı", selection: Binding(get: { TimerCard.pair()?.id ?? "" }, set: { pairId = $0; TimerCard.sync() })) { ForEach(Timers.list) { Text($0.name).tag($0.id) } }.tint(ContentView.violet)
                 Toggle("Telefon uzaktaysa saatin alarmı çalsın", isOn: $alarm).tint(ContentView.violet)
                 Text("Sayaç başlayınca saate alarm da kurulur. Telefon yakındaysa bitince kapatılır, uzaktaysa saat en geç 1 dakika içinde kendisi çalar.").font(.footnote).foregroundColor(.gray)
             }

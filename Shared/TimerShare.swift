@@ -60,21 +60,24 @@ struct TimerCardAttributes: ActivityAttributes {
 }
 
 /// Karttaki ve widget'taki düğmeler. Bu tür düğmeleri iOS uygulamanın içinde çalıştırır; işi uygulama açılışta buraya bağlar
-enum TimerHook { static var go: ((Bool) -> Void)? }
+enum TimerHook { static var go: ((_ start: Bool, _ paired: Bool) -> Void)? }
 
 @available(iOS 17.0, *)
 struct TimerStartIntent: LiveActivityIntent {
     static var title: LocalizedStringResource = "Sayacı başlat"
     static var isDiscoverable: Bool = false
     init() {}
-    @MainActor func perform() async throws -> some IntentResult { TimerHook.go?(true); try? await Task.sleep(nanoseconds: 700_000_000); return .result() }
+    @MainActor func perform() async throws -> some IntentResult { TimerHook.go?(true, true); try? await Task.sleep(nanoseconds: 700_000_000); return .result() }
 }
 @available(iOS 17.0, *)
 struct TimerStopIntent: LiveActivityIntent {
     static var title: LocalizedStringResource = "Sayacı durdur"
     static var isDiscoverable: Bool = false
-    init() {}
-    @MainActor func perform() async throws -> some IntentResult { TimerHook.go?(false); try? await Task.sleep(nanoseconds: 700_000_000); return .result() }
+    /// true: widget'a bağlı sayaç, false: karttaki
+    @Parameter(title: "Bağlı sayaç") var paired: Bool
+    init() { paired = false }
+    init(paired: Bool) { self.paired = paired }
+    @MainActor func perform() async throws -> some IntentResult { TimerHook.go?(false, paired); try? await Task.sleep(nanoseconds: 700_000_000); return .result() }
 }
 
 enum TimerLook {
@@ -116,7 +119,7 @@ struct TimerHomeView: View {
                     Text(timerInterval: now...e, countsDown: true).font(.system(size: 21)).monospacedDigit().multilineTextAlignment(.center).foregroundColor(.white).minimumScaleFactor(0.6).lineLimit(1).frame(width: 68)
                 } else { Text(done ? "Bitti" : "\(s.minutes) dk").font(.system(size: 20, weight: done ? .semibold : .regular)).foregroundColor(.white) }
             }
-            if on { Button(intent: TimerStopIntent()) { label("Durdur") }.buttonStyle(.plain) } else { Button(intent: TimerStartIntent()) { label("Başlat") }.buttonStyle(.plain) }
+            if on { Button(intent: TimerStopIntent(paired: true)) { label("Durdur") }.buttonStyle(.plain) } else { Button(intent: TimerStartIntent()) { label("Başlat") }.buttonStyle(.plain) }
         }
     }
     private func label(_ t: String) -> some View {
@@ -144,7 +147,7 @@ struct TimerLockView: View {
             }
             Spacer(minLength: 0)
             if #available(iOS 17.0, *), !over {
-                Button(intent: TimerStopIntent()) { Text("Durdur").font(.system(size: 14, weight: .semibold)).foregroundColor(.white).padding(.horizontal, 14).frame(height: 36).background(Capsule().fill(Color.white.opacity(0.17))) }.buttonStyle(.plain)
+                Button(intent: TimerStopIntent(paired: false)) { Text("Durdur").font(.system(size: 14, weight: .semibold)).foregroundColor(.white).padding(.horizontal, 14).frame(height: 36).background(Capsule().fill(Color.white.opacity(0.17))) }.buttonStyle(.plain)
             }
         }.padding(14)
     }

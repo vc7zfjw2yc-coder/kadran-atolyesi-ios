@@ -5,7 +5,9 @@ import UIKit
 /// Halka yüklemesiz sayaçla (HideTimer) çalışır: halkanın resmini hava paketindeki sayı seçer, dakikayı telefon yollar,
 /// saniyeyi saat kendi sayar. Design: Ali Kıyak
 enum StepFace {
-    static let name = "Yemek sayacı", first = "Patates sote"
+    static let name = "Yemek sayacı"
+    /// Yazı değiştirilmediyse bağlı sayacın adı
+    static var first: String { TimerCard.pair()?.name ?? "Yemek" }
     static let side = 310            // canlı halka resminin kenarı
     private static let cx: CGFloat = 205, cy: CGFloat = 312, R: CGFloat = 138, stroke: CGFloat = 32, w = 40, h = 66
     private static let box = (x: 50, y: 157)

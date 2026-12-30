@@ -7,47 +7,46 @@ import WidgetKit
 enum TimerCard {
     private static var ud: UserDefaults { .standard }
     static var on: Bool { get { ud.object(forKey: "timCard") as? Bool ?? true } set { ud.set(newValue, forKey: "timCard"); last = ""; sync() } }
-    private static var last = "", closed = Set<String>()
+    private static var last = "", lastHome = "", closed = Set<String>()
 
     static func setUp() {
-        TimerHook.go = { start in
-            if start { if let id = pick()?.id { Timers.start(id) } } else if let t = Timers.running.first { Timers.stop(t.id) }
+        TimerHook.go = { start, paired in
+            let p = pair()
+            if start { if let id = p?.id { Timers.start(id) } }
+            else if let t = paired ? Timers.running.first(where: { $0.id == p?.id }) : Timers.running.first { Timers.stop(t.id) }
             sync()
         }
         // kadranın yazısı ya da adımı değiştiyse uygulamaya girip çıkınca yenilensin
         for n in [UIApplication.didBecomeActiveNotification, UIApplication.willResignActiveNotification] { NotificationCenter.default.addObserver(forName: n, object: nil, queue: .main) { _ in sync() } }
         sync()
     }
-    /// Widget'taki Başlat: en son başlatılan sayaç, yoksa listenin ilki
-    private static func pick() -> MyTimer? {
-        let a = Timers.list
-        return a.first { $0.id == ud.string(forKey: "timLast") } ?? a.first
+    /// Widget'a bağlı sayaç: seçilen, yoksa adında "yemek" geçen, o da yoksa listenin ilki
+    static func pair() -> MyTimer? {
+        let a = Timers.list, tr = Locale(identifier: "tr_TR")
+        return a.first { $0.id == ud.string(forKey: "timPair") } ?? a.first { $0.name.lowercased(with: tr).contains("yemek") } ?? a.first
     }
-    static func state() -> TimerCardState {
+    /// t: gösterilecek sayaç; çalışıyorsa bitişiyle
+    private static func state(_ t: MyTimer?, more: Int) -> TimerCardState {
         var s = TimerCardState()
-        let run = Timers.running
-        guard let t = run.first ?? pick() else { return s }
+        guard let t = t else { return s }
         s.name = String(t.name.prefix(24)); s.minutes = t.minutes
-        // Yemek sayacı kadranı seçiliyse onun yazısı ve adımı
-        let d = Model.shared.d
-        if Gallery.name(d.template) == StepFace.name {
-            let w = (d.stepText ?? StepFace.first).trimmingCharacters(in: .whitespaces)
-            if !w.isEmpty { s.name = String(w.prefix(24)) }
-        }
-        if let e = run.first?.end { s.end = e; s.start = min(e.addingTimeInterval(-Double(t.minutes * 60)), Date()); s.more = run.count - 1 }
+        // Yemek sayacı kadranına ayrı bir ad yazıldıysa (Makarna gibi) bağlı sayaçta o görünür
+        if t.id == pair()?.id, Gallery.name(Model.shared.d.template) == StepFace.name, let w = Model.shared.d.stepText?.trimmingCharacters(in: .whitespaces), !w.isEmpty { s.name = String(w.prefix(24)) }
+        if let e = t.end { s.end = e; s.start = min(e.addingTimeInterval(-Double(t.minutes * 60)), Date()); s.more = more }
         return s
     }
     /// Sayaç listesi her değişince çağrılır; aynı durumsa bir şey yapmaz. Model kurulurken de çağrılabildiği için sıraya konur
-    static func changed(_ a: [MyTimer], _ old: [MyTimer]) {
-        if let n = a.first(where: { t in t.end != nil && old.first { $0.id == t.id }?.end == nil }) { ud.set(n.id, forKey: "timLast") }
-        DispatchQueue.main.async { sync() }
-    }
+    static func changed() { DispatchQueue.main.async { sync() } }
     static func sync() {
-        let s = state()
+        let run = Timers.running, home = state(pair(), more: 0), s = state(run.first, more: run.count - 1)
+        // widget yalnız bağlı sayacı gösterir
+        if home.packed != lastHome {
+            lastHome = home.packed
+            TimerLink.write(home.packed)
+            WidgetCenter.shared.reloadTimelines(ofKind: "YemekSayaci")
+        }
         guard s.packed != last else { return }
         last = s.packed
-        TimerLink.write(s.packed)
-        WidgetCenter.shared.reloadTimelines(ofKind: "YemekSayaci")
         let live = Activity<TimerCardAttributes>.activities.filter { $0.activityState == .active || $0.activityState == .stale }.filter { !closed.contains($0.id) }
         guard on, let e = s.end else {
             for a in live {
