@@ -17,7 +17,7 @@ struct TimerProvider: TimelineProvider {
     func getTimeline(in c: Context, completion: @escaping (Timeline<TimerEntry>) -> Void) {
         var s = Self.now()
         let now = Date()
-        guard let a = s.start, let e = s.end, e.addingTimeInterval(600) > now else {
+        guard let a = s.start, let e = s.end, e.addingTimeInterval(60) > now else {
             s.start = nil; s.end = nil
             completion(Timeline(entries: [TimerEntry(date: now, state: s)], policy: .never)); return
         }
@@ -28,7 +28,7 @@ struct TimerProvider: TimelineProvider {
         while t < e { if t > now { list.append(TimerEntry(date: t, state: s)) }; t = t.addingTimeInterval(step) }
         if e > now { list.append(TimerEntry(date: e, state: s)) }
         var idle = s; idle.start = nil; idle.end = nil
-        list.append(TimerEntry(date: e.addingTimeInterval(600), state: idle))
+        list.append(TimerEntry(date: e.addingTimeInterval(60), state: idle))
         completion(Timeline(entries: list, policy: .never))
     }
 }
