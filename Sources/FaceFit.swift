@@ -4,6 +4,10 @@ import SwiftUI
 /// kadranın ilk hâline göredir: sonradan eklenen simge ve yazılar yeri daraltabilir. Design: Ali Kıyak
 enum FaceFit {
     static let yes = "Yüklemesiz", no = "Yüklemesiz değil"
+    /// Galeri filtresi: kadranın altında yazan satırlarla aynı adlar
+    static let filters: [(name: String, test: (Int) -> Bool)] = [
+        (yes, { fits($0) }), ("Sayaç ve araba oku", { arrow($0) }), ("Yalnız sayaç", { fits($0) && !arrow($0) }), (no, { !fits($0) }), ("Derece kendiliğinden", { hasTemp($0) })
+    ]
     private static let tight: Set<Int> = [
         1, 2, 3, 6, 9, 10, 11, 12, 13, 14, 108, 109, 137, 139, 148, 150, 151, 152, 158, 159,
         160, 161, 162, 163, 164, 165, 166, 167, 168, 170, 171, 172, 174, 186, 190, 195, 196, 201, 204, 205,
