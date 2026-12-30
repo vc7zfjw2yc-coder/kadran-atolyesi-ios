@@ -44,6 +44,51 @@ struct TimerWidget: Widget {
     }
 }
 
+struct TimerListEntry: TimelineEntry { let date: Date; let list: [TimerCardState] }
+
+struct TimerListProvider: TimelineProvider {
+    static func now() -> [TimerCardState] {
+        let ud = UserDefaults.standard
+        return TimerLink.slots.enumerated().compactMap { i, l in
+            if let s = l.read() { ud.set(s, forKey: "timerSlot\(i)") }
+            return ud.string(forKey: "timerSlot\(i)").flatMap { TimerCardState(packed: $0) }
+        }
+    }
+    /// Widget seçilirken görünen örnek
+    static var sample: [TimerCardState] {
+        [("Yemek", 10), ("Mola", 30), ("Çay", 15), ("Çamaşır", 90)].map { n, m in var s = TimerCardState(); s.name = n; s.step = n; s.minutes = m; return s }
+    }
+    func placeholder(in c: Context) -> TimerListEntry { TimerListEntry(date: Date(), list: Self.sample) }
+    func getSnapshot(in c: Context, completion: @escaping (TimerListEntry) -> Void) {
+        let l = Self.now(); completion(TimerListEntry(date: Date(), list: l.isEmpty && c.isPreview ? Self.sample : l))
+    }
+    func getTimeline(in c: Context, completion: @escaping (Timeline<TimerListEntry>) -> Void) {
+        let l = Self.now(), now = Date()
+        // çalışan her sayacın halkası 40 adımda azalır, "Bitti" bir dakika kalır
+        var times: Set<Date> = []
+        for s in l {
+            guard let a = s.start, let e = s.end, e.addingTimeInterval(60) > now else { continue }
+            let step = max(5, e.timeIntervalSince(a) / 40)
+            var t = a.addingTimeInterval(step)
+            while t < e { times.insert(t); t = t.addingTimeInterval(step) }
+            times.insert(e); times.insert(e.addingTimeInterval(60))
+        }
+        completion(Timeline(entries: ([now] + times.filter { $0 > now }.sorted()).map { TimerListEntry(date: $0, list: l) }, policy: .never))
+    }
+}
+
+struct TimerListWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "Sayaclarim", provider: TimerListProvider()) { e in
+            TimerListView(list: e.list, now: e.date).padding(12).containerBackground(.black, for: .widget)
+        }
+        .configurationDisplayName("Sayaçlarım")
+        .description("Dört sayaç yan yana, dokununca başlar. Design: Ali Kıyak")
+        .supportedFamilies([.systemMedium])
+        .contentMarginsDisabled()
+    }
+}
+
 struct TimerLive: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: TimerCardAttributes.self) { ctx in

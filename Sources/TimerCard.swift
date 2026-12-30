@@ -7,13 +7,17 @@ import WidgetKit
 enum TimerCard {
     private static var ud: UserDefaults { .standard }
     static var on: Bool { get { ud.object(forKey: "timCard") as? Bool ?? true } set { ud.set(newValue, forKey: "timCard"); last = ""; sync() } }
-    private static var last = "", lastHome = "", closed = Set<String>()
+    private static var last = "", lastHome = "", lastList: [String] = [], closed = Set<String>()
 
     static func setUp() {
         TimerHook.go = { start, paired in
             let p = pair()
             if start { if let id = p?.id { Timers.start(id) } }
             else if let t = paired ? Timers.running.first(where: { $0.id == p?.id }) : Timers.running.first { Timers.stop(t.id) }
+            sync()
+        }
+        TimerHook.pick = { key, start in
+            if let t = Timers.list.first(where: { short($0) == key }) { if start { Timers.start(t.id) } else { Timers.stop(t.id) } }
             sync()
         }
         // kadranın yazısı ya da adımı değiştiyse uygulamaya girip çıkınca yenilensin
@@ -36,6 +40,17 @@ enum TimerCard {
         if let e = t.end { s.end = e; s.start = min(e.addingTimeInterval(-Double(t.minutes * 60)), Date()); s.more = more }
         return s
     }
+    private static func short(_ t: MyTimer) -> String { String(t.id.prefix(8)) }
+    /// Sayaçlarım widget'ının dört yeri: çalışanlar hep görünür, kalan yer listenin sırasıyla dolar
+    private static func slots() -> [String] {
+        let all = Timers.list, run = all.filter { $0.end != nil }, show = Set((run + all.filter { $0.end == nil }).prefix(4).map(\.id))
+        return all.filter { show.contains($0.id) }.map { t in
+            var s = TimerCardState()
+            s.name = String((t.name.isEmpty ? "Sayaç" : t.name).prefix(14)); s.step = short(t); s.minutes = t.minutes
+            if let e = t.end { s.end = e; s.start = min(e.addingTimeInterval(-Double(t.minutes * 60)), Date()) }
+            return s.packed
+        }
+    }
     /// Sayaç listesi her değişince çağrılır; aynı durumsa bir şey yapmaz. Model kurulurken de çağrılabildiği için sıraya konur
     static func changed() { DispatchQueue.main.async { sync() } }
     static func sync() {
@@ -45,6 +60,12 @@ enum TimerCard {
             lastHome = home.packed
             TimerLink.food.write(home.packed)
             WidgetCenter.shared.reloadTimelines(ofKind: "YemekSayaci")
+        }
+        let four = slots()
+        if four != lastList {
+            lastList = four
+            for (i, l) in TimerLink.slots.enumerated() { l.write(i < four.count ? four[i] : "") }
+            WidgetCenter.shared.reloadTimelines(ofKind: "Sayaclarim")
         }
         guard s.packed != last else { return }
         last = s.packed
@@ -71,13 +92,20 @@ enum TimerCard {
 struct TimerCheckView: View {
     private let now = Date()
     private func s(_ q: Bool) -> TimerCardState { var x = TimerCardState(); x.name = "Patates sote"; x.minutes = 5; if q { x.start = now.addingTimeInterval(-100); x.end = now.addingTimeInterval(200) }; return x }
+    private var four: [TimerCardState] {
+        [("Yemek", 2, 1.7), ("Mola", 29, 18.0), ("Çay", 15, 0.0), ("Çamaşır", 90, 89.5)].map { (n: String, m: Int, left: Double) in
+            var x = TimerCardState(); x.name = n; x.step = n; x.minutes = m
+            if left > 0 { x.end = now.addingTimeInterval(left * 60); x.start = x.end!.addingTimeInterval(-Double(m * 60)) }
+            return x
+        }
+    }
     private func home(_ x: TimerCardState, _ t: Date) -> some View { TimerHomeView(s: x, now: t).padding(14).frame(width: 158, height: 158).background(RoundedRectangle(cornerRadius: 24).fill(.black)) }
     private func way(_ d: Int, _ on: Bool) -> WayCardState { var x = WayCardState(); x.place = "Misket"; x.ready = true; x.on = on; x.dir = d; x.meters = on ? 120 : 0; return x }
     private func car(_ d: Int, _ on: Bool) -> some View { WayHomeView(s: way(d, on)).padding(14).frame(width: 150, height: 150).background(RoundedRectangle(cornerRadius: 24).fill(d == 9 ? WayLook.green : .black)) }
     var body: some View {
         VStack(spacing: 10) {
-            HStack(spacing: 18) { home(s(false), now); home(s(true), now) }
-            TimerLockView(s: s(true), over: false).background(RoundedRectangle(cornerRadius: 22).fill(.black))
+            TimerListView(list: four, now: now).padding(12).frame(width: 338, height: 158).background(RoundedRectangle(cornerRadius: 24).fill(.black))
+            TimerLockView(s: { var x = s(true); x.name = "Yemek"; x.more = 1; return x }(), over: false).background(RoundedRectangle(cornerRadius: 22).fill(.black))
             HStack(spacing: 8) { car(0, false); car(2, true) }
             HStack(spacing: 8) { home(s(true), now.addingTimeInterval(300)); car(9, true) }
             WayLockView(s: way(2, true)).background(RoundedRectangle(cornerRadius: 22).fill(.black))

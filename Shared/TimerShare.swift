@@ -11,6 +11,8 @@ import SwiftUI
 /// sayılarına 8'er bayt yazılır; uygulama açık kaldıkça durur, widget okuyunca kendi yanında saklar. Design: Ali Kıyak
 struct TimerLink {
     static let food = TimerLink("sayac"), way = TimerLink("yon")
+    /// Sayaçlarım widget'ının dört yeri; step alanında sayacın kısa kimliği durur
+    static let slots = (0..<4).map { TimerLink("liste\($0)") }
     private let count = 15
     private let tokens: [Int32]
     init(_ n: String) { tokens = (0...15).map { i in var t: Int32 = -1; return kRegister("com.alikiyak.\(n).\(i)", &t) == 0 ? t : -1 } }
@@ -62,7 +64,10 @@ struct TimerCardAttributes: ActivityAttributes {
 }
 
 /// Karttaki ve widget'taki düğmeler. Bu tür düğmeleri iOS uygulamanın içinde çalıştırır; işi uygulama açılışta buraya bağlar
-enum TimerHook { static var go: ((_ start: Bool, _ paired: Bool) -> Void)? }
+enum TimerHook {
+    static var go: ((_ start: Bool, _ paired: Bool) -> Void)?
+    static var pick: ((_ key: String, _ start: Bool) -> Void)?
+}
 
 @available(iOS 17.0, *)
 struct TimerStartIntent: LiveActivityIntent {
@@ -80,6 +85,18 @@ struct TimerStopIntent: LiveActivityIntent {
     init() { paired = false }
     init(paired: Bool) { self.paired = paired }
     @MainActor func perform() async throws -> some IntentResult { TimerHook.go?(false, paired); try? await Task.sleep(nanoseconds: 700_000_000); return .result() }
+}
+
+/// Sayaçlarım widget'ında tek sayacın düğmesi
+@available(iOS 17.0, *)
+struct TimerPickIntent: LiveActivityIntent {
+    static var title: LocalizedStringResource = "Sayacı başlat ya da durdur"
+    static var isDiscoverable: Bool = false
+    @Parameter(title: "Sayaç") var key: String
+    @Parameter(title: "Başlat") var start: Bool
+    init() { key = ""; start = true }
+    init(key: String, start: Bool) { self.key = key; self.start = start }
+    @MainActor func perform() async throws -> some IntentResult { TimerHook.pick?(key, start); try? await Task.sleep(nanoseconds: 700_000_000); return .result() }
 }
 
 enum TimerLook {
@@ -129,6 +146,33 @@ struct TimerHomeView: View {
     }
 }
 
+/// Sayaçlarım: dört sayaç yan yana, her biri kendi düğmesiyle
+@available(iOS 17.0, *)
+struct TimerListView: View {
+    var list: [TimerCardState], now: Date
+    var body: some View {
+        if list.isEmpty { Text("Uygulamayı bir kez aç, sayaçların buraya gelir.").font(.system(size: 14)).foregroundColor(TimerLook.gray).multilineTextAlignment(.center).frame(maxWidth: .infinity, maxHeight: .infinity) }
+        else { HStack(spacing: 8) { ForEach(list, id: \.step) { cell($0).frame(maxWidth: 110) } }.frame(maxWidth: .infinity, maxHeight: .infinity) }
+    }
+    private func cell(_ s: TimerCardState) -> some View {
+        let on = s.end.map { $0 > now } ?? false, done = !on && (s.end.map { $0.addingTimeInterval(60) > now } ?? false)
+        let total = max(1, (s.end ?? now).timeIntervalSince(s.start ?? now))
+        let part: CGFloat = on ? CGFloat(s.end!.timeIntervalSince(now) / total) : done ? 1 : 0
+        return VStack(spacing: 6) {
+            Text(s.name).font(.system(size: 13, weight: .medium)).foregroundColor(TimerLook.gray).lineLimit(1).minimumScaleFactor(0.6)
+            ZStack {
+                TimerRing(part: part, width: 8)
+                if on, let e = s.end {
+                    Text(timerInterval: now...e, countsDown: true).font(.system(size: 16)).monospacedDigit().multilineTextAlignment(.center).foregroundColor(.white).minimumScaleFactor(0.6).lineLimit(1).frame(width: 48)
+                } else { Text(done ? "Bitti" : "\(s.minutes) dk").font(.system(size: 15, weight: done ? .semibold : .regular)).foregroundColor(.white).lineLimit(1).minimumScaleFactor(0.6).frame(width: 50) }
+            }.aspectRatio(1, contentMode: .fit)
+            Button(intent: TimerPickIntent(key: s.step, start: !on)) {
+                Text(on ? "Durdur" : "Başlat").font(.system(size: 12, weight: .semibold)).foregroundColor(.white).lineLimit(1).minimumScaleFactor(0.7).frame(maxWidth: .infinity).frame(height: 26).background(Capsule().fill(Color.white.opacity(0.17)))
+            }.buttonStyle(.plain)
+        }
+    }
+}
+
 /// Kilit ekranındaki kart
 struct TimerLockView: View {
     var s: TimerCardState, over: Bool
@@ -145,7 +189,7 @@ struct TimerLockView: View {
                     (Text(s.step[..<i]).font(.system(size: 22, weight: .bold)).foregroundColor(.white) + Text(s.step[i...]).font(.system(size: 14)).foregroundColor(TimerLook.gray))
                 }
                 Text(s.name).font(.system(size: 17, weight: .medium)).foregroundColor(.white).lineLimit(1).minimumScaleFactor(0.7)
-                Text((s.end.map { "Bitiş " + TimerLook.hm($0) } ?? "") + (s.more > 0 ? " · \(s.more) sayaç daha" : "")).font(.system(size: 13)).foregroundColor(TimerLook.gray).lineLimit(1)
+                Text(s.more > 0 ? (s.end.map { TimerLook.hm($0) + " · " } ?? "") + "+\(s.more) sayaç" : s.end.map { "Bitiş " + TimerLook.hm($0) } ?? "").font(.system(size: 13)).foregroundColor(TimerLook.gray).lineLimit(1)
             }
             Spacer(minLength: 0)
             if #available(iOS 17.0, *), !over {
