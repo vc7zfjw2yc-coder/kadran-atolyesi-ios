@@ -314,7 +314,7 @@ struct HideTimerRow: View {
                 HStack(alignment: .top, spacing: 14) {
                     ZStack { Color.black; if let p = pic { Image(uiImage: p).resizable() } }.frame(width: 92, height: 112).clipShape(RoundedRectangle(cornerRadius: 19))
                     VStack(alignment: .leading, spacing: 8) {
-                        if tight > 0 { Text("\(face) kadranında sayaca yer yok. Sayaçlar eskisi gibi yüklenerek açılır.").font(.footnote.weight(.semibold)).foregroundColor(.red).fixedSize(horizontal: false, vertical: true) }
+                        if tight > 0 { Text("\(face) kadranında sayaca yer yok, saatte görünmez. \"Yüklemesiz sığar\" yazan bir kadran seç.").font(.footnote.weight(.semibold)).foregroundColor(.red).fixedSize(horizontal: false, vertical: true) }
                         if !gone.isEmpty { Text("Yer açmak için bu kadrandan çıkarıldı: " + gone.joined(separator: ", ") + ". Yüklemesiz sayacı kapatınca geri gelir.").font(.footnote).foregroundColor(.orange).fixedSize(horizontal: false, vertical: true) }
                         if tight == 0 { Text(set ? "Kadranında hazır. Sayacı ya da Pomodoro'yu başlat." : "Henüz saatte yok. \(face) kadranını bir kez gönder, sonra sayaçlar yüklemeden açılır.").font(.footnote).foregroundColor(.uiInk).fixedSize(horizontal: false, vertical: true) }
                         if tight == 0 { Button(set ? "Kadranı yeniden gönder" : "Kadranı gönder") {

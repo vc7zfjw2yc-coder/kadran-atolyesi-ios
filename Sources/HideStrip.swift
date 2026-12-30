@@ -32,6 +32,11 @@ enum HideStrip {
         // "Cevapsız arama" yazısı şeridin dakika rakamlarıyla aynı kanalı kullanır. Cevapsız uyarısı açıksa sayı uyarı olarak çıkar, yazı kaldırılır
         if HideTimer.alerts.contains(.cevapsiz), L.items.contains(where: { $0.tag == "cevapsiz" }) { L.items.removeAll { $0.tag == "cevapsiz" }; HideTimer.cut.append("Cevapsız yazısı (uyarı olarak çıkar)") }
         guard !L.items.contains(where: { $0.type == LiveText.typeMissed && $0.kind == 6 }), !LiveSky.has(L) else { return fail(1) }
+        // dosya çok büyükse sayaç kadrandan çıkmasın: önce sonradan eklenen yazı ve simgeler çıkar
+        if HideTimer.slim > 4 {
+            for (g, n) in FaceExtras.removable where L.items.contains(where: { $0.tag == g }) { L.items.removeAll { $0.tag == g }; HideTimer.cut.append(n) }
+            if L.items.contains(where: { $0.kind == 5 && $0.type == Renderer.typeLink }) { L.items.removeAll { $0.kind == 5 && $0.type == Renderer.typeLink }; HideTimer.cut.append("Bağlantı simgesi") }
+        }
         if count(L) > room { WxStamp.mergeShort(&L) }
         for (g, n) in FaceExtras.removable where count(L) > room && L.items.contains(where: { $0.tag == g }) { L.items.removeAll { $0.tag == g }; HideTimer.cut.append(n) }
         if count(L) > room, L.items.contains(where: { $0.kind == 5 && $0.type == Renderer.typeLink }) { L.items.removeAll { $0.kind == 5 && $0.type == Renderer.typeLink }; HideTimer.cut.append("Bağlantı simgesi") }
@@ -41,6 +46,14 @@ enum HideStrip {
         // resim sınırı (110): rakamlar 16, kapalı hâl ve Bitti 2, her uyarı ve ad bir resim. Yer darsa son adlar yazılmaz, onlarda "Sayaç" çıkar
         for (g, n) in FaceExtras.removable where 110 - images(L) - 18 - HideTimer.alerts.count < 1 && L.items.contains(where: { $0.tag == g }) { L.items.removeAll { $0.tag == g }; HideTimer.cut.append(n) }
         let spare = 110 - images(L) - 18 - HideTimer.alerts.count
+        if spare < 1, !HideTimer.alerts.isEmpty, HideTimer.slim < 7 {
+            // resim sınırı doldu: uyarılar azalır, sayaç kalır
+            let was = HideTimer.slim
+            HideTimer.slim = max(4, was + 1)
+            let ok = embed(&L0, s, z)
+            HideTimer.slim = ok ? HideTimer.slim : was
+            return ok
+        }
         guard spare >= 1 else { return fail(1) }
         let still = Renderer.bakeSet(L), old = L.bg.copy()
         for it in L.items where still.contains(ObjectIdentifier(it)) { old.draw(it.imgs[0], CGFloat(it.x), CGFloat(it.y)) }

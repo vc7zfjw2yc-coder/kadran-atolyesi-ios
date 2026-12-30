@@ -53,7 +53,7 @@ struct FaceFitLine: View {
     var template: Int? = nil
     var body: some View {
         VStack(alignment: .leading, spacing: 3) {
-            row(fits ? "checkmark" : "arrow.triangle.2.circlepath", fits ? "Yüklemesiz sığar" : "Sığmaz, yüklenerek", fits ? Color.okText : Color.tone(0.6))
+            row(fits ? "checkmark" : "arrow.triangle.2.circlepath", fits ? "Yüklemesiz sığar" : "Sayaç bu kadranda çıkmaz", fits ? Color.okText : Color.tone(0.6))
             if let t = template {
                 if FaceFit.hasTemp(t) {
                     dot("Derece kendiliğinden", Color(red: 0.19, green: 0.82, blue: 0.35))
