@@ -499,10 +499,10 @@ struct GalleryView: View {
             Menu {
                 Picker("Filtre", selection: $filter) {
                     Text("Hepsi (\(GalleryGroup.byDate.count))").tag("")
-                    ForEach(FaceFit.filters.map(\.name), id: \.self) { f in Text("\(f) (\(GalleryGroup.every(.new, f).count))").tag(f) }
+                    ForEach(FaceFit.filters.map { $0.name }, id: \.self) { f in Text("\(f) (\(GalleryGroup.every(.new, f).count))").tag(f) }
                     ForEach(GalleryGroup.filters) { g in Text("\(g.rawValue) (\(GalleryGroup.every(.new, g.rawValue).count))").tag(g.rawValue) }
                 }
-            } label: { pill("line.3.horizontal.decrease.circle", filter.isEmpty ? "Filtre: Hepsi" : FaceFit.filters.contains { $0.name == filter } ? filter : "Filtre: " + filter, !filter.isEmpty) }
+            } label: { pill("line.3.horizontal.decrease.circle", filter.isEmpty ? "Filtre: Hepsi" : FaceFit.filters.contains(where: { $0.name == filter }) ? filter : "Filtre: " + filter, !filter.isEmpty) }
         }
         .padding(.horizontal, 16)
         .onChange(of: order) { v in UserDefaults.standard.set(v.rawValue, forKey: "galOrder") }
