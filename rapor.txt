@@ -1,0 +1,24 @@
+YENİ|530|430|Ay yolu|0|öğe=7|bayt=169386|resim=42|sayaç=true|ok=true|düşen=||aynı=true
+YENİ|530|430|Ay yolu|1|öğe=7|bayt=172057|resim=42|sayaç=true|ok=true|düşen=||aynı=true
+YENİ|530|430|Ay yolu|2|öğe=7|bayt=171971|resim=42|sayaç=true|ok=true|düşen=||aynı=true
+YENİ|530|430|Ay yolu|3|öğe=7|bayt=161989|resim=42|sayaç=true|ok=true|düşen=||aynı=true
+YENİ|530|430|Ay yolu|4|öğe=7|bayt=168630|resim=42|sayaç=true|ok=true|düşen=||aynı=true
+YENİ|531|431|Hazırlık puanı|0|öğe=7|bayt=212650|resim=42|sayaç=true|ok=true|düşen=||aynı=true
+YENİ|531|431|Hazırlık puanı|1|öğe=7|bayt=212283|resim=42|sayaç=true|ok=true|düşen=||aynı=true
+YENİ|531|431|Hazırlık puanı|2|öğe=7|bayt=214751|resim=42|sayaç=true|ok=true|düşen=||aynı=true
+YENİ|531|431|Hazırlık puanı|3|öğe=7|bayt=214009|resim=42|sayaç=true|ok=true|düşen=||aynı=true
+YENİ|531|431|Hazırlık puanı|4|öğe=7|bayt=206344|resim=42|sayaç=true|ok=true|düşen=||aynı=true
+YENİ|513|413|Aslan|aslan|öğe=14|bayt=231882|resim=81|sayaç=false|ok=false|düşen=Yüklemesiz sayaç||aynı=true
+YENİ|532|432|Siyahta kendi resmim|bos|öğe=14|bayt=156619|resim=81|sayaç=false|ok=false|düşen=Yüklemesiz sayaç||aynı=true
+YENİ|532|432|Siyahta kendi resmim|ayrilamadi|öğe=14|bayt=248939|resim=81|sayaç=false|ok=false|düşen=Yüklemesiz sayaç||aynı=true
+YENİ|532|432|Siyahta kendi resmim|siyahbeyaz|öğe=14|bayt=225662|resim=81|sayaç=false|ok=false|düşen=Yüklemesiz sayaç||aynı=true
+YENİ|532|432|Siyahta kendi resmim|renkli|öğe=14|bayt=223605|resim=81|sayaç=false|ok=false|düşen=Yüklemesiz sayaç||aynı=true
+YENİ|532|432|Siyahta kendi resmim|buyuk|öğe=14|bayt=253461|resim=81|sayaç=false|ok=false|düşen=Yüklemesiz sayaç||aynı=true
+YENİ|532|432|Siyahta kendi resmim|kesik|öğe=14|bayt=241276|resim=81|sayaç=false|ok=false|düşen=Yüklemesiz sayaç||aynı=true
+YENİ|529|429|Fotoğraf arkası saat|bos|öğe=9|bayt=155140|resim=59|sayaç=true|ok=true|düşen=||aynı=true
+YENİ|529|429|Fotoğraf arkası saat|iphone|öğe=9|bayt=252637|resim=59|sayaç=true|ok=true|düşen=|yumuşak küçültme 5|aynı=true
+YENİ|529|429|Fotoğraf arkası saat|araba|öğe=10|bayt=341549|resim=60|sayaç=true|ok=true|düşen=|yumuşak küçültme 1|aynı=true
+YENİ|529|429|Fotoğraf arkası saat|yazi|öğe=10|bayt=337596|resim=60|sayaç=true|ok=true|düşen=|yumuşak küçültme 1|aynı=true
+YENİ|529|429|Fotoğraf arkası saat|ust|öğe=10|bayt=329451|resim=60|sayaç=true|ok=true|düşen=|yumuşak küçültme 1|aynı=true
+YENİ|529|429|Fotoğraf arkası saat|yakin|öğe=10|bayt=350959|resim=60|sayaç=true|ok=true|düşen=||aynı=true
+YENİ|529|429|Fotoğraf arkası saat|kucuk|öğe=10|bayt=336351|resim=60|sayaç=true|ok=true|düşen=|yumuşak küçültme 1|aynı=true
