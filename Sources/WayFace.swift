@@ -254,10 +254,11 @@ final class WayFinder: NSObject, ObservableObject, CLLocationManagerDelegate {
         }
         Self.tens = max(1, min(99, Int((d / 10).rounded())))
         let far = d >= 1000 ? String(format: "%.1f km", d / 1000).replacingOccurrences(of: ".", with: ",") : "\(Int(d)) m"
-        // yürürken GPS'in gidiş yönü; yürümüyorsa ve uygulama açıksa telefonun pusulası; ikisi de yoksa son yön kalır
+        // yürürken GPS'in gidiş yönü; yürümüyorsa ve uygulama açıksa telefonun pusulası; ikisi de yoksa son yön kalır.
+        // Widget'tan başlatılınca uygulama arkadadır: ilk adıma kadar pusula orada da kullanılır, ok hemen çıksın (30.12.2026, saatte)
         var way: Double?
         if let c = course, Date().timeIntervalSince(c.at) < 6 { way = c.deg }
-        else if UIApplication.shared.applicationState == .active, let c = compass, Date().timeIntervalSince(c.at) < 6 { way = c.deg }
+        else if UIApplication.shared.applicationState == .active || course == nil, let c = compass, Date().timeIntervalSince(c.at) < (course == nil ? 60 : 6) { way = c.deg }
         if let w = way {
             let a = l.coordinate.latitude * .pi / 180, b = p.lat * .pi / 180, dl = (p.lon - l.coordinate.longitude) * .pi / 180
             let to = atan2(sin(dl) * cos(b), cos(a) * sin(b) - sin(a) * cos(b) * cos(dl)) * 180 / .pi
