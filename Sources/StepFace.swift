@@ -119,6 +119,8 @@ enum StepFace {
             a.append(it)
         }
         for it in a { it.tag = HideTimer.tag }
+        // zemindeki "Hazır" yazısı tek haneli dakikanın solundan görünmesin
+        L.bg.ctx.setFillColor(UIColor.black.cgColor); L.bg.ctx.fill(CGRect(x: box.x, y: box.y, width: side, height: side))
         L.items = a + L.items
         return true
     }
