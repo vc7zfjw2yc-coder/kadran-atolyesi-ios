@@ -88,7 +88,7 @@ enum Timers {
         }
         // görünen geri sayım yine en erken biten sayaçsa yeniden yükleme
         if onWatch, let p = Coach.plan, p.count == true, !p.test, let n = Coach.countTimers ? Coach.countdown(r) : nil, n.goal == p.goal, n.steps.last?.key == p.steps.last?.key { note = "Saatte görünüyor."; return }
-        note = "Sayaç çalışıyor, ekranı saate yükleniyor. Telefon saate yakın dursun."
+        if !HideTimer.on { note = "Sayaç çalışıyor, ekranı saate yükleniyor. Telefon saate yakın dursun." }
         Coach.begin({ (Coach.countTimers ? Coach.countdown(running) : nil) ?? Coach.timers(running) }) { ok, t in
             note = ok ? "Saatte görünüyor." : dirty ? "" : t + " Sayaç yine çalışıyor, bitince telefona bildirim gelir."
             CoachTracker.shared.ensure()

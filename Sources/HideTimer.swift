@@ -21,6 +21,7 @@ enum HideTimer {
     /// Örtünün on resmi: önce semtler, sonra açık uyarılar, sonra sayaç adları, 9 bitti
     static var alerts: [StripAlert] {
         if Gallery.name(drawing ?? Model.shared.d.template) == StepFace.name { return [] }   // halka yalnız sayaç için
+        if slim > 6 { return [] }   // son çare: uyarılar çıkar, sayaç kalır
         var e = StripAlert.enabled
         // arabanın yönü beş resim ister: uyarılardan yalnız pil yanında kalır
         if WayFinder.inFace { return (e.contains(.pil) && slim < 4 ? [.pil] : []) + (slim < 5 ? StripAlert.ways : Array(StripAlert.ways.dropLast())) }
@@ -115,7 +116,7 @@ enum HideTimer {
     }
     static func embed(_ L: inout Renderer.Layout, _ s: Design) -> Bool {
         guard wanted(s.template) else { return true }
-        if slim > 6 { extra = 1; cut = []; return false }
+        if slim > 7 { extra = 1; cut = []; return false }
         if Gallery.name(s.template) == StepFace.name { return StepFace.embed(&L) }
         if Gallery.name(s.template) != PeakFace.name { return HideStrip.embed(&L, s) }
         func count() -> Int { let b = Renderer.bakeSet(L); return L.items.filter { $0.kind != 8 && !b.contains(ObjectIdentifier($0)) }.count }
@@ -134,6 +135,11 @@ enum HideTimer {
         }
         for (g, n) in FaceExtras.removable { drop(n) { $0.tag == g } }
         drop("Bağlantı simgesi") { $0.kind == 5 && $0.type == Renderer.typeLink }
+        // dosya çok büyükse sayaç kadrandan çıkmasın: önce sonradan eklenen yazı ve simgeler çıkar
+        if slim > 4 {
+            for (g, n) in FaceExtras.removable where L.items.contains(where: { $0.tag == g }) { L.items.removeAll { $0.tag == g }; cut.append(n) }
+            if L.items.contains(where: { $0.kind == 5 && $0.type == Renderer.typeLink }) { L.items.removeAll { $0.kind == 5 && $0.type == Renderer.typeLink }; cut.append("Bağlantı simgesi") }
+        }
         let live = Renderer.bakeSet(L)
         // dakika cevapsız sayısının kanalını kullanır; ikisi birlikte olmaz
         guard count() <= 10, !L.items.contains(where: { $0.type == LiveText.typeMissed && $0.kind == 6 }) else { extra = count() - 10; L.items = before; cut = []; return false }
@@ -234,7 +240,7 @@ enum HideTimer {
         L = N
         return true
     }
-    /// Dosya büyükse sırayla: 1 küçük kart ve sade dağ, 2 %80 resmi çıkar, 3 yalnız "Sayaç" adı, 4-6 uyarılar azalır, 7 örtü konmaz
+    /// Dosya büyükse sırayla: 1 küçük kart ve sade dağ, 2 %80 resmi çıkar, 3 yalnız "Sayaç" adı, 4-6 uyarılar azalır, 7 hiç uyarı kalmaz, 8 örtü konmaz
     static var slim: Int { get { slotOf("slim") as? Int ?? 0 } set { put("slim", newValue == 0 ? nil : newValue) } }
     static var seen: ((Bool, Int, FaceImage) -> Void)?   // denetim: saate giden parçalar
     /// Son çizimde sayaca yer açmak için kadrandan kaç öğe kaldırılmalı
