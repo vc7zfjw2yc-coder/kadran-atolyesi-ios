@@ -21,7 +21,7 @@ enum HideTimer {
     /// Örtünün on resmi: önce semtler, sonra açık uyarılar, sonra sayaç adları, 9 bitti
     static var alerts: [StripAlert] { let a = basic; return way ? Array(a.prefix(5)) + [.yon] : a }
     /// Arabanın yönü bu çizimde var mı: yer ya da dosya darsa önce o çıkar, sayaç ve uyarılar kalır
-    static var way: Bool { !noWay && slim < 4 && Gallery.name(drawing ?? Model.shared.d.template) != StepFace.name }
+    static var way: Bool { !noWay && slim < 6 && Gallery.name(drawing ?? Model.shared.d.template) != StepFace.name }
     private static var noWay: Bool { get { slotOf("yonsuz") as? Bool ?? false } set { put("yonsuz", newValue ? true : nil) } }
     private static var basic: [StripAlert] {
         if Gallery.name(drawing ?? Model.shared.d.template) == StepFace.name { return [] }   // halka yalnız sayaç için
@@ -92,6 +92,10 @@ enum HideTimer {
     private static var s1: Int { Int(cx) + 8 }
     private static var top: Int { Int(cy) - 30 }
 
+    /// Uyarının zemini. Kenar yumuşatılmaz: siyah üstünde siyah olduğu için görünmüyor ama her resimde boşuna yer tutuyordu
+    private static func flat(_ c: CGContext) {
+        c.setShouldAntialias(false); Draw.dot(c, cx, cy, R - 14, R - 14, disc); c.setShouldAntialias(true)
+    }
     /// Sayının hanesine göre ok: 1 ileri, 2 sağ, 3 arka, 4 sol, 9 yaklaştın; ötekiler boş
     static func arrows(_ n: Int, _ col: UIColor) -> [Bitmap] {
         let none = Bitmap(n, n)
@@ -204,7 +208,7 @@ enum HideTimer {
             b.ctx.setFillColor(disc.cgColor)
             if k > list.count {   // uyarı
                 let a = extra[k - list.count - 1], t = look.on(a.tint), l = a.lines
-                Draw.dot(b.ctx, cx, cy, R - 14, R - 14, disc)
+                flat(b.ctx)
                 b.draw(Gallery.crop(down, spill), spill.minX, spill.minY)
                 if a == .yon {
                     // ok, "300 m içinde": yüzler hanesi ve ok canlı
@@ -244,7 +248,7 @@ enum HideTimer {
                 // saatin iki noktası yalnız sayaç açıkken çizilir: zeminde durunca uyarının ortasından görünüyordu (29.12.2026, saatte)
                 for y in [-10, 16] as [CGFloat] { Draw.dot(b.ctx, cx, cy + y, 2.8, 2.8, .white) }
             } else {
-                Draw.dot(b.ctx, cx, cy, R - 14, R - 14, disc)
+                flat(b.ctx)
                 b.draw(Gallery.crop(down, spill), spill.minX, spill.minY)
                 Gallery.symAny(b, ["checkmark"], 44, look.name(Draw.rgb(255, 150, 50)), cx: cx, cy: cy - 24)
                 Draw.text(b, "Bitti", UIFont.systemFont(ofSize: 42, weight: .semibold), cx, cy + 46, .white)
@@ -422,7 +426,8 @@ extension FaceCheck {
                 guard let y = Gallery.all.first(where: { $0.name == n })?.template else { continue }
                 var d = Design(); d.template = y; d.markText = "Topak Kıyak"
                 let L0 = Renderer.layout(d, photo: nil), st = LiveText.state(L0)
-                lines.append("GİZLİ|yonic|\(n)|bayt=\(Renderer.buildFile(d, photo: nil).count)|resim=\(FaceBuilder.lastImageCount)|\(Renderer.lastSqueeze)|düşen=\(Renderer.lastDropped)|\(st.slots)|\(st.names)")
+                lines.append("GİZLİ|yonic|\(n)|bayt=\(Renderer.buildFile(d, photo: nil).count)|resim=\(FaceBuilder.lastImageCount)|\(Renderer.lastSqueeze)|düşen=\(Renderer.lastDropped)|\(LiveText.state(Renderer.layout(d, photo: nil)).slots)|\(st.names)")
+                HideTimer.slim = 0
                 let at = HideTimer.cityMax + (st.slots.firstIndex(of: "yon") ?? 0)
                 for (k, v) in [(at, 31), (at, 32), (at, 19), (8, 12)] {
                     HideTimer.show = k; WayFinder.sample = v
