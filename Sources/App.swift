@@ -247,6 +247,7 @@ final class Model: ObservableObject {
         NotificationCenter.default.addObserver(forName: UIDevice.batteryLevelDidChangeNotification, object: nil, queue: .main) { [weak self] _ in self?.smartTick(); self?.telPilCheck() }
         NotificationCenter.default.addObserver(forName: UIDevice.batteryStateDidChangeNotification, object: nil, queue: .main) { [weak self] _ in self?.telPilCheck(); self?.newPlacesCheck() }
         MissedCalls.shared.start()
+        WayFinder.listen()
         if d.showTelPil { UIDevice.current.isBatteryMonitoringEnabled = true }
         if Smart.phoneBatOn { UIDevice.current.isBatteryMonitoringEnabled = true }
         // pil geçmişi için 15 dakikada bir sessizce oku

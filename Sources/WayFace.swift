@@ -102,10 +102,24 @@ final class WayFinder: NSObject, ObservableObject, CLLocationManagerDelegate {
     static var title: String { get { ud.string(forKey: "wayTitle") ?? "Arabam" } set { ud.set(newValue, forKey: "wayTitle") } }
     /// Arabanın yeri: buradaki kayıt ya da Araçlarım'dan gelen, hangisi yeniyse
     static var car: Place? {
+        pull()
         let a = ud.dictionary(forKey: "wayCar"), t = a?["t"] as? Date
         if let a = a, let t = t, let la = a["lat"] as? Double, let lo = a["lon"] as? Double, t >= (Car.at ?? .distantPast) { return Place(id: "araba", name: "Arabam", lat: la, lon: lo) }
         guard Car.at != nil, ud.object(forKey: "carLat") != nil else { return nil }
         return Place(id: "araba", name: "Arabam", lat: ud.double(forKey: "carLat"), lon: ud.double(forKey: "carLon"))
+    }
+    /// Araçlarım'ın kendiliğinden bıraktığı park yeri; yeniyse saklanır
+    static func pull() {
+        guard let p = ParkKopru.oku(), ud.string(forKey: "wayCarNo") != String(p.sayi) else { return }
+        ud.set(String(p.sayi), forKey: "wayCarNo")
+        ud.set(["t": Date(), "lat": p.lat, "lon": p.lon], forKey: "wayCar")
+        Model.keepLog("Arabanın yeri Araçlarım'dan alındı")
+    }
+    /// Araçlarım yer kaydedince haber gelir (uygulama arkada açıksa)
+    static func listen() {
+        pull()
+        CFNotificationCenterAddObserver(CFNotificationCenterGetDarwinNotifyCenter(), nil, { _, _, _, _, _ in DispatchQueue.main.async { WayFinder.pull() } }, ParkKopru.ad as CFString, nil, .deliverImmediately)
+        NotificationCenter.default.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { _ in pull() }
     }
     /// Araçlarım › Fatura Takip › Park: kadranatolyesi://yon?d=base64({t,lat,lon}). Yeri saklar, kadran saatteyse hemen başlar
     static func receive(_ url: URL) -> Bool {
@@ -241,7 +255,7 @@ struct WayPage: View {
                     Button(saving ? "Konum alınıyor…" : "Arabam burada") { saving = true; Task { let ok = await Car.park(); saving = false; note = ok ? "Arabanın yeri kaydedildi." : "Konum alınamadı, açık bir yerde yeniden dene." } }.disabled(saving)
                     ForEach(places) { p in line(p, "mappin.circle.fill") }.onDelete { i in places.remove(atOffsets: i); WayFinder.places = places }
                     if !note.isEmpty { Text(note).font(.footnote).foregroundColor(.orange) }
-                } header: { Text("Nereye") } footer: { Text("Kaydettiğin yeri silmek için sola kaydır.") }
+                } header: { Text("Nereye") } footer: { Text("Arabanın yeri Araçlarım'dan kendiliğinden gelir. Kaydettiğin yeri silmek için sola kaydır.") }
                 Section {
                     TextField("Adı, örneğin Ev", text: Binding(get: { name }, set: { name = String($0.prefix(14)) }))
                     Button(saving ? "Konum alınıyor…" : "Bulunduğum yeri kaydet") {
