@@ -367,7 +367,7 @@ struct GalleryView: View {
     let design: Design
     let choose: (Int) -> Void
     let custom: (() -> Void)?
-    @State private var group: GalleryGroup = CommandLine.arguments.contains("galeri") ? .all : !GalleryGroup.used.isEmpty ? .used : (UserDefaults.standard.array(forKey: "favs") as? [Int] ?? []).isEmpty ? .wx : .fav
+    @State private var group: GalleryGroup = CommandLine.arguments.contains("galeri") ? .all : (UserDefaults.standard.array(forKey: "favs") as? [Int] ?? []).isEmpty ? .wx : .fav
     @State private var subs: [String: String] = [:]
     @State private var query = ""
     @State private var order: GalleryGroup.Order = GalleryGroup.Order(rawValue: UserDefaults.standard.string(forKey: "galOrder") ?? "") ?? .new
