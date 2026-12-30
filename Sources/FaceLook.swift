@@ -5,7 +5,9 @@ import PhotosUI
 /// yerine sığacak boyda), siyah zemin çizimden sonra seçilen renge ya da fotoğrafa döner. Yönetici: Ali Kıyak
 struct Look1: Codable, Equatable {
     var font: Int? = nil, bg: Int? = nil, dim: Double? = nil, rev: Int? = nil
-    var empty: Bool { font == nil && bg == nil }
+    /// Siyahta kendi resmim: büyüklük, yer, renkli mi, kelebek
+    var zoom: Double? = nil, px: Double? = nil, py: Double? = nil, color: Bool? = nil, fly: Bool? = nil
+    var empty: Bool { font == nil && bg == nil && zoom == nil && px == nil && py == nil && color == nil && fly == nil }
 }
 
 enum FaceLook {
@@ -96,7 +98,7 @@ enum FaceLook {
     }
     static let enough = 0.4
     /// Zeminini kendi çizenler (siyahı boyamaya gerek yok)
-    static func own(_ name: String) -> Bool { [RainModular.name, TrioFace.ring, TrioFace.plain, MarkFace.name, BadgeFace.badge, BadgeFace.photo, DiceFace.name, DrawFace.name, DepthFace.name, MoonFace.name, ReadyFace.name].contains(name) }
+    static func own(_ name: String) -> Bool { [RainModular.name, TrioFace.ring, TrioFace.plain, MarkFace.name, BadgeFace.badge, BadgeFace.photo, DiceFace.name, DrawFace.name, DepthFace.name, MoonFace.name, ReadyFace.name, OwnPicFace.name].contains(name) }
     /// Kendi arka plan ayarı olanlar ya da zemini saatte kendiliğinden değişenler
     static func apart(_ t: Int) -> Bool {
         let n = Gallery.name(t) ?? ""
@@ -189,7 +191,8 @@ struct LookRows: View {
             if [BadgeFace.badge, BadgeFace.photo, DiceFace.name, DrawFace.name].contains(Gallery.name(m.d.template) ?? "") { NewFaceFields(m: m, accent: acc) }
             if Gallery.name(m.d.template) == NumFace.one { NumField(style: Binding(get: { NumFace.style(m.d.numStyle) }, set: { m.d.numStyle = $0 }), color: Binding(get: { m.d.numColor }, set: { m.d.numColor = $0 }), accent: acc) }
             if !wordless { AnyView(styleGrid) }
-            if !FaceLook.apart(m.d.template) { AnyView(grounds) }
+            if Gallery.name(m.d.template) == OwnPicFace.name { AnyView(ownPic) }
+            else if !FaceLook.apart(m.d.template) { AnyView(grounds) }
             if !m.d.look.empty {
                 Button { m.d.look = Look1() } label: { Label("Kadranı kendi haline döndür", systemImage: "arrow.uturn.backward").font(.system(size: 15, weight: .medium)) }.tint(acc).padding(.top, 2)
             }
@@ -213,6 +216,15 @@ struct LookRows: View {
             Text(FaceLook.styles[i]).font(.system(size: 14.5, weight: .medium)).lineLimit(1).minimumScaleFactor(0.65).padding(.horizontal, 4).frame(maxWidth: .infinity).frame(height: 42)
                 .background(RoundedRectangle(cornerRadius: 13).fill(on ? acc : Color.tone(0.16))).foregroundColor(on ? .white : .uiInk)
         }.buttonStyle(.plain)
+    }
+    private var ownPic: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Text("Resim").font(.system(size: 15, weight: .semibold)).padding(.top, 6)
+            PhotosPicker(selection: Binding(get: { pick }, set: { v in pick = v; load(v) }), matching: .images) {
+                Label("Resmini seç", systemImage: "photo").font(.system(size: 15, weight: .medium))
+            }.tint(acc)
+            OwnPicRows(m: m, acc: acc)
+        }
     }
     @ViewBuilder private var grounds: some View {
         Text("Arka plan").font(.system(size: 15, weight: .semibold)).padding(.top, 6)
@@ -256,7 +268,7 @@ struct LookRows: View {
         Task {
             if let data = try? await item.loadTransferable(type: Data.self), let im = UIImage(data: data), let jpg = im.downsized(maxSide: 1200).jpegData(compressionQuality: 0.9) {
                 try? jpg.write(to: FaceLook.url(t))
-                await MainActor.run { if m.d.template == t { var l = m.d.look; l.bg = FaceLook.photo; l.rev = (l.rev ?? 0) + 1; m.d.look = l } }
+                await MainActor.run { if m.d.template == t { var l = m.d.look; l.bg = FaceLook.photo; l.rev = (l.rev ?? 0) + 1; l.zoom = nil; l.px = nil; l.py = nil; m.d.look = l } }
             }
         }
     }

@@ -9,6 +9,15 @@ struct StatusCheck: Identifiable {
     let id: String, note: String, ok: Bool, fix: Fix, label: String
     init(_ id: String, _ ok: Bool, _ note: String, _ fix: Fix = .none, _ label: String = "") { self.id = id; self.ok = ok; self.note = note; self.fix = ok ? .none : fix; self.label = label }
 
+    /// Son bilinen bildirim izni; Ayarlar satırındaki sayı sayfadakiyle aynı olsun
+    static var known: Bool? { UserDefaults.standard.object(forKey: "statusNotices") as? Bool }
+    static func probe(_ done: @escaping (Bool) -> Void) {
+        UNUserNotificationCenter.current().getNotificationSettings { s in
+            let ok = s.authorizationStatus == .authorized || s.authorizationStatus == .provisional
+            DispatchQueue.main.async { UserDefaults.standard.set(ok, forKey: "statusNotices"); done(ok) }
+        }
+    }
+
     static func all(_ m: Model, notices: Bool?) -> [StatusCheck] {
         let ud = UserDefaults.standard, now = Date()
         func ago(_ d: Date) -> String {
@@ -47,10 +56,10 @@ struct StatusCheck: Identifiable {
 
 struct StatusPage: View {
     @ObservedObject var m: Model
-    @State private var notices: Bool?
+    @State private var notices: Bool? = StatusCheck.known
     @State private var goBackup = false
     private func check() {
-        UNUserNotificationCenter.current().getNotificationSettings { s in DispatchQueue.main.async { notices = s.authorizationStatus == .authorized || s.authorizationStatus == .provisional } }
+        StatusCheck.probe { notices = $0 }
     }
     private func fix(_ f: StatusCheck.Fix) {
         switch f {
