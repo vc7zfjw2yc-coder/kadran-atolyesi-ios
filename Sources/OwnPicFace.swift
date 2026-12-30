@@ -47,6 +47,15 @@ enum OwnPicFace {
                 g.restoreGState()
             }
         }
+        // nesne fotoğrafın yanında kesiliyorsa o kenar düz çizgi gibi durmasın
+        func side(_ x: CGFloat, _ to: CGFloat) {
+            guard let q = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: [UIColor(white: 0, alpha: 0).cgColor, UIColor(white: 0, alpha: 1).cgColor] as CFArray, locations: [0, 1]) else { return }
+            g.saveGState(); g.setBlendMode(.destinationIn)
+            g.drawLinearGradient(q, start: CGPoint(x: x, y: 0), end: CGPoint(x: to, y: 0), options: [.drawsBeforeStartLocation, .drawsAfterEndLocation])
+            g.restoreGState()
+        }
+        if cu != nil, box.minX < 0.02 { side(full.minX, full.minX + 46) }
+        if cu != nil, box.maxX > 0.98 { side(full.maxX, full.maxX - 46) }
         if k.color != true { gray(f) }
         // soldaki bilgilerin altında resim sönük kalsın ki rakamlar okunsun
         if let q = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: [UIColor(white: 0, alpha: 0.25).cgColor, UIColor(white: 0, alpha: 1).cgColor] as CFArray, locations: [0, 1]) {
@@ -60,11 +69,17 @@ enum OwnPicFace {
     private static func gray(_ b: Bitmap) {
         guard let d = b.ctx.data else { return }
         let n = b.w * b.h, p = d.bindMemory(to: UInt32.self, capacity: n)
-        let curve = (0...255).map { UInt32(pow(Double($0) / 255, 1.3) * 240) }
+        func lum(_ v: UInt32) -> Int { let a = v >> 24; return Int(min(255, ((((v >> 16) & 0xff) * 77 + ((v >> 8) & 0xff) * 150 + (v & 0xff) * 29) >> 8) * 255 / a)) }
+        // en parlak yerleri beyaza yakın olsun: loş çekilmiş resim ekranda sönük kalmasın
+        var many = [Int](repeating: 0, count: 256), all = 0
+        for i in 0..<n where p[i] >> 24 > 200 { many[lum(p[i])] += 1; all += 1 }
+        var hi = 255, sum = 0
+        while hi > 0 { sum += many[hi]; if sum * 50 > all { break }; hi -= 1 }
+        let gain = min(1.9, max(1, 240 / Double(max(1, hi))))
+        let curve = (0...255).map { UInt32(min(1, pow(min(1, Double($0) / 255 * gain), 1.2)) * 242) }
         for i in 0..<n where p[i] >> 24 > 0 {
             let v = p[i], a = v >> 24
-            let y = (((v >> 16) & 0xff) * 77 + ((v >> 8) & 0xff) * 150 + (v & 0xff) * 29) >> 8
-            let q = curve[Int(min(255, y * 255 / a))] * a / 255
+            let q = curve[lum(v)] * a / 255
             p[i] = a << 24 | q << 16 | q << 8 | q
         }
     }
