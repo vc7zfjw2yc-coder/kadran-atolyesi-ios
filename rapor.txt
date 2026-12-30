@@ -1,0 +1,5 @@
+BOYUT|uyari|pil|66888|4 öğe
+GIZLI|uyari|damga=false|öğe=13|var=false|resim=78|bayt=267277|düşen=|6/12/- 4/0/- 6/13/- 5/54/- 6/9/- 6/20/cevapsiz 5/181/- 6/21/sabit_konum 6/4/sabit_hava 4/0/sabit_hava 4/0/sabit_hava 5/248/havakisa 5/248/havakisa
+PARCA|false|68,51|[41, 42, 43, 44, 45, 46, 47, 48, 41, 41]
+GIZLI|uyari|damga=true|öğe=13|var=false|resim=78|bayt=267277|düşen=|6/12/- 4/0/- 6/13/- 5/54/- 6/9/- 6/20/cevapsiz 5/181/- 6/21/sabit_konum 6/4/sabit_hava 4/0/sabit_hava 4/0/sabit_hava 5/248/havakisa 5/248/havakisa
+PARCA|true|68,51|[41, 42, 43, 44, 45, 46, 47, 48, 41, 41]
