@@ -2,7 +2,7 @@ import SwiftUI
 import PhotosUI
 
 /// Her kadranın kendi yazı stili ve arka planı. Kadranların kodu değişmez: yazı tipi istenirken seçilen stil verilir (eskisinin
-/// yerine sığacak boyda), siyah zemin çizimden sonra seçilen renge ya da fotoğrafa döner. Design: Ali Kıyak
+/// yerine sığacak boyda), siyah zemin çizimden sonra seçilen renge ya da fotoğrafa döner. Yönetici: Ali Kıyak
 struct Look1: Codable, Equatable {
     var font: Int? = nil, bg: Int? = nil, dim: Double? = nil, rev: Int? = nil
     var empty: Bool { font == nil && bg == nil }

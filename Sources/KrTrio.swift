@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Hava çemberi, Aslan ve Sade siyah'ın yuvarlak Kr hali; Kr kadranlarında açılıp kapanan simgeler. Kr'nin dosyasında bağlantı ve
-/// kalori türü bilinmiyor, bu yüzden yoklar. Bir tür dosyada bir kez bulunur. Design: Ali Kıyak
+/// kalori türü bilinmiyor, bu yüzden yoklar. Bir tür dosyada bir kez bulunur. Yönetici: Ali Kıyak
 enum KrIcons {
     struct Kind { let key: String, name: String, icon: String, color: Color, types: [Int] }
     static let kinds: [Kind] = [

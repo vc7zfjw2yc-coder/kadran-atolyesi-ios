@@ -1,6 +1,6 @@
 import UIKit
 
-/// Hazır kadran şablonları: Modüler, Dev rakam, Halka, Minimal. Design: Ali Kıyak
+/// Hazır kadran şablonları: Modüler, Dev rakam, Halka, Minimal. Yönetici: Ali Kıyak
 enum Templates {
     static let W = FaceBuilder.W, H = FaceBuilder.H
     // Saatin 0-10 arası seviye gösterdiği göstergeler (orijinal kadranlardan)

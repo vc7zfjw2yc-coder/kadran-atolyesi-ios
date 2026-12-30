@@ -1,6 +1,6 @@
 import UIKit
 
-/// Tema galerisi, on altıncı paket: kullanıcının gönderdiği iki örnek kadranın Türkçe, °C uyarlaması. Design: Ali Kıyak
+/// Tema galerisi, on altıncı paket: kullanıcının gönderdiği iki örnek kadranın Türkçe, °C uyarlaması. Yönetici: Ali Kıyak
 /// Not: saat saniyeyi ve ÖÖ/ÖS'yi sayı olarak gösteremiyor (formatta yok), saat 24 saatlik; o köşe boş bırakılıp saat ortalandı.
 extension Gallery {
     static let extra15: [(String, String, Build)] = [

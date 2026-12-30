@@ -1,7 +1,7 @@
 import UIKit
 
 /// Tema galerisi, on dokuzuncu paket: kullanıcının gönderdiği iki modüler kadranın yerleşimiyle, Türkçe ve °C.
-/// Saatin ölçemediği bilgilerin (kat, mesafe, ayakta durma) yerine saatte olanlar kondu. Design: Ali Kıyak
+/// Saatin ölçemediği bilgilerin (kat, mesafe, ayakta durma) yerine saatte olanlar kondu. Yönetici: Ali Kıyak
 extension Gallery {
     static let extra19: [(String, String, Build)] = [
         ("Halkalar ve değerler", "Apple tarzı", { ringsAndStats($0) }),

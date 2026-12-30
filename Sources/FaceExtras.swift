@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// "Bu kadrana ekle": fotoğrafla birebir yapılan kadranlar ek kabul etmiyordu. Artık her kadranda bağlantı, pil, adım gibi simgeler
-/// tek tek açılır; seçim yalnız o kadranındır. Boş yere kendiliğinden yerleşir, önizlemede sürüklenir. Design: Ali Kıyak
+/// tek tek açılır; seçim yalnız o kadranındır. Boş yere kendiliğinden yerleşir, önizlemede sürüklenir. Yönetici: Ali Kıyak
 enum FaceExtras {
     struct Kind { let key: String, name: String, icon: String, color: Color, group: String }
     static let kinds: [Kind] = [

@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Kendi kadranın: zemin, ibreli/dijital saat, yazı ve şekil katmanları, öğe renkleri, kayıtlı kadranlar. Design: Ali Kıyak
+/// Kendi kadranın: zemin, ibreli/dijital saat, yazı ve şekil katmanları, öğe renkleri, kayıtlı kadranlar. Yönetici: Ali Kıyak
 
 struct Layer: Codable, Identifiable, Equatable {
     var id: Int

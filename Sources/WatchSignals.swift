@@ -2,7 +2,7 @@ import SwiftUI
 import UIKit
 
 /// Saatten kendiliğinden gelen sinyalleri yazar: saatin kendi sayacı başlayınca ya da bitince telefona haber veriyor mu?
-/// Yalnız dinler, saate bir şey göndermez. Design: Ali Kıyak
+/// Yalnız dinler, saate bir şey göndermez. Yönetici: Ali Kıyak
 final class WatchSignals: ObservableObject {
     static let shared = WatchSignals()
     struct Line: Identifiable { let id: Int; let at: Date; var text: String; var code = ""; var mark = false; var ours = false; var count = 1 }

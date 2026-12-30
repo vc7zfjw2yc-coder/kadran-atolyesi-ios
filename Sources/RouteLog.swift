@@ -1,7 +1,7 @@
 import SwiftUI
 import MapKit
 
-/// Konum geçmişi: harita/semt takibi açıkken gidilen yerler uygulamada kaydedilir (30 gün). Design: Ali Kıyak
+/// Konum geçmişi: harita/semt takibi açıkken gidilen yerler uygulamada kaydedilir (30 gün). Yönetici: Ali Kıyak
 struct RoutePoint: Codable { var t: Date; var lat: Double; var lon: Double }
 
 enum RouteLog {

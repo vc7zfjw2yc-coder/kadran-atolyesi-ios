@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Saatin bildirim merkezindeki hazır simgeleri bulma denemesi: aynı mesaj farklı uygulama numaralarıyla gider,
-/// saatte her numaranın yanında hangi simgenin çıktığına bakılır. Design: Ali Kıyak
+/// saatte her numaranın yanında hangi simgenin çıktığına bakılır. Yönetici: Ali Kıyak
 extension Model {
     func iconTour(_ codes: [UInt8], done: @escaping (Bool, String) -> Void) {
         guard let id = deviceId else { done(false, "Önce saati seç."); return }

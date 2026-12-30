@@ -7,7 +7,7 @@ import ActivityKit
 import UniformTypeIdentifiers
 import BackgroundTasks
 
-/// Kadran Atölyesi — Kieslect KS Pro için kendi kadranını tasarla ve gönder. Design: Ali Kıyak
+/// Kadran Atölyesi — Kieslect KS Pro için kendi kadranını tasarla ve gönder. Yönetici: Ali Kıyak
 @main
 struct KadranApp: App {
     init() {

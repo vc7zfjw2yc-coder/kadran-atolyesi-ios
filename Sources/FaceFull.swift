@@ -1,7 +1,7 @@
 import UIKit
 
 /// Tam denetim (-tam): bütün kadranlar geniş değerlerle (-12°, 5 haneli adım, uzun semt, cevapsız) çizilir.
-/// Öğe ve resim sayısı, dosya boyu, düşen / küçülen / taşan öğeler ve pikseli birbirine binen canlı öğeler yazılır. Design: Ali Kıyak
+/// Öğe ve resim sayısı, dosya boyu, düşen / küçülen / taşan öğeler ve pikseli birbirine binen canlı öğeler yazılır. Yönetici: Ali Kıyak
 extension FaceCheck {
     static func full(_ lines: inout [String], _ dir: URL) {
         let ud = UserDefaults.standard, dow = Templates.now().dow

@@ -1,7 +1,7 @@
 import SwiftUI
 import Charts
 
-/// Saatin pil geçmişi: her okumada (bağlantı, gönderim, otomatik yenileme) kaydedilir. Design: Ali Kıyak
+/// Saatin pil geçmişi: her okumada (bağlantı, gönderim, otomatik yenileme) kaydedilir. Yönetici: Ali Kıyak
 struct BatterySample: Codable, Identifiable {
     var t: Date
     var v: Int

@@ -4,7 +4,7 @@ import SwiftUI
 import UserNotifications
 
 /// Egzersiz kaydı: telefon konumuyla süre, mesafe, tempo ve rota. Saatte Telefonu bul'a basınca da başlar ve durur.
-/// Design: Ali Kıyak
+/// Yönetici: Ali Kıyak
 struct Workout: Codable, Identifiable, Equatable {
     struct Point: Codable, Equatable { var lat: Double, lon: Double }
     var id = UUID().uuidString

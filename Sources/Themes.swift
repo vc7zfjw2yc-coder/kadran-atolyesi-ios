@@ -1,6 +1,6 @@
 import UIKit
 
-/// Hazır temalar: Kutup ışıkları, Gün batımı, Mermer, Kozmos. Arka planlar hesapla çizilir (resim dosyası yok). Design: Ali Kıyak
+/// Hazır temalar: Kutup ışıkları, Gün batımı, Mermer, Kozmos. Arka planlar hesapla çizilir (resim dosyası yok). Yönetici: Ali Kıyak
 enum Themes {
     static let W = FaceBuilder.W, H = FaceBuilder.H
     static let names = ["Kutup ışıkları", "Gün batımı", "Mermer", "Kozmos"]

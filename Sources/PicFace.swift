@@ -2,7 +2,7 @@ import UIKit
 
 /// Resimli kadranlar: Pamuk (Ali'nin kendi çizgi filmi "Pamuk ve Arkadaşları"), çay bardağı, büyüyen ağaç, akvaryum, gezegen saati,
 /// tek ibreli saat, plak çalar, kedi saati. Çizimler Resources/Cizim içinde hazır durur; saat, tarih, hava ve pil canlıdır.
-/// Saat çok büyük canlı resimleri açamadığı için büyük resimler parçalara bölünür. Design: Ali Kıyak
+/// Saat çok büyük canlı resimleri açamadığı için büyük resimler parçalara bölünür. Yönetici: Ali Kıyak
 enum PicFace {
     static let pamuk = "Pamuk hava", friends = "Pamuk ve Arkadaşları", tea = "Çay bardağı", tree = "Büyüyen ağaç", tank = "Akvaryum"
     static let planet = "Gezegen saati", single = "Tek ibreli saat", record = "Plak çalar", cat = "Kedi saati", car = "Araba kartı"

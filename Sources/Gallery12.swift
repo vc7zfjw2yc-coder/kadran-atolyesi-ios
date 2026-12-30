@@ -1,6 +1,6 @@
 import UIKit
 
-/// Tema galerisi, on ikinci paket: markalara zengin, renkli kadranlar (KS Pro dikdörtgen ekranı). Design: Ali Kıyak
+/// Tema galerisi, on ikinci paket: markalara zengin, renkli kadranlar (KS Pro dikdörtgen ekranı). Yönetici: Ali Kıyak
 extension Gallery {
     static let extra11: [(String, String, Build)] = [
         ("Yıldızlı gece", "Huawei tarzı", { hwNight($0) }),

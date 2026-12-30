@@ -1,7 +1,7 @@
 import UIKit
 
 /// Tema galerisi, yirmi birinci paket: Ks Pro kadran önerilerinden Modüler (2), Klasik analog (3), Hava odaklı (5),
-/// Aktivite halkaları (7) ve Fotoğraf + saat (10). Design: Ali Kıyak
+/// Aktivite halkaları (7) ve Fotoğraf + saat (10). Yönetici: Ali Kıyak
 extension Gallery {
     static let extra21: [(String, String, Build)] = [
         ("Modüler kutular", "Dijital", { modularBoxes($0) }),

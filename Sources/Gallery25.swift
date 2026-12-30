@@ -1,6 +1,6 @@
 import UIKit
 
-/// Tema galerisi, yirmi beşinci paket: öneri 103, 104, 109, 142, 151. Design: Ali Kıyak
+/// Tema galerisi, yirmi beşinci paket: öneri 103, 104, 109, 142, 151. Yönetici: Ali Kıyak
 extension Gallery {
     static let extra25: [(String, String, Build)] = [
         ("Dakika çizgileri", "Dijital", { minuteBars($0) }),

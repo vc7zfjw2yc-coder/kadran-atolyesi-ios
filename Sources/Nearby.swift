@@ -2,7 +2,7 @@ import CoreLocation
 import Foundation
 
 /// Çevredeki semt ve ilçe adları: kadrana önceden konur ki oraya gidince kadran yüklenmesin.
-/// iPhone'un adres servisi sık sorguya izin vermediği için yavaş yavaş sorulur, sonuç saklanır. Design: Ali Kıyak
+/// iPhone'un adres servisi sık sorguya izin vermediği için yavaş yavaş sorulur, sonuç saklanır. Yönetici: Ali Kıyak
 enum Nearby {
     private static var ud: UserDefaults { .standard }
     private static var running = false

@@ -1,7 +1,7 @@
 import UIKit
 
 /// Tema galerisi, on sekizinci paket: kullanıcının gönderdiği üç hava kadranının yerleşimiyle, Türkçe ve °C.
-/// Saatlik tahmin, nem, rüzgâr, en yüksek/en düşük kadran gönderilirken çizilir (30 dakikada bir yenilenir). Design: Ali Kıyak
+/// Saatlik tahmin, nem, rüzgâr, en yüksek/en düşük kadran gönderilirken çizilir (30 dakikada bir yenilenir). Yönetici: Ali Kıyak
 extension Gallery {
     static let extra18: [(String, String, Build)] = [
         ("Analog ve saatlik yağış", "Apple tarzı", { analogHourlyRain($0) }),

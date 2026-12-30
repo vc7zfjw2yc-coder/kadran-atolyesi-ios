@@ -3,7 +3,7 @@ import UIKit
 
 /// "Hava durumunu arka planda canlı tut": düşük hassasiyetli sürekli konum ile uygulama arka planda çalışmaya devam eder,
 /// böylece iOS'un ne zaman izin vereceğini beklemeden 30 dakikada bir saate hava gönderilir. Pil biraz daha harcar.
-/// Design: Ali Kıyak
+/// Yönetici: Ali Kıyak
 final class KeepAwake: NSObject, CLLocationManagerDelegate {
     static let shared = KeepAwake()
     private let lm = CLLocationManager()

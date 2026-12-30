@@ -1,6 +1,6 @@
 import UIKit
 
-/// Tema galerisi, altıncı paket: akıllı saat tarzı kadranlar (ikinci set). Her biri en fazla ~15 parça. Design: Ali Kıyak
+/// Tema galerisi, altıncı paket: akıllı saat tarzı kadranlar (ikinci set). Her biri en fazla ~15 parça. Yönetici: Ali Kıyak
 extension Gallery {
     static let extra5: [(String, String, Build)] = [
         ("İnfograf", "Apple tarzı", { apInfograph($0) }),

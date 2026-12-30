@@ -1,6 +1,6 @@
 import UIKit
 
-/// Tema galerisi: kategorilere ayrılmış hazır kadranlar (eski şablonlar + yeni temalar). Design: Ali Kıyak
+/// Tema galerisi: kategorilere ayrılmış hazır kadranlar (eski şablonlar + yeni temalar). Yönetici: Ali Kıyak
 enum Gallery {
     static let W = FaceBuilder.W, H = FaceBuilder.H, CX = FaceBuilder.W / 2, CY = FaceBuilder.H / 2
 

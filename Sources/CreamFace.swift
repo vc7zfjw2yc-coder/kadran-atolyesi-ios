@@ -2,7 +2,7 @@ import UIKit
 
 /// Krem hava: Ali'nin gönderdiği fotoğrafın aynısı. Krem zemin, solda tarih ve üç halka, sağda gri saat, altta üç satır hava.
 /// Fotoğraftan fazlası: semt, en altta dijital saat ve havanın güncellendiği saat (kendisi istedi).
-/// Design: Ali Kıyak
+/// Yönetici: Ali Kıyak
 enum CreamFace {
     static let name = "Krem hava"
     private static func rgb(_ r: CGFloat, _ g: CGFloat, _ b: CGFloat) -> UIColor { UIColor(red: r / 255, green: g / 255, blue: b / 255, alpha: 1) }

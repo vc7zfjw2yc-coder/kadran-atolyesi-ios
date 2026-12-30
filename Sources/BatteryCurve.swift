@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Pilin her %10'u kaç saat gidiyor. Saatin pil ölçümü düzgün inmiyor (Ali: 60'tan sonra birden 45'e düşüyor, sonra yavaşlıyor);
-/// son 30 günün okumalarından harita çıkar, kalan süre buna göre hesaplanır. Design: Ali Kıyak
+/// son 30 günün okumalarından harita çıkar, kalan süre buna göre hesaplanır. Yönetici: Ali Kıyak
 enum BatteryCurve {
     struct Band: Identifiable { let id: Int; let points: Double, hours: Double
         /// id: aralığın üstü (100, 90 … 10)

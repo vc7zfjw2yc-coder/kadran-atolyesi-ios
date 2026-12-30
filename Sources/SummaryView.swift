@@ -1,7 +1,7 @@
 import Charts
 import SwiftUI
 
-/// Bir günün toplamı. Ham ölçümler 30-60 gün sonra silinir, bunlar kalır: ay ve yıl özeti buradan çıkar. Design: Ali Kıyak
+/// Bir günün toplamı. Ham ölçümler 30-60 gün sonra silinir, bunlar kalır: ay ve yıl özeti buradan çıkar. Yönetici: Ali Kıyak
 struct DayRec: Codable, Equatable {
     var day: Date
     var steps = 0, km = 0.0, kcal = 0.0, mins = 0.0

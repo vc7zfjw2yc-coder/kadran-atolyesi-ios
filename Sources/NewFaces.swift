@@ -1,7 +1,7 @@
 import SwiftUI
 import UIKit
 
-/// Rozet, Resim ve yazı, Zar: 29.12.2026'da gösterilen önizlemelerin birebir hali. Design: Ali Kıyak
+/// Rozet, Resim ve yazı, Zar: 29.12.2026'da gösterilen önizlemelerin birebir hali. Yönetici: Ali Kıyak
 enum BadgeFace {
     static let badge = "Rozet", photo = "Resim ve yazı"
     static let top = "GÜLÜMSEMEYİ UNUTMA", bottom = "ALİ KIYAK", word = "Yazın burada"
@@ -92,7 +92,7 @@ enum BadgeFace {
 }
 
 /// Zar telefonda atılır, saat yalnız gösterir. İki zar canlı "cevapsız" sayısının iki hanesi, toplam yazısı semt sırasıdır:
-/// hava paketiyle gider, kadran yeniden yüklenmez. Design: Ali Kıyak
+/// hava paketiyle gider, kadran yeniden yüklenmez. Yönetici: Ali Kıyak
 enum DiceFace {
     static let name = "Zar", tag = "zar"
     private static var ud: UserDefaults { .standard }
@@ -255,7 +255,7 @@ extension UIWindow {
     }
 }
 
-/// Sallayınca sayı: telefon sallanınca (ya da düğmeyle) saatteki sayı yüklenmeden değişir. Design: Ali Kıyak
+/// Sallayınca sayı: telefon sallanınca (ya da düğmeyle) saatteki sayı yüklenmeden değişir. Yönetici: Ali Kıyak
 enum DrawFace {
     static let name = "Sayı", tag = "sayi"
     private static var ud: UserDefaults { .standard }

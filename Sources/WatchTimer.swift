@@ -2,7 +2,7 @@ import AppIntents
 import Foundation
 
 /// Siri / Kestirmeler: saate sayaç kur. Başlarken ve bitince saate mesaj gider, telefonun bildirimi de yedek kalır.
-/// Design: Ali Kıyak
+/// Yönetici: Ali Kıyak
 struct WatchTimerIntent: AppIntent {
     static var title: LocalizedStringResource = "Saate sayaç kur"
     static var description = IntentDescription("Sayaç başlatır. Saate bitiş saati yazılır, süre dolunca saate \"Süre doldu\" gelir.")

@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Saatin kendi alarmları. KIE OS kaydından (27.12.2026 23:22): 9c 70 [0] sayı, [3] liste, [4] boş numara; 9c 71 yaz (0 ekle, 1 değiştir).
-/// Silme komutu kayıtta yok: alarm kapatılır, yeri sonra yeniden kullanılır. Design: Ali Kıyak
+/// Silme komutu kayıtta yok: alarm kapatılır, yeri sonra yeniden kullanılır. Yönetici: Ali Kıyak
 struct WatchAlarm: Identifiable, Equatable {
     var number = 0, kind: UInt8 = 4
     var name = "Alarm", hour = 7, minute = 0, on = true

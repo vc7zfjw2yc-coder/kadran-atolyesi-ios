@@ -3,7 +3,7 @@ import UserNotifications
 
 /// Uygulamanın kendi uyarıları (yağmur, saatin pili, sabah özeti) önce doğrudan saate gönderilir. iPhone'un bildirim paylaşımı bazen
 /// saate ulaşmıyordu. Telefon bildirimi 100 saniye sonraya kurulur, saate gidince iptal edilir: iki kez gelmez, gidemezse yine haber verir.
-/// Design: Ali Kıyak
+/// Yönetici: Ali Kıyak
 enum WatchDirect {
     struct Plan: Codable { var id: String, title: String, body: String, at: Date }
     static let ids: Set<String> = ["yagmur", "saat-pil", "sabah", "deprem", "dinlenme"], late = 100.0

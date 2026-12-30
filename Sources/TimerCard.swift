@@ -3,7 +3,7 @@ import SwiftUI
 import UIKit
 import WidgetKit
 
-/// Çalışan sayacı kilit ekranı kartına ve ana ekran widget'ına yansıtır. Design: Ali Kıyak
+/// Çalışan sayacı kilit ekranı kartına ve ana ekran widget'ına yansıtır. Yönetici: Ali Kıyak
 enum TimerCard {
     private static var ud: UserDefaults { .standard }
     static var on: Bool { get { ud.object(forKey: "timCard") as? Bool ?? true } set { ud.set(newValue, forKey: "timCard"); last = ""; sync() } }

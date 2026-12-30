@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Sağlık: KIE OS'taki Aktivite sayfası gibi. Turuncu üst bölüm (adım göstergesi, hedef, kalori/km/dakika),
-/// altında Nabız, Uyku, SpO2 ve Stres kartları. Uyku kartı ayrıntılı uyku sayfasını açar. Design: Ali Kıyak
+/// altında Nabız, Uyku, SpO2 ve Stres kartları. Uyku kartı ayrıntılı uyku sayfasını açar. Yönetici: Ali Kıyak
 enum HealthUI {
     // Üst bölüm turuncu, her kart kendi renginde
     static let orange = Color(red: 0.93, green: 0.42, blue: 0.04)      // ana vurgu

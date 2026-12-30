@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Ali'nin gönderdiği siyah, kırmızı çizgili ibreli kadran (28.12.2026). Yazısını Ali seçer; arkadaki desen yazının ilk harfidir.
-/// Kr ve QCY halleri aşağıda. Design: Ali Kıyak
+/// Kr ve QCY halleri aşağıda. Yönetici: Ali Kıyak
 enum MarkFace {
     static let name = "Yazılı analog"
     static let first = "toprak", limit = 24

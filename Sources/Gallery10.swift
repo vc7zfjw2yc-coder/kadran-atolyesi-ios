@@ -1,6 +1,6 @@
 import UIKit
 
-/// Tema galerisi, onuncu paket: Huawei tarzı ve Samsung tarzı kadranlar (kendi çizimimiz, birebir kopya değil). Design: Ali Kıyak
+/// Tema galerisi, onuncu paket: Huawei tarzı ve Samsung tarzı kadranlar (kendi çizimimiz, birebir kopya değil). Yönetici: Ali Kıyak
 extension Gallery {
     static let extra9: [(String, String, Build)] = [
         ("GT klasik", "Huawei tarzı", { hwClassic($0) }),

@@ -3,7 +3,7 @@ import SwiftUI
 import UIKit
 
 /// Yön bul: Ali'nin gönderdiği görseldeki düzen. Üstte hedefin adı ve saat, ortada ok, altta mesafe. Kadran bir kez gönderilir;
-/// okun resmini (tür 21) ve mesafeyi (tür 20, onar metre) küçük paket değiştirir, yükleme olmaz. Design: Ali Kıyak
+/// okun resmini (tür 21) ve mesafeyi (tür 20, onar metre) küçük paket değiştirir, yükleme olmaz. Yönetici: Ali Kıyak
 enum WayFace {
     static let name = "Yön bul", tag = "yon"
     /// 0 bekliyor, 1…8 yön (ileriden saat yönünde), 9 yaklaştın

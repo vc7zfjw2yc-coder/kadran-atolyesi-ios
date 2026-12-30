@@ -2,7 +2,7 @@ import Foundation
 
 /// Araçlarım › Vardiya Takvimi'nden gelen vardiya: "⌚ Saate" düğmesi
 /// kadranatolyesi://vardiya?d=<base64 JSON> açar. JSON: {"g": {"2026-12-15": "Gece", ...}, "fm": ["2026-12-18", ...]}
-/// Design: Ali Kıyak
+/// Yönetici: Ali Kıyak
 enum ShiftSync {
     static let key = "vrdData"
 

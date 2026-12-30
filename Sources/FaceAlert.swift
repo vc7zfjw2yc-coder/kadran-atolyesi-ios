@@ -2,7 +2,7 @@ import SwiftUI
 import UserNotifications
 
 /// "Pil sabaha yetmez" uyarısı ekranı kaplasın: saate kısa süreliğine sade bir uyarı kadranı yüklenir, saat titrer,
-/// süre dolunca (ya da şarja takılınca) seçili kadran kendiliğinden geri gelir. Design: Ali Kıyak
+/// süre dolunca (ya da şarja takılınca) seçili kadran kendiliğinden geri gelir. Yönetici: Ali Kıyak
 enum FaceAlert {
     private static var ud: UserDefaults { .standard }
     static var on: Bool { ud.object(forKey: "sBatFull") as? Bool ?? true }
@@ -253,7 +253,7 @@ final class FaceAlertThumbs: ObservableObject {
     }
 }
 
-/// Uyarı ekranı: örnek, yazı stili, başlık rengi, süre ve deneme. Design: Ali Kıyak
+/// Uyarı ekranı: örnek, yazı stili, başlık rengi, süre ve deneme. Yönetici: Ali Kıyak
 struct FaceAlertView: View {
     @AppStorage("sBatFull") private var full = true
     @AppStorage("sBatFullMin") private var minutes = 5

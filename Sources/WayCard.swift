@@ -3,7 +3,7 @@ import CoreLocation
 import UIKit
 import WidgetKit
 
-/// Arabanın yönünü telefondaki kart ve widget'a yansıtır. Design: Ali Kıyak
+/// Arabanın yönünü telefondaki kart ve widget'a yansıtır. Yönetici: Ali Kıyak
 enum WayCard {
     private static var ud: UserDefaults { .standard }
     private static var last = "", lastHome = "", homeAt = Date.distantPast, lastDir = -1, cardAt = Date.distantPast, closed = Set<String>()

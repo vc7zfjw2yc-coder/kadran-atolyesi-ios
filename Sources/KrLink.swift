@@ -4,7 +4,7 @@ import CoreBluetooth
 /// Kr'ye kadran gönderir. Sıra, GloryFit'in Kr'ye gönderdiği komutların aynısıdır (25.12.2026 günlüğü):
 /// saat ayarı A3 → 26 01 (ekran bilgisi) → A2 (pil) → 26 02 (başla) → 27 + parça no + veri (her 4 KB'ta 26 03 04 beklenir) → 26 03 00 (bitir).
 /// Yalnız 55FF ve 56FF servisleri kullanılır. KS Pro'nun bağlantısına (Uploader) dokunmaz.
-/// Design: Ali Kıyak
+/// Yönetici: Ali Kıyak
 final class KrLink: NSObject, ObservableObject, CBCentralManagerDelegate, CBPeripheralDelegate {
     /// Tek bağlantı: Kr sayfası ve kendiliğinden hava gönderimi aynısını kullanır
     static let shared = KrLink(.kr)

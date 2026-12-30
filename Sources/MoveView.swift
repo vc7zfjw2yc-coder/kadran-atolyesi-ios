@@ -1,7 +1,7 @@
 import Charts
 import SwiftUI
 
-/// Aktif zaman: adım, mesafe, kalori ve dakika; gün saat saat, hafta ve ay gün gün. Design: Ali Kıyak
+/// Aktif zaman: adım, mesafe, kalori ve dakika; gün saat saat, hafta ve ay gün gün. Yönetici: Ali Kıyak
 struct MoveView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var span = 0

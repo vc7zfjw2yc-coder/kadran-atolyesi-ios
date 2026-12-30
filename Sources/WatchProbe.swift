@@ -2,7 +2,7 @@ import SwiftUI
 import CoreBluetooth
 
 /// Başka bir saati tanır: servislerini listeler, yalnız sürüm (A1), pil (A2) ve kadran ekranı bilgisini (26 01) sorar.
-/// Kadran, saat ayarı ya da hava göndermez. KS Pro ve Kr bağlantısından ayrıdır. Design: Ali Kıyak
+/// Kadran, saat ayarı ya da hava göndermez. KS Pro ve Kr bağlantısından ayrıdır. Yönetici: Ali Kıyak
 final class WatchProbe: NSObject, ObservableObject, CBCentralManagerDelegate, CBPeripheralDelegate {
     struct Found: Identifiable, Equatable { let id: UUID; let name: String }
     @Published var found: [Found] = []

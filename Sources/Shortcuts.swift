@@ -1,7 +1,7 @@
 import AppIntents
 import Foundation
 
-/// Kestirmeler: "Saat pilini öğren" (son okunan yüzdeyi döndürür ve söyler). Design: Ali Kıyak
+/// Kestirmeler: "Saat pilini öğren" (son okunan yüzdeyi döndürür ve söyler). Yönetici: Ali Kıyak
 struct WatchBatteryIntent: AppIntent {
     static var title: LocalizedStringResource = "Saat pilini öğren"
     static var description = IntentDescription("Kieslect saatin son okunan pil yüzdesini söyler. Sayı olarak da döner; otomasyonlarda kullanılabilir.")

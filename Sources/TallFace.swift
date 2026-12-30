@@ -3,7 +3,7 @@ import PhotosUI
 
 /// Ali'nin gönderdiği iki resim: gün batımı (saat dağın arkasında) ve uzun rakamlar (altta üç fotoğraf).
 /// Yazı stili ve uzun rakamların yüksekliği uygulamadan seçilir; rakamlar yalnız dikeyde uzar, çizgi kalınlığı değişmez.
-/// Design: Ali Kıyak
+/// Yönetici: Ali Kıyak
 enum TallFace {
     static let sunset = "Gün batımı köyü", tall = "Uzun rakam"
     static let list = [sunset, tall]

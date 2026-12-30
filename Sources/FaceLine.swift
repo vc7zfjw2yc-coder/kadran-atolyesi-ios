@@ -4,7 +4,7 @@ import SwiftUI
 import UIKit
 
 /// Kadrandaki ortak satır ("Hava güncellendi"nin yeri). Öncelik: cevapsız arama, Kestirmeler'den gelen yazı, arabanın yeri.
-/// Hiçbiri yoksa hava yazısı görünür. Design: Ali Kıyak
+/// Hiçbiri yoksa hava yazısı görünür. Yönetici: Ali Kıyak
 enum FaceLine {
     private static var ud: UserDefaults { .standard }
 

@@ -3,7 +3,7 @@ import SwiftUI
 import UserNotifications
 
 /// Yakındaki depremler: AFAD'ın açık listesi birkaç dakikada bir okunur, seçilen büyüklük ve uzaklıktaysa saate ve telefona haber verilir.
-/// Erken uyarı değildir: deprem olduktan ve AFAD yayımladıktan sonra gelir. Design: Ali Kıyak
+/// Erken uyarı değildir: deprem olduktan ve AFAD yayımladıktan sonra gelir. Yönetici: Ali Kıyak
 struct Quake: Codable, Identifiable, Equatable {
     var id: String, place: String, lat: Double, lon: Double, mag: Double, at: Date
 }

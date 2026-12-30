@@ -1,6 +1,6 @@
 import UIKit
 
-/// Yüklemesiz sayacın küçük hâli: kadranın en boş yerinde "12:41 Çay" şeridi. Kapalıyken yerinde kadranın kendi resmi görünür. Design: Ali Kıyak
+/// Yüklemesiz sayacın küçük hâli: kadranın en boş yerinde "12:41 Çay" şeridi. Kapalıyken yerinde kadranın kendi resmi görünür. Yönetici: Ali Kıyak
 enum HideStrip {
     static var room: Int { HideTimer.way ? 10 : 11 }
     /// Şerit büyük (1,5 kat) ya da eski boyunda: büyük sığmazsa küçüğü konur

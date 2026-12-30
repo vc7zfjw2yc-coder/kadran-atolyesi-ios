@@ -1,6 +1,6 @@
 import UIKit
 
-/// Tema galerisi, beşinci paket: akıllı saat tarzı kadranlar (modüler, aktivite halkaları, karışık rakamlar …). Design: Ali Kıyak
+/// Tema galerisi, beşinci paket: akıllı saat tarzı kadranlar (modüler, aktivite halkaları, karışık rakamlar …). Yönetici: Ali Kıyak
 extension Gallery {
     static let extra4: [(String, String, Build)] = [
         ("Modüler", "Apple tarzı", { apModular($0) }),

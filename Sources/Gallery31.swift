@@ -1,7 +1,7 @@
 import UIKit
 
 /// Tema galerisi, otuz birinci paket: "Yeni Apple tarzı 6" bölümü. Kullanıcının gönderdiği iki İnfograf Modüler fotoğrafı
-/// birebir düzenle (yazı SF). Design: Ali Kıyak
+/// birebir düzenle (yazı SF). Yönetici: Ali Kıyak
 extension Gallery {
     static let catNewApple6 = "Yeni Apple tarzı 6"
 

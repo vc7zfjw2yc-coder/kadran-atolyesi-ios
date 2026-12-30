@@ -2,7 +2,7 @@ import SwiftUI
 import Charts
 
 /// Hava geçmişi (gün gün) ve işlem kayıtları (ay ay dosya). İkisi de süresiz kalır; yalnız uygulama silinirse gider.
-/// Design: Ali Kıyak
+/// Yönetici: Ali Kıyak
 enum WxHistory {
     struct Day: Codable, Identifiable {
         var d: String            // 2026-12-27

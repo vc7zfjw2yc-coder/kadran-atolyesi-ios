@@ -1,7 +1,7 @@
 import Foundation
 
 /// Saatteki egzersizi telefondan açar, saniyeyi gönderir, nabız ve kaloriyi alır, bitirir.
-/// KIE OS kaydından (27.12.2026 22:56): 6e 71 başlat/bitir/güncelle, saatten e4 71 canlı veri. Design: Ali Kıyak
+/// KIE OS kaydından (27.12.2026 22:56): 6e 71 başlat/bitir/güncelle, saatten e4 71 canlı veri. Yönetici: Ali Kıyak
 enum WatchSport {
     private static var ud: UserDefaults { .standard }
     static var wanted: Bool { ud.object(forKey: "egzWatch") as? Bool ?? true }

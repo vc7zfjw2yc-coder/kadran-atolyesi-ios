@@ -3,7 +3,7 @@ import SwiftUI
 import UserNotifications
 
 /// Dinlenme nabzı: günün en düşük çeyrek ölçümlerinin ortalaması. Üç gün üst üste her zamankinden yüksekse bir kez haber verir. Teşhis değildir.
-/// Design: Ali Kıyak
+/// Yönetici: Ali Kıyak
 enum RestHeart {
     private static var ud: UserDefaults { .standard }
     static let need = 7, rise = 5

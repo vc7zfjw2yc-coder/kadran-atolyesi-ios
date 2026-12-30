@@ -2,7 +2,7 @@ import UIKit
 
 /// Sade gökyüzü kadranları: Hava ekranı'nın gökyüzü, derecesi, durum yazısı ve en düşük / en yükseği durur; tahmin kartları yoktur,
 /// yerlerinde büyük saat, tarih ve "Hava güncellendi" satırı vardır. "Sade gökyüzü" gerçek havaya ve saate göre değişir,
-/// "Sade: ..." kadranlarının gökyüzü sabittir. Design: Ali Kıyak
+/// "Sade: ..." kadranlarının gökyüzü sabittir. Yönetici: Ali Kıyak
 extension Gallery {
     static let catSade = "Sade gökyüzü"
 

@@ -2,7 +2,7 @@ import SwiftUI
 import UserNotifications
 
 /// Sayaçlarım: adı, süresi, simgesi ve rengi kullanıcıya ait sayaçlar. Her biri ayrı başlar, ayrı biter.
-/// Saatteki ekran Coach'un geçici kadranıdır; Pomodoro ya da koşu saatteyse sayaçlar yine sürer, bitince saat titrer. Design: Ali Kıyak
+/// Saatteki ekran Coach'un geçici kadranıdır; Pomodoro ya da koşu saatteyse sayaçlar yine sürer, bitince saat titrer. Yönetici: Ali Kıyak
 struct MyTimer: Codable, Identifiable, Equatable {
     var id = UUID().uuidString
     var name = "", minutes = 10, icon = 0, color = 0

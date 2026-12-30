@@ -1,7 +1,7 @@
 import UIKit
 
 /// Tema galerisi, on yedinci paket: kullanıcının gönderdiği iki örnekten fikir alınmış özgün kadranlar
-/// (birebir kopya değil: kendi renkleri, yerleşimi ve ayrıntıları). Design: Ali Kıyak
+/// (birebir kopya değil: kendi renkleri, yerleşimi ve ayrıntıları). Yönetici: Ali Kıyak
 extension Gallery {
     static let extra17: [(String, String, Build)] = [
         ("Hava kartı ve halkalar", "Huawei tarzı", { weatherCardRings($0) }),

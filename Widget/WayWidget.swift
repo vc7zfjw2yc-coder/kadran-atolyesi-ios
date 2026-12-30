@@ -2,7 +2,7 @@ import ActivityKit
 import SwiftUI
 import WidgetKit
 
-/// Arabam: park yerine yön gösteren widget ve kilit ekranı kartı. Design: Ali Kıyak
+/// Arabam: park yerine yön gösteren widget ve kilit ekranı kartı. Yönetici: Ali Kıyak
 struct WayEntry: TimelineEntry { let date: Date; let state: WayCardState }
 
 struct WayProvider: TimelineProvider {

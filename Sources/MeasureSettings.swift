@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Sağlık kartının içindeki ayarlar: ölçümü aç/kapat, sıklık ve nabız uyarısı. Değişen ayar hemen saate gider. Design: Ali Kıyak
+/// Sağlık kartının içindeki ayarlar: ölçümü aç/kapat, sıklık ve nabız uyarısı. Değişen ayar hemen saate gider. Yönetici: Ali Kıyak
 struct MeasureSettings: View {
     let kind: MeasureView.Kind
     @StateObject private var p = WatchPrefs()

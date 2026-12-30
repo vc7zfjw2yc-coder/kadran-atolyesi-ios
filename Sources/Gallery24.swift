@@ -1,7 +1,7 @@
 import UIKit
 
 /// Tema galerisi, yirmi dördüncü paket: "Hava saatli" bölümü (öneri 85–96). Hepsinde canlı hava, semt ve
-/// havanın güncellendiği saat (↻ 19:10) var. Design: Ali Kıyak
+/// havanın güncellendiği saat (↻ 19:10) var. Yönetici: Ali Kıyak
 extension Gallery {
     static let catWxTime = "Hava saatli"
 

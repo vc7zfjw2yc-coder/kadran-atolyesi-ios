@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Yüklemesiz sayaç ve uyarılar hangi kadrana sığıyor. Liste bütün kadranlar çizilerek çıkarıldı (FaceCheck.strips, 30.12.2026),
-/// kadranın ilk hâline göredir: sonradan eklenen simge ve yazılar yeri daraltabilir. Design: Ali Kıyak
+/// kadranın ilk hâline göredir: sonradan eklenen simge ve yazılar yeri daraltabilir. Yönetici: Ali Kıyak
 enum FaceFit {
     static let yes = "Yüklemesiz", no = "Yüklemeli"
     /// Galeri filtresi: kadranın altında yazan satırlarla aynı adlar
@@ -79,7 +79,7 @@ struct FaceFitLine: View {
     }
 }
 
-/// Bir kadranda sayacın, araba okunun ve havanın saate nasıl geldiği; kısa cümlelerle. Design: Ali Kıyak
+/// Bir kadranda sayacın, araba okunun ve havanın saate nasıl geldiği; kısa cümlelerle. Yönetici: Ali Kıyak
 struct FaceInfoSheet: View {
     let face: Gallery.T
     let features: [FaceFeature]

@@ -2,7 +2,7 @@ import SwiftUI
 import UIKit
 
 /// Tema galerisinin bölümleri: 8 düğme ve altlarındaki küçük bölümler. Bütün hava kadranları "Hava"da toplanır.
-/// Kadranların şablon numaraları ve kategorileri değişmez, yalnız galerideki yerleri değişir. Design: Ali Kıyak
+/// Kadranların şablon numaraları ve kategorileri değişmez, yalnız galerideki yerleri değişir. Yönetici: Ali Kıyak
 enum GalleryGroup: String, CaseIterable, Identifiable {
     case new = "Yeni kadranlar", all = "Tüm kadranlar", fav = "Favoriler", wx = "Hava", apple = "Apple", digital = "Dijital"
     case analog = "Analog", sport = "Spor", brand = "Markalar", other = "Diğer"

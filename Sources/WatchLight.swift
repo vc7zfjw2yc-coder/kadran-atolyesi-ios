@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Saatin ekran parlaklığı günün saatine göre kendiliğinden değişir (07 71, kadran yüklenmez). Design: Ali Kıyak
+/// Saatin ekran parlaklığı günün saatine göre kendiliğinden değişir (07 71, kadran yüklenmez). Yönetici: Ali Kıyak
 enum WatchLight {
     private static var ud: UserDefaults { .standard }
     static var on: Bool { ud.bool(forKey: "lightAuto") }

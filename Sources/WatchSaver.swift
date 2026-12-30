@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Saatin pili azalınca parlaklık düşer, ölçümler seyrekleşir; pil dolunca eski ayarlar geri yazılır. Design: Ali Kıyak
+/// Saatin pili azalınca parlaklık düşer, ölçümler seyrekleşir; pil dolunca eski ayarlar geri yazılır. Yönetici: Ali Kıyak
 enum WatchSaver {
     struct Old: Codable, Equatable { var light: Int?, every: Int?, stress: Bool?, oxygen: Bool? }
     private static var ud: UserDefaults { .standard }

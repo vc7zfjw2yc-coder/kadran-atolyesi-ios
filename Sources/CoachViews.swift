@@ -1,7 +1,7 @@
 import PhotosUI
 import SwiftUI
 
-/// Pomodoro, Koşu programı ve Yapay zekâ kadranı sayfaları. Design: Ali Kıyak
+/// Pomodoro, Koşu programı ve Yapay zekâ kadranı sayfaları. Yönetici: Ali Kıyak
 enum ExtraPage: String, Identifiable { case pomodoro, run, ai, timers, workout; var id: String { rawValue } }
 
 struct ExtraPageView: View {

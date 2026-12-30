@@ -1,7 +1,7 @@
 import SwiftUI
 import UIKit
 
-/// Uygulamanın rengi: 0 telefona uyar, 1 aydınlık, 2 karanlık. Saatteki kadranı etkilemez. Design: Ali Kıyak
+/// Uygulamanın rengi: 0 telefona uyar, 1 aydınlık, 2 karanlık. Saatteki kadranı etkilemez. Yönetici: Ali Kıyak
 enum Look {
     static let key = "look"
     static let names = ["Otomatik", "Aydınlık", "Karanlık"]

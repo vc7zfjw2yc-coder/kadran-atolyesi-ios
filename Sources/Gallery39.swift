@@ -2,7 +2,7 @@ import UIKit
 
 /// Gökyüzü hava 4: gökyüzü, uygulama açılmadan değişir. Bütün gökyüzleri kadranın içinde önceden durur; arka planda giden
 /// küçük hava paketindeki tek basamaklı sayı (tür 21, öteki kadranlarda semt adını seçen kanal) hangisinin görüneceğini seçer.
-/// Hava yazısı ve simgesi de aynı sayıya bağlıdır. Karşılığında semt adı bu kadranda sabittir. Design: Ali Kıyak
+/// Hava yazısı ve simgesi de aynı sayıya bağlıdır. Karşılığında semt adı bu kadranda sabittir. Yönetici: Ali Kıyak
 enum LiveSky {
     static let faceName = "Gökyüzü hava 4"
     static let tag = "sabit_gok", overlayTag = "sabit_gokust"

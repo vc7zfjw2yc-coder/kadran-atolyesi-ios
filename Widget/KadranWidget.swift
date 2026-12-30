@@ -3,7 +3,7 @@ import AppIntents
 import SwiftUI
 import CoreLocation
 
-/// Kadran Atölyesi widget'ı: ana ekranda ve kilit ekranında anlık hava durumu. Design: Ali Kıyak
+/// Kadran Atölyesi widget'ı: ana ekranda ve kilit ekranında anlık hava durumu. Yönetici: Ali Kıyak
 struct WxDay { let name: String; let code: Int; let lo: Int; let hi: Int }
 
 struct WxEntry: TimelineEntry {

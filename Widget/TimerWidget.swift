@@ -3,7 +3,7 @@ import AppIntents
 import SwiftUI
 import WidgetKit
 
-/// Yemek sayacı: ana ekran widget'ı ve kilit ekranı kartı. Design: Ali Kıyak
+/// Yemek sayacı: ana ekran widget'ı ve kilit ekranı kartı. Yönetici: Ali Kıyak
 struct TimerEntry: TimelineEntry { let date: Date; let state: TimerCardState }
 
 struct TimerProvider: TimelineProvider {

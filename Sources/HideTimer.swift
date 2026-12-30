@@ -5,7 +5,7 @@ import UIKit
 /// Yüklemesiz geri sayım (Ali'nin isteği, 28.12.2026): sayaç, kadranın alt bölümünün altında gizli durur. Üstünü iki parça örter;
 /// parçaların resmini tür 21 sayısı seçer (semt adını seçen sayı), dakikayı tür 20 gösterir, saniyeyi saat kendi sayar.
 /// Başlatınca, her dakikada ve bitince yalnız küçük hava paketi gider, "Yükseltiliyor" çıkmaz. Gece dağı'nda saatte denendi (29.12.2026).
-/// Öbür kadranlarda sayaç en boş yere küçük bir şerit olarak konur (HideStrip). Design: Ali Kıyak
+/// Öbür kadranlarda sayaç en boş yere küçük bir şerit olarak konur (HideStrip). Yönetici: Ali Kıyak
 enum HideTimer {
     static let tag = "sabit_sayac", cityMax = 2, over = 9
     private static var ud: UserDefaults { .standard }

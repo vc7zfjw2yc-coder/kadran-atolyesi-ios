@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Saatteki sporların numarasını bulma: numara saatte açılır, kullanıcı ekranda gördüğü adı seçer. Bir kez yapılır. Design: Ali Kıyak
+/// Saatteki sporların numarasını bulma: numara saatte açılır, kullanıcı ekranda gördüğü adı seçer. Bir kez yapılır. Yönetici: Ali Kıyak
 final class SportFinder: ObservableObject {
     static let shared = SportFinder()
     enum Step { case idle, sending, shown, silent }

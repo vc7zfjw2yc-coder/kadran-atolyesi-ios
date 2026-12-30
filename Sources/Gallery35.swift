@@ -4,7 +4,7 @@ import CoreImage
 /// "Hava tarzı" sayfası: iPhone Hava uygulamasının ekranı gibi kadran. Gökyüzü havaya göre değişir
 /// (gündüz güneşli, gündüz parçalı bulutlu, gece, gece bulutlu, akşam alacakaranlığı); üstte saat, cevapsız arama
 /// ve içinde yüzdesi yazan pil; ortada konum, büyük derece, durum, en düşük / en yüksek; altta 6 saatlik ve
-/// 3 günlük tahmin kartları. Design: Ali Kıyak
+/// 3 günlük tahmin kartları. Yönetici: Ali Kıyak
 extension Gallery {
     static let catHava = "Hava tarzı"
 

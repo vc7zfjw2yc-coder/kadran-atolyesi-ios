@@ -1,6 +1,6 @@
 import UIKit
 
-/// Tema galerisi, üçüncü paket: daha işlenmiş analog ve canlı hava temaları. Design: Ali Kıyak
+/// Tema galerisi, üçüncü paket: daha işlenmiş analog ve canlı hava temaları. Yönetici: Ali Kıyak
 extension Gallery {
     static let extra2: [(String, String, Build)] = [
         ("Kronograf", "Analog", { chrono($0) }),

@@ -2,7 +2,7 @@ import SwiftUI
 import UserNotifications
 import UniformTypeIdentifiers
 
-// MARK: - Döviz ve altın (kadranda). Design: Ali Kıyak
+// MARK: - Döviz ve altın (kadranda). Yönetici: Ali Kıyak
 
 enum FX {
     static var stale: Bool {

@@ -4,7 +4,7 @@ import UserNotifications
 import AppIntents
 import PhotosUI
 
-// MARK: - Sağlık kayıtları (saatten okunan adım ve uyku verileri). Design: Ali Kıyak
+// MARK: - Sağlık kayıtları (saatten okunan adım ve uyku verileri). Yönetici: Ali Kıyak
 
 /// Saatin hareket kaydı. Kalori, metre ve dakika 27.12.2026 kaydıyla KIE OS ekranından doğrulandı (55 adım, 29 m, 1 dk, 10 kcal)
 struct StepRec: Codable, Identifiable {

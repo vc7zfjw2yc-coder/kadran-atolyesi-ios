@@ -2,7 +2,7 @@ import UIKit
 
 /// Liquid Glass ailesinin öbür kadranları (Ali'nin numaralarla seçtikleri). Hepsinde havanın güncellendiği saat vardır.
 /// 1. parti: 3 saatlik, 4 analog, 7 ızgara, 9 yan panel.
-/// Design: Ali Kıyak
+/// Yönetici: Ali Kıyak
 extension Glass {
     static let family: [(name: String, dark: Bool, make: (Design, Bool) -> Renderer.Layout)] = [
         ("Liquid Glass saatlik", true, { hourly($0, $1) }),

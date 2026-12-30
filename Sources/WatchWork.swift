@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Uygulamanın saate yaptırdığı işler: hangi saatte pilin neden çok düştüğünü anlamak için saklanır (8 gün).
-/// Yalnız kayıt tutar, gönderimi etkilemez. Design: Ali Kıyak
+/// Yalnız kayıt tutar, gönderimi etkilemez. Yönetici: Ali Kıyak
 enum WatchWork {
     enum Kind: Int { case face = 0, weather, notice, health, other, lost }
     struct Event { let t: Date; let k: Kind }

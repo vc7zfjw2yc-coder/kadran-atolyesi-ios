@@ -1,6 +1,6 @@
 import UIKit
 
-/// Tema galerisi, dokuzuncu paket: Apple tarzı (Ay takvimi, Rüzgâr pusulası, Ultra mavi). Design: Ali Kıyak
+/// Tema galerisi, dokuzuncu paket: Apple tarzı (Ay takvimi, Rüzgâr pusulası, Ultra mavi). Yönetici: Ali Kıyak
 extension Gallery {
     static let extra8: [(String, String, Build)] = [
         ("Ay takvimi", "Apple tarzı", { apMoonWeek($0) }),

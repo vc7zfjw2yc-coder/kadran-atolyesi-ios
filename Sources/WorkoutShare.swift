@@ -1,7 +1,7 @@
 import MapKit
 import SwiftUI
 
-/// Egzersiz kaydını resim yapıp paylaşma: haritalı ya da haritasız. Design: Ali Kıyak
+/// Egzersiz kaydını resim yapıp paylaşma: haritalı ya da haritasız. Yönetici: Ali Kıyak
 enum WorkoutCard {
     static let W: CGFloat = 1080, mapH: CGFloat = 760
     static func stats(_ w: Workout) -> [(String, String)] {

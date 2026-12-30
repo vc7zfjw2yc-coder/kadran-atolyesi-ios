@@ -1,7 +1,7 @@
 import UIKit
 
 /// Tema galerisi, yirmi ikinci paket: sağlık kadranları (öneri 43–48). Canlı: nabız, günün en yüksek / en düşük nabzı, stres.
-/// Numaralar saatte "Veri bulucu" ile bulundu (N18 en yüksek nabız, N19 en düşük nabız, N26 stres). Design: Ali Kıyak
+/// Numaralar saatte "Veri bulucu" ile bulundu (N18 en yüksek nabız, N19 en düşük nabız, N26 stres). Yönetici: Ali Kıyak
 extension Gallery {
     static let typeHeartMax = 18, typeHeartMin = 19, typeStress = 26
 

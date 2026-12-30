@@ -1,7 +1,7 @@
 import UIKit
 
 /// Gece saati: siyah zemin, tek renk, büyük saat ve dakika; solda pil halkası. Ali'nin gönderdiği şarjdaki saat görünüşü.
-/// Hiçbir bilgi zemine çizili değildir, hava değişince yükleme gerekmez. Design: Ali Kıyak
+/// Hiçbir bilgi zemine çizili değildir, hava değişince yükleme gerekmez. Yönetici: Ali Kıyak
 enum NightClock {
     static let green = "Gece saati yeşil", red = "Gece saati kırmızı"
     static let names: Set<String> = [green, red]
@@ -64,7 +64,7 @@ enum NightClock {
 }
 
 /// Gece başka kadran: seçilen saatte gece kadranına geçer, sabah önceki kadrana döner.
-/// Yalnız geçiş anında değiştirir; arada elle seçilen kadrana dokunmaz. Design: Ali Kıyak
+/// Yalnız geçiş anında değiştirir; arada elle seçilen kadrana dokunmaz. Yönetici: Ali Kıyak
 enum AutoFace {
     private static var ud: UserDefaults { .standard }
     /// Gündüz seçimi: gece başlamadan önce hangi kadran varsa ona dön

@@ -4,7 +4,7 @@ import SwiftUI
 /// Saat saniyeyi ve dakikayı canlı sayı olarak verir; rakam resimleri ters dizilince geri sayar. Bitiş 10 saniyenin katında olmalı:
 /// saniyenin onları ve birleri tek tek ters çevrilir. Kalan dakika saatin dakikası değişmeden, araya düşen bir saniyede azalır:
 /// bu yüzden iki dakika rakamı satır satır iç içe durur (çift satırlar biri, tek satırlar öbürü), saniyenin onları birini örter.
-/// Dakikanın onlar basamağını telefon küçük paketle seçer (10 dakikada bir). Eski ekranlar durur, hangisinin geleceğini kullanıcı seçer. Design: Ali Kıyak
+/// Dakikanın onlar basamağını telefon küçük paketle seçer (10 dakikada bir). Eski ekranlar durur, hangisinin geleceğini kullanıcı seçer. Yönetici: Ali Kıyak
 enum CountFace {
     /// 10 değerin sonuncusu "bitti" ekranı: en çok 89 dakika
     static let most = 89

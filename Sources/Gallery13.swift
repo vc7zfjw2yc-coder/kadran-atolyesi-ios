@@ -1,6 +1,6 @@
 import UIKit
 
-/// Tema galerisi, on üçüncü paket. Design: Ali Kıyak
+/// Tema galerisi, on üçüncü paket. Yönetici: Ali Kıyak
 extension Gallery {
     static let extra12: [(String, String, Build)] = [
         ("Gökkuşağı çentik", "Analog", { rainbowTicks($0) }),

@@ -2,7 +2,7 @@ import UIKit
 import CoreText
 
 /// Liquid Glass ailesinin 2.–5. partisi (Ali'nin seçtiği numaralar): 8 10 12 13 · 15 17 18 21 · 24 26 32 33 · 37 38 39 40 · 19 (deneme).
-/// Design: Ali Kıyak
+/// Yönetici: Ali Kıyak
 extension Glass {
     static let family2: [(name: String, dark: Bool, make: (Design, Bool) -> Renderer.Layout)] = [
         ("Liquid Glass pil halkası", true, { batteryRing($0, $1) }),
