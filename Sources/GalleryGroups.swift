@@ -364,6 +364,7 @@ struct GalleryView: View {
     @State private var filter = ""
     @State private var favs: [Int] = UserDefaults.standard.array(forKey: "favs") as? [Int] ?? []
     @State private var hoursFor: Gallery.T? = nil
+    @State private var infoFor: Gallery.T? = nil
     @StateObject private var cache = ThumbCache()
     private let accent = Color(red: 0.48, green: 0.36, blue: 1)
     private let box = Color.tone(0.16)
@@ -394,7 +395,6 @@ struct GalleryView: View {
                 if text.isEmpty {
                     groupGrid
                     if !group.subs.isEmpty { subRow }
-                    if group == .wx { legend }
                     if group == .all { orderRow }
                 }
                 ScrollView {
@@ -417,6 +417,7 @@ struct GalleryView: View {
             .navigationTitle("Tema galerisi")
             .navigationBarTitleDisplayMode(.inline)
         }
+        .sheet(item: $infoFor) { t in FaceInfoSheet(face: t, features: cache.features[t.template] ?? [], choose: choose) }
         .sheet(item: $hoursFor) { t in
             SkyHoursView(face: t, design: design, features: cache.features[t.template] ?? [], choose: choose)
         }
@@ -537,19 +538,6 @@ struct GalleryView: View {
         }
     }
 
-    private var legend: some View {
-        VStack(alignment: .leading, spacing: 7) {
-            HStack {
-                FeatureLine(f: FaceFeature(kind: .live, text: "Uygulamayı açmadan değişir"))
-                Spacer(minLength: 6)
-                FeatureLine(f: FaceFeature(kind: .load, text: "Kadran yüklenince değişir"))
-            }
-            Text("Kısa yükleme: değişiklik için kadran saate kendiliğinden bir kez yeniden yüklenir. Uygulamayı açman gerekmez, saatte kısa süre \"Yükseltiliyor\" yazar.")
-                .font(.footnote).foregroundColor(Color.tone(0.55)).fixedSize(horizontal: false, vertical: true)
-        }
-        .padding(.horizontal, 16)
-    }
-
     /// Liquid Glass sekmesinde ortak ön ad yazılmaz, yoksa kadranın asıl adı kesiliyor
     private func shortName(_ n: String) -> String {
         let pre = "Liquid Glass "
@@ -585,20 +573,17 @@ struct GalleryView: View {
                 .buttonStyle(.plain)
             }
             .padding(.leading, 4)
-            FaceFitLine(fits: FaceFit.fits(t.template), template: t.template)
-            if isWx {
+            FaceFitLine(template: t.template) { infoFor = t }
+            if isWx, SkyHours.kind(t.name) != nil {
                 VStack(alignment: .leading, spacing: 4) {
-                    ForEach(cache.features[t.template] ?? []) { FeatureLine(f: $0) }
-                    if SkyHours.kind(t.name) != nil {
-                        Button { hoursFor = t } label: {
-                            HStack(spacing: 3) {
-                                Text("Saatleri gör").font(.system(size: 13.5, weight: .semibold))
-                                Image(systemName: "chevron.right").font(.system(size: 10, weight: .bold))
-                            }
-                            .foregroundColor(Color.dyn(UIColor(red: 0.68, green: 0.6, blue: 1, alpha: 1), UIColor(red: 0.4, green: 0.27, blue: 0.95, alpha: 1))).padding(.vertical, 5).contentShape(Rectangle())
+                    Button { hoursFor = t } label: {
+                        HStack(spacing: 3) {
+                            Text("Saatleri gör").font(.system(size: 13.5, weight: .semibold))
+                            Image(systemName: "chevron.right").font(.system(size: 10, weight: .bold))
                         }
-                        .buttonStyle(.plain)
+                        .foregroundColor(Color.dyn(UIColor(red: 0.68, green: 0.6, blue: 1, alpha: 1), UIColor(red: 0.4, green: 0.27, blue: 0.95, alpha: 1))).padding(.vertical, 5).contentShape(Rectangle())
                     }
+                    .buttonStyle(.plain)
                 }
                 .padding(.leading, 4)
             }

@@ -59,35 +59,68 @@ enum FaceFit {
     static func fitsWithTemp(_ t: Int) -> Bool? { HideTimer.apart(t) ? nil : tempFits.contains(t) ? true : tempTight.contains(t) ? false : nil }
 }
 
+/// Galeride kadranın altındaki tek satır. Dokununca açıklaması açılır: altta çok yazı olunca karışıyordu (Ali, 30.12.2026)
 struct FaceFitLine: View {
-    let fits: Bool
-    var template: Int? = nil
+    let template: Int
+    let open: () -> Void
     var body: some View {
-        VStack(alignment: .leading, spacing: 3) {
-            row(fits ? "checkmark" : "xmark", fits ? "Yüklemesiz" : "Yüklemeli", fits ? Color.okText : Color.tone(0.6))
-            if fits { dot(template.map { FaceFit.arrow($0) } ?? false ? "Sayaç ve araba oku" : "Yalnız sayaç", Color.okText) }
-            if let t = template {
-                if FaceFit.hasTemp(t) {
-                    dot("Derece kendiliğinden", Color(red: 0.19, green: 0.82, blue: 0.35))
-                } else if let f = FaceFit.fitsWithTemp(t) {
-                    dot(f ? "Derece eklersen de sığar" : "Derece eklersen sığmaz", Color.tone(0.35))
-                }
+        let fits = FaceFit.fits(template), arrow = FaceFit.arrow(template)
+        Button(action: open) {
+            HStack(spacing: 5) {
+                Image(systemName: fits ? "checkmark" : "arrow.up").font(.system(size: 11, weight: .bold)).frame(width: 15)
+                Text(arrow ? "Yüklemesiz" : fits ? "Yalnız sayaç yüklemesiz" : "Yüklemeli").font(.system(size: 13)).lineLimit(1).minimumScaleFactor(0.75)
+                Image(systemName: "info.circle").font(.system(size: 12)).foregroundColor(Color.tone(0.5))
+                Spacer(minLength: 0)
+            }
+            .foregroundColor(fits ? Color.okText : Color.tone(0.6))
+            .padding(.leading, 4).padding(.vertical, 4).contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+/// Bir kadranda sayacın, araba okunun ve havanın saate nasıl geldiği; kısa cümlelerle. Design: Ali Kıyak
+struct FaceInfoSheet: View {
+    let face: Gallery.T
+    let features: [FaceFeature]
+    let choose: (Int) -> Void
+    @Environment(\.dismiss) private var dismiss
+    private func row(_ icon: String, _ title: String, _ text: String, _ good: Bool) -> some View {
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: icon).font(.system(size: 18)).foregroundColor(good ? Color.okText : .orange).frame(width: 28)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(title).font(.system(size: 16, weight: .semibold))
+                Text(text).font(.system(size: 15)).foregroundColor(Color.tone(0.7)).fixedSize(horizontal: false, vertical: true)
             }
         }
-        .padding(.leading, 4)
+        .padding(.vertical, 4)
     }
-    private func row(_ icon: String, _ text: String, _ color: Color) -> some View {
-        HStack(spacing: 5) {
-            Image(systemName: icon).font(.system(size: 11, weight: .bold)).frame(width: 15)
-            Text(text).font(.system(size: 13)).lineLimit(1).minimumScaleFactor(0.8)
+    var body: some View {
+        let t = face.template, fits = FaceFit.fits(t), arrow = FaceFit.arrow(t)
+        NavigationView {
+            Form {
+                Section {
+                    row("timer", "Yemek, Mola, Çay", fits ? "Hemen saate gelir. Yükleme olmaz." : "Saate gelir ama başlarken ve bitince yükleme olur.", fits)
+                    row("car.fill", "Araba oku", arrow ? "Hemen saate gelir. Yükleme olmaz." : "Saate gelir ama başlarken ve bitince yükleme olur.", arrow)
+                } header: { Text("Bu kadranda") }
+                if FaceFit.hasTemp(t) || !features.isEmpty || fits && FaceFit.fitsWithTemp(t) != nil {
+                    Section {
+                        if FaceFit.hasTemp(t) { FeatureLine(f: FaceFeature(kind: .live, text: "Derece kendiliğinden")) }
+                        else if fits, let f = FaceFit.fitsWithTemp(t) { FeatureLine(f: FaceFeature(kind: f ? .live : .load, text: f ? "Derece eklersen de yüklemesiz kalır" : "Derece eklersen yüklemeli olur")) }
+                        ForEach(features.filter { !(FaceFit.hasTemp(t) && $0.text == "Derece kendiliğinden") }) { FeatureLine(f: $0) }
+                    } header: { Text("Kadrandaki bilgiler") } footer: {
+                        Text("Yeşil: uygulamayı açmadan değişir. Turuncu: kadranı yeniden gönderince değişir." + (features.contains { $0.text.contains("kısa yükleme") } ? " Kısa yükleme: kadran kendiliğinden bir kez yeniden yüklenir, uygulamayı açman gerekmez." : ""))
+                    }
+                }
+                Section {
+                    Text("Yüklemesiz: kadranı saate bir kez gönderirsin, sonra sayaç kadranın içinde hemen açılır.")
+                    Text("Yüklemeli: saatte kısa süre \"Yükseltiliyor\" yazar, bitince kadranın geri gelir. Telefon saatin yanında olmalı.")
+                } header: { Text("Ne demek") }
+                Section { Button("Bu kadranı seç") { dismiss(); choose(t) }.frame(maxWidth: .infinity) }
+            }
+            .navigationTitle(face.name).navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .navigationBarTrailing) { Button("Kapat") { dismiss() } } }
         }
-        .foregroundColor(color)
-    }
-    private func dot(_ text: String, _ color: Color) -> some View {
-        HStack(spacing: 5) {
-            Circle().fill(color).frame(width: 8, height: 8).frame(width: 15)
-            Text(text).font(.system(size: 13)).lineLimit(1).minimumScaleFactor(0.8)
-        }
-        .foregroundColor(Color.tone(0.6))
+        .navigationViewStyle(.stack)
     }
 }
