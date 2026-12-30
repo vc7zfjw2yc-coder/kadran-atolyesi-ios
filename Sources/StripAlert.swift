@@ -6,9 +6,10 @@ import UserNotifications
 /// Aynı anda bir tanesi görünür; öncelik sırası listedeki sıradır. Sayaç çalışıyorsa önce sayaç görünür. Yönetici: Ali Kıyak
 enum StripAlert: String, CaseIterable, Identifiable {
     /// yagis: yağmur uyarısının %80 üstü resmi. Listede ayrı görünmez, yağmurla birlikte açılır
+    /// vardiya: çıkışa kalan saat; vardk: son 99 dakikada kalan dakika (yer varsa). En sonda durur, öbür uyarılar önüne geçer
     /// yon: arabanın yönü (Yön bul). Tek resim; oku ve uzaklığı canlı sayının iki hanesi gösterir (zar gibi). Listede görünmez
-    case pil, ilac, takvim, cevapsiz, yagiyor, yagis, yagmur, telefon, su, yon
-    static var listed: [StripAlert] { allCases.filter { $0 != .yagis && $0 != .yagiyor && $0 != .yon } }
+    case pil, ilac, takvim, cevapsiz, yagiyor, yagis, yagmur, telefon, su, vardk, vardiya, yon
+    static var listed: [StripAlert] { allCases.filter { $0 != .yagis && $0 != .yagiyor && $0 != .yon && $0 != .vardk } }
     /// Kadrana konan resmin adı. Yağmurun resmi değişti (29.12.2026): eski resmi taşıyan kadranda yeni sayı görünmesin
     var key: String { self == .yagmur ? "yagmur60" : self == .yagis ? "yagmur80" : rawValue }
     var id: String { rawValue }
@@ -23,6 +24,7 @@ enum StripAlert: String, CaseIterable, Identifiable {
         case .yagmur, .yagis, .yagiyor: return "Yağmur ve kar"
         case .telefon: return "Telefonun pili"
         case .su: return "Su ve hareket"
+        case .vardiya, .vardk: return "Vardiya sayacı"
         case .yon: return "Arabanın yönü"
         }
     }
@@ -35,6 +37,7 @@ enum StripAlert: String, CaseIterable, Identifiable {
         case .yagmur, .yagis, .yagiyor: return "Şu an yağıyorsa bunu yazar. 3 saat içinde yağış ihtimali %60'ı geçerse beklenen saati yazar, o saat gelince kalkar. Gece 00-06 arası çıkmaz."
         case .telefon: return "Telefonun pili azalınca ya da şarjı dolunca."
         case .su: return "09:00-21:00 arası su içme aralığında ve uzun oturunca 10 dakika durur."
+        case .vardiya, .vardk: return "Vardiya sürerken çıkışa kalan süre. Saatleri Ayarlar › Widget ve modlar'da yazılır. O sırada semt yerine ilçe görünür."
         case .yon: return ""
         }
     }
@@ -47,13 +50,14 @@ enum StripAlert: String, CaseIterable, Identifiable {
         case .yagmur, .yagis, .yagiyor: return ["umbrella.fill"]
         case .telefon: return ["iphone"]
         case .su: return ["drop.fill"]
+        case .vardiya, .vardk: return ["briefcase.fill"]
         case .yon: return ["car.fill"]
         }
     }
     var tint: UIColor {
         switch self {
         case .pil, .cevapsiz: return Draw.rgb(255, 96, 86)
-        case .ilac: return Draw.rgb(255, 170, 70)
+        case .ilac, .vardiya, .vardk: return Draw.rgb(255, 170, 70)
         case .takvim: return Draw.rgb(176, 152, 255)
         case .yagmur, .yagis, .yagiyor, .su: return Draw.rgb(96, 170, 255)
         case .telefon: return Draw.rgb(90, 210, 130)
@@ -75,6 +79,8 @@ enum StripAlert: String, CaseIterable, Identifiable {
         case .yagiyor: return ("Şu an", "yağıyor")
         case .telefon: return ("yüzde", "telefon")
         case .su: return ("Kalk, yürü", "su iç")
+        case .vardiya: return ("saat", "çıkışa")
+        case .vardk: return ("dakika", "çıkışa")
         case .yon: return ("m", "içinde")
         }
     }
@@ -162,7 +168,7 @@ enum StripAlert: String, CaseIterable, Identifiable {
     }
     func value(_ now: Date = Date()) -> Int? {
         let ud = UserDefaults.standard, m = StripAlert.minute(now)
-        if ud.string(forKey: "stripTest") == rawValue, now < ud.object(forKey: "stripTestTo") as? Date ?? .distantPast { return self == .cevapsiz ? 2 : self == .yagmur ? (m / 60 + 2) % 24 : self == .telefon ? 34 : self == .takvim ? 30 : self == .pil ? FaceAlert.level : 0 }
+        if ud.string(forKey: "stripTest") == rawValue, now < ud.object(forKey: "stripTestTo") as? Date ?? .distantPast { return self == .vardiya ? 3 : self == .vardk ? nil : self == .cevapsiz ? 2 : self == .yagmur ? (m / 60 + 2) % 24 : self == .telefon ? 34 : self == .takvim ? 30 : self == .pil ? FaceAlert.level : 0 }
         switch self {
         case .yon: return WayFinder.packed
         case .pil: return FaceAlert.liveValue > 0 || StripAlert.nearlyEmpty ? FaceAlert.level : nil
@@ -177,6 +183,9 @@ enum StripAlert: String, CaseIterable, Identifiable {
             guard v >= 0 else { return nil }
             if d.batteryState == .full || d.batteryState == .charging { return v >= 100 ? 99 : nil }
             return v <= Smart.phoneBatLevel ? max(1, v) : nil
+        case .vardk: return ShiftClock.left(now).flatMap { $0 <= 99 ? $0 : nil }
+        // yalnız saat resmi sığdıysa son saat de "1 saat" yazar
+        case .vardiya: return ShiftClock.left(now).map { max(1, min(99, $0 / 60)) }
         case .su:
             if let at = ud.object(forKey: "stripMoveAt") as? Date, now.timeIntervalSince(at) < 600 { return 0 }
             let every = max(30, Smart.waterEvery)

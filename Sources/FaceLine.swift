@@ -57,6 +57,7 @@ enum FaceLine {
         WxStamp.tick()
         LiveSky.cityTick()
         NightSwitch.tick()
+        Modes.tick()
         WatchSaver.tick()
         WatchLight.tick()
         Quakes.tick()
@@ -81,7 +82,7 @@ enum Car {
     /// Yazı park ettikten sonra kaç dakika kadranda kalsın (0: arabaya binene kadar). Yer uygulamada kayıtlı kalır.
     static var faceMinutes: Int { get { ud.object(forKey: "carFaceMin") as? Int ?? 30 } set { ud.set(newValue, forKey: "carFaceMin") } }
     static var fresh: Bool {
-        guard let t = at else { return false }
+        guard let t = at, !ud.bool(forKey: "carQuiet") else { return false }
         return faceMinutes == 0 || Date().timeIntervalSince(t) < Double(faceMinutes) * 60
     }
     static var at: Date? { ud.object(forKey: "carAt") as? Date }
@@ -102,7 +103,7 @@ enum Car {
         return URL(string: String(format: "https://maps.apple.com/?ll=%.6f,%.6f&q=Araba", locale: Locale(identifier: "en_US_POSIX"), ud.double(forKey: "carLat"), ud.double(forKey: "carLon")))
     }
 
-    @MainActor static func park() async -> Bool {
+    @MainActor static func park(quiet: Bool = false) async -> Bool {
         var loc = await SpotFinder.shared.find()
         if loc == nil, let l = KeepAwake.lastLoc, Date().timeIntervalSince(l.timestamp) < 180 { loc = l }
         guard let l = loc else { Model.keepLog("Araba: konum alınamadı"); return false }
@@ -113,9 +114,10 @@ enum Car {
         ud.set(Int(l.horizontalAccuracy), forKey: "carAcc")
         ud.set(semt.isEmpty ? (p?.subAdministrativeArea ?? p?.locality ?? "") : semt, forKey: "carPlace")
         ud.set(Date(), forKey: "carAt")
+        ud.set(quiet, forKey: "carQuiet")   // Modlar widget'ından: yer kaydolur ama kadrana yazılmaz, yükleme çıkmaz
         ud.set(place, forKey: "carLastPlace"); ud.set(at, forKey: "carLastAt")
         Model.keepLog("Araba yeri kaydedildi: \(place) (±\(Int(l.horizontalAccuracy)) m)")
-        Model.shared.missedChanged(delay: 0)
+        if !quiet { Model.shared.missedChanged(delay: 0) }
         return true
     }
     @MainActor static func clear() {

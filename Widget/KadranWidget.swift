@@ -279,5 +279,16 @@ struct KadranWidgets: WidgetBundle {
         TimerLive()
         WayWidget()
         WayLive()
+        ModeWidgets().body
+    }
+}
+
+/// Bir pakete en çok on widget sığdığı için yeniler ayrı
+struct ModeWidgets: WidgetBundle {
+    var body: some Widget {
+        ShelfWidget()
+        ModeWidget()
+        ShiftWidget()
+        ShiftLive()
     }
 }

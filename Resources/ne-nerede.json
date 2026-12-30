@@ -702,6 +702,22 @@
   },
   {
    "tab": "Ayarlar",
+   "name": "Widget ve modlar",
+   "go": "panel:ayar",
+   "what": "Ana ekran widget'ları: dört kadran, Araba, İş, Uyku ve vardiya sayacı. YENİ",
+   "items": [
+    {
+     "n": "Değiştir",
+     "d": "Widget'taki kadranı seçersin."
+    },
+    {
+     "n": "Vardiya saatleri",
+     "d": "Giriş ve çıkış saatini yazınca çıkışa kalan süre sayılır."
+    }
+   ]
+  },
+  {
+   "tab": "Ayarlar",
    "name": "Tam yedek",
    "go": "panel:ayar",
    "what": "Her şey tek dosyada: Ayarlar › Yedekle ve paylaş. YENİ",

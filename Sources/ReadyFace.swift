@@ -138,6 +138,7 @@ extension FaceCheck {
         MoonFace.testAt = nil
         for (i, s) in [ReadyFace.Score(move: 0.8, heart: 0.8, sleep: 0.8), ReadyFace.Score(move: 1, heart: 1, sleep: 1), ReadyFace.Score(move: 0.4, heart: 0.8, sleep: nil), ReadyFace.Score(move: 0, heart: 0.1, sleep: 0.2), ReadyFace.Score()].enumerated() { ReadyFace.test = s; one(ReadyFace.name, "\(i)", nil) }
         ReadyFace.test = nil
+        modes(&lines, dir)
         ownPic(one)
         one(DepthFace.name, "bos", nil)
         if let a = Bundle.main.url(forResource: "deneme-araba", withExtension: "png"), let m = Bundle.main.url(forResource: "deneme-maske", withExtension: "png"), let im = UIImage(contentsOfFile: a.path), let k = UIImage(contentsOfFile: m.path)?.cgImage {
