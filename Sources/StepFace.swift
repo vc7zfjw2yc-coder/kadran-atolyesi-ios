@@ -20,7 +20,7 @@ enum StepFace {
     /// Halka: kalan oran kadar, tepeden saat yönünde; mordan maviye
     private static func ring(_ c: CGContext, _ part: CGFloat) {
         c.setLineCap(.butt); c.setLineWidth(stroke)
-        c.setStrokeColor(Draw.rgb(27, 27, 54).cgColor)
+        c.setStrokeColor(Draw.rgb(40, 40, 72).cgColor)
         c.strokeEllipse(in: CGRect(x: cx - R, y: cy - R, width: 2 * R, height: 2 * R))
         let n = Int((part * 90).rounded())
         for i in 0..<n {

@@ -80,8 +80,9 @@ enum HideTimer {
     static func can(_ p: Coach.Plan) -> Bool { ready && p.count == true && p.goal.map { CountFace.whole($0) } == true }
 
     // MARK: çizim
+    // halkanın içi tam siyah: çok koyu gri saatte satır satır çizgi yapıyordu (30.12.2026, saatte)
     static let box = (x: 0, y: 236, w: 410, h: 250)
-    private static let cx: CGFloat = 205, cy: CGFloat = 361, R: CGFloat = 119, disc = Draw.rgb(16, 16, 16), w = 41, h = 58
+    private static let cx: CGFloat = 205, cy: CGFloat = 361, R: CGFloat = 119, disc = UIColor.black, w = 41, h = 58
     private static var m1: Int { Int(cx) - 8 - 2 * w }
     private static var s1: Int { Int(cx) + 8 }
     private static var top: Int { Int(cy) - 30 }
