@@ -18,10 +18,16 @@ enum LightUse {
         guard let d = UserDefaults.standard.data(forKey: key), let a = try? JSONDecoder().decode([LightMark].self, from: d) else { return [] }
         return a
     }
+    /// Kimin değiştirdiği bu andan beri yazılıyor
+    static var since: Date {
+        if let d = UserDefaults.standard.object(forKey: "lightSince") as? Date { return d }
+        let d = Date(); UserDefaults.standard.set(d, forKey: "lightSince"); return d
+    }
     static func save(_ a: [LightMark]) { if let d = try? JSONEncoder().encode(a) { UserDefaults.standard.set(d, forKey: key) } }
     /// Saat bu parlaklıkta: yalnız değişince yazılır
     static func seen(_ n: Int, app: Bool = false) {
         guard (1...100).contains(n) else { return }
+        _ = since
         var a = all()
         if a.last?.n == n { return }
         a.append(LightMark(t: Date(), n: n, app: app ? true : nil))
@@ -143,13 +149,13 @@ struct LightHistoryRow: View {
                     HStack {
                         VStack(alignment: .leading, spacing: 2) {
                             Text("%\(x.from) → %\(x.mark.n)").font(.system(size: 16, weight: .medium))
-                            Text(x.mark.app == true ? "Uygulama yaptı" : "Saatten okundu").font(.subheadline).foregroundColor(.gray)
+                            Text(x.mark.app == true ? "Uygulama yaptı" : x.mark.t < LightUse.since ? "Eski kayıt" : "Saatte değişmiş").font(.subheadline).foregroundColor(.gray)
                         }
                         Spacer()
                         Text(FullBackup.day(x.mark.t)).font(.subheadline).foregroundColor(.gray)
                     }
                 }
             }
-        } footer: { if open { Text("Saatten okundu: saatin menüsünden ya da saatin kendisi değiştirmiş. Yazan saat, uygulamanın baktığı andır; değişme biraz önce olmuş olabilir. Bu sürümden önceki kayıtlarda kimin yaptığı belli değildir.") } }
+        } footer: { if open { Text("Saatte değişmiş: saatin menüsünden ya da saatin kendisi değiştirmiş. Yazan saat, uygulamanın baktığı andır; değişme biraz önce olmuş olabilir. Eski kayıtlarda kimin yaptığı belli değildir.") } }
     }
 }
