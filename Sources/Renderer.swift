@@ -127,6 +127,7 @@ struct Design: Codable {
     var glass: Int? = nil       // Liquid Glass kadranlarının arka planı (nil: kendi rengi, 1…: renkler, 9: fotoğraf)
     var tallStyle: Int? = nil, tallH: Double? = nil, tallRev: Int? = nil, tallBg: Int? = nil, tallDim: Double? = nil   // Uzun rakam, Gün batımı köyü: yazı stili, yükseklik, fotoğraf değişti
     var numStyle: Int? = nil, numColor: Int? = nil   // "Tek rakam" kadranının rakam stili ve rengi
+    var stepText: String? = nil, stepAt: Int? = nil, stepAll: Int? = nil   // "Yemek sayacı" kadranının yazısı ve adımı
     var markText: String? = nil   // "Yazılı analog" kadranının yazısı
     var badgeTop: String? = nil, badgeBottom: String? = nil, badgeColor: Int? = nil   // "Rozet"
     var looks: [String: Look1]? = nil   // kadran başına yazı stili ve arka plan (FaceLook)

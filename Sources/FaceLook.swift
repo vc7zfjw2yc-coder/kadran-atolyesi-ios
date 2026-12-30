@@ -184,6 +184,7 @@ struct LookRows: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
+            if Gallery.name(m.d.template) == StepFace.name { AnyView(StepField(m: m)) }
             if Gallery.name(m.d.template) == MarkFace.name { MarkField(text: Binding(get: { m.d.markText ?? MarkFace.first }, set: { m.d.markText = $0 })) }
             if [BadgeFace.badge, BadgeFace.photo, DiceFace.name, DrawFace.name].contains(Gallery.name(m.d.template) ?? "") { NewFaceFields(m: m, accent: acc) }
             if Gallery.name(m.d.template) == NumFace.one { NumField(style: Binding(get: { NumFace.style(m.d.numStyle) }, set: { m.d.numStyle = $0 }), color: Binding(get: { m.d.numColor }, set: { m.d.numColor = $0 }), accent: acc) }

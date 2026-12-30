@@ -356,8 +356,9 @@ extension FaceCheck {
         // Yemek sayacı: duran, dolu, yarım ve bitti hâli
         if let y = Gallery.all.first(where: { $0.name == StepFace.name })?.template {
             var d = Design(); d.template = y
-            for k in [0, 8, 5, 9] {
+            for k in [0, 8, 5, 9, 7] {
                 HideTimer.show = k
+                if k == 7 { d.stepText = "Fırında tavuklu makarna"; d.stepAt = 12; d.stepAll = 20; d.look.bg = 3 }
                 let L = Renderer.layout(d, photo: nil)
                 if k == 0 { lines.append("GİZLİ|yemek|öğe=\(L.items.count)|bayt=\(Renderer.buildFile(d, photo: nil).count)|resim=\(FaceBuilder.lastImageCount)|halka=\(LiveText.state(L).ring)") }
                 if let png = UIImage(cgImage: Renderer.compose(L).cgImage).pngData() { try? png.write(to: dir.appendingPathComponent("zz-gizli-yemek-\(k).png")) }

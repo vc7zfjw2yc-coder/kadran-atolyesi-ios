@@ -1,10 +1,11 @@
+import SwiftUI
 import UIKit
 
 /// Yemek sayacı: Ali'nin gönderdiği görseldeki düzen. Üstte gün ve saat, solda adım çizgisi, ortada geri sayan mor-mavi halka.
 /// Halka yüklemesiz sayaçla (HideTimer) çalışır: halkanın resmini hava paketindeki sayı seçer, dakikayı telefon yollar,
 /// saniyeyi saat kendi sayar. Başlık ve adım noktaları sabittir. Design: Ali Kıyak
 enum StepFace {
-    static let name = "Yemek sayacı"
+    static let name = "Yemek sayacı", first = "Patates sote"
     static let side = 256            // canlı halka resminin kenarı
     private static let cx: CGFloat = 240, cy: CGFloat = 292, R: CGFloat = 112, stroke: CGFloat = 30, w = 26, h = 46
     private static let box = (x: 112, y: 164)
@@ -57,9 +58,13 @@ enum StepFace {
 
         // "3/9 Patates sote"
         let big = FaceLook.sys(ofSize: 44, weight: .bold)
-        Renderer.drawText(bg, "3", big, 40, 146, ink)
-        Renderer.drawText(bg, "/9", FaceLook.sys(ofSize: 26, weight: .regular), 40 + Renderer.advance(big, "3"), 146, gray)
-        Renderer.drawText(bg, "Patates sote", FaceLook.sys(ofSize: 29, weight: .regular), 122, 141, gray)
+        let at = String(s.stepAt ?? 3), all = "/\(s.stepAll ?? 9)", sf = FaceLook.sys(ofSize: 26, weight: .regular)
+        Renderer.drawText(bg, at, big, 40, 146, ink)
+        Renderer.drawText(bg, all, sf, 40 + Renderer.advance(big, at), 146, gray)
+        let title = (s.stepText ?? first).trimmingCharacters(in: .whitespaces), tx = max(122, 40 + Renderer.advance(big, at) + Renderer.advance(sf, all) + 14)
+        var z: CGFloat = 29
+        while z > 13, Renderer.advance(FaceLook.sys(ofSize: z, weight: .regular), title) > 372 - tx { z -= 0.5 }
+        Renderer.drawText(bg, title, FaceLook.sys(ofSize: z, weight: .regular), tx, 141, gray)
 
         // adım çizgisi
         c.setFillColor(Draw.rgb(119, 119, 119).cgColor); c.fillBox(CGRect(x: 55, y: 165, width: 3, height: 255))
@@ -94,9 +99,10 @@ enum StepFace {
         var a: [Renderer.Item] = [Renderer.Item(6, units, s1, top, type: 14, align: Align.left, dw: w, dh: h, sample: sec, pad2: true),
                  Renderer.Item(6, tens, s1, top, type: 14, align: Align.left, dw: 2 * w, dh: h, sample: sec, pad2: true),
                  Renderer.Item(6, ten, m1 + 2 * w, top, type: LiveText.typeMissed, align: Align.right, dw: w, dh: h, sample: 1)]
+        // halkanın içi siyah: zemindeki "Hazır" tek haneli dakikanın solundan görünmesin, renkli zeminde rakamlar kutu gibi durmasın
+        Draw.dot(L.bg.ctx, cx, cy, R - stroke / 2 + 1, R - stroke / 2 + 1, .black)
         func face(_ k: Int) -> Bitmap {
             let b = L.bg.copy()
-            b.ctx.setFillColor(UIColor.black.cgColor); b.ctx.fill(CGRect(x: box.x, y: box.y, width: side, height: side))
             if k == HideTimer.over {
                 ring(b.ctx, 1); word(b, "Bitti", 46, .semibold, .white)
             } else if k >= HideTimer.cityMax {
@@ -119,8 +125,6 @@ enum StepFace {
             a.append(it)
         }
         for it in a { it.tag = HideTimer.tag }
-        // zemindeki "Hazır" yazısı tek haneli dakikanın solundan görünmesin
-        L.bg.ctx.setFillColor(UIColor.black.cgColor); L.bg.ctx.fill(CGRect(x: box.x, y: box.y, width: side, height: side))
         L.items = a + L.items
         return true
     }
@@ -133,5 +137,22 @@ enum StepFace {
         else if let key = p.steps.last?.key, let tm = Timers.list.first(where: { $0.id == key }) { total = Double(tm.minutes * 60) }
         let level = max(1, min(7, Int(ceil(left / max(60, total) * 7))))
         return (HideTimer.cityMax + level - 1, max(0, min(99, Int(ceil(left / 60)) - 1)))
+    }
+}
+
+/// Yemek sayacının yazı ve adım ayarı
+struct StepField: View {
+    @ObservedObject var m: Model
+    var body: some View {
+        let all = m.d.stepAll ?? 9, at = min(all, m.d.stepAt ?? 3)
+        return VStack(alignment: .leading, spacing: 10) {
+            Text("Kadrandaki yazı").font(.system(size: 15, weight: .semibold))
+            TextField("Boş bırakırsan yazı çıkmaz", text: Binding(get: { m.d.stepText ?? StepFace.first }, set: { m.d.stepText = String($0.prefix(24)) }))
+                .autocorrectionDisabled().font(.system(size: 17))
+                .padding(.horizontal, 14).frame(height: 46).background(RoundedRectangle(cornerRadius: 13).fill(Color.gray.opacity(0.16)))
+            Stepper("Adım: \(at)", value: Binding(get: { at }, set: { m.d.stepAt = $0 }), in: 1...all)
+            Stepper("Toplam adım: \(all)", value: Binding(get: { all }, set: { m.d.stepAll = $0; if at > $0 { m.d.stepAt = $0 } }), in: 1...20)
+            Text("Halkanın sayması için Sayaçlar sayfasında \"Yüklemesiz sayaç\" açık olmalı.").font(.footnote).foregroundColor(.gray).fixedSize(horizontal: false, vertical: true)
+        }
     }
 }
