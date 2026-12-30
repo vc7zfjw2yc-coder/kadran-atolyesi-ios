@@ -20,6 +20,7 @@ enum HideTimer {
 
     /// Örtünün on resmi: önce semtler, sonra açık uyarılar, sonra sayaç adları, 9 bitti
     static var alerts: [StripAlert] {
+        if Gallery.name(drawing ?? Model.shared.d.template) == StepFace.name { return [] }   // halka yalnız sayaç için
         var e = StripAlert.enabled
         let most = over - cityMax - 1
         // dosya saate sığmıyorsa bütün örtü kalkmasın: önce az önemli uyarılar çıkar (en son pil kalır)
@@ -70,6 +71,7 @@ enum HideTimer {
         guard running, let p = Coach.plan, let g = p.goal else { return nil }
         // paket yoldayken geçen süre ölçülür ve o kadar önceden yollanır; "Bitti" biraz daha erken: saniye 59'a dönüp yeni dakika başlamış gibi durmasın
         let left = g.timeIntervalSince(Date()) - lead
+        if LiveText.onFace.ring { return StepFace.values(p, left) }
         return left > 0.8 ? (slot(p.screens[0].title), max(0, min(99, Int(ceil(left / 60)) - 1))) : (over, 0)
     }
     /// Komutun saate varma süresi (sn), son gönderimlerin ortalaması
@@ -111,6 +113,7 @@ enum HideTimer {
     static func embed(_ L: inout Renderer.Layout, _ s: Design) -> Bool {
         guard wanted(s.template) else { return true }
         if slim > 6 { extra = 1; cut = []; return false }
+        if Gallery.name(s.template) == StepFace.name { return StepFace.embed(&L) }
         if Gallery.name(s.template) != PeakFace.name { return HideStrip.embed(&L, s) }
         func count() -> Int { let b = Renderer.bakeSet(L); return L.items.filter { $0.kind != 8 && !b.contains(ObjectIdentifier($0)) }.count }
         let before = L.items
@@ -348,6 +351,18 @@ extension FaceCheck {
                 if k == nil { lines.append("GİZLİ|\(q)|öğe=\(L.items.filter { $0.kind != 8 && !b.contains(ObjectIdentifier($0)) }.count)|düşen=\(Renderer.lastDropped)|bayt=\(Renderer.buildFile(d, photo: nil).count)|resim=\(FaceBuilder.lastImageCount)|\(Renderer.lastSqueeze)|durum=\(LiveText.state(L).timer)|semt=\(LiveText.cities.count)") }
                 if let png = UIImage(cgImage: Renderer.compose(L).cgImage).pngData() { try? png.write(to: dir.appendingPathComponent("zz-gizli-\(q)-\(k ?? -1).png")) }
             }
+            HideTimer.show = nil
+        }
+        // Yemek sayacı: duran, dolu, yarım ve bitti hâli
+        if let y = Gallery.all.first(where: { $0.name == StepFace.name })?.template {
+            var d = Design(); d.template = y
+            for k in [0, 8, 5, 9] {
+                HideTimer.show = k
+                let L = Renderer.layout(d, photo: nil)
+                if k == 0 { lines.append("GİZLİ|yemek|öğe=\(L.items.count)|bayt=\(Renderer.buildFile(d, photo: nil).count)|resim=\(FaceBuilder.lastImageCount)|halka=\(LiveText.state(L).ring)") }
+                if let png = UIImage(cgImage: Renderer.compose(L).cgImage).pngData() { try? png.write(to: dir.appendingPathComponent("zz-gizli-yemek-\(k).png")) }
+            }
+            if let p = UIImage(cgImage: Renderer.compose(Gallery.photoTime(Design())).cgImage).pngData() { try? p.write(to: dir.appendingPathComponent("zz-gizli-foto.png")) }
             HideTimer.show = nil
         }
         // eklenen simgelerle de sığıyor mu
