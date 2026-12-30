@@ -11,8 +11,8 @@ import SwiftUI
 /// sayılarına 8'er bayt yazılır; uygulama açık kaldıkça durur, widget okuyunca kendi yanında saklar. Design: Ali Kıyak
 struct TimerLink {
     static let food = TimerLink("sayac"), way = TimerLink("yon")
-    /// Sayaçlarım widget'ının dört yeri; step alanında sayacın kısa kimliği durur
-    static let slots = (0..<4).map { TimerLink("liste\($0)") }
+    /// Sayaç listesi: ilk dört yer Sayaçlarım widget'ında görünür, hepsi Tek sayaç'ta seçilebilir. step alanında sayacın kısa kimliği durur
+    static let slots = (0..<8).map { TimerLink("liste\($0)") }
     private let count = 15
     private let tokens: [Int32]
     init(_ n: String) { tokens = (0...15).map { i in var t: Int32 = -1; return kRegister("com.alikiyak.\(n).\(i)", &t) == 0 ? t : -1 } }
@@ -121,8 +121,10 @@ struct TimerRing: View {
 @available(iOS 17.0, *)
 struct TimerHomeView: View {
     var s: TimerCardState, now: Date
+    /// Doluysa düğmeler Yemek yerine bu sayacı başlatır
+    var key: String? = nil
     var body: some View {
-        let on = s.end.map { $0 > now } ?? false, done = !on && s.end != nil
+        let on = s.end.map { $0 > now } ?? false, done = !on && (s.end.map { $0.addingTimeInterval(60) > now } ?? false)
         VStack(spacing: 6) {
             HStack(alignment: .firstTextBaseline, spacing: 6) {
                 if let i = s.step.firstIndex(of: "/") {
@@ -138,7 +140,8 @@ struct TimerHomeView: View {
                     Text(timerInterval: now...e, countsDown: true).font(.system(size: 21)).monospacedDigit().multilineTextAlignment(.center).foregroundColor(.white).minimumScaleFactor(0.6).lineLimit(1).frame(width: 68)
                 } else { Text(done ? "Bitti" : "\(s.minutes) dk").font(.system(size: 20, weight: done ? .semibold : .regular)).foregroundColor(.white) }
             }
-            if on { Button(intent: TimerStopIntent(paired: true)) { label("Durdur") }.buttonStyle(.plain) } else { Button(intent: TimerStartIntent()) { label("Başlat") }.buttonStyle(.plain) }
+            if let k = key { Button(intent: TimerPickIntent(key: k, start: !on)) { label(on ? "Durdur" : "Başlat") }.buttonStyle(.plain) }
+            else if on { Button(intent: TimerStopIntent(paired: true)) { label("Durdur") }.buttonStyle(.plain) } else { Button(intent: TimerStartIntent()) { label("Başlat") }.buttonStyle(.plain) }
         }
     }
     private func label(_ t: String) -> some View {

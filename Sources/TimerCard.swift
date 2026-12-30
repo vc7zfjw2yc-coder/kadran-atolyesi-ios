@@ -41,10 +41,10 @@ enum TimerCard {
         return s
     }
     private static func short(_ t: MyTimer) -> String { String(t.id.prefix(8)) }
-    /// Sayaçlarım widget'ının dört yeri: çalışanlar hep görünür, kalan yer listenin sırasıyla dolar
+    /// Sayaçlarım widget'ının dört yeri: çalışanlar hep görünür, kalan yer listenin sırasıyla dolar; sığmayanlar arkasından gelir (Tek sayaç seçimi için)
     private static func slots() -> [String] {
         let all = Timers.list, run = all.filter { $0.end != nil }, show = Set((run + all.filter { $0.end == nil }).prefix(4).map(\.id))
-        return all.filter { show.contains($0.id) }.map { t in
+        return (all.filter { show.contains($0.id) } + all.filter { !show.contains($0.id) }).prefix(TimerLink.slots.count).map { t in
             var s = TimerCardState()
             s.name = String((t.name.isEmpty ? "Sayaç" : t.name).prefix(14)); s.step = short(t); s.minutes = t.minutes
             if let e = t.end { s.end = e; s.start = min(e.addingTimeInterval(-Double(t.minutes * 60)), Date()) }
@@ -65,7 +65,7 @@ enum TimerCard {
         if four != lastList {
             lastList = four
             for (i, l) in TimerLink.slots.enumerated() { l.write(i < four.count ? four[i] : "") }
-            WidgetCenter.shared.reloadTimelines(ofKind: "Sayaclarim")
+            for k in ["Sayaclarim", "TekSayac"] { WidgetCenter.shared.reloadTimelines(ofKind: k) }
         }
         guard s.packed != last else { return }
         last = s.packed
@@ -107,7 +107,7 @@ struct TimerCheckView: View {
             TimerListView(list: four, now: now).padding(12).frame(width: 338, height: 158).background(RoundedRectangle(cornerRadius: 24).fill(.black))
             TimerLockView(s: { var x = s(true); x.name = "Yemek"; x.more = 1; return x }(), over: false).background(RoundedRectangle(cornerRadius: 22).fill(.black))
             HStack(spacing: 8) { car(0, false); car(2, true) }
-            HStack(spacing: 8) { home(s(true), now.addingTimeInterval(300)); car(9, true) }
+            HStack(spacing: 8) { TimerHomeView(s: four[1], now: now, key: "Mola").padding(14).frame(width: 158, height: 158).background(RoundedRectangle(cornerRadius: 24).fill(.black)); car(9, true) }
             WayLockView(s: way(2, true)).background(RoundedRectangle(cornerRadius: 22).fill(.black))
         }.padding(14).frame(maxWidth: .infinity, maxHeight: .infinity).background(Color.gray)
     }

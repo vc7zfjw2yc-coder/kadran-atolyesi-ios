@@ -1,4 +1,5 @@
 import ActivityKit
+import AppIntents
 import SwiftUI
 import WidgetKit
 
@@ -60,10 +61,13 @@ struct TimerListProvider: TimelineProvider {
     }
     func placeholder(in c: Context) -> TimerListEntry { TimerListEntry(date: Date(), list: Self.sample) }
     func getSnapshot(in c: Context, completion: @escaping (TimerListEntry) -> Void) {
-        let l = Self.now(); completion(TimerListEntry(date: Date(), list: l.isEmpty && c.isPreview ? Self.sample : l))
+        let l = Array(Self.now().prefix(4)); completion(TimerListEntry(date: Date(), list: l.isEmpty && c.isPreview ? Self.sample : l))
     }
     func getTimeline(in c: Context, completion: @escaping (Timeline<TimerListEntry>) -> Void) {
-        let l = Self.now(), now = Date()
+        completion(Self.line(Array(Self.now().prefix(4))))
+    }
+    static func line(_ l: [TimerCardState]) -> Timeline<TimerListEntry> {
+        let now = Date()
         // çalışan her sayacın halkası 40 adımda azalır, "Bitti" bir dakika kalır
         var times: Set<Date> = []
         for s in l {
@@ -73,7 +77,7 @@ struct TimerListProvider: TimelineProvider {
             while t < e { times.insert(t); t = t.addingTimeInterval(step) }
             times.insert(e); times.insert(e.addingTimeInterval(60))
         }
-        completion(Timeline(entries: ([now] + times.filter { $0 > now }.sorted()).map { TimerListEntry(date: $0, list: l) }, policy: .never))
+        return Timeline(entries: ([now] + times.filter { $0 > now }.sorted()).map { TimerListEntry(date: $0, list: l) }, policy: .never)
     }
 }
 
@@ -86,6 +90,42 @@ struct TimerListWidget: Widget {
         .description("Dört sayaç yan yana, dokununca başlar. Design: Ali Kıyak")
         .supportedFamilies([.systemMedium])
         .contentMarginsDisabled()
+    }
+}
+
+/// Tek sayaç: karta basılı tutup hangi sayacı göstereceği seçilir
+struct TimerNames: DynamicOptionsProvider {
+    func results() async throws -> [String] { TimerListProvider.now().map(\.name) }
+}
+struct TimerPickConfig: WidgetConfigurationIntent {
+    static var title: LocalizedStringResource = "Tek sayaç"
+    static var description = IntentDescription("Kartta hangi sayaç görünsün")
+    @Parameter(title: "Sayaç", optionsProvider: TimerNames()) var name: String?
+}
+struct TimerOneProvider: AppIntentTimelineProvider {
+    /// Seçilen sayaç; seçilmediyse Yemek'ten başka ilk sayaç (Yemek'in kendi kartı var)
+    private func pick(_ c: TimerPickConfig) -> [TimerCardState] {
+        let l = TimerListProvider.now()
+        let s = l.first { $0.name == c.name } ?? l.first { !$0.name.lowercased(with: Locale(identifier: "tr_TR")).contains("yemek") } ?? l.first
+        return s.map { [$0] } ?? []
+    }
+    func placeholder(in c: Context) -> TimerListEntry { TimerListEntry(date: Date(), list: [TimerListProvider.sample[1]]) }
+    func snapshot(for i: TimerPickConfig, in c: Context) async -> TimerListEntry {
+        let l = pick(i); return TimerListEntry(date: Date(), list: l.isEmpty && c.isPreview ? [TimerListProvider.sample[1]] : l)
+    }
+    func timeline(for i: TimerPickConfig, in c: Context) async -> Timeline<TimerListEntry> { TimerListProvider.line(pick(i)) }
+}
+struct TimerOneWidget: Widget {
+    var body: some WidgetConfiguration {
+        AppIntentConfiguration(kind: "TekSayac", intent: TimerPickConfig.self, provider: TimerOneProvider()) { e in
+            Group {
+                if let s = e.list.first { TimerHomeView(s: s, now: e.date, key: s.step) }
+                else { Text("Uygulamayı bir kez aç, sayaçların buraya gelir.").font(.system(size: 13)).foregroundColor(TimerLook.gray).multilineTextAlignment(.center) }
+            }.containerBackground(.black, for: .widget)
+        }
+        .configurationDisplayName("Tek sayaç")
+        .description("Mola, Çay ya da başka bir sayaç. Basılı tutup Düzenle'den seç. Design: Ali Kıyak")
+        .supportedFamilies([.systemSmall])
     }
 }
 

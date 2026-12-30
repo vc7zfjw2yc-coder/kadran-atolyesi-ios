@@ -271,6 +271,7 @@ struct KadranWidgets: WidgetBundle {
         BatteryLive()
         TimerWidget()
         TimerListWidget()
+        TimerOneWidget()
         TimerLive()
         WayWidget()
         WayLive()
