@@ -233,8 +233,9 @@ struct WatchSettings: View {
             Form {
                 Section {
                     NavigationLink { StatusPage(m: m) } label: {
-                        SetRow(icon: "checkmark.seal.fill", color: Color(red: 0.49, green: 0.4, blue: 1), title: "Her şey yolunda mı", note: { let n = StatusCheck.all(m, notices: nil).filter { !$0.ok }.count; return n == 0 ? "Sorun yok" : "\(n) şeye bakman gerek" }())
+                        SetRow(icon: "checkmark.seal.fill", color: Color(red: 0.49, green: 0.4, blue: 1), title: "Her şey yolunda mı", note: { let n = StatusCheck.all(m, notices: StatusCheck.known).filter { !$0.ok }.count; return n == 0 ? "Sorun yok" : "\(n) şeye bakman gerek" }())
                     }
+                    .onAppear { let old = StatusCheck.known; StatusCheck.probe { if $0 != old { m.objectWillChange.send() } } }
                 } header: { Text("Durum") }
                 Section {
                     Button { showBat = true } label: {
