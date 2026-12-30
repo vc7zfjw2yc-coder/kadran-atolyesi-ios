@@ -238,7 +238,7 @@ final class WeatherFetcher: NSObject, CLLocationManagerDelegate {
         Task {
             do {
                 let url = String(format: "https://api.open-meteo.com/v1/forecast?latitude=%.4f&longitude=%.4f&current=temperature_2m,apparent_temperature,is_day,relative_humidity_2m,weather_code,pressure_msl,wind_speed_10m,wind_direction_10m,visibility,uv_index,direct_radiation&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,precipitation_probability_max,uv_index_max&hourly=weather_code,is_day,precipitation_probability,temperature_2m&forecast_hours=12&forecast_days=5&timezone=auto", lat, lon)
-                let j = await WeatherFetcher.blend(try await json(url), lat, lon)
+                let j = AppleWx.adjust(await WeatherFetcher.blend(try await json(url), lat, lon))
                 guard let cur = j["current"] as? [String: Any], let daily = j["daily"] as? [String: Any],
                       let dc = daily["weather_code"] as? [Int], let mx = daily["temperature_2m_max"] as? [Double],
                       let mn = daily["temperature_2m_min"] as? [Double] else { finish(nil, "hava verisi okunamadı"); return }

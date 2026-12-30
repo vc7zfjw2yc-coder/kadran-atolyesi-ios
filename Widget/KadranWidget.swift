@@ -161,7 +161,10 @@ struct Provider: AppIntentTimelineProvider {
                          l.coordinate.latitude, l.coordinate.longitude)
         guard let (data, _) = try? await URLSession.shared.data(from: URL(string: url)!),
               let j0 = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return fail }
-        let j = await blend(j0, l.coordinate.latitude, l.coordinate.longitude)
+        var j = await blend(j0, l.coordinate.latitude, l.coordinate.longitude)
+        // Apple derecesi farkı: uygulamadan gelir, widget kendi yanında da saklar
+        if let s = TimerLink.degree.read(), !s.isEmpty { UserDefaults.standard.set(s, forKey: "awShift") }
+        if let s = UserDefaults.standard.string(forKey: "awShift"), let (d, at) = AppleShift.unpack(s) { j = AppleShift.apply(j, d, at) }
         guard let cur = j["current"] as? [String: Any], let daily = j["daily"] as? [String: Any] else { return fail }
         var city = "Konum"
         if let p = try? await CLGeocoder().reverseGeocodeLocation(l, preferredLocale: Locale(identifier: "tr_TR")).first {

@@ -10,7 +10,7 @@ import SwiftUI
 /// Uygulamadan widget'a kısa yazı geçirir. Ücretsiz imzada ortak klasör (App Group) güvenilir olmadığı için iOS'un bildirim
 /// sayılarına 8'er bayt yazılır; uygulama açık kaldıkça durur, widget okuyunca kendi yanında saklar. Design: Ali Kıyak
 struct TimerLink {
-    static let food = TimerLink("sayac"), way = TimerLink("yon")
+    static let food = TimerLink("sayac"), way = TimerLink("yon"), degree = TimerLink("derece")
     /// Sayaç listesi: ilk dört yer Sayaçlarım widget'ında görünür, hepsi Tek sayaç'ta seçilebilir. step alanında sayacın kısa kimliği durur
     static let slots = (0..<8).map { TimerLink("liste\($0)") }
     private let count = 15

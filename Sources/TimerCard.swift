@@ -16,6 +16,7 @@ enum TimerCard {
             else if let t = paired ? Timers.running.first(where: { $0.id == p?.id }) : Timers.running.first { Timers.stop(t.id) }
             sync()
         }
+        AppleWx.share()
         TimerHook.pick = { key, start in
             if let t = Timers.list.first(where: { short($0) == key }) { if start { Timers.start(t.id) } else { Timers.stop(t.id) } }
             sync()

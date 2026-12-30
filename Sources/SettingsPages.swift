@@ -63,6 +63,7 @@ struct WeatherSettings: View {
                     link(.arka, "arrow.triangle.2.circlepath", Color(red: 0.2, green: 0.74, blue: 0.36), !KeepAwake.on ? "Kapalı" : KeepAwake.diagOK() ? "Açık" : "Açık ama izin eksik")
                     link(.kadran, "cloud.sun.fill", Color(red: 1, green: 0.62, blue: 0.04), SkyAuto.enabled ? "Gökyüzü kendiliğinden değişir" : "Gökyüzü sabit")
                     link(.harita, "map.fill", Color(red: 0.35, green: 0.34, blue: 0.84), m.followMap ? "Harita beni takip ediyor" : "Takip kapalı")
+                    NavigationLink { AppleWxPage() } label: { SetRow(icon: "thermometer.medium", color: .blue, title: "Apple derecesi", note: AppleWxPage.note) }
                 }
                 Section { link(.gecmis, "calendar", Color(red: 0.96, green: 0.36, blue: 0.3), "Ay ay, gün gün ne olmuş") }
                 Section { link(.kayit, "list.bullet", Color(white: 0.5), "Sorun olursa buraya bak") }
@@ -352,6 +353,7 @@ struct SettingsShot: View {
         NavigationView {
             Group {
                 if name == "hava-ay" { WxMonthShot() }
+                else if name == "hava-apple" { AppleWxPage() }
                 else if name == "hava-islem" { OpShot() }
                 else if name.hasPrefix("hava") { WeatherSettings(m: Model.shared, acc: acc, only: WeatherSettings.Page(rawValue: sub)) }
                 else { WatchSettings(m: Model.shared, acc: acc, bgRev: $rev, only: WatchSettings.Page(rawValue: sub)) }
