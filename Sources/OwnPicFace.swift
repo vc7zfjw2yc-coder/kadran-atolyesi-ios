@@ -69,14 +69,22 @@ enum OwnPicFace {
     private static func gray(_ b: Bitmap) {
         guard let d = b.ctx.data else { return }
         let n = b.w * b.h, p = d.bindMemory(to: UInt32.self, capacity: n)
-        func lum(_ v: UInt32) -> Int { let a = v >> 24; return Int(min(255, ((((v >> 16) & 0xff) * 77 + ((v >> 8) & 0xff) * 150 + (v & 0xff) * 29) >> 8) * 255 / a)) }
+        func lum(_ v: UInt32) -> Int {
+            let a: UInt32 = v >> 24, r: UInt32 = (v >> 16) & 0xff, g: UInt32 = (v >> 8) & 0xff, bl: UInt32 = v & 0xff
+            let sum: UInt32 = r * 77 + g * 150 + bl * 29
+            let y: UInt32 = (sum >> 8) * 255 / a
+            return Int(min(UInt32(255), y))
+        }
         // en parlak yerleri beyaza yakın olsun: loş çekilmiş resim ekranda sönük kalmasın
         var many = [Int](repeating: 0, count: 256), all = 0
         for i in 0..<n where p[i] >> 24 > 200 { many[lum(p[i])] += 1; all += 1 }
         var hi = 255, sum = 0
         while hi > 0 { sum += many[hi]; if sum * 50 > all { break }; hi -= 1 }
         let gain = min(1.9, max(1, 240 / Double(max(1, hi))))
-        let curve = (0...255).map { UInt32(min(1, pow(min(1, Double($0) / 255 * gain), 1.2)) * 242) }
+        let curve: [UInt32] = (0...255).map { (i: Int) -> UInt32 in
+            let x: Double = min(1, Double(i) / 255 * gain)
+            return UInt32(pow(x, 1.2) * 242)
+        }
         for i in 0..<n where p[i] >> 24 > 0 {
             let v = p[i], a = v >> 24
             let q = curve[lum(v)] * a / 255
