@@ -1,3 +1,4 @@
+import CoreImage
 import CoreVideo
 import UIKit
 import Vision
@@ -129,7 +130,10 @@ enum DepthFace {
         c.saveGState()
         c.clip(to: CGRect(x: 0, y: 0, width: CGFloat(bg.w), height: end))
         c.beginTransparencyLayer(auxiliaryInfo: nil)
-        bg.draw(s.cgImage, all)
+        // küçük resim büyürken kareli değil yumuşak görünsün
+        let ci = CIImage(cgImage: s.cgImage).clampedToExtent().applyingGaussianBlur(sigma: 1.6).samplingLinear()
+            .transformed(by: CGAffineTransform(scaleX: CGFloat(bg.w) / CGFloat(sw), y: CGFloat(bg.h) / CGFloat(sh)))
+        bg.draw(CIContext().createCGImage(ci, from: all) ?? s.cgImage, all)
         c.setBlendMode(.destinationIn)
         if let g = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: [UIColor(white: 0, alpha: 1).cgColor, UIColor(white: 0, alpha: 0).cgColor] as CFArray, locations: [0, 1]) {
             c.drawLinearGradient(g, start: CGPoint(x: 0, y: r.minY), end: CGPoint(x: 0, y: end), options: [.drawsBeforeStartLocation, .drawsAfterEndLocation])
