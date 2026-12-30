@@ -31,7 +31,7 @@ enum HideTimer {
         let most = over - cityMax - (TimerCard.food == nil ? 1 : 2) - (way ? 1 : 0)
         // dosya saate sığmıyorsa bütün örtü kalkmasın: önce az önemli uyarılar çıkar (en son pil kalır)
         if slim > 3 {
-            let first: [StripAlert] = [.pil, .yagmur, .ilac, .cevapsiz, .takvim, .telefon, .su]
+            let first: [StripAlert] = [.pil, .yagmur, .vardiya, .ilac, .cevapsiz, .takvim, .telefon, .su]
             let keep = first.filter { e.contains($0) }.prefix(slim == 4 ? 4 : slim == 5 ? 3 : 1)
             e = e.filter { keep.contains($0) }
         }
