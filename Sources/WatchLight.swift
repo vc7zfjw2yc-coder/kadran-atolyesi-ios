@@ -32,7 +32,7 @@ enum WatchLight {
         var good = false
         WatchAlarms.talk({ t in good = t.ask(0x07, 0x71, [UInt8(max(20, min(100, n)))]) != nil }) { ok, why in
             working = false
-            if ok, good { ud.set(k, forKey: "lightSent"); LightUse.seen(max(20, min(100, n))) }
+            if ok, good { ud.set(k, forKey: "lightSent"); LightUse.seen(max(20, min(100, n)), app: true) }
             Model.keepLog(ok && good ? "Saat parlaklığı %\(n) yapıldı" : "Saat parlaklığı değişmedi: " + (ok ? "yanıt gelmedi" : why))
         }
     }
@@ -80,5 +80,6 @@ struct WatchLightRows: View {
             }
         } header: { if on { Text("Şu an: \(WatchLight.names[WatchLight.now]), %\(WatchLight.level(WatchLight.now))") } } footer: { Text(on ? "Parlaklığı elle değiştirirsen sonraki geçişe kadar öyle kalır. Telefon saate yakın olmalı." : "Parlaklık gündüz, akşam ve gece kendiliğinden değişir.") }
         .onChange(of: "\(day) \(eve) \(night) \(from) \(to) \(sun) \(eveAt)") { _ in WatchLight.tick() }
+        LightHistoryRow()
     }
 }

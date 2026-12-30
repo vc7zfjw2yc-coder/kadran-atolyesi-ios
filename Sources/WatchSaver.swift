@@ -56,12 +56,12 @@ enum WatchSaver {
         }) { ok, why in
             working = false
             if go {
-                if ok, good { LightUse.seen(min(lower, old?.light ?? 100)); if old?.every != nil, old?.stress != nil { MeasureUse.seen(now) } }
+                if ok, good { LightUse.seen(min(lower, old?.light ?? 100), app: true); if old?.every != nil, old?.stress != nil { MeasureUse.seen(now) } }
                 Model.keepLog(ok && good ? "Saat pil tasarrufunda (%\(v))" : "Pil tasarrufu açılamadı: " + (ok ? note.isEmpty ? "yanıt gelmedi" : note : why))
             } else {
                 // yarıda kaldıysa eski değerler silinmez, bir dakika sonra yeniden yazılır
                 if ok, good {
-                    if let l = back?.light { LightUse.seen(l) }
+                    if let l = back?.light { LightUse.seen(l, app: true) }
                     if back?.every != nil, back?.stress != nil { MeasureUse.seen(now) }
                     old = nil; ud.removeObject(forKey: "lightSent")
                 }

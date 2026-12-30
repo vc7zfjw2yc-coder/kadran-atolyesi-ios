@@ -1,7 +1,8 @@
 import SwiftUI
 
 /// Saatin parlaklığı hangi değerdeyken pil ne hızla indi. Yönetici: Ali Kıyak
-struct LightMark: Codable { var t: Date; var n: Int }
+/// app: değişikliği uygulama yaptı; yoksa saatten okundu (saatin menüsünden ya da saatin kendisi)
+struct LightMark: Codable { var t: Date; var n: Int; var app: Bool? = nil }
 
 enum LightUse {
     private static let key = "lightMarks"
@@ -19,11 +20,11 @@ enum LightUse {
     }
     static func save(_ a: [LightMark]) { if let d = try? JSONEncoder().encode(a) { UserDefaults.standard.set(d, forKey: key) } }
     /// Saat bu parlaklıkta: yalnız değişince yazılır
-    static func seen(_ n: Int) {
+    static func seen(_ n: Int, app: Bool = false) {
         guard (1...100).contains(n) else { return }
         var a = all()
         if a.last?.n == n { return }
-        a.append(LightMark(t: Date(), n: n))
+        a.append(LightMark(t: Date(), n: n, app: app ? true : nil))
         if a.count > 600 { a.removeFirst(a.count - 600) }
         save(a)
     }
@@ -122,5 +123,33 @@ struct LightUseCard: View {
         .padding(.horizontal, 14).padding(.bottom, 14) }
         .onAppear { rows = LightUse.rows(night: night) }
         .onChange(of: night) { v in rows = LightUse.rows(night: v) }
+    }
+}
+
+/// Parlaklık ne zaman, kim tarafından değişti. Yalnız gösterir, saate bir şey göndermez. Yönetici: Ali Kıyak
+struct LightHistoryRow: View {
+    @State private var open = false
+    private var list: [(id: Int, from: Int, mark: LightMark)] {
+        let a = LightUse.all()
+        guard a.count > 1 else { return [] }
+        return (max(1, a.count - 12)..<a.count).reversed().map { ($0, a[$0 - 1].n, a[$0]) }
+    }
+    var body: some View {
+        Section {
+            DisclosureGroup("Parlaklık ne zaman değişti", isExpanded: $open) {
+                let l = list
+                if l.isEmpty { Text("Henüz değişiklik görülmedi.").foregroundColor(.gray) }
+                ForEach(l, id: \.id) { x in
+                    HStack {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("%\(x.from) → %\(x.mark.n)").font(.system(size: 16, weight: .medium))
+                            Text(x.mark.app == true ? "Uygulama yaptı" : "Saatten okundu").font(.subheadline).foregroundColor(.gray)
+                        }
+                        Spacer()
+                        Text(FullBackup.day(x.mark.t)).font(.subheadline).foregroundColor(.gray)
+                    }
+                }
+            }
+        } footer: { if open { Text("Saatten okundu: saatin menüsünden ya da saatin kendisi değiştirmiş. Yazan saat, uygulamanın baktığı andır; değişme biraz önce olmuş olabilir. Bu sürümden önceki kayıtlarda kimin yaptığı belli değildir.") } }
     }
 }

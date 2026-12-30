@@ -65,7 +65,7 @@ final class WatchPrefs: ObservableObject {
         let old = v
         change(&v); note = "Saate gönderiliyor…"
         run([(code, 0x71, p)]) { ok in
-            if ok { self.note = "Saate gönderildi."; if code == 0x07 { LightUse.seen(self.v.light) }; if code == 0x5c || code == 0x90 { MeasureUse.seen(self.v) } } else { self.v = old }
+            if ok { self.note = "Saate gönderildi."; if code == 0x07 { LightUse.seen(self.v.light, app: true) }; if code == 0x5c || code == 0x90 { MeasureUse.seen(self.v) } } else { self.v = old }
         }
     }
     func flag(_ key: UInt8, _ on: Bool, _ change: (inout Values) -> Void) { set(change, 0x90, [1, key, on ? 1 : 0]) }
