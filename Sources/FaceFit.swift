@@ -3,7 +3,7 @@ import SwiftUI
 /// Yüklemesiz sayaç ve uyarılar hangi kadrana sığıyor. Liste bütün kadranlar çizilerek çıkarıldı (FaceCheck.strips, 30.12.2026),
 /// kadranın ilk hâline göredir: sonradan eklenen simge ve yazılar yeri daraltabilir. Design: Ali Kıyak
 enum FaceFit {
-    static let yes = "Yüklemesiz", no = "Yüklemesiz değil"
+    static let yes = "Yüklemesiz", no = "Yüklemeli"
     /// Galeri filtresi: kadranın altında yazan satırlarla aynı adlar
     static let filters: [(name: String, test: (Int) -> Bool)] = [
         (yes, { fits($0) }), ("Sayaç ve araba oku", { arrow($0) }), ("Yalnız sayaç", { fits($0) && !arrow($0) }), (no, { !fits($0) }), ("Derece kendiliğinden", { hasTemp($0) })
@@ -64,7 +64,7 @@ struct FaceFitLine: View {
     var template: Int? = nil
     var body: some View {
         VStack(alignment: .leading, spacing: 3) {
-            row(fits ? "checkmark" : "xmark", fits ? "Yüklemesiz" : "Yüklemesiz değil", fits ? Color.okText : Color.tone(0.6))
+            row(fits ? "checkmark" : "xmark", fits ? "Yüklemesiz" : "Yüklemeli", fits ? Color.okText : Color.tone(0.6))
             if fits { dot(template.map { FaceFit.arrow($0) } ?? false ? "Sayaç ve araba oku" : "Yalnız sayaç", Color.okText) }
             if let t = template {
                 if FaceFit.hasTemp(t) {
