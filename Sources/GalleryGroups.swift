@@ -4,12 +4,13 @@ import UIKit
 /// Tema galerisinin bölümleri: 8 düğme ve altlarındaki küçük bölümler. Bütün hava kadranları "Hava"da toplanır.
 /// Kadranların şablon numaraları ve kategorileri değişmez, yalnız galerideki yerleri değişir. Yönetici: Ali Kıyak
 enum GalleryGroup: String, CaseIterable, Identifiable {
-    case new = "Yeni kadranlar", all = "Tüm kadranlar", fav = "Favoriler", wx = "Hava", apple = "Apple", digital = "Dijital"
+    case used = "Kullandıklarım", new = "Yeni kadranlar", all = "Tüm kadranlar", fav = "Favoriler", wx = "Hava", apple = "Apple", digital = "Dijital"
     case analog = "Analog", sport = "Spor", brand = "Markalar", other = "Diğer"
     var id: String { rawValue }
 
     var icon: String {
         switch self {
+        case .used: return "clock.arrow.circlepath"
         case .new: return "sparkles"
         case .all: return "square.stack.3d.up"
         case .fav: return "heart.fill"
@@ -86,8 +87,17 @@ enum GalleryGroup: String, CaseIterable, Identifiable {
     static var newest: [Gallery.T] { Array(byDate.prefix(newCount)) }
     /// Bütün kadranlar: en son yapılan başta, ilk yapılan sonda (şablon numarası yapılış sırasıdır)
     static let byDate: [Gallery.T] = Gallery.all.filter { !FaceNumber.hidden($0.template) }.sorted { $0.template > $1.template }
+    /// Saate en son gönderilen farklı kadranlar, yeniden eskiye
+    static var used: [Gallery.T] {
+        var seen = Set<String>(), out: [Gallery.T] = []
+        for m in FaceUse.all().reversed() where seen.insert(m.n).inserted {
+            if let t = Gallery.all.first(where: { $0.name == m.n && !FaceNumber.hidden($0.template) }) { out.append(t); if out.count == 8 { break } }
+        }
+        return out
+    }
     static func faces(_ g: GalleryGroup, _ sub: String, favs: [Int]) -> [Gallery.T] {
         if g == .new { return newest }
+        if g == .used { return used }
         if g == .all { return byDate }
         if g == .fav { return favs.filter { !FaceNumber.hidden($0) }.compactMap { f in Gallery.all.first { $0.template == f } } }
         return Gallery.all.filter { if FaceNumber.hidden($0.template) { return false }; let p = place($0); return p.group == g && (g.subs.isEmpty || p.sub == sub) }.sorted { $0.template > $1.template }
@@ -357,7 +367,7 @@ struct GalleryView: View {
     let design: Design
     let choose: (Int) -> Void
     let custom: (() -> Void)?
-    @State private var group: GalleryGroup = CommandLine.arguments.contains("galeri") ? .all : (UserDefaults.standard.array(forKey: "favs") as? [Int] ?? []).isEmpty ? .wx : .fav
+    @State private var group: GalleryGroup = CommandLine.arguments.contains("galeri") ? .all : !GalleryGroup.used.isEmpty ? .used : (UserDefaults.standard.array(forKey: "favs") as? [Int] ?? []).isEmpty ? .wx : .fav
     @State private var subs: [String: String] = [:]
     @State private var query = ""
     @State private var order: GalleryGroup.Order = GalleryGroup.Order(rawValue: UserDefaults.standard.string(forKey: "galOrder") ?? "") ?? .new
@@ -449,10 +459,11 @@ struct GalleryView: View {
 
     private var groupGrid: some View {
         VStack(spacing: 8) {
+        if !GalleryGroup.used.isEmpty { wideButton(.used, "Son \(GalleryGroup.used.count)") }
         wideButton(.new, "Son \(GalleryGroup.newCount)")
         wideButton(.all, "\(GalleryGroup.byDate.count) kadran")
         LazyVGrid(columns: groupCols, spacing: 8) {
-            ForEach(GalleryGroup.allCases.filter { $0 != .new && $0 != .all }) { g in
+            ForEach(GalleryGroup.allCases.filter { $0 != .new && $0 != .all && $0 != .used }) { g in
                 let on = g == group
                 Button { group = g } label: {
                     VStack(spacing: 5) {

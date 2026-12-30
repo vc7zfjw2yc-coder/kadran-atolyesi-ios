@@ -232,6 +232,11 @@ struct WatchSettings: View {
         if let p = only { page(p) } else {
             Form {
                 Section {
+                    NavigationLink { StatusPage(m: m) } label: {
+                        SetRow(icon: "checkmark.seal.fill", color: Color(red: 0.49, green: 0.4, blue: 1), title: "Her şey yolunda mı", note: { let n = StatusCheck.all(m, notices: nil).filter { !$0.ok }.count; return n == 0 ? "Sorun yok" : "\(n) şeye bakman gerek" }())
+                    }
+                } header: { Text("Durum") }
+                Section {
                     Button { showBat = true } label: {
                         HStack { SetRow(icon: "battery.100", color: Color(red: 0.2, green: 0.74, blue: 0.36), title: "Saat pili", note: m.battery.map { "%\($0) · grafik ve kalan süre" } ?? "Grafik ve kalan süre"); Spacer(minLength: 6); Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundColor(.gray) }.contentShape(Rectangle())
                     }.buttonStyle(.plain).sheet(isPresented: $showBat) { BatteryView(m: m) }
@@ -253,7 +258,7 @@ struct WatchSettings: View {
                     Picker("Uygulama rengi", selection: $look) { ForEach(Look.names.indices, id: \.self) { Text(Look.names[$0]).tag($0) } }
                     link(.simge, "app.fill", acc, AppIcons.summary)
                     link(.arkaplan, "paintbrush.fill", Color(red: 1, green: 0.62, blue: 0.04), AppBackground.names[min(max(0, appBg), AppBackground.names.count - 1)])
-                    link(.yedek, "square.and.arrow.up", Color(red: 0.2, green: 0.74, blue: 0.36), "Kadranı dosyaya kaydet ya da gönder")
+                    link(.yedek, "square.and.arrow.up", Color(red: 0.2, green: 0.74, blue: 0.36), FullBackup.last.map { "Son tam yedek: " + FullBackup.day($0) } ?? "Tam yedek henüz alınmadı")
                 } header: { Text("Uygulama") } footer: {
                     Text(AppExpiry.text() + "\nBitmeden 1 gün ve 2 saat önce hatırlatılır.")
                         .foregroundColor((AppExpiry.date?.timeIntervalSinceNow ?? 1e9) < 86400 ? .orange : .gray)
@@ -274,7 +279,7 @@ struct WatchSettings: View {
             case .profil: Form { Section { ProfileView(m: m) } }
             case .simge: AppIconPage(acc: acc)
             case .arkaplan: backPage
-            case .yedek: Form { Section { BackupView(m: m) } }
+            case .yedek: Form { FullBackupRows(); Section { BackupView(m: m) } header: { Text("Yalnız seçili kadran") } }
             case .bulucu: probePage
             }
         }
@@ -352,7 +357,8 @@ struct SettingsShot: View {
         let sub = name.contains("-") ? String(name.split(separator: "-")[1]) : ""
         NavigationView {
             Group {
-                if name == "hava-ay" { WxMonthShot() }
+                if name == "ayar-durum" { StatusPage(m: Model.shared) }
+                else if name == "hava-ay" { WxMonthShot() }
                 else if name == "hava-apple" { AppleWxPage() }
                 else if name == "hava-islem" { OpShot() }
                 else if name.hasPrefix("hava") { WeatherSettings(m: Model.shared, acc: acc, only: WeatherSettings.Page(rawValue: sub)) }

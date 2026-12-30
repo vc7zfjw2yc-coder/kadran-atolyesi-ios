@@ -555,6 +555,22 @@
   },
   {
    "tab": "Ayarlar",
+   "name": "Her şey yolunda mı",
+   "go": "panel:ayar",
+   "what": "Bağlantı, izinler ve son güncellemeler tek sayfada. YENİ",
+   "items": [
+    {
+     "n": "Bakılacaklar",
+     "d": "Sorun olanlar ve yanında düzeltme düğmesi."
+    },
+    {
+     "n": "Çalışanlar",
+     "d": "Sorunsuz olanlar."
+    }
+   ]
+  },
+  {
+   "tab": "Ayarlar",
    "name": "Saat pili",
    "go": "battery",
    "what": "Pilin ne kadar gideceğini gösterir.",
@@ -681,6 +697,22 @@
     {
      "n": "Kendi kadranıma dön",
      "d": "Son yüklediğin kadranı yüklemeden geri açar."
+    }
+   ]
+  },
+  {
+   "tab": "Ayarlar",
+   "name": "Tam yedek",
+   "go": "panel:ayar",
+   "what": "Her şey tek dosyada: Ayarlar › Yedekle ve paylaş. YENİ",
+   "items": [
+    {
+     "n": "Hepsini yedekle",
+     "d": "Sayaçlar, favoriler, ayarlar, fotoğraflar, sağlık ve hava kayıtları."
+    },
+    {
+     "n": "Yedekten geri yükle",
+     "d": "Yedekteki hali geri gelir, uygulama bir kez kapanır."
     }
    ]
   }
