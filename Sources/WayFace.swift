@@ -145,6 +145,8 @@ final class WayFinder: NSObject, ObservableObject, CLLocationManagerDelegate {
     /// Oklar seçili kadranın içinde dursun mu. Uyarıların yerini aldığı ve Gece dağı'na sığmadığı için kapalı (30.12.2026):
     /// ayda bir gerektiğinden kadran geçici gidip geliyor (temp). Yalnız denetim açar
     static var inFace = false
+    /// Yön bul kadranı başlatınca saate kendiliğinden gitsin mi. Ali istemedi (30.12.2026): saate kendiliğinden yükleme yapılmaz
+    static let mayLoad = false
     /// Yön bul kadranı saatte geçici duruyor: bitince seçili kadran geri gelir. O sırada başka kadran gönderilmez
     static private(set) var temp: Bool { get { ud.bool(forKey: "wayTemp") } set { ud.set(newValue, forKey: "wayTemp") } }
     /// Uygulama yön sürerken kapandıysa kadranı geri getir
@@ -271,7 +273,7 @@ final class WayFinder: NSObject, ObservableObject, CLLocationManagerDelegate {
             if !FaceAlert.restoring && !Model.shared.busy || Date() > b { backUntil = nil; close() }
             return
         }
-        if target != nil, !Self.onWatch, !Self.onStrip { borrow(); return }
+        if target != nil, !Self.onWatch, !Self.onStrip { if Self.mayLoad { borrow() }; return }
         // geçici kadranda "Yön bekleniyor" paketi beklenmez, kadran hemen geri gelir
         if target == nil, Self.temp { close(); return }
         let v = Self.state * 100 + Self.tens, m = Model.shared
@@ -346,11 +348,9 @@ struct WayPage: View {
                     }.disabled(saving || name.trimmingCharacters(in: .whitespaces).isEmpty)
                 } header: { Text("Yeni yer") }
                 Section {
-                    if way.loading { Label("Yön bul kadranı saate gidiyor…", systemImage: "arrow.up.circle").foregroundColor(.orange) }
-                    else if WayFinder.onWatch { Label("Ok saatte.", systemImage: "checkmark.circle.fill").foregroundColor(.green) }
-                    else if way.target != nil { Text("Saate henüz gitmedi. Saat yakında olsun, sayaç çalışmasın; yön telefonda sürer.").font(.footnote).foregroundColor(.orange) }
-                    else { Text("Başlatınca ok saatte de çıkar, bitince kendi kadranın geri gelir.") }
-                } header: { Text("Saat") } footer: { Text("Başlatınca Yön bul kadranı saate kendisi gider, bir kez \"Yükseltiliyor\" çıkar. Ok sonra yüklenmeden değişir. Yaklaşınca saat haber verir, 2 dakika sonra kendi kadranın geri gelir. Durdur'a basarsan hemen gelir. Yön yürürken doğrudur, saat birkaç saniye geriden gelir. Kapalı otoparkta çalışmaz.") }
+                    if WayFinder.onWatch { Label("Yön bul kadranı saatte, ok orada da çıkar.", systemImage: "checkmark.circle.fill").foregroundColor(.green) }
+                    else { Text("Ok telefonda çıkar: kilit ekranında, widget'ta ve burada. Saate yükleme yapılmaz.") }
+                } header: { Text("Ok nerede") } footer: { Text("Yaklaşınca saat haber verir ve 2 dakika sonra kendisi durur. Yön yürürken doğrudur. Kapalı otoparkta çalışmaz. Oku saatte de görmek istersen önceden Tema galerisi'nden \"Yön bul\" kadranını kendin gönder.") }
             }
             .navigationTitle("Yön bul").navigationBarTitleDisplayMode(.inline)
             .toolbar { Button("Bitti") { dismiss() } }
