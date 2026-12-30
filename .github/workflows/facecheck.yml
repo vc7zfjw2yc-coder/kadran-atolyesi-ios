@@ -1,75 +1,22 @@
 name: Kadran denetimi
-
 on:
   workflow_dispatch:
-    inputs:
-      mac:
-        description: Mac turu
-        default: macos-26-intel
-      ek:
-        description: Ek secenek (hizli denetim icin -yalnizUyari)
-        default: ''
-      sayfa:
-        description: Ekran goruntusu alinacak sayfalar
-        default: 'battery'
-
 permissions:
   contents: write
-
 jobs:
-  check:
-    runs-on: ${{ inputs.mac || 'macos-26-intel' }}
+  imza:
+    strategy:
+      fail-fast: false
+      matrix:
+        mac: [macos-15, macos-26]
+    runs-on: ${{ matrix.mac }}
+    timeout-minutes: 8
     steps:
-      - uses: actions/checkout@v4
-      - name: Hava fotograflari (Commons, kamu mali / CC0)
-        run: bash tools/wx_fetch.sh || true
-      - name: XcodeGen
-        run: |
-          which xcodegen || brew install xcodegen
-          xcodegen generate
-      - name: Simulator icin derle
-        run: |
-          set -o pipefail
-          xcodebuild -project KadranAtolyesi.xcodeproj -scheme KadranAtolyesi -configuration Debug -sdk iphonesimulator \
-            -destination 'generic/platform=iOS Simulator' -derivedDataPath build ARCHS=x86_64 CODE_SIGNING_ALLOWED=NO build 2>&1 | tee build.log | tail -20
-      - name: Hatalari goster
-        if: failure()
-        run: grep -E "error:" build.log | sort -u | head -40 | while IFS= read -r l; do echo "::error::$l"; done
-      - name: Kadranlari ciz
-        run: |
-          APP=$(find build -type d -name "KadranAtolyesi.app" -path "*iphonesimulator*" | head -1)
-          UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print([x['udid'] for k,v in d.items() if 'iOS' in k for x in v if x['name'].startswith('iPhone')][0])")
-          xcrun simctl boot "$UDID" || true
-          xcrun simctl bootstatus "$UDID" -b
-          xcrun simctl install "$UDID" "$APP"
-          xcrun simctl launch --console-pty --terminate-running-process "$UDID" com.alikiyak.kadranatolyesi -faceCheck ${{ inputs.ek }} > launch.log 2>&1 || true
-          sleep 5
-          DATA=$(xcrun simctl get_app_container "$UDID" com.alikiyak.kadranatolyesi data)
-          mkdir -p out
-          for p in ${{ inputs.sayfa }}; do
-            xcrun simctl launch --terminate-running-process "$UDID" com.alikiyak.kadranatolyesi -sayfa $p -sAutoFace YES -sMsg YES -sMorning YES -sRain YES -sPhoneBat YES -ccModeC 1 -ccModeF 0 >/dev/null 2>&1 || true
-            sleep 32; xcrun simctl io "$UDID" screenshot out/zz-sayfa-$p.png || true
-            PID=$(pgrep -f "KadranAtolyesi.app/KadranAtolyesi" | head -1); [ -n "$PID" ] && sample $PID 1 -file /tmp/s-$p.txt >/dev/null 2>&1 && head -c 60000 /tmp/s-$p.txt > out/zz-ornek-$p.bin || echo "sureç yok: $p"
-          done
-          cp -R "$DATA/Documents/facecheck/." out/ || true
-          ls out | wc -l
-          grep -c KISACHECK out/rapor.txt || tail -50 launch.log
-          grep TASMA out/rapor.txt || echo TASMA-yok
-          # günlük uzun çıktıyı yarıda kesiyor: yalnız sorunlular
-          grep KISACHECK out/rapor.txt | grep -E "YOK|ÇAKIŞMA|Hava saati|Modüler sade" | cut -c11- || true
-          grep -E 'APPLECEV|BULUT|BOYUT' out/rapor.txt || true
-          sleep 10
-      - name: Apple kadran resimlerini dala koy
-        run: |
-          mkdir -p /tmp/pub && cd /tmp/pub
-          for t in $(grep APPLECEV $GITHUB_WORKSPACE/out/rapor.txt | cut -d'|' -f2); do f=$(printf "%03d" $t); cp $GITHUB_WORKSPACE/out/$f-cevapsiz.png . 2>/dev/null || true; done
-          cp $GITHUB_WORKSPACE/out/rapor.txt .
-          for f in $(ls $GITHUB_WORKSPACE/out/*.png | grep -v zz- | sort | tail -8); do cp $f .; done
-          cp $GITHUB_WORKSPACE/out/zz-*.png $GITHUB_WORKSPACE/out/zz-*.bin . 2>/dev/null || true
-          git init -q && git checkout -q -b facecheck-out
-          git add -A && git -c user.name=ci -c user.email=ci@x commit -qm out
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" facecheck-out
-      - uses: actions/upload-artifact@v4
-        with:
-          name: kadran-denetimi
-          path: out
+      - run: |
+          python3 - <<'P'
+          import plistlib
+          d={"WFWorkflowClientVersion":"2700.0.4","WFWorkflowMinimumClientVersion":900,"WFWorkflowMinimumClientVersionString":"900","WFWorkflowIcon":{"WFWorkflowIconStartColor":463140863,"WFWorkflowIconGlyphNumber":59511},"WFWorkflowTypes":[],"WFWorkflowInputContentItemClasses":[],"WFWorkflowImportQuestions":[],"WFWorkflowActions":[{"WFWorkflowActionIdentifier":"is.workflow.actions.comment","WFWorkflowActionParameters":{"WFCommentActionText":"deneme"}}]}
+          plistlib.dump(d,open("a.shortcut","wb"),fmt=plistlib.FMT_BINARY)
+          P
+          (shortcuts sign --mode anyone --input a.shortcut --output b.shortcut & p=$!; for i in $(seq 1 60); do kill -0 $p 2>/dev/null || break; sleep 2; done; kill $p 2>/dev/null; wait $p; echo "SONUC $?") 2>&1 | tail -20
+          ls -la; head -c 4 b.shortcut | xxd || true
