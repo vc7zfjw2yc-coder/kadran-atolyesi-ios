@@ -218,6 +218,7 @@ enum Coach {
         // sayaç ekranının yerine Pomodoro ya da koşu gelebilir: sayaçlar titreşim ve bildirimle sürer
         let was = active
         guard !WatchSport.active else { done(false, "Saatte egzersiz sürüyor."); return }
+        guard !WayFinder.temp else { done(false, "Saatte arabanın yönü duruyor, bitince yeniden dene."); return }
         guard !was || plan?.kind == .timers || plan?.phases != nil, !ud.bool(forKey: "coachLoading"), !FaceAlert.active || FaceAlert.live, !FaceAlert.restoring else { done(false, "Saatte geçici bir ekran duruyor, kadranın geri gelince yeniden dene."); return }
         guard !m.busy, !m.up.busy else { done(false, "Saate başka bir şey gönderiliyor, biraz sonra yeniden dene."); return }
         guard let wx = ud.data(forKey: "lastWx") else { done(false, "Önce kadranını bir kez Saate gönder: ekranlar hava paketiyle değişiyor."); return }

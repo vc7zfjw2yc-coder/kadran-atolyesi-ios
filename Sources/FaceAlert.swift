@@ -188,7 +188,7 @@ enum FaceAlert {
 
     /// Dakikalık kontrol: bakılacak saatte pil yetmeyecekse uyarı kadranını gönderir. true: bu dakikayı kullandı
     static func timeTick() -> Bool {
-        guard on, !active, !restoring, !Coach.active, !WatchSport.active else { return false }
+        guard on, !active, !restoring, !Coach.active, !WatchSport.active, !WayFinder.temp else { return false }
         let now = Date(), cal = Calendar.current, m = Model.shared, today = BatteryForecast.dayKey(now)
         for k in BatteryForecast.Kind.allCases where k.on {
             guard let at = cal.date(bySettingHour: k.at / 60, minute: k.at % 60, second: 0, of: now),

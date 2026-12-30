@@ -958,6 +958,14 @@ final class Model: ObservableObject {
             statusColor = Color.badText
             return
         }
+        // arabanın yönü saatte: seçili kadran o bitince gider
+        if WayFinder.temp {
+            busy = false
+            UserDefaults.standard.set(true, forKey: "facePending")
+            status = "Saatte arabanın yönü duruyor. Bitince kadranın kendiliğinden gelir; hemen istersen Yön bul'dan durdur."
+            statusColor = Color.badText
+            return
+        }
         busy = true; progress = 0; statusColor = Color.tone(0.6)
         status = label.isEmpty ? "Kadran hazırlanıyor…" : label
         let s = d, ph = photo

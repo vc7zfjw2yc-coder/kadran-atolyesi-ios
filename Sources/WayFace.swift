@@ -142,8 +142,13 @@ final class WayFinder: NSObject, ObservableObject, CLLocationManagerDelegate {
     static var state = 0, tens = 0, meters = 0
     /// Seçili kadranın içinde dört yön: 0 yok, 1 ileri, 2 sağ, 3 arka, 4 sol
     static var quad = 0
-    /// "Seçili kadranımda çıksın": ok, sayacın durduğu yerde yüklemeden çıkar; uyarılardan yalnız pil yanında kalır
-    static var inFace: Bool { get { ud.bool(forKey: "wayInFace") } set { ud.set(newValue, forKey: "wayInFace") } }
+    /// Oklar seçili kadranın içinde dursun mu. Uyarıların yerini aldığı ve Gece dağı'na sığmadığı için kapalı (30.12.2026):
+    /// ayda bir gerektiğinden kadran geçici gidip geliyor (temp). Yalnız denetim açar
+    static var inFace = false
+    /// Yön bul kadranı saatte geçici duruyor: bitince seçili kadran geri gelir. O sırada başka kadran gönderilmez
+    static private(set) var temp: Bool { get { ud.bool(forKey: "wayTemp") } set { ud.set(newValue, forKey: "wayTemp") } }
+    /// Uygulama yön sürerken kapandıysa kadranı geri getir
+    static func recover() { if temp, shared.target == nil { shared.release() } }
     static var onStrip: Bool { HideTimer.ready && LiveText.onFace.slots.contains(StripAlert.yonIleri.key) }
     static var onWatch: Bool { LiveText.onFace.way }
 
@@ -151,11 +156,16 @@ final class WayFinder: NSObject, ObservableObject, CLLocationManagerDelegate {
     @Published private(set) var text = ""
     private let lm = CLLocationManager()
     private var timer: Timer?
+    private var tries = 0, backUntil: Date?
+    @Published private(set) var loading = false
     private var sent = -1, lastTry = Date.distantPast, began = Date.distantPast, closeAt: Date?
     private var loc: CLLocation?, course: (deg: Double, at: Date)?, compass: (deg: Double, at: Date)?
 
     func start(_ p: Place) {
-        target = p; loc = nil; course = nil; compass = nil; closeAt = nil; sent = -1; began = Date()
+        target = p; loc = nil; course = nil; compass = nil; closeAt = nil; sent = -1; began = Date(); tries = 0; backUntil = nil
+        if !Self.onWatch { Self.title = p.name }
+        // yeni durdurulup yeniden başlatıldı, Yön bul kadranı hâlâ saatte: geri getirme beklemesin
+        else if FaceAlert.restoring, !Model.shared.busy { Self.ud.set(false, forKey: "faRestore"); Self.temp = true }
         Self.state = 0; Self.tens = 0; Self.quad = 0; Self.meters = 0; text = "Konum aranıyor…"
         lm.delegate = self
         if lm.authorizationStatus == .notDetermined { lm.requestWhenInUseAuthorization() }
@@ -173,7 +183,51 @@ final class WayFinder: NSObject, ObservableObject, CLLocationManagerDelegate {
         Model.keepLog("Yön bul durdu")
         tick()
     }
+    /// Kadranı geçici olarak yolla. Saat meşgulse ya da uzaktaysa en çok 3 kez denenir; olmazsa yön yalnız telefonda sürer
+    private func borrow() {
+        let m = Model.shared
+        guard tries < 3, !loading, !Coach.active, !WatchSport.active, !FaceAlert.blocking, !FaceAlert.restoring, !m.busy, !m.up.busy, Date().timeIntervalSince(lastTry) > 8,
+              let id = m.deviceId, let wx = Self.ud.data(forKey: "lastWx"), let t = Gallery.all.first(where: { $0.name == WayFace.name })?.template else { return }
+        tries += 1; lastTry = Date(); loading = true; Self.temp = true
+        m.busy = true; m.progress = 0; m.up.keep(id: id)
+        Model.keepLog("Yön bul kadranı geçici gönderiliyor")
+        DispatchQueue.global(qos: .userInitiated).async {
+            var d = Design(); d.template = t
+            let data = Renderer.buildFile(d, photo: nil)
+            DispatchQueue.main.async {
+                let st = LiveText.State(way: true)
+                m.up.upload(id: id, file: data, faceId: FaceBuilder.crc16(data), weather: LiveText.patch([UInt8](wx), st)) { [weak self] ok, msg in
+                    m.busy = false
+                    guard let self = self else { return }
+                    self.loading = false
+                    if ok {
+                        LiveText.onFace = st; WxStamp.onFace = false; self.sent = -1
+                        Self.ud.removeObject(forKey: "faceTpl")
+                        Model.keepLog("Yön bul kadranı saatte")
+                        if self.target == nil { self.release() }   // yüklenirken Durdur'a basıldı
+                    } else {
+                        Self.temp = false
+                        Model.keepLog("Yön bul kadranı gitmedi: " + msg)
+                        // yarıda kaldıysa saat hazır kadrana düşmüştür: kendi kadranı geri gelsin
+                        if m.progress > 0 { self.tries = 3; Self.temp = true; self.release() } else if self.target == nil { self.close() }
+                    }
+                }
+            }
+        }
+    }
+    /// Seçili kadranı geri getir; gelene kadar uygulama uyumasın diye konum açık kalır
+    private func release() {
+        guard Self.temp else { return }
+        Self.temp = false
+        Self.ud.set(true, forKey: "faRestore"); Self.ud.set(Date(), forKey: "faReleased")
+        for k in [0.5, 63, 128, 200] { DispatchQueue.main.asyncAfter(deadline: .now() + k) { if FaceAlert.restoring, !Self.temp, !Coach.active { Model.shared.autoSync() } } }
+        backUntil = Date().addingTimeInterval(240)
+        if timer == nil { timer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in self?.tick() } }
+    }
     private func close() {
+        if Self.temp, !loading { release() }
+        closeAt = nil
+        if backUntil != nil || loading { return }   // kadran geri gelince tick kapatır
         timer?.invalidate(); timer = nil; closeAt = nil
         lm.stopUpdatingLocation(); lm.stopUpdatingHeading()
     }
@@ -213,6 +267,13 @@ final class WayFinder: NSObject, ObservableObject, CLLocationManagerDelegate {
         if let p = target { measure(p) }
         if target != nil, Self.state == 9, let c = closeWhenNear, Date() > c { stop(); return }
         WayCard.sync(target, text)
+        if target == nil, let b = backUntil {
+            if !FaceAlert.restoring && !Model.shared.busy || Date() > b { backUntil = nil; close() }
+            return
+        }
+        if target != nil, !Self.onWatch, !Self.onStrip { borrow(); return }
+        // geçici kadranda "Yön bekleniyor" paketi beklenmez, kadran hemen geri gelir
+        if target == nil, Self.temp { close(); return }
         let v = Self.state * 100 + Self.tens, m = Model.shared
         // seçili kadranın içindeyse uyarı gibi gider
         if Self.onStrip, !Self.onWatch {
@@ -250,13 +311,11 @@ struct WayPage: View {
     @State private var name = ""
     @State private var saving = false
     @State private var note = ""
-    @State private var inFace = WayFinder.inFace
 
     private var car: WayFinder.Place? { WayFinder.car }
     private func line(_ p: WayFinder.Place, _ icon: String) -> some View {
         Button {
-            note = WayFinder.onWatch && WayFinder.title != p.name ? "Saatte \"\(WayFinder.title)\" yazıyor, ok yine de \(p.name) yönünü gösterir. Adı değiştirmek için kadranı yeniden gönder." : ""
-            if !WayFinder.onWatch || note.isEmpty { WayFinder.title = p.name }
+            note = WayFinder.onWatch && WayFinder.title != p.name ? "Saatte \"\(WayFinder.title)\" yazar, ok \(p.name) yönünü gösterir." : ""
             way.start(p)
         } label: {
             HStack { Image(systemName: icon).frame(width: 28).foregroundColor(ContentView.violet); Text(p.name); Spacer(); Text("Başlat").foregroundColor(ContentView.violet) }.contentShape(Rectangle())
@@ -266,7 +325,7 @@ struct WayPage: View {
         NavigationView {
             Form {
                 if let t = way.target {
-                    Section { if !WayFinder.onWatch { Text("Kadran saatte değil. Aşağıdan \"Kadranı saate gönder\"e bas.").font(.footnote).foregroundColor(.orange) }; Text(way.text).font(.system(size: 20, weight: .semibold)); Button("Durdur", role: .destructive) { way.stop() } } header: { Text(t.name) }
+                    Section { Text(way.text).font(.system(size: 20, weight: .semibold)); Button("Durdur", role: .destructive) { way.stop() } } header: { Text(t.name) }
                 }
                 Section {
                     if let c = car { line(c, "car.fill") } else { Text("Arabanın yeri kayıtlı değil.").foregroundColor(.gray) }
@@ -287,22 +346,11 @@ struct WayPage: View {
                     }.disabled(saving || name.trimmingCharacters(in: .whitespaces).isEmpty)
                 } header: { Text("Yeni yer") }
                 Section {
-                    Toggle("Seçili kadranımda çıksın", isOn: $inFace).tint(ContentView.violet)
-                        .onChange(of: inFace) { v in WayFinder.inFace = v; if v { HideTimer.on = true }; m.render() }
-                    if inFace {
-                        let n = Gallery.name(m.d.template) ?? ""
-                        Text(HideTimer.apart(m.d.template) ? "\(n) kadranında olmaz, başka kadran seç." : WayFinder.onStrip ? "Saatte hazır. Başlatınca ok, \(n) kadranının içinde çıkar." : "\(n) kadranını bir kez gönder, sonra ok yüklemeden çıkar.").font(.footnote).foregroundColor(WayFinder.onStrip && !HideTimer.apart(m.d.template) ? .green : .orange)
-                        if !m.busy, !WayFinder.onStrip, m.status.contains("Yüklemesiz sayaç") { Text("Ok bu kadrana sığmadı. Kadrandan bir iki ek bilgiyi (hava yazısı, bağlantı simgesi) kaldırıp yeniden gönder ya da başka kadran seç.").font(.footnote).foregroundColor(.red) }
-                        Button(m.busy ? "Gönderiliyor…" : "Kadranı saate gönder") { m.render(); m.send() }.disabled(m.busy || m.deviceId == nil || HideTimer.apart(m.d.template))
-                    } else {
-                    if WayFinder.onWatch { Label("Kadran saatte hazır.", systemImage: "checkmark.circle.fill").foregroundColor(.green) }
-                    Button(m.busy ? "Gönderiliyor…" : WayFinder.onWatch ? "Kadranı yeniden gönder" : "Kadranı saate gönder") {
-                        if let p = way.target { WayFinder.title = p.name }
-                        if let t = Gallery.all.first(where: { $0.name == WayFace.name })?.template { m.d.template = t; note = ""; m.send() }
-                    }.disabled(m.busy || m.deviceId == nil)
-                    }
-                    if !m.status.isEmpty { Text(m.status).font(.footnote).foregroundColor(.gray) }
-                } header: { Text("Kadran") } footer: { Text(inFace ? "Ok dört yön gösterir ve sayacın durduğu yerde çıkar. Açıkken kadranda uyarılardan yalnız pil kalır; ilaç, yağmur, cevapsız ve randevu çıkmaz. Kapatırsan kadranı bir kez gönder, geri gelirler. Sayaç çalışırken yön görünmez. Yaklaşınca saat haber verir ve 2 dakika sonra kendisi durur." : "Kadran bir kez gönderilir, sonra ok yüklenmeden değişir. Telefon yanında olsun. Yön yürürken doğrudur, saat birkaç saniye geriden gelir. Ekrandaki mesafe en çok 990 m yazar. Kapalı otoparkta çalışmaz. Yaklaşınca saat haber verir ve 2 dakika sonra kendisi durur.") }
+                    if way.loading { Label("Yön bul kadranı saate gidiyor…", systemImage: "arrow.up.circle").foregroundColor(.orange) }
+                    else if WayFinder.onWatch { Label("Ok saatte.", systemImage: "checkmark.circle.fill").foregroundColor(.green) }
+                    else if way.target != nil { Text("Saate henüz gitmedi. Saat yakında olsun, sayaç çalışmasın; yön telefonda sürer.").font(.footnote).foregroundColor(.orange) }
+                    else { Text("Başlatınca ok saatte de çıkar, bitince kendi kadranın geri gelir.") }
+                } header: { Text("Saat") } footer: { Text("Başlatınca Yön bul kadranı saate kendisi gider, bir kez \"Yükseltiliyor\" çıkar. Ok sonra yüklenmeden değişir. Yaklaşınca saat haber verir, 2 dakika sonra kendi kadranın geri gelir. Durdur'a basarsan hemen gelir. Yön yürürken doğrudur, saat birkaç saniye geriden gelir. Kapalı otoparkta çalışmaz.") }
             }
             .navigationTitle("Yön bul").navigationBarTitleDisplayMode(.inline)
             .toolbar { Button("Bitti") { dismiss() } }

@@ -10,11 +10,12 @@ enum WayCard {
 
     static func setUp() {
         WayHook.go = { start in
-            if start { if let c = WayFinder.car { if !WayFinder.onWatch { WayFinder.title = c.name }; WayFinder.shared.start(c) } } else { WayFinder.shared.stop() }
+            if start { if let c = WayFinder.car { WayFinder.shared.start(c) } } else { WayFinder.shared.stop() }
         }
         for n in [UIApplication.didBecomeActiveNotification, UIApplication.willResignActiveNotification] { NotificationCenter.default.addObserver(forName: n, object: nil, queue: .main) { _ in refresh() } }
         if let c = WayFinder.car, ud.string(forKey: "wayCarPlace") == nil { named(c.lat, c.lon) }
         refresh()
+        WayFinder.recover()
     }
     /// Park yerinin semt adı
     static func named(_ la: Double, _ lo: Double) {
