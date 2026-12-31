@@ -256,15 +256,12 @@ struct WatchSettings: View {
                 Section("Saat") {
                     Toggle("Daima açık ekran", isOn: Binding(get: { m.aod }, set: { m.setAOD($0) })).tint(acc).disabled(m.busy)
                     link(.aod, "clock.fill", Color(red: 0.35, green: 0.34, blue: 0.84), ChargeClock.summary)
-                    link(.ekran, "sun.max.fill", Color(red: 1, green: 0.62, blue: 0.04), "Parlaklık, ekran süresi, nabız, stres, SpO2")
+                    link(.ekran, "sun.max.fill", Color(red: 1, green: 0.62, blue: 0.04), "Parlaklık, nabız, saati ayarla")
                     link(.alarm, "alarm.fill", Color(red: 0.2, green: 0.74, blue: 0.36), "Telefon uzaktayken de çalar")
                     link(.hazir, "square.grid.2x2.fill", Color(red: 0.6, green: 0.3, blue: 0.9), "Yükleme yapmadan geç")
                     link(.bildirim, "bell.fill", Color(red: 0.96, green: 0.26, blue: 0.35), "Bildirimleri aç, saate mesaj gönder")
                     link(.profil, "person.fill", Color(red: 0.1, green: 0.55, blue: 0.96), "Yaş, boy, kilo")
                 }
-                Section {
-                    Button("Saati şimdi ayarla") { m.syncTime() }.disabled(m.busy)
-                } footer: { if m.status.isEmpty || m.status.hasPrefix("Göndermeden önce") { Text("Saatin saatini telefona göre düzeltir.") } else { Text(m.status).foregroundColor(m.statusColor) } }
                 Section {
                     Picker("Uygulama rengi", selection: $look) { ForEach(Look.names.indices, id: \.self) { Text(Look.names[$0]).tag($0) } }
                     link(.simge, "app.fill", acc, AppIcons.summary)
@@ -276,7 +273,6 @@ struct WatchSettings: View {
                     Text(AppExpiry.text() + "\nBitmeden 1 gün ve 2 saat önce hatırlatılır.")
                         .foregroundColor((AppExpiry.date?.timeIntervalSinceNow ?? 1e9) < 86400 ? .orange : .gray)
                 }
-                Section { link(.bulucu, "wrench.fill", Color(white: 0.5), "Normal kullanımda gerekmez") }
             }
     }
     private var statusRow: some View {
@@ -299,7 +295,7 @@ struct WatchSettings: View {
                 Toggle("Kilit ekranında pil", isOn: Binding(get: { m.liveOn }, set: { m.setLive($0) })).tint(acc)
             } header: { Text("Pil") } footer: { Text("Kilit ekranındaki pil en fazla 8 saat görünür, uygulamayı açınca yeniden başlar.") }
             Section("Saat") {
-                link(.ekran, "sun.max.fill", Color(red: 1, green: 0.62, blue: 0.04), "Parlaklık, daima açık ekran, nabız")
+                link(.ekran, "sun.max.fill", Color(red: 1, green: 0.62, blue: 0.04), "Parlaklık, nabız, saati ayarla")
                 link(.alarm, "alarm.fill", Color(red: 0.2, green: 0.74, blue: 0.36), "Telefon uzaktayken de çalar")
                 link(.hazir, "square.grid.2x2.fill", Color(red: 0.6, green: 0.3, blue: 0.9), "Yükleme yapmadan geç")
                 link(.bildirim, "bell.fill", Color(red: 0.96, green: 0.26, blue: 0.35), "Bildirimleri aç, saate mesaj gönder")
@@ -309,13 +305,14 @@ struct WatchSettings: View {
                 link(.gorunum, "paintbrush.fill", Color(red: 1, green: 0.62, blue: 0.04), "Düğme rengi, simge, arka plan")
                 link(.widget, "square.grid.2x2.fill", Color(red: 0.95, green: 0.45, blue: 0.2), "Dört kadran, Araba, İş, Uyku, vardiya")
                 link(.yedek, "square.and.arrow.up", Color(red: 0.2, green: 0.74, blue: 0.36), FullBackup.last.map { "Son tam yedek: " + FullBackup.day($0) } ?? "Tam yedek henüz alınmadı")
-                link(.bulucu, "wrench.fill", Color(white: 0.5), "Normal kullanımda gerekmez")
             } header: { Text("Uygulama") } footer: {
                 Text(AppExpiry.text() + "\nBitmeden 1 gün ve 2 saat önce hatırlatılır.")
                     .foregroundColor((AppExpiry.date?.timeIntervalSinceNow ?? 1e9) < 86400 ? .orange : .gray)
             }
         }
     }
+    /// Ekran ve ölçümler sayfasının en altında durur
+    private var toolLink: AnyView { AnyView(link(.bulucu, "wrench.fill", Color(white: 0.5), "Normal kullanımda gerekmez")) }
     private var lookPage: AnyView {
         AnyView(Form {
             Section {
@@ -336,7 +333,7 @@ struct WatchSettings: View {
         Group {
             switch p {
             case .aod: Form { ChargeClockRows(acc: acc) }
-            case .ekran: WatchPrefsPage(acc: acc, m: oldMenu ? nil : m)
+            case .ekran: WatchPrefsPage(acc: acc, m: oldMenu ? nil : m, sync: oldMenu ? m : nil, tools: toolLink)
             case .gorunum: AnyView(lookPage)
             case .pildost: EasyBatteryPage(m: m, acc: acc)
             case .alarm: WatchAlarmPage(acc: acc)
