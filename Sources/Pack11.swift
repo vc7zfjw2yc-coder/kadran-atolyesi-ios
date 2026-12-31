@@ -4,6 +4,42 @@ import Vision
 
 // On birinci paket (01.01.2027): Araç panosu. Yönetici: Ali Kıyak
 
+@_silgen_name("notify_register_check") private func nRegister(_ name: UnsafePointer<CChar>, _ token: UnsafeMutablePointer<Int32>) -> UInt32
+@_silgen_name("notify_get_state") private func nGet(_ token: Int32, _ state: UnsafeMutablePointer<UInt64>) -> UInt32
+
+/// Sıradaki bakım. Araçlarım'dan gelir (işaret 7 bit, kalan km + 500000 20 bit, gün 16 bit); yoksa elle yazılan tarih
+enum CarCare {
+    private static let token: Int32 = { var t: Int32 = -1; return nRegister("com.alikiyak.aracbakim", &t) == 0 ? t : -1 }()
+    private static var ud: UserDefaults { .standard }
+    /// Üçüncü yuvarlak: açık bakım, kapalı kasko
+    static var on: Bool { get { ud.object(forKey: "panoBakim") as? Bool ?? true } set { ud.set(newValue, forKey: "panoBakim") } }
+    static var hand: Int { get { ud.integer(forKey: "bakimElle") } set { ud.set(newValue, forKey: "bakimElle") } }
+    /// Araçlarım'dan son gelen; telefon yeniden başlayınca kaybolmasın diye saklanır
+    static var saved: UInt64 { get { UInt64(ud.string(forKey: "bakimGelen") ?? "") ?? 0 } set { ud.set(String(newValue), forKey: "bakimGelen") } }
+    static func pull() { var v: UInt64 = 0; if token >= 0, nGet(token, &v) == 0, v >> 57 == 94 { saved = v } }
+    static func split(_ v: UInt64) -> (day: Int, km: Int?) { let k = Int(v >> 16 & 0xfffff); return (Int(v & 0xffff), k == 0 ? nil : k - 500_000) }
+    /// Kalan gün ve kalan km
+    static func left(_ now: Date = Date()) -> (days: Int?, km: Int?) {
+        pull()
+        let s = split(saved)
+        if s.day > 0 || s.km != nil { return (CarDays.left(s.day, now), s.km) }
+        return (CarDays.left(hand, now), nil)
+    }
+    static var fromApp: Bool { pull(); let s = split(saved); return s.day > 0 || s.km != nil }
+    /// Yazılacak: hangisi yakınsa o (günde yaklaşık 33 km)
+    static func show(_ l: (days: Int?, km: Int?)) -> (text: String, near: Bool, calm: Bool) {
+        if let k = l.km, l.days == nil || Double(k) / 33 < Double(l.days!) {
+            if k < 0 { return ("Geçti", true, false) }
+            // km yolda sürekli değişir: yüzlere yuvarlanır
+            let r = k < 100 ? k / 10 * 10 : k / 100 * 100
+            return (CarCost.money(r).replacingOccurrences(of: " ₺", with: "") + " km", k <= 1000, k > 4000)
+        }
+        guard let n = l.days else { return ("—", false, false) }
+        return (n < 0 ? "Geçti" : n == 0 ? "Bugün" : "\(n) gün", n <= 15, n > 120)
+    }
+    static var key: String { on ? "b" + show(left()).text : "k" }
+}
+
 enum CarPanel {
     private static var ud: UserDefaults { .standard }
     static var url: URL { FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("arac-resim.png") }
@@ -12,7 +48,7 @@ enum CarPanel {
     static var own: UIImage? { UIImage(contentsOfFile: url.path) }
     static var picture: UIImage? { own ?? Bundle.main.url(forResource: "ali_arac", withExtension: "png").flatMap { UIImage(contentsOfFile: $0.path) } }
     static var key: String {
-        return "\(rev)\(name)" + CarCost.calm() + CarDays.days.map(String.init).joined(separator: ",")
+        return "\(rev)\(name)" + CarCare.key + CarCost.calm() + CarDays.days.map(String.init).joined(separator: ",")
     }
     /// Arabayı arka plandan ayırır (iOS 17). Olmazsa fotoğraf olduğu gibi kalır
     static func save(_ im: UIImage) {
@@ -67,13 +103,14 @@ extension PackFace {
         let days = CarDays.days.map { CarDays.left($0, now) }, icons = [["checkmark.shield.fill"], ["doc.text.fill"], ["exclamationmark.shield.fill", "shield.fill"], ["fuelpump.fill"]]
         for i in 0..<4 {
             let x: CGFloat = [62, 158, 252, 348][i], n = i < 3 ? days[i] : nil
-            let near = n.map { $0 <= 15 } ?? false, calm = n.map { $0 > 120 } ?? false, col = near ? Draw.rgb(255, 75, 75) : calm ? Draw.rgb(51, 209, 122) : Draw.rgb(138, 144, 153)
+            let care = i == 2 && CarCare.on ? CarCare.show(CarCare.left(now)) : nil
+            let near = care?.near ?? n.map { $0 <= 15 } ?? false, calm = care?.calm ?? n.map { $0 > 120 } ?? false, col = near ? Draw.rgb(255, 75, 75) : calm ? Draw.rgb(51, 209, 122) : Draw.rgb(138, 144, 153)
             Draw.dot(c, x, 262, 33, 33, col.withAlphaComponent(near || calm ? 0.22 : 0.17))
             if near || calm { c.setStrokeColor(col.cgColor); c.setLineWidth(3); c.strokePart(UIBezierPath(ovalIn: CGRect(x: x - 33, y: 229, width: 66, height: 66))) }
-            Gallery.symAny(bg, i == 2 && !near ? ["shield.fill"] : icons[i], 31, white, cx: x, cy: 262)
-            mid(bg, ["Muayene", "Sigorta", "Kasko", "Dolum"][i], sys(18, .regular), x, 318, soft)
-            let v = i == 3 ? d.map { "\($0.fills) kez" } ?? "—" : n.map { $0 < 0 ? "Geçti" : $0 == 0 ? "Bugün" : "\($0) gün" } ?? "—"
-            mid(bg, v, sys(21, .bold), x, 342, near || calm ? col : white)
+            Gallery.symAny(bg, care != nil ? ["wrench.adjustable.fill", "wrench.fill"] : i == 2 && !near ? ["shield.fill"] : icons[i], 31, white, cx: x, cy: 262)
+            mid(bg, ["Muayene", "Sigorta", care != nil ? "Bakım" : "Kasko", "Dolum"][i], sys(18, .regular), x, 318, soft)
+            let v = care?.text ?? (i == 3 ? d.map { "\($0.fills) kez" } ?? "—" : n.map { $0 < 0 ? "Geçti" : $0 == 0 ? "Bugün" : "\($0) gün" } ?? "—")
+            let vf = fit(v, 21, .bold, 92, least: 15); mid(bg, vf.1, vf.0, x, 342, near || calm ? col : white)
         }
 
         // saatin pili
@@ -111,6 +148,9 @@ struct CarPanelPage: View {
     @State private var pick: PhotosPickerItem?
     @State private var busy = false
     @State private var rev = 0
+    @State private var care = CarCare.on
+    @State private var day = CarDays.date(CarCare.hand) ?? Date()
+    @State private var typed = CarCare.hand > 0
     init() {}
     private func done() { rev += 1; PackFace.changed(PackFace.panel) }
     var body: some View {
@@ -120,6 +160,16 @@ struct CarPanelPage: View {
                 PhotosPicker(selection: $pick, matching: .images) { Label(busy ? "Hazırlanıyor…" : "Galeriden araba seç", systemImage: "photo.on.rectangle") }.tint(ContentView.violet).disabled(busy)
                 if CarPanel.own != nil { Button("İlk resme dön") { CarPanel.clear(); done() }.tint(ContentView.violet) }
             } header: { Text("Araba resmi") } footer: { Text("Arabanın arka planı kendiliğinden silinir. Arabanın tamamı görünen bir fotoğraf seç.") }
+            Section {
+                Picker("Üçüncü yuvarlak", selection: Binding(get: { care }, set: { care = $0; CarCare.on = $0; done() })) { Text("Bakım").tag(true); Text("Kasko").tag(false) }
+                if care {
+                    if CarCare.fromApp { HStack { Text("Sıradaki bakım"); Spacer(); Text(CarCare.show(CarCare.left()).text).foregroundColor(.gray) } }
+                    else {
+                        Toggle("Bakım tarihini elle yaz", isOn: Binding(get: { typed }, set: { typed = $0; keepDay() })).tint(ContentView.violet)
+                        if typed { DatePicker("Bakım tarihi", selection: Binding(get: { day }, set: { day = $0; keepDay() }), displayedComponents: .date).environment(\.locale, Locale(identifier: "tr_TR")) }
+                    }
+                }
+            } footer: { if care { Text(CarCare.fromApp ? "Araçlarım'daki bakım hatırlatmasından gelir." : "Araçlarım'ın yeni sürümünde bakım kaydına süre ya da km yazarsan kendiliğinden gelir.") } }
             Section {
                 HStack { Text("Ad"); TextField("Fiorino", text: $name).multilineTextAlignment(.trailing).submitLabel(.done).onSubmit { keep() } }
             } footer: { Text("Kalan yol, yakıt ve günler Araçlarım'dan gelir. Mavi çubuk saatin pilidir. Bir bilgi değişince kadran bir kez yüklenir.") }
@@ -134,17 +184,23 @@ struct CarPanelPage: View {
         }
         .onDisappear { keep() }
     }
+    private func keepDay() {
+        let c = Calendar.current, z = c.date(from: DateComponents(year: 2020, month: 1, day: 1)) ?? Date()
+        CarCare.hand = typed ? c.dateComponents([.day], from: z, to: c.startOfDay(for: day)).day ?? 0 : 0; done()
+    }
     private func keep() { guard name != CarPanel.name else { return }; CarPanel.name = name; name = CarPanel.name; done() }
 }
 
 extension FaceCheck {
     static func pack11(_ lines: inout [String], _ one: (String, String, UIImage?, Look1) -> Void) {
-        CarPanel.clear(); CarDays.days = [0, 0, 0]; CarCost.data = nil
+        CarPanel.clear(); CarDays.days = [0, 0, 0]; CarCost.data = nil; CarCare.saved = 0; CarCare.hand = 0; CarCare.on = true
         one(PackFace.panel, "bos", nil, Look1())
         let z = Calendar.current.date(from: DateComponents(year: 2020, month: 1, day: 1))!, today = Calendar.current.dateComponents([.day], from: z, to: Date()).day!
         CarDays.days = [today + 220, today + 94, today + 6]
         CarCost.data = .init(tl: 2450, other: 600, km: 1160, kurus: 211, left: 310, fills: 3, day: today)
-        one(PackFace.panel, "a", nil, Look1())
+        CarCare.hand = today + 41; one(PackFace.panel, "a", nil, Look1())
+        CarCare.saved = UInt64(94) << 57 | UInt64(503_260) << 16 | UInt64(today + 300); one(PackFace.panel, "bakimkm", nil, Look1())
+        lines.append("BAKIM|\(CarCare.split(CarCare.saved))|\(CarCare.show((41, 9000)).text)|\(CarCare.show((41, 740)).text)|\(CarCare.show((nil, 12_345)).text)|\(CarCare.show((nil, -20)).text)|\(CarCare.show((nil, nil)).text)"); CarCare.on = false
         do {
             let t = Date(), ud = UserDefaults.standard; ud.removeObject(forKey: "yakitGosterilen")
             func k(_ km: Int, _ tl: Int, _ m: Double) -> String { CarCost.data = .init(tl: tl, other: 0, km: km, kurus: 200, left: 300 - km / 10, fills: 1, day: today); return CarCost.calm(t.addingTimeInterval(m * 60)) }
