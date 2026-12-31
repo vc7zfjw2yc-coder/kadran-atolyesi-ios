@@ -231,11 +231,16 @@ extension PackFace {
         for i in 0..<3 {
             let r = CGRect(x: 18 + CGFloat(i) * 126, y: 328, width: 122, height: 140), q = UIBezierPath(rect: r)
             if let im = Profil.image(i + 2)?.cgImage { fill(bg, im, r, q); continue }
-            let sky = [[(58, 111, 216), (242, 178, 122), (39, 64, 107)], [(240, 112, 90), (255, 208, 138), (106, 47, 74)], [(28, 37, 80), (106, 87, 184), (20, 26, 53)]][i] as [(CGFloat, CGFloat, CGFloat)]
-            let k = sky.map { UIColor(red: $0.0 / 255, green: $0.1 / 255, blue: $0.2 / 255, alpha: 1) }
+            let k: [UIColor]
+            switch i {
+            case 0: k = [Draw.rgb(58, 111, 216), Draw.rgb(242, 178, 122), Draw.rgb(39, 64, 107)]
+            case 1: k = [Draw.rgb(240, 112, 90), Draw.rgb(255, 208, 138), Draw.rgb(106, 47, 74)]
+            default: k = [Draw.rgb(28, 37, 80), Draw.rgb(106, 87, 184), Draw.rgb(20, 26, 53)]
+            }
+            let sun: [CGFloat] = [92, 32, 94], hills: [CGPoint] = [CGPoint(x: 0, y: 104), CGPoint(x: 34, y: 66), CGPoint(x: 62, y: 98), CGPoint(x: 88, y: 70), CGPoint(x: 122, y: 106), CGPoint(x: 122, y: 140)]
             shade(bg, q, [k[0], k[1]], [0, 1], r.origin, CGPoint(x: r.minX, y: r.maxY))
-            Draw.dot(c, r.minX + [92, 32, 94][i], r.minY + 46, 14, 14, UIColor(white: 1, alpha: 0.85))
-            let h = UIBezierPath(); h.move(to: CGPoint(x: r.minX, y: r.maxY)); for (a, b) in [(0, 104), (34, 66), (62, 98), (88, 70), (122, 106), (122, 140)] as [(CGFloat, CGFloat)] { h.addLine(to: CGPoint(x: r.minX + a, y: r.minY + b)) }; h.close()
+            Draw.dot(c, r.minX + sun[i], r.minY + 46, 14, 14, UIColor(white: 1, alpha: 0.85))
+            let h = UIBezierPath(); h.move(to: CGPoint(x: r.minX, y: r.maxY)); for a in hills { h.addLine(to: CGPoint(x: r.minX + a.x, y: r.minY + a.y)) }; h.close()
             c.setFillColor(k[2].cgColor); c.fillPart(h)
         }
         return L
@@ -377,10 +382,21 @@ extension FaceCheck {
         ud.set("Mamak, Misket", forKey: "xCity"); ud.set(4, forKey: "cTemp")
         for n in PackFace.ten { one(n, "bos", nil, Look1()) }
         PackFace.testNow = day.addingTimeInterval(23.6 * 3600)
-        HealthLog.save("hHeart", (0..<141).map { i in HeartRec(t: day.addingTimeInterval(Double(i) * 600), bpm: 62 + Int(14 * abs(sin(Double(i) * 0.31))) + (i % 37 == 20 ? 50 : 0) + (i * 7) % 9) })
-        HealthLog.save("hBody", (0..<23).map { i in BodyRec(t: day.addingTimeInterval(Double(i) * 3600), stress: 22 + (i * 13) % 31, spo2: 97) })
+        var hh: [HeartRec] = []
+        for i in 0..<141 {
+            var v = 62 + (i * 7) % 9
+            v += Int(14 * abs(sin(Double(i) * 0.31)))
+            if i % 37 == 20 { v += 50 }
+            hh.append(HeartRec(t: day.addingTimeInterval(Double(i) * 600), bpm: v))
+        }
+        HealthLog.save("hHeart", hh)
+        var bb: [BodyRec] = []
+        for i in 0..<23 { let v = 22 + (i * 13) % 31; bb.append(BodyRec(t: day.addingTimeInterval(Double(i) * 3600), stress: v, spo2: 97)) }
+        HealthLog.save("hBody", bb)
         for n in [PackFace.pulse, PackFace.stress] { one(n, "a", nil, Look1()) }
-        HealthLog.save("hHeart", (0..<10).map { i in HeartRec(t: day.addingTimeInterval(Double(i) * 3600), bpm: 104 + i * 7) }); one(PackFace.pulse, "az", nil, Look1())
+        var few: [HeartRec] = []
+        for i in 0..<10 { few.append(HeartRec(t: day.addingTimeInterval(Double(i) * 3600), bpm: 104 + i * 7)) }
+        HealthLog.save("hHeart", few); one(PackFace.pulse, "az", nil, Look1())
         PackFace.testNow = nil
         for (i, n) in ["sehir_anit", "sehir_kale", "sehir_kale_gece", "sehir_anit_gece", "sehir_aksam", "sehir_anit"].enumerated() { if let u = Bundle.main.url(forResource: n, withExtension: "jpg"), let im = UIImage(contentsOfFile: u.path) { Profil.save(im, i) } }
         one(PackFace.card, "foto", nil, Look1())
