@@ -90,7 +90,7 @@ extension PackFace {
         let bg = Bitmap(Renderer.W, Renderer.H), c = bg.ctx, all = CGRect(x: 0, y: 0, width: 410, height: 502), t = Templates.now()
         let own = Profil.image(8) ?? Bundle.main.url(forResource: "sehir_kale_gece", withExtension: "jpg").flatMap { UIImage(contentsOfFile: $0.path) }
         if let im = own?.cgImage { fill(bg, im, all, UIBezierPath(rect: all)) }
-        Renderer.linear(c, [UIColor(white: 0, alpha: 0.42), UIColor(white: 0, alpha: 0), UIColor(white: 0, alpha: 0), UIColor(white: 0, alpha: 0.5)], [0, 0.24, 0.66, 1], .zero, CGPoint(x: 0, y: 502))
+        Renderer.linear(c, [UIColor(white: 0, alpha: 0.42), UIColor(white: 0, alpha: 0), UIColor(white: 0, alpha: 0), UIColor(white: 0, alpha: 0.62), UIColor(white: 0, alpha: 0.72)], [0, 0.24, 0.62, 0.8, 1], .zero, CGPoint(x: 0, y: 502))
         var L = Renderer.Layout(bg: bg)
         // "01:21  01 Oca Cum"
         let days = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"], mon = ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"]
