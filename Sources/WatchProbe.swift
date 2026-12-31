@@ -160,7 +160,7 @@ struct WatchProbeView: View {
     @Environment(\.dismiss) private var dismiss
     @StateObject private var probe = WatchProbe()
     @State private var copied = false
-    private let accent = Color(red: 0.42, green: 0.30, blue: 0.96)
+    private let accent = ContentView.violet
 
     var body: some View {
         NavigationView {

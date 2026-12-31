@@ -1,7 +1,7 @@
 import Photos
 import SwiftUI
 
-private let violet = ContentView.violet
+private var violet: Color { ContentView.violet }
 
 struct WaterPage: View {
     @State private var s = Water.state

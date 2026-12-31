@@ -10,7 +10,7 @@ struct KrView: View {
     @State private var pics: [Int: UIImage] = [:]
     @State private var face: KrFace
     @State private var showLog = false
-    private let accent = Color(red: 0.42, green: 0.30, blue: 0.96)
+    private let accent = ContentView.violet
 
     init(_ m: KrModel) {
         model = m

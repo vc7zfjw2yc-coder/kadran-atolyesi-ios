@@ -5,7 +5,7 @@ import SwiftUI
 struct DrainCard: View {
     let samples: [BatterySample]
     @State private var open: Date?
-    private let acc = Color(red: 0.49, green: 0.4, blue: 1), hot = Color(red: 1, green: 0.46, blue: 0.4)
+    private let acc = ContentView.violet, hot = Color(red: 1, green: 0.46, blue: 0.4)
 
     /// Bir satır: bir saat ya da pilin okunamadığı saatlerin tamamı
     struct Slot: Identifiable { let id: Date, end: Date, drop: Int, blind: Bool }

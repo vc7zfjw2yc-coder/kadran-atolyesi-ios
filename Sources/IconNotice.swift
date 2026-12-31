@@ -124,7 +124,7 @@ struct IconNoticeRow: View {
                     msg = r.0 ? "Gönderildi, saate bak." : r.1
                 }
             }
-            .buttonStyle(Pill(fill: Color(red: 0.48, green: 0.36, blue: 1))).disabled(m.busy)
+            .buttonStyle(Pill(fill: ContentView.violet)).disabled(m.busy)
             if !msg.isEmpty { Text(msg).font(.footnote).foregroundColor(.orange) }
             Text("Kendiliğinden çalışması için iOS 27 gerekir. Kestirmeler'de \"bildirim alınca\" otomasyonu kur, uygulama olarak sahibinden'i seç. Eylem olarak \"Bildirimi simgeyle saate gönder\"i ekle; Başlık ve Metin kutularına bildirimin başlığını ve metnini bağla.")
                 .font(.footnote).foregroundColor(.gray)

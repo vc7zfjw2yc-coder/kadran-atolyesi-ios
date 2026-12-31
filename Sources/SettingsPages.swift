@@ -322,6 +322,7 @@ struct WatchSettings: View {
                 link(.simge, "app.fill", acc, AppIcons.summary)
                 link(.arkaplan, "paintbrush.fill", Color(red: 1, green: 0.62, blue: 0.04), AppBackground.names[min(max(0, appBg), AppBackground.names.count - 1)])
             }
+            TintRows()
             Section { Toggle("Tema galerisi eski düzeninde olsun", isOn: $oldGallery).tint(acc) } footer: { Text("Açarsan bölüm düğmeleri galerinin üstünde hep durur.") }
             if goneRev >= 0, !FaceHide.gone.isEmpty {
                 Section { Button("Silinen \(FaceHide.gone.count) kadranı geri getir") { FaceHide.bringBack(); goneRev += 1 }.tint(acc) } footer: { Text("Galeride Gizlenenler bölümüne döner.") }
@@ -416,7 +417,7 @@ struct WatchSettings: View {
 struct SettingsShot: View {
     let name: String
     @State private var rev = 0
-    private let acc = Color(red: 0.49, green: 0.4, blue: 1)
+    private let acc = ContentView.violet
     static func has(_ n: String) -> Bool { n.hasPrefix("hava") || n.hasPrefix("ayar") }
     var body: some View {
         let sub = name.contains("-") ? String(name.split(separator: "-")[1]) : ""

@@ -1081,7 +1081,9 @@ struct ContentView: View {
     @State var showProbe = false
     @State var showEditor = false
 
+    @AppStorage(AppTint.key) private var tone = ""
     var acc: Color {
+        if !tone.isEmpty { return AppTint.color(tone) }
         let c = Renderer.colors[min(m.d.color, Renderer.colors.count - 1)]
         // aydınlıkta kadranın rengi (beyaz, sarı) okunmayabilir: mor kullanılır
         return Color.dyn(UIColor(red: c[0] / 255, green: c[1] / 255, blue: c[2] / 255, alpha: 1), UIColor(red: 0.44, green: 0.31, blue: 0.96, alpha: 1))
@@ -1119,7 +1121,7 @@ struct ContentView: View {
     @State private var showAlerts = false
     @State private var showCountersHome = false
 
-    static let violet = Color(red: 0.48, green: 0.36, blue: 1)
+    static var violet: Color { AppTint.now }
     static let cardFill = Color.tone(0.13).opacity(0.94)
 
     /// Renkli simge, ad ve sağda kısa değer: liste satırı
@@ -1786,7 +1788,7 @@ struct ContentView: View {
                 }
                 HStack {
                     Stepper("Özel: \(customMin) dk", value: $customMin, in: 1...600)
-                    Button("Başlat") { m.startTimer(minutes: customMin) }.buttonStyle(Pill(fill: Color(red: 0.48, green: 0.36, blue: 1))).frame(width: 100)
+                    Button("Başlat") { m.startTimer(minutes: customMin) }.buttonStyle(Pill(fill: ContentView.violet)).frame(width: 100)
                 }
             }
             Text("Süre dolunca uygulama saate doğrudan \"Süre doldu\" mesajı gönderir (uygulama arka planda bağlıyken). Ayrıca telefona da bildirim gelir.")
@@ -1808,7 +1810,7 @@ struct ContentView: View {
             }
             HStack(spacing: 10) {
                 Button("Kişi ekle") { ContactPicker.shared.present { m.addContacts($0) } }.buttonStyle(Pill())
-                Button("Rehberi saate gönder") { m.sendContacts() }.buttonStyle(Pill(fill: Color(red: 0.48, green: 0.36, blue: 1)))
+                Button("Rehberi saate gönder") { m.sendContacts() }.buttonStyle(Pill(fill: ContentView.violet))
                     .disabled(m.busy || m.kisiler.isEmpty)
             }
             if !m.status.isEmpty { Text(m.status).font(.footnote).foregroundColor(m.statusColor) }
