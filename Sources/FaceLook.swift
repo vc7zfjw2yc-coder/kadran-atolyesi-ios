@@ -6,8 +6,8 @@ import PhotosUI
 struct Look1: Codable, Equatable {
     var font: Int? = nil, bg: Int? = nil, dim: Double? = nil, rev: Int? = nil
     /// Siyahta kendi resmim: büyüklük, yer, renkli mi, kelebek
-    var zoom: Double? = nil, px: Double? = nil, py: Double? = nil, color: Bool? = nil, fly: Bool? = nil
-    var empty: Bool { font == nil && bg == nil && zoom == nil && px == nil && py == nil && color == nil && fly == nil }
+    var zoom: Double? = nil, wide: Double? = nil, px: Double? = nil, py: Double? = nil, color: Bool? = nil, fly: Bool? = nil
+    var empty: Bool { font == nil && bg == nil && zoom == nil && wide == nil && px == nil && py == nil && color == nil && fly == nil }
 }
 
 enum FaceLook {
@@ -270,7 +270,7 @@ struct LookRows: View {
         Task {
             if let data = try? await item.loadTransferable(type: Data.self), let im = UIImage(data: data), let jpg = im.downsized(maxSide: 1200).jpegData(compressionQuality: 0.9) {
                 try? jpg.write(to: FaceLook.url(t))
-                await MainActor.run { if m.d.template == t { var l = m.d.look; l.bg = FaceLook.photo; l.rev = (l.rev ?? 0) + 1; l.zoom = nil; l.px = nil; l.py = nil; m.d.look = l } }
+                await MainActor.run { if m.d.template == t { var l = m.d.look; l.bg = FaceLook.photo; l.rev = (l.rev ?? 0) + 1; l.zoom = nil; l.wide = nil; l.px = nil; l.py = nil; m.d.look = l } }
             }
         }
     }

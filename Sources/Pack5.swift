@@ -523,7 +523,7 @@ enum PackFace {
     // MARK: 6 · Ramazan
     private static func ramFace() -> Renderer.Layout {
         let W = CGFloat(Renderer.W), H = CGFloat(Renderer.H), gold = Draw.rgb(255, 217, 138), soft = Draw.rgb(207, 216, 245)
-        let bg = ground([Draw.rgb(7, 18, 46), Draw.rgb(18, 39, 90), Draw.rgb(178, 106, 52)], [0, 0.58, 1.08]), c = bg.ctx, own = FaceLook.now?.look.bg != nil
+        let bg = ground([Draw.rgb(7, 18, 46), Draw.rgb(18, 39, 90), Draw.rgb(166, 101, 55)], [0, 0.6, 1]), c = bg.ctx, own = FaceLook.now?.look.bg != nil
         if !own {
             // cami: kubbe ve iki minare
             let p = CGMutablePath(), y0 = H
