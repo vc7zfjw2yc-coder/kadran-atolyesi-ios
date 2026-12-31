@@ -136,7 +136,7 @@ enum TrioFace {
         place(&L, barlow, 27, d, f, 205, 46, maxW: 260, align: 0)
         let ck = clock(&L, barlow(112), 201, 136, gap: 30, dot: 6, white, Draw.rgb(168, 182, 245))
         // PZT 28 ARA
-        let mn = Draw.words(Renderer.months, f, white, align: 1), wn = Draw.words(Renderer.days, f, white, align: 1), sp = Int(Renderer.advance(f, " ")), n = t.day > 9 ? 2 : 1, mw = Int(ceil(Renderer.advance(f, Renderer.months[t.month])))
+        let mn = Draw.words(Renderer.months, f, white, align: 1), wn = Draw.words(Renderer.days, f, white, align: 1), sp = Int(Renderer.advance(f, " ")), n = 2, mw = Int(ceil(Renderer.advance(f, Renderer.months[t.month])))
         L.items.append(Renderer.Item(5, mn.imgs, ck.right - mn.w + 2, 172 - mn.up, type: DataType.month, sample: t.month))
         let dx = ck.right - mw - sp - n * d.w
         L.items.append(d.item(dx, 172, DataType.day, Align.left, t.day))
@@ -197,7 +197,7 @@ enum TrioFace {
             return q
         }, 324, 83, type: Templates.gaugeBattery, sample: 8))
         // gün
-        let bf = bold(28), bd = Draw.Digits(bf, white), wn = Draw.words(Renderer.days, bf, white, align: 1), n = t.day > 9 ? 2 : 1
+        let bf = bold(28), bd = Draw.Digits(bf, white), wn = Draw.words(Renderer.days, bf, white, align: 1), n = 2
         L.items.append(bd.item(368 - n * bd.w, 134, DataType.day, Align.left, t.day))
         L.items.append(Renderer.Item(5, wn.imgs, 368 - n * bd.w - Int(Renderer.advance(bf, " ")) - wn.w + 2, 134 - wn.up, type: DataType.weekday, sample: t.dow))
         _ = clock(&L, bold(138), 205, 292, gap: 40, dot: 11, white, white)

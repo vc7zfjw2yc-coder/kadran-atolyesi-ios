@@ -52,7 +52,7 @@ enum StepFace {
         Renderer.drawText(bg, ",", hf, CGFloat(x), CGFloat(base), gray)
         x += Int(Renderer.advance(hf, ", "))
         L.items.append(hd.item(x, base, DataType.day, Align.left, t.day))
-        x += (t.day > 9 ? 2 : 1) * hd.w + Int(Renderer.advance(hf, " "))
+        x += 2 * hd.w + Int(Renderer.advance(hf, " "))
         L.items.append(Renderer.Item(5, mo.imgs, x - 2, base - mo.up, type: DataType.month, sample: t.month))
         let cf = FaceLook.sys(ofSize: 30, weight: .regular), cd = Draw.Digits(cf, ink), colon = 10, x0 = 366 - 4 * cd.w - colon
         L.items.append(cd.item(x0, base, DataType.hour, Align.left, t.h, pad2: true))

@@ -1451,7 +1451,7 @@ enum Renderer {
             case 4: b.draw(it.imgs[0], CGFloat(it.x), CGFloat(it.y))
             case 5: b.draw(it.imgs[max(0, min(it.imgs.count - 1, it.sample))], CGFloat(it.x), CGFloat(it.y))
             default:
-                let v = it.pad2 ? String(format: "%02d", it.sample) : String(abs(it.sample))
+                let v = it.pad2 || it.type == DataType.day ? String(format: "%02d", it.sample) : String(abs(it.sample))
                 let mw = (it.sample < 0 && it.minus != nil) ? it.minus!.w : 0
                 let w = v.count * it.dw + mw
                 var x = it.align == Align.center ? it.x - w / 2 : (it.align == Align.right ? it.x - w : it.x)

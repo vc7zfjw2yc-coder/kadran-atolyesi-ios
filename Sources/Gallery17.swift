@@ -22,7 +22,7 @@ extension Gallery {
         let mw = sideWords(font, months, color, left: true)
         let gap = Int(Renderer.advance(font, " "))
         let dayW = Int(Renderer.advance(font, days[t.dow])), monW = Int(Renderer.advance(font, months[t.month]))
-        let numW = t.day < 10 ? nd.w : 2 * nd.w
+        let numW = 2 * nd.w
         let total = dayW + gap + numW + gap + monW
         let numCx = CX - total / 2 + dayW + gap + numW / 2
         L.items.append(Renderer.Item(5, dw.imgs, numCx - nd.w - gap - dw.w + 2, cy - dw.h / 2, type: DataType.weekday, sample: t.dow))

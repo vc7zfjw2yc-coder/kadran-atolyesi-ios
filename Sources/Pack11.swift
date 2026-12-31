@@ -149,4 +149,39 @@ extension FaceCheck {
         CarDays.days = [today - 2, today, today + 365]; CarCost.data = .init(tl: 104_857, other: 9000, km: 12_345, kurus: 1234, left: 0, fills: 31, day: today)
         one(PackFace.panel, "cok", nil, Look1())
     }
+    /// Saat günü hep iki haneli yazar ("01"). Her kadranda günün iki hanesi yanındaki ay ya da gün adına biniyor mu
+    static func dayRoom(_ lines: inout [String], _ dir: URL) {
+        func ink(_ b: Bitmap) -> (Int, Int)? {
+            let p = b.pixels()
+            var a = b.w, z = -1
+            for y in 0..<b.h { for x in 0..<b.w where p[y * b.w + x] >> 24 > 90 { a = min(a, x); z = max(z, x) } }
+            return z < 0 ? nil : (a, z)
+        }
+        var bad = 0
+        for g in Gallery.all where FaceNumber.of(g.template) != nil {
+            autoreleasepool {
+                var d = Design(); d.template = g.template
+                let L = Renderer.layout(d, photo: nil), n = FaceNumber.of(g.template) ?? 0
+                for it in L.items where it.kind == 6 && it.type == DataType.day {
+                    let r = Renderer.box(it).insetBy(dx: 1, dy: 4)
+                    var hit = 0
+                    for o in L.items where o.kind == 5 && (o.type == DataType.month || o.type == DataType.weekday) {
+                        guard let k = o.imgs.indices.contains(o.sample) ? ink(o.imgs[o.sample]) : nil else { continue }
+                        let q = CGRect(x: o.x + k.0, y: o.y, width: k.1 - k.0 + 1, height: o.imgs[0].h), i = r.intersection(q)
+                        if !i.isNull, i.height > 8 { hit = max(hit, Int(i.width)) }
+                    }
+                    // zemindeki yazı: iki hanenin altı düz mü
+                    let bg = L.bg.pixels(), W = L.bg.w
+                    var lo = 255, hi = 0
+                    for y in stride(from: max(0, Int(r.minY)), to: min(L.bg.h, Int(r.maxY)), by: 2) { for x in stride(from: max(0, Int(r.minX)), to: min(W, Int(r.maxX)), by: 1) { let v = Int(bg[y * W + x] >> 8 & 0xff); lo = min(lo, v); hi = max(hi, v) } }
+                    if hit > 2 || hi - lo > 110 {
+                        bad += 1
+                        lines.append("GUN|\(n)|\(g.name)|binme=\(hit)|zemin=\(hi - lo)")
+                        if let png = UIImage(cgImage: Renderer.compose(L).scaled(205, 251).cgImage).pngData() { try? png.write(to: dir.appendingPathComponent(String(format: "zz-yeni-g%03d.png", n))) }
+                    }
+                }
+            }
+        }
+        lines.append("GUN|toplam \(bad)")
+    }
 }

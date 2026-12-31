@@ -209,7 +209,7 @@ enum CityFace {
         let dx = 34 + Int(ceil(Renderer.advance(f, Renderer.days[t.dow]))) + sp
         L.items.append(Renderer.Item(5, wd.imgs, 32, 92 - wd.up, type: DataType.weekday, sample: t.dow))
         L.items.append(d.item(dx, 92, DataType.day, Align.left, t.day))
-        L.items.append(Renderer.Item(5, mo.imgs, dx + (t.day > 9 ? 2 : 1) * d.w + sp - 2, 92 - mo.up, type: DataType.month, sample: t.month))
+        L.items.append(Renderer.Item(5, mo.imgs, dx + 2 * d.w + sp - 2, 92 - mo.up, type: DataType.month, sample: t.month))
         clock(&L, sys(54, .medium), 86, gap: 15, right: 379)
 
         // şu an

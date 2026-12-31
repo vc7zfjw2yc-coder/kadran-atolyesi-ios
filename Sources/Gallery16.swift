@@ -44,7 +44,7 @@ extension Gallery {
         let nd = Renderer.digitSet(f, color, color)
         let gap = Int(Renderer.advance(f, " "))
         let dayW = Int(Renderer.advance(f, days[t.dow])), monW = Int(Renderer.advance(f, months[t.month]))
-        let numW = t.day < 10 ? nd.w : 2 * nd.w
+        let numW = 2 * nd.w
         let total = dayW + gap + numW + gap + monW
         let numCx = CX - total / 2 + dayW + gap + numW / 2
         L.items.append(Renderer.Item(5, dw.imgs, numCx - nd.w - gap - dw.w + 2, cy - dw.h / 2, type: DataType.weekday, sample: t.dow))
@@ -754,7 +754,7 @@ extension Gallery {
         let nd = Renderer.digitSet(f, color, color)
         let dw = sideWords(f, Renderer.days, color, left: false)
         L.items.append(Renderer.Item(6, nd.imgs, right, cy - nd.h / 2, type: DataType.day, align: Align.right, dw: nd.w, dh: nd.h, sample: t.day))
-        let numW = t.day < 10 ? nd.w : 2 * nd.w
+        let numW = 2 * nd.w
         L.items.append(Renderer.Item(5, dw.imgs, right - numW - 4 - dw.w, cy - dw.h / 2, type: DataType.weekday, sample: t.dow))
     }
 

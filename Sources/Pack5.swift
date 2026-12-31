@@ -417,7 +417,7 @@ enum PackFace {
     /// "PER 31 ARALIK", ortada; hepsi canlı
     static func date(_ L: inout Renderer.Layout, _ z: CGFloat, _ w: UIFont.Weight, _ base: Int, _ col: UIColor) {
         let f = sys(z, w), d = Draw.Digits(f, col), t = Templates.now(), sp = Int(ceil(Renderer.advance(f, " "))), up = Gallery.monthsTitle.map { $0.uppercased(with: Locale(identifier: "tr_TR")) }
-        let wd = Draw.words(Renderer.days, f, col, align: 1), mo = Draw.words(up, f, col, align: -1), a = Int(Renderer.advance(f, Renderer.days[t.dow])), n = (t.day > 9 ? 2 : 1) * d.w, e = Int(Renderer.advance(f, up[t.month]))
+        let wd = Draw.words(Renderer.days, f, col, align: 1), mo = Draw.words(up, f, col, align: -1), a = Int(Renderer.advance(f, Renderer.days[t.dow])), n = 2 * d.w, e = Int(Renderer.advance(f, up[t.month]))
         let x = 205 - (a + sp + n + sp + e) / 2
         L.items.append(Renderer.Item(5, wd.imgs, x + a - wd.w + 2, base - wd.up, type: DataType.weekday, sample: t.dow))
         L.items.append(d.item(x + a + sp, base, DataType.day, Align.left, t.day))
