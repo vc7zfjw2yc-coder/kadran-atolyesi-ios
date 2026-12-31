@@ -16,7 +16,7 @@ final class PhoneLeft {
     static var notHome: Bool { get { ud.bool(forKey: "telUnutEv") } set { ud.set(newValue, forKey: "telUnutEv") } }
     static var last: Date? { get { ud.object(forKey: "telUnutSon") as? Date } set { ud.set(newValue, forKey: "telUnutSon") } }
     /// Bağlantı kopunca kadrandaki bağlantı simgesi gri yerine kırmızı
-    static var red: Bool { get { ud.bool(forKey: "kopukKirmizi") } set { ud.set(newValue, forKey: "kopukKirmizi"); FaceSame.pend("Bağlantı simgesi değişti: kadran yenilenecek"); Model.shared.render() } }
+    static var red: Bool { get { ud.bool(forKey: "kopukKirmizi") } set { ud.set(newValue, forKey: "kopukKirmizi"); ud.set(true, forKey: "facePending"); Model.shared.render() } }
     static let limits = [-82, -88, -93]
     static func word(_ v: Int) -> String { v >= -70 ? "Güçlü" : v >= -82 ? "Orta" : "Zayıf" }
 
@@ -50,8 +50,10 @@ final class PhoneLeft {
         guard !checking, !m.busy, !m.up.busy, m.deviceId != nil else { return }
         m.up.rssi { [weak self] v in
             guard let self = self, let v = v, v < 0, v > -127 else { return }   // 127: ölçülemedi
-            if v >= -68 { self.wait = 1 }
-            guard self.rule.feed(v, limit: Self.limits[min(2, max(0, Self.level))]) else { return }
+            let limit = Self.limits[min(2, max(0, Self.level))]
+            LeftAlarm.beat(v, limit)
+            if v >= -68, !LeftAlarm.set { self.wait = 1 }
+            guard self.rule.feed(v, limit: limit) else { return }
             guard Date().timeIntervalSince(Self.last ?? .distantPast) > 180, !(Self.notHome && Self.atHome) else { return }
             self.checking = true
             self.carried { moving in
@@ -84,9 +86,69 @@ final class PhoneLeft {
         let m = Model.shared, t = "Telefonun uzakta", b = "Yanında mı? Unutma."
         if v != nil { last = Date() }
         Model.keepLog("Telefon uzakta uyarısı" + (v.map { " (\($0) dBm)" } ?? " denemesi"))
+        if v != nil { LeftAlarm.arm() }
         // zayıf sinyalde beklemeden tek paket; hat hazır değilse olağan yol
         if find { m.up.quick(0x1a, 0x71, [0x22]) { ok in if !ok { m.buzzWatch(log: true) } }; return }
         m.up.quick(0x79, 0x71, Uploader.noticeBytes(0x0e, t, b)) { ok in if !ok { m.sendNotice(t, b, quiet: true) } }
+    }
+}
+
+/// Bağlantı kopunca saatin kendi alarmı çalar. Uyarıyla birlikte bir sonraki dakikaya kurulur; bağlantı sürdükçe dakikası gelmeden ileri atılır,
+/// telefon yaklaşınca kapatılır. Böylece yalnız gerçekten kopunca çalar
+enum LeftAlarm {
+    private static var ud: UserDefaults { .standard }
+    static let name = "Telefonunu al"
+    static var on: Bool { get { ud.bool(forKey: "telUnutAlarm") } set { ud.set(newValue, forKey: "telUnutAlarm"); if newValue { ready() } else if set { off() } } }
+    /// Saatte bize ayrılan alarmın numarası; 0: henüz yok
+    static var slot: Int { get { ud.integer(forKey: "telUnutYer") } set { ud.set(newValue, forKey: "telUnutYer") } }
+    /// Saatte kurulu duruyor
+    private(set) static var set: Bool { get { ud.bool(forKey: "telUnutKurulu") } set { ud.set(newValue, forKey: "telUnutKurulu") } }
+    private static var at: Date { get { ud.object(forKey: "telUnutAn") as? Date ?? .distantPast } set { ud.set(newValue, forKey: "telUnutAn") } }
+    private static var good = 0, working = false, tried = Date.distantPast
+
+    /// En az 15 saniye sonraki ilk tam dakika
+    static func next(_ now: Date) -> Date { Date(timeIntervalSinceReferenceDate: ceil((now.timeIntervalSinceReferenceDate + 15) / 60) * 60) }
+    static func alarm(_ d: Date, on: Bool) -> WatchAlarm {
+        var a = WatchAlarm(); a.number = slot; a.name = name; a.on = on
+        let c = Calendar.current.dateComponents([.hour, .minute], from: d); a.hour = c.hour ?? 0; a.minute = c.minute ?? 0
+        return a
+    }
+    /// Yer bir kez ayrılır (kapalı alarm); silindiyse yeniden. Günde bir bakılır
+    static func ready(_ done: ((Bool) -> Void)? = nil) {
+        guard on, !working, Date().timeIntervalSince(tried) > 20 else { done?(slot > 0); return }
+        working = true; tried = Date()
+        var got = 0
+        WatchAlarms.talk({ t in
+            guard let l = WatchAlarms.list(t) else { return }
+            if let old = l.first(where: { $0.name == name }) { got = old.number; if old.on { var b = old; b.on = false; _ = WatchAlarms.write(t, b) } }
+            else { var a = alarm(Date(), on: false); a.number = 0; got = WatchAlarms.add(t, a)?.number ?? 0 }
+        }) { ok, _ in
+            working = false
+            if ok, got > 0 { slot = got; set = false; ud.set(Date(), forKey: "telUnutBakis") } else { Model.keepLog("Telefon alarmı için saatte yer ayrılamadı") }
+            done?(ok && got > 0)
+        }
+    }
+    private static func write(_ a: WatchAlarm, _ done: @escaping (Bool) -> Void) { Model.shared.up.quick(0x9c, 0x71, a.packet(new: false), done) }
+    static func arm(_ now: Date = Date()) {
+        guard on, slot > 0 else { return }
+        let d = next(now); good = 0
+        write(alarm(d, on: true)) { if $0 { set = true; at = d } }
+    }
+    private static func off() { guard slot > 0 else { set = false; return }; write(alarm(at, on: false)) { if $0 { set = false; good = 0 } } }
+    enum Step { case none, push, off }
+    /// Bağlantı varken her ölçümde: yakınsa kapat, hâlâ zayıfsa dakikası gelmeden ileri at
+    static func step(_ v: Int, _ limit: Int, good: Int, left: TimeInterval) -> Step { v >= limit + 6 && good >= 2 ? .off : left < 9 ? .push : .none }
+    static func beat(_ v: Int, _ limit: Int) {
+        guard set else {
+            if on, v >= -75, Date().timeIntervalSince(ud.object(forKey: "telUnutBakis") as? Date ?? .distantPast) > 86400 { if Date().timeIntervalSince(tried) > 600 { ready() } }
+            return
+        }
+        good = v >= limit + 6 ? good + 1 : 0
+        switch step(v, limit, good: good, left: at.timeIntervalSinceNow) {
+        case .off: off()
+        case .push: if on { arm() } else { off() }
+        case .none: break
+        }
     }
 }
 
