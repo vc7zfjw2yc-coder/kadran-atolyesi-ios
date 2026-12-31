@@ -124,7 +124,7 @@ enum GoodNight {
             // önce saatin alarmları okunur, sonra kadran gelir
             reading = true
             var got: [WatchAlarm]?
-            WatchAlarms.talk({ got = WatchAlarms.list($0) }) { ok, _ in
+            WatchAlarms.talk({ got = WatchAlarms.list($0)?.filter { $0.number != LeftAlarm.slot } }) { ok, _ in
                 reading = false
                 if ok, let g = got { note(g) }
                 ud.set(key, forKey: "geceGun"); FaceTurn.start(PackFace.night)

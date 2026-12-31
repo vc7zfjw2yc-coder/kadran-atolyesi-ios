@@ -269,6 +269,7 @@ struct WatchSettings: View {
                     Picker("Uygulama rengi", selection: $look) { ForEach(Look.names.indices, id: \.self) { Text(Look.names[$0]).tag($0) } }
                     link(.simge, "app.fill", acc, AppIcons.summary)
                     link(.arkaplan, "paintbrush.fill", Color(red: 1, green: 0.62, blue: 0.04), AppBackground.names[min(max(0, appBg), AppBackground.names.count - 1)])
+                    link(.gorunum, "paintpalette.fill", Color(red: 0.9, green: 0.3, blue: 0.5), "Düğme rengi, galeri ve Ayarlar düzeni")
                     link(.widget, "square.grid.2x2.fill", Color(red: 0.95, green: 0.45, blue: 0.2), "Dört kadran, Araba, İş, Uyku, vardiya")
                     link(.yedek, "square.and.arrow.up", Color(red: 0.2, green: 0.74, blue: 0.36), FullBackup.last.map { "Son tam yedek: " + FullBackup.day($0) } ?? "Tam yedek henüz alınmadı")
                 } header: { Text("Uygulama") } footer: {
@@ -305,7 +306,7 @@ struct WatchSettings: View {
                 link(.profil, "person.fill", Color(red: 0.1, green: 0.55, blue: 0.96), "Yaş, boy, kilo")
             }
             Section {
-                link(.gorunum, "paintbrush.fill", Color(red: 1, green: 0.62, blue: 0.04), "Renk, simge, arka plan")
+                link(.gorunum, "paintbrush.fill", Color(red: 1, green: 0.62, blue: 0.04), "Düğme rengi, simge, arka plan")
                 link(.widget, "square.grid.2x2.fill", Color(red: 0.95, green: 0.45, blue: 0.2), "Dört kadran, Araba, İş, Uyku, vardiya")
                 link(.yedek, "square.and.arrow.up", Color(red: 0.2, green: 0.74, blue: 0.36), FullBackup.last.map { "Son tam yedek: " + FullBackup.day($0) } ?? "Tam yedek henüz alınmadı")
                 link(.bulucu, "wrench.fill", Color(white: 0.5), "Normal kullanımda gerekmez")

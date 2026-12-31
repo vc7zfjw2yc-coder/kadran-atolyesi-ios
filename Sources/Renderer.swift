@@ -1720,6 +1720,17 @@ enum Renderer {
             data = build(L2, s, kind: kind, poster: poster, soft: soft, reduce: reducedStep > 0 ? steps[min(reducedStep, steps.count - 1)] : nil, qItems: true)
         }
         lastDropped += removed
+        // telefon uzaktayken çıkan kırmızı kutu: sığmazsa kadran kutusuz gider
+        if LostCard.on {
+            let r = reducedStep > 0 ? steps[min(reducedStep, steps.count - 1)] : nil
+            var ok = false
+            if let M = LostCard.add(L2) {
+                let d = build(M, s, kind: kind, poster: poster, soft: soft, reduce: r, qItems: reducedStep > 0)
+                ok = d.count <= hardLimit && FaceBuilder.lastImageCount <= imageLimit
+                if ok { data = d } else { data = build(L2, s, kind: kind, poster: poster, soft: soft, reduce: r, qItems: reducedStep > 0 || data.count > hardLimit) }
+            }
+            LostCard.fits = ok
+        }
         return data
     }
 

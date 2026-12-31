@@ -7,7 +7,11 @@ struct PhoneLeftPage: View {
     @State private var on = PhoneLeft.on
     @State private var level = PhoneLeft.level
     @State private var notHome = PhoneLeft.notHome
+    @State private var find = PhoneLeft.find
     @State private var red = PhoneLeft.red
+    @State private var alarm = LeftAlarm.on
+    @State private var alarmNote = ""
+    @State private var card = LostCard.on
     @State private var sig: Int?
     @State private var sent = false
     private let sample: Int?
@@ -18,6 +22,7 @@ struct PhoneLeftPage: View {
             Section {
                 Toggle("Telefon uzaklaşınca saat titresin", isOn: Binding(get: { on }, set: { on = $0; PhoneLeft.on = $0 })).tint(tone)
                 if on {
+                    Picker("Nasıl uyarsın", selection: Binding(get: { find }, set: { find = $0; PhoneLeft.find = $0 })) { Text("Saati bul ekranı").tag(true); Text("Bildirim").tag(false) }
                     Picker("Ne zaman uyarsın", selection: Binding(get: { level }, set: { level = $0; PhoneLeft.level = $0 })) { Text("Erken").tag(0); Text("Normal").tag(1); Text("Geç").tag(2) }
                     Toggle("Evdeyken uyarmasın", isOn: Binding(get: { notHome }, set: { notHome = $0; PhoneLeft.notHome = $0 })).tint(tone)
                 }
@@ -30,6 +35,17 @@ struct PhoneLeftPage: View {
                 if let d = PhoneLeft.last { HStack { Text("Son uyarı"); Spacer(); Text(DayBell.text(d, "d MMM HH:mm")).foregroundColor(.gray) } }
                 Button(sent ? "Saate gönderildi" : "Deneme uyarısı gönder") { PhoneLeft.ring(nil); sent = true; DispatchQueue.main.asyncAfter(deadline: .now() + 4) { sent = false } }.tint(tone).disabled(sent)
             } footer: { Text("Denemek için telefonu masaya bırak, saatle uzaklaş.") }
+            if on {
+                Section {
+                    Toggle("Kopunca alarm çalsın", isOn: Binding(get: { alarm }, set: { v in
+                        alarm = v; LeftAlarm.on = v; alarmNote = ""
+                        if v { alarmNote = "Saatte yer ayrılıyor…"; DispatchQueue.main.asyncAfter(deadline: .now() + 12) { alarmNote = LeftAlarm.slot > 0 ? "" : "Saate ulaşılamadı, saat yakındayken kapatıp yeniden aç." } }
+                    })).tint(tone)
+                } footer: { Text(alarmNote.isEmpty ? "Bağlantı koptuktan sonra en geç bir dakikada çalar. Geri dönersen çalmaz. Saatin alarmlarında \"Telefonunu al\" adıyla durur, silme." : alarmNote) }
+            }
+            Section {
+                Toggle("Kadranda kırmızı kutu çıksın", isOn: Binding(get: { card }, set: { card = $0; LostCard.on = $0 })).tint(tone)
+            } footer: { Text(card && LostCard.fits == false ? "Şimdiki kadranında yer yok, kutu çıkmaz. Başka kadranda çıkabilir." : "Telefon uzaktayken kadranda \"Telefonun uzakta\" yazar, yaklaşınca kaybolur. Bir kez yüklenir, sonra yüklemesiz çalışır.") }
             Section {
                 Toggle("Kopunca simge kırmızı olsun", isOn: Binding(get: { red }, set: { red = $0; PhoneLeft.red = $0 })).tint(tone)
             } footer: { Text("Kadrandaki bağlantı simgesi, telefon uzaktayken gri yerine kırmızı olur. Bir kez yüklenir, sonra yüklemesiz çalışır.") }
@@ -103,6 +119,29 @@ struct Pack8Shot: View {
 }
 
 extension FaceCheck {
+    /// Kırmızı kutu: her kadranda yer var mı, saati kapatıyor mu
+    static func pack9(_ lines: inout [String], _ dir: URL) {
+        let ud = UserDefaults.standard
+        let f = { (n: Int, h: Int, m: Int, s: Int) -> String in let d = LeftAlarm.next(Calendar.current.date(bySettingHour: h, minute: m, second: s, of: Date())!); return "ALARM|\(h):\(m):\(s)|" + DayBell.text(d, "HH:mm:ss") }
+        for (h, m, s) in [(12, 0, 0), (12, 0, 44), (12, 0, 46), (23, 59, 50)] { lines.append(f(0, h, m, s)) }
+        lines.append("ADIM|\(LeftAlarm.step(-95, -88, good: 0, left: 30))|\(LeftAlarm.step(-95, -88, good: 0, left: 5))|\(LeftAlarm.step(-70, -88, good: 2, left: 30))|\(LeftAlarm.step(-70, -88, good: 1, left: 30))")
+        let old = LostCard.on
+        for (q, g) in Gallery.all.enumerated() where q % 6 == 0 || PackFace.list.contains(g.name) || CityFace.list.contains(g.name) || q > Gallery.all.count - 25 {
+            autoreleasepool {
+                var d = Design(); d.template = g.template
+                ud.set(true, forKey: "kopukKart")
+                let z = Renderer.buildFile(d, photo: nil).count, ok = LostCard.fits ?? false, n = FaceBuilder.lastImageCount
+                ud.set(false, forKey: "kopukKart")
+                let L = Renderer.layout(d, photo: nil), M = LostCard.add(L), p = LostCard.spot(L)
+                lines.append("KUTU|\(FaceNumber.of(g.template) ?? 0)|\(g.name)|sığdı=\(ok)|bayt=\(z)|resim=\(n)|y=\(Int(p.y))|öğe=\(L.items.count)")
+                if let M = M {
+                    M.items.last?.sample = 0
+                    if let png = UIImage(cgImage: Renderer.compose(M).scaled(205, 251).cgImage).pngData() { try? png.write(to: dir.appendingPathComponent(String(format: "zz-yeni-k%03d.png", FaceNumber.of(g.template) ?? 0))) }
+                }
+            }
+        }
+        ud.set(old, forKey: "kopukKart")
+    }
     static func pack8(_ lines: inout [String], _ one: (String, String, UIImage?, Look1) -> Void) {
         for t in ["not ekmek al", "Not: süt", "NOT\nyarın geç kal", "notlar nerede", "not'u gördün mü", "not", "Notu aldım", "akşama not al", "not - 2 ekmek"] { lines.append("NOT|\(t.replacingOccurrences(of: "\n", with: "/"))|\(PartnerNote.text(t) ?? "-")") }
         func run(_ n: String, _ a: [Int], _ limit: Int = -88) {
