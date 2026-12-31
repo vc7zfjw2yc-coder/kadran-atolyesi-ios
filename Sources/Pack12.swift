@@ -2,10 +2,10 @@ import AppIntents
 import SwiftUI
 import UIKit
 
-// On ikinci paket (01.01.2027): Kilit ekranı, Eski bilgisayar, Masaüstü, Telefon. Yönetici: Ali Kıyak
+// On ikinci paket (01.01.2027): Kilit ekranı, Eski bilgisayar, Masaüstü, Telefon, Sade kilit. Yönetici: Ali Kıyak
 
 extension PackFace {
-    static let twelve = [lock, term, desk, phone]
+    static let twelve = [lock, term, desk, phone, plain]
     /// Kendi resmi (Profil sırası) ya da hazır zemin
     private static func wall(_ slot: Int, _ cols: [UIColor], _ at: [CGFloat]) -> Bitmap {
         let b = Bitmap(Renderer.W, Renderer.H), all = CGRect(x: 0, y: 0, width: 410, height: 502)
@@ -60,6 +60,63 @@ extension PackFace {
             if i == 1 { L.items.append(d.item(Int(m), 426, DataType.heart, Align.center, 72)) }
             if i == 2 { degree(&L, d, f, m, 426, white) }
         }
+        return L
+    }
+
+    // MARK: 464 · Sade kilit
+    /// Çizilen hava en çok üç saatte bir değişir, kadran sık yüklenmesin
+    struct Sky: Codable, Equatable { var at = Date.distantPast, code = 0, day = true, low: Int?, top: Int?, place = "" }
+    static func sky(_ now: Date = Date()) -> Sky {
+        let ud = UserDefaults.standard, old = ud.data(forKey: "sadeHava").flatMap { try? JSONDecoder().decode(Sky.self, from: $0) }
+        if let o = old, now.timeIntervalSince(o.at) < 3 * 3600, o.day == WeatherFetcher.dayNow, o.place == Profil.place { return o }
+        let t = Templates.now(), fc = ((ud.array(forKey: "xFc") as? [[Int]]) ?? []).first { $0.count >= 4 && $0[3] == t.dow }
+        let s = Sky(at: now, code: ud.object(forKey: "cCode") as? Int ?? 0, day: WeatherFetcher.dayNow, low: fc?[2], top: fc?[1], place: Profil.place)
+        ud.set(try? JSONEncoder().encode(s), forKey: "sadeHava")
+        return s
+    }
+    static var plainKey: String { let s = sky(); return "\(s.code)\(s.day)\(s.low ?? 0)\(s.top ?? 0)-\(GoodNight.alarm ?? 0)" }
+    private static func skyIcon(_ c: Int, _ day: Bool) -> String {
+        switch c {
+        case 0: return day ? "sun.max.fill" : "moon.stars.fill"
+        case 1, 2: return day ? "cloud.sun.fill" : "cloud.moon.fill"
+        case 45, 48: return "cloud.fog.fill"
+        case 51...67, 80...82: return "cloud.rain.fill"
+        case 71...77, 85, 86: return "cloud.snow.fill"
+        case 95...: return "cloud.bolt.rain.fill"
+        default: return "cloud.fill"
+        }
+    }
+    static func plainFace() -> Renderer.Layout {
+        let bg = Bitmap(Renderer.W, Renderer.H), c = bg.ctx, all = CGRect(x: 0, y: 0, width: 410, height: 502), t = Templates.now()
+        let own = Profil.image(8) ?? Bundle.main.url(forResource: "sehir_kale_gece", withExtension: "jpg").flatMap { UIImage(contentsOfFile: $0.path) }
+        if let im = own?.cgImage { fill(bg, im, all, UIBezierPath(rect: all)) }
+        Renderer.linear(c, [UIColor(white: 0, alpha: 0.42), UIColor(white: 0, alpha: 0), UIColor(white: 0, alpha: 0), UIColor(white: 0, alpha: 0.5)], [0, 0.24, 0.66, 1], .zero, CGPoint(x: 0, y: 502))
+        var L = Renderer.Layout(bg: bg)
+        // "01:21  01 Oca Cum"
+        let days = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"], mon = ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"]
+        let f = sys(33, .semibold), d = Draw.Digits(f, white), cw = Int(Renderer.advance(f, ":")), sp = Int(Renderer.advance(f, " ")), mw = Int(Renderer.advance(f, mon[t.month])), ww = Int(Renderer.advance(f, days[t.dow]))
+        var x = 205 - (6 * d.w + cw + 16 + 2 * sp + mw + ww) / 2
+        L.items.append(d.item(x, 62, DataType.hour, Align.left, t.h, pad2: true)); x += 2 * d.w
+        Renderer.drawText(bg, ":", f, CGFloat(x), 60, white); x += cw
+        L.items.append(d.item(x, 62, DataType.minute, Align.left, t.m, pad2: true)); x += 2 * d.w + 16
+        L.items.append(d.item(x, 62, DataType.day, Align.left, t.day)); x += 2 * d.w + sp
+        let mo = Draw.words(mon, f, white, align: -1), wd = Draw.words(days, f, white, align: -1)
+        L.items.append(Renderer.Item(5, mo.imgs, x - 2, 62 - mo.up, type: DataType.month, sample: t.month)); x += mw + sp
+        L.items.append(Renderer.Item(5, wd.imgs, x - 2, 62 - wd.up, type: DataType.weekday, sample: t.dow))
+        // hava
+        let s = sky()
+        Gallery.symAny(bg, [skyIcon(s.code, s.day), "cloud.fill"], 34, white, cx: 62, cy: 432)
+        let wf = sys(24, .semibold), n = Draw.Digits(wf, white), r = 92 + Glass.cells(Profil.temp) * n.w, it = n.item(r, 417, Weather.typeTemp, Align.right, Profil.temp)
+        it.tag = "sabit_hava"; L.items.append(it)
+        Renderer.drawText(bg, "°", wf, CGFloat(r), 417, white)
+        let px = CGFloat(r) + Renderer.advance(wf, "° "), p = fit(s.place, 24, .semibold, 284 - px, least: 14)
+        Renderer.drawText(bg, p.1, p.0, px, 417, white)
+        let w = fit(WeatherFetcher.name(s.code), 19, .medium, 190); Renderer.drawText(bg, w.1, w.0, 92, 441, white)
+        if let a = s.low, let b = s.top { Renderer.drawText(bg, "D \(a)° Y \(b)°", sys(18, .medium), 92, 464, white) }
+        // saatin alarmı
+        Draw.dot(c, 336, 430, 41, 41, UIColor(white: 1, alpha: 0.27))
+        Gallery.symAny(bg, ["alarm.fill"], 23, white, cx: 336, cy: 411)
+        if let a = GoodNight.alarm { mid(bg, String(format: "%02d:%02d", a / 60, a % 60), sys(25, .regular), 336, 449, white) } else { mid(bg, "Yok", sys(22, .regular), 336, 448, white) }
         return L
     }
 
@@ -171,11 +228,11 @@ extension PackFace {
 /// Kestirmeler'deki duvar kâğıdı otomasyonu aynı resmi buraya da verir: telefonla saat birlikte değişir
 struct LockPhotoIntent: AppIntent {
     static var title: LocalizedStringResource = "Saatin kilit resmini değiştir"
-    static var description = IntentDescription("Verilen resmi Kilit ekranı kadranının arka planı yapar. Telefonun duvar kâğıdını değiştiren kestirmenin sonuna ekle.")
+    static var description = IntentDescription("Verilen resmi Kilit ekranı ve Sade kilit kadranlarının arka planı yapar. Telefonun duvar kâğıdını değiştiren kestirmenin sonuna ekle.")
     static var openAppWhenRun = false
     @Parameter(title: "Resim", supportedTypeIdentifiers: ["public.image"]) var photo: IntentFile
     @MainActor func perform() async throws -> some IntentResult {
-        if let im = UIImage(data: photo.data) { Profil.save(im, 8); PackFace.changed(PackFace.lock) }
+        if let im = UIImage(data: photo.data) { Profil.save(im, 8); PackFace.changed(PackFace.lock); PackFace.changed(PackFace.plain) }
         return .result()
     }
 }
@@ -200,7 +257,9 @@ extension FaceCheck {
         let ud = UserDefaults.standard
         for i in 0..<9 { Profil.remove(i) }
         ud.set("Mamak, Misket", forKey: "xCity"); ud.set(4, forKey: "cTemp")
+        for k in ["sadeHava", "xFc", "geceAlarm"] { ud.removeObject(forKey: k) }
         for n in PackFace.twelve { one(n, "a", nil, Look1()) }
+        ud.removeObject(forKey: "sadeHava"); GoodNight.alarm = 479; ud.set(2, forKey: "cCode"); ud.set((0..<7).map { [2, 7, -2, $0] }, forKey: "xFc")
         for (i, n) in [(0, "sehir_anit"), (6, "sehir_kale"), (7, "sehir_aksam"), (8, "sehir_anit")] { if let u = Bundle.main.url(forResource: n, withExtension: "jpg"), let im = UIImage(contentsOfFile: u.path) { Profil.save(im, i) } }
         ud.set("Yenimahalle", forKey: "xCity"); ud.set(-12, forKey: "cTemp")
         for n in PackFace.twelve { one(n, "foto", nil, Look1()) }

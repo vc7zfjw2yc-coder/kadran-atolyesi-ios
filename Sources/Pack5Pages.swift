@@ -232,7 +232,7 @@ struct PackSheet: View {
                 case PackFace.exit: ExitPage()
                 case PackFace.card: ProfilPage(.card)
                 case PackFace.social: ProfilPage(.social)
-                case PackFace.lock: ProfilPage(.lock)
+                case PackFace.lock, PackFace.plain: ProfilPage(.lock)
                 case PackFace.term: ProfilPage(.term)
                 case PackFace.desk: ProfilPage(.desk)
                 case PackFace.phone: ProfilPage(.phone)
