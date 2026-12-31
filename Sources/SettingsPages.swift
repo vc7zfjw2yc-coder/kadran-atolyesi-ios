@@ -204,6 +204,7 @@ struct WatchSettings: View {
     @AppStorage("appBg") private var appBg = 0
     @AppStorage("look") private var look = 2
     @AppStorage("eskiAyarlar") private var oldMenu = false
+    @AppStorage("eskiGaleri") private var oldGallery = false
     @State private var pick: PhotosPickerItem?
     @State private var showBat = false
     @State private var head = ""
@@ -320,6 +321,7 @@ struct WatchSettings: View {
                 link(.simge, "app.fill", acc, AppIcons.summary)
                 link(.arkaplan, "paintbrush.fill", Color(red: 1, green: 0.62, blue: 0.04), AppBackground.names[min(max(0, appBg), AppBackground.names.count - 1)])
             }
+            Section { Toggle("Tema galerisi eski düzeninde olsun", isOn: $oldGallery).tint(acc) } footer: { Text("Açarsan bölüm düğmeleri galerinin üstünde hep durur.") }
             Section { Toggle("Ayarlar eski düzeninde olsun", isOn: $oldMenu).tint(acc) } footer: { Text("Yeni düzeni beğenmezsen aç, Ayarlar eskisi gibi sıralanır.") }
         })
     }

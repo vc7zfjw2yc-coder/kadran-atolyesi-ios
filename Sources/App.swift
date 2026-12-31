@@ -72,7 +72,7 @@ struct KadranApp: App {
                     Form { WatchSaverRows(acc: ContentView.violet) }
                 } else if CommandLine.arguments[i + 1] == "galbilgi", let f = Gallery.all.first(where: { $0.name == "Hava çemberi" }) {
                     FaceInfoSheet(face: f, features: FaceFeature.of(f.template, Renderer.layout({ var d = Design(); d.template = f.template; return d }(), photo: nil)), choose: { _ in })
-                } else if CommandLine.arguments[i + 1] == "galeri" {
+                } else if CommandLine.arguments[i + 1].hasPrefix("galeri") {
                     GalleryView(design: Model.shared.d, choose: { _ in })
                 } else if CommandLine.arguments[i + 1] == "olcum" {
                     let _ = LightUse.sample()

@@ -350,7 +350,7 @@ final class ThumbCache: ObservableObject {
     @Published var images: [Int: UIImage] = [:]
     @Published var features: [Int: [FaceFeature]] = [:]
     private let q = DispatchQueue(label: "kadran.thumbs", qos: .userInitiated)
-    private var pending = Set<Int>()
+    private var pending = Set<Int>(), order: [Int] = []
 
     func load(_ t: Int, _ base: Design) {
         guard images[t] == nil, !pending.contains(t) else { return }
@@ -358,9 +358,13 @@ final class ThumbCache: ObservableObject {
         var d = base; d.template = t
         q.async {
             let L = Renderer.layout(d, photo: nil)
-            let img = Renderer.compose(L).scaled(164, 200)
+            let img = Renderer.compose(L).scaled(328, 400)   // küçük resim bulanık durmasın
             let ui = UIImage(cgImage: img.cgImage), fs = FaceFeature.of(t, L)
-            DispatchQueue.main.async { self.images[t] = ui; self.features[t] = fs; self.pending.remove(t) }
+            DispatchQueue.main.async {
+                self.images[t] = ui; self.features[t] = fs; self.pending.remove(t)
+                // bellek dolmasın: en eski resimler bırakılır, karta dönünce yeniden çizilir
+                self.order.append(t); if self.order.count > 90 { self.images[self.order.removeFirst()] = nil }
+            }
         }
     }
 }
@@ -370,7 +374,7 @@ struct GalleryView: View {
     let design: Design
     let choose: (Int) -> Void
     let custom: (() -> Void)?
-    @State private var group: GalleryGroup = CommandLine.arguments.contains("galeri") ? .all : (UserDefaults.standard.array(forKey: "favs") as? [Int] ?? []).isEmpty ? .wx : .fav
+    @State private var group: GalleryGroup = CommandLine.arguments.contains("galeri") ? .all : CommandLine.arguments.contains("galeri-bolum") ? .new : (UserDefaults.standard.array(forKey: "favs") as? [Int] ?? []).isEmpty ? .wx : .fav
     @State private var subs: [String: String] = [:]
     @State private var query = ""
     @State private var order: GalleryGroup.Order = GalleryGroup.Order(rawValue: UserDefaults.standard.string(forKey: "galOrder") ?? "") ?? .new
@@ -381,7 +385,23 @@ struct GalleryView: View {
     @State private var hoursFor: Gallery.T? = nil
     @State private var infoFor: Gallery.T? = nil
     @StateObject private var cache = ThumbCache()
-    private let accent = Color(red: 0.48, green: 0.36, blue: 1)
+    @AppStorage("eskiGaleri") private var oldLook = false
+    @State private var sections = CommandLine.arguments.contains("galeri-bolum")
+    @State private var finding = false
+    @FocusState private var typing: Bool
+    @AppStorage("galRenk") private var tone = "F07A13"
+    /// Galerinin rengi: Ali seçer (Bölümler sayfasının altında), eski düzende mor kalır
+    private var accent: Color { oldLook ? Color(red: 0.48, green: 0.36, blue: 1) : Self.color(tone) }
+    private static let tones = ["F07A13", "E5484D", "E93D82", "7A5CFF", "2F7BF6", "12A594", "30A46C", "8B8D98"]
+    private static func color(_ h: String) -> Color { let v = Int(h, radix: 16) ?? 0xF07A13; return Color(red: Double(v >> 16 & 255) / 255, green: Double(v >> 8 & 255) / 255, blue: Double(v & 255) / 255) }
+    private var anyTone: Binding<Color> {
+        Binding(get: { Self.color(tone) }, set: { c in
+            var a: CGFloat = 0, b: CGFloat = 0, d: CGFloat = 0
+            guard UIColor(c).getRed(&a, green: &b, blue: &d, alpha: nil) else { return }
+            func n(_ x: CGFloat) -> Int { Int((min(1, max(0, x)) * 255).rounded()) }
+            tone = String(format: "%02X%02X%02X", n(a), n(b), n(d))
+        })
+    }
     private let box = Color.tone(0.16)
     private let cols = [GridItem(.flexible(), spacing: 14), GridItem(.flexible(), spacing: 14)]
     private let groupCols = [GridItem](repeating: GridItem(.flexible(), spacing: 8), count: 4)
@@ -405,6 +425,117 @@ struct GalleryView: View {
     }
 
     var body: some View {
+        Group { if oldLook { oldBody } else { newBody } }
+        .sheet(item: $infoFor) { t in FaceInfoSheet(face: t, features: cache.features[t.template] ?? [], choose: choose) }
+        .sheet(item: $hoursFor) { t in
+            SkyHoursView(face: t, design: design, features: cache.features[t.template] ?? [], choose: choose)
+        }
+    }
+
+    // MARK: yeni düzen: kadranlar bütün ekranda, üstte camdan tek satır, bölümler alttan açılan sayfada
+    private var place: String { hiddenOnly ? "Gizlenenler" : !text.isEmpty ? "Arama" : group.rawValue }
+    private var newBody: some View {
+        ScrollView {
+            VStack(spacing: 12) {
+                if hiddenOnly { Text("Geri getirmek için adının yanındaki göze dokun.").font(.footnote).foregroundColor(.gray) }
+                else if text.isEmpty {
+                    if !group.subs.isEmpty { subRow }
+                    if group == .all { orderRow }
+                }
+                faceGrid
+            }.padding(.top, 6)
+        }
+        .id(listID)
+        .scrollDismissesKeyboard(.immediately)
+        .safeAreaInset(edge: .top, spacing: 0) { glassBar }
+        .sheet(isPresented: $sections) { sectionSheet }
+    }
+    private var glassBar: some View {
+        HStack(spacing: 9) {
+            if finding {
+                HStack(spacing: 8) {
+                    Image(systemName: "magnifyingglass").foregroundColor(Color.tone(0.6))
+                    TextField("Ad ya da numara", text: $query).font(.system(size: 16)).autocorrectionDisabled().submitLabel(.done).focused($typing)
+                }.padding(.horizontal, 16).frame(height: 48).modifier(GlassPlate())
+                Button { query = ""; typing = false; finding = false } label: { Image(systemName: "xmark").font(.system(size: 16, weight: .semibold)).foregroundColor(.uiInk).frame(width: 48, height: 48).contentShape(Rectangle()) }
+                    .buttonStyle(.plain).modifier(GlassPlate()).accessibilityLabel("Aramayı kapat")
+            } else {
+                Button { sections = true } label: {
+                    HStack(spacing: 9) {
+                        Image(systemName: hiddenOnly ? "eye.slash" : group.icon).font(.system(size: 16))
+                        Text(place).font(.system(size: 16, weight: .semibold)).lineLimit(1)
+                        Spacer(minLength: 0)
+                        Image(systemName: "chevron.down").font(.system(size: 13, weight: .semibold))
+                    }.foregroundColor(.uiInk).padding(.horizontal, 17).frame(maxWidth: .infinity).frame(height: 48).contentShape(Rectangle())
+                }.buttonStyle(.plain).modifier(GlassPlate(tint: accent))
+                Button { hiddenOnly = false; finding = true; typing = true } label: {
+                    HStack(spacing: 7) { Image(systemName: "magnifyingglass").font(.system(size: 16)); Text("Ara").font(.system(size: 16, weight: .medium)) }.foregroundColor(.uiInk).padding(.horizontal, 17).frame(height: 48).contentShape(Rectangle())
+                }.buttonStyle(.plain).modifier(GlassPlate())
+            }
+        }.padding(.horizontal, 16).padding(.top, 16).padding(.bottom, 8)
+    }
+    private var sectionSheet: some View {
+        VStack(spacing: 8) {
+            Text("Bölümler").font(.system(size: 17, weight: .semibold)).padding(.bottom, 6)
+            if !GalleryGroup.lastUsed.isEmpty { wide(GalleryGroup.used.icon, GalleryGroup.used.rawValue, "Son \(GalleryGroup.lastUsed.count)", !hiddenOnly && group == .used) { go(.used) } }
+            wide(GalleryGroup.new.icon, GalleryGroup.new.rawValue, "Son \(GalleryGroup.newCount)", !hiddenOnly && group == .new) { go(.new) }
+            wide(GalleryGroup.all.icon, GalleryGroup.all.rawValue, "\(GalleryGroup.byDate.count) kadran", !hiddenOnly && group == .all) { go(.all) }
+            if hideRev >= 0, !FaceHide.list.isEmpty { wide("eye.slash", "Gizlenenler", "\(FaceHide.list.count) kadran", hiddenOnly) { query = ""; finding = false; hiddenOnly = true; sections = false } }
+            if let custom = custom { wide("paintbrush.pointed.fill", "Kendi kadranın", "", false) { sections = false; DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { custom() } } }
+            LazyVGrid(columns: groupCols, spacing: 8) {
+                ForEach(GalleryGroup.allCases.filter { $0 != .new && $0 != .all && $0 != .used }) { g in
+                    Button { go(g) } label: {
+                        VStack(spacing: 5) { Image(systemName: g.icon).font(.system(size: 20)).frame(height: 24); Text(g.rawValue).font(.system(size: 13, weight: .medium)).lineLimit(1).minimumScaleFactor(0.8) }
+                            .foregroundColor(.uiInk).frame(maxWidth: .infinity).frame(height: 66).contentShape(Rectangle())
+                    }.buttonStyle(.plain).modifier(GlassPlate(tint: !hiddenOnly && g == group ? accent : nil, radius: 20))
+                }
+            }
+            HStack(spacing: 0) {
+                Text("Renk").font(.system(size: 15, weight: .medium)).foregroundColor(.uiInk)
+                ForEach(Self.tones, id: \.self) { h in
+                    Spacer(minLength: 0)
+                    Button { tone = h } label: { Circle().fill(Self.color(h)).frame(width: 24, height: 24).padding(4).overlay(Circle().strokeBorder(tone == h ? Color.uiInk : Color.clear, lineWidth: 2)).contentShape(Rectangle()) }.buttonStyle(.plain)
+                }
+                Spacer(minLength: 4)
+                ColorPicker("", selection: anyTone, supportsOpacity: false).labelsHidden()
+            }.padding(.horizontal, 14).frame(height: 50).modifier(GlassPlate()).padding(.top, 4)
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 16).padding(.top, 26)
+        .presentationDetents([.height(custom == nil ? 545 : 600)]).presentationDragIndicator(.visible).modifier(GlassSheet())
+    }
+    private func go(_ g: GalleryGroup) { query = ""; finding = false; hiddenOnly = false; group = g; sections = false }
+    private func wide(_ icon: String, _ t: String, _ note: String, _ on: Bool, _ act: @escaping () -> Void) -> some View {
+        Button(action: act) {
+            HStack(spacing: 10) {
+                Image(systemName: icon).font(.system(size: 17)).frame(width: 24)
+                Text(t).font(.system(size: 16, weight: .medium))
+                Spacer()
+                Text(note).font(.system(size: 14)).foregroundColor(Color.tone(0.7))
+            }.foregroundColor(.uiInk).padding(.horizontal, 16).frame(maxWidth: .infinity).frame(height: 48).contentShape(Rectangle())
+        }.buttonStyle(.plain).modifier(GlassPlate(tint: on ? accent : nil))
+    }
+
+    // MARK: ortak liste
+    private var listID: String { hiddenOnly ? "gizli" : text.isEmpty ? group.rawValue + sub + (group == .all ? order.rawValue + filter : "") : "ara" }   // bölüm değişince liste baştan başlasın
+    @ViewBuilder private var faceGrid: some View {
+        LazyVGrid(columns: cols, alignment: .center, spacing: 18) {
+            ForEach(shown) { t in card(t) }
+        }
+        .padding(.horizontal, 16).padding(.top, 4).padding(.bottom, 16)
+        if !text.isEmpty && shown.isEmpty {
+            Text("Bu adda ya da numarada kadran yok.").font(.callout).foregroundColor(.gray).padding(30)
+        } else if !hiddenOnly && text.isEmpty && group == .fav && favs.isEmpty {
+            Text("Henüz favorin yok. Beğendiğin kadranın adının yanındaki kalbe dokun, burada durur.")
+                .font(.callout).foregroundColor(.gray).multilineTextAlignment(.center).padding(30)
+        }
+        hiddenRow
+        Text("Bir temaya dokun, sonra ana ekranda Saate gönder'e bas. Yönetici: Ali Kıyak")
+            .font(.footnote).foregroundColor(.gray).multilineTextAlignment(.center).padding(.horizontal, 16).padding(.bottom, 20)
+    }
+
+    // MARK: eski düzen (Ayarlar › Görünüm)
+    private var oldBody: some View {
         NavigationView {
             VStack(spacing: 12) {
                 if hiddenOnly {
@@ -416,30 +547,11 @@ struct GalleryView: View {
                     if !group.subs.isEmpty { subRow }
                     if group == .all { orderRow }
                 }
-                ScrollView {
-                    LazyVGrid(columns: cols, alignment: .center, spacing: 18) {
-                        ForEach(shown) { t in card(t) }
-                    }
-                    .padding(.horizontal, 16).padding(.top, 4).padding(.bottom, 16)
-                    if !text.isEmpty && shown.isEmpty {
-                        Text("Bu adda ya da numarada kadran yok.").font(.callout).foregroundColor(.gray).padding(30)
-                    } else if text.isEmpty && group == .fav && favs.isEmpty {
-                        Text("Henüz favorin yok. Beğendiğin kadranın adının yanındaki kalbe dokun, burada durur.")
-                            .font(.callout).foregroundColor(.gray).multilineTextAlignment(.center).padding(30)
-                    }
-                    hiddenRow
-                    Text("Bir temaya dokun, sonra ana ekranda Saate gönder'e bas. Yönetici: Ali Kıyak")
-                        .font(.footnote).foregroundColor(.gray).multilineTextAlignment(.center).padding(.horizontal, 16).padding(.bottom, 20)
-                }
-                .id(hiddenOnly ? "gizli" : text.isEmpty ? group.rawValue + sub + (group == .all ? order.rawValue + filter : "") : "ara")   // bölüm değişince liste baştan başlasın
+                ScrollView { faceGrid }.id(listID)
             }
             .padding(.top, 8)
             .navigationTitle("Tema galerisi")
             .navigationBarTitleDisplayMode(.inline)
-        }
-        .sheet(item: $infoFor) { t in FaceInfoSheet(face: t, features: cache.features[t.template] ?? [], choose: choose) }
-        .sheet(item: $hoursFor) { t in
-            SkyHoursView(face: t, design: design, features: cache.features[t.template] ?? [], choose: choose)
         }
     }
 
@@ -641,5 +753,29 @@ struct GalleryView: View {
         }
         .frame(maxHeight: .infinity, alignment: .top)
         .onAppear { cache.load(t.template, design) }
+    }
+}
+
+/// Buzlu cam düğme: iOS 26'da Apple'ın camı, eskisinde bulanık malzeme
+struct GlassPlate: ViewModifier {
+    var tint: Color? = nil, radius: CGFloat = 24
+    init(tint: Color? = nil, radius: CGFloat = 24) { self.tint = tint; self.radius = radius }
+    @ViewBuilder func body(content: Content) -> some View {
+        #if compiler(>=6.2)
+        if #available(iOS 26.0, *) { content.glassEffect(.regular.tint(tint?.opacity(0.35)).interactive(), in: RoundedRectangle(cornerRadius: radius)) } else { frosted(content) }
+        #else
+        frosted(content)
+        #endif
+    }
+    private func frosted(_ c: Content) -> some View {
+        c.background { ZStack { RoundedRectangle(cornerRadius: radius).fill(.ultraThinMaterial); if let t = tint { RoundedRectangle(cornerRadius: radius).fill(t.opacity(0.38)) } } }
+            .overlay(RoundedRectangle(cornerRadius: radius).strokeBorder(LinearGradient(colors: [.white.opacity(0.75), .white.opacity(0.15)], startPoint: .top, endPoint: .bottom), lineWidth: 1))
+            .shadow(color: .black.opacity(0.12), radius: 8, y: 4)
+    }
+}
+struct GlassSheet: ViewModifier {
+    init() {}
+    @ViewBuilder func body(content: Content) -> some View {
+        if #available(iOS 16.4, *) { content.presentationBackground(.ultraThinMaterial).presentationCornerRadius(36) } else { content }
     }
 }
