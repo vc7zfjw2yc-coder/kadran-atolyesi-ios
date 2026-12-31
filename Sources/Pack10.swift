@@ -325,7 +325,7 @@ struct ProfilPage: View {
                 else { row(1, "Üstteki resim", "Kırmızı desen durur") }
             } header: { Text("Fotoğraflar") } footer: { Text(face == .lock || face == .term ? "" : "Profil resmi bütün profil kadranlarında aynıdır.") }
             Section {
-                HStack { Text("Ad"); TextField("Ali Kıyak", text: $name).multilineTextAlignment(.trailing).submitLabel(.done).onSubmit { keep() } }
+                if face != .lock { HStack { Text("Ad"); TextField("Ali Kıyak", text: $name).multilineTextAlignment(.trailing).submitLabel(.done).onSubmit { keep() } } }
                 if social {
                     HStack { Text("Kullanıcı adı"); TextField("ali.kiyak", text: $user).multilineTextAlignment(.trailing).textInputAutocapitalization(.never).autocorrectionDisabled().submitLabel(.done).onSubmit { keep() } }
                     Picker("Görünüm", selection: Binding(get: { style }, set: { style = $0; Profil.style = $0; done() })) { Text("Koyu").tag(0); Text("Açık").tag(1); Text("Renkli saat").tag(2) }

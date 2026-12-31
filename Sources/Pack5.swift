@@ -153,6 +153,16 @@ enum CarCost {
         guard let d = data, let at = CarDays.date(d.day), Calendar.current.isDate(at, equalTo: Date(), toGranularity: .month) else { return nil }
         return d
     }
+    /// Kadranın yenilenmesi için: yakıt ya da masraf eklenince hemen, yalnız km değiştiyse en çok üç saatte bir.
+    /// Yolda km her dakika değişir, kadran her seferinde yüklenmesin
+    static func calm(_ at: Date = Date()) -> String {
+        guard let d = now else { return "" }
+        let money = "\(d.tl)-\(d.other)-\(d.fills)", all = money + "-\(d.km)-\(d.left)-\(d.kurus)", old = ud.string(forKey: "yakitGosterilen") ?? ""
+        if old == all { return old }
+        if old.hasPrefix(money + "-"), at.timeIntervalSince(ud.object(forKey: "yakitGosterilenAn") as? Date ?? .distantPast) < 3 * 3600 { return old }
+        ud.set(all, forKey: "yakitGosterilen"); ud.set(at, forKey: "yakitGosterilenAn")
+        return all
+    }
     static func pull() {
         guard let d = YakitKopru.oku(), d != data else { return }
         data = d
@@ -332,7 +342,7 @@ enum PackFace {
         let d = Prayer.dayKey(Date())
         switch n {
         case album: return "a\(Album.at)-\(Album.list.count)"
-        case fuel: return d + "\(CarCost.now.map { "\($0.tl)-\($0.km)-\($0.left)-\($0.kurus)" } ?? "")"
+        case fuel: return d + CarCost.calm()
         case note: return "n" + (QuickNotes.list.first?.id ?? "")
         case ram: return d + (Ramadan.active ? "\(Ramadan.phase()?.iftar ?? false)" : "")
         case home: return HomeWay.key
