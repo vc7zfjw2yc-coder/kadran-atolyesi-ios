@@ -2,7 +2,7 @@ import PhotosUI
 import SwiftUI
 
 /// Pomodoro, Koşu programı ve Yapay zekâ kadranı sayfaları. Yönetici: Ali Kıyak
-enum ExtraPage: String, Identifiable { case pomodoro, run, ai, timers, workout, cardays, place, week, days, note, pay, ramadan, homeway, saying, jobs, festive, water, memory, exit, night; var id: String { rawValue } }
+enum ExtraPage: String, Identifiable { case pomodoro, run, ai, timers, workout, cardays, place, week, days, note, pay, ramadan, homeway, saying, jobs, festive, water, memory, exit, night, forget, partner; var id: String { rawValue } }
 
 struct ExtraPageView: View {
     let page: ExtraPage
@@ -11,10 +11,10 @@ struct ExtraPageView: View {
     init(page: ExtraPage, m: Model) { self.page = page; self.m = m }
     var body: some View {
         if let n = pack { PackSheet(name: n, m: m) }
-        else if page == .cardays || page == .place || page == .festive {
+        else if page == .cardays || page == .place || page == .festive || page == .forget || page == .partner {
             NavigationView {
-                Group { if page == .cardays { CarDaysPage(m: m) } else if page == .festive { FestivePage(m: m) } else { PlaceNotesPage() } }
-                    .navigationTitle(page == .cardays ? "Araç günleri" : page == .festive ? "Özel gün süsü" : "Yer hatırlatma").navigationBarTitleDisplayMode(.inline)
+                Group { if page == .cardays { CarDaysPage(m: m) } else if page == .festive { FestivePage(m: m) } else if page == .forget { PhoneLeftPage() } else if page == .partner { PartnerPage() } else { PlaceNotesPage() } }
+                    .navigationTitle(page == .cardays ? "Araç günleri" : page == .festive ? "Özel gün süsü" : page == .forget ? "Telefonu unutma" : page == .partner ? "Eşinden not" : "Yer hatırlatma").navigationBarTitleDisplayMode(.inline)
                     .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Bitti") { dismiss() } } }
             }.navigationViewStyle(.stack)
         } else { scroll }
@@ -32,7 +32,7 @@ struct ExtraPageView: View {
                     case .timers: TimersPage()
                     case .workout: WorkoutPage()
                     case .week: WeekPage()
-                    case .cardays, .place, .days, .note, .pay, .ramadan, .homeway, .saying, .jobs, .festive, .water, .memory, .exit, .night: EmptyView()   // Form: kendi sayfasında
+                    case .cardays, .place, .days, .note, .pay, .ramadan, .homeway, .saying, .jobs, .festive, .water, .memory, .exit, .night, .forget, .partner: EmptyView()   // Form: kendi sayfasında
                     case .ai: AIFacePage(m: m, close: { dismiss() })
                     }
                 }

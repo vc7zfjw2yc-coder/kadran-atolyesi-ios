@@ -770,6 +770,30 @@
   },
   {
    "tab": "Araçlar",
+   "name": "Eşinden not",
+   "go": "partner",
+   "what": "Eşinin SMS ile yazdığı not saatine gelir. YENİ",
+   "items": [
+    {
+     "n": "Nasıl kurulur",
+     "d": "Kestirmeler'de bir kez kurulur."
+    }
+   ]
+  },
+  {
+   "tab": "Araçlar",
+   "name": "Telefonu unutma",
+   "go": "forget",
+   "what": "Telefondan uzaklaşınca saat titrer. YENİ",
+   "items": [
+    {
+     "n": "Kopunca simge kırmızı olsun",
+     "d": "Kadrandaki bağlantı simgesi yüklemesiz değişir."
+    }
+   ]
+  },
+  {
+   "tab": "Araçlar",
    "name": "Maaş günü",
    "go": "pay",
    "what": "Maaşa kaç gün kaldı. YENİ",

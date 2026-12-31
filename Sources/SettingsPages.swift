@@ -424,6 +424,7 @@ struct SettingsShot: View {
         NavigationView {
             Group {
                 if name == "ayar-durum" { StatusPage(m: Model.shared) }
+                else if name.hasPrefix("ayar-p8") { Pack8Shot(name: name) }
                 else if name.hasPrefix("ayar-p7") { Pack7Shot(name: name) }
                 else if name.hasPrefix("ayar-p6") { Pack6Shot(name: name) }
                 else if name.hasPrefix("ayar-p5") { PackShot(name: name) }

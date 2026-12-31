@@ -253,6 +253,7 @@ final class Model: ObservableObject {
         NotificationCenter.default.addObserver(forName: UIDevice.batteryStateDidChangeNotification, object: nil, queue: .main) { [weak self] _ in self?.telPilCheck(); self?.newPlacesCheck() }
         MissedCalls.shared.start()
         WayFinder.listen()
+        PhoneLeft.shared.watch()
         if d.showTelPil { UIDevice.current.isBatteryMonitoringEnabled = true }
         if Smart.phoneBatOn { UIDevice.current.isBatteryMonitoringEnabled = true }
         // pil geçmişi için 15 dakikada bir sessizce oku
@@ -1391,6 +1392,10 @@ struct ContentView: View {
                     row("birthday.cake.fill", .pink, PackFace.days, SpecialDays.all().first.map { "\($0.name) · \(DayBell.word($0.left))" } ?? "Doğum günü, bayram") { extra = .days }
                     line
                     row("note.text", .yellow, PackFace.note, QuickNotes.list.isEmpty ? "Siri ile de yazılır" : "\(QuickNotes.list.count) not") { extra = .note }
+                    line
+                    row("message.fill", .green, "Eşinden not", "SMS ile yazar, saatine gelir") { extra = .partner }
+                    line
+                    row("iphone.slash", .red, "Telefonu unutma", PhoneLeft.on ? "Açık" : "Uzaklaşınca saat titrer") { extra = .forget }
                     line
                     row("calendar.badge.checkmark", .green, PackFace.pay, PayDay.left.map { DayBell.word($0) } ?? "Gününü seç") { extra = .pay }
                     line
