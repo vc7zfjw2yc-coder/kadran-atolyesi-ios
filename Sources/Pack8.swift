@@ -8,7 +8,7 @@ import UIKit
 final class PhoneLeft {
     static let shared = PhoneLeft()
     private static var ud: UserDefaults { .standard }
-    static var on: Bool { get { ud.bool(forKey: "telUnut") } set { ud.set(newValue, forKey: "telUnut"); shared.watch() } }
+    static var on: Bool { get { ud.bool(forKey: "telUnut") } set { ud.set(newValue, forKey: "telUnut"); if !newValue, LeftAlarm.set { LeftAlarm.off() }; shared.watch() } }
     /// 0 erken, 1 normal, 2 geç
     static var level: Int { get { ud.object(forKey: "telUnutSev") as? Int ?? 1 } set { ud.set(newValue, forKey: "telUnutSev"); shared.rule = Rule() } }
     /// Uyarı biçimi. true: saatte "Saatimi bul" ekranı açılır, Dur'a basana dek kalır; false: bildirim (Ali'nin seçimi, 31.12.2026)
@@ -134,7 +134,7 @@ enum LeftAlarm {
         let d = next(now); good = 0
         write(alarm(d, on: true)) { if $0 { set = true; at = d } }
     }
-    private static func off() { guard slot > 0 else { set = false; return }; write(alarm(at, on: false)) { if $0 { set = false; good = 0 } } }
+    static func off() { guard slot > 0 else { set = false; return }; write(alarm(at, on: false)) { if $0 { set = false; good = 0 } } }
     enum Step { case none, push, off }
     /// Bağlantı varken her ölçümde: yakınsa kapat, hâlâ zayıfsa dakikası gelmeden ileri at
     static func step(_ v: Int, _ limit: Int, good: Int, left: TimeInterval) -> Step { v >= limit + 6 && good >= 2 ? .off : left < 9 ? .push : .none }
