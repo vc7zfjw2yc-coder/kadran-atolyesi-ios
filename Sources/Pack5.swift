@@ -169,7 +169,11 @@ enum CarCost {
 
 // MARK: - Hızlı not
 enum QuickNotes {
-    struct Note: Codable, Equatable, Identifiable { var id = String(UUID().uuidString.prefix(8)), text: String, at = Date() }
+    struct Note: Codable, Equatable, Identifiable {
+        var id = String(UUID().uuidString.prefix(8))
+        var text: String
+        var at = Date()
+    }
     private static var ud: UserDefaults { .standard }
     static var list: [Note] { get { ud.data(forKey: "hizliNot").flatMap { try? JSONDecoder().decode([Note].self, from: $0) } ?? [] } set { ud.set(try? JSONEncoder().encode(newValue), forKey: "hizliNot"); PackFace.changed(PackFace.note) } }
     static var bell: Bool { get { ud.bool(forKey: "hizliNotZil") } set { ud.set(newValue, forKey: "hizliNotZil") } }
