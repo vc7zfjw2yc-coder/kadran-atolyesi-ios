@@ -29,6 +29,8 @@ enum WatchDirect {
         let old = list, keep = old.filter { now.timeIntervalSince($0.at) < late - 8 }
         if keep.count != old.count { list = keep }   // süresi geçti: telefon bildirimi haber verir
         guard !sending, let p = keep.first(where: { $0.at <= now }) else { return }
+        // uykuda saate gitmez; zamanı gelince telefonun bildirimi haber verir
+        if SleepMode.on, SleepMode.mute { return }
         let m = Model.shared
         guard let id = m.deviceId else { return }
         func again() { DispatchQueue.main.asyncAfter(deadline: .now() + 10) { tick() } }
