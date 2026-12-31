@@ -1062,6 +1062,8 @@ struct ContentView: View {
     @State var showDevices = false
     @State var showMoney = false
     @AppStorage("appBg") var appBg = 0
+    /// Araçlar › Hatırlatma bölümü açık mı
+    @AppStorage("hatirlatAcik") var remOpen = false
     @AppStorage("widgetOnOpen") var widgetOnOpen = false
     @State var appBgRev = 0
     @State var showTest = false
@@ -1383,7 +1385,14 @@ struct ContentView: View {
                     row("cart.fill", .green, "Market ve faturalar", Money.bills.map { "Bu ay \(Money.tl($0.monthTotal))" } ?? "") { showMoney = true }
                 }
                 .sheet(isPresented: $showWay) { WayPage(m: m) }
-                group("Hatırlatma")
+                Button { withAnimation(.easeInOut(duration: 0.2)) { remOpen.toggle() } } label: {
+                    HStack(spacing: 8) {
+                        group("Hatırlatma"); Spacer()
+                        Text(remOpen ? "Kapat" : "16 bölüm · Aç").font(.system(size: 14, weight: .medium)).foregroundColor(ContentView.violet).padding(.top, 8)
+                        Image(systemName: "chevron.down").font(.system(size: 13, weight: .semibold)).foregroundColor(ContentView.violet).rotationEffect(.degrees(remOpen ? 180 : 0)).padding(.top, 8).padding(.trailing, 6)
+                    }.frame(minHeight: 40).contentShape(Rectangle())
+                }.buttonStyle(.plain).accessibilityHint(remOpen ? "Kapatır" : "Açar")
+                if remOpen {
                 card {
                     row("car.fill", .blue, "Araç günleri", CarDays.short) { extra = .cardays }
                     line
@@ -1416,6 +1425,7 @@ struct ContentView: View {
                     row("quote.opening", .brown, PackFace.saying, "Her sabah yeni atasözü") { extra = .saying }
                     line
                     row("snowflake", .cyan, "Özel gün süsü", Festive.kinds.indices.contains { Festive.on($0) } ? "Açık" : "Kapalı") { extra = .festive }
+                }
                 }
                 group("Diğer saatlerim")
                 card {

@@ -87,13 +87,21 @@ struct AlwaysOnRows: View {
     }
 }
 
+/// Eski Ayarlar düzeninde "Saati şimdi ayarla" burada durur
+struct SyncTimeRow: View {
+    @ObservedObject var m: Model
+    var body: some View {
+        Section { Button("Saati şimdi ayarla") { m.syncTime() }.disabled(m.busy) } footer: { Text(m.status.isEmpty || m.status.hasPrefix("Göndermeden önce") ? "Saatin saatini telefona göre düzeltir." : m.status) }
+    }
+}
+
 struct WatchPrefsPage: View {
     let acc: Color
     @StateObject private var p = WatchPrefs()
     @State private var light: Double = 60
     @State private var ask = false
-    private let model: Model?
-    init(acc: Color, m: Model? = nil) { self.acc = acc; model = m }
+    private let model: Model?, sync: Model?, tools: AnyView?
+    init(acc: Color, m: Model? = nil, sync: Model? = nil, tools: AnyView? = nil) { self.acc = acc; model = m; self.sync = sync; self.tools = tools }
 
     private func pick(_ t: String, _ now: Int, _ list: [Int], _ name: @escaping (Int) -> String, _ set: @escaping (Int) -> Void) -> some View {
         let all: [Int] = list.contains(now) ? list : (list + [now]).sorted()
@@ -131,6 +139,7 @@ struct WatchPrefsPage: View {
             if p.known { rows.disabled(p.note.hasSuffix("…")) }
             WatchLightRows(acc: acc)
             WatchSaverRows(acc: acc)
+            if let m = sync { SyncTimeRow(m: m) }
             Section {
                 Button("Saati yeniden başlat") { ask = true }.disabled(p.note.hasSuffix("…"))
                     .confirmationDialog("Saat yeniden başlatılsın mı?", isPresented: $ask, titleVisibility: .visible) { Button("Yeniden başlat") { p.restart() }; Button("Vazgeç", role: .cancel) {} }
@@ -138,6 +147,7 @@ struct WatchPrefsPage: View {
             Section {
                 Button("Saatten yeniden oku") { p.read() }.disabled(p.note.hasSuffix("…"))
             } footer: { if !p.note.isEmpty { Text(p.note).foregroundColor(p.note == "Saate gönderildi." || p.note.hasPrefix("Saat yeniden") ? .gray : .orange) } }
+            if let t = tools { Section { t } }
         }
         .onChange(of: p.v.light) { light = Double($0) }
         .onAppear { if CommandLine.arguments.contains("-sayfa") { p.known = true } else if !p.known { p.read() } }
