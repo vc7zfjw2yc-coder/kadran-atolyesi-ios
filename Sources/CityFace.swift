@@ -37,7 +37,7 @@ enum CityFace {
             }
         }
         if code == 0 { light(125, 75, 56); return }
-        if code == 1 || code == 2 { light(172, 44, 40) }
+        if code == 1 || code == 2 { if day { light(172, 44, 40) } else { light(186, 30, 46) } }
         let dark = code >= 95
         let p = CGMutablePath()
         for (px, py, r) in [(58, 84, 34), (106.5, 62, 47), (163, 70, 36), (188, 88, 31)] as [(CGFloat, CGFloat, CGFloat)] { p.addEllipse(in: disc(px, py, r)) }
@@ -66,9 +66,36 @@ enum CityFace {
     }
 
     // MARK: ortak canlı parçalar
+    /// Rakam hücresi yazının kendi genişliğinde: aralar açık durmaz
+    private struct Tight {
+        let imgs: [Bitmap], w: Int, h: Int, up: Int
+        init(_ f: UIFont, _ col: UIColor) {
+            let cell = Int(ceil((0..<10).map { Renderer.advance(f, String($0)) }.max() ?? 10)), top = Int(ceil(f.capHeight)) + 4
+            w = cell; up = top; h = top + 4
+            imgs = (0..<10).map { (n: Int) -> Bitmap in
+                let b = Bitmap(cell, top + 4), t = String(n)
+                Renderer.drawText(b, t, f, (CGFloat(cell) - Renderer.advance(f, t)) / 2, CGFloat(top), col)
+                return b
+            }
+        }
+        func item(_ x: Int, _ base: Int, _ type: Int, _ align: Int, _ sample: Int, pad2: Bool = false) -> Renderer.Item {
+            Renderer.Item(6, imgs, x, base - up, type: type, align: align, dw: w, dh: h, sample: sample, pad2: pad2)
+        }
+    }
+    /// Yer işareti: yuvarlak başlı, altı sivri, ortası delik
+    private static func pin(_ c: CGContext, _ x: CGFloat, _ y: CGFloat) {
+        let p = CGMutablePath()
+        p.move(to: CGPoint(x: x, y: y + 22))
+        p.addCurve(to: CGPoint(x: x - 8.5, y: y + 8.5), control1: CGPoint(x: x, y: y + 22), control2: CGPoint(x: x - 8.5, y: y + 14))
+        p.addArc(center: CGPoint(x: x, y: y + 8.5), radius: 8.5, startAngle: .pi, endAngle: 2 * .pi, clockwise: false)
+        p.addCurve(to: CGPoint(x: x, y: y + 22), control1: CGPoint(x: x + 8.5, y: y + 14), control2: CGPoint(x: x, y: y + 22))
+        p.closeSubpath()
+        p.addEllipse(in: CGRect(x: x - 3.5, y: y + 5, width: 7, height: 7))
+        c.setFillColor(white.cgColor); c.addPath(p); c.fillPath(using: .evenOdd)
+    }
     /// Saat; right verilirse sağ kenarı, verilmezse ortası 205
     private static func clock(_ L: inout Renderer.Layout, _ f: UIFont, _ base: Int, gap: Int, right: Int? = nil) {
-        let t = Templates.now(), d = Draw.Digits(f, white), all = 4 * d.w + gap, x0 = right.map { $0 - all } ?? 205 - all / 2
+        let t = Templates.now(), d = Tight(f, white), all = 4 * d.w + gap, x0 = right.map { $0 - all } ?? 205 - all / 2
         L.items.append(d.item(x0, base, DataType.hour, Align.left, t.h, pad2: true))
         L.items.append(d.item(x0 + 2 * d.w + gap, base, DataType.minute, Align.left, t.m, pad2: true))
         let cw = Renderer.advance(f, ":")
@@ -76,7 +103,7 @@ enum CityFace {
     }
     /// Derece, sol kenarı x; bittiği yer döner. Basamak sayısı değişince kadran yenilenir (Glass.tick)
     private static func temp(_ L: inout Renderer.Layout, _ f: UIFont, _ x: Int, _ base: Int) -> CGFloat {
-        let now = ud.object(forKey: "cTemp") as? Int ?? 21, d = Draw.Digits(f, white), right = x + String(now).count * d.w
+        let now = ud.object(forKey: "cTemp") as? Int ?? 21, d = Tight(f, white), right = x + String(now).count * d.w
         let it = d.item(right, base, Weather.typeTemp, Align.right, now), m = Bitmap(d.w, d.h), th = max(3, f.pointSize * 0.07)
         m.ctx.setFillColor(white.cgColor)
         m.ctx.fillBox(CGRect(x: CGFloat(d.w) * 0.22, y: CGFloat(d.up) - f.capHeight * 0.45 - th / 2, width: CGFloat(d.w) * 0.6, height: th))
@@ -115,7 +142,7 @@ enum CityFace {
         var L = Renderer.Layout(bg: bg)
         let day = WeatherFetcher.dayNow
         icon(bg, code, day, x: 92, y: 158, w: 222, dim: true, glow: true)
-        _ = temp(&L, sys(78, .light), 36, 126)
+        _ = temp(&L, sys(String(ud.object(forKey: "cTemp") as? Int ?? 21).count > 2 ? 66 : 78, .light), 36, 126)
         Draw.city(&L, { sys($0, .semibold) }, 22, 206, 83, white, maxW: 170, left: true)
         let n = news(), grey = Draw.rgb(176, 180, 192)
         Renderer.drawText(bg, n.0, sys(17, .regular), 206, 109, grey)
@@ -157,9 +184,9 @@ enum CityFace {
         var L = Renderer.Layout(bg: bg)
 
         // yer, tarih, saat
-        Gallery.symAny(bg, ["mappin.circle.fill"], 21, white, cx: 44, cy: 57)
+        pin(c, 43, 45)
         Draw.city(&L, { sys($0, .semibold) }, 26, 60, 66, white, maxW: 168, left: true)
-        let f = sys(17, .medium), soft = UIColor(white: 1, alpha: 0.88), d = Draw.Digits(f, soft), sp = Int(ceil(Renderer.advance(f, " "))) + 1
+        let f = sys(17, .medium), soft = UIColor(white: 1, alpha: 0.88), d = Tight(f, soft), sp = Int(ceil(Renderer.advance(f, " "))) + 1
         let wd = Draw.words(Renderer.days, f, soft, align: -1), mo = Draw.words(Gallery.monthsTitle.map { $0.uppercased(with: Locale(identifier: "tr_TR")) }, f, soft, align: -1)
         let dx = 34 + Int(ceil(Renderer.advance(f, Renderer.days[t.dow]))) + sp
         L.items.append(Renderer.Item(5, wd.imgs, 32, 92 - wd.up, type: DataType.weekday, sample: t.dow))
@@ -168,7 +195,8 @@ enum CityFace {
         clock(&L, sys(54, .medium), 86, gap: 15, right: 379)
 
         // şu an
-        icon(bg, code, day, x: 32, y: 104, w: 122)
+        let wet = code >= 45   // altında damla ya da kar olan simge yazıya değmesin
+        icon(bg, code, day, x: wet ? 36 : 32, y: wet ? 98 : 104, w: wet ? 112 : 122)
         var cs: CGFloat = 18
         let word = WeatherFetcher.name(code)
         while cs > 13, Renderer.advance(sys(cs, .medium), word) > 164 { cs -= 0.5 }
@@ -217,7 +245,7 @@ enum CityPic {
 
     static let pages: [String: [String]] = [
         "Adana": ["Taşköprü (Adana)"], "Adıyaman": ["Nemrut Dağı"], "Afyonkarahisar": ["Afyonkarahisar Kalesi"], "Ağrı": ["İshak Paşa Sarayı"], "Aksaray": ["Ihlara, Güzelyurt"],
-        "Amasya": ["Amasya", "Amasya Kalesi"], "Antalya": ["Hadrian Kapısı"], "Ardahan": ["Ardahan Kalesi", "Ardahan"], "Artvin": ["Artvin"], "Aydın": ["Didyma"],
+        "Amasya": ["Amasya", "Amasya Kalesi"], "Antalya": ["Hadrian Kapısı"], "Ardahan": ["Çıldır Gölü", "Çıldır", "Şeytan Kalesi", "Ardahan"], "Artvin": ["Artvin"], "Aydın": ["Didyma"],
         "Balıkesir": ["Ayvalık", "Balıkesir"], "Bartın": ["Amasra"], "Batman": ["Hasankeyf"], "Bayburt": ["Bayburt Kalesi"], "Bilecik": ["Şeyh Edebali Türbesi"], "Bingöl": ["Bingöl"],
         "Bitlis": ["Ahlat Selçuklu Mezarlığı"], "Bolu": ["Abant Gölü"], "Burdur": ["Sagalassos"], "Bursa": ["Yeşil Türbe", "Bursa Ulu Camii"], "Çanakkale": ["Çanakkale Şehitleri Anıtı"],
         "Çankırı": ["Çankırı"], "Çorum": ["Çorum Saat Kulesi"], "Denizli": ["Pamukkale"], "Diyarbakır": ["Diyarbakır Kalesi"], "Düzce": ["Efteni Gölü", "Düzce"], "Edirne": ["Selimiye Camii"],
@@ -296,12 +324,15 @@ enum CityPic {
         let W = Renderer.W, H = Renderer.H, b = Bitmap(W, H), fw = CGFloat(W), fh = CGFloat(H)
         let h: CGFloat = fw * CGFloat(im.height) / CGFloat(im.width)
         let top: CGFloat = max(fh - h, 412 - h / 2)
-        // gökyüzü: resmin üst şeridi küçültülüp yayılır
-        let strip = max(1, im.height / 10), s = Bitmap(8, 4)
-        if top > 0, let cut = im.cropping(to: CGRect(x: 0, y: 0, width: im.width, height: strip)) {
-            s.draw(cut, CGRect(x: 0, y: 0, width: 8, height: 4))
-            b.ctx.interpolationQuality = .high
-            b.draw(s.cgImage, CGRect(x: -30, y: -40, width: fw + 60, height: top + 130))
+        // gökyüzü: resmin üst kenarının üç rengi (sol, orta, sağ) yumuşak geçişle
+        if top > 0, let cut = im.cropping(to: CGRect(x: 0, y: 0, width: im.width, height: max(1, im.height / 24))) {
+            let s = Bitmap(3, 1)
+            s.ctx.interpolationQuality = .medium
+            s.draw(cut, CGRect(x: 0, y: 0, width: 3, height: 1))
+            let px = s.pixels().map { (v: UInt32) -> [CGFloat] in [CGFloat((v >> 16) & 0xff), CGFloat((v >> 8) & 0xff), CGFloat(v & 0xff)] }
+            let mean = (0..<3).map { (k: Int) -> CGFloat in (px[0][k] + px[1][k] + px[2][k]) / 3 }
+            let cols = px.map { (q: [CGFloat]) -> UIColor in Draw.rgb((q[0] + mean[0]) / 2, (q[1] + mean[1]) / 2, (q[2] + mean[2]) / 2) }
+            Renderer.linear(b.ctx, cols, [0, 0.5, 1], .zero, CGPoint(x: fw, y: 0))
         }
         let p = Bitmap(W, H), g = p.ctx
         g.interpolationQuality = .high
