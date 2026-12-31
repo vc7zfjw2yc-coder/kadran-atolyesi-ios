@@ -409,7 +409,7 @@ struct GalleryView: View {
             VStack(spacing: 12) {
                 if hiddenOnly {
                     Button { hiddenOnly = false } label: { Label("Galeriye dön", systemImage: "chevron.left").font(.system(size: 16, weight: .medium)).frame(maxWidth: .infinity, alignment: .leading) }.padding(.horizontal, 16)
-                    Text("Geri getirmek için kadrana basılı tut.").font(.footnote).foregroundColor(.gray)
+                    Text("Geri getirmek için adının yanındaki göze dokun.").font(.footnote).foregroundColor(.gray)
                 } else { topRow }
                 if text.isEmpty, !hiddenOnly {
                     groupGrid
@@ -447,19 +447,7 @@ struct GalleryView: View {
         if hiddenOnly {
             if FaceHide.list.isEmpty { Text("Gizli kadran kalmadı.").font(.callout).foregroundColor(.gray).padding(20) }
         } else {
-            if hideRev >= 0, !FaceHide.list.isEmpty {
-                Button { query = ""; hiddenOnly = true } label: {
-                    HStack(spacing: 10) {
-                        Image(systemName: "eye.slash").font(.system(size: 17)).frame(width: 24)
-                        VStack(alignment: .leading, spacing: 1) { Text("Gizlenenler").font(.system(size: 15, weight: .medium)); Text("Silinmez, geri getirebilirsin").font(.system(size: 12.5)).opacity(0.7) }
-                        Spacer()
-                        Text("\(FaceHide.list.count)").font(.system(size: 14)).opacity(0.7)
-                        Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold)).opacity(0.5)
-                    }
-                    .foregroundColor(.uiInk).padding(.horizontal, 16).frame(height: 56).background(RoundedRectangle(cornerRadius: 15).fill(box)).contentShape(Rectangle())
-                }.buttonStyle(.plain).padding(.horizontal, 16).padding(.bottom, 12)
-            }
-            Text("Beğenmediğin kadranı gizlemek için resmine basılı tut.").font(.footnote).foregroundColor(.gray).padding(.bottom, 2)
+            Text("Beğenmediğin kadranı gizlemek için adının yanındaki göze dokun. Silinmez.").font(.footnote).foregroundColor(.gray).padding(.bottom, 2)
         }
     }
 
@@ -492,6 +480,18 @@ struct GalleryView: View {
         if !GalleryGroup.lastUsed.isEmpty { wideButton(.used, "Son \(GalleryGroup.lastUsed.count)") }
         wideButton(.new, "Son \(GalleryGroup.newCount)")
         wideButton(.all, "\(GalleryGroup.byDate.count) kadran")
+        if hideRev >= 0, !FaceHide.list.isEmpty {
+            Button { query = ""; hiddenOnly = true } label: {
+                HStack(spacing: 8) {
+                    Image(systemName: "eye.slash").font(.system(size: 17)).frame(width: 24)
+                    Text("Gizlenenler").font(.system(size: 14, weight: .medium))
+                    Spacer()
+                    Text("\(FaceHide.list.count) kadran").font(.system(size: 12.5)).opacity(0.7)
+                }
+                .foregroundColor(Color.tone(0.84)).padding(.horizontal, 16).frame(maxWidth: .infinity).frame(height: 44)
+                .background(RoundedRectangle(cornerRadius: 15).fill(box)).contentShape(Rectangle())
+            }.buttonStyle(.plain)
+        }
         LazyVGrid(columns: groupCols, spacing: 8) {
             ForEach(GalleryGroup.allCases.filter { $0 != .new && $0 != .all && $0 != .used }) { g in
                 let on = g == group
@@ -610,10 +610,16 @@ struct GalleryView: View {
             HStack(spacing: 4) {
                 (Text(FaceNumber.label(t.template)).foregroundColor(accent) + Text(shortName(t.name)).foregroundColor(.uiInk)).font(.system(size: 15, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.75)
                 Spacer(minLength: 0)
+                let gone = FaceHide.has(t.template)
+                Button { withAnimation { FaceHide.toggle(t.template); hideRev += 1 } } label: {
+                    Image(systemName: gone ? "eye" : "eye.slash").font(.system(size: 16))
+                        .foregroundColor(gone ? accent : Color.tone(0.6)).frame(width: 30, height: 34).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain).accessibilityLabel(gone ? "Geri getir" : "Bu kadranı gizle")
                 Button { withAnimation { toggleFav(t.template) } } label: {
                     Image(systemName: fav ? "heart.fill" : "heart").font(.system(size: 19))
                         .foregroundColor(fav ? Color(red: 1, green: 0.3, blue: 0.4) : Color.tone(0.6))
-                        .frame(width: 36, height: 34).contentShape(Rectangle())
+                        .frame(width: 32, height: 34).contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
             }
