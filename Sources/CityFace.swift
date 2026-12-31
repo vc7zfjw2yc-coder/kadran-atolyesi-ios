@@ -181,6 +181,7 @@ enum CityFace {
         put(il, 22, .semibold, spot.isEmpty ? 474 : 464, 240)
         if !spot.isEmpty { put(spot, 15, .medium, 484, 200) }
     }
+    static var testNight: Bool?
     private static func scene(_ name: String) -> Renderer.Layout {
         let W = Renderer.W, H = Renderer.H
         var tint = name == dusk ? Glass.color(0x4A434B, 0.55) : Glass.color(0x29405D, 0.6)
@@ -189,7 +190,10 @@ enum CityFace {
         else if CityPic.on, let im = CityPic.picture() { bg = CityPic.compose(im); tint = CityPic.tint(bg) }
         else {
             bg = Bitmap(W, H)
-            if let im = file(name == dusk ? "sehir_aksam" : name == castle ? "sehir_kale" : "sehir_anit", "jpg") { bg.draw(im, CGRect(x: 0, y: 0, width: W, height: H)) }
+            // gün batınca aynı yerin gece fotoğrafı. Bu saatte hava simgesi de değiştiği için kadran zaten bir kez yenilenir
+            let dark = name != dusk && CityPic.night && (testNight ?? !WeatherFetcher.dayNow)
+            if dark { tint = Glass.color(name == castle ? 0x14233F : 0x141B30, 0.62) }
+            if let im = file(name == dusk ? "sehir_aksam" : (name == castle ? "sehir_kale" : "sehir_anit") + (dark ? "_gece" : ""), "jpg") { bg.draw(im, CGRect(x: 0, y: 0, width: W, height: H)) }
         }
         if FaceLook.now?.look.bg == nil, CityPic.named { label(bg, name) }
         let c = bg.ctx, t = Templates.now(), day = WeatherFetcher.dayNow
@@ -259,6 +263,8 @@ enum CityPic {
 
     /// Kadranın altına şehir ve yer adı yazılsın mı
     static var named: Bool { get { ud.object(forKey: "cityName") as? Bool ?? true } set { ud.set(newValue, forKey: "cityName") } }
+    /// Anıtkabir ve Kale kadranında akşam olunca gece fotoğrafı
+    static var night: Bool { get { ud.object(forKey: "cityNight") as? Bool ?? true } set { ud.set(newValue, forKey: "cityNight") } }
     /// Resimdeki yerin adı: "Taşköprü (Adana)" → "Taşköprü". Şehrin kendi resmiyse boş
     static func spot(_ il: String) -> String {
         if il == home { return "Anıtkabir" }
@@ -406,12 +412,14 @@ struct CityRows: View {
     @State private var on = CityPic.on
     @State private var named = CityPic.named
     @State private var all = false
+    @State private var night = CityPic.night
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Toggle("Şehir değişince arka plan da değişsin", isOn: Binding(get: { on }, set: { v in on = v; CityPic.on = v; CityPic.load(); m.objectWillChange.send() })).font(.system(size: 15, weight: .medium)).tint(acc)
             Text(on ? "Başka bir ile gidip yarım saat kalınca, arkaya o ilin bilinen bir yeri gelir. Bunun için kadran bir kez saate yüklenir. Kendi fotoğrafını seçersen hep o kalır." : "Arkada hep bu kadranın kendi resmi kalır.")
                 .font(.footnote).foregroundColor(.gray).fixedSize(horizontal: false, vertical: true)
             Toggle("Altta şehir ve yer adı yazsın", isOn: Binding(get: { named }, set: { v in named = v; CityPic.named = v; m.render() })).font(.system(size: 15, weight: .medium)).tint(acc)
+            if [CityFace.castle, CityFace.tomb].contains(Gallery.name(m.d.template) ?? "") { Toggle("Akşam olunca gece resmi gelsin", isOn: Binding(get: { night }, set: { v in night = v; CityPic.night = v; m.render() })).font(.system(size: 15, weight: .medium)).tint(acc) }
             Button { all = true } label: { Label("Bütün şehir resimlerini gör", systemImage: "photo.on.rectangle").font(.system(size: 15, weight: .medium)) }.tint(acc)
                 .sheet(isPresented: $all) { NavigationView { CityListPage().toolbar { Button("Bitti") { all = false } } }.navigationViewStyle(.stack) }
             if on, let c = CityPic.credit { Text("Şu an: \(CityPic.province). Fotoğraf: Vikipedi, \(c)").font(.footnote).foregroundColor(.gray).fixedSize(horizontal: false, vertical: true) }
