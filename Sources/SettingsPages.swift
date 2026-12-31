@@ -362,6 +362,7 @@ struct SettingsShot: View {
         NavigationView {
             Group {
                 if name == "ayar-durum" { StatusPage(m: Model.shared) }
+                else if ["ayar-arac", "ayar-yer", "ayar-yeni", "ayar-hafta"].contains(name) { PackThreeShot(name: name) }
                 else if name == "ayar-widgetlar", #available(iOS 17.0, *) { ModesShot() }
                 else if name == "hava-ay" { WxMonthShot() }
                 else if name == "hava-apple" { AppleWxPage() }

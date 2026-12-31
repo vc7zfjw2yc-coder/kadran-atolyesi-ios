@@ -140,7 +140,7 @@ enum Timers {
 
 /// Saatte Telefonu bul'a basılınca: telefonu çaldırır ya da seçilen sayacı başlatır (yeniden basınca durdurur)
 enum WatchFind {
-    static let ring = "cal", off = "yok", workout = "egzersiz"
+    static let ring = "cal", off = "yok", workout = "egzersiz", car = "araba"
     private static var ud: UserDefaults { .standard }
     static var action: String { ud.string(forKey: "findAct") ?? ring }
     private static var last = Date.distantPast, held = Date.distantPast
@@ -189,6 +189,13 @@ enum WatchFind {
         let c = UNUserNotificationCenter.current()
         guard a != off else { return }
         if a == workout { WorkoutTracker.shared.toggle(); return }
+        if a == car {
+            // Telefonu bul ekranı kapanınca ok görünür
+            if WayFinder.shared.target != nil { WayFinder.shared.stop() }
+            else if let p = WayFinder.car { WayFinder.shared.start(p) }
+            else { Model.keepLog("Araba oku: arabanın yeri kayıtlı değil"); Model.shared.sendNotice("Araba oku", "Arabanın yeri kayıtlı değil.", quiet: true) }
+            return
+        }
         if let t = Timers.list.first(where: { $0.id == a }) {
             if t.end == nil { Timers.start(t.id) } else { Timers.stop(t.id) }
             return

@@ -108,6 +108,8 @@ struct HealthView: View {
                     VStack(spacing: 0) {
                         menuRow("calendar", HealthUI.orange, "Özet", "Günün, ayın ve yılın toplamı") { showSum = true }
                         Divider().padding(.leading, 56)
+                        menuRow("calendar.badge.clock", HealthUI.teal, "Hafta özeti", "Bu hafta ve geçen hafta") { extra = .week }
+                        Divider().padding(.leading, 56)
                         menuRow("chart.xyaxis.line", HealthUI.blue, "Eğilimler", "Dinlenme nabzı, uyku ve günün") { showTrend = true }
                         Divider().padding(.leading, 56)
                         menuRow("figure.walk.motion", HealthUI.red, "Egzersiz", WorkoutTracker.shared.on ? "Kaydediliyor" : "Rota, mesafe ve kayıtlar") { extra = .workout }

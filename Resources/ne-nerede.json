@@ -701,6 +701,42 @@
    ]
   },
   {
+   "tab": "Araçlar",
+   "name": "Araç günleri",
+   "go": "cardays",
+   "what": "Muayene, sigorta ve kaskoya kalan gün. YENİ",
+   "items": [
+    {
+     "n": "Buradan da haber versin",
+     "d": "Kaç gün kala bildirim geleceğini seçersin."
+    }
+   ]
+  },
+  {
+   "tab": "Araçlar",
+   "name": "Yer hatırlatma",
+   "go": "place",
+   "what": "Bir yere gelince ya da ayrılınca hatırlatır. YENİ",
+   "items": [
+    {
+     "n": "Yeni hatırlatma",
+     "d": "Yeri ve notu yazarsın."
+    }
+   ]
+  },
+  {
+   "tab": "Sağlık",
+   "name": "Hafta özeti",
+   "go": "week",
+   "what": "Haftanın adımı, uykusu ve nabzı, önceki haftayla farkı. YENİ",
+   "items": [
+    {
+     "n": "Pazar akşamı haber versin",
+     "d": "Kısa özet bildirim olarak gelir."
+    }
+   ]
+  },
+  {
    "tab": "Ayarlar",
    "name": "Widget ve modlar",
    "go": "panel:ayar",

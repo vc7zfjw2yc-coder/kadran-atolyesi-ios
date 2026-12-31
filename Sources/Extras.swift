@@ -102,14 +102,8 @@ extension Smart {
     static func hm(_ s: TimeInterval) -> String { let m = Int(s / 60); return "\(m / 60) sa \(m % 60) dk" }
 
     static func weeklyText() -> String {
-        let cal = Calendar.current
-        let days = (0..<7).map { cal.date(byAdding: .day, value: -$0, to: cal.startOfDay(for: Date()))! }
-        let steps = days.map { d in HealthLog.steps.filter { cal.isDate($0.t, inSameDayAs: d) }.reduce(0) { $0 + $1.steps } }
-        let sleeps = days.map { sleepFor(day: $0) }.filter { $0 > 0 }
-        let tot = steps.reduce(0, +)
-        var t = "Bu hafta \(tot) adım (günde ort. \(tot / 7))."
-        if !sleeps.isEmpty { t += " Ortalama uyku \(hm(sleeps.reduce(0, +) / Double(sleeps.count)))." }
-        return t
+        DayLog.refresh()
+        return WeekSum(DayLog.all, back: 0).line
     }
 }
 
@@ -226,7 +220,9 @@ extension Model {
                 ud.set(day, forKey: "sWeekDay")
                 let t = Smart.weeklyText()
                 ud.set(t, forKey: "sWeekText")
-                msg = ("Haftalık rapor", t)
+                // telefona gelir, saate iPhone'un kendisi geçirir
+                let q = UNMutableNotificationContent(); q.title = "Haftan nasıl geçti"; q.body = t; q.sound = .default
+                UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: "hafta", content: q, trigger: nil))
             } else if wantSleep {
                 let sl = Smart.sleepFor(day: now)
                 if sl > 3600 {
