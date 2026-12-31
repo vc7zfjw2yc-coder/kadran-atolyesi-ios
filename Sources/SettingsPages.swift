@@ -313,15 +313,15 @@ struct WatchSettings: View {
             }
         }
     }
-    private var lookPage: some View {
-        Form {
+    private var lookPage: AnyView {
+        AnyView(Form {
             Section {
                 Picker("Uygulama rengi", selection: $look) { ForEach(Look.names.indices, id: \.self) { Text(Look.names[$0]).tag($0) } }
                 link(.simge, "app.fill", acc, AppIcons.summary)
                 link(.arkaplan, "paintbrush.fill", Color(red: 1, green: 0.62, blue: 0.04), AppBackground.names[min(max(0, appBg), AppBackground.names.count - 1)])
             }
             Section { Toggle("Ayarlar eski düzeninde olsun", isOn: $oldMenu).tint(acc) } footer: { Text("Yeni düzeni beğenmezsen aç, Ayarlar eskisi gibi sıralanır.") }
-        }
+        })
     }
 
     @ViewBuilder func page(_ p: Page) -> some View {
@@ -329,7 +329,7 @@ struct WatchSettings: View {
             switch p {
             case .aod: Form { ChargeClockRows(acc: acc) }
             case .ekran: WatchPrefsPage(acc: acc, m: oldMenu ? nil : m)
-            case .gorunum: lookPage
+            case .gorunum: AnyView(lookPage)
             case .pildost: EasyBatteryPage(m: m, acc: acc)
             case .alarm: WatchAlarmPage(acc: acc)
             case .hazir: BuiltinFacesPage(acc: acc)
