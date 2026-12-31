@@ -74,7 +74,7 @@ extension PackFace {
         ud.set(try? JSONEncoder().encode(s), forKey: "sadeHava")
         return s
     }
-    static var plainKey: String { let s = sky(); return "\(s.code)\(s.day)\(s.low ?? 0)\(s.top ?? 0)-\(GoodNight.alarm ?? 0)" }
+    static var plainKey: String { let s = sky(); return "\(s.code)\(s.day)\(s.low ?? 0)\(s.top ?? 0)-\(PhoneAlarm.next() ?? -1)" }
     private static func skyIcon(_ c: Int, _ day: Bool) -> String {
         switch c {
         case 0: return day ? "sun.max.fill" : "moon.stars.fill"
@@ -113,10 +113,10 @@ extension PackFace {
         Renderer.drawText(bg, p.1, p.0, px, 417, white)
         let w = fit(WeatherFetcher.name(s.code), 19, .medium, 190); Renderer.drawText(bg, w.1, w.0, 92, 441, white)
         if let a = s.low, let b = s.top { Renderer.drawText(bg, "D \(a)° Y \(b)°", sys(18, .medium), 92, 464, white) }
-        // saatin alarmı
+        // iPhone'un alarmı (Kestirmeler getirir); kurulmadıysa saatin kendi alarmı
         Draw.dot(c, 336, 430, 41, 41, UIColor(white: 1, alpha: 0.27))
         Gallery.symAny(bg, ["alarm.fill"], 23, white, cx: 336, cy: 411)
-        if let a = GoodNight.alarm { mid(bg, String(format: "%02d:%02d", a / 60, a % 60), sys(25, .regular), 336, 449, white) } else { mid(bg, "Yok", sys(22, .regular), 336, 448, white) }
+        if let a = PhoneAlarm.next() { mid(bg, String(format: "%02d:%02d", a / 60, a % 60), sys(25, .regular), 336, 449, white) } else { mid(bg, "Yok", sys(22, .regular), 336, 448, white) }
         return L
     }
 
@@ -225,6 +225,57 @@ extension PackFace {
         return L
     }
 }
+/// iPhone'un açık alarmları: Saat uygulaması kapanınca Kestirmeler verir
+enum PhoneAlarm {
+    private static var ud: UserDefaults { .standard }
+    /// Günün dakikaları; nil: hiç kurulmadı
+    static var list: [Int]? { get { ud.array(forKey: "telAlarm") as? [Int] } set { ud.set(newValue, forKey: "telAlarm") } }
+    static var at: Date? { get { ud.object(forKey: "telAlarmAn") as? Date } set { ud.set(newValue, forKey: "telAlarmAn") } }
+    /// Metindeki bütün saatler: "07:59", "1 Oca 2001 07:59"
+    static func parse(_ s: String) -> [Int] {
+        guard let r = try? NSRegularExpression(pattern: "(?<![0-9:])([0-9]{1,2}):([0-9]{2})(?![0-9])") else { return [] }
+        let n = s as NSString
+        let a = r.matches(in: s, range: NSRange(location: 0, length: n.length)).compactMap { m -> Int? in
+            guard let h = Int(n.substring(with: m.range(at: 1))), let k = Int(n.substring(with: m.range(at: 2))), h < 24, k < 60 else { return nil }
+            return h * 60 + k
+        }
+        return Array(Set(a)).sorted()
+    }
+    /// Sıradaki alarm
+    static func next(_ now: Date = PackFace.now) -> Int? {
+        guard let l = list else { return GoodNight.alarm }
+        let c = Calendar.current, m = c.component(.hour, from: now) * 60 + c.component(.minute, from: now)
+        return l.first { $0 > m } ?? l.first
+    }
+    static func text(_ m: Int) -> String { String(format: "%02d:%02d", m / 60, m % 60) }
+}
+struct PhoneAlarmIntent: AppIntent {
+    static var title: LocalizedStringResource = "Alarmı kadrana yaz"
+    static var description = IntentDescription("Verilen alarm saatlerinden sıradakini Sade kilit kadranında gösterir. Saat uygulaması kapanınca çalışan otomasyonda kullan.")
+    static var openAppWhenRun = false
+    @Parameter(title: "Alarm saatleri") var times: String?
+    @MainActor func perform() async throws -> some IntentResult {
+        PhoneAlarm.list = PhoneAlarm.parse(times ?? ""); PhoneAlarm.at = Date()
+        PackFace.changed(PackFace.plain)
+        return .result()
+    }
+}
+struct AlarmSteps: View {
+    @Environment(\.openURL) private var openURL
+    private let steps = ["Kestirmeler'de Otomasyon, sonra +, Uygulama. Saat uygulamasını seç, Kapatıldı ve Hemen Çalıştır'ı işaretle.",
+                         "Alarmları Bul eylemini ekle, süzgeçte Etkin olanları seç.",
+                         "Alarmı kadrana yaz eylemini ekle. Alanına Alarmlar'ı koy, üstüne basıp Saat'i seç."]
+    var body: some View {
+        Section {
+            HStack { Text("iPhone alarmı"); Spacer(); Text(PhoneAlarm.list == nil ? "Kurulmadı" : PhoneAlarm.next().map(PhoneAlarm.text) ?? "Açık alarm yok").foregroundColor(.gray) }
+            DisclosureGroup("iPhone alarmı nasıl gelir") {
+                ForEach(steps.indices, id: \.self) { i in HStack(alignment: .top, spacing: 12) { Text("\(i + 1)").fontWeight(.semibold).foregroundColor(ContentView.violet).frame(width: 18); Text(steps[i]) } }
+                Button("Kestirmeler'i aç") { if let u = URL(string: "shortcuts://") { openURL(u) } }.tint(ContentView.violet)
+            }.tint(ContentView.violet)
+        } footer: { Text("Bir kez kurulur. Alarmı değiştirip Saat uygulamasından çıkınca kadran yenilenir. Uyku programının alarmı gelmez.") }
+    }
+}
+
 /// Kestirmeler'deki duvar kâğıdı otomasyonu aynı resmi buraya da verir: telefonla saat birlikte değişir
 struct LockPhotoIntent: AppIntent {
     static var title: LocalizedStringResource = "Saatin kilit resmini değiştir"
@@ -257,9 +308,11 @@ extension FaceCheck {
         let ud = UserDefaults.standard
         for i in 0..<9 { Profil.remove(i) }
         ud.set("Mamak, Misket", forKey: "xCity"); ud.set(4, forKey: "cTemp")
-        for k in ["sadeHava", "xFc", "geceAlarm"] { ud.removeObject(forKey: k) }
+        for k in ["sadeHava", "xFc", "geceAlarm", "telAlarm"] { ud.removeObject(forKey: k) }
         for n in PackFace.twelve { one(n, "a", nil, Look1()) }
-        ud.removeObject(forKey: "sadeHava"); GoodNight.alarm = 479; ud.set(2, forKey: "cCode"); ud.set((0..<7).map { [2, 7, -2, $0] }, forKey: "xFc")
+        ud.removeObject(forKey: "sadeHava"); PhoneAlarm.list = PhoneAlarm.parse("1 Oca 2001 07:59\n1 Oca 2001 06:30");
+        for t in ["07:59", "1 Oca 2001 07:59\n01.01.2001 22:15:00", "7:05", "", "25:00 Alarm"] { lines.append("ALARMLAR|\(t.replacingOccurrences(of: "\n", with: "/"))|\(PhoneAlarm.parse(t).map(PhoneAlarm.text))") }
+        ud.set(2, forKey: "cCode"); ud.set((0..<7).map { [2, 7, -2, $0] }, forKey: "xFc")
         for (i, n) in [(0, "sehir_anit"), (6, "sehir_kale"), (7, "sehir_aksam"), (8, "sehir_anit")] { if let u = Bundle.main.url(forResource: n, withExtension: "jpg"), let im = UIImage(contentsOfFile: u.path) { Profil.save(im, i) } }
         ud.set("Yenimahalle", forKey: "xCity"); ud.set(-12, forKey: "cTemp")
         for n in PackFace.twelve { one(n, "foto", nil, Look1()) }
