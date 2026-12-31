@@ -310,7 +310,8 @@ enum PackFace {
     static let album = "Fotoğraf albümü", days = "Özel günler", fuel = "Yakıt ve masraf", note = "Hızlı not", pay = "Maaş günü", ram = "Ramazan"
     static let home = "Eve varış", saying = "Günün sözü", jobs = "İş programı"   // altıncı paket (Pack6.swift)
     static let water = "Su halkası", bill = "Fatura günü", week = "Hafta planı", year = "Yıl çubuğu", night = "İyi geceler", month = "Ay özeti", memory = "Geçen yıl bugün", exit = "Çıkış sayacı"   // yedinci paket (Pack7.swift)
-    static let list = [album, days, fuel, note, pay, ram, home, saying, jobs, water, bill, week, year, night, month, memory, exit]
+    static let card = "Profil kartı", pulse = "Nabız günü", stress = "Stres günü", social = "Sosyal profil"   // onuncu paket (Pack10.swift)
+    static let list = [album, days, fuel, note, pay, ram, home, saying, jobs, water, bill, week, year, night, month, memory, exit, card, pulse, stress, social]
     private static var ud: UserDefaults { .standard }
     static let white = UIColor.white
     /// Denetim: bu an çizilir
@@ -342,12 +343,14 @@ enum PackFace {
         case month: return d + MonthSum.rows(Date())[2].1
         case memory: return "m" + (Memory.pick?.id ?? "")
         case exit: return ExitClock.key
+        case card, social: return d + Profil.key
+        case pulse, stress: return d + DayGraph.key(n == pulse)
         default: return d
         }
     }
     static func sent() { ud.set(key(Gallery.name(Model.shared.d.template) ?? ""), forKey: "paketGitti") }
     static func tick() {
-        Ramadan.tick(); WorkPlan.tick(); Festive.tick(); tick7()
+        Ramadan.tick(); WorkPlan.tick(); Festive.tick(); tick7(); DayGraph.tick()
         guard let n = Gallery.name(Model.shared.d.template), list.contains(n), on(n), !ud.bool(forKey: "facePending") else { return }
         if n == album, Album.due() { Album.next(); Model.shared.render() }
         // gece saate bakılmaz; Ramazan'da sahur ile iftar arası geçişte hemen değişir
@@ -375,6 +378,10 @@ enum PackFace {
         case month: return monthFace()
         case memory: return memoryFace()
         case exit: return exitFace()
+        case card: return cardFace()
+        case pulse: return graphFace(true)
+        case stress: return graphFace(false)
+        case social: return socialFace()
         default: return ramFace()
         }
     }

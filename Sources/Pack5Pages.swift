@@ -230,6 +230,10 @@ struct PackSheet: View {
                 case PackFace.month: MonthPage()
                 case PackFace.memory: MemoryPage()
                 case PackFace.exit: ExitPage()
+                case PackFace.card: ProfilPage(social: false)
+                case PackFace.social: ProfilPage(social: true)
+                case PackFace.pulse: GraphPage(pulse: true)
+                case PackFace.stress: GraphPage(pulse: false)
                 default: RamadanPage()
                 }
             }
