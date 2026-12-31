@@ -54,6 +54,7 @@ extension Model {
     @MainActor
     func sendIconNotice(_ icon: WatchIcon, _ title: String, _ body: String, once: Bool = false) async -> (Bool, String) {
         guard let id = deviceId else { return (false, "Önce saati seç.") }
+        if once, SleepMode.silent("simgeli bildirim") { return (true, "Uyku açık, bildirim saate gönderilmedi.") }
         let came = Date()
         let key = "\(icon.rawValue)|\(title)|\(body)".precomposedStringWithCanonicalMapping
         let end = came.addingTimeInterval(20)

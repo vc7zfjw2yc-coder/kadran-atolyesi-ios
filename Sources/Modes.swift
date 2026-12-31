@@ -77,6 +77,12 @@ enum SleepMode {
     static var wake: Int { get { ud.object(forKey: "sleepWake") as? Int ?? 480 } set { ud.set(newValue, forKey: "sleepWake") } }
     static var mute: Bool { get { ud.object(forKey: "sleepMute") as? Bool ?? true } set { ud.set(newValue, forKey: "sleepMute") } }
     static var on: Bool { (until ?? .distantPast) > Date() }
+    /// Uykuda uygulamanın kendi mesajları da saate gitmez (bunlar bildirim izinlerine bakmadan gösteriliyor)
+    static func silent(_ what: String) -> Bool {
+        guard on, mute else { return false }
+        Model.keepLog("Uyku açık: \(what) saate gönderilmedi")
+        return true
+    }
     /// Saate yazılmış hâl: eski parlaklık ve bildirimlerin kapatılıp kapatılmadığı
     private static var old: Int? { get { ud.object(forKey: "sleepOld") as? Int } set { ud.set(newValue, forKey: "sleepOld") } }
     private static var muted: Bool { get { ud.bool(forKey: "sleepMuted") } set { ud.set(newValue, forKey: "sleepMuted") } }

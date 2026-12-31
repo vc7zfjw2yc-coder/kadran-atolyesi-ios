@@ -712,6 +712,7 @@ final class Model: ObservableObject {
     /// Saate doğrudan mesaj gönder (KIE OS'un bildirim komutu 0x79)
     func sendNotice(_ title: String, _ body: String, quiet: Bool = false) {
         guard let id = deviceId else { status = "Önce saati seç."; return }
+        if quiet, SleepMode.silent("\(title) mesajı") { return }
         if !quiet { busy = true; statusColor = Color.tone(0.6); status = "Mesaj gönderiliyor…" }
         up.upload(id: id, file: nil, faceId: 0, notice: (title, body)) { ok, m in
             if !quiet { self.busy = false }
