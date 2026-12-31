@@ -232,6 +232,7 @@ struct PackSheet: View {
                 case PackFace.exit: ExitPage()
                 case PackFace.card: ProfilPage(.card)
                 case PackFace.social: ProfilPage(.social)
+                case PackFace.panel: CarPanelPage()
                 case PackFace.blue: ProfilPage(.blue)
                 case PackFace.pulse: GraphPage(pulse: true)
                 case PackFace.stress: GraphPage(pulse: false)
