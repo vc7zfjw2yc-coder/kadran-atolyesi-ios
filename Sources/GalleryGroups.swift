@@ -86,7 +86,9 @@ enum GalleryGroup: String, CaseIterable, Identifiable {
     static let newCount = 10
     static var newest: [Gallery.T] { Array(byDate.prefix(newCount)) }
     /// Bütün kadranlar: en son yapılan başta, ilk yapılan sonda (şablon numarası yapılış sırasıdır)
-    static let byDate: [Gallery.T] = Gallery.all.filter { !FaceNumber.hidden($0.template) }.sorted { $0.template > $1.template }
+    private static let dated: [Gallery.T] = Gallery.all.filter { !FaceNumber.hidden($0.template) }.sorted { $0.template > $1.template }
+    /// Gizlenenler çıkmış hâli
+    static var byDate: [Gallery.T] { let h = Set(FaceHide.list); return h.isEmpty ? dated : dated.filter { !h.contains($0.template) } }
     /// Saate en son gönderilen farklı kadranlar, yeniden eskiye
     static var lastUsed: [Gallery.T] {
         var seen = Set<String>(), out: [Gallery.T] = []
@@ -100,7 +102,8 @@ enum GalleryGroup: String, CaseIterable, Identifiable {
         if g == .used { return lastUsed }
         if g == .all { return byDate }
         if g == .fav { return favs.filter { !FaceNumber.hidden($0) }.compactMap { f in Gallery.all.first { $0.template == f } } }
-        return Gallery.all.filter { if FaceNumber.hidden($0.template) { return false }; let p = place($0); return p.group == g && (g.subs.isEmpty || p.sub == sub) }.sorted { $0.template > $1.template }
+        let h = Set(FaceHide.list)
+        return Gallery.all.filter { if FaceNumber.hidden($0.template) || h.contains($0.template) { return false }; let p = place($0); return p.group == g && (g.subs.isEmpty || p.sub == sub) }.sorted { $0.template > $1.template }
     }
 
     /// Tüm kadranlar: sıralama ve bölüm süzgeci (boş: hepsi)
@@ -372,6 +375,8 @@ struct GalleryView: View {
     @State private var query = ""
     @State private var order: GalleryGroup.Order = GalleryGroup.Order(rawValue: UserDefaults.standard.string(forKey: "galOrder") ?? "") ?? .new
     @State private var filter = ""
+    @State private var hiddenOnly = false
+    @State private var hideRev = 0
     @State private var favs: [Int] = UserDefaults.standard.array(forKey: "favs") as? [Int] ?? []
     @State private var hoursFor: Gallery.T? = nil
     @State private var infoFor: Gallery.T? = nil
@@ -389,6 +394,7 @@ struct GalleryView: View {
     private var text: String { query.trimmingCharacters(in: .whitespaces) }
     private var sub: String { subs[group.rawValue] ?? group.subs.first ?? "" }
     private var shown: [Gallery.T] {
+        if hiddenOnly { return hideRev >= 0 ? FaceHide.faces : [] }
         if !text.isEmpty { return GalleryGroup.search(text) }
         return group == .all ? GalleryGroup.every(order, filter) : GalleryGroup.faces(group, sub, favs: favs)
     }
@@ -401,8 +407,11 @@ struct GalleryView: View {
     var body: some View {
         NavigationView {
             VStack(spacing: 12) {
-                topRow
-                if text.isEmpty {
+                if hiddenOnly {
+                    Button { hiddenOnly = false } label: { Label("Galeriye dön", systemImage: "chevron.left").font(.system(size: 16, weight: .medium)).frame(maxWidth: .infinity, alignment: .leading) }.padding(.horizontal, 16)
+                    Text("Geri getirmek için kadrana basılı tut.").font(.footnote).foregroundColor(.gray)
+                } else { topRow }
+                if text.isEmpty, !hiddenOnly {
                     groupGrid
                     if !group.subs.isEmpty { subRow }
                     if group == .all { orderRow }
@@ -418,10 +427,11 @@ struct GalleryView: View {
                         Text("Henüz favorin yok. Beğendiğin kadranın adının yanındaki kalbe dokun, burada durur.")
                             .font(.callout).foregroundColor(.gray).multilineTextAlignment(.center).padding(30)
                     }
+                    hiddenRow
                     Text("Bir temaya dokun, sonra ana ekranda Saate gönder'e bas. Yönetici: Ali Kıyak")
                         .font(.footnote).foregroundColor(.gray).multilineTextAlignment(.center).padding(.horizontal, 16).padding(.bottom, 20)
                 }
-                .id(text.isEmpty ? group.rawValue + sub + (group == .all ? order.rawValue + filter : "") : "ara")   // bölüm değişince liste baştan başlasın
+                .id(hiddenOnly ? "gizli" : text.isEmpty ? group.rawValue + sub + (group == .all ? order.rawValue + filter : "") : "ara")   // bölüm değişince liste baştan başlasın
             }
             .padding(.top, 8)
             .navigationTitle("Tema galerisi")
@@ -430,6 +440,26 @@ struct GalleryView: View {
         .sheet(item: $infoFor) { t in FaceInfoSheet(face: t, features: cache.features[t.template] ?? [], choose: choose) }
         .sheet(item: $hoursFor) { t in
             SkyHoursView(face: t, design: design, features: cache.features[t.template] ?? [], choose: choose)
+        }
+    }
+
+    @ViewBuilder private var hiddenRow: some View {
+        if hiddenOnly {
+            if FaceHide.list.isEmpty { Text("Gizli kadran kalmadı.").font(.callout).foregroundColor(.gray).padding(20) }
+        } else {
+            if hideRev >= 0, !FaceHide.list.isEmpty {
+                Button { query = ""; hiddenOnly = true } label: {
+                    HStack(spacing: 10) {
+                        Image(systemName: "eye.slash").font(.system(size: 17)).frame(width: 24)
+                        VStack(alignment: .leading, spacing: 1) { Text("Gizlenenler").font(.system(size: 15, weight: .medium)); Text("Silinmez, geri getirebilirsin").font(.system(size: 12.5)).opacity(0.7) }
+                        Spacer()
+                        Text("\(FaceHide.list.count)").font(.system(size: 14)).opacity(0.7)
+                        Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold)).opacity(0.5)
+                    }
+                    .foregroundColor(.uiInk).padding(.horizontal, 16).frame(height: 56).background(RoundedRectangle(cornerRadius: 15).fill(box)).contentShape(Rectangle())
+                }.buttonStyle(.plain).padding(.horizontal, 16).padding(.bottom, 12)
+            }
+            Text("Beğenmediğin kadranı gizlemek için resmine basılı tut.").font(.footnote).foregroundColor(.gray).padding(.bottom, 2)
         }
     }
 
@@ -573,6 +603,10 @@ struct GalleryView: View {
                 .overlay(RoundedRectangle(cornerRadius: 26).stroke(sel ? accent : Color.tone(0.2), lineWidth: sel ? 3 : 1))
             }
             .buttonStyle(.plain)
+            .contextMenu {
+                Button { toggleFav(t.template) } label: { Label(fav ? "Favorilerden çıkar" : "Favoriye ekle", systemImage: fav ? "heart.slash" : "heart") }
+                Button { withAnimation { FaceHide.toggle(t.template); hideRev += 1 } } label: { Label(FaceHide.has(t.template) ? "Geri getir" : "Bu kadranı gizle", systemImage: FaceHide.has(t.template) ? "eye" : "eye.slash") }
+            }
             HStack(spacing: 4) {
                 (Text(FaceNumber.label(t.template)).foregroundColor(accent) + Text(shortName(t.name)).foregroundColor(.uiInk)).font(.system(size: 15, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.75)
                 Spacer(minLength: 0)

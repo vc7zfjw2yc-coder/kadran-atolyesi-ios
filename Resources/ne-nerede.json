@@ -45,6 +45,10 @@
     {
      "n": "Sırala ve Filtre",
      "d": "Tüm kadranlar bölümünde listeyi düzenler. Yüklemesiz sığan ve sığmayan kadranları ayırır. YENİ"
+    },
+    {
+     "n": "Kadran gizle",
+     "d": "Kadranın resmine basılı tut. Listenin altındaki Gizlenenler'den geri gelir. YENİ"
     }
    ]
   },
@@ -121,6 +125,10 @@
     {
      "n": "Şablon, renk ve öbür ayarlar",
      "d": "Saatin rengi, konumu, boyutu ve ışık gücü."
+    },
+    {
+     "n": "Şehir resimleri",
+     "d": "434, 435 ve 436'da bütün illerin resmi ve adı, alttaki yazı. YENİ"
     }
    ]
   },
@@ -520,12 +528,16 @@
    "what": "Alttaki beşinci sekme. Saatin ve uygulamanın ayarları.",
    "items": [
     {
-     "n": "Daima açık ekran",
-     "d": "Saatin ekranı sönmez, pil daha hızlı biter."
+     "n": "Pil dostu",
+     "d": "Pili ne yiyor, tek dokunuşla azalt, istersen geri al. YENİ"
     },
     {
-     "n": "Daima açık ekran saatleri",
-     "d": "Hangi saatlerde kendiliğinden açılsın."
+     "n": "Ekran ve ölçümler",
+     "d": "Daima açık ekran ve saatleri, Saati şimdi ayarla, parlaklık, nabız. YENİ"
+    },
+    {
+     "n": "Görünüm",
+     "d": "Uygulama rengi, simgesi, arka planı ve eski Ayarlar düzeni. YENİ"
     },
     {
      "n": "Bildirim ve mesaj",
@@ -534,14 +546,6 @@
     {
      "n": "Profil",
      "d": "Yaş, boy ve kiloyu saate yazar."
-    },
-    {
-     "n": "Saati şimdi ayarla",
-     "d": "Saatin saatini telefona göre düzeltir."
-    },
-    {
-     "n": "Uygulama rengi, simgesi ve arka planı",
-     "d": "Uygulamanın görünüşü. Aydınlık, karanlık ya da otomatik."
     },
     {
      "n": "Yedekle ve paylaş",

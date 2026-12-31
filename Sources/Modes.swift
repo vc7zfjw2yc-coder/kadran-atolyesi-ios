@@ -98,7 +98,7 @@ enum SleepMode {
     static func tick() {
         let m = Model.shared, go = on
         if !go, until != nil { until = nil; Modes.sync() }
-        let light = go ? old == nil : old != nil, quiet = go ? mute && !muted : muted
+        let light = go ? old == nil : old != nil, quiet = !go && muted   // saat, iPhone'dan gelen bildirimlerde izin listesine bakmıyor: uykuda liste yazılmaz, eskiden yazılmışsa geri açılır
         guard light || quiet, !working, m.deviceId != nil, !Coach.active, !WatchSport.active, Date().timeIntervalSince(last) > 50 else { return }
         last = Date(); working = true
         func bells() {

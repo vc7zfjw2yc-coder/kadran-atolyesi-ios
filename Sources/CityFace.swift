@@ -168,6 +168,19 @@ enum CityFace {
         c.setStrokeColor(UIColor(white: 1, alpha: 0.23).cgColor); c.setLineWidth(1.5)
         c.strokePart(UIBezierPath(roundedRect: r.insetBy(dx: 0.75, dy: 0.75), cornerRadius: 25.25))
     }
+    /// Altta şehrin ve resimdeki yerin adı; okunsun diye alt kenar hafif kararır
+    private static func label(_ b: Bitmap, _ name: String) {
+        let il = CityPic.shown, spot = il == CityPic.home ? (name == castle ? castle : name == tomb ? tomb : "") : CityPic.spot(il)
+        Renderer.linear(b.ctx, [UIColor(white: 0, alpha: 0), UIColor(white: 0, alpha: 0), UIColor(white: 0, alpha: 0.62)], [0, 0.82, 1], .zero, CGPoint(x: 0, y: CGFloat(Renderer.H)))
+        func put(_ t: String, _ size: CGFloat, _ w: UIFont.Weight, _ base: CGFloat, _ maxW: CGFloat) {
+            var z = size
+            while z > 11, Renderer.advance(sys(z, w), t) > maxW { z -= 0.5 }
+            mid(b, t, sys(z, w), 206, base + 1, UIColor(white: 0, alpha: 0.55))
+            mid(b, t, sys(z, w), 205, base, white)
+        }
+        put(il, 22, .semibold, spot.isEmpty ? 474 : 464, 240)
+        if !spot.isEmpty { put(spot, 15, .medium, 484, 200) }
+    }
     private static func scene(_ name: String) -> Renderer.Layout {
         let W = Renderer.W, H = Renderer.H
         var tint = name == dusk ? Glass.color(0x4A434B, 0.55) : Glass.color(0x29405D, 0.6)
@@ -178,6 +191,7 @@ enum CityFace {
             bg = Bitmap(W, H)
             if let im = file(name == dusk ? "sehir_aksam" : name == castle ? "sehir_kale" : "sehir_anit", "jpg") { bg.draw(im, CGRect(x: 0, y: 0, width: W, height: H)) }
         }
+        if FaceLook.now?.look.bg == nil, CityPic.named { label(bg, name) }
         let c = bg.ctx, t = Templates.now(), day = WeatherFetcher.dayNow
         card(bg, CGRect(x: 14, y: 26, width: 382, height: 252), tint)
         card(bg, CGRect(x: 14, y: 288, width: 382, height: 108), tint)
@@ -243,9 +257,19 @@ enum CityPic {
     static let home = "Ankara"
     static var on: Bool { get { ud.object(forKey: "cityBg") as? Bool ?? true } set { ud.set(newValue, forKey: "cityBg") } }
 
+    /// Kadranın altına şehir ve yer adı yazılsın mı
+    static var named: Bool { get { ud.object(forKey: "cityName") as? Bool ?? true } set { ud.set(newValue, forKey: "cityName") } }
+    /// Resimdeki yerin adı: "Taşköprü (Adana)" → "Taşköprü". Şehrin kendi resmiyse boş
+    static func spot(_ il: String) -> String {
+        if il == home { return "Anıtkabir" }
+        let t = (ud.dictionary(forKey: "cityCredit") as? [String: String])?[il] ?? pages[il]?.first ?? ""
+        let s = (t.components(separatedBy: " (").first ?? t).components(separatedBy: ", ").first ?? t
+        return plain(s) == plain(il) ? "" : s
+    }
+
     static let pages: [String: [String]] = [
         "Adana": ["Taşköprü (Adana)"], "Adıyaman": ["Nemrut Dağı"], "Afyonkarahisar": ["Afyonkarahisar Kalesi"], "Ağrı": ["İshak Paşa Sarayı"], "Aksaray": ["Ihlara, Güzelyurt"],
-        "Amasya": ["Amasya", "Amasya Kalesi"], "Antalya": ["Hadrian Kapısı"], "Ardahan": ["Çıldır Gölü", "Çıldır", "Şeytan Kalesi", "Ardahan"], "Artvin": ["Artvin"], "Aydın": ["Didyma"],
+        "Amasya": ["Amasya", "Amasya Kalesi"], "Antalya": ["Hadrian Kapısı"], "Ardahan": ["Şeytan Kalesi", "Posof"], "Artvin": ["Artvin"], "Aydın": ["Didyma"],
         "Balıkesir": ["Ayvalık", "Balıkesir"], "Bartın": ["Amasra"], "Batman": ["Hasankeyf"], "Bayburt": ["Bayburt Kalesi"], "Bilecik": ["Şeyh Edebali Türbesi"], "Bingöl": ["Bingöl"],
         "Bitlis": ["Ahlat Selçuklu Mezarlığı"], "Bolu": ["Abant Gölü"], "Burdur": ["Sagalassos"], "Bursa": ["Yeşil Türbe", "Bursa Ulu Camii"], "Çanakkale": ["Çanakkale Şehitleri Anıtı"],
         "Çankırı": ["Çankırı"], "Çorum": ["Çorum Saat Kulesi"], "Denizli": ["Pamukkale"], "Diyarbakır": ["Diyarbakır Kalesi"], "Düzce": ["Efteni Gölü", "Düzce"], "Edirne": ["Selimiye Camii"],
@@ -380,11 +404,16 @@ struct CityRows: View {
     @ObservedObject var m: Model
     let acc: Color
     @State private var on = CityPic.on
+    @State private var named = CityPic.named
+    @State private var all = false
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Toggle("Şehir değişince arka plan da değişsin", isOn: Binding(get: { on }, set: { v in on = v; CityPic.on = v; CityPic.load(); m.objectWillChange.send() })).font(.system(size: 15, weight: .medium)).tint(acc)
             Text(on ? "Başka bir ile gidip yarım saat kalınca, arkaya o ilin bilinen bir yeri gelir. Bunun için kadran bir kez saate yüklenir. Kendi fotoğrafını seçersen hep o kalır." : "Arkada hep bu kadranın kendi resmi kalır.")
                 .font(.footnote).foregroundColor(.gray).fixedSize(horizontal: false, vertical: true)
+            Toggle("Altta şehir ve yer adı yazsın", isOn: Binding(get: { named }, set: { v in named = v; CityPic.named = v; m.render() })).font(.system(size: 15, weight: .medium)).tint(acc)
+            Button { all = true } label: { Label("Bütün şehir resimlerini gör", systemImage: "photo.on.rectangle").font(.system(size: 15, weight: .medium)) }.tint(acc)
+                .sheet(isPresented: $all) { NavigationView { CityListPage().toolbar { Button("Bitti") { all = false } } }.navigationViewStyle(.stack) }
             if on, let c = CityPic.credit { Text("Şu an: \(CityPic.province). Fotoğraf: Vikipedi, \(c)").font(.footnote).foregroundColor(.gray).fixedSize(horizontal: false, vertical: true) }
         }.onAppear { CityPic.load() }
     }
@@ -418,16 +447,17 @@ extension FaceCheck {
         CityPic.note("Konya", at: t0.addingTimeInterval(1800))
         lines.append("ŞEHİR|10 dk: \(early)|30 dk: \(CityPic.province)|\(CityPic.match("Hakkâri") ?? "-")|\(CityPic.match("İstanbul Province") ?? "-")|\(CityPic.match("Iğdır") ?? "-")")
         let all = CityPic.pages.keys.sorted { $0.compare($1, locale: Locale(identifier: "tr_TR")) == .orderedAscending }
-        let sheet = Bitmap(14 * 140, 6 * 192), f = UIFont.systemFont(ofSize: 15, weight: .semibold)
+        let sheet = Bitmap(14 * 140, 6 * 204), f = UIFont.systemFont(ofSize: 15, weight: .semibold)
         for (i, il) in all.enumerated() {
             let w = DispatchSemaphore(value: 0)
             var ok = false
             CityPic.fetch(il) { ok = $0; w.signal() }
             _ = w.wait(timeout: .now() + 45)
             if !ok { lines.append("ŞEHİR|\(il)|resim yok") }
-            let x = CGFloat(i % 14 * 140), y = CGFloat(i / 14 * 192)
+            let x = CGFloat(i % 14 * 140), y = CGFloat(i / 14 * 204)
             if let im = UIImage(contentsOfFile: CityPic.url(il).path)?.cgImage { sheet.draw(CityPic.compose(im).cgImage, CGRect(x: x + 3, y: y + 3, width: 134, height: 164)) }
-            Renderer.drawText(sheet, il, f, x + 6, y + 184, .white)
+            Renderer.drawText(sheet, il, f, x + 6, y + 182, .white)
+            Renderer.drawText(sheet, CityPic.spot(il), UIFont.systemFont(ofSize: 10.5), x + 6, y + 194, UIColor(white: 0.75, alpha: 1))
         }
         if let png = UIImage(cgImage: sheet.cgImage).pngData() { try? png.write(to: dir.appendingPathComponent("zz-iller.png")) }
         for (il, n) in [("Konya", CityFace.tomb), ("İstanbul", CityFace.dusk), ("Kars", CityFace.castle), ("Nevşehir", CityFace.tomb)] { ud.set(il, forKey: "cityIl"); one(n, "il-\(il.prefix(2))", nil, Look1()) }
