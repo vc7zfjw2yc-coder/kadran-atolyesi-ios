@@ -161,6 +161,16 @@ final class WayFinder: NSObject, ObservableObject, CLLocationManagerDelegate {
 
     @Published private(set) var target: Place?
     @Published private(set) var text = ""
+    /// Tam ekran sayfa açıkken: hedefin telefona göre açısı, pusula döndükçe yenilenir
+    @Published private(set) var rel: Double?
+    var watching = false { didSet { lm.headingFilter = watching ? 2 : 5; if !watching { rel = nil } else { aim() } } }
+    private func aim() {
+        guard watching, let p = target, let l = loc else { if rel != nil { rel = nil }; return }
+        guard let w = (compass.flatMap { Date().timeIntervalSince($0.at) < 10 ? $0.deg : nil }) ?? (course.flatMap { Date().timeIntervalSince($0.at) < 6 ? $0.deg : nil }) else { return }
+        let a = l.coordinate.latitude * .pi / 180, b = p.lat * .pi / 180, dl = (p.lon - l.coordinate.longitude) * .pi / 180
+        let r = angle(atan2(sin(dl) * cos(b), cos(a) * sin(b) - sin(a) * cos(b) * cos(dl)) * 180 / .pi - w)
+        if rel == nil || abs(angle(r - rel!)) >= 2 { rel = r }
+    }
     private let lm = CLLocationManager()
     private var timer: Timer?
     private var tries = 0, backUntil: Date?
@@ -302,10 +312,12 @@ final class WayFinder: NSObject, ObservableObject, CLLocationManagerDelegate {
             loc = l
             if l.speed > 0.6, l.course >= 0 { course = (l.course, Date()) }
         }
+        aim()
     }
     func locationManager(_ m: CLLocationManager, didUpdateHeading h: CLHeading) {
         guard h.headingAccuracy >= 0 else { return }
         compass = (h.trueHeading >= 0 ? h.trueHeading : h.magneticHeading, Date())
+        aim()
     }
     func locationManager(_ m: CLLocationManager, didFailWithError error: Error) {}
 }
@@ -319,12 +331,15 @@ struct WayPage: View {
     @State private var name = ""
     @State private var saving = false
     @State private var note = ""
+    @State private var full = false
+    @State private var big = WayFull.on
 
     private var car: WayFinder.Place? { WayFinder.car }
     private func line(_ p: WayFinder.Place, _ icon: String) -> some View {
         Button {
             note = WayFinder.onWatch && WayFinder.title != p.name ? "Saatte \"\(WayFinder.title)\" yazar, ok \(p.name) yönünü gösterir." : ""
             way.start(p)
+            if WayFull.on { full = true }
         } label: {
             HStack { Image(systemName: icon).frame(width: 28).foregroundColor(ContentView.violet); Text(p.name); Spacer(); Text("Başlat").foregroundColor(ContentView.violet) }.contentShape(Rectangle())
         }.buttonStyle(.plain)
@@ -333,7 +348,7 @@ struct WayPage: View {
         NavigationView {
             Form {
                 if let t = way.target {
-                    Section { Text(way.text).font(.system(size: 20, weight: .semibold)); Button("Durdur", role: .destructive) { way.stop() } } header: { Text(t.name) }
+                    Section { Text(way.text).font(.system(size: 20, weight: .semibold)); Button("Tam ekran aç") { full = true }.tint(ContentView.violet); Button("Durdur", role: .destructive) { way.stop() } } header: { Text(t.name) }
                 }
                 Section {
                     if let c = car { line(c, "car.fill") } else { Text("Arabanın yeri kayıtlı değil.").foregroundColor(.gray) }
@@ -353,6 +368,7 @@ struct WayPage: View {
                         }
                     }.disabled(saving || name.trimmingCharacters(in: .whitespaces).isEmpty)
                 } header: { Text("Yeni yer") }
+                Section { Toggle("Telefonda tam ekran aç", isOn: Binding(get: { big }, set: { big = $0; WayFull.on = $0 })).tint(ContentView.violet) } footer: { Text("Kapalıyken yön yalnız saatte ve kilit ekranındaki kartta görünür.") }
                 Section {
                     if way.loading { Label("Ok saate yükleniyor…", systemImage: "arrow.up.circle").foregroundColor(.orange) }
                     else if WayFinder.onStrip || WayFinder.onWatch { Label("Ok saatte hazır, yükleme olmaz.", systemImage: "checkmark.circle.fill").foregroundColor(.green) }
@@ -361,6 +377,8 @@ struct WayPage: View {
                 } header: { Text("Saat") } footer: { Text("Yaklaşınca saat haber verir ve 2 dakika sonra kendisi biter. Yön yürürken doğrudur. Kapalı otoparkta çalışmaz.") }
             }
             .navigationTitle("Yön bul").navigationBarTitleDisplayMode(.inline)
+            .fullScreenCover(isPresented: $full) { WayFull() }
+            .onAppear { if way.target != nil, WayFull.on { full = true } }
             .toolbar { Button("Bitti") { dismiss() } }
         }.navigationViewStyle(.stack)
     }

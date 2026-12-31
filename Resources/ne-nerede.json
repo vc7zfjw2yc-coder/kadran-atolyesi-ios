@@ -869,6 +869,62 @@
    ]
   },
   {
+   "tab": "Araçlar",
+   "name": "Su halkası",
+   "go": "water",
+   "what": "İçtiğin su saatte halka olarak dolar. YENİ",
+   "items": [
+    {
+     "n": "Miktarlar",
+     "d": "Üç düğmenin ml'sini sen yazarsın."
+    },
+    {
+     "n": "Widget",
+     "d": "Ana ekrandan da su eklenir."
+    }
+   ]
+  },
+  {
+   "tab": "Araçlar",
+   "name": "Geçen yıl bugün",
+   "go": "memory",
+   "what": "Galerinden önceki yılların aynı günü. YENİ",
+   "items": [
+    {
+     "n": "Başka göster",
+     "d": "O gün için başka fotoğraf."
+    },
+    {
+     "n": "Bir daha çıkmasın",
+     "d": "O fotoğraf bir daha gelmez."
+    }
+   ]
+  },
+  {
+   "tab": "Araçlar",
+   "name": "Çıkış sayacı",
+   "go": "exit",
+   "what": "Vardiya bitişine kaç saat kaç dakika kaldı. YENİ",
+   "items": [
+    {
+     "n": "İşe girince kendiliğinden gelsin",
+     "d": "Çıkınca eski kadranın döner."
+    }
+   ]
+  },
+  {
+   "tab": "Araçlar",
+   "name": "İyi geceler",
+   "go": "night",
+   "what": "Akşam yarının havası, ilk işin ve alarmın. YENİ",
+   "items": [
+    {
+     "n": "Her akşam kendiliğinden gelsin",
+     "d": "Sabah eski kadranın döner."
+    }
+   ]
+  },
+  {
    "tab": "Sağlık",
    "name": "Hafta özeti",
    "go": "week",

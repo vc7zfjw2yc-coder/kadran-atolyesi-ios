@@ -75,6 +75,7 @@ final class HomeWay: NSObject, ObservableObject, CLLocationManagerDelegate {
         Model.keepLog("Eve varış bitti: \(why)")
         push()
         let m = Model.shared
+        if let b = t.back, let f = Self.template { FaceTurn.replace(f, b) }
         if Self.back, let b = t.back, m.d.template == Self.template, Gallery.name(b) != nil { Modes.show(b) } else { PackFace.changed(PackFace.home) }
     }
     static func ask(_ from: CLLocation, _ h: Spot, at: Date? = nil) async -> (sec: Double, km: Double)? {

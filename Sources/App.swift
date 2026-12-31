@@ -14,7 +14,7 @@ struct KadranApp: App {
         if ProcessInfo.processInfo.arguments.contains("-faceCheck") { FaceCheck.run(); exit(0) }
         BackgroundSync.shared.register()
         KrWeather.start()   // hava yenilenince yuvarlak Kr saate de gönderilir
-        DispatchQueue.main.async { TimerCard.setUp(); WayCard.setUp(); Modes.setUp(); CarDays.listen(); CarCost.listen(); HomeWay.setUp() }   // kilit ekranı kartı ve widget
+        DispatchQueue.main.async { TimerCard.setUp(); WayCard.setUp(); Modes.setUp(); CarDays.listen(); CarCost.listen(); HomeWay.setUp(); WaterHook.add = { Water.add($0) }; Water.push(); MonthSum.keep() }   // kilit ekranı kartı ve widget
         AlertActions.setUp()   // bildirimdeki "Saatteki uyarıyı kapat"
         Gallery.EarthPhoto.fetch()   // İnfograf kadranlarındaki gerçek dünya fotoğrafı
         // iOS konum değişince uygulamayı arka planda yeniden başlatırsa ekran açılmaz; konum takibini yeniden kurmak için modeli hemen oluştur
@@ -1395,6 +1395,14 @@ struct ContentView: View {
                     row("moon.stars.fill", .indigo, PackFace.ram, Ramadan.day().map { "\($0). gün" } ?? SpecialDays.religious("Ramazan").map { DayBell.word(DayBell.left($0.date)) } ?? "") { extra = .ramadan }
                     line
                     row("list.bullet.clipboard.fill", .purple, PackFace.jobs, WorkPlan.next().map { DayBell.text($0.items[0].at, $0.off == 0 ? "HH:mm" : "EEEE HH:mm") + " · " + $0.items[0].name } ?? "Günün işleri saatte") { extra = .jobs }
+                    line
+                    row("drop.fill", .blue, PackFace.water, "\(WaterCardState.liter(Water.ml)) / \(WaterCardState.liter(Water.goal)) L") { extra = .water }
+                    line
+                    row("photo.on.rectangle", .orange, PackFace.memory, "Galerinden, her gün başka") { extra = .memory }
+                    line
+                    row("briefcase.fill", .brown, PackFace.exit, ExitClock.left.map { WeekSum.hm($0) } ?? "Vardiya bitişine kalan") { extra = .exit }
+                    line
+                    row("moon.zzz.fill", .indigo, PackFace.night, GoodNight.auto ? "Her akşam kendiliğinden" : "Yarının havası ve işi") { extra = .night }
                     line
                     row("house.fill", .teal, PackFace.home, HomeWay.home == nil ? "Ev yerini seç" : HomeWay.trip == nil ? "Yola çıkınca bas" : "Yoldasın") { extra = .homeway }
                     line
