@@ -387,7 +387,8 @@ struct GalleryView: View {
     @StateObject private var cache = ThumbCache()
     @AppStorage("eskiGaleri") private var oldLook = false
     @State private var sections = CommandLine.arguments.contains("galeri-bolum")
-    @State private var finding = false, erasing = false
+    @State private var finding = false
+    @State private var erasing = false
     @FocusState private var typing: Bool
     @AppStorage("galRenk") private var tone = "F07A13"
     /// Galerinin rengi: Ali seçer (Bölümler sayfasının altında), eski düzende mor kalır
