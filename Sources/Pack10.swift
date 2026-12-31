@@ -7,7 +7,7 @@ import Vision
 /// Profil kartı ve Sosyal profil kadranlarının resimleri ve yazıları
 enum Profil {
     private static var ud: UserDefaults { .standard }
-    /// 0 profil resmi, 1 kartın üst resmi, 2-4 alttaki üç fotoğraf, 5 mavi profilin kapağı
+    /// 0 profil resmi, 1 kartın üst resmi, 2-4 alttaki üç fotoğraf, 5 mavi profilin kapağı, 6 masaüstü, 7 telefon, 8 kilit ekranı
     static func url(_ i: Int) -> URL { FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("profil-\(i).jpg") }
     static func image(_ i: Int) -> UIImage? { UIImage(contentsOfFile: url(i).path) }
     static var rev: Int { get { ud.integer(forKey: "profilRev") } set { ud.set(newValue, forKey: "profilRev") } }
@@ -28,10 +28,10 @@ enum Profil {
     static func save(_ im: UIImage, _ i: Int) {
         var p = im.downsized(maxSide: 1400)
         if i == 0 { p = square(p) }
-        if let j = p.downsized(maxSide: i == 0 ? 400 : i == 1 || i == 5 ? 900 : 500).jpegData(compressionQuality: 0.9) { try? j.write(to: url(i)); rev += 1 }
+        if let j = p.downsized(maxSide: i == 0 ? 400 : i == 1 || i > 4 ? 900 : 500).jpegData(compressionQuality: 0.9) { try? j.write(to: url(i)); rev += 1 }
     }
     static func remove(_ i: Int) { try? FileManager.default.removeItem(at: url(i)); rev += 1 }
-    static func changed() { for n in [PackFace.card, PackFace.social, PackFace.blue] { PackFace.changed(n) } }
+    static func changed() { for n in [PackFace.card, PackFace.social, PackFace.blue] + PackFace.twelve { PackFace.changed(n) } }
     /// Fotoğrafta yüz varsa ortasına yüz gelir, yoksa fotoğrafın ortası
     static func square(_ im: UIImage) -> UIImage {
         guard let cg = im.cgImage else { return im }
@@ -78,23 +78,23 @@ extension PackFace {
     static let ten = [card, pulse, stress, social, blue]
 
     /// Resmi alana doldurur, taşan yer kesilir
-    fileprivate static func fill(_ b: Bitmap, _ im: CGImage, _ r: CGRect, _ clip: UIBezierPath, _ up: CGFloat = 0.4) {
+    static func fill(_ b: Bitmap, _ im: CGImage, _ r: CGRect, _ clip: UIBezierPath, _ up: CGFloat = 0.4) {
         let k = max(r.width / CGFloat(im.width), r.height / CGFloat(im.height)), w = CGFloat(im.width) * k, h = CGFloat(im.height) * k
         b.ctx.saveGState(); b.ctx.addPath(clip.cgPath); b.ctx.clip()
         b.draw(im, CGRect(x: r.minX + (r.width - w) / 2, y: r.minY + (r.height - h) * up, width: w, height: h))
         b.ctx.restoreGState()
     }
-    fileprivate static func shade(_ b: Bitmap, _ p: UIBezierPath, _ cols: [UIColor], _ at: [CGFloat], _ a: CGPoint, _ z: CGPoint) {
+    static func shade(_ b: Bitmap, _ p: UIBezierPath, _ cols: [UIColor], _ at: [CGFloat], _ a: CGPoint, _ z: CGPoint) {
         b.ctx.saveGState(); b.ctx.addPath(p.cgPath); b.ctx.clip(); Renderer.linear(b.ctx, cols, at, a, z); b.ctx.restoreGState()
     }
-    fileprivate static func avatar(_ b: Bitmap, _ p: CGPoint, _ r: CGFloat, _ ground: UIColor, _ ink: UIColor) {
+    static func avatar(_ b: Bitmap, _ p: CGPoint, _ r: CGFloat, _ ground: UIColor, _ ink: UIColor) {
         Draw.dot(b.ctx, p.x, p.y, r, r, ground)
         let box = CGRect(x: p.x - r, y: p.y - r, width: 2 * r, height: 2 * r)
         if let im = Profil.image(0)?.cgImage { fill(b, im, box, UIBezierPath(ovalIn: box), 0.5) }
         else { let f = sys(r * 0.84, .heavy); mid(b, Profil.letters, f, p.x, p.y + f.capHeight / 2, ink) }
     }
     /// "Perşembe 31 Aralık", soldan; bittiği yer döner
-    fileprivate static func dateLeft(_ L: inout Renderer.Layout, _ f: UIFont, _ x: Int, _ base: Int, _ col: UIColor) -> Int {
+    static func dateLeft(_ L: inout Renderer.Layout, _ f: UIFont, _ x: Int, _ base: Int, _ col: UIColor) -> Int {
         let d = Draw.Digits(f, col), t = Templates.now(), sp = Int(ceil(Renderer.advance(f, " "))), days = Gallery.trDaysFull, mon = Gallery.monthsTitle
         let wd = Draw.words(days, f, col, align: -1), mo = Draw.words(mon, f, col, align: -1), a = Int(ceil(Renderer.advance(f, days[t.dow]))), n = 2 * d.w
         L.items.append(Renderer.Item(5, wd.imgs, x - 2, base - wd.up, type: DataType.weekday, sample: t.dow))
@@ -102,19 +102,19 @@ extension PackFace {
         L.items.append(Renderer.Item(5, mo.imgs, x + a + sp + n + sp - 2, base - mo.up, type: DataType.month, sample: t.month))
         return x + a + sp + n + sp + Int(ceil(Renderer.advance(f, mon[t.month])))
     }
-    private static func dateWidth(_ f: UIFont) -> CGFloat {
+    static func dateWidth(_ f: UIFont) -> CGFloat {
         let t = Templates.now()
         return Renderer.advance(f, Gallery.trDaysFull[t.dow] + " " + Gallery.monthsTitle[t.month] + " ") + CGFloat(2 * Draw.Digits(f, white).w)
     }
     /// "Mamak 4°", derece canlı
-    fileprivate static func weather(_ L: inout Renderer.Layout, _ f: UIFont, _ x: CGFloat, _ base: Int, _ col: UIColor, _ lead: String) {
+    static func weather(_ L: inout Renderer.Layout, _ f: UIFont, _ x: CGFloat, _ base: Int, _ col: UIColor, _ lead: String) {
         let t = lead + Profil.place + " ", d = Draw.Digits(f, col), now = Profil.temp, r = Int(x + Renderer.advance(f, t)) + Glass.cells(now) * d.w
         Renderer.drawText(L.bg, t, f, x, CGFloat(base), col)
         let it = d.item(r, base, Weather.typeTemp, Align.right, now); it.tag = "sabit_hava"; L.items.append(it)
         Renderer.drawText(L.bg, "°", f, CGFloat(r), CGFloat(base), col)
     }
     /// "23:41", ortası x
-    fileprivate static func time(_ L: inout Renderer.Layout, _ f: UIFont, _ x: CGFloat, _ base: Int, _ col: UIColor) {
+    static func time(_ L: inout Renderer.Layout, _ f: UIFont, _ x: CGFloat, _ base: Int, _ col: UIColor) {
         let d = Draw.Digits(f, col), t = Templates.now(), cw = Renderer.advance(f, ":"), x0 = Int(x - (CGFloat(4 * d.w) + cw) / 2)
         L.items.append(d.item(x0, base, DataType.hour, Align.left, t.h, pad2: true))
         L.items.append(d.item(x0 + 2 * d.w + Int(cw), base, DataType.minute, Align.left, t.m, pad2: true))
@@ -288,7 +288,7 @@ extension PackFace {
 
 // MARK: - Ayar sayfaları
 struct ProfilPage: View {
-    enum Face { case card, social, blue }
+    enum Face { case card, social, blue, lock, term, desk, phone }
     let face: Face
     private var social: Bool { face == .social }
     @State private var tone = Profil.blueStyle
@@ -317,11 +317,13 @@ struct ProfilPage: View {
     var body: some View {
         Form {
             Section {
-                row(0, "Profil resmi", "Baş harflerin yazar")
-                if social { ForEach(0..<3, id: \.self) { i in row(i + 2, "\(i + 1). fotoğraf", "Örnek resim durur") } }
+                if face != .lock, face != .term { row(0, "Profil resmi", "Baş harflerin yazar") }
+                if let k = [Face.desk: 6, .phone: 7, .lock: 8][face] { row(k, "Arka plan", "Hazır resim durur") }
+                else if face == .term { Text("Bu kadranda fotoğraf yok.").foregroundColor(.gray) }
+                else if social { ForEach(0..<3, id: \.self) { i in row(i + 2, "\(i + 1). fotoğraf", "Örnek resim durur") } }
                 else if face == .blue { row(5, "Kapak resmi", "Örnek resim durur") }
                 else { row(1, "Üstteki resim", "Kırmızı desen durur") }
-            } header: { Text("Fotoğraflar") } footer: { Text("Profil resmi üç profil kadranında da aynıdır.") }
+            } header: { Text("Fotoğraflar") } footer: { Text(face == .lock || face == .term ? "" : "Profil resmi bütün profil kadranlarında aynıdır.") }
             Section {
                 HStack { Text("Ad"); TextField("Ali Kıyak", text: $name).multilineTextAlignment(.trailing).submitLabel(.done).onSubmit { keep() } }
                 if social {
@@ -330,6 +332,7 @@ struct ProfilPage: View {
                 }
                 if face == .blue { Picker("Görünüm", selection: Binding(get: { tone }, set: { tone = $0; Profil.blueStyle = $0; done() })) { Text("Koyu").tag(0); Text("Açık").tag(1) } }
             } footer: { Text("Bir şey değişince kadran saate bir kez yüklenir.") }
+            if face == .lock { LockSteps() }
         }
         .photosPicker(isPresented: $open, selection: $pick, matching: .images)
         .onChange(of: pick) { p in
@@ -368,6 +371,8 @@ struct Pack10Shot: View {
     let name: String
     var body: some View {
         switch name {
+        case "ayar-pamasa": ProfilPage(.desk)
+        case "ayar-pakilit": ProfilPage(.lock)
         case "ayar-pakart": ProfilPage(.card)
         case "ayar-pamavi": ProfilPage(.blue)
         case "ayar-pasosyal": ProfilPage(.social)
