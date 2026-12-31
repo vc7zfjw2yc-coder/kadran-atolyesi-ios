@@ -58,7 +58,7 @@ enum DayGraph {
         let gaps = zip(a.dropFirst(), a).map { $0.0.t.timeIntervalSince($0.1.t) }.sorted(), n = gaps.count > 3 && gaps[gaps.count / 2] <= 2400 ? 36 : 24
         var s = [[Int]](repeating: [], count: n)
         for x in a { let k = Int(x.t.timeIntervalSince(Calendar.current.startOfDay(for: x.t)) / 86400 * Double(n)); s[min(n - 1, max(0, k))].append(x.v) }
-        return s.map { $0.isEmpty ? nil : $0.reduce(0, +) / $0.count }
+        return s.map { $0.max() }
     }
     static func word(_ v: Int) -> String { v < 30 ? "rahat" : v < 60 ? "normal" : v < 80 ? "yorgun" : "yoğun" }
     /// Grafik dört saatte bir yenilenir
@@ -149,12 +149,14 @@ extension PackFace {
         _ = dateLeft(&L, sys(22, .regular), 30, 386, soft)
         let bf = sys(24, .bold), rf = sys(24, .regular), d = Draw.Digits(bf, ink)
         L.items.append(d.item(30, 426, DataType.steps, Align.left, 6240))
-        var x = 30 + CGFloat(5 * d.w) + 6
+        var x = 30 + CGFloat(5 * d.w) + 1
         Renderer.drawText(bg, "Adım", rf, x, 426, soft); x += Renderer.advance(rf, "Adım") + 16 + CGFloat(3 * d.w)
         L.items.append(d.item(Int(x), 426, DataType.heart, Align.right, 72))
         Renderer.drawText(bg, "Nabız", rf, x + 6, 426, soft)
-        Gallery.symAny(bg, ["mappin.circle.fill", "location.fill"], 24, red, cx: 42, cy: 458)
-        weather(&L, rf, 62, 466, ink, "")
+        let pin = UIBezierPath(); pin.move(to: CGPoint(x: 41, y: 470)); pin.addCurve(to: CGPoint(x: 32, y: 455), controlPoint1: CGPoint(x: 38, y: 465), controlPoint2: CGPoint(x: 32, y: 460))
+        pin.addArc(withCenter: CGPoint(x: 41, y: 455), radius: 9, startAngle: .pi, endAngle: 0, clockwise: true); pin.addCurve(to: CGPoint(x: 41, y: 470), controlPoint1: CGPoint(x: 50, y: 460), controlPoint2: CGPoint(x: 44, y: 465)); pin.close()
+        c.setFillColor(red.cgColor); c.fillPart(pin); Draw.dot(c, 41, 455, 3.4, 3.4, paper)
+        weather(&L, rf, 58, 466, ink, "")
         return L
     }
 
@@ -266,11 +268,11 @@ extension PackFace {
         var L = Renderer.Layout(bg: bg)
         let n = fit(Profil.name, 29, .bold, 222, least: 17); Renderer.drawText(bg, n.1, n.0, 164, 211, ink)
         let sd = Draw.Digits(sys(21, .bold), ink)
-        L.items.append(sd.item(164, 240, DataType.steps, Align.left, 6240)); Renderer.drawText(bg, "adım", sys(21, .regular), CGFloat(164 + 5 * sd.w + 6), 240, soft)
+        L.items.append(sd.item(164, 240, DataType.steps, Align.left, 6240)); Renderer.drawText(bg, "adım", sys(21, .regular), CGFloat(164 + 5 * sd.w + 1), 240, soft)
         box(bg, CGRect(x: 24, y: 262, width: 200, height: 48), 15, sea); time(&L, sys(35, .medium), 124, 298, white)
         box(bg, CGRect(x: 234, y: 262, width: 152, height: 48), 15, tile)
-        let bf = sys(25, .semibold), pt = sys(25, .regular), gw = Renderer.advance(pt, "pil") + 8, bd = Draw.Digits(bf, ink), pw = Renderer.advance(bf, "%"), bx = 310 - (pw + CGFloat(3 * bd.w) + gw) / 2
-        Renderer.drawText(bg, "%", bf, bx, 295, ink); Renderer.drawText(bg, "pil", pt, bx + pw + CGFloat(3 * bd.w) + 8, 295, soft); L.items.append(bd.item(Int(bx + pw), 295, DataType.battery, Align.left, 84))
+        let bf = sys(25, .semibold), pt = sys(25, .regular), gw = Renderer.advance(pt, "pil") + 3, bd = Draw.Digits(bf, ink), pw = Renderer.advance(bf, "%"), bx = 310 - (pw + CGFloat(3 * bd.w) + gw) / 2
+        Renderer.drawText(bg, "%", bf, bx, 295, ink); Renderer.drawText(bg, "pil", pt, bx + pw + CGFloat(3 * bd.w) + 3, 295, soft); L.items.append(bd.item(Int(bx + pw), 295, DataType.battery, Align.left, 84))
         box(bg, CGRect(x: 24, y: 324, width: 362, height: 146), 24, tile)
         _ = dateLeft(&L, sys(24, .semibold), 44, 364, ink)
         weather(&L, sys(21, .regular), 44, 395, soft, "")
