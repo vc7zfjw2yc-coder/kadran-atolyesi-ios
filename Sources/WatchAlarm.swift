@@ -152,7 +152,7 @@ struct WatchAlarmPage: View {
         var got: [WatchAlarm]?
         note = "Saatten okunuyor…"
         WatchAlarms.talk({ got = WatchAlarms.list($0) }) { ok, t in
-            if ok, let g = got { list = g.sorted { ($0.hour, $0.minute) < ($1.hour, $1.minute) }; known = true; note = "" }
+            if ok, let g = got { GoodNight.note(g); list = g.sorted { ($0.hour, $0.minute) < ($1.hour, $1.minute) }; known = true; note = "" }
             else { note = ok ? "Saat alarm listesini göndermedi, yeniden dene." : t }
         }
     }

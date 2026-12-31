@@ -144,6 +144,17 @@ enum FaceHide {
         set { UserDefaults.standard.set(newValue, forKey: "gizliKadran") }
     }
     static func has(_ t: Int) -> Bool { list.contains(t) }
+    // MARK: silinenler: hiçbir listede ve aramada çıkmaz, numaralar kaymaz. Ayarlar › Görünüm'den geri gelir
+    private(set) static var gone: Set<Int> = Set(UserDefaults.standard.array(forKey: "silinenKadran") as? [Int] ?? [])
+    private static func keep(_ s: Set<Int>) { gone = s; UserDefaults.standard.set(s.sorted(), forKey: "silinenKadran") }
+    /// Seçili kadran silinmez
+    static func erase() {
+        let now = Model.shared.d.template, a = list.filter { $0 != now }
+        keep(gone.union(a)); list = list.filter { $0 == now }
+        let ud = UserDefaults.standard
+        ud.set((ud.array(forKey: "favs") as? [Int] ?? []).filter { !gone.contains($0) }, forKey: "favs")
+    }
+    static func bringBack() { let a = gone.sorted(); keep([]); list += a.filter { !list.contains($0) } }
     static func toggle(_ t: Int) { if let i = list.firstIndex(of: t) { list.remove(at: i) } else { list.append(t) } }
     static var faces: [Gallery.T] { list.reversed().compactMap { t in Gallery.all.first { $0.template == t && !FaceNumber.hidden(t) } } }
 }

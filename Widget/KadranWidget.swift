@@ -280,6 +280,7 @@ struct KadranWidgets: WidgetBundle {
         WayWidget()
         WayLive()
         HomeWidget()
+        WaterWidget()
         ModeWidgets().body
     }
 }

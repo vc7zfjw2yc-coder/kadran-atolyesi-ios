@@ -86,9 +86,9 @@ enum GalleryGroup: String, CaseIterable, Identifiable {
     static let newCount = 10
     static var newest: [Gallery.T] { Array(byDate.prefix(newCount)) }
     /// Bütün kadranlar: en son yapılan başta, ilk yapılan sonda (şablon numarası yapılış sırasıdır)
-    private static let dated: [Gallery.T] = Gallery.all.filter { !FaceNumber.hidden($0.template) }.sorted { $0.template > $1.template }
+    private static let dated: [Gallery.T] = Gallery.all.filter { FaceNumber.of($0.template) != nil }.sorted { $0.template > $1.template }
     /// Gizlenenler çıkmış hâli
-    static var byDate: [Gallery.T] { let h = Set(FaceHide.list); return h.isEmpty ? dated : dated.filter { !h.contains($0.template) } }
+    static var byDate: [Gallery.T] { let h = Set(FaceHide.list).union(FaceHide.gone); return h.isEmpty ? dated : dated.filter { !h.contains($0.template) } }
     /// Saate en son gönderilen farklı kadranlar, yeniden eskiye
     static var lastUsed: [Gallery.T] {
         var seen = Set<String>(), out: [Gallery.T] = []
@@ -388,6 +388,7 @@ struct GalleryView: View {
     @AppStorage("eskiGaleri") private var oldLook = false
     @State private var sections = CommandLine.arguments.contains("galeri-bolum")
     @State private var finding = false
+    @State private var erasing = false
     @FocusState private var typing: Bool
     @AppStorage("galRenk") private var tone = "F07A13"
     /// Galerinin rengi: Ali seçer (Bölümler sayfasının altında), eski düzende mor kalır
@@ -437,7 +438,13 @@ struct GalleryView: View {
     private var newBody: some View {
         ScrollView {
             VStack(spacing: 12) {
-                if hiddenOnly { Text("Geri getirmek için adının yanındaki göze dokun.").font(.footnote).foregroundColor(.gray) }
+                if hiddenOnly {
+                    Text("Geri getirmek için adının yanındaki göze dokun.").font(.footnote).foregroundColor(.gray)
+                    if hideRev >= 0, !FaceHide.list.isEmpty {
+                        Button(role: .destructive) { erasing = true } label: { Label("Hepsini sil (\(FaceHide.list.count))", systemImage: "trash").font(.system(size: 15, weight: .medium)).padding(.horizontal, 18).frame(height: 42).contentShape(Rectangle()) }
+                            .buttonStyle(.plain).foregroundColor(.red).modifier(GlassPlate())
+                    }
+                }
                 else if text.isEmpty {
                     if !group.subs.isEmpty { subRow }
                     if group == .all { orderRow }
@@ -449,6 +456,10 @@ struct GalleryView: View {
         .scrollDismissesKeyboard(.immediately)
         .safeAreaInset(edge: .top, spacing: 0) { glassBar }
         .sheet(isPresented: $sections) { sectionSheet }
+        .confirmationDialog("Gizlediğin \(FaceHide.list.count) kadran silinsin mi?", isPresented: $erasing, titleVisibility: .visible) {
+            Button("Hepsini sil", role: .destructive) { FaceHide.erase(); favs = UserDefaults.standard.array(forKey: "favs") as? [Int] ?? []; hideRev += 1; if FaceHide.list.isEmpty { hiddenOnly = false } }
+            Button("Vazgeç", role: .cancel) {}
+        } message: { Text("Galeride ve aramada artık çıkmazlar. Ayarlar › Görünüm'den geri getirebilirsin.") }
     }
     private var glassBar: some View {
         HStack(spacing: 9) {

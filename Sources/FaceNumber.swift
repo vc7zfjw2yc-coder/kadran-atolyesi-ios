@@ -57,5 +57,5 @@ enum FaceNumber {
     static func of(_ template: Int) -> Int? { table[template] }
     /// Adın önüne yazılacak hali: "137 "
     static func label(_ template: Int) -> String { of(template).map { "\($0) " } ?? "" }
-    static func hidden(_ template: Int) -> Bool { removed.contains(template) }
+    static func hidden(_ template: Int) -> Bool { removed.contains(template) || FaceHide.gone.contains(template) }
 }

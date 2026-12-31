@@ -196,7 +196,7 @@ struct PackFields: View {
         let n = Gallery.name(m.d.template) ?? ""
         VStack(alignment: .leading, spacing: 8) {
             Button { open = true } label: {
-                Label(n == PackFace.album ? "Fotoğraflarını seç" : n + " ayarları", systemImage: n == PackFace.album ? "photo.on.rectangle" : "slider.horizontal.3").font(.system(size: 17, weight: .semibold)).frame(maxWidth: .infinity).frame(height: 48)
+                Label(n == PackFace.album ? "Fotoğraflarını seç" : n == PackFace.bill ? "Faturaları gör" : n + " ayarları", systemImage: n == PackFace.album ? "photo.on.rectangle" : "slider.horizontal.3").font(.system(size: 17, weight: .semibold)).frame(maxWidth: .infinity).frame(height: 48)
                     .background(RoundedRectangle(cornerRadius: 14).fill(accent)).foregroundColor(.white)
             }.buttonStyle(.plain)
         }
@@ -208,7 +208,8 @@ struct PackSheet: View {
     @ObservedObject var m: Model
     @Environment(\.dismiss) private var dismiss
     init(name: String, m: Model) { self.name = name; self.m = m }
-    var body: some View {
+    var body: some View { if name == PackFace.bill { MoneyView(m: m) } else { paged } }
+    private var paged: some View {
         NavigationView {
             Group {
                 switch name {
@@ -220,6 +221,13 @@ struct PackSheet: View {
                 case PackFace.home: HomeWayPage()
                 case PackFace.saying: SayingPage()
                 case PackFace.jobs: WorkPlanPage()
+                case PackFace.water: WaterPage()
+                case PackFace.week: WeekPlanPage()
+                case PackFace.year: Form { Text("Yılın ne kadarının geçtiğini gösterir. Günde bir kez yenilenir, ayarı yoktur.") }
+                case PackFace.night: GoodNightPage()
+                case PackFace.month: MonthPage()
+                case PackFace.memory: MemoryPage()
+                case PackFace.exit: ExitPage()
                 default: RamadanPage()
                 }
             }

@@ -2,7 +2,7 @@ import PhotosUI
 import SwiftUI
 
 /// Pomodoro, Koşu programı ve Yapay zekâ kadranı sayfaları. Yönetici: Ali Kıyak
-enum ExtraPage: String, Identifiable { case pomodoro, run, ai, timers, workout, cardays, place, week, days, note, pay, ramadan, homeway, saying, jobs, festive; var id: String { rawValue } }
+enum ExtraPage: String, Identifiable { case pomodoro, run, ai, timers, workout, cardays, place, week, days, note, pay, ramadan, homeway, saying, jobs, festive, water, memory, exit, night; var id: String { rawValue } }
 
 struct ExtraPageView: View {
     let page: ExtraPage
@@ -20,7 +20,7 @@ struct ExtraPageView: View {
         } else { scroll }
     }
     private var pack: String? {
-        switch page { case .days: return PackFace.days; case .note: return PackFace.note; case .pay: return PackFace.pay; case .ramadan: return PackFace.ram; case .homeway: return PackFace.home; case .saying: return PackFace.saying; case .jobs: return PackFace.jobs; default: return nil }
+        switch page { case .days: return PackFace.days; case .note: return PackFace.note; case .pay: return PackFace.pay; case .ramadan: return PackFace.ram; case .homeway: return PackFace.home; case .saying: return PackFace.saying; case .jobs: return PackFace.jobs; case .water: return PackFace.water; case .memory: return PackFace.memory; case .exit: return PackFace.exit; case .night: return PackFace.night; default: return nil }
     }
     private var scroll: some View {
         NavigationView {
@@ -32,7 +32,7 @@ struct ExtraPageView: View {
                     case .timers: TimersPage()
                     case .workout: WorkoutPage()
                     case .week: WeekPage()
-                    case .cardays, .place, .days, .note, .pay, .ramadan, .homeway, .saying, .jobs, .festive: EmptyView()   // Form: kendi sayfasında
+                    case .cardays, .place, .days, .note, .pay, .ramadan, .homeway, .saying, .jobs, .festive, .water, .memory, .exit, .night: EmptyView()   // Form: kendi sayfasında
                     case .ai: AIFacePage(m: m, close: { dismiss() })
                     }
                 }

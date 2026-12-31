@@ -305,7 +305,8 @@ enum Ramadan {
 enum PackFace {
     static let album = "Fotoğraf albümü", days = "Özel günler", fuel = "Yakıt ve masraf", note = "Hızlı not", pay = "Maaş günü", ram = "Ramazan"
     static let home = "Eve varış", saying = "Günün sözü", jobs = "İş programı"   // altıncı paket (Pack6.swift)
-    static let list = [album, days, fuel, note, pay, ram, home, saying, jobs]
+    static let water = "Su halkası", bill = "Fatura günü", week = "Hafta planı", year = "Yıl çubuğu", night = "İyi geceler", month = "Ay özeti", memory = "Geçen yıl bugün", exit = "Çıkış sayacı"   // yedinci paket (Pack7.swift)
+    static let list = [album, days, fuel, note, pay, ram, home, saying, jobs, water, bill, week, year, night, month, memory, exit]
     private static var ud: UserDefaults { .standard }
     static let white = UIColor.white
     /// Denetim: bu an çizilir
@@ -330,16 +331,23 @@ enum PackFace {
         case home: return HomeWay.key
         case saying: return Saying.today().text
         case jobs: return WorkPlan.key
+        case water: return "su\(Water.goal)"
+        case bill: return d + (Money.bills.map { Money.upcoming($0).prefix(2).map { $0.n + $0.due + "\($0.a)" }.joined() } ?? "")
+        case week: return WeekPlan.key
+        case night: return "g" + GoodNight.rows(Date()).map { $0.1 }.joined() + Prayer.dayKey(GoodNight.day(Date()))
+        case month: return d + MonthSum.rows(Date())[2].1
+        case memory: return "m" + (Memory.pick?.id ?? "")
+        case exit: return ExitClock.key
         default: return d
         }
     }
     static func sent() { ud.set(key(Gallery.name(Model.shared.d.template) ?? ""), forKey: "paketGitti") }
     static func tick() {
-        Ramadan.tick(); WorkPlan.tick(); Festive.tick()
+        Ramadan.tick(); WorkPlan.tick(); Festive.tick(); tick7()
         guard let n = Gallery.name(Model.shared.d.template), list.contains(n), on(n), !ud.bool(forKey: "facePending") else { return }
         if n == album, Album.due() { Album.next(); Model.shared.render() }
         // gece saate bakılmaz; Ramazan'da sahur ile iftar arası geçişte hemen değişir
-        guard n == ram || n == home || Calendar.current.component(.hour, from: Date()) >= 6 else { return }
+        guard n == ram || n == home || n == exit || Calendar.current.component(.hour, from: Date()) >= 6 else { return }
         let k = key(n)
         guard k != ud.string(forKey: "paketGitti") else { return }
         FaceSame.pend("\(n) değişti: kadran yenilenecek") { ud.set(k, forKey: "paketGitti") }
@@ -355,6 +363,14 @@ enum PackFace {
         case home: return homeFace()
         case saying: return sayingFace()
         case jobs: return jobsFace()
+        case water: return waterFace()
+        case bill: return billFace()
+        case week: return weekFace()
+        case year: return yearFace()
+        case night: return nightFace()
+        case month: return monthFace()
+        case memory: return memoryFace()
+        case exit: return exitFace()
         default: return ramFace()
         }
     }
