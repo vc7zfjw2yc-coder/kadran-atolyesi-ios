@@ -250,6 +250,7 @@ final class WeatherFetcher: NSObject, CLLocationManagerDelegate {
                     // ikinci harita yanıt vermediyse aynı ilçedeki son ad kalsın
                     if found.sure || LiveText.district(city) != found.city { city = found.city }
                     UserDefaults.standard.set(p.subAdministrativeArea ?? p.locality ?? "", forKey: "xIlce")
+                    CityPic.note(p.administrativeArea)
                     if found.sure { UserDefaults.standard.set(found.semt, forKey: "xSemt") }
                 }
                 let code = cur["weather_code"] as? Int ?? 1

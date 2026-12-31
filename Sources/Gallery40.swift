@@ -5,7 +5,7 @@ extension Gallery {
     static let photoTimeName = "Fotoğraf saati"
     static let extra39: [(String, String, Build)] = [(photoTimeName, catNewApple7, { photoTime($0) }), (StepFace.name, catNewApple7, { StepFace.layout($0) }), (WayFace.name, catNewApple7, { WayFace.layout($0) }),
         (DepthFace.name, catNewApple7, { DepthFace.layout($0) }), (MoonFace.name, catNewApple7, { MoonFace.layout($0) }), (ReadyFace.name, catNewApple7, { ReadyFace.layout($0) }),
-        (OwnPicFace.name, catNewApple7, { OwnPicFace.layout($0) })]
+        (OwnPicFace.name, catNewApple7, { OwnPicFace.layout($0) })] + CityFace.list.map { n in (n, catNewApple7, { CityFace.build(n, $0) }) }
 
     static func photoTime(_ s: Design) -> Renderer.Layout {
         let t = Templates.now()

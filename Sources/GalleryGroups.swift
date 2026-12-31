@@ -41,7 +41,7 @@ enum GalleryGroup: String, CaseIterable, Identifiable {
     static let forecast: Set<String> = ["Hava ekranı", "Liquid Glass hava ekranı", "Liquid Glass modüler tahmin", "Modüler tahmin", "Modüler sade hava", "Hava paneli", "Renkli tahmin", "Hava şeridi",
         "Modüler hava grafiği", "Modüler ajanda", "Haftalık ajanda", "İnfograf canlı", "Tek kart hava", "Hava ve 3 gün", "İnfograf saatlik hava",
         "Hava ve gün kartı", "Hava şeritli dijital", "Dişli hava", "Güneşli hava", "Turuncu çift pil", "Mavi halka hava",
-        "Analog ve saatlik yağış", "Hava kartı ve halkalar", "Süper Hava", "Etkinlik paneli", RainModular.name, TrioFace.ring]
+        "Analog ve saatlik yağış", "Hava kartı ve halkalar", "Süper Hava", "Etkinlik paneli", RainModular.name, TrioFace.ring, CityFace.night, CityFace.dusk, CityFace.castle, CityFace.tomb]
     private static let map: Set<String> = ["Harita", "Harita Pro", "Meşhur yer", "Meşhur yer büyük"]
     private static let info: Set<String> = [PicFace.pamuk, PicFace.car, PicFace.card, "Krem hava", "Ana ekran", "Sade gri", "Canlı kartlar", "Kenar çizgili", "Pusula halkası", "Hava modüler", "Hava dev simge", "Saat ve hava kartları", "Hava ve halkalar", "Hava kartı ve değerler"]
     private static let tests: Set<String> = ["Hareket denemesi", "Veri bulucu (deneme)", "Veri bulucu 2 (deneme)", "Veri bulucu 3 (deneme)",

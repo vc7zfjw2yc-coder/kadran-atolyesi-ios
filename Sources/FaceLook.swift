@@ -98,7 +98,7 @@ enum FaceLook {
     }
     static let enough = 0.4
     /// Zeminini kendi çizenler (siyahı boyamaya gerek yok)
-    static func own(_ name: String) -> Bool { [RainModular.name, TrioFace.ring, TrioFace.plain, MarkFace.name, BadgeFace.badge, BadgeFace.photo, DiceFace.name, DrawFace.name, DepthFace.name, MoonFace.name, ReadyFace.name, OwnPicFace.name].contains(name) }
+    static func own(_ name: String) -> Bool { [RainModular.name, TrioFace.ring, TrioFace.plain, MarkFace.name, BadgeFace.badge, BadgeFace.photo, DiceFace.name, DrawFace.name, DepthFace.name, MoonFace.name, ReadyFace.name, OwnPicFace.name].contains(name) || CityFace.list.contains(name) }
     /// Kendi arka plan ayarı olanlar ya da zemini saatte kendiliğinden değişenler
     static func apart(_ t: Int) -> Bool {
         let n = Gallery.name(t) ?? ""
@@ -191,6 +191,7 @@ struct LookRows: View {
             if [BadgeFace.badge, BadgeFace.photo, DiceFace.name, DrawFace.name].contains(Gallery.name(m.d.template) ?? "") { NewFaceFields(m: m, accent: acc) }
             if Gallery.name(m.d.template) == NumFace.one { NumField(style: Binding(get: { NumFace.style(m.d.numStyle) }, set: { m.d.numStyle = $0 }), color: Binding(get: { m.d.numColor }, set: { m.d.numColor = $0 }), accent: acc) }
             if !wordless { AnyView(styleGrid) }
+            if CityFace.scenes.contains(Gallery.name(m.d.template) ?? "") { CityRows(m: m, acc: acc) }
             if Gallery.name(m.d.template) == OwnPicFace.name { AnyView(ownPic) }
             else if !FaceLook.apart(m.d.template) { AnyView(grounds) }
             if !m.d.look.empty {
