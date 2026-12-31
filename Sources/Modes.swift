@@ -106,7 +106,7 @@ enum SleepMode {
             wait(12) { free in
                 guard free else { working = false; return }
                 // aramaların biti kapatılmaz; açarken uygulamadaki seçim neyse o yazılır
-                m.up.notifyMask = go ? NotifyApps.mask(off: Set(NotifyApps.list.map(\.id))) : NotifyApps.off.isEmpty ? nil : NotifyApps.mask(off: NotifyApps.off)
+                m.up.notifyMask = go ? NotifyApps.clear(Array(1...31) + NotifyApps.list.map { NotifyApps.bit($0.id) }.filter { $0 > 0 }) : NotifyApps.off.isEmpty ? nil : NotifyApps.mask(off: NotifyApps.off)
                 m.busy = true
                 m.up.upload(id: id, file: nil, faceId: 0, notifyAll: true) { ok, t in
                     m.busy = false; m.up.notifyMask = nil; working = false
