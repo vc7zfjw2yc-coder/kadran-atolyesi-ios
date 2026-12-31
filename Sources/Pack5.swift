@@ -311,8 +311,9 @@ enum PackFace {
     static let home = "Eve varış", saying = "Günün sözü", jobs = "İş programı"   // altıncı paket (Pack6.swift)
     static let water = "Su halkası", bill = "Fatura günü", week = "Hafta planı", year = "Yıl çubuğu", night = "İyi geceler", month = "Ay özeti", memory = "Geçen yıl bugün", exit = "Çıkış sayacı"   // yedinci paket (Pack7.swift)
     static let card = "Profil kartı", pulse = "Nabız günü", stress = "Stres günü", social = "Sosyal profil", blue = "Mavi profil"   // onuncu paket (Pack10.swift)
+    static let lock = "Kilit ekranı", term = "Eski bilgisayar", desk = "Masaüstü", phone = "Telefon", plain = "Sade kilit"   // on ikinci paket (Pack12.swift)
     static let panel = "Araç panosu"   // on birinci paket (Pack11.swift)
-    static let list = [album, days, fuel, note, pay, ram, home, saying, jobs, water, bill, week, year, night, month, memory, exit, card, pulse, stress, social, blue, panel]
+    static let list = [album, days, fuel, note, pay, ram, home, saying, jobs, water, bill, week, year, night, month, memory, exit, card, pulse, stress, social, blue, panel, lock, term, desk, phone, plain]
     private static var ud: UserDefaults { .standard }
     static let white = UIColor.white
     /// Denetim: bu an çizilir
@@ -344,8 +345,9 @@ enum PackFace {
         case month: return d + MonthSum.rows(Date())[2].1
         case memory: return "m" + (Memory.pick?.id ?? "")
         case exit: return ExitClock.key
-        case card, social, blue: return d + Profil.key
+        case card, social, blue, lock, term, desk, phone: return d + Profil.key
         case panel: return d + CarPanel.key
+        case plain: return d + Profil.key + plainKey
         case pulse, stress: return d + DayGraph.key(n == pulse)
         default: return d
         }
@@ -386,6 +388,11 @@ enum PackFace {
         case social: return socialFace()
         case blue: return blueFace()
         case panel: return carFace()
+        case lock: return lockFace()
+        case term: return termFace()
+        case desk: return deskFace()
+        case phone: return phoneFace()
+        case plain: return plainFace()
         default: return ramFace()
         }
     }
