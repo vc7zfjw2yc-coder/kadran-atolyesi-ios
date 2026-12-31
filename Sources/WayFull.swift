@@ -9,6 +9,8 @@ struct WayFull: View {
     @State private var turn = 0.0
     init(sample: (Double?, Int, Bool)? = nil) { self.sample = sample }
     static var on: Bool { get { UserDefaults.standard.object(forKey: "yonTam") as? Bool ?? true } set { UserDefaults.standard.set(newValue, forKey: "yonTam") } }
+    /// Yön yeni başladı, tam ekran henüz gösterilmedi (widget'tan başlatılıp uygulama açılınca bir kez açılır)
+    static var fresh = false
     private var near: Bool { sample?.2 ?? (WayFinder.state == 9) }
     private var rel: Double? { sample != nil ? sample!.0 : way.rel }
     private var meters: Int { sample?.1 ?? WayFinder.meters }
@@ -30,7 +32,7 @@ struct WayFull: View {
                 Button { way.stop(); dismiss() } label: { Text("Durdur").font(.system(size: 19, weight: .semibold)).frame(maxWidth: .infinity).frame(height: 56).background(Capsule().fill(Color.white.opacity(0.16))) }.padding(.top, 26)
             }.foregroundColor(.white).padding(26)
         }
-        .onAppear { UIApplication.shared.isIdleTimerDisabled = true; way.watching = true; turn = rel ?? 0 }
+        .onAppear { WayFull.fresh = false; UIApplication.shared.isIdleTimerDisabled = true; way.watching = true; turn = rel ?? 0 }
         .onDisappear { UIApplication.shared.isIdleTimerDisabled = false; way.watching = false }
         // en kısa yoldan dönsün: 350 dereceden 10 dereceye geriye doğru dolanmasın
         .onChange(of: rel) { r in if let r = r { let d = (r - turn).remainder(dividingBy: 360); withAnimation(.easeOut(duration: 0.25)) { turn += d } } }

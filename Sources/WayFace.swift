@@ -179,6 +179,7 @@ final class WayFinder: NSObject, ObservableObject, CLLocationManagerDelegate {
     private var loc: CLLocation?, course: (deg: Double, at: Date)?, compass: (deg: Double, at: Date)?
 
     func start(_ p: Place) {
+        WayFull.fresh = true
         target = p; loc = nil; course = nil; compass = nil; closeAt = nil; sent = -1; began = Date(); tries = 0; backUntil = nil
         if !Self.onWatch { Self.title = p.name }
         // yeni durdurulup yeniden başlatıldı, Yön bul kadranı hâlâ saatte: geri getirme beklemesin
@@ -379,6 +380,7 @@ struct WayPage: View {
             .navigationTitle("Yön bul").navigationBarTitleDisplayMode(.inline)
             .fullScreenCover(isPresented: $full) { WayFull() }
             .onAppear { if way.target != nil, WayFull.on { full = true } }
+            .onChange(of: way.target) { t in if t != nil, WayFull.on, UIApplication.shared.applicationState == .active { full = true } }
             .toolbar { Button("Bitti") { dismiss() } }
         }.navigationViewStyle(.stack)
     }

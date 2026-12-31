@@ -1450,6 +1450,9 @@ struct ContentView: View {
         .sheet(isPresented: $showDaily) { DailyView(m: m) }
         .sheet(isPresented: $showMoney) { MoneyView(m: m) }
         .sheet(item: $pack) { p in FacePackSheet(m: m, pack: p) }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
+            if WayFull.fresh, WayFull.on, WayFinder.shared.target != nil, !showWay { WayFull.fresh = false; tab = 3; DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { showWay = true } }
+        }
         .onOpenURL { url in
             if url.isFileURL {
                 if let p = FacePack.read(url) { tab = 0; DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { pack = p } } else { m.status = "Bu kadran dosyası okunamadı."; m.statusColor = .red }
