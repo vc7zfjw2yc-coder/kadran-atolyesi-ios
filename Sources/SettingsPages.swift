@@ -207,6 +207,7 @@ struct WatchSettings: View {
     @AppStorage("eskiGaleri") private var oldGallery = false
     @State private var pick: PhotosPickerItem?
     @State private var showBat = false
+    @State private var goneRev = 0
     @State private var head = ""
     @State private var text = ""
 
@@ -322,6 +323,9 @@ struct WatchSettings: View {
                 link(.arkaplan, "paintbrush.fill", Color(red: 1, green: 0.62, blue: 0.04), AppBackground.names[min(max(0, appBg), AppBackground.names.count - 1)])
             }
             Section { Toggle("Tema galerisi eski düzeninde olsun", isOn: $oldGallery).tint(acc) } footer: { Text("Açarsan bölüm düğmeleri galerinin üstünde hep durur.") }
+            if goneRev >= 0, !FaceHide.gone.isEmpty {
+                Section { Button("Silinen \(FaceHide.gone.count) kadranı geri getir") { FaceHide.bringBack(); goneRev += 1 }.tint(acc) } footer: { Text("Galeride Gizlenenler bölümüne döner.") }
+            }
             Section { Toggle("Ayarlar eski düzeninde olsun", isOn: $oldMenu).tint(acc) } footer: { Text("Yeni düzeni beğenmezsen aç, Ayarlar eskisi gibi sıralanır.") }
         })
     }
