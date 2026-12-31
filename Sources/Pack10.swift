@@ -332,7 +332,7 @@ struct ProfilPage: View {
                 }
                 if face == .blue { Picker("Görünüm", selection: Binding(get: { tone }, set: { tone = $0; Profil.blueStyle = $0; done() })) { Text("Koyu").tag(0); Text("Açık").tag(1) } }
             } footer: { Text("Bir şey değişince kadran saate bir kez yüklenir.") }
-            if face == .lock { LockSteps() }
+            if face == .lock { LockSteps(); AlarmSteps() }
         }
         .photosPicker(isPresented: $open, selection: $pick, matching: .images)
         .onChange(of: pick) { p in
