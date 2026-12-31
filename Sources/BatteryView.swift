@@ -271,7 +271,7 @@ struct BatteryView: View {
     @ObservedObject var m: Model
     @State var range = 0   // 0: 24 saat, 1: 7 gün, 2: 30 gün
     @State var notifOff = NotifTest.offNow
-    let acc = Color(red: 0.49, green: 0.4, blue: 1)
+    let acc = ContentView.violet
 
     var samples: [BatterySample] { BatteryLog.all() }
 

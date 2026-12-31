@@ -298,7 +298,7 @@ struct SmartView: View {
     @State var weekly = Smart.weeklyOn
     @State var picks: [PhotosPickerItem] = []
     @State var rotCount = Model.rotationCount()
-    let acc = Color(red: 0.49, green: 0.4, blue: 1)
+    let acc = ContentView.violet
 
     /// Denetimde ekran görüntüsü için: yalnız bu bölümü aç
     var only: Page? = nil
@@ -666,7 +666,7 @@ struct ProfileView: View {
             Stepper("Boy: \(height) cm", value: $height, in: 100...230)
             Stepper("Kilo: \(String(format: "%.1f", weight)) kg", value: $weight, in: 30...200, step: 0.5)
             Button("Profili saate gönder") { m.sendProfile(male: male, age: age, height: height, weightKg: weight) }
-                .buttonStyle(Pill(fill: Color(red: 0.48, green: 0.36, blue: 1))).disabled(m.busy)
+                .buttonStyle(Pill(fill: ContentView.violet)).disabled(m.busy)
             Text("Saat adım uzunluğunu ve kaloriyi bunlara göre hesaplar.").font(.footnote).foregroundColor(.gray)
         }
     }

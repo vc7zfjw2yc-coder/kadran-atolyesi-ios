@@ -30,7 +30,7 @@ struct CalMarksView: View {
     @State var day = Date()
     @State var type = 0
     @State var rev = 0
-    let acc = Color(red: 0.49, green: 0.4, blue: 1)
+    let acc = ContentView.violet
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {

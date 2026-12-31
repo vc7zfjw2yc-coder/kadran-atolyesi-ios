@@ -1,7 +1,7 @@
 import PhotosUI
 import SwiftUI
 
-private let violet = ContentView.violet
+private var violet: Color { ContentView.violet }
 
 /// Fotoğraf albümü: fotoğraflar, ne zaman değişeceği, altındaki ad. Yönetici: Ali Kıyak
 struct AlbumPage: View {

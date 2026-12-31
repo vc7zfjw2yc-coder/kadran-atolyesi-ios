@@ -146,7 +146,7 @@ struct EditorView: View {
     @ObservedObject var m: Model
     @State var saveName = ""
     @State var saved = MyFaces.all
-    let acc = Color(red: 0.49, green: 0.4, blue: 1)
+    let acc = ContentView.violet
 
     var cv: CanvasSpec { m.d.cv ?? CanvasSpec() }
     func setCv(_ f: (inout CanvasSpec) -> Void) { var c = cv; f(&c); m.d.cv = c }

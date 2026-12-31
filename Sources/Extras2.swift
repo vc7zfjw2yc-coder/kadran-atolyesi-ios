@@ -291,7 +291,7 @@ struct DailyView: View {
     @State var cTime = Calendar.current.date(bySettingHour: Commute.minute / 60, minute: Commute.minute % 60, second: 0, of: Date())!
     @State var prNotify = Prayer.notifyOn
     @State var showCam = false
-    let acc = Color(red: 0.49, green: 0.4, blue: 1)
+    let acc = ContentView.violet
     func head(_ t: String) -> some View { Text(t).font(.system(size: 15, weight: .semibold)).padding(.top, 12) }
     func note(_ t: String) -> some View { Text(t).font(.footnote).foregroundColor(.gray) }
 

@@ -60,7 +60,7 @@ enum BatteryCurve {
 struct BatteryCurveCard: View {
     let samples: [BatterySample]
     let level: Int
-    private let acc = Color(red: 0.49, green: 0.4, blue: 1), hot = Color(red: 1, green: 0.46, blue: 0.4)
+    private let acc = ContentView.violet, hot = Color(red: 1, green: 0.46, blue: 0.4)
 
     var body: some View {
         let list = BatteryCurve.bands(samples), ok = list.filter { $0.ready }, top = ok.map { $0.per10 }.max() ?? 1, fast = ok.min { $0.per10 < $1.per10 }

@@ -1,7 +1,7 @@
 import Photos
 import SwiftUI
 
-private let violet = ContentView.violet
+private var violet: Color { ContentView.violet }
 
 struct WaterPage: View {
     @State private var s = Water.state
@@ -183,18 +183,11 @@ extension FaceCheck {
         if let u = Bundle.main.url(forResource: "sehir_kale", withExtension: "jpg"), let d = try? Data(contentsOf: u) { try? d.write(to: Memory.file); Memory.pick = .init(id: "x", date: c.date(byAdding: .year, value: -2, to: Date())!, day: Prayer.dayKey(Date())) }
     }
     static func pack7(_ lines: inout [String], _ one: (String, String, UIImage?, Look1) -> Void) {
-        let ud = UserDefaults.standard, c = Calendar.current, all = Array(PackFace.list.suffix(8))
+        let ud = UserDefaults.standard, c = Calendar.current
         for k in ["suLog", "suHedef", Money.kBills, "shiftHours", ShiftSync.key, "haftaHava", "geceAlarm", "ayYakit", "gecenYil"] { ud.removeObject(forKey: k) }
         WorkPlan.list = []; DayLog.all = []
-        for n in all { one(n, "bos", nil, Look1()) }
-        sample7(); ExitClock.test = 151
-        for n in all { one(n, "a", nil, Look1()) }
-        ExitClock.test = 9; one(PackFace.exit, "az", nil, Look1(font: 6)); ExitClock.test = 723; one(PackFace.exit, "cok", nil, Look1(bg: 2)); ExitClock.test = nil; one(PackFace.exit, "yok", nil, Look1())
-        water7([100]); one(PackFace.water, "az", nil, Look1()); water7([1000, 1500]); one(PackFace.water, "tamam", nil, Look1())
-        bills7([("Çok uzun adlı internet ve televizyon faturası", 12_345, 0)]); one(PackFace.bill, "uzun", nil, Look1(font: 7))
-        ud.set(["Çok uzun vardiya adı": [480, 1080]], forKey: "shiftHours")
-        ud.set(try? JSONSerialization.data(withJSONObject: ["g": Dictionary(uniqueKeysWithValues: (0..<8).map { (ShiftSync.dayKey(c.date(byAdding: .day, value: $0, to: Date())!), "Çok uzun vardiya adı") })]), forKey: ShiftSync.key)
-        one(PackFace.week, "uzun", nil, Look1())
+        ud.set("Mamak, Misket", forKey: "xCity"); ud.set(0, forKey: "cCode"); ud.set(4, forKey: "cTemp"); ud.removeObject(forKey: "cityIl")
+        CityFace.testNight = true; for n in [CityFace.castle, CityFace.tomb] { one(n, "gece", nil, Look1()) }; CityFace.testNight = false; for n in [CityFace.castle, CityFace.tomb] { one(n, "gunduz", nil, Look1()) }; CityFace.testNight = nil
         for (n, s) in [(0, 2500), (100, 2500), (1500, 2500), (2490, 2500), (2500, 2500), (4000, 2500)] { var w = WaterCardState(); w.ml = n; w.goal = s; lines.append("SU|\(n)|\(Water.value(w))|%\(w.percent)|\(WaterCardState(packed: w.packed) == w)") }
         func at(_ y: Int, _ m: Int, _ d: Int, _ h: Int = 12) -> Date { c.date(from: DateComponents(year: y, month: m, day: d, hour: h))! }
         for d in [at(2026, 12, 31), at(2027, 1, 1), at(2027, 7, 2), at(2028, 12, 30)] { let v = PackFace.yearNumbers(d); lines.append("YIL|\(DayBell.text(d, "d MMM yyyy"))|%\(v.percent)|kalan \(v.left)") }

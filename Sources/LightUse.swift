@@ -95,7 +95,7 @@ enum LightUse {
 struct LightUseCard: View {
     @State private var night = false
     @State private var rows: [LightUse.Row] = []
-    private let acc = Color(red: 0.49, green: 0.4, blue: 1)
+    private let acc = ContentView.violet
 
     private func line(_ r: LightUse.Row, _ top: Double) -> some View {
         let part: Double = r.ready ? (top > 0 ? r.perHour / top : 0) : min(1, r.hours / LightUse.need)

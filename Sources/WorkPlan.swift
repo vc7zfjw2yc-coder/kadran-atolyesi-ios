@@ -73,7 +73,7 @@ struct WorkPlanPage: View {
     @State private var bell = WorkPlan.bell
     @State private var edit: WorkPlan.Job?
     @State private var denied = false
-    private let violet = ContentView.violet
+    private var violet: Color { ContentView.violet }
     init() {}
     private static let short = ["", "Paz", "Pzt", "Sal", "Çar", "Per", "Cum", "Cmt"]
     private func when(_ j: WorkPlan.Job) -> String { j.days.isEmpty ? DayBell.text(j.once, "d MMMM EEEE") : j.days.count == 7 ? "Her gün" : j.days.sorted { ($0 + 5) % 7 < ($1 + 5) % 7 }.map { Self.short[$0] }.joined(separator: ", ") }

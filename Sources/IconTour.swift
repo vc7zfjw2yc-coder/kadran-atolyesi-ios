@@ -40,7 +40,7 @@ struct IconTourRow: View {
                 msg = "Gönderiliyor, yaklaşık 20 saniye…"
                 m.iconTour((first...last).map { UInt8($0) }) { _, t in msg = t }
             }
-            .buttonStyle(Pill(fill: Color(red: 0.48, green: 0.36, blue: 1))).disabled(m.busy)
+            .buttonStyle(Pill(fill: ContentView.violet)).disabled(m.busy)
             if !msg.isEmpty { Text(msg).font(.footnote).foregroundColor(.orange) }
             Text("Saate \"Numara 0\", \"Numara 1\"… diye 6 mesaj düşer. Saatte bildirim merkezini aç, simgelerin göründüğü listenin fotoğrafını çek, sonra sağ okla öteki sayfaya geç.")
                 .font(.footnote).foregroundColor(.gray)

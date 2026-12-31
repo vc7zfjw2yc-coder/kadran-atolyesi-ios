@@ -125,7 +125,7 @@ enum Money {
 struct MoneyView: View {
     @ObservedObject var m: Model
     @State var remind = Money.remindDays
-    let acc = Color(red: 0.62, green: 0.48, blue: 1)
+    let acc = ContentView.violet
 
     var body: some View {
         NavigationView {
