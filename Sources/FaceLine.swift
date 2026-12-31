@@ -54,6 +54,7 @@ enum FaceLine {
         DayPlan.tick()
         FaceSame.sunTick()
         NewFaceTick.tick()
+        CityPic.tick()
         WxStamp.tick()
         LiveSky.cityTick()
         NightSwitch.tick()

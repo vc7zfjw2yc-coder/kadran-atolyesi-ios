@@ -94,7 +94,7 @@ enum ReadyFace {
 /// Ay yolu ve Hazırlık puanı saatte ne zaman yenilensin
 enum NewFaceTick {
     private static var ud: UserDefaults { .standard }
-    static func sent() { ud.set(ReadyFace.score.key, forKey: "readySent") }
+    static func sent() { CityPic.sent(); ud.set(ReadyFace.score.key, forKey: "readySent") }
     static func tick() {
         let t = Model.shared.d.template, n = Gallery.name(t) ?? "", h = Calendar.current.component(.hour, from: Date())
         guard n == MoonFace.name || n == ReadyFace.name, ud.object(forKey: "faceTpl") as? Int == t, !ud.bool(forKey: "facePending"), let last = ud.object(forKey: "lastFace") as? Date else { return }
@@ -139,6 +139,7 @@ extension FaceCheck {
         for (i, s) in [ReadyFace.Score(move: 0.8, heart: 0.8, sleep: 0.8), ReadyFace.Score(move: 1, heart: 1, sleep: 1), ReadyFace.Score(move: 0.4, heart: 0.8, sleep: nil), ReadyFace.Score(move: 0, heart: 0.1, sleep: 0.2), ReadyFace.Score()].enumerated() { ReadyFace.test = s; one(ReadyFace.name, "\(i)", nil) }
         ReadyFace.test = nil
         modes(&lines, dir)
+        city(&lines, dir, one)
         ownPic(one)
         one(DepthFace.name, "bos", nil)
         if let a = Bundle.main.url(forResource: "deneme-araba", withExtension: "png"), let m = Bundle.main.url(forResource: "deneme-maske", withExtension: "png"), let im = UIImage(contentsOfFile: a.path), let k = UIImage(contentsOfFile: m.path)?.cgImage {
