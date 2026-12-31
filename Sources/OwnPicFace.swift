@@ -30,7 +30,9 @@ enum OwnPicFace {
         let open = cu != nil && box.maxY > 0.96, low: CGFloat = open ? 498 : 448
         let z = CGFloat(min(2.5, max(0.5, k.zoom ?? 1))), r = min((right - left) / bw, (low - top) / bh) * z
         let cx = (left + right) / 2 + CGFloat(k.px ?? 0), foot = low + CGFloat(k.py ?? 0)
-        let full = CGRect(x: cx - box.midX * pw * r, y: foot - box.maxY * ph * r, width: pw * r, height: ph * r)
+        // genişlik yalnız sağa sola açar; ortası yerinde kalır
+        let rx = r * CGFloat(min(1.8, max(0.6, k.wide ?? 1)))
+        let full = CGRect(x: cx - box.midX * pw * rx, y: foot - box.maxY * ph * r, width: pw * rx, height: ph * r)
 
         let f = Bitmap(bg.w, bg.h), g = f.ctx
         g.saveGState()
@@ -113,17 +115,18 @@ struct OwnPicRows: View {
             Slider(value: v, in: r, step: step).tint(acc)
         }
     }
-    private var moved: Bool { m.d.look.zoom != nil || m.d.look.px != nil || m.d.look.py != nil }
+    private var moved: Bool { m.d.look.zoom != nil || m.d.look.wide != nil || m.d.look.px != nil || m.d.look.py != nil }
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Picker("", selection: Binding(get: { m.d.look.color == true }, set: { m.d.look.color = $0 ? true : nil })) {
                 Text("Siyah beyaz").tag(false); Text("Renkli").tag(true)
             }.pickerStyle(.segmented)
             bar("Büyüklük", Binding(get: { m.d.look.zoom ?? 1 }, set: { m.d.look.zoom = $0 }), 0.5...2.5, 0.05)
+            bar("Genişlik", Binding(get: { m.d.look.wide ?? 1 }, set: { m.d.look.wide = abs($0 - 1) < 0.01 ? nil : $0 }), 0.6...1.8, 0.05)
             bar("Sağa sola", Binding(get: { m.d.look.px ?? 0 }, set: { m.d.look.px = $0 }), -140...140, 4)
             bar("Aşağı yukarı", Binding(get: { m.d.look.py ?? 0 }, set: { m.d.look.py = $0 }), -140...140, 4)
             Toggle("Kelebek", isOn: Binding(get: { m.d.look.fly != false }, set: { m.d.look.fly = $0 ? nil : false })).font(.system(size: 15)).tint(acc)
-            if moved { Button("Yerini sıfırla") { var l = m.d.look; l.zoom = nil; l.px = nil; l.py = nil; m.d.look = l }.font(.system(size: 15, weight: .medium)).tint(acc) }
+            if moved { Button("Yerini sıfırla") { var l = m.d.look; l.zoom = nil; l.wide = nil; l.px = nil; l.py = nil; m.d.look = l }.font(.system(size: 15, weight: .medium)).tint(acc) }
         }
     }
 }
@@ -143,6 +146,7 @@ extension FaceCheck {
         one(n, "renkli", im, l)
         l.zoom = 1.4; l.px = -20; l.py = 40; l.fly = false; l.font = 1
         one(n, "buyuk", im, l)
+        l.zoom = 1; l.px = nil; l.py = nil; l.wide = 1.4; one(n, "genis", im, l)
         if let a = load("deneme-yakin"), let b = load("deneme-yakin-maske")?.cgImage { DepthFace.testMask = b; one(n, "kesik", a, Look1()) }
         DepthFace.testMask = nil
     }
