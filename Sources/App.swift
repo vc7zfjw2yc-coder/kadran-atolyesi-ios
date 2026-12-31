@@ -14,7 +14,7 @@ struct KadranApp: App {
         if ProcessInfo.processInfo.arguments.contains("-faceCheck") { FaceCheck.run(); exit(0) }
         BackgroundSync.shared.register()
         KrWeather.start()   // hava yenilenince yuvarlak Kr saate de gönderilir
-        DispatchQueue.main.async { TimerCard.setUp(); WayCard.setUp(); Modes.setUp() }   // kilit ekranı kartı ve widget
+        DispatchQueue.main.async { TimerCard.setUp(); WayCard.setUp(); Modes.setUp(); CarDays.listen() }   // kilit ekranı kartı ve widget
         AlertActions.setUp()   // bildirimdeki "Saatteki uyarıyı kapat"
         Gallery.EarthPhoto.fetch()   // İnfograf kadranlarındaki gerçek dünya fotoğrafı
         // iOS konum değişince uygulamayı arka planda yeniden başlatırsa ekran açılmaz; konum takibini yeniden kurmak için modeli hemen oluştur
@@ -1379,6 +1379,12 @@ struct ContentView: View {
                     row("cart.fill", .green, "Market ve faturalar", Money.bills.map { "Bu ay \(Money.tl($0.monthTotal))" } ?? "") { showMoney = true }
                 }
                 .sheet(isPresented: $showWay) { WayPage(m: m) }
+                group("Hatırlatma")
+                card {
+                    row("car.fill", .blue, "Araç günleri", CarDays.short) { extra = .cardays }
+                    line
+                    row("mappin.and.ellipse", .red, "Yer hatırlatma", "Bir yere gelince") { extra = .place }
+                }
                 group("Diğer saatlerim")
                 card {
                     row("circle.circle", .orange, "Kr saat", "Yuvarlak kadranlar") { showKr = true }

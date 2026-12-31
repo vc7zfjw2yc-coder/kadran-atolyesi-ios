@@ -484,7 +484,7 @@ struct SmartView: View {
             Section {
                 Toggle("Sabah uyku özeti", isOn: $sleepSum).tint(acc)
                 Toggle("Haftalık rapor", isOn: $weekly).tint(acc)
-            } footer: { Text("Haftalık rapor pazar akşamı gelir: toplam adım ve ortalama uyku.") }
+            } footer: { Text("Haftalık rapor pazar akşamı gelir: adım, uyku ve dinlenme nabzı. Ayrıntısı Sağlık › Hafta özeti'nde.") }
         }
     }
 

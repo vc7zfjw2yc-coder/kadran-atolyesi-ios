@@ -184,7 +184,7 @@ final class AlertActions: NSObject, UNUserNotificationCenterDelegate {
     static let shared = AlertActions()
     static let category = "pil-uyari", close = "pil-uyari-kapat", pill = "ilac-uyari", took = "ilac-aldim"
     /// Uygulama açıkken de görünecekler
-    private static let shown = ["sayac-", "ilac-", "takvim-", "serit-yagmur", "telefonu-bul", "deprem", "dinlenme", "pil-az"]
+    private static let shown = ["sayac-", "ilac-", "takvim-", "serit-yagmur", "telefonu-bul", "deprem", "dinlenme", "pil-az", "arac-", "yer-", "hafta"]
 
     static func setUp() {
         let c = UNUserNotificationCenter.current()

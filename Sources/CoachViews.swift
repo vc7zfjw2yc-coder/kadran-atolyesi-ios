@@ -2,7 +2,7 @@ import PhotosUI
 import SwiftUI
 
 /// Pomodoro, Koşu programı ve Yapay zekâ kadranı sayfaları. Yönetici: Ali Kıyak
-enum ExtraPage: String, Identifiable { case pomodoro, run, ai, timers, workout; var id: String { rawValue } }
+enum ExtraPage: String, Identifiable { case pomodoro, run, ai, timers, workout, cardays, place, week; var id: String { rawValue } }
 
 struct ExtraPageView: View {
     let page: ExtraPage
@@ -10,6 +10,15 @@ struct ExtraPageView: View {
     @Environment(\.dismiss) private var dismiss
     init(page: ExtraPage, m: Model) { self.page = page; self.m = m }
     var body: some View {
+        if page == .cardays || page == .place {
+            NavigationView {
+                Group { if page == .cardays { CarDaysPage(m: m) } else { PlaceNotesPage() } }
+                    .navigationTitle(page == .cardays ? "Araç günleri" : "Yer hatırlatma").navigationBarTitleDisplayMode(.inline)
+                    .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Bitti") { dismiss() } } }
+            }.navigationViewStyle(.stack)
+        } else { scroll }
+    }
+    private var scroll: some View {
         NavigationView {
             ScrollView {
                 Group {
@@ -18,13 +27,15 @@ struct ExtraPageView: View {
                     case .run: RunPage()
                     case .timers: TimersPage()
                     case .workout: WorkoutPage()
+                    case .week: WeekPage()
+                    case .cardays, .place: EmptyView()   // Form: kendi sayfasında
                     case .ai: AIFacePage(m: m, close: { dismiss() })
                     }
                 }
                 .padding(18)
             }
             .background(Color.uiPage.ignoresSafeArea())
-            .navigationTitle(page == .pomodoro ? "Pomodoro" : page == .run ? "Koşu programı" : page == .timers ? "Sayaçlarım" : page == .workout ? "Egzersiz" : "Yapay zekâ kadranı").navigationBarTitleDisplayMode(.inline)
+            .navigationTitle(page == .pomodoro ? "Pomodoro" : page == .run ? "Koşu programı" : page == .timers ? "Sayaçlarım" : page == .week ? "Hafta özeti" : page == .workout ? "Egzersiz" : "Yapay zekâ kadranı").navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Bitti") { dismiss() } } }
         }
     }
@@ -310,7 +321,7 @@ struct TimersPage: View {
         .padding(.horizontal, 14).frame(height: 62)
     }
     private func actRow(_ title: String, _ v: Binding<String>, _ none: String) -> some View {
-        let all = Timers.list, known = [WatchFind.ring, WatchFind.off, WatchFind.workout]
+        let all = Timers.list, known = [WatchFind.ring, WatchFind.off, WatchFind.workout, WatchFind.car]
         let safe = Binding<String>(get: { all.contains { $0.id == v.wrappedValue } || known.contains(v.wrappedValue) ? v.wrappedValue : none }, set: { v.wrappedValue = $0 })
         return HStack {
             Text(title).fixedSize(horizontal: false, vertical: true)
@@ -319,6 +330,7 @@ struct TimersPage: View {
                 Text("Telefon çalsın").tag(WatchFind.ring)
                 ForEach(all) { t in Text(t.name + " başlasın").tag(t.id) }
                 Text("Egzersiz başlasın").tag(WatchFind.workout)
+                Text("Araba oku çıksın").tag(WatchFind.car)
                 Text("Bir şey olmasın").tag(WatchFind.off)
             }.labelsHidden().tint(ContentView.violet)
         }
@@ -347,7 +359,7 @@ struct TimersPage: View {
             }
             Box {
                 actRow("Saatte Telefonu bul'a basınca", $find, WatchFind.ring)
-                Text("Sayaç seçersen Telefonu bul'a basınca o sayaç başlar, yeniden basınca durur. Telefon sessizdeyse çalmaz, yalnız bildirim görünür.").font(.footnote).foregroundColor(.gray)
+                Text("Sayaç ya da araba oku seçersen basınca başlar, yeniden basınca durur; telefon o zaman çalmaz. Telefon sessizdeyse çalmaz, yalnız bildirim görünür.").font(.footnote).foregroundColor(.gray)
                 Divider()
                 actRow("Saatte Müzik'i açınca", $music, WatchFind.off)
                 actRow("Saatte Kamera'ya basınca", $camera, WatchFind.off)
