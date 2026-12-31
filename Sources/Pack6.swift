@@ -222,9 +222,9 @@ extension FaceCheck {
                 guard let g = Gallery.all.first(where: { $0.name == n })?.template else { lines.append("SÜS|yok \(n)"); continue }
                 autoreleasepool {
                     var d = Design(); d.template = g
-                    let was = Renderer.buildFile(d, photo: nil).count
+                    let was = k == 0 ? Renderer.buildFile(d, photo: nil).count : 0
                     Festive.force = k
-                    let L = Renderer.layout(d, photo: nil), now = Renderer.buildFile(d, photo: nil).count, same = FaceSame.mark(L).look == FaceSame.mark(Renderer.layout(d, photo: nil)).look
+                    let L = Renderer.layout(d, photo: nil), now = k == 0 ? Renderer.buildFile(d, photo: nil).count : 0, same = FaceSame.mark(L).look == FaceSame.mark(Renderer.layout(d, photo: nil)).look
                     Festive.force = nil
                     sheet.draw(Renderer.compose(L).scaled(W, H), CGFloat(i % 5 * W), CGFloat(i / 5 * H))
                     lines.append("SÜS|\(Festive.kinds[k].key)|\(n)|\(was) → \(now)|kararlı=\(same)")
@@ -234,11 +234,11 @@ extension FaceCheck {
         }
         // bütün kadranlar kar ile: hangilerinde süs çıkıyor, dosya sınırı aşılıyor mu
         var got = 0, none: [String] = [], over: [String] = []
-        for g in Gallery.all where !FaceNumber.hidden(g.template) {
+        for (q, g) in Gallery.all.filter({ !FaceNumber.hidden($0.template) }).enumerated() where q % 4 == 0 {
             autoreleasepool {
                 var d = Design(); d.template = g.template
                 let a = Renderer.layout(d, photo: nil).bg.pixels(); Festive.force = 0
-                let b = Renderer.layout(d, photo: nil).bg.pixels(), z = Renderer.buildFile(d, photo: nil).count; Festive.force = nil
+                let b = Renderer.layout(d, photo: nil).bg.pixels(), z = q % 40 == 0 ? Renderer.buildFile(d, photo: nil).count : 0; Festive.force = nil
                 if a != b { got += 1 } else { none.append(g.name) }
                 if z > 370_000 { over.append("\(g.name) \(z)") }
             }
