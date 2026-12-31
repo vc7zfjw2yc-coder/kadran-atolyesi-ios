@@ -773,7 +773,7 @@ enum Renderer {
         }
     }
 
-    static func layout(_ s: Design, photo: UIImage?) -> Layout { let was = HideTimer.drawing; HideTimer.drawing = s.template; defer { HideTimer.drawing = was }; return FaceLook.with(s) { layoutAll(s, photo: photo) } }
+    static func layout(_ s: Design, photo: UIImage?) -> Layout { let was = HideTimer.drawing; HideTimer.drawing = s.template; defer { HideTimer.drawing = was }; var L = FaceLook.with(s) { layoutAll(s, photo: photo) }; Festive.paint(&L, s); return L }
     private static func layoutAll(_ s: Design, photo: UIImage?) -> Layout {
         Gallery.photo = photo
         linkStyle = s.linkStyle ?? 0; linkColor = s.linkColor ?? 0; linkScale = 1.5

@@ -2,7 +2,7 @@ import PhotosUI
 import SwiftUI
 
 /// Pomodoro, Koşu programı ve Yapay zekâ kadranı sayfaları. Yönetici: Ali Kıyak
-enum ExtraPage: String, Identifiable { case pomodoro, run, ai, timers, workout, cardays, place, week, days, note, pay, ramadan; var id: String { rawValue } }
+enum ExtraPage: String, Identifiable { case pomodoro, run, ai, timers, workout, cardays, place, week, days, note, pay, ramadan, homeway, saying, jobs, festive; var id: String { rawValue } }
 
 struct ExtraPageView: View {
     let page: ExtraPage
@@ -11,16 +11,16 @@ struct ExtraPageView: View {
     init(page: ExtraPage, m: Model) { self.page = page; self.m = m }
     var body: some View {
         if let n = pack { PackSheet(name: n, m: m) }
-        else if page == .cardays || page == .place {
+        else if page == .cardays || page == .place || page == .festive {
             NavigationView {
-                Group { if page == .cardays { CarDaysPage(m: m) } else { PlaceNotesPage() } }
-                    .navigationTitle(page == .cardays ? "Araç günleri" : "Yer hatırlatma").navigationBarTitleDisplayMode(.inline)
+                Group { if page == .cardays { CarDaysPage(m: m) } else if page == .festive { FestivePage(m: m) } else { PlaceNotesPage() } }
+                    .navigationTitle(page == .cardays ? "Araç günleri" : page == .festive ? "Özel gün süsü" : "Yer hatırlatma").navigationBarTitleDisplayMode(.inline)
                     .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Bitti") { dismiss() } } }
             }.navigationViewStyle(.stack)
         } else { scroll }
     }
     private var pack: String? {
-        switch page { case .days: return PackFace.days; case .note: return PackFace.note; case .pay: return PackFace.pay; case .ramadan: return PackFace.ram; default: return nil }
+        switch page { case .days: return PackFace.days; case .note: return PackFace.note; case .pay: return PackFace.pay; case .ramadan: return PackFace.ram; case .homeway: return PackFace.home; case .saying: return PackFace.saying; case .jobs: return PackFace.jobs; default: return nil }
     }
     private var scroll: some View {
         NavigationView {
@@ -32,7 +32,7 @@ struct ExtraPageView: View {
                     case .timers: TimersPage()
                     case .workout: WorkoutPage()
                     case .week: WeekPage()
-                    case .cardays, .place, .days, .note, .pay, .ramadan: EmptyView()   // Form: kendi sayfasında
+                    case .cardays, .place, .days, .note, .pay, .ramadan, .homeway, .saying, .jobs, .festive: EmptyView()   // Form: kendi sayfasında
                     case .ai: AIFacePage(m: m, close: { dismiss() })
                     }
                 }

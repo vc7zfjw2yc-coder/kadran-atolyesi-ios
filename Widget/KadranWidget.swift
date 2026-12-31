@@ -279,6 +279,7 @@ struct KadranWidgets: WidgetBundle {
         TimerLive()
         WayWidget()
         WayLive()
+        HomeWidget()
         ModeWidgets().body
     }
 }
