@@ -502,8 +502,9 @@ struct GalleryView: View {
             Spacer(minLength: 0)
         }
         .padding(.horizontal, 16).padding(.top, 26)
-        .presentationDetents([.height(custom == nil ? 545 : 600)]).presentationDragIndicator(.visible).modifier(GlassSheet())
+        .presentationDetents([.height(sheetHeight)]).presentationDragIndicator(.visible).modifier(GlassSheet())
     }
+    private var sheetHeight: CGFloat { 400 + 56 * CGFloat((GalleryGroup.lastUsed.isEmpty ? 0 : 1) + (FaceHide.list.isEmpty ? 0 : 1) + (custom == nil ? 0 : 1)) }
     private func go(_ g: GalleryGroup) { query = ""; finding = false; hiddenOnly = false; group = g; sections = false }
     private func wide(_ icon: String, _ t: String, _ note: String, _ on: Bool, _ act: @escaping () -> Void) -> some View {
         Button(action: act) {

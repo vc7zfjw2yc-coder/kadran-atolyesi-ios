@@ -134,6 +134,7 @@ extension FaceCheck {
         Timers.list = [MyTimer(name: "Çay", minutes: 12, icon: 0, color: 0)]
         let keep = StripAlert.enabled; StripAlert.enabled = StripAlert.listed; HideTimer.on = true
         let f = ISO8601DateFormatter()
+        var kisa: [String] = []; pack6(&kisa, dir, one); lines += kisa; if !kisa.isEmpty { return }
         for (i, d) in ["2026-12-30T19:38:00Z", "2026-12-24T01:30:00Z", "2026-12-20T19:25:00Z", "2026-12-12T10:00:00Z", "2026-12-31T06:00:00Z"].enumerated() { MoonFace.testAt = f.date(from: d); one(MoonFace.name, "\(i)", nil) }
         MoonFace.testAt = nil
         for (i, s) in [ReadyFace.Score(move: 0.8, heart: 0.8, sleep: 0.8), ReadyFace.Score(move: 1, heart: 1, sleep: 1), ReadyFace.Score(move: 0.4, heart: 0.8, sleep: nil), ReadyFace.Score(move: 0, heart: 0.1, sleep: 0.2), ReadyFace.Score()].enumerated() { ReadyFace.test = s; one(ReadyFace.name, "\(i)", nil) }
