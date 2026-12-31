@@ -47,9 +47,7 @@ enum MeasureUse {
     }
     static func text(_ r: Row, _ u: [Int: (h: Double, d: Double)]) -> String {
         guard let c = r.cost else {
-            if r.off < need { return "Karşılaştırma için bunu kapatıp \(Int(need)) saat kullan (şu an \(Int(r.off)) saat)." }
-            if r.on < need { return "Karşılaştırma için bunu açıp \(Int(need)) saat kullan (şu an \(Int(r.on)) saat)." }
-            return "Yalnız bunu değiştirip \(Int(need)) saat daha kullan: öbür ölçümler de değişince ayırt edilemiyor."
+            return "Henüz bilinmiyor"
         }
         let h = u.values.reduce(0) { $0 + $1.h }, d = u.values.reduce(0) { $0 + $1.d }, mean = h > 0 ? d / h : 0
         if c < 0.05 { return "Pili belirgin etkilemiyor." }
@@ -80,11 +78,11 @@ struct MeasureUseCard: View {
                         Image(systemName: n.2).foregroundColor(Color(red: 0.49, green: 0.4, blue: 1)).frame(width: 24)
                         VStack(alignment: .leading, spacing: 3) {
                             HStack { Text(n.1).font(.subheadline.weight(.semibold)); Spacer(); Text(now.map { $0.key & n.0 != 0 ? "açık" : "kapalı" } ?? "").font(.subheadline).foregroundColor(.gray) }
-                            Text(marks.isEmpty ? "Kayıt bugün başlıyor." : MeasureUse.text(MeasureUse.row(n.0, use), use)).font(.footnote).foregroundColor(.gray).fixedSize(horizontal: false, vertical: true)
+                            Text(marks.isEmpty ? "Henüz bilinmiyor" : MeasureUse.text(MeasureUse.row(n.0, use), use)).font(.footnote).foregroundColor(.gray).fixedSize(horizontal: false, vertical: true)
                         }
                     }
                 }
-                Text("Ölçümleri Ayarlar › Ekran ve ölçümler'den açıp kapat. Her seferinde yalnız birini değiştir. Sonuç tahmindir, bildirim ve ekran kullanımı da etkiler.").font(.caption).foregroundColor(.gray).fixedSize(horizontal: false, vertical: true)
+                Text("Bir şey yapman gerekmez. Merak edersen birini yarım gün kapat, ne kadar pil yediği burada yazar.").font(.caption).foregroundColor(.gray).fixedSize(horizontal: false, vertical: true)
             }.padding(.horizontal, 14).padding(.bottom, 14)
         }
         .onAppear { load(); if marks.isEmpty, !CommandLine.arguments.contains("-sayfa") { p.read() } }
