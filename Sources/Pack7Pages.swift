@@ -183,7 +183,7 @@ extension FaceCheck {
         if let u = Bundle.main.url(forResource: "sehir_kale", withExtension: "jpg"), let d = try? Data(contentsOf: u) { try? d.write(to: Memory.file); Memory.pick = .init(id: "x", date: c.date(byAdding: .year, value: -2, to: Date())!, day: Prayer.dayKey(Date())) }
     }
     static func pack7(_ lines: inout [String], _ one: (String, String, UIImage?, Look1) -> Void) {
-        let ud = UserDefaults.standard, c = Calendar.current, all = Array(PackFace.list.suffix(8))
+        let ud = UserDefaults.standard, c = Calendar.current, all = Array(PackFace.list.dropFirst(9).prefix(8))
         for k in ["suLog", "suHedef", Money.kBills, "shiftHours", ShiftSync.key, "haftaHava", "geceAlarm", "ayYakit", "gecenYil"] { ud.removeObject(forKey: k) }
         WorkPlan.list = []; DayLog.all = []
         for n in all { one(n, "bos", nil, Look1()) }
