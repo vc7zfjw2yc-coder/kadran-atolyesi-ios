@@ -35,7 +35,7 @@ enum PeakFace {
         L.items.append(d.item(77 + Int(ceil(Renderer.advance(f, "%"))), py, DataType.battery, Align.left, 82))
 
         // gün
-        let df = FaceLook.sys(ofSize: 26, weight: .semibold), dd = Draw.Digits(df, ink), n = t.day > 9 ? 2 : 1, wd = Draw.words(Renderer.days, df, ink, align: 1)
+        let df = FaceLook.sys(ofSize: 26, weight: .semibold), dd = Draw.Digits(df, ink), n = 2, wd = Draw.words(Renderer.days, df, ink, align: 1)
         L.items.append(dd.item(R - n * dd.w, py, DataType.day, Align.left, t.day))
         L.items.append(Renderer.Item(5, wd.imgs, R - n * dd.w - Int(Renderer.advance(df, " ")) - wd.w + 2, py - wd.up, type: DataType.weekday, sample: t.dow))
 

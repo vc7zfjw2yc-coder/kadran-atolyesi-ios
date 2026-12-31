@@ -96,7 +96,7 @@ extension PackFace {
     /// "Perşembe 31 Aralık", soldan; bittiği yer döner
     fileprivate static func dateLeft(_ L: inout Renderer.Layout, _ f: UIFont, _ x: Int, _ base: Int, _ col: UIColor) -> Int {
         let d = Draw.Digits(f, col), t = Templates.now(), sp = Int(ceil(Renderer.advance(f, " "))), days = Gallery.trDaysFull, mon = Gallery.monthsTitle
-        let wd = Draw.words(days, f, col, align: -1), mo = Draw.words(mon, f, col, align: -1), a = Int(ceil(Renderer.advance(f, days[t.dow]))), n = (t.day > 9 ? 2 : 1) * d.w
+        let wd = Draw.words(days, f, col, align: -1), mo = Draw.words(mon, f, col, align: -1), a = Int(ceil(Renderer.advance(f, days[t.dow]))), n = 2 * d.w
         L.items.append(Renderer.Item(5, wd.imgs, x - 2, base - wd.up, type: DataType.weekday, sample: t.dow))
         L.items.append(d.item(x + a + sp, base, DataType.day, Align.left, t.day))
         L.items.append(Renderer.Item(5, mo.imgs, x + a + sp + n + sp - 2, base - mo.up, type: DataType.month, sample: t.month))
@@ -104,7 +104,7 @@ extension PackFace {
     }
     private static func dateWidth(_ f: UIFont) -> CGFloat {
         let t = Templates.now()
-        return Renderer.advance(f, Gallery.trDaysFull[t.dow] + " " + Gallery.monthsTitle[t.month] + " ") + CGFloat((t.day > 9 ? 2 : 1) * Draw.Digits(f, white).w)
+        return Renderer.advance(f, Gallery.trDaysFull[t.dow] + " " + Gallery.monthsTitle[t.month] + " ") + CGFloat(2 * Draw.Digits(f, white).w)
     }
     /// "Mamak 4°", derece canlı
     fileprivate static func weather(_ L: inout Renderer.Layout, _ f: UIFont, _ x: CGFloat, _ base: Int, _ col: UIColor, _ lead: String) {

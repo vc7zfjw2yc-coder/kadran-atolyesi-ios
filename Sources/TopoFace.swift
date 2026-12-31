@@ -34,7 +34,7 @@ enum TopoFace {
         }, Int(bx.rounded()) + 3, py - 13, type: Templates.gaugeBattery, sample: 8))
 
         // gün
-        let n = t.day > 9 ? 2 : 1, wd = Draw.words(Renderer.days, f, ink, align: 1)
+        let n = 2, wd = Draw.words(Renderer.days, f, ink, align: 1)
         L.items.append(d.item(R - n * d.w, 78, DataType.day, Align.left, t.day))
         L.items.append(Renderer.Item(5, wd.imgs, R - n * d.w - Int(sp) - wd.w + 2, 78 - wd.up, type: DataType.weekday, sample: t.dow))
 

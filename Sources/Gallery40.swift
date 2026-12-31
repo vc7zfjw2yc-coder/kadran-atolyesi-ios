@@ -26,7 +26,7 @@ extension Gallery {
 
         // gün: "SAL 29" ortada
         let df = FaceLook.sys(ofSize: 27, weight: .semibold), dd = Draw.Digits(df, ink), wd = Draw.words(Renderer.days, df, ink, align: 1)
-        let sp = Int(Renderer.advance(df, " ")), n = t.day > 9 ? 2 : 1, ww = Int(Renderer.advance(df, Renderer.days[t.dow]))
+        let sp = Int(Renderer.advance(df, " ")), n = 2, ww = Int(Renderer.advance(df, Renderer.days[t.dow]))
         let x = W / 2 - (ww + sp + n * dd.w) / 2, base = 58
         L.items.append(Renderer.Item(5, wd.imgs, x + ww - wd.w + 2, base - wd.up, type: DataType.weekday, sample: t.dow))
         L.items.append(dd.item(x + ww + sp, base, DataType.day, Align.left, t.day))

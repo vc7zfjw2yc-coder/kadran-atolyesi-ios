@@ -254,7 +254,7 @@ enum TallFace {
         var L = Renderer.Layout(bg: bg)
         // PAZ 27 ARA
         let f = UltraFace.font(.medium, 21), t = Templates.now(), sp = 9, wd = Draw.words(Renderer.days, f, ink, align: 1), dd = Draw.Digits(f, ink), mo = Draw.words(Renderer.months, f, ink, align: -1)
-        let dw = Int(Renderer.advance(f, Renderer.days[t.dow])), mw = Int(Renderer.advance(f, Renderer.months[t.month])), num = (t.day > 9 ? 2 : 1) * dd.w
+        let dw = Int(Renderer.advance(f, Renderer.days[t.dow])), mw = Int(Renderer.advance(f, Renderer.months[t.month])), num = 2 * dd.w
         let x = 205 - (dw + sp + num + sp + mw) / 2 + dw + sp
         L.items.append(Renderer.Item(5, wd.imgs, x - sp + 2 - wd.w, 62 - wd.up, type: DataType.weekday, sample: t.dow))
         L.items.append(dd.item(x, 62, DataType.day, Align.left, t.day))

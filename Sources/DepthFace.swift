@@ -206,7 +206,7 @@ enum DepthFace {
 
         // gün: "ÇAR 30" ortada, saatin üstünde
         let df = FaceLook.sys(ofSize: 27, weight: .semibold), dd = Draw.Digits(df, ink), wd = Draw.words(Renderer.days, df, ink, align: 1)
-        let sp = Int(Renderer.advance(df, " ")), n = t.day > 9 ? 2 : 1, ww = Int(Renderer.advance(df, Renderer.days[t.dow]))
+        let sp = Int(Renderer.advance(df, " ")), n = 2, ww = Int(Renderer.advance(df, Renderer.days[t.dow]))
         let dx = W / 2 - (ww + sp + n * dd.w) / 2, base = max(50, yb - Int(cap) - 40)
         L.items.append(Renderer.Item(5, wd.imgs, dx + ww - wd.w + 2, base - wd.up, type: DataType.weekday, sample: t.dow))
         L.items.append(dd.item(dx + ww + sp, base, DataType.day, Align.left, t.day))

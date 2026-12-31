@@ -53,7 +53,7 @@ enum AIFace {
         let months = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"]
         let days = ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"]
         let mo = Draw.words(months, df, .white, align: -1), wd = Draw.words(days, df, .white, align: -1)
-        let n = t.day > 9 ? 2 : 1, mw = Renderer.advance(df, months[t.month]), ww = Renderer.advance(df, days[t.dow])
+        let n = 2, mw = Renderer.advance(df, months[t.month]), ww = Renderer.advance(df, days[t.dow])
         let xd = Int(CGFloat(W) / 2 - (CGFloat(n * dd.w) + sp + mw + sp + ww) / 2)
         L.items.append(dd.item(xd, yd, DataType.day, Align.left, t.day))
         let xm = xd + n * dd.w + Int(sp)

@@ -15,7 +15,7 @@ extension Gallery {
         let t = Templates.now()
         let f = Renderer.font(2, size)
         let dw = sideWords(f, trDaysUpper, col(255, 69, 58), left: false)
-        let numW = t.day < 10 ? nd.w : 2 * nd.w
+        let numW = 2 * nd.w
         L.items.append(Renderer.Item(6, nd.imgs, right, cy - nd.h / 2, type: DataType.day, align: Align.right, dw: nd.w, dh: nd.h, sample: t.day))
         L.items.append(Renderer.Item(5, dw.imgs, right - numW - 10 - dw.w, cy - dw.h / 2, type: DataType.weekday, sample: t.dow))
     }
