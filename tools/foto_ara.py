@@ -2,9 +2,10 @@
 import json, urllib.request, urllib.error, urllib.parse, os, sys, time
 UA = {"User-Agent": "KadranAtolyesi/1.0 (github actions; vc7zfjw2yc-coder)"}
 Q = {
-  "parcali_gece": ["night sky clouds", "clouds at night", "evening clouds dark blue sky", "stars and clouds night", "night clouds stars", "cloudy night sky", "Nachthimmel Wolken", "moonlit clouds", "night sky"],
+  "anitgece": ["Anıtkabir night", "Anıtkabir gece", "Anitkabir at night", "Anıtkabir akşam", "Anıtkabir sunset", "Atatürk Mausoleum night", "Anitkabir evening", "Mausoleum Atatürk Nacht"],
+  "kalegece": ["Ankara Kalesi gece", "Ankara castle night", "Ankara citadel night", "Ankara Kalesi akşam", "Ankara castle sunset", "Ankara night old town", "Ulus Ankara gece", "Ankara Kalesi"],
 }
-OK = ("public domain", "cc0", "pd")
+OK = ("public domain", "cc0", "pd", "cc by")
 def get(u):
     for k in range(6):
         try:
@@ -33,11 +34,11 @@ for cat, qs in Q.items():
             ii = (p.get("imageinfo") or [{}])[0]
             lic = ii.get("extmetadata", {}).get("LicenseShortName", {}).get("value", "").lower()
             if not any(lic.startswith(o) for o in OK): continue
-            if ii.get("width", 0) < 1200 or ii.get("height", 0) < 900: continue
+            if ii.get("width", 0) < 700 or ii.get("height", 0) < 500: continue
             if any(g["title"] == p["title"] for g in got): continue
             got.append({"title": p["title"], "lic": lic, "url": ii.get("url"), "thumb": ii.get("thumburl"), "w": ii["width"], "h": ii["height"]})
-            if len(got) >= 12: break
-        if len(got) >= 12: break
+            if len(got) >= 30: break
+        if len(got) >= 30: break
     for i, g in enumerate(got):
         try:
             data = get(g["thumb"])
