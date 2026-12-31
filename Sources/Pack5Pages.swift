@@ -129,13 +129,15 @@ struct QuickNotesPage: View {
                     ForEach(list) { n in
                         HStack(alignment: .top, spacing: 12) {
                             Circle().fill(n.id == list.first?.id ? Color(red: 0.95, green: 0.72, blue: 0.02) : Color.gray.opacity(0.4)).frame(width: 12, height: 12).padding(.top, 5)
-                            VStack(alignment: .leading, spacing: 2) { Text(n.text); Text(DayBell.text(n.at, "d MMMM HH:mm")).font(.footnote).foregroundColor(.gray) }
+                            VStack(alignment: .leading, spacing: 2) { Text(n.text); Text((n.from.map { $0 + " · " } ?? "") + DayBell.text(n.at, "d MMMM HH:mm")).font(.footnote).foregroundColor(.gray) }
                             Spacer(minLength: 6)
+                            ShareLink(item: n.text) { Image(systemName: "square.and.arrow.up") }.buttonStyle(.borderless).tint(violet).accessibilityLabel("Notu paylaş")
                             Button("Bitti") { QuickNotes.done(n.id); list = QuickNotes.list }.buttonStyle(.borderless).tint(violet)
                         }
                     }
                 }
             }
+            Section { NavigationLink("Eşinden not") { PartnerPage().navigationTitle("Eşinden not").navigationBarTitleDisplayMode(.inline) } } footer: { Text("Eşinin SMS ile yazdığı not saatine gelir. Paylaş düğmesiyle sen de ona not gönderirsin.") }
             Section {
                 Toggle("Bildirim olarak da gelsin", isOn: Binding(get: { bell }, set: { bell = $0; QuickNotes.bell = $0 })).tint(violet)
             } footer: { Text("Not, Hızlı not kadranında durur. Başka kadran kullanıyorsan bunu aç, not saate bildirim olarak düşer.") }

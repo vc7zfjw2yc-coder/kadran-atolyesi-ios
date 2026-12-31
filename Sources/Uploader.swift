@@ -360,21 +360,8 @@ final class Uploader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
         }
         if let n = notice {
             // KIE OS kaydından: 0x79 = saate bildirim; [uzunluk16][5 x 00] + öğeler [uzunluk16][tür][veri]: 01 uygulama, 02 başlık, 03 metin, 04 zaman
-            func item(_ type: UInt8, _ d: [UInt8]) -> [UInt8] { let l = d.count + 1; return [UInt8(l & 0xff), UInt8(l >> 8), type] + d }
-            func utf(_ t: String, _ max: Int) -> [UInt8] {
-                // Kestirmeler bazen "Ç"yi C + kuyruk diye iki parça veriyor, saat onu "C ocuk" yazıyor: tek harfe çevir
-                var b = [UInt8](t.precomposedStringWithCanonicalMapping.utf8)
-                if b.count > max { b = Array(b.prefix(max)); while let last = b.last, last & 0xc0 == 0x80 { b.removeLast() }; if let last = b.last, last >= 0xc0 { b.removeLast() } }
-                return b
-            }
-            let f = DateFormatter(); f.locale = Locale(identifier: "en_US_POSIX"); f.dateFormat = "yyyyMMdd'T'HHmmss"
             func send(_ app: UInt8, _ title: String, _ body: String, head: [UInt8] = [0, 0, 0, 0, 0]) throws {
-                var rest: [UInt8] = head
-                rest += item(0x01, [app])
-                rest += item(0x02, utf(title, 40))
-                rest += item(0x03, utf(body, 160))
-                rest += item(0x04, [UInt8](f.string(from: Date()).utf8))
-                try cmd(p, cw, 0x79, 0x71, [UInt8(rest.count & 0xff), UInt8(rest.count >> 8)] + rest)
+                try cmd(p, cw, 0x79, 0x71, Uploader.noticeBytes(app, title, body, head: head))
                 _ = try waitCmd(0x01, 5)
             }
             if let heads = noticeHeads {
@@ -572,6 +559,24 @@ final class Uploader: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
             _ = ready.wait(timeout: .now() + 0.05)
         }
         p.writeValue(Data(v), for: c, type: .withoutResponse)
+    }
+
+    /// 0x79 bildirim paketi
+    static func noticeBytes(_ app: UInt8, _ title: String, _ body: String, head: [UInt8] = [0, 0, 0, 0, 0]) -> [UInt8] {
+        func item(_ type: UInt8, _ d: [UInt8]) -> [UInt8] { let l = d.count + 1; return [UInt8(l & 0xff), UInt8(l >> 8), type] + d }
+        func utf(_ t: String, _ max: Int) -> [UInt8] {
+            // Kestirmeler bazen "Ç"yi C + kuyruk diye iki parça veriyor, saat onu "C ocuk" yazıyor: tek harfe çevir
+            var b = [UInt8](t.precomposedStringWithCanonicalMapping.utf8)
+            if b.count > max { b = Array(b.prefix(max)); while let last = b.last, last & 0xc0 == 0x80 { b.removeLast() }; if let last = b.last, last >= 0xc0 { b.removeLast() } }
+            return b
+        }
+        let f = DateFormatter(); f.locale = Locale(identifier: "en_US_POSIX"); f.dateFormat = "yyyyMMdd'T'HHmmss"
+        var rest: [UInt8] = head
+        rest += item(0x01, [app])
+        rest += item(0x02, utf(title, 40))
+        rest += item(0x03, utf(body, 160))
+        rest += item(0x04, [UInt8](f.string(from: Date()).utf8))
+        return [UInt8(rest.count & 0xff), UInt8(rest.count >> 8)] + rest
     }
 
     /// Hazır bağlantıdan tek küçük komut (egzersiz saniyesi gibi): saat eşitleme ve bekleme yok. Bağlantı yoksa ya da gönderim sürüyorsa false

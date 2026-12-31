@@ -721,7 +721,7 @@ enum Renderer {
         let h = Int(Double(h0) * linkScale)   // kullanıcının seçtiği boyut
         let cc = linkColors[min(linkColor, linkColors.count - 1)]
         let on = UIColor(red: cc[0] / 255, green: cc[1] / 255, blue: cc[2] / 255, alpha: 1)
-        let off = UIColor(white: 0.5, alpha: 1)
+        let off = PhoneLeft.red ? UIColor(red: 1, green: 0.27, blue: 0.23, alpha: 1) : UIColor(white: 0.5, alpha: 1)
         let fh = CGFloat(h)
         return [off, on].map { c in
             let connected = c !== off

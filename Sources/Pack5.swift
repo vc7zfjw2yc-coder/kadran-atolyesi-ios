@@ -173,15 +173,19 @@ enum QuickNotes {
         var id = String(UUID().uuidString.prefix(8))
         var text: String
         var at = Date()
+        /// Eşten geldiyse adı
+        var from: String?
     }
     private static var ud: UserDefaults { .standard }
     static var list: [Note] { get { ud.data(forKey: "hizliNot").flatMap { try? JSONDecoder().decode([Note].self, from: $0) } ?? [] } set { ud.set(try? JSONEncoder().encode(newValue), forKey: "hizliNot"); PackFace.changed(PackFace.note) } }
     static var bell: Bool { get { ud.bool(forKey: "hizliNotZil") } set { ud.set(newValue, forKey: "hizliNotZil") } }
-    @discardableResult static func add(_ t: String) -> Bool {
-        let one = String(t.components(separatedBy: .whitespacesAndNewlines).filter { !$0.isEmpty }.joined(separator: " ").prefix(90))
+    static func clean(_ t: String) -> String { String(t.components(separatedBy: .whitespacesAndNewlines).filter { !$0.isEmpty }.joined(separator: " ").prefix(90)) }
+    /// from: eşten gelen not; onun titreşimini PartnerNote gönderir
+    @discardableResult static func add(_ t: String, from: String? = nil) -> Bool {
+        let one = clean(t)
         guard !one.isEmpty else { return false }
-        list = Array(([Note(text: one)] + list).prefix(30))
-        if bell { Model.shared.sendNotice("Not", one, quiet: true) }
+        list = Array(([Note(text: one, from: from)] + list).prefix(30))
+        if bell, from == nil { Model.shared.sendNotice("Not", one, quiet: true) }
         return true
     }
     static func done(_ id: String) { list.removeAll { $0.id == id } }
@@ -489,7 +493,7 @@ enum PackFace {
             mid(bg, "Uygulamadan ya da Siri ile ekle", sys(16, .regular), 205, 320, ink.withAlphaComponent(0.75))
             return L
         }
-        Renderer.drawText(bg, (Calendar.current.isDateInToday(n.at) ? "Not · " : DayBell.text(n.at, "d MMM") + " · ") + DayBell.text(n.at, "HH:mm"), sys(15, .regular), 54, 222, ink.withAlphaComponent(0.7))
+        Renderer.drawText(bg, String((n.from ?? "").prefix(14)) + (n.from == nil ? "" : " · ") + (Calendar.current.isDateInToday(n.at) ? (n.from == nil ? "Not · " : "") : DayBell.text(n.at, "d MMM") + " · ") + DayBell.text(n.at, "HH:mm"), sys(15, .regular), 54, 222, ink.withAlphaComponent(0.7))
         // sığan en büyük yazı, en çok 5 satır
         var z: CGFloat = 30, rows: [String] = []
         while true {
