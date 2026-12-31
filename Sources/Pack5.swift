@@ -304,12 +304,13 @@ enum Ramadan {
 // MARK: - Kadranlar
 enum PackFace {
     static let album = "Fotoğraf albümü", days = "Özel günler", fuel = "Yakıt ve masraf", note = "Hızlı not", pay = "Maaş günü", ram = "Ramazan"
-    static let list = [album, days, fuel, note, pay, ram]
+    static let home = "Eve varış", saying = "Günün sözü", jobs = "İş programı"   // altıncı paket (Pack6.swift)
+    static let list = [album, days, fuel, note, pay, ram, home, saying, jobs]
     private static var ud: UserDefaults { .standard }
-    private static let white = UIColor.white
+    static let white = UIColor.white
     /// Denetim: bu an çizilir
     static var testNow: Date?
-    private static var now: Date { testNow ?? Date() }
+    static var now: Date { testNow ?? Date() }
 
     /// Bu kadran şu an saatte mi
     static func on(_ n: String) -> Bool { let t = Model.shared.d.template; return Gallery.name(t) == n && ud.object(forKey: "faceTpl") as? Int == t }
@@ -326,16 +327,19 @@ enum PackFace {
         case fuel: return d + "\(CarCost.now.map { "\($0.tl)-\($0.km)-\($0.left)-\($0.kurus)" } ?? "")"
         case note: return "n" + (QuickNotes.list.first?.id ?? "")
         case ram: return d + (Ramadan.active ? "\(Ramadan.phase()?.iftar ?? false)" : "")
+        case home: return HomeWay.key
+        case saying: return Saying.today().text
+        case jobs: return WorkPlan.key
         default: return d
         }
     }
     static func sent() { ud.set(key(Gallery.name(Model.shared.d.template) ?? ""), forKey: "paketGitti") }
     static func tick() {
-        Ramadan.tick()
+        Ramadan.tick(); WorkPlan.tick(); Festive.tick()
         guard let n = Gallery.name(Model.shared.d.template), list.contains(n), on(n), !ud.bool(forKey: "facePending") else { return }
         if n == album, Album.due() { Album.next(); Model.shared.render() }
         // gece saate bakılmaz; Ramazan'da sahur ile iftar arası geçişte hemen değişir
-        guard n == ram || Calendar.current.component(.hour, from: Date()) >= 6 else { return }
+        guard n == ram || n == home || Calendar.current.component(.hour, from: Date()) >= 6 else { return }
         let k = key(n)
         guard k != ud.string(forKey: "paketGitti") else { return }
         FaceSame.pend("\(n) değişti: kadran yenilenecek") { ud.set(k, forKey: "paketGitti") }
@@ -348,36 +352,39 @@ enum PackFace {
         case fuel: return fuelFace()
         case note: return noteFace()
         case pay: return payFace()
+        case home: return homeFace()
+        case saying: return sayingFace()
+        case jobs: return jobsFace()
         default: return ramFace()
         }
     }
 
     // MARK: ortak parçalar
-    private static func sys(_ z: CGFloat, _ w: UIFont.Weight) -> UIFont { FaceLook.sys(ofSize: z, weight: w) }
-    private static func mid(_ b: Bitmap, _ t: String, _ f: UIFont, _ x: CGFloat, _ base: CGFloat, _ c: UIColor) { Renderer.drawText(b, t, f, x - Renderer.advance(f, t) / 2, base, c) }
-    private static func right(_ b: Bitmap, _ t: String, _ f: UIFont, _ x: CGFloat, _ base: CGFloat, _ c: UIColor) { Renderer.drawText(b, t, f, x - Renderer.advance(f, t), base, c) }
-    private static func fit(_ t: String, _ z: CGFloat, _ w: UIFont.Weight, _ maxW: CGFloat, least: CGFloat = 13) -> (UIFont, String) {
+    static func sys(_ z: CGFloat, _ w: UIFont.Weight) -> UIFont { FaceLook.sys(ofSize: z, weight: w) }
+    static func mid(_ b: Bitmap, _ t: String, _ f: UIFont, _ x: CGFloat, _ base: CGFloat, _ c: UIColor) { Renderer.drawText(b, t, f, x - Renderer.advance(f, t) / 2, base, c) }
+    static func right(_ b: Bitmap, _ t: String, _ f: UIFont, _ x: CGFloat, _ base: CGFloat, _ c: UIColor) { Renderer.drawText(b, t, f, x - Renderer.advance(f, t), base, c) }
+    static func fit(_ t: String, _ z: CGFloat, _ w: UIFont.Weight, _ maxW: CGFloat, least: CGFloat = 13) -> (UIFont, String) {
         var s = z, x = t
         while s > least, Renderer.advance(sys(s, w), x) > maxW { s -= 0.5 }
         while x.count > 3, Renderer.advance(sys(s, w), x) > maxW { x = String(x.dropLast(x.hasSuffix("…") ? 2 : 1)) + "…" }
         return (sys(s, w), x)
     }
-    private static func ground(_ cols: [UIColor], _ at: [CGFloat]) -> Bitmap {
+    static func ground(_ cols: [UIColor], _ at: [CGFloat]) -> Bitmap {
         if let g = FaceLook.ground() { return g }
         let b = Bitmap(Renderer.W, Renderer.H)
         Renderer.linear(b.ctx, cols, at, .zero, CGPoint(x: 0, y: CGFloat(Renderer.H)))
         return b
     }
-    private static func box(_ b: Bitmap, _ r: CGRect, _ rad: CGFloat, _ c: UIColor) { b.ctx.setFillColor(c.cgColor); b.ctx.fillPart(UIBezierPath(roundedRect: r, cornerRadius: rad)) }
+    static func box(_ b: Bitmap, _ r: CGRect, _ rad: CGFloat, _ c: UIColor) { b.ctx.setFillColor(c.cgColor); b.ctx.fillPart(UIBezierPath(roundedRect: r, cornerRadius: rad)) }
     /// Ortada büyük saat
-    private static func clock(_ L: inout Renderer.Layout, _ z: CGFloat, _ base: Int) {
+    static func clock(_ L: inout Renderer.Layout, _ z: CGFloat, _ base: Int) {
         let f = sys(z, .semibold), d = Draw.Digits(f, white), t = Templates.now(), gap = Int(z * 0.27), x0 = 205 - (4 * d.w + gap) / 2
         L.items.append(d.item(x0, base, DataType.hour, Align.left, t.h, pad2: true))
         L.items.append(d.item(x0 + 2 * d.w + gap, base, DataType.minute, Align.left, t.m, pad2: true))
         for q in [0.2, 0.74] as [CGFloat] { Draw.dot(L.bg.ctx, CGFloat(x0 + 2 * d.w) + CGFloat(gap) / 2, CGFloat(base) - f.capHeight * q, z * 0.062, z * 0.062, white) }
     }
     /// "PER 31 ARALIK", ortada; hepsi canlı
-    private static func date(_ L: inout Renderer.Layout, _ z: CGFloat, _ w: UIFont.Weight, _ base: Int, _ col: UIColor) {
+    static func date(_ L: inout Renderer.Layout, _ z: CGFloat, _ w: UIFont.Weight, _ base: Int, _ col: UIColor) {
         let f = sys(z, w), d = Draw.Digits(f, col), t = Templates.now(), sp = Int(ceil(Renderer.advance(f, " "))), up = Gallery.monthsTitle.map { $0.uppercased(with: Locale(identifier: "tr_TR")) }
         let wd = Draw.words(Renderer.days, f, col, align: 1), mo = Draw.words(up, f, col, align: -1), a = Int(Renderer.advance(f, Renderer.days[t.dow])), n = (t.day > 9 ? 2 : 1) * d.w, e = Int(Renderer.advance(f, up[t.month]))
         let x = 205 - (a + sp + n + sp + e) / 2

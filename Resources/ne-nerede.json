@@ -801,6 +801,74 @@
    ]
   },
   {
+   "tab": "Araçlar",
+   "name": "İş programı",
+   "go": "jobs",
+   "what": "Günün işleri saatiyle kadranda. YENİ",
+   "items": [
+    {
+     "n": "İş ekle",
+     "d": "Bir kez ya da her hafta tekrarlar."
+    },
+    {
+     "n": "Telefonun takviminden de al",
+     "d": "iPhone takvimindeki randevular da görünür."
+    },
+    {
+     "n": "10 dakika önce haber versin",
+     "d": "İşin adı bildirimle gelir."
+    }
+   ]
+  },
+  {
+   "tab": "Araçlar",
+   "name": "Eve varış",
+   "go": "homeway",
+   "what": "Eve kaç dakika kaldı, kaçta varırsın. YENİ",
+   "items": [
+    {
+     "n": "Eve gidiyorum",
+     "d": "Kadranı açar, eve gelince eskisi döner."
+    },
+    {
+     "n": "İş yerinden çıkınca kendiliğinden",
+     "d": "İşte en az 6 saat kaldıysan başlar."
+    }
+   ]
+  },
+  {
+   "tab": "Araçlar",
+   "name": "Günün sözü",
+   "go": "saying",
+   "what": "Her sabah yeni bir atasözü. YENİ",
+   "items": [
+    {
+     "n": "Başka göster",
+     "d": "Bugünün sözünü değiştirir."
+    },
+    {
+     "n": "Kendi sözünü yaz",
+     "d": "Üç günde bir seninkilerden gelir."
+    }
+   ]
+  },
+  {
+   "tab": "Araçlar",
+   "name": "Özel gün süsü",
+   "go": "festive",
+   "what": "Yılbaşı, bayram ve doğum gününde kadranına süs. YENİ",
+   "items": [
+    {
+     "n": "Önizleme",
+     "d": "O gün kadranın nasıl görünür, gösterir."
+    },
+    {
+     "n": "Hangi günlerde",
+     "d": "Her günü ayrı aç."
+    }
+   ]
+  },
+  {
    "tab": "Sağlık",
    "name": "Hafta özeti",
    "go": "week",

@@ -142,6 +142,7 @@ extension FaceCheck {
         var more: [String] = []
         city(&more, dir, one)
         pack5(&more, one)
+        pack6(&more, dir, one)
         lines += more
         ownPic(one)
         one(DepthFace.name, "bos", nil)

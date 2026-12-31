@@ -417,6 +417,7 @@ struct SettingsShot: View {
         NavigationView {
             Group {
                 if name == "ayar-durum" { StatusPage(m: Model.shared) }
+                else if name.hasPrefix("ayar-p6") { Pack6Shot(name: name) }
                 else if name.hasPrefix("ayar-p5") { PackShot(name: name) }
                 else if name == "ayar-iller" { CityListPage() }
                 else if ["ayar-arac", "ayar-yer", "ayar-yeni", "ayar-hafta"].contains(name) { PackThreeShot(name: name) }

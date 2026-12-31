@@ -217,6 +217,9 @@ struct PackSheet: View {
                 case PackFace.fuel: CarDaysPage(m: m)
                 case PackFace.note: QuickNotesPage()
                 case PackFace.pay: PayDayPage()
+                case PackFace.home: HomeWayPage()
+                case PackFace.saying: SayingPage()
+                case PackFace.jobs: WorkPlanPage()
                 default: RamadanPage()
                 }
             }
@@ -284,9 +287,9 @@ extension FaceCheck {
         let ud = UserDefaults.standard
         for p in Album.list { Album.remove(p.id) }
         SpecialDays.list = []; QuickNotes.list = []; PayDay.day = 0; CarCost.data = nil; ud.removeObject(forKey: "prTimes")
-        for n in PackFace.list { one(n, "bos", nil, Look1()) }
+        for n in PackFace.list.prefix(6) { one(n, "bos", nil, Look1()) }
         packSample()
-        for n in PackFace.list { one(n, "a", nil, Look1()) }
+        for n in PackFace.list.prefix(6) { one(n, "a", nil, Look1()) }
         one(PackFace.days, "yazi", nil, Look1(font: 6)); one(PackFace.ram, "zemin", nil, Look1(bg: 2))
         QuickNotes.list = [.init(text: "Yarın sabah erkenden servise git, yağ filtresini de sor, dönüşte eczaneden ilacı ve marketten ekmeği al")]
         one(PackFace.note, "uzun", nil, Look1())

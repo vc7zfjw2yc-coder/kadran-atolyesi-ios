@@ -168,6 +168,8 @@ enum Modes {
         }
         set { ud.set(newValue, forKey: "rafKadran"); sync() }
     }
+    /// Kadranı seçip gönderir (Eve varış da kullanır)
+    static func show(_ t: Int) { go(t) }
     private static func go(_ t: Int) {
         let m = Model.shared
         guard Gallery.name(t) != nil, m.deviceId != nil else { return }
