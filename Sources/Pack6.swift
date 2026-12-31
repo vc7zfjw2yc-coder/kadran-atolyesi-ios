@@ -43,8 +43,8 @@ extension PackFace {
         Renderer.drawText(bg, "\u{201C}", sys(58, .bold), 54, 246, Draw.rgb(255, 196, 120))
         // sığan en büyük yazı, en çok 6 satır
         var z: CGFloat = 32, rows: [String] = []
-        while true { rows = wrap(t.text, sys(z, .semibold), 300); if rows.count <= 6, CGFloat(rows.count) * z * 1.2 <= 142 || z <= 17 { break }; z -= 1; if z < 14 { break } }
-        let h = CGFloat(rows.count) * z * 1.2, y0 = 310 - h / 2
+        while true { rows = wrap(t.text, sys(z, .semibold), 300); if rows.count <= 6, CGFloat(rows.count) * z * 1.2 <= 132 || z <= 17 { break }; z -= 1; if z < 14 { break } }
+        let h = CGFloat(rows.count) * z * 1.2, y0 = 306 - h / 2
         for (i, r) in rows.enumerated() { mid(bg, r, sys(z, .semibold), 205, y0 + z * 0.95 + CGFloat(i) * z * 1.2, white) }
         mid(bg, t.mine ? "Senin sözün" : "Atasözü", sys(16, .regular), 205, 398, soft)
         return L

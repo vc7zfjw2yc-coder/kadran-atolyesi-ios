@@ -93,16 +93,16 @@ enum Festive {
         let f = force
         guard f != nil || s.template == Model.shared.d.template, !HideTimer.apart(s.template), let now = f.map({ (kind: $0, word: word ?? ["Mutlu yıllar", "23 Nisan kutlu olsun", "29 Ekim", "İyi bayramlar", "Doğum günü"][$0]) }) ?? day() else { return }
         let e = Edges(L.bg)
-        var taken: [CGRect] = L.items.filter { $0.kind != 8 }.map { Renderer.box($0).insetBy(dx: -5, dy: -4) }
+        var taken: [CGRect] = L.items.filter { $0.kind != 8 }.map { Renderer.box($0).insetBy(dx: -9, dy: -6) }
         // ibreli kadranda göbek ve ibrelerin yazısı boş kalsın
         if L.items.contains(where: { $0.kind == 8 }) { taken.append(CGRect(x: 145, y: 191, width: 120, height: 120)) }
-        func open(_ r: CGRect, _ pad: CGFloat = 3) -> Bool { inside(r) && !e.busy(r.insetBy(dx: -pad, dy: -pad)) && !taken.contains { $0.intersects(r) } }
+        func open(_ r: CGRect, _ pad: CGFloat = 6) -> Bool { inside(r) && !e.busy(r.insetBy(dx: -pad, dy: -pad)) && !taken.contains { $0.intersects(r) } }
         var spots: [(CGRect, CGFloat)] = [], seed = UInt64(s.template * 7919 + now.kind * 104_729 + 17)
         func rnd(_ n: Int) -> Int { seed = seed &* 6_364_136_223_846_793_005 &+ 1_442_695_040_888_963_407; return Int((seed >> 33) % UInt64(max(1, n))) }
         // sözü yazacak yer: alttan yukarı, ortada
         let wf = UIFont.systemFont(ofSize: 19, weight: .semibold), ww = Renderer.advance(wf, now.word)
         var text: CGPoint?
-        for y in stride(from: CGFloat(Renderer.H) - 38, to: 20, by: -6) { let r = CGRect(x: 205 - ww / 2 - 6, y: y, width: ww + 12, height: 28); if open(r) { text = CGPoint(x: 205, y: y + 21); taken.append(r.insetBy(dx: -4, dy: -4)); break } }
+        for y in stride(from: CGFloat(Renderer.H) - 38, to: 20, by: -6) { let r = CGRect(x: 205 - ww / 2 - 6, y: y, width: ww + 12, height: 28); if open(r, 9) { text = CGPoint(x: 205, y: y + 21); taken.append(r.insetBy(dx: -4, dy: -4)); break } }
         let size: [(CGFloat, CGFloat)] = [(1, 1), (0.8, 1.45), (1.5, 1), (1.7, 1), (1, 1)], big: [CGFloat] = [[30, 24, 18, 13], [34, 28, 23], [34, 27, 21], [24, 20, 16], [38, 30, 23]][now.kind], most = [22, 9, 7, 12, 8][now.kind]
         for z in big {
             var n = 0
