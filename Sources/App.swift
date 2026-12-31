@@ -14,7 +14,7 @@ struct KadranApp: App {
         if ProcessInfo.processInfo.arguments.contains("-faceCheck") { FaceCheck.run(); exit(0) }
         BackgroundSync.shared.register()
         KrWeather.start()   // hava yenilenince yuvarlak Kr saate de gönderilir
-        DispatchQueue.main.async { TimerCard.setUp(); WayCard.setUp(); Modes.setUp(); CarDays.listen() }   // kilit ekranı kartı ve widget
+        DispatchQueue.main.async { TimerCard.setUp(); WayCard.setUp(); Modes.setUp(); CarDays.listen(); CarCost.listen() }   // kilit ekranı kartı ve widget
         AlertActions.setUp()   // bildirimdeki "Saatteki uyarıyı kapat"
         Gallery.EarthPhoto.fetch()   // İnfograf kadranlarındaki gerçek dünya fotoğrafı
         // iOS konum değişince uygulamayı arka planda yeniden başlatırsa ekran açılmaz; konum takibini yeniden kurmak için modeli hemen oluştur
@@ -1385,6 +1385,14 @@ struct ContentView: View {
                     row("car.fill", .blue, "Araç günleri", CarDays.short) { extra = .cardays }
                     line
                     row("mappin.and.ellipse", .red, "Yer hatırlatma", "Bir yere gelince") { extra = .place }
+                    line
+                    row("birthday.cake.fill", .pink, PackFace.days, SpecialDays.all().first.map { "\($0.name) · \(DayBell.word($0.left))" } ?? "Doğum günü, bayram") { extra = .days }
+                    line
+                    row("note.text", .yellow, PackFace.note, QuickNotes.list.isEmpty ? "Siri ile de yazılır" : "\(QuickNotes.list.count) not") { extra = .note }
+                    line
+                    row("calendar.badge.checkmark", .green, PackFace.pay, PayDay.left.map { DayBell.word($0) } ?? "Gününü seç") { extra = .pay }
+                    line
+                    row("moon.stars.fill", .indigo, PackFace.ram, Ramadan.day().map { "\($0). gün" } ?? SpecialDays.religious("Ramazan").map { DayBell.word(DayBell.left($0.date)) } ?? "") { extra = .ramadan }
                 }
                 group("Diğer saatlerim")
                 card {

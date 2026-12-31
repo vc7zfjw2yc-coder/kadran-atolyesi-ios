@@ -88,6 +88,7 @@ struct CarDaysPage: View {
     var body: some View {
         let g = CarDays.days, f: DateFormatter = { let f = DateFormatter(); f.locale = Locale(identifier: "tr_TR"); f.dateFormat = "d MMMM yyyy"; return f }()
         Form {
+            CarCostSection()
             Section {
                 ForEach(0..<3, id: \.self) { i in
                     HStack(spacing: 12) {
@@ -100,7 +101,7 @@ struct CarDaysPage: View {
                         Text(text(g[i]).0).fontWeight(.medium).foregroundColor(text(g[i]).1)
                     }
                 }
-            } footer: { Text(g == [0, 0, 0] ? "Araçlarım'ın son sürümünü kurup Fatura Takip'i bir kez aç, tarihler buraya gelir." : "Tarihler Araçlarım'dan kendiliğinden gelir, orada değiştirilir.") }
+            } header: { Text("Günler") } footer: { Text(g == [0, 0, 0] ? "Araçlarım'ın son sürümünü kurup Fatura Takip'i bir kez aç, tarihler buraya gelir." : "Tarihler Araçlarım'dan kendiliğinden gelir, orada değiştirilir.") }
             Section {
                 ForEach(CarDays.leads, id: \.self) { k in
                     Toggle("\(k) gün kala", isOn: Binding(get: { on.contains(k) }, set: { v in if v { on.insert(k) } else { on.remove(k) }; CarDays.on = on })).tint(ContentView.violet)

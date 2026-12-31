@@ -94,7 +94,7 @@ enum ReadyFace {
 /// Ay yolu ve Hazırlık puanı saatte ne zaman yenilensin
 enum NewFaceTick {
     private static var ud: UserDefaults { .standard }
-    static func sent() { CityPic.sent(); ud.set(ReadyFace.score.key, forKey: "readySent") }
+    static func sent() { CityPic.sent(); PackFace.sent(); ud.set(ReadyFace.score.key, forKey: "readySent") }
     static func tick() {
         let t = Model.shared.d.template, n = Gallery.name(t) ?? "", h = Calendar.current.component(.hour, from: Date())
         guard n == MoonFace.name || n == ReadyFace.name, ud.object(forKey: "faceTpl") as? Int == t, !ud.bool(forKey: "facePending"), let last = ud.object(forKey: "lastFace") as? Date else { return }
@@ -141,6 +141,7 @@ extension FaceCheck {
         modes(&lines, dir)
         var more: [String] = []
         city(&more, dir, one)
+        pack5(&more, one)
         lines += more
         ownPic(one)
         one(DepthFace.name, "bos", nil)

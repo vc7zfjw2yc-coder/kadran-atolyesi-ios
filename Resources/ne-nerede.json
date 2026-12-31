@@ -129,6 +129,10 @@
     {
      "n": "Şehir resimleri",
      "d": "434, 435 ve 436'da bütün illerin resmi ve adı, alttaki yazı. YENİ"
+    },
+    {
+     "n": "Fotoğraf albümü",
+     "d": "437 numaralı kadranda Fotoğraflarını seç düğmesi. YENİ"
     }
    ]
   },
@@ -711,6 +715,10 @@
    "what": "Muayene, sigorta ve kaskoya kalan gün. YENİ",
    "items": [
     {
+     "n": "Bu ay",
+     "d": "Yakıt, gidilen yol, km başına ücret ve öbür masraf. Araçlarım'dan gelir. YENİ"
+    },
+    {
      "n": "Buradan da haber versin",
      "d": "Kaç gün kala bildirim geleceğini seçersin."
     }
@@ -725,6 +733,70 @@
     {
      "n": "Yeni hatırlatma",
      "d": "Yeri ve notu yazarsın."
+    }
+   ]
+  },
+  {
+   "tab": "Araçlar",
+   "name": "Özel günler",
+   "go": "days",
+   "what": "Doğum günleri, yıl dönümleri ve bayramlara kaç gün kaldı. YENİ",
+   "items": [
+    {
+     "n": "Gün ekle",
+     "d": "Adını, ayını ve gününü seç, her yıl tekrarlar."
+    },
+    {
+     "n": "Haber versin",
+     "d": "1 gün önce ve o sabah."
+    }
+   ]
+  },
+  {
+   "tab": "Araçlar",
+   "name": "Hızlı not",
+   "go": "note",
+   "what": "Yazdığın ya da Siri'ye söylediğin not saatte durur. YENİ",
+   "items": [
+    {
+     "n": "Bitti",
+     "d": "Notu siler, sıradaki gelir."
+    },
+    {
+     "n": "Bildirim olarak da gelsin",
+     "d": "Başka kadran kullanıyorsan not bildirimle düşer."
+    }
+   ]
+  },
+  {
+   "tab": "Araçlar",
+   "name": "Maaş günü",
+   "go": "pay",
+   "what": "Maaşa kaç gün kaldı. YENİ",
+   "items": [
+    {
+     "n": "Her ayın kaçında",
+     "d": "Hafta sonuysa önceki cuma sayılır."
+    },
+    {
+     "n": "Öbür kadranlarda da yazsın",
+     "d": "Küçük satırda Maaşa 8 gün yazar."
+    }
+   ]
+  },
+  {
+   "tab": "Araçlar",
+   "name": "Ramazan",
+   "go": "ramadan",
+   "what": "İftara ve sahura kalan süre, vakitler. YENİ",
+   "items": [
+    {
+     "n": "Haber versin",
+     "d": "İftara 15 dakika, sahura 30 dakika kala ve iftar vaktinde."
+    },
+    {
+     "n": "Ramazan dışında da sayaç çalışsın",
+     "d": "Başka günlerde oruç tutunca."
     }
    ]
   },

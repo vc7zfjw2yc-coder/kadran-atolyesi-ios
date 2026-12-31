@@ -11,7 +11,7 @@ enum HideTimer {
     private static var ud: UserDefaults { .standard }
     static var on: Bool { get { ud.bool(forKey: "hideTimer") } set { ud.set(newValue, forKey: "hideTimer") } }
     /// Aynı komutu başka iş için kullanan ya da sayaç eklenince renkleri bozulan kadranlar
-    static func apart(_ t: Int) -> Bool { let n = Gallery.name(t) ?? ""; return n == LiveSky.faceName || n == DiceFace.name || n == DrawFace.name || n == WayFace.name || n == RingFace.oxygen || n == AIFace.dual || PicFace.names.contains(n) || ["Sayılar tek", "Hareketli hava"].contains(n) || [97, 98, 99].contains(t) }
+    static func apart(_ t: Int) -> Bool { let n = Gallery.name(t) ?? ""; return n == LiveSky.faceName || n == DiceFace.name || n == DrawFace.name || n == PackFace.ram || n == WayFace.name || n == RingFace.oxygen || n == AIFace.dual || PicFace.names.contains(n) || ["Sayılar tek", "Hareketli hava"].contains(n) || [97, 98, 99].contains(t) }
     static func wanted(_ t: Int) -> Bool { on && !apart(t) }
     /// Saatteki kadranda hazır mı
     static var ready: Bool { on && LiveText.onFace.timer }

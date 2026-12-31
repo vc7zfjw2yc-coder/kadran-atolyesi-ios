@@ -2,7 +2,7 @@ import PhotosUI
 import SwiftUI
 
 /// Pomodoro, Koşu programı ve Yapay zekâ kadranı sayfaları. Yönetici: Ali Kıyak
-enum ExtraPage: String, Identifiable { case pomodoro, run, ai, timers, workout, cardays, place, week; var id: String { rawValue } }
+enum ExtraPage: String, Identifiable { case pomodoro, run, ai, timers, workout, cardays, place, week, days, note, pay, ramadan; var id: String { rawValue } }
 
 struct ExtraPageView: View {
     let page: ExtraPage
@@ -10,13 +10,17 @@ struct ExtraPageView: View {
     @Environment(\.dismiss) private var dismiss
     init(page: ExtraPage, m: Model) { self.page = page; self.m = m }
     var body: some View {
-        if page == .cardays || page == .place {
+        if let n = pack { PackSheet(name: n, m: m) }
+        else if page == .cardays || page == .place {
             NavigationView {
                 Group { if page == .cardays { CarDaysPage(m: m) } else { PlaceNotesPage() } }
                     .navigationTitle(page == .cardays ? "Araç günleri" : "Yer hatırlatma").navigationBarTitleDisplayMode(.inline)
                     .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Bitti") { dismiss() } } }
             }.navigationViewStyle(.stack)
         } else { scroll }
+    }
+    private var pack: String? {
+        switch page { case .days: return PackFace.days; case .note: return PackFace.note; case .pay: return PackFace.pay; case .ramadan: return PackFace.ram; default: return nil }
     }
     private var scroll: some View {
         NavigationView {
@@ -28,7 +32,7 @@ struct ExtraPageView: View {
                     case .timers: TimersPage()
                     case .workout: WorkoutPage()
                     case .week: WeekPage()
-                    case .cardays, .place: EmptyView()   // Form: kendi sayfasında
+                    case .cardays, .place, .days, .note, .pay, .ramadan: EmptyView()   // Form: kendi sayfasında
                     case .ai: AIFacePage(m: m, close: { dismiss() })
                     }
                 }
