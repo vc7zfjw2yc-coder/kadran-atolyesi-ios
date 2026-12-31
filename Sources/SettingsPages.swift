@@ -203,12 +203,13 @@ struct WatchSettings: View {
     var only: Page? = nil
     @AppStorage("appBg") private var appBg = 0
     @AppStorage("look") private var look = 2
+    @AppStorage("eskiAyarlar") private var oldMenu = false
     @State private var pick: PhotosPickerItem?
     @State private var showBat = false
     @State private var head = ""
     @State private var text = ""
 
-    enum Page: String, CaseIterable { case aod, ekran, alarm, hazir, bildirim, profil, simge, arkaplan, yedek, bulucu, widget }
+    enum Page: String, CaseIterable { case aod, ekran, alarm, hazir, bildirim, profil, simge, arkaplan, yedek, bulucu, widget, gorunum, pildost }
 
     func title(_ p: Page) -> String {
         switch p {
@@ -223,6 +224,8 @@ struct WatchSettings: View {
         case .widget: return "Widget ve modlar"
         case .yedek: return "Yedekle ve paylaş"
         case .bulucu: return "Deneme araçları"
+        case .gorunum: return "Görünüm"
+        case .pildost: return "Pil dostu"
         }
     }
     private func link(_ p: Page, _ icon: String, _ c: Color, _ note: String) -> some View {
@@ -230,7 +233,11 @@ struct WatchSettings: View {
     }
 
     var body: some View {
-        if let p = only { page(p) } else {
+        if let p = only { page(p) } else if oldMenu { oldForm } else { newForm }
+    }
+
+    /// Eski düzen: Görünüm sayfasındaki anahtarla geri gelir
+    private var oldForm: some View {
             Form {
                 Section {
                     NavigationLink { StatusPage(m: m) } label: {
@@ -268,6 +275,52 @@ struct WatchSettings: View {
                 }
                 Section { link(.bulucu, "wrench.fill", Color(white: 0.5), "Normal kullanımda gerekmez") }
             }
+    }
+    private var statusRow: some View {
+                Section {
+                    NavigationLink { StatusPage(m: m) } label: {
+                        SetRow(icon: "checkmark.seal.fill", color: Color(red: 0.49, green: 0.4, blue: 1), title: "Her şey yolunda mı", note: { let n = StatusCheck.all(m, notices: StatusCheck.known).filter { !$0.ok }.count; return n == 0 ? "Sorun yok" : "\(n) şeye bakman gerek" }())
+                    }
+                    .onAppear { let old = StatusCheck.known; StatusCheck.probe { if $0 != old { m.objectWillChange.send() } } }
+                } header: { Text("Durum") }
+    }
+    /// Düzenlenmiş menü (31.12.2026): satırlar toplandı, ayarların hepsi duruyor
+    private var newForm: some View {
+        Form {
+            statusRow
+            Section {
+                    Button { showBat = true } label: {
+                        HStack { SetRow(icon: "battery.100", color: Color(red: 0.2, green: 0.74, blue: 0.36), title: "Saat pili", note: m.battery.map { "%\($0) · grafik ve kalan süre" } ?? "Grafik ve kalan süre"); Spacer(minLength: 6); Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundColor(.gray) }.contentShape(Rectangle())
+                    }.buttonStyle(.plain).sheet(isPresented: $showBat) { BatteryView(m: m) }
+                link(.pildost, "leaf.fill", Color(red: 0.16, green: 0.62, blue: 0.32), "Pili ne yiyor, nasıl azalır")
+                Toggle("Kilit ekranında pil", isOn: Binding(get: { m.liveOn }, set: { m.setLive($0) })).tint(acc)
+            } header: { Text("Pil") } footer: { Text("Kilit ekranındaki pil en fazla 8 saat görünür, uygulamayı açınca yeniden başlar.") }
+            Section("Saat") {
+                link(.ekran, "sun.max.fill", Color(red: 1, green: 0.62, blue: 0.04), "Parlaklık, daima açık ekran, nabız")
+                link(.alarm, "alarm.fill", Color(red: 0.2, green: 0.74, blue: 0.36), "Telefon uzaktayken de çalar")
+                link(.hazir, "square.grid.2x2.fill", Color(red: 0.6, green: 0.3, blue: 0.9), "Yükleme yapmadan geç")
+                link(.bildirim, "bell.fill", Color(red: 0.96, green: 0.26, blue: 0.35), "Bildirimleri aç, saate mesaj gönder")
+                link(.profil, "person.fill", Color(red: 0.1, green: 0.55, blue: 0.96), "Yaş, boy, kilo")
+            }
+            Section {
+                link(.gorunum, "paintbrush.fill", Color(red: 1, green: 0.62, blue: 0.04), "Renk, simge, arka plan")
+                link(.widget, "square.grid.2x2.fill", Color(red: 0.95, green: 0.45, blue: 0.2), "Dört kadran, Araba, İş, Uyku, vardiya")
+                link(.yedek, "square.and.arrow.up", Color(red: 0.2, green: 0.74, blue: 0.36), FullBackup.last.map { "Son tam yedek: " + FullBackup.day($0) } ?? "Tam yedek henüz alınmadı")
+                link(.bulucu, "wrench.fill", Color(white: 0.5), "Normal kullanımda gerekmez")
+            } header: { Text("Uygulama") } footer: {
+                Text(AppExpiry.text() + "\nBitmeden 1 gün ve 2 saat önce hatırlatılır.")
+                    .foregroundColor((AppExpiry.date?.timeIntervalSinceNow ?? 1e9) < 86400 ? .orange : .gray)
+            }
+        }
+    }
+    private var lookPage: some View {
+        Form {
+            Section {
+                Picker("Uygulama rengi", selection: $look) { ForEach(Look.names.indices, id: \.self) { Text(Look.names[$0]).tag($0) } }
+                link(.simge, "app.fill", acc, AppIcons.summary)
+                link(.arkaplan, "paintbrush.fill", Color(red: 1, green: 0.62, blue: 0.04), AppBackground.names[min(max(0, appBg), AppBackground.names.count - 1)])
+            }
+            Section { Toggle("Ayarlar eski düzeninde olsun", isOn: $oldMenu).tint(acc) } footer: { Text("Yeni düzeni beğenmezsen aç, Ayarlar eskisi gibi sıralanır.") }
         }
     }
 
@@ -275,7 +328,9 @@ struct WatchSettings: View {
         Group {
             switch p {
             case .aod: Form { ChargeClockRows(acc: acc) }
-            case .ekran: WatchPrefsPage(acc: acc)
+            case .ekran: WatchPrefsPage(acc: acc, m: oldMenu ? nil : m)
+            case .gorunum: lookPage
+            case .pildost: EasyBatteryPage(m: m, acc: acc)
             case .alarm: WatchAlarmPage(acc: acc)
             case .hazir: BuiltinFacesPage(acc: acc)
             case .bildirim: noticePage
@@ -362,6 +417,7 @@ struct SettingsShot: View {
         NavigationView {
             Group {
                 if name == "ayar-durum" { StatusPage(m: Model.shared) }
+                else if name == "ayar-iller" { CityListPage() }
                 else if ["ayar-arac", "ayar-yer", "ayar-yeni", "ayar-hafta"].contains(name) { PackThreeShot(name: name) }
                 else if name == "ayar-widgetlar", #available(iOS 17.0, *) { ModesShot() }
                 else if name == "hava-ay" { WxMonthShot() }

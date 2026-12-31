@@ -21,7 +21,7 @@ enum FullBackup {
                 let p = u.standardizedFileURL.path
                 guard p.hasPrefix(root), (try? u.resourceValues(forKeys: [.isRegularFileKey]))?.isRegularFile == true else { continue }
                 let name = String(p.dropFirst(root.count))
-                if name.hasPrefix("facecheck") { continue }
+                if name.hasPrefix("facecheck") || name.hasPrefix("sehir-") { continue }   // şehir resimleri yeniden iner
                 if let d = try? Data(contentsOf: u) { files[name] = d }
             }
         }

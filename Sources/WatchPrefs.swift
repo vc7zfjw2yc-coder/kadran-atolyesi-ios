@@ -61,14 +61,30 @@ final class WatchPrefs: ObservableObject {
         }
     }
     /// Değer önce ekranda değişir, saat almazsa geri döner
-    func set(_ change: (inout Values) -> Void, _ code: UInt8, _ p: [UInt8]) {
+    func set(_ change: (inout Values) -> Void, _ code: UInt8, _ p: [UInt8], _ done: ((Bool) -> Void)? = nil) {
         let old = v
         change(&v); note = "Saate gönderiliyor…"
         run([(code, 0x71, p)]) { ok in
             if ok { self.note = "Saate gönderildi."; if code == 0x07 { LightUse.seen(self.v.light, app: true) }; if code == 0x5c || code == 0x90 { MeasureUse.seen(self.v) } } else { self.v = old }
+            done?(ok)
         }
     }
     func flag(_ key: UInt8, _ on: Bool, _ change: (inout Values) -> Void) { set(change, 0x90, [1, key, on ? 1 : 0]) }
+}
+
+/// Daima açık ekran, saatleri ve saatin saatini düzeltme (Ayarlar düzenlenince buraya taşındı)
+struct AlwaysOnRows: View {
+    @ObservedObject var m: Model
+    let acc: Color
+    var body: some View {
+        Section {
+            Toggle("Daima açık ekran", isOn: Binding(get: { m.aod }, set: { m.setAOD($0) })).tint(acc).disabled(m.busy)
+            NavigationLink { Form { ChargeClockRows(acc: acc) }.navigationTitle("Daima açık ekran saatleri").navigationBarTitleDisplayMode(.inline) } label: {
+                HStack { Text("Daima açık ekran saatleri"); Spacer(minLength: 6); Text(ChargeClock.summary).font(.footnote).foregroundColor(.gray).lineLimit(1) }
+            }
+            Button("Saati şimdi ayarla") { m.syncTime() }.disabled(m.busy)
+        } footer: { if m.status.isEmpty || m.status.hasPrefix("Göndermeden önce") { Text("\"Saati şimdi ayarla\" saatin saatini telefona göre düzeltir.") } else { Text(m.status).foregroundColor(m.statusColor) } }
+    }
 }
 
 struct WatchPrefsPage: View {
@@ -76,7 +92,8 @@ struct WatchPrefsPage: View {
     @StateObject private var p = WatchPrefs()
     @State private var light: Double = 60
     @State private var ask = false
-    init(acc: Color) { self.acc = acc }
+    private let model: Model?
+    init(acc: Color, m: Model? = nil) { self.acc = acc; model = m }
 
     private func pick(_ t: String, _ now: Int, _ list: [Int], _ name: @escaping (Int) -> String, _ set: @escaping (Int) -> Void) -> some View {
         let all: [Int] = list.contains(now) ? list : (list + [now]).sorted()
@@ -110,6 +127,7 @@ struct WatchPrefsPage: View {
     private func alarm(_ hi: Int, _ lo: Int) { p.set({ $0.high = hi; $0.low = lo }, 0x5d, [UInt8(hi), UInt8(lo), 1]) }
     var body: some View {
         Form {
+            if let m = model { AlwaysOnRows(m: m, acc: acc) }
             if p.known { rows.disabled(p.note.hasSuffix("…")) }
             WatchLightRows(acc: acc)
             WatchSaverRows(acc: acc)
