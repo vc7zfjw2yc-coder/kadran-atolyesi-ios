@@ -148,10 +148,12 @@ enum YakitKopru {
 enum CarCost {
     private static var ud: UserDefaults { .standard }
     static var data: YakitKopru.Data? { get { ud.data(forKey: "carCost").flatMap { try? JSONDecoder().decode(YakitKopru.Data.self, from: $0) } } set { ud.set(try? JSONEncoder().encode(newValue), forKey: "carCost") } }
-    /// Ay değiştiyse eski ayın rakamı gösterilmez
+    /// Ay değiştiyse aylık rakamlar sıfırdan başlar; kalan yol ve km başına ücret aya bağlı değildir, kalır.
+    /// (Araçlarım yeni ayda ilk kayda kadar bilgi göndermez)
     static var now: YakitKopru.Data? {
-        guard let d = data, let at = CarDays.date(d.day), Calendar.current.isDate(at, equalTo: Date(), toGranularity: .month) else { return nil }
-        return d
+        guard let d = data, let at = CarDays.date(d.day) else { return nil }
+        if Calendar.current.isDate(at, equalTo: Date(), toGranularity: .month) { return d }
+        return YakitKopru.Data(tl: 0, other: 0, km: 0, kurus: d.kurus, left: d.left, fills: 0, day: d.day)
     }
     /// Kadranın yenilenmesi için: yakıt ya da masraf eklenince hemen, yalnız km değiştiyse en çok üç saatte bir.
     /// Yolda km her dakika değişir, kadran her seferinde yüklenmesin

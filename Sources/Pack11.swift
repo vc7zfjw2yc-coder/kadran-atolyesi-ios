@@ -150,6 +150,7 @@ extension FaceCheck {
             func k(_ km: Int, _ tl: Int, _ m: Double) -> String { CarCost.data = .init(tl: tl, other: 0, km: km, kurus: 200, left: 300 - km / 10, fills: 1, day: today); return CarCost.calm(t.addingTimeInterval(m * 60)) }
             lines.append("KM|\(k(100, 500, 0))|\(k(101, 500, 1))|\(k(140, 500, 60))|\(k(150, 500, 181))|\(k(151, 900, 182))")
         }
+        CarCost.data = .init(tl: 2450, other: 600, km: 1160, kurus: 211, left: 310, fills: 3, day: today - 40); one(PackFace.panel, "yeniay", nil, Look1())
         CarDays.days = [today - 2, today, today + 365]; CarCost.data = .init(tl: 104_857, other: 9000, km: 12_345, kurus: 1234, left: 0, fills: 31, day: today)
         one(PackFace.panel, "cok", nil, Look1())
     }
