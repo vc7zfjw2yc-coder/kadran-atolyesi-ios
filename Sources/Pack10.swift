@@ -2,12 +2,12 @@ import PhotosUI
 import SwiftUI
 import Vision
 
-// Onuncu paket (01.01.2027): Profil kartı, Nabız günü, Stres günü, Sosyal profil. Yönetici: Ali Kıyak
+// Onuncu paket (01.01.2027): Profil kartı, Nabız günü, Stres günü, Sosyal profil, Mavi profil. Yönetici: Ali Kıyak
 
 /// Profil kartı ve Sosyal profil kadranlarının resimleri ve yazıları
 enum Profil {
     private static var ud: UserDefaults { .standard }
-    /// 0 profil resmi, 1 kartın üst resmi, 2-4 alttaki üç fotoğraf
+    /// 0 profil resmi, 1 kartın üst resmi, 2-4 alttaki üç fotoğraf, 5 mavi profilin kapağı
     static func url(_ i: Int) -> URL { FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("profil-\(i).jpg") }
     static func image(_ i: Int) -> UIImage? { UIImage(contentsOfFile: url(i).path) }
     static var rev: Int { get { ud.integer(forKey: "profilRev") } set { ud.set(newValue, forKey: "profilRev") } }
@@ -15,21 +15,23 @@ enum Profil {
     static var user: String { get { let s = (ud.string(forKey: "profilKul") ?? "").trimmingCharacters(in: .whitespaces); return s.isEmpty ? "ali.kiyak" : s } set { ud.set(newValue, forKey: "profilKul") } }
     /// Sosyal profil: 0 koyu, 1 açık, 2 renkli saat
     static var style: Int { get { ud.integer(forKey: "profilTarz") } set { ud.set(newValue, forKey: "profilTarz") } }
+    /// Mavi profil: 0 koyu, 1 açık
+    static var blueStyle: Int { get { ud.integer(forKey: "profilMavi") } set { ud.set(newValue, forKey: "profilMavi") } }
     static var letters: String { name.split(separator: " ").prefix(2).compactMap { $0.first.map(String.init) }.joined().uppercased(with: Locale(identifier: "tr_TR")) }
     static var place: String {
         let c = (ud.string(forKey: "xCity") ?? "").components(separatedBy: ",").first?.trimmingCharacters(in: .whitespaces) ?? ""
         return c.isEmpty ? "Hava" : c
     }
     static var temp: Int { ud.object(forKey: "cTemp") as? Int ?? 21 }
-    static var key: String { "\(rev)-\(style)-\(name)-\(user)-\(place)-\(Glass.cells(temp))" }
+    static var key: String { "\(rev)-\(style)\(blueStyle)-\(name)-\(user)-\(place)-\(Glass.cells(temp))" }
 
     static func save(_ im: UIImage, _ i: Int) {
         var p = im.downsized(maxSide: 1400)
         if i == 0 { p = square(p) }
-        if let j = p.downsized(maxSide: i == 0 ? 400 : i == 1 ? 900 : 500).jpegData(compressionQuality: 0.9) { try? j.write(to: url(i)); rev += 1 }
+        if let j = p.downsized(maxSide: i == 0 ? 400 : i == 1 || i == 5 ? 900 : 500).jpegData(compressionQuality: 0.9) { try? j.write(to: url(i)); rev += 1 }
     }
     static func remove(_ i: Int) { try? FileManager.default.removeItem(at: url(i)); rev += 1 }
-    static func changed() { for n in [PackFace.card, PackFace.social] { PackFace.changed(n) } }
+    static func changed() { for n in [PackFace.card, PackFace.social, PackFace.blue] { PackFace.changed(n) } }
     /// Fotoğrafta yüz varsa ortasına yüz gelir, yoksa fotoğrafın ortası
     static func square(_ im: UIImage) -> UIImage {
         guard let cg = im.cgImage else { return im }
@@ -73,26 +75,26 @@ enum DayGraph {
 }
 
 extension PackFace {
-    static let ten = [card, pulse, stress, social]
+    static let ten = [card, pulse, stress, social, blue]
 
     /// Resmi alana doldurur, taşan yer kesilir
-    private static func fill(_ b: Bitmap, _ im: CGImage, _ r: CGRect, _ clip: UIBezierPath, _ up: CGFloat = 0.4) {
+    fileprivate static func fill(_ b: Bitmap, _ im: CGImage, _ r: CGRect, _ clip: UIBezierPath, _ up: CGFloat = 0.4) {
         let k = max(r.width / CGFloat(im.width), r.height / CGFloat(im.height)), w = CGFloat(im.width) * k, h = CGFloat(im.height) * k
         b.ctx.saveGState(); b.ctx.addPath(clip.cgPath); b.ctx.clip()
         b.draw(im, CGRect(x: r.minX + (r.width - w) / 2, y: r.minY + (r.height - h) * up, width: w, height: h))
         b.ctx.restoreGState()
     }
-    private static func shade(_ b: Bitmap, _ p: UIBezierPath, _ cols: [UIColor], _ at: [CGFloat], _ a: CGPoint, _ z: CGPoint) {
+    fileprivate static func shade(_ b: Bitmap, _ p: UIBezierPath, _ cols: [UIColor], _ at: [CGFloat], _ a: CGPoint, _ z: CGPoint) {
         b.ctx.saveGState(); b.ctx.addPath(p.cgPath); b.ctx.clip(); Renderer.linear(b.ctx, cols, at, a, z); b.ctx.restoreGState()
     }
-    private static func avatar(_ b: Bitmap, _ p: CGPoint, _ r: CGFloat, _ ground: UIColor, _ ink: UIColor) {
+    fileprivate static func avatar(_ b: Bitmap, _ p: CGPoint, _ r: CGFloat, _ ground: UIColor, _ ink: UIColor) {
         Draw.dot(b.ctx, p.x, p.y, r, r, ground)
         let box = CGRect(x: p.x - r, y: p.y - r, width: 2 * r, height: 2 * r)
         if let im = Profil.image(0)?.cgImage { fill(b, im, box, UIBezierPath(ovalIn: box), 0.5) }
         else { let f = sys(r * 0.84, .heavy); mid(b, Profil.letters, f, p.x, p.y + f.capHeight / 2, ink) }
     }
     /// "Perşembe 31 Aralık", soldan; bittiği yer döner
-    private static func dateLeft(_ L: inout Renderer.Layout, _ f: UIFont, _ x: Int, _ base: Int, _ col: UIColor) -> Int {
+    fileprivate static func dateLeft(_ L: inout Renderer.Layout, _ f: UIFont, _ x: Int, _ base: Int, _ col: UIColor) -> Int {
         let d = Draw.Digits(f, col), t = Templates.now(), sp = Int(ceil(Renderer.advance(f, " "))), days = Gallery.trDaysFull, mon = Gallery.monthsTitle
         let wd = Draw.words(days, f, col, align: -1), mo = Draw.words(mon, f, col, align: -1), a = Int(ceil(Renderer.advance(f, days[t.dow]))), n = (t.day > 9 ? 2 : 1) * d.w
         L.items.append(Renderer.Item(5, wd.imgs, x - 2, base - wd.up, type: DataType.weekday, sample: t.dow))
@@ -105,14 +107,14 @@ extension PackFace {
         return Renderer.advance(f, Gallery.trDaysFull[t.dow] + " " + Gallery.monthsTitle[t.month] + " ") + CGFloat((t.day > 9 ? 2 : 1) * Draw.Digits(f, white).w)
     }
     /// "Mamak 4°", derece canlı
-    private static func weather(_ L: inout Renderer.Layout, _ f: UIFont, _ x: CGFloat, _ base: Int, _ col: UIColor, _ lead: String) {
+    fileprivate static func weather(_ L: inout Renderer.Layout, _ f: UIFont, _ x: CGFloat, _ base: Int, _ col: UIColor, _ lead: String) {
         let t = lead + Profil.place + " ", d = Draw.Digits(f, col), now = Profil.temp, r = Int(x + Renderer.advance(f, t)) + Glass.cells(now) * d.w
         Renderer.drawText(L.bg, t, f, x, CGFloat(base), col)
         let it = d.item(r, base, Weather.typeTemp, Align.right, now); it.tag = "sabit_hava"; L.items.append(it)
         Renderer.drawText(L.bg, "°", f, CGFloat(r), CGFloat(base), col)
     }
     /// "23:41", ortası x
-    private static func time(_ L: inout Renderer.Layout, _ f: UIFont, _ x: CGFloat, _ base: Int, _ col: UIColor) {
+    fileprivate static func time(_ L: inout Renderer.Layout, _ f: UIFont, _ x: CGFloat, _ base: Int, _ col: UIColor) {
         let d = Draw.Digits(f, col), t = Templates.now(), cw = Renderer.advance(f, ":"), x0 = Int(x - (CGFloat(4 * d.w) + cw) / 2)
         L.items.append(d.item(x0, base, DataType.hour, Align.left, t.h, pad2: true))
         L.items.append(d.item(x0 + 2 * d.w + Int(cw), base, DataType.minute, Align.left, t.m, pad2: true))
@@ -240,9 +242,49 @@ extension PackFace {
     }
 }
 
+extension PackFace {
+    // MARK: 458 · Mavi profil
+    static func blueFace() -> Renderer.Layout {
+        let light = Profil.blueStyle == 1, bg = Bitmap(Renderer.W, Renderer.H), c = bg.ctx, paper = light ? white : Draw.rgb(24, 25, 27), ink = light ? Draw.rgb(11, 11, 12) : Draw.rgb(242, 242, 244)
+        let soft = light ? Draw.rgb(98, 101, 108) : Draw.rgb(174, 176, 182), tile = light ? Draw.rgb(236, 238, 242) : Draw.rgb(44, 46, 51), sea = Draw.rgb(35, 116, 225)
+        c.setFillColor(paper.cgColor); c.fillBox(CGRect(x: 0, y: 0, width: 410, height: 502))
+        let top = CGRect(x: 0, y: 0, width: 410, height: 172), q = UIBezierPath(rect: top)
+        if let im = Profil.image(5)?.cgImage { fill(bg, im, top, q) }
+        else {
+            shade(bg, q, [Draw.rgb(58, 111, 216), Draw.rgb(242, 178, 122)], [0, 1], .zero, CGPoint(x: 0, y: 172))
+            Draw.dot(c, 300, 64, 22, 22, UIColor(white: 1, alpha: 0.85))
+            let h = UIBezierPath(); h.move(to: CGPoint(x: 0, y: 172)); for (a, b) in [(0, 150), (110, 84), (190, 140), (290, 90), (410, 150), (410, 172)] as [(CGFloat, CGFloat)] { h.addLine(to: CGPoint(x: a, y: b)) }; h.close()
+            c.setFillColor(Draw.rgb(39, 64, 107).cgColor); c.fillPart(h)
+        }
+        Draw.dot(c, 90, 180, 62, 62, paper)
+        avatar(bg, CGPoint(x: 90, y: 180), 55, Draw.rgb(43, 47, 58), white)
+        var L = Renderer.Layout(bg: bg)
+        let n = fit(Profil.name, 29, .bold, 222, least: 17); Renderer.drawText(bg, n.1, n.0, 164, 211, ink)
+        let sd = Draw.Digits(sys(21, .bold), ink)
+        L.items.append(sd.item(164, 240, DataType.steps, Align.left, 6240)); Renderer.drawText(bg, "adım", sys(21, .regular), CGFloat(164 + 5 * sd.w + 6), 240, soft)
+        box(bg, CGRect(x: 24, y: 262, width: 200, height: 48), 15, sea); time(&L, sys(35, .medium), 124, 298, white)
+        box(bg, CGRect(x: 234, y: 262, width: 152, height: 48), 15, tile)
+        let bf = sys(25, .semibold), pt = sys(25, .regular), gw = Renderer.advance(pt, "pil") + 8, bd = Draw.Digits(bf, ink), pw = Renderer.advance(bf, "%"), bx = 310 - (pw + CGFloat(3 * bd.w) + gw) / 2
+        Renderer.drawText(bg, "%", bf, bx, 295, ink); Renderer.drawText(bg, "pil", pt, bx + pw + CGFloat(3 * bd.w) + 8, 295, soft); L.items.append(bd.item(Int(bx + pw), 295, DataType.battery, Align.left, 84))
+        box(bg, CGRect(x: 24, y: 324, width: 362, height: 146), 24, tile)
+        _ = dateLeft(&L, sys(24, .semibold), 44, 364, ink)
+        weather(&L, sys(21, .regular), 44, 395, soft, "")
+        c.setFillColor(soft.withAlphaComponent(0.35).cgColor); c.fillBox(CGRect(x: 44, y: 412, width: 322, height: 1.5))
+        Draw.dot(c, 80, 441, 14, 14, Draw.rgb(240, 56, 79)); Gallery.symAny(bg, ["heart.fill"], 14, white, cx: 80, cy: 442)
+        Draw.dot(c, 58, 441, 16, 16, tile); Draw.dot(c, 58, 441, 14, 14, sea); Gallery.symAny(bg, ["hand.thumbsup.fill"], 14, white, cx: 58, cy: 440)
+        let hd = Draw.Digits(sys(22, .bold), ink), hx = 104 + 2 * hd.w
+        // üç haneli nabız sola taşmasın: birim üç hanenin sonunda
+        L.items.append(hd.item(104, 449, DataType.heart, Align.left, 72)); Renderer.drawText(bg, "nabız", sys(22, .regular), CGFloat(hx + hd.w + 5), 449, soft)
+        return L
+    }
+}
+
 // MARK: - Ayar sayfaları
 struct ProfilPage: View {
-    let social: Bool
+    enum Face { case card, social, blue }
+    let face: Face
+    private var social: Bool { face == .social }
+    @State private var tone = Profil.blueStyle
     @State private var name = Profil.name
     @State private var user = Profil.user
     @State private var style = Profil.style
@@ -251,7 +293,7 @@ struct ProfilPage: View {
     @State private var slot = 0
     @State private var open = false
     @State private var busy = false
-    init(social: Bool) { self.social = social }
+    init(_ f: Face) { face = f }
     private func row(_ i: Int, _ t: String, _ none: String) -> some View {
         HStack(spacing: 12) {
             Group {
@@ -270,14 +312,16 @@ struct ProfilPage: View {
             Section {
                 row(0, "Profil resmi", "Baş harflerin yazar")
                 if social { ForEach(0..<3, id: \.self) { i in row(i + 2, "\(i + 1). fotoğraf", "Örnek resim durur") } }
+                else if face == .blue { row(5, "Kapak resmi", "Örnek resim durur") }
                 else { row(1, "Üstteki resim", "Kırmızı desen durur") }
-            } header: { Text("Fotoğraflar") } footer: { Text("Profil resmi, Profil kartı ve Sosyal profil kadranlarında aynıdır.") }
+            } header: { Text("Fotoğraflar") } footer: { Text("Profil resmi üç profil kadranında da aynıdır.") }
             Section {
                 HStack { Text("Ad"); TextField("Ali Kıyak", text: $name).multilineTextAlignment(.trailing).submitLabel(.done).onSubmit { keep() } }
                 if social {
                     HStack { Text("Kullanıcı adı"); TextField("ali.kiyak", text: $user).multilineTextAlignment(.trailing).textInputAutocapitalization(.never).autocorrectionDisabled().submitLabel(.done).onSubmit { keep() } }
                     Picker("Görünüm", selection: Binding(get: { style }, set: { style = $0; Profil.style = $0; done() })) { Text("Koyu").tag(0); Text("Açık").tag(1); Text("Renkli saat").tag(2) }
                 }
+                if face == .blue { Picker("Görünüm", selection: Binding(get: { tone }, set: { tone = $0; Profil.blueStyle = $0; done() })) { Text("Koyu").tag(0); Text("Açık").tag(1) } }
             } footer: { Text("Bir şey değişince kadran saate bir kez yüklenir.") }
         }
         .photosPicker(isPresented: $open, selection: $pick, matching: .images)
@@ -317,8 +361,9 @@ struct Pack10Shot: View {
     let name: String
     var body: some View {
         switch name {
-        case "ayar-pakart": ProfilPage(social: false)
-        case "ayar-pasosyal": ProfilPage(social: true)
+        case "ayar-pakart": ProfilPage(.card)
+        case "ayar-pamavi": ProfilPage(.blue)
+        case "ayar-pasosyal": ProfilPage(.social)
         case "ayar-pastres": GraphPage(pulse: false)
         default: GraphPage(pulse: true)
         }
@@ -327,7 +372,7 @@ struct Pack10Shot: View {
 extension FaceCheck {
     static func pack10(_ lines: inout [String], _ one: (String, String, UIImage?, Look1) -> Void) {
         let ud = UserDefaults.standard, c = Calendar.current, day = c.startOfDay(for: Date())
-        for i in 0..<5 { Profil.remove(i) }
+        for i in 0..<6 { Profil.remove(i) }
         HealthLog.save("hHeart", [HeartRec]()); HealthLog.save("hBody", [BodyRec]())
         ud.set("Mamak, Misket", forKey: "xCity"); ud.set(4, forKey: "cTemp")
         for n in PackFace.ten { one(n, "bos", nil, Look1()) }
@@ -337,9 +382,11 @@ extension FaceCheck {
         for n in [PackFace.pulse, PackFace.stress] { one(n, "a", nil, Look1()) }
         HealthLog.save("hHeart", (0..<10).map { i in HeartRec(t: day.addingTimeInterval(Double(i) * 3600), bpm: 104 + i * 7) }); one(PackFace.pulse, "az", nil, Look1())
         PackFace.testNow = nil
-        for (i, n) in ["sehir_anit", "sehir_kale", "sehir_kale_gece", "sehir_anit_gece", "sehir_aksam"].enumerated() { if let u = Bundle.main.url(forResource: n, withExtension: "jpg"), let im = UIImage(contentsOfFile: u.path) { Profil.save(im, i) } }
+        for (i, n) in ["sehir_anit", "sehir_kale", "sehir_kale_gece", "sehir_anit_gece", "sehir_aksam", "sehir_anit"].enumerated() { if let u = Bundle.main.url(forResource: n, withExtension: "jpg"), let im = UIImage(contentsOfFile: u.path) { Profil.save(im, i) } }
         one(PackFace.card, "foto", nil, Look1())
         for s in 0..<3 { Profil.style = s; ud.set(s == 1 ? -12 : 4, forKey: "cTemp"); one(PackFace.social, "foto\(s)", nil, Look1()) }
         Profil.style = 0
+        for s in 0..<2 { Profil.blueStyle = s; ud.set(s == 1 ? -12 : 4, forKey: "cTemp"); one(PackFace.blue, "foto\(s)", nil, Look1()) }
+        Profil.blueStyle = 0
     }
 }
