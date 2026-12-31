@@ -69,10 +69,10 @@ struct ModesPage: View {
             Section {
                 mode("car.fill", .blue, "Araba", "Park yerini kaydeder")
                 mode("briefcase.fill", .orange, "İş", "Vardiya sayacını açar, yeniden basınca kapatır")
-                mode("moon.fill", acc, "Uyku", mute ? "Parlaklık 20, saatte bildirim yok" : "Parlaklık 20")
+                mode("moon.fill", acc, "Uyku", mute ? "Parlaklık 20, bu uygulamanın mesajları susar" : "Parlaklık 20")
                 DatePicker("Uyku bitsin", selection: time(wake) { v in wake = v; SleepMode.wake = v }, displayedComponents: .hourAndMinute)
-                Toggle("Uykuda saate bildirim gelmesin", isOn: $mute).tint(acc).onChange(of: mute) { SleepMode.mute = $0 }
-            } header: { Text("Modlar widget'ı") } footer: { Text("Uyku bitince parlaklık ve bildirimler eski hâline döner. Aramalar uykuda da gelir.") }
+                Toggle("Kadran Atölyesi'nin mesajları gelmesin", isOn: $mute).tint(acc).onChange(of: mute) { SleepMode.mute = $0 }
+            } header: { Text("Modlar widget'ı") } footer: { Text("Uyku bitince parlaklık eski hâline döner. Haber, WhatsApp gibi öbür uygulamaların bildirimleri saate telefondan gelir, bu uygulama onları kesemiyor.") }
             Section {
                 ForEach(ShiftClock.names, id: \.self) { shift($0) }
             } header: { Text("Vardiya saatleri") } footer: { Text(ShiftSync.days.isEmpty ? "Vardiya Takvimi'nde \"⌚ Saate\" düğmesine basarsan vardiya adların buraya gelir." : "İzin gibi çalışmadığın günlerin saatini boş bırak.") }
