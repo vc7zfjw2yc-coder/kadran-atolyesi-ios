@@ -7,6 +7,7 @@ struct PhoneLeftPage: View {
     @State private var on = PhoneLeft.on
     @State private var level = PhoneLeft.level
     @State private var notHome = PhoneLeft.notHome
+    @State private var find = PhoneLeft.find
     @State private var red = PhoneLeft.red
     @State private var sig: Int?
     @State private var sent = false
@@ -18,6 +19,7 @@ struct PhoneLeftPage: View {
             Section {
                 Toggle("Telefon uzaklaşınca saat titresin", isOn: Binding(get: { on }, set: { on = $0; PhoneLeft.on = $0 })).tint(tone)
                 if on {
+                    Picker("Nasıl uyarsın", selection: Binding(get: { find }, set: { find = $0; PhoneLeft.find = $0 })) { Text("Saati bul ekranı").tag(true); Text("Bildirim").tag(false) }
                     Picker("Ne zaman uyarsın", selection: Binding(get: { level }, set: { level = $0; PhoneLeft.level = $0 })) { Text("Erken").tag(0); Text("Normal").tag(1); Text("Geç").tag(2) }
                     Toggle("Evdeyken uyarmasın", isOn: Binding(get: { notHome }, set: { notHome = $0; PhoneLeft.notHome = $0 })).tint(tone)
                 }

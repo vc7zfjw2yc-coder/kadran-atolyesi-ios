@@ -11,6 +11,8 @@ final class PhoneLeft {
     static var on: Bool { get { ud.bool(forKey: "telUnut") } set { ud.set(newValue, forKey: "telUnut"); shared.watch() } }
     /// 0 erken, 1 normal, 2 geç
     static var level: Int { get { ud.object(forKey: "telUnutSev") as? Int ?? 1 } set { ud.set(newValue, forKey: "telUnutSev"); shared.rule = Rule() } }
+    /// Uyarı biçimi. true: saatte "Saatimi bul" ekranı açılır, Dur'a basana dek kalır; false: bildirim (Ali'nin seçimi, 31.12.2026)
+    static var find: Bool { get { ud.object(forKey: "telUnutBul") as? Bool ?? true } set { ud.set(newValue, forKey: "telUnutBul") } }
     static var notHome: Bool { get { ud.bool(forKey: "telUnutEv") } set { ud.set(newValue, forKey: "telUnutEv") } }
     static var last: Date? { get { ud.object(forKey: "telUnutSon") as? Date } set { ud.set(newValue, forKey: "telUnutSon") } }
     /// Bağlantı kopunca kadrandaki bağlantı simgesi gri yerine kırmızı
@@ -83,6 +85,7 @@ final class PhoneLeft {
         if v != nil { last = Date() }
         Model.keepLog("Telefon uzakta uyarısı" + (v.map { " (\($0) dBm)" } ?? " denemesi"))
         // zayıf sinyalde beklemeden tek paket; hat hazır değilse olağan yol
+        if find { m.up.quick(0x1a, 0x71, [0x22]) { ok in if !ok { m.buzzWatch(log: true) } }; return }
         m.up.quick(0x79, 0x71, Uploader.noticeBytes(0x0e, t, b)) { ok in if !ok { m.sendNotice(t, b, quiet: true) } }
     }
 }
