@@ -152,7 +152,7 @@ struct CarPanelPage: View {
     @State private var day = CarDays.date(CarCare.hand) ?? Date()
     @State private var typed = CarCare.hand > 0
     init() {}
-    private func done() { rev += 1; PackFace.changed(PackFace.panel) }
+    private func done() { rev += 1; PackFace.changed(PackFace.panel); CarBoard.push() }
     var body: some View {
         Form {
             Section {
@@ -172,7 +172,7 @@ struct CarPanelPage: View {
             } footer: { if care { Text(CarCare.fromApp ? "Araçlarım'daki bakım hatırlatmasından gelir." : "Araçlarım'ın yeni sürümünde bakım kaydına süre ya da km yazarsan kendiliğinden gelir.") } }
             Section {
                 HStack { Text("Ad"); TextField("Fiorino", text: $name).multilineTextAlignment(.trailing).submitLabel(.done).onSubmit { keep() } }
-            } footer: { Text("Kalan yol, yakıt ve günler Araçlarım'dan gelir. Mavi çubuk saatin pilidir. Bir bilgi değişince kadran bir kez yüklenir.") }
+            } footer: { Text("Kalan yol, yakıt ve günler Araçlarım'dan gelir. Mavi çubuk saatin pilidir. Bir bilgi değişince kadran bir kez yüklenir.\n\nWidget: ana ekrana basılı tut, Düzenle › Araç Takımı Ekle'den Kadran Atölyesi'ni aç, Araç panosu'nu seç. Widget'ta yüklemeye gerek yoktur.") }
         }
         .onChange(of: pick) { p in
             guard let p = p else { return }

@@ -292,5 +292,6 @@ struct ModeWidgets: WidgetBundle {
         ModeWidget()
         ShiftWidget()
         ShiftLive()
+        CarWidget()
     }
 }
