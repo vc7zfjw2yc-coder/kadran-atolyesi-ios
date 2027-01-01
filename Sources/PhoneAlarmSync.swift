@@ -11,7 +11,7 @@ enum PhoneAlarmSync {
     /// Ayar sayfasında görünen son durum
     private(set) static var state: String { get { ud.string(forKey: "telDurum") ?? "" } set { ud.set(newValue, forKey: "telDurum") } }
     private static var working = false, fails = 0
-    static let most = 6, name = "Telefon"
+    static let most = 6, name = "Alarm"
 
     private static var want: [Int] { on ? Array((PhoneAlarm.list ?? []).prefix(most)) : [] }
     private static func key(_ a: [Int]) -> String { a.map(PhoneAlarm.text).joined(separator: ", ") }
@@ -67,10 +67,50 @@ enum PhoneAlarmSync {
     static func resume() { fails = 0; apply() }
 }
 
+/// Alarm sesli çalsın: saatin sesi kapalıyken bile "Saatimi bul" komutu ses çıkarır (1.1.2027'de saatte denendi).
+/// Alarm vakti gelince bu komut gider; ekrandaki "Merhaba, Buradayım" yazısı saatin içindedir, değişmez. Telefon uzaktaysa saatin kendi alarmı titrer
+enum AlarmSound {
+    private static var ud: UserDefaults { .standard }
+    static var on: Bool { get { ud.object(forKey: "telSesli") as? Bool ?? true } set { ud.set(newValue, forKey: "telSesli") } }
+    private static var armed: String { get { ud.string(forKey: "telSesKurulu") ?? "" } set { ud.set(newValue, forKey: "telSesKurulu") } }
+
+    /// Bu dakikada ya da iki dakika içinde çalacak alarm: dakikası ve kalan saniye
+    static func due(_ list: [Int], _ now: Date) -> (minute: Int, left: TimeInterval)? {
+        let c = Calendar.current
+        for m in list {
+            for d in [0, 1] {
+                guard let day = c.date(byAdding: .day, value: d, to: now), let at = c.date(bySettingHour: m / 60, minute: m % 60, second: 0, of: day) else { continue }
+                let left = at.timeIntervalSince(now)
+                if left > -50, left <= 130 { return (m, max(0, left)) }
+            }
+        }
+        return nil
+    }
+    /// Dakikalık kontrol
+    static func tick(_ now: Date = Date()) {
+        guard on, PhoneAlarmSync.on, Model.shared.deviceId != nil, let x = due(PhoneAlarm.list ?? [], now) else { return }
+        let day = Calendar.current.component(.day, from: now.addingTimeInterval(x.left)), k = "\(day)-\(x.minute)"
+        guard armed != k else { return }
+        armed = k
+        DispatchQueue.main.asyncAfter(deadline: .now() + x.left + 2) {
+            // bu arada telefonda kapatıldıysa çalmaz
+            guard on, PhoneAlarmSync.on, (PhoneAlarm.list ?? []).contains(x.minute) else { return }
+            ring(x.minute, 0)
+        }
+    }
+    private static func ring(_ m: Int, _ tries: Int) {
+        Model.shared.buzzWatch(log: true) { ok in
+            if ok { Model.keepLog("Alarm saatte sesli çaldı: " + PhoneAlarm.text(m)); return }
+            if tries < 4 { DispatchQueue.main.asyncAfter(deadline: .now() + 6) { ring(m, tries + 1) } }
+        }
+    }
+}
+
 /// Alarm sayfasının altında: iPhone alarmı da saatte çalsın
 struct PhoneAlarmRows: View {
     let acc: Color
     @State private var on = PhoneAlarmSync.on
+    @State private var loud = AlarmSound.on
     private var note: String {
         if PhoneAlarm.list == nil { return "Önce aşağıdaki kestirmeyi kur, alarm saatleri oradan gelir." }
         if on, !PhoneAlarmSync.state.isEmpty { return PhoneAlarmSync.state + "\nHer gün çalar. Telefonda alarmı kapatınca saatteki de kapanır." }
@@ -78,6 +118,9 @@ struct PhoneAlarmRows: View {
     }
     var body: some View {
         Section { Toggle("iPhone alarmları saatte de çalsın", isOn: Binding(get: { on }, set: { on = $0; PhoneAlarmSync.on = $0 })).tint(acc) } footer: { Text(note) }
+        if on {
+            Section { Toggle("Sesli çalsın", isOn: Binding(get: { loud }, set: { loud = $0; AlarmSound.on = $0 })).tint(acc) } footer: { Text("Saatin sesi kapalı olsa da öter. Saatte \"Merhaba, Buradayım\" yazar, Dur'a basınca susar. Telefon yakında olmalı, uzaktaysa saat yalnız kendi alarmını çalar.") }
+        }
         AlarmSteps()
     }
 }
@@ -97,6 +140,11 @@ extension FaceCheck {
         say("kapandı", [], [3], [own, a(3, 7, 0, true, "Telefon")])
         say("yeniden açıldı", [420], [3], [own, a(3, 7, 0, false, "Telefon")])
         say("saatte silinmiş", [420], [3], [own])
+        do {
+            let c = Calendar.current, d = c.date(bySettingHour: 7, minute: 29, second: 20, of: Date())!, n = c.date(bySettingHour: 23, minute: 59, second: 30, of: Date())!
+            func s(_ l: [Int], _ t: Date) -> String { AlarmSound.due(l, t).map { "\(PhoneAlarm.text($0.minute)) \(Int($0.left)) sn" } ?? "yok" }
+            lines.append("TELSES|\(s([450], d))|uzak \(s([460], d))|geçti \(s([448], d))|az önce \(s([449], d))|gece yarısı \(s([0], n))")
+        }
         say("çoğaldı", [420, 500], [3], [own, a(3, 8, 20, true, "Telefon")])
     }
 }
