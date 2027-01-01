@@ -168,6 +168,20 @@ enum FaceHide {
     }
     /// Geri getirilebilenler
     static var trash: [Int] { gone.subtracting(dead).sorted() }
+    /// Silinenler sayfasındaki sıra; uygulamadan kaldırılmış kadranlar görünmez
+    static var trashFaces: [Gallery.T] {
+        let t = Set(trash)
+        return Gallery.all.filter { t.contains($0.template) && !FaceNumber.removed.contains($0.template) }
+    }
+    /// Seçilenler doğrudan galerideki yerine döner
+    static func restore(_ some: Set<Int>) {
+        let a = some.intersection(trash)
+        keep(gone.subtracting(a))
+        var m = dates
+        for t in a { m["\(t)"] = nil }
+        dates = m
+        list.removeAll { a.contains($0) }
+    }
     static let periods: [(days: Int, name: String)] = [(7, "1 hafta"), (14, "2 hafta"), (30, "1 ay"), (90, "3 ay"), (0, "Hiç silinmesin")]
     /// Kaç gün sonra tamamen silinsin; 0: hiç
     static var days: Int {
