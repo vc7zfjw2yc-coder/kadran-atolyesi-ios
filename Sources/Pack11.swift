@@ -20,6 +20,8 @@ enum CarCare {
     static func split(_ v: UInt64) -> (day: Int, km: Int?) { let k = Int(v >> 16 & 0xfffff); return (Int(v & 0xffff), k == 0 ? nil : k - 500_000) }
     /// Depoda kalan litre; eski Araçlarım göndermez
     static var liters: Int? { pull(); let n = Int(saved >> 36 & 0xff); return n == 0 ? nil : n - 1 }
+    /// Deponun yüzde kaçı dolu
+    static var percent: Int? { pull(); let n = Int(saved >> 44 & 0x7f); return n == 0 ? nil : min(100, n - 1) }
     /// Kalan gün ve kalan km
     static func left(_ now: Date = Date()) -> (days: Int?, km: Int?) {
         pull()
@@ -49,6 +51,26 @@ enum CarCare {
     }
 }
 
+/// Araç panosunun çubuğu: neyi gösterdiği ve rengi
+enum CarBar {
+    private static var ud: UserDefaults { .standard }
+    static let first = "1B8DF0"
+    static var fuel: Bool { get { ud.object(forKey: "panoYakit") as? Bool ?? true } set { ud.set(newValue, forKey: "panoYakit") } }
+    /// Yakıt azalınca çubuk kırmızı olsun (başta kapalı: rengi kullanıcı seçer)
+    static var warn: Bool { get { ud.bool(forKey: "panoKirmizi") } set { ud.set(newValue, forKey: "panoKirmizi") } }
+    static var hex: String { get { ud.string(forKey: "panoRenk") ?? first } set { ud.set(newValue, forKey: "panoRenk") } }
+    static var tone: UIColor {
+        let v = Int(hex.replacingOccurrences(of: "#", with: ""), radix: 16) ?? 0x1B8DF0
+        return Draw.rgb(CGFloat(v >> 16 & 255), CGFloat(v >> 8 & 255), CGFloat(v & 255))
+    }
+    static func light(_ c: UIColor) -> UIColor {
+        var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+        c.getRed(&r, green: &g, blue: &b, alpha: &a)
+        return UIColor(red: r + (1 - r) * 0.38, green: g + (1 - g) * 0.38, blue: b + (1 - b) * 0.38, alpha: 1)
+    }
+    static var key: String { "\(fuel)\(warn)\(hex)" }
+}
+
 enum CarPanel {
     private static var ud: UserDefaults { .standard }
     static var url: URL { FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("arac-resim.png") }
@@ -57,7 +79,7 @@ enum CarPanel {
     static var own: UIImage? { UIImage(contentsOfFile: url.path) }
     static var picture: UIImage? { own ?? Bundle.main.url(forResource: "ali_arac", withExtension: "png").flatMap { UIImage(contentsOfFile: $0.path) } }
     static var key: String {
-        return "\(rev)\(name)" + (CarCare.liters == nil ? "" : "L") + CarCare.key + CarCost.calm() + CarDays.days.map(String.init).joined(separator: ",")
+        return "\(rev)\(name)" + (CarCare.liters == nil ? "" : "L") + (CarCare.percent == nil ? "" : "Y") + CarBar.key + CarCare.key + CarCost.calm() + CarDays.days.map(String.init).joined(separator: ",")
     }
     /// Arabayı arka plandan ayırır (iOS 17). Olmazsa fotoğraf olduğu gibi kalır
     static func save(_ im: UIImage) {
@@ -130,11 +152,20 @@ extension PackFace {
             let vf = fit(v, 21, .bold, 92, least: 15); mid(bg, vf.1, vf.0, x, 342, near || calm ? col : white)
         }
 
-        // saatin pili
-        Gallery.symAny(bg, ["bolt.fill"], 19, sky, cx: 42, cy: 375)
-        let bf = sys(21, .bold), pw = Renderer.advance(bf, "%")
-        Renderer.drawText(bg, "%", bf, 54, 382, white)
-        L.items.append(Draw.Digits(bf, white).item(Int(54 + pw), 382, DataType.battery, Align.left, 84))
+        // çubuk: depoda kalan yakıt; bilinmiyorsa ya da istenirse saatin pili
+        let tankPart: Int? = CarBar.fuel ? CarCare.percent : nil, bf = sys(21, .bold), pw = Renderer.advance(bf, "%")
+        let low = CarBar.warn && (tankPart ?? 100) <= 20, tone = low ? Draw.rgb(255, 75, 75) : CarBar.tone
+        if let n = tankPart {
+            Gallery.symAny(bg, ["fuelpump.fill"], 19, tone, cx: 42, cy: 375)
+            Renderer.drawText(bg, "%\(n)", bf, 58, 382, white)
+            Gallery.symAny(bg, ["bolt.fill"], 18, soft, cx: 120, cy: 63)
+            Renderer.drawText(bg, "%", bf, 132, 70, soft)
+            L.items.append(Draw.Digits(bf, soft).item(Int(132 + pw), 70, DataType.battery, Align.left, 84))
+        } else {
+            Gallery.symAny(bg, ["bolt.fill"], 19, tone, cx: 42, cy: 375)
+            Renderer.drawText(bg, "%", bf, 54, 382, white)
+            L.items.append(Draw.Digits(bf, white).item(Int(54 + pw), 382, DataType.battery, Align.left, 84))
+        }
         func pair(_ a: String, _ b: String, _ base: CGFloat, center: Bool) {
             let f = sys(20, .regular), g = sys(20, .bold), w = Renderer.advance(f, a) + Renderer.advance(g, b), x = center ? 205 - w / 2 : 376 - w
             Renderer.drawText(bg, a, f, x, base, soft); Renderer.drawText(bg, b, g, x + Renderer.advance(f, a), base, white)
@@ -142,20 +173,25 @@ extension PackFace {
         pair("BU AY ", d.map { CarCost.money($0.tl) } ?? "—", 382, center: false)
         pair("BU AY ", d.map { CarCost.money($0.km).replacingOccurrences(of: " ₺", with: "") + " KM" } ?? "—", 470, center: true)
         box(bg, CGRect(x: 28, y: 392, width: 354, height: 48), 17, tile)
-        let frames: [Bitmap] = (0...10).map { k in
-            let b = Bitmap(354, 48), g = b.ctx, end = 6 + 342 * CGFloat(k) / 10
-            guard k > 0 else { return b }
+        func bar(_ part: CGFloat) -> Bitmap {
+            let b = Bitmap(354, 48), g = b.ctx, end = 6 + 342 * part
+            guard part > 0 else { return b }
             g.saveGState(); g.addPath(UIBezierPath(roundedRect: CGRect(x: 6, y: 6, width: 342, height: 36), cornerRadius: 12).cgPath); g.clip()
             for s in [(6, 104), (114, 12), (130, 22), (156, 192)] as [(CGFloat, CGFloat)] where s.0 < end {
                 let r = CGRect(x: s.0, y: 6, width: min(s.1, end - s.0), height: 36)
                 g.saveGState(); g.clip(to: r)
-                Renderer.linear(g, [Draw.rgb(108, 196, 255), Draw.rgb(27, 141, 240)], [0, 1], CGPoint(x: 0, y: 6), CGPoint(x: 0, y: 42)); g.restoreGState()
+                Renderer.linear(g, [CarBar.light(tone), tone], [0, 1], CGPoint(x: 0, y: 6), CGPoint(x: 0, y: 42)); g.restoreGState()
             }
             g.restoreGState()
-            if k < 10 { g.setFillColor(UIColor.white.cgColor); g.fillPart(UIBezierPath(roundedRect: CGRect(x: end - 1, y: 2, width: 4.5, height: 44), cornerRadius: 2)) }
+            if part < 1 { g.setFillColor(UIColor.white.cgColor); g.fillPart(UIBezierPath(roundedRect: CGRect(x: end - 1, y: 2, width: 4.5, height: 44), cornerRadius: 2)) }
             return b
         }
-        L.items.append(Renderer.Item(5, frames, 28, 392, type: Templates.gaugeBattery, sample: 8))
+        if let n = tankPart { bg.draw(bar(CGFloat(min(100, n)) / 100).cgImage, CGRect(x: 28, y: 392, width: 354, height: 48)) }
+        else {
+            var frames: [Bitmap] = []
+            for k in 0...10 { frames.append(bar(CGFloat(k) / 10)) }
+            L.items.append(Renderer.Item(5, frames, 28, 392, type: Templates.gaugeBattery, sample: 8))
+        }
         return L
     }
 }
@@ -166,10 +202,27 @@ struct CarPanelPage: View {
     @State private var busy = false
     @State private var rev = 0
     @State private var care = CarCare.on
+    @State private var fuel = CarBar.fuel
+    @State private var warn = CarBar.warn
+    @State private var tone = CarBar.hex
+    @State private var turn = 0
     @State private var day = CarDays.date(CarCare.hand) ?? Date()
     @State private var typed = CarCare.hand > 0
     init() {}
     private func done() { rev += 1; PackFace.changed(PackFace.panel); CarBoard.push() }
+    @ViewBuilder private var barPart: some View {
+        Section {
+            Picker("Çubuk", selection: Binding(get: { fuel }, set: { fuel = $0; CarBar.fuel = $0; done() })) { Text("Kalan yakıt").tag(true); Text("Saatin şarjı").tag(false) }
+            ColorPicker("Çubuğun rengi", selection: Binding(get: { Color(uiColor: CarBar.tone) }, set: { c in
+                guard let h = AppTint.hex(c), h != tone else { return }
+                tone = h; CarBar.hex = h; turn += 1
+                let t = turn
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1) { if t == turn { done() } }
+            }), supportsOpacity: false)
+            if tone != CarBar.first { Button("İlk renge dön") { tone = CarBar.first; CarBar.hex = tone; done() }.tint(ContentView.violet) }
+            if fuel { Toggle("Yakıt azalınca kırmızı olsun", isOn: Binding(get: { warn }, set: { warn = $0; CarBar.warn = $0; done() })).tint(ContentView.violet) }
+        } footer: { if fuel, CarCare.percent == nil { Text("Araçlarım'ın yeni sürümü gelene kadar saatin şarjını gösterir.") } }
+    }
     var body: some View {
         Form {
             Section {
@@ -187,9 +240,10 @@ struct CarPanelPage: View {
                     }
                 }
             } footer: { if care { Text(CarCare.fromApp ? "Araçlarım'daki bakım hatırlatmasından gelir." : "Araçlarım'ın yeni sürümünde bakım kaydına süre ya da km yazarsan kendiliğinden gelir.") } }
+            barPart
             Section {
                 HStack { Text("Ad"); TextField("Fiorino", text: $name).multilineTextAlignment(.trailing).submitLabel(.done).onSubmit { keep() } }
-            } footer: { Text("Kalan yol, yakıt ve günler Araçlarım'dan gelir. Mavi çubuk saatin pilidir. Yakıt ya da masraf yazınca kadran hemen yüklenir. Sürerken yüklenmez, park edince yeni km ile bir kez yüklenir.\n\nWidget: ana ekrana basılı tut, Düzenle › Araç Takımı Ekle'den Kadran Atölyesi'ni aç, Araç panosu'nu seç. Widget'ta yüklemeye gerek yoktur.") }
+            } footer: { Text("Kalan yol, yakıt ve günler Araçlarım'dan gelir. Yakıt ya da masraf yazınca kadran hemen yüklenir. Sürerken yüklenmez, park edince yeni km ile bir kez yüklenir.\n\nWidget: ana ekrana basılı tut, Düzenle › Araç Takımı Ekle'den Kadran Atölyesi'ni aç, Araç panosu'nu seç. Widget'ta yüklemeye gerek yoktur.") }
         }
         .onChange(of: pick) { p in
             guard let p = p else { return }
@@ -210,13 +264,13 @@ struct CarPanelPage: View {
 
 extension FaceCheck {
     static func pack11(_ lines: inout [String], _ one: (String, String, UIImage?, Look1) -> Void) {
-        CarPanel.clear(); CarDays.days = [0, 0, 0]; CarCost.data = nil; CarCare.saved = 0; CarCare.hand = 0; CarCare.on = true
+        CarPanel.clear(); CarDays.days = [0, 0, 0]; CarCost.data = nil; CarCare.saved = 0; CarCare.hand = 0; CarCare.on = true; CarBar.fuel = true; CarBar.warn = false; CarBar.hex = CarBar.first
         one(PackFace.panel, "bos", nil, Look1())
         let z = Calendar.current.date(from: DateComponents(year: 2020, month: 1, day: 1))!, today = Calendar.current.dateComponents([.day], from: z, to: Date()).day!
         CarDays.days = [today + 220, today + 94, today + 6]
         CarCost.data = .init(tl: 2450, other: 600, km: 1160, kurus: 211, left: 310, fills: 3, day: today)
         CarCare.hand = today + 41; one(PackFace.panel, "a", nil, Look1())
-        CarCare.saved = UInt64(94) << 57 | UInt64(25) << 36 | UInt64(503_260) << 16 | UInt64(today + 300); one(PackFace.panel, "bakimkm", nil, Look1())
+        CarCare.saved = UInt64(94) << 57 | UInt64(25) << 36 | UInt64(76) << 44 | UInt64(503_260) << 16 | UInt64(today + 300); one(PackFace.panel, "bakimkm", nil, Look1())
         lines.append("BAKIM|\(CarCare.split(CarCare.saved))|\(CarCare.show((41, 9000)).text)|\(CarCare.show((41, 740)).text)|\(CarCare.show((nil, 12_345)).text)|\(CarCare.show((nil, -20)).text)|\(CarCare.show((nil, nil)).text)"); CarCare.on = false
         do {
             let t = Date(), ud = UserDefaults.standard; for k in ["yakitGosterilen", "yakitGosterilenAn", "yakitGorulen", "parkAn"] { ud.removeObject(forKey: k) }
@@ -237,8 +291,8 @@ extension FaceCheck {
             FaceSame.drawnCar = copy; let b = look(); FaceSame.drawnCar = nil
             lines.append("YOLDA|aynı=\(a == b)|park edince farklı=\(a != look())")
         }
-        CarCost.data = .init(tl: 2450, other: 600, km: 1160, kurus: 211, left: 310, fills: 3, day: today - 40); one(PackFace.panel, "yeniay", nil, Look1())
-        CarDays.days = [today - 2, today, today + 365]; CarCost.data = .init(tl: 104_857, other: 9000, km: 12_345, kurus: 1234, left: 20, fills: 31, day: today); CarCare.saved = UInt64(94) << 57 | UInt64(3) << 36
+        CarCost.data = .init(tl: 2450, other: 600, km: 1160, kurus: 211, left: 310, fills: 3, day: today - 40); CarBar.hex = "FF9500"; one(PackFace.panel, "yeniay", nil, Look1()); CarBar.hex = CarBar.first
+        CarDays.days = [today - 2, today, today + 365]; CarCost.data = .init(tl: 104_857, other: 9000, km: 12_345, kurus: 1234, left: 20, fills: 31, day: today); CarCare.saved = UInt64(94) << 57 | UInt64(3) << 36 | UInt64(9) << 44; CarBar.warn = true
         one(PackFace.panel, "cok", nil, Look1())
     }
     /// Saat günü hep iki haneli yazar ("01"). Her kadranda günün iki hanesi yanındaki ay ya da gün adına biniyor mu
