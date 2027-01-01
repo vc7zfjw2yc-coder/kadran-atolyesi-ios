@@ -74,7 +74,7 @@ extension PackFace {
         ud.set(try? JSONEncoder().encode(s), forKey: "sadeHava")
         return s
     }
-    static var plainKey: String { let s = sky(); return "\(s.code)\(s.day)\(s.low ?? 0)\(s.top ?? 0)-\(PhoneAlarm.next() ?? -1)" }
+    static var plainKey: String { let s = sky(); return "\(s.code)\(s.day)\(s.low ?? 0)\(s.top ?? 0)" }   // alarm burada yok: değişince kadran yüklenmez, yazısı bir sonraki yüklemede yenilenir (Ali, 1.1.2027)
     private static func skyIcon(_ c: Int, _ day: Bool) -> String {
         switch c {
         case 0: return day ? "sun.max.fill" : "moon.stars.fill"
@@ -285,7 +285,8 @@ struct PhoneAlarmIntent: AppIntent {
         let old: [Int] = more ? PhoneAlarm.list ?? [] : []
         PhoneAlarm.raw = more ? PhoneAlarm.raw + " · " + got : got
         PhoneAlarm.list = Array(Set(old + found)).sorted(); PhoneAlarm.at = Date()
-        PackFace.changed(PackFace.plain)
+        // kadran yüklenmez; yalnız önizleme yenilenir
+        if Gallery.name(Model.shared.d.template) == PackFace.plain { Model.shared.render() }
         // alarmlar tek tek de gelebilir: sonuncusu beklenir, sonra saatin kendi alarmına yazılır
         try? await Task.sleep(nanoseconds: 2_500_000_000)
         PhoneAlarmSync.resume()
@@ -307,7 +308,7 @@ struct AlarmSteps: View {
                 ForEach(steps.indices, id: \.self) { i in HStack(alignment: .top, spacing: 12) { Text("\(i + 1)").fontWeight(.semibold).foregroundColor(ContentView.violet).frame(width: 18); Text(steps[i]) } }
                 Button("Kestirmeler'i aç") { if let u = URL(string: "shortcuts://") { openURL(u) } }.tint(ContentView.violet)
             }.tint(ContentView.violet)
-        } footer: { Text("Bir kez kurulur. Alarmı değiştirip Saat uygulamasından çıkınca kadrandaki ve saatteki alarm yenilenir. Uyku programının alarmı gelmez.") }
+        } footer: { Text("Bir kez kurulur. Alarmı değiştirip Saat uygulamasından çıkınca saatteki alarm yüklemesiz değişir. Kadrandaki alarm yazısı bir sonraki yüklemede yenilenir. Uyku programının alarmı gelmez.") }
     }
 }
 
