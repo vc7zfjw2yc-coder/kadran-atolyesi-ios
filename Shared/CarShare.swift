@@ -11,7 +11,15 @@ struct CarCardState: Hashable {
     /// Depoda kalan litre
     var liters: Int?
     var showCare = true
-    var packed: String { ([left, km, tl, fills, day, test, cover, casco, care].map(String.init) + [careKm.map(String.init) ?? "", showCare ? "1" : "0", liters.map(String.init) ?? "", String(name.prefix(14))]).joined(separator: "|") }
+    var packed: String {
+        let days: [Int] = [left, km, tl, fills, day, test, cover, casco, care]
+        var p: [String] = days.map { String($0) }
+        p.append(careKm == nil ? "" : String(careKm!))
+        p.append(showCare ? "1" : "0")
+        p.append(liters == nil ? "" : String(liters!))
+        p.append(String(name.prefix(14)))
+        return p.joined(separator: "|")
+    }
     init() {}
     init?(packed s: String) {
         let p = s.components(separatedBy: "|")
@@ -53,8 +61,9 @@ struct CarCardState: Hashable {
         return Spot(title: "Yakıt", icon: "fuelpump.fill", text: "\(l) L", near: l == 0 || (left > 0 && left <= 30))
     }
     func spots(_ now: Date) -> [Spot] {
-        [Self.spot("Muayene", "checkmark.shield.fill", Self.away(test, now)), Self.spot("Sigorta", "doc.text.fill", Self.away(cover, now)), third(now),
-         tank]
+        let a = Self.spot("Muayene", "checkmark.shield.fill", Self.away(test, now))
+        let b = Self.spot("Sigorta", "doc.text.fill", Self.away(cover, now))
+        return [a, b, third(now), tank]
     }
     static let sample: CarCardState = {
         let t = (Calendar.current.dateComponents([.day], from: date(1)!, to: Date()).day ?? 0) + 1
