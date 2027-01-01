@@ -286,6 +286,9 @@ struct PhoneAlarmIntent: AppIntent {
         PhoneAlarm.raw = more ? PhoneAlarm.raw + " · " + got : got
         PhoneAlarm.list = Array(Set(old + found)).sorted(); PhoneAlarm.at = Date()
         PackFace.changed(PackFace.plain)
+        // alarmlar tek tek de gelebilir: sonuncusu beklenir, sonra saatin kendi alarmına yazılır
+        try? await Task.sleep(nanoseconds: 2_500_000_000)
+        PhoneAlarmSync.resume()
         return .result()
     }
 }
@@ -304,7 +307,7 @@ struct AlarmSteps: View {
                 ForEach(steps.indices, id: \.self) { i in HStack(alignment: .top, spacing: 12) { Text("\(i + 1)").fontWeight(.semibold).foregroundColor(ContentView.violet).frame(width: 18); Text(steps[i]) } }
                 Button("Kestirmeler'i aç") { if let u = URL(string: "shortcuts://") { openURL(u) } }.tint(ContentView.violet)
             }.tint(ContentView.violet)
-        } footer: { Text("Bir kez kurulur. Alarmı değiştirip Saat uygulamasından çıkınca kadran yenilenir. Uyku programının alarmı gelmez.") }
+        } footer: { Text("Bir kez kurulur. Alarmı değiştirip Saat uygulamasından çıkınca kadrandaki ve saatteki alarm yenilenir. Uyku programının alarmı gelmez.") }
     }
 }
 

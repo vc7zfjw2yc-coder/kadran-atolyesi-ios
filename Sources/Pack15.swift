@@ -155,6 +155,7 @@ enum GlassWx {
 
 extension FaceCheck {
     static func pack15(_ lines: inout [String], _ one: (String, String, UIImage?, Look1) -> Void) {
+        phoneAlarms(&lines)
         let ud = UserDefaults.standard, h = Calendar.current.component(.hour, from: Date()), dow = Templates.now().dow
         func set(_ code: Int, _ temp: Int, _ codes: [Int], _ temps: [Int]) {
             ud.set(code, forKey: "cCode"); ud.set(temp, forKey: "cTemp"); ud.set(codes, forKey: "hCodes"); ud.set(temps, forKey: "hTemp"); ud.set(h, forKey: "hStart")

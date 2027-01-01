@@ -393,6 +393,7 @@ enum Coach {
     static func resume() {
         if !Timers.running.isEmpty { CoachTracker.shared.ensure() }
         DispatchQueue.main.asyncAfter(deadline: .now() + 6) { TimerAlarm.resume() }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 14) { PhoneAlarmSync.resume() }
         guard active else { return }
         if ud.bool(forKey: "coachLoading") || plan == nil { ud.set(false, forKey: "coachLoading"); release(); return }
         CoachTracker.shared.start(plan?.kind ?? .pomodoro, route: ud.object(forKey: "runRoute") as? Bool ?? true)

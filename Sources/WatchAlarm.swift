@@ -185,6 +185,7 @@ struct WatchAlarmPage: View {
                 } footer: { Text("Alarm saatin içinde durur, telefon uzaktayken de çalar. Buradan silinemiyor: kapat ya da saatini değiştir, silmek için saatin Alarm uygulamasını kullan.") }
                 .disabled(wait)
             }
+            PhoneAlarmRows(acc: acc)
             Section { Button("Saatten yeniden oku") { read() }.disabled(wait) } footer: { if !note.isEmpty { Text(note).foregroundColor(.orange) } }
         }
         .sheet(item: $edit) { a in AlarmEdit(a: a) { save($0) } }
