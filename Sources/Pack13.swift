@@ -297,7 +297,7 @@ struct CarScenePage: View {
             } footer: { if CarScene.twoTime(face), when == 0 { Text("Güneş batınca gece, doğunca gündüz resmi gelir. Her geçişte kadran bir kez yüklenir.") } }
             if CarScene.scenic(face) { photo }
             Section { NavigationLink("Araba resmi, bakım ve çubuk rengi") { CarPanelPage().navigationTitle("Araba").navigationBarTitleDisplayMode(.inline) } }
-            footer: { Text("Bu ayarlar bütün araba kadranlarında aynıdır. Sürerken yüklenmez, park edince yeni km ile bir kez yüklenir.\n\nFotoğraflar: Tony Webster, PattayaPatrol, Enoch Leung (CC BY, CC BY-SA), Andykatib, Patrick Tomasso (CC0).") }
+            footer: { Text("Bu ayarlar bütün araba kadranlarında aynıdır. Sürerken yüklenmez, park edince yeni km ile bir kez yüklenir.\n\nFotoğraflar: Tony Webster, PattayaPatrol, Enoch Leung (CC BY, CC BY-SA), Andykatib, Patrick Tomasso (CC0). Uçak motoru: Ged Carroll (CC BY 2.0).") }
         }
         .onChange(of: pick) { p in
             guard let p = p else { return }

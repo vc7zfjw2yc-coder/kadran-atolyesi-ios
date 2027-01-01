@@ -231,6 +231,23 @@ enum PhoneAlarm {
     private static var ud: UserDefaults { .standard }
     /// Günün dakikaları; nil: hiç kurulmadı
     static var list: [Int]? { get { ud.array(forKey: "telAlarm") as? [Int] } set { ud.set(newValue, forKey: "telAlarm") } }
+    /// Alarmların adları: dakika ve ad. Kestirmede "Alarm isimleri" alanı doldurulduysa gelir
+    static var names: [Int: String] {
+        get { var o: [Int: String] = [:]; for (k, v) in ud.dictionary(forKey: "telAlarmAd") as? [String: String] ?? [:] { if let m = Int(k) { o[m] = v } }; return o }
+        set { var o: [String: String] = [:]; for (k, v) in newValue { o[String(k)] = v }; ud.set(o, forKey: "telAlarmAd") }
+    }
+    /// Saat, dakika ve ad listeleri sırayla eşlenir; sayıları tutmazsa ad yazılmaz. Adı boş olan "Alarm" kalır
+    static func named(_ hours: String, _ minutes: String, _ names: String) -> [Int: String] {
+        func nums(_ s: String) -> [Int] { s.components(separatedBy: CharacterSet.decimalDigits.inverted).compactMap { Int($0) } }
+        let h = nums(hours), m = nums(minutes), n = h.count == 1 ? [names] : names.components(separatedBy: .newlines)
+        guard h.count == m.count, h.count == n.count else { return [:] }
+        var o: [Int: String] = [:]
+        for i in h.indices where h[i] < 24 && m[i] < 60 {
+            let s = n[i].trimmingCharacters(in: .whitespacesAndNewlines)
+            if !s.isEmpty { o[h[i] * 60 + m[i]] = String(s.prefix(24)) }
+        }
+        return o
+    }
     static var at: Date? { get { ud.object(forKey: "telAlarmAn") as? Date } set { ud.set(newValue, forKey: "telAlarmAn") } }
     /// Kestirmeler'den gelen yazı (ayar sayfasında görünür)
     static var raw: String { get { ud.string(forKey: "telAlarmYazi") ?? "" } set { ud.set(String(newValue.prefix(300)), forKey: "telAlarmYazi") } }
@@ -277,12 +294,15 @@ struct PhoneAlarmIntent: AppIntent {
     static var openAppWhenRun = false
     @Parameter(title: "Alarm saatleri") var times: String?
     @Parameter(title: "Alarm dakikaları") var minutes: String?
+    @Parameter(title: "Alarm isimleri") var labels: String?
     @MainActor func perform() async throws -> some IntentResult {
         // Kestirmeler birden çok alarmı tek tek de yollayabilir: peş peşe gelenler birleşir
         let more = PhoneAlarm.at.map { Date().timeIntervalSince($0) < 8 } ?? false, part = (minutes ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
         let got = part.isEmpty ? times ?? "" : (times ?? "") + " | " + part
         let found: [Int] = part.isEmpty ? PhoneAlarm.parse(got) : PhoneAlarm.pair(times ?? "", part)
         let old: [Int] = more ? PhoneAlarm.list ?? [] : []
+        let names = PhoneAlarm.named(times ?? "", part, labels ?? "")
+        PhoneAlarm.names = more ? PhoneAlarm.names.merging(names) { $1 } : names
         PhoneAlarm.raw = more ? PhoneAlarm.raw + " · " + got : got
         PhoneAlarm.list = Array(Set(old + found)).sorted(); PhoneAlarm.at = Date()
         // kadran yüklenmez; yalnız önizleme yenilenir
@@ -298,7 +318,8 @@ struct AlarmSteps: View {
     private let steps = ["Kestirmeler'de altta Otomasyon, sonra +, Uygulama. Saat'i seç, Kapatıldı ve Hemen Çalıştır'ı işaretle, Açıldı'yı kaldır. Boş otomasyon oluştur.",
                          "Bul: Alarmlar eylemini ekle, Filtre Ekle'den Etkin olanları seç.",
                          "Alarmı kadrana yaz eylemini ekle. Alarm saatleri'ne Alarmlar'ı koy, üstüne basıp Saat'i seç.",
-                         "Alarm dakikaları'na da Alarmlar'ı koy, üstüne basıp Dakika'yı seç."]
+                         "Alarm dakikaları'na da Alarmlar'ı koy, üstüne basıp Dakika'yı seç.",
+                         "Alarmın adı da gelsin istersen Alarm isimleri'ne Alarmlar'ı koy, üstüne basıp Etiket'i (ya da Ad'ı) seç."]
     private static func hm(_ d: Date) -> String { let f = DateFormatter(); f.dateFormat = "HH:mm"; return f.string(from: d) }
     var body: some View {
         Section {
@@ -340,6 +361,13 @@ struct LockSteps: View {
 }
 
 extension FaceCheck {
+    static func adlar(_ lines: inout [String]) {
+        func s(_ d: [Int: String]) -> String { d.sorted { $0.key < $1.key }.map { PhoneAlarm.text($0.key) + "=" + $0.value }.joined(separator: ", ") }
+        lines.append("AD|\(s(PhoneAlarm.named("7\n8\n17", "59\n0\n59", "İş\n\nİlaç saati")))|tek \(s(PhoneAlarm.named("7", "50", "Sabah")))|eksik [\(s(PhoneAlarm.named("7\n8", "59\n1", "İş")))]|yok [\(s(PhoneAlarm.named("7", "59", "")))]")
+        var x = WatchAlarm(); x.number = 3; x.hour = 7; x.minute = 51; x.on = true
+        let p = PhoneAlarmSync.plan([471, 480], [3], [x], [471: "Sabah", 480: "İş"])
+        lines.append("ADYAZ|yaz \(p.write.map { "\($0.number)=\($0.name)" })|ekle \(p.add.map { $0.name })")
+    }
     static func pack12(_ lines: inout [String], _ one: (String, String, UIImage?, Look1) -> Void) {
         let ud = UserDefaults.standard
         for i in 0..<9 { Profil.remove(i) }
@@ -351,6 +379,7 @@ extension FaceCheck {
         ud.set(2, forKey: "cCode"); ud.set((0..<7).map { [2, 7, -2, $0] }, forKey: "xFc")
         for (i, n) in [(0, "sehir_anit"), (6, "sehir_kale"), (7, "sehir_aksam"), (8, "sehir_anit")] { if let u = Bundle.main.url(forResource: n, withExtension: "jpg"), let im = UIImage(contentsOfFile: u.path) { Profil.save(im, i) } }
         lines.append("CIFT|\(PhoneAlarm.pair("7\n8\n17", "59\n0\n59").map(PhoneAlarm.text))|\(PhoneAlarm.pair("7", "59").map(PhoneAlarm.text))|\(PhoneAlarm.pair("7\n8", "59"))")
+        adlar(&lines)
         ud.set(Date(), forKey: "xAt"); one(PackFace.plain, "saat", nil, Look1())
         ud.set("Yenimahalle", forKey: "xCity"); ud.set(-12, forKey: "cTemp")
         for n in PackFace.twelve { one(n, "foto", nil, Look1()) }

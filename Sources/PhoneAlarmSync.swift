@@ -34,21 +34,30 @@ enum PhoneAlarmSync {
         DispatchQueue.main.asyncAfter(deadline: .now() + 155) { apply() }
     }
     private static var want: [Int] { backup(base, loud: AlarmSound.on, quiet: quiet) }
-    private static func key(_ a: [Int]) -> String { a.map(PhoneAlarm.text).joined(separator: ", ") }
+    private static func key(_ a: [Int], _ n: [Int: String] = [:]) -> String { a.map { PhoneAlarm.text($0) + (n[$0].map { " " + $0 } ?? "") }.joined(separator: ", ") }
+    /// Saate yazılan dakikanın adı: yedek 1 dakika ileri olduğu için adı bir önceki dakikanınkidir
+    private static var titles: [Int: String] {
+        let n = PhoneAlarm.names, loud = AlarmSound.on
+        guard !n.isEmpty else { return [:] }
+        var o: [Int: String] = [:]
+        for m in base { o[loud ? (m + 1) % 1440 : m] = n[m] ?? name }
+        return o
+    }
 
     /// Yapılacaklar: eldeki yerler yeni saatlere verilir, artanı kapatılır, yetmeyen eklenir.
     /// Kullanıcının saatte aynı dakikaya kurduğu açık alarm varsa ikincisi yazılmaz
-    static func plan(_ want: [Int], _ have: [Int], _ now: [WatchAlarm]) -> (write: [WatchAlarm], add: [WatchAlarm], keep: [Int]) {
+    static func plan(_ want: [Int], _ have: [Int], _ now: [WatchAlarm], _ names: [Int: String] = [:]) -> (write: [WatchAlarm], add: [WatchAlarm], keep: [Int]) {
         let mine = now.filter { have.contains($0.number) }
         let others = Set(now.filter { a in a.on && a.days == 0x7f && !have.contains(a.number) }.map { $0.hour * 60 + $0.minute })
         var left = want.filter { !others.contains($0) }, free: [WatchAlarm] = [], write: [WatchAlarm] = []
         for a in mine {
             if let i = left.firstIndex(of: a.hour * 60 + a.minute) {
                 left.remove(at: i)
-                if !a.on { var b = a; b.on = true; write.append(b) }
+                let n = names[a.hour * 60 + a.minute] ?? a.name
+                if !a.on || a.name != n { var b = a; b.on = true; b.name = n; write.append(b) }
             } else { free.append(a) }
         }
-        func made(_ m: Int) -> WatchAlarm { var a = WatchAlarm(); a.name = name; a.hour = m / 60; a.minute = m % 60; a.on = true; return a }
+        func made(_ m: Int) -> WatchAlarm { var a = WatchAlarm(); a.name = names[m] ?? name; a.hour = m / 60; a.minute = m % 60; a.on = true; return a }
         for a in free {
             if let m = left.first { left.removeFirst(); var b = made(m); b.number = a.number; write.append(b) }
             else if a.on { var b = a; b.on = false; write.append(b) }
@@ -57,14 +66,14 @@ enum PhoneAlarmSync {
     }
 
     static func apply() {
-        let w = want, k = key(w), shown = key(base), hush = quiet != nil
+        let w = want, tt = titles, k = key(w, tt), shown = key(base, PhoneAlarm.names), hush = quiet != nil
         guard !working, k != sent, Model.shared.deviceId != nil else { return }
         working = true
         let have = slots
         var used = have, good = true
         WatchAlarms.talk({ t in
             guard let now = WatchAlarms.list(t) else { good = false; return }
-            let p = plan(w, have, now)
+            let p = plan(w, have, now, tt)
             used = p.keep
             for a in p.write where !WatchAlarms.write(t, a) { good = false }
             for a in p.add { if let b = WatchAlarms.add(t, a) { used.append(b.number) } else { good = false } }
@@ -76,7 +85,7 @@ enum PhoneAlarmSync {
                 state = shown.isEmpty ? "" : "Saatte kurulu: " + shown
                 if hush { Model.keepLog("Sesli çaldı, saatin yedek alarmı bugün için kapatıldı") }
                 else { Model.keepLog(w.isEmpty ? "iPhone alarmları saatte kapatıldı" : "iPhone alarmları saate kuruldu: " + shown) }
-                if key(want) != k { apply() }   // bu sırada değişti
+                if key(want, titles) != k { apply() }   // bu sırada değişti
             } else {
                 fails += 1
                 state = "Henüz saate yazılamadı, yeniden denenecek."
