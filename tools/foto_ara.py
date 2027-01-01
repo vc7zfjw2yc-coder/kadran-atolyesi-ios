@@ -3,10 +3,9 @@ UA={"User-Agent":"KadranAtolyesi/1.0 (github actions; vc7zfjw2yc-coder)"}
 get=lambda u: urllib.request.urlopen(urllib.request.Request(u,headers=UA),timeout=60).read()
 api=lambda **k: json.loads(get("https://commons.wikimedia.org/w/api.php?"+urllib.parse.urlencode(dict(format="json",action="query",**k))))
 os.makedirs("aday",exist_ok=True); o=[]; seen=set()
-for q,n0 in (("single cumulus cloud blue sky",25),("isolated white cloud clear blue sky",20),("cumulus humilis cloud",15)):
-    try: r=api(generator="search",gsrsearch=q+" filetype:bitmap",gsrnamespace=6,gsrlimit=n0,prop="imageinfo",iiprop="url|size|extmetadata",iiurlwidth=900)
+for q,n0 in (("Category:Cumulus humilis clouds",50),("Category:Cumulus mediocris clouds",50),("Category:Cumulus clouds",50),("Category:Single clouds",50)):
+    try: r=api(generator="categorymembers",gcmtitle=q,gcmtype="file",gcmlimit=n0,prop="imageinfo",iiprop="url|size|extmetadata",iiurlwidth=900)
     except Exception as e: print(q,e); continue
-    time.sleep(2)
     for p in r.get("query",{}).get("pages",{}).values():
         t=p["title"]; i=p["imageinfo"][0]; m=i["extmetadata"]
         if t in seen: continue
