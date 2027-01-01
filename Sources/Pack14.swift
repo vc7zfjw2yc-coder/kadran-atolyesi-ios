@@ -122,13 +122,13 @@ extension PackFace {
 
     // MARK: Dönen rakam: rakam halkası gün boyu döner, çizginin altındaki rakam saattir
     static func turningFace() -> Renderer.Layout {
-        let cx: CGFloat = 205, cy: CGFloat = 236, side = 304
+        let cx: CGFloat = 205, cy: CGFloat = 236, side = 272
         let bg = sky([CGRect(x: 40, y: 60, width: 330, height: 420)])
         var L = Renderer.Layout(bg: bg)
-        time(&L, 52, .medium, 254)
+        time(&L, 46, .medium, 252)
         day(&L, 22, 462, false)
         // halka: saat yönünde döndüğü için rakamlar ters sırada dizilir
-        let b = Bitmap(side, side), c = b.ctx, o = CGFloat(side) / 2, f = sys(50, .semibold)
+        let b = Bitmap(side, side), c = b.ctx, o = CGFloat(side) / 2, f = sys(45, .semibold)
         for k in 0..<12 {
             let a: CGFloat = -CGFloat(k) * CGFloat.pi / 6
             c.saveGState(); c.translateBy(x: o, y: o); c.rotate(by: a)
@@ -140,7 +140,7 @@ extension PackFace {
         }
         spin(&L, b, side / 2, side / 2, Int(cx), Int(cy), DataType.handHour)
         // sabit çizgi
-        box(bg, CGRect(x: cx - 2, y: 34, width: 4, height: 38), 2, amber)
+        box(bg, CGRect(x: cx - 2, y: 50, width: 4, height: 38), 2, amber)
         return L
     }
 }
