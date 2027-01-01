@@ -145,21 +145,34 @@ enum YakitKopru {
         _ = nSet(token[0], a); _ = nSet(token[1], b)
     }
 }
+/// Kadrana çizilen araç bilgisi
+struct CarSnap: Codable {
+    var data: YakitKopru.Data?, care: UInt64
+    static func take() -> CarSnap { CarCare.pull(); return CarSnap(data: CarCost.data, care: CarCare.saved) }
+    /// Saatteki kadranın bilgisi
+    static var onFace: CarSnap? {
+        get { UserDefaults.standard.data(forKey: "aracKadranda").flatMap { try? JSONDecoder().decode(CarSnap.self, from: $0) } }
+        set { UserDefaults.standard.set(newValue.flatMap { try? JSONEncoder().encode($0) }, forKey: "aracKadranda") }
+    }
+}
 enum CarCost {
     private static var ud: UserDefaults { .standard }
     static var data: YakitKopru.Data? { get { ud.data(forKey: "carCost").flatMap { try? JSONDecoder().decode(YakitKopru.Data.self, from: $0) } } set { ud.set(try? JSONEncoder().encode(newValue), forKey: "carCost") } }
     /// Ay değiştiyse aylık rakamlar sıfırdan başlar; kalan yol ve km başına ücret aya bağlı değildir, kalır.
     /// (Araçlarım yeni ayda ilk kayda kadar bilgi göndermez)
     static var now: YakitKopru.Data? {
-        guard let d = data, let at = CarDays.date(d.day) else { return nil }
+        guard let d = FaceSame.drawnCar?.data ?? data, let at = CarDays.date(d.day) else { return nil }
         if Calendar.current.isDate(at, equalTo: Date(), toGranularity: .month) { return d }
         return YakitKopru.Data(tl: 0, other: 0, km: 0, kurus: d.kurus, left: d.left, fills: 0, day: d.day)
     }
     /// Kadranın yenilenmesi için: yakıt ya da masraf eklenince hemen, yalnız km değiştiyse park edince bir kez.
     /// Yolda km her dakika değişir, kadran o sırada yüklenmez. Park haberi gelmezse km 15 dakika aynı kalınca yenilenir
+    private static func raw(_ d: YakitKopru.Data) -> String { "\(d.tl)-\(d.other)-\(d.fills)-\(d.km)-\(d.left)-\(d.kurus)" }
+    /// Bekleyen km yok: kadran yeni bilgiyle çizilebilir
+    static var settled: Bool { now.map { raw($0) == calm() } ?? true }
     static func calm(_ at: Date = Date()) -> String {
         guard let d = now else { return "" }
-        let money = "\(d.tl)-\(d.other)-\(d.fills)", all = money + "-\(d.km)-\(d.left)-\(d.kurus)", old = ud.string(forKey: "yakitGosterilen") ?? ""
+        let money = "\(d.tl)-\(d.other)-\(d.fills)", all = raw(d), old = ud.string(forKey: "yakitGosterilen") ?? ""
         if old == all { return old }
         if ud.string(forKey: "yakitGorulen") != all { ud.set(all, forKey: "yakitGorulen"); ud.set(at, forKey: "yakitGorulenAn") }
         if old.hasPrefix(money + "-") {
