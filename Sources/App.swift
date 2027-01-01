@@ -14,7 +14,7 @@ struct KadranApp: App {
         if ProcessInfo.processInfo.arguments.contains("-faceCheck") { FaceCheck.run(); exit(0) }
         BackgroundSync.shared.register()
         KrWeather.start()   // hava yenilenince yuvarlak Kr saate de gönderilir
-        DispatchQueue.main.async { TimerCard.setUp(); WayCard.setUp(); Modes.setUp(); CarDays.listen(); CarCost.listen(); CarBoard.listen(); TripCard.listen(); FaceHide.sweep(); HomeWay.setUp(); WaterHook.add = { Water.add($0) }; Water.push(); MonthSum.keep() }   // kilit ekranı kartı ve widget
+        DispatchQueue.main.async { TimerCard.setUp(); WayCard.setUp(); Modes.setUp(); CarDays.listen(); CarCost.listen(); CarBoard.listen(); TripCard.listen(); PcSaat.shared.start(); FaceHide.sweep(); HomeWay.setUp(); WaterHook.add = { Water.add($0) }; Water.push(); MonthSum.keep() }   // kilit ekranı kartı ve widget
         AlertActions.setUp()   // bildirimdeki "Saatteki uyarıyı kapat"
         Gallery.EarthPhoto.fetch()   // İnfograf kadranlarındaki gerçek dünya fotoğrafı
         // iOS konum değişince uygulamayı arka planda yeniden başlatırsa ekran açılmaz; konum takibini yeniden kurmak için modeli hemen oluştur
@@ -240,7 +240,7 @@ final class Model: ObservableObject {
         // kalıcı bağlantı: saatte bağlantı simgesi dolu kalır; bağlantı her kurulduğunda (arka planda da) eskiyse güncelle
         up.onLinked = { [weak self] in self?.linked() }
         up.onLinkUp = { UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: ["kopma"]) }
-        up.onBattery = { [weak self] v in BatteryLog.add(v); ChargeClock.seen(v); self?.battery = v; self?.shareBattery(v); self?.watchBatteryCheck(v); self?.watchChargeCheck(v); self?.watchHealthCheck(); BatteryForecast.check(); StripAlert.tick() }
+        up.onBattery = { [weak self] v in BatteryLog.add(v); ChargeClock.seen(v); self?.battery = v; self?.shareBattery(v); self?.watchBatteryCheck(v); self?.watchChargeCheck(v); self?.watchHealthCheck(); BatteryForecast.check(); PcSaat.shared.changed(); StripAlert.tick() }
         up.onHealth = { [weak self] a, b in HealthLog.merge(a, b); self?.objectWillChange.send() }
         // bağlantı koptu uyarısı: 1 dakika içinde geri bağlanmazsa telefona bildirim
         up.onDisconnect = {
@@ -1004,6 +1004,7 @@ final class Model: ObservableObject {
             let L0: Renderer.Layout? = file == nil ? Renderer.layout(s, photo: ph) : nil
             FaceSame.sunMin = nil; FaceSame.drawnCar = nil
             let mark = L0.map { FaceSame.mark($0) }
+            let shot: UIImage? = L0.map { UIImage(cgImage: Renderer.compose($0).cgImage) }
             let stamped = L0.map { WxStamp.isStamped($0) } ?? false
             let live = L0.map { LiveText.state($0) } ?? LiveText.State()
             HideTimer.slim = 0   // küçültme yalnız bu gönderim içindi
@@ -1028,6 +1029,7 @@ final class Model: ObservableObject {
                     // bu kadranda canlı cevapsıza yer yoksa eski yönteme dön
                     if file == nil, !live.missed, LiveText.missedOK(s) { UserDefaults.standard.set(s.template, forKey: "missedNoRoom") }
                 }
+                if ok { PcSaat.face(shot) }
                 if ok { FaceSame.saved(mark, sun: sun); if file == nil { NewFaceTick.sent(); CarSnap.onFace = carNow } }
                 if ok { WxStamp.onFace = stamped; WxStamp.faceStart = stamped ? wxStart : nil; UserDefaults.standard.set(wxSlot, forKey: "faceWxSlot") }
                 if ok { FaceLine.onFace = line; UserDefaults.standard.set(lm, forKey: "lmOnFace")
@@ -1387,6 +1389,10 @@ struct ContentView: View {
                     row("figure.walk", Color(red: 0.16, green: 0.66, blue: 0.53), PackFace.walk, WalkTrack.shared.on ? "Yürüyüş sürüyor" : TripCard.walk.map { "Son: " + $0.kmText + " km" } ?? "Yolunu saate çizer") { showWalk = true }
                     line
                     row("cart.fill", .green, "Market ve faturalar", Money.bills.map { "Bu ay \(Money.tl($0.monthTotal))" } ?? "") { showMoney = true }
+                    if PcSaat.shared.linked {
+                        line
+                        row("desktopcomputer", Color(red: 0.25, green: 0.52, blue: 0.96), "PC saat panosu", "Bağlı") { PcSaat.shared.manage() }
+                    }
                 }
                 .sheet(isPresented: $showWay) { WayPage(m: m) }
                 .sheet(isPresented: $showWalk) { PackSheet(name: PackFace.walk, m: m) }
@@ -1480,6 +1486,7 @@ struct ContentView: View {
                 if let p = FacePack.read(url) { tab = 0; DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { pack = p } } else { m.status = "Bu kadran dosyası okunamadı."; m.statusColor = .red }
                 return
             }
+            if PcSaat.shared.open(url) { return }
             if let msg = ShiftSync.handle(url) {
                 m.status = msg; m.statusColor = .green
                 m.d.showShift = true; m.render(); m.send()
