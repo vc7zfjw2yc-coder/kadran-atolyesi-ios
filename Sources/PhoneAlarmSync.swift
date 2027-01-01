@@ -41,6 +41,8 @@ enum PhoneAlarmSync {
         DispatchQueue.main.asyncAfter(deadline: .now() + 155) { apply() }
     }
     private static var want: [Int] { backup(base, loud: AlarmSound.on, quiet: quiet) }
+    /// Saatte görünecek ad: "İlaç vakti", alarmın adı ya da "Alarm"
+    static func title(_ m: Int, _ n: [Int: String]? = nil) -> String { let t = (n ?? labels)[m] ?? name; return t == MedAlarm.name ? "İlaç vakti" : t }
     private static func key(_ a: [Int], _ n: [Int: String] = [:]) -> String { a.map { PhoneAlarm.text($0) + (n[$0].map { " " + $0 } ?? "") }.joined(separator: ", ") }
     /// Saate yazılan dakikanın adı: yedek 1 dakika ileri olduğu için adı bir önceki dakikanınkidir
     private static var titles: [Int: String] {
@@ -125,6 +127,8 @@ enum AlarmSound {
         }
         return nil
     }
+    /// Adın gönderileceği an: 10 saniye kala. 7 saniyeden az kaldıysa gitmez, sesin önüne geçmesin
+    static func before(_ left: TimeInterval) -> TimeInterval? { left >= 7 ? max(0, left - 10) : nil }
     /// Dakikalık kontrol
     static func tick(_ now: Date = Date()) {
         guard Model.shared.deviceId != nil else { return }
@@ -133,6 +137,14 @@ enum AlarmSound {
         let at = now.addingTimeInterval(x.left), k = "\(Calendar.current.component(.day, from: at))-\(x.minute)"
         guard done != k, waiting != k else { return }
         waiting = k
+        // saat tek ekran gösterir: bildirim açılınca ses kesiliyor (1.1.2027'de saatte denendi). Ad bu yüzden sesten önce çıkar, ses başlayana kadar kendisi kapanır
+        if let wait = before(x.left) {
+            DispatchQueue.main.asyncAfter(deadline: .now() + wait) {
+                guard on, waiting == k, PhoneAlarmSync.base.contains(x.minute), abs(at.timeIntervalSinceNow) < 14 else { return }
+                let t = PhoneAlarmSync.title(x.minute)
+                Task { @MainActor in _ = await Model.shared.sendIconNotice(.takvim, t, "Saat " + PhoneAlarm.text(x.minute)) }
+            }
+        }
         DispatchQueue.main.asyncAfter(deadline: .now() + x.left + 0.5) {
             // bu arada telefonda kapatıldıysa ya da iPhone uygulamayı durdurup geciktirdiyse çalmaz
             guard on, PhoneAlarmSync.base.contains(x.minute), Date().timeIntervalSince(at) < 50 else { waiting = ""; return }
@@ -207,7 +219,7 @@ struct PhoneAlarmRows: View {
         Section { Toggle("iPhone alarmları saatte de çalsın", isOn: Binding(get: { on }, set: { on = $0; PhoneAlarmSync.on = $0 })).tint(acc) } footer: { Text(note) }
         Section { Toggle("İlaç vakti saatte çalsın", isOn: Binding(get: { med }, set: { med = $0; MedAlarm.on = $0 })).tint(acc) } footer: { Text(MedAlarm.note) }
         if on || med {
-            Section { Toggle("Sesli çalsın", isOn: Binding(get: { loud }, set: { loud = $0; AlarmSound.on = $0 })).tint(acc) } footer: { Text("Saatin sesi kapalı olsa da öter. Saatte \"Merhaba, Buradayım\" yazar, Dur'a basınca susar. Telefon yakında olmalı. Uzaktaysa saat 1 dakika sonra kendi alarmını çalar; saatte alarm bu yüzden 1 dakika ileri görünür.") }
+            Section { Toggle("Sesli çalsın", isOn: Binding(get: { loud }, set: { loud = $0; AlarmSound.on = $0 })).tint(acc) } footer: { Text("Saatin sesi kapalı olsa da öter. 10 saniye önce alarmın adı çıkar, sonra ses başlar. Saatte \"Merhaba, Buradayım\" yazar, Dur'a basınca susar. Telefon yakında olmalı. Uzaktaysa saat 1 dakika sonra kendi alarmını çalar; saatte alarm bu yüzden 1 dakika ileri görünür.") }
         }
         AlarmSteps()
     }
@@ -242,6 +254,7 @@ extension FaceCheck {
             lines.append("TELSES|\(s([450], d))|uzak \(s([460], d))|geçti \(s([448], d))|az önce \(s([449], d))|gece yarısı \(s([0], n))")
         }
         lines.append("TELYEDEK|\(PhoneAlarmSync.backup([450, 451, 1439], loud: true, quiet: nil))|sustu \(PhoneAlarmSync.backup([450, 480], loud: true, quiet: 451))|sessiz \(PhoneAlarmSync.backup([450], loud: false, quiet: nil))")
+        lines.append("ADONCE|130 sn: \(AlarmSound.before(130) ?? -1)|8 sn: \(AlarmSound.before(8) ?? -1)|3 sn: \(AlarmSound.before(3) ?? -1)|\(PhoneAlarmSync.title(540, [540: "İlaç"]))|\(PhoneAlarmSync.title(470, [470: "İşe kalk"]))|\(PhoneAlarmSync.title(1, [:]))")
         say("çoğaldı", [420, 500], [3], [own, a(3, 8, 20, true, "Telefon")])
     }
 }
