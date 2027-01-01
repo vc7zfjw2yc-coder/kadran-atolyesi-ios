@@ -76,6 +76,7 @@ targets:
     sources:
       - Widget
       - Shared
+      - Resources/ali_arac.png
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.alikiyak.kadranatolyesi.widget
