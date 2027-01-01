@@ -57,16 +57,16 @@ extension PackFace {
         b.ctx.strokePart(UIBezierPath(ovalIn: CGRect(x: cx - r, y: cy - r, width: 2 * r, height: 2 * r)))
     }
     /// Merkezden r uzakta duran resim: dönünce yörüngede gezer
-    private static func far(_ n: String, _ r: Int) -> (Bitmap, Int, Int) {
-        let im = PicFace.pic(n), b = Bitmap(im.w, r + im.h / 2 + 1)
-        b.draw(im.cgImage, CGRect(x: 0, y: 0, width: im.w, height: im.h))
-        return (b, im.w / 2, r + im.h / 2)
+    private static func far(_ n: String, _ r: Int, _ size: Int? = nil) -> (Bitmap, Int, Int) {
+        let im = PicFace.pic(n), w = size ?? im.w, h = w * im.h / im.w, b = Bitmap(w, r + h / 2 + 1)
+        b.draw(im.cgImage, CGRect(x: 0, y: 0, width: w, height: h))
+        return (b, w / 2, r + h / 2)
     }
 
-    // MARK: Yörünge: Güneş akrep, Ay yelkovan, ortada Dünya
+    // MARK: Yörünge: Ay saniyeyle döner, Güneş akrep, mavi yıldız yelkovan, ortada Dünya
     static func orbitFace() -> Renderer.Layout {
         let cx = 205, cy = 232, bg = sky([CGRect(x: 56, y: 430, width: 300, height: 50)])
-        ring(bg, CGFloat(cx), CGFloat(cy), 104, 0.24); ring(bg, CGFloat(cx), CGFloat(cy), 168, 0.32)
+        for (q, a) in [(66, 0.24), (118, 0.24), (172, 0.32)] as [(CGFloat, CGFloat)] { ring(bg, CGFloat(cx), CGFloat(cy), q, a) }
         let e = PicFace.pic("uz_dunya")
         bg.draw(e.cgImage, CGRect(x: cx - e.w / 2, y: cy - e.h / 2, width: e.w, height: e.h))
         var L = Renderer.Layout(bg: bg)
@@ -81,9 +81,11 @@ extension PackFace {
         let it = d.item(r, 462, Weather.typeTemp, Align.right, now); it.tag = "sabit_hava"
         L.items.append(it)
         Renderer.drawText(bg, "°", f, CGFloat(r), 462, pale)
-        let m = far("uz_ay", 168), s = far("uz_gunes", 104)
-        spin(&L, m.0, m.1, m.2, cx, cy, DataType.handMinute)
+        let m = far("uz_ay", 66), s = far("uz_gunes", 118, 58)
+        let star = Bitmap(18, 184); Draw.dot(star.ctx, 9, 9, 8, 8, Draw.rgb(190, 215, 255))
+        spin(&L, star, 9, 181, cx, cy, DataType.handMinute)
         spin(&L, s.0, s.1, s.2, cx, cy, DataType.handHour)
+        spin(&L, m.0, m.1, m.2, cx, cy, DataType.handSecond)
         return L
     }
 
@@ -117,10 +119,19 @@ extension PackFace {
         L.items.append(hf.item(205 - hf.w, 300, DataType.hour, Align.left, t.h, pad2: true))
         bg.ctx.setFillColor(UIColor(white: 1, alpha: 0.3).cgColor); bg.ctx.fillBox(CGRect(x: 110, y: 330, width: 190, height: 2))
         day(&L, 28, 374, true)
+        // çevrede saniyeyle dönen kuyruklu yıldız: baş yukarıda, kuyruk solunda
+        ring(bg, 205, 251, 186, 0.16)
+        let far = 186, px = 58, py = far + 9, b = Bitmap(px + 9, py + 1)
+        for k in stride(from: 15, through: 0, by: -1) {
+            let u: CGFloat = -CGFloat(k) * 1.15 * CGFloat.pi / 180, q: CGFloat = 1 - CGFloat(k) / 16, rad: CGFloat = 7.5 * q + 0.6
+            let x: CGFloat = CGFloat(px) + CGFloat(far) * sin(u), y: CGFloat = CGFloat(py) - CGFloat(far) * cos(u)
+            Draw.dot(b.ctx, x, y, rad, rad, amber.withAlphaComponent(k == 0 ? 1 : q * 0.55))
+        }
+        spin(&L, b, px, py, 205, 251, DataType.handSecond)
         return L
     }
 
-    // MARK: Dönen rakam: rakam halkası gün boyu döner, çizginin altındaki rakam saattir
+    // MARK: Dönen rakam: halka her saniye döner, çizginin altındaki rakam saniyedir
     static func turningFace() -> Renderer.Layout {
         let cx: CGFloat = 205, cy: CGFloat = 236, side = 272
         let bg = sky([CGRect(x: 40, y: 60, width: 330, height: 420)])
@@ -128,17 +139,17 @@ extension PackFace {
         time(&L, 46, .medium, 252)
         day(&L, 22, 462, false)
         // halka: saat yönünde döndüğü için rakamlar ters sırada dizilir
-        let b = Bitmap(side, side), c = b.ctx, o = CGFloat(side) / 2, f = sys(45, .semibold)
+        let b = Bitmap(side, side), c = b.ctx, o = CGFloat(side) / 2, f = sys(36, .semibold)
         for k in 0..<12 {
             let a: CGFloat = -CGFloat(k) * CGFloat.pi / 6
             c.saveGState(); c.translateBy(x: o, y: o); c.rotate(by: a)
-            let s = k == 0 ? "12" : "\(k)"
-            Renderer.drawText(b, s, f, -Renderer.advance(f, s) / 2, -o + 4 + f.capHeight, white)
+            let s = String(format: "%02d", k * 5)
+            Renderer.drawText(b, s, f, -Renderer.advance(f, s) / 2, -o + 6 + f.capHeight, white)
             c.restoreGState()
             let u: CGFloat = a + CGFloat.pi / 12, r: CGFloat = o - 20
             Draw.dot(c, o + r * sin(u), o - r * cos(u), 3.6, 3.6, UIColor(white: 1, alpha: 0.6))
         }
-        spin(&L, b, side / 2, side / 2, Int(cx), Int(cy), DataType.handHour)
+        spin(&L, b, side / 2, side / 2, Int(cx), Int(cy), DataType.handSecond)
         // sabit çizgi
         box(bg, CGRect(x: cx - 2, y: 50, width: 4, height: 38), 2, amber)
         return L
