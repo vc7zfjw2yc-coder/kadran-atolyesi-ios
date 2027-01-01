@@ -105,14 +105,15 @@ extension PackFace {
         L.items.append(Renderer.Item(5, wd.imgs, x - 2, 62 - wd.up, type: DataType.weekday, sample: t.dow))
         // hava
         let s = sky()
-        Gallery.symAny(bg, [skyIcon(s.code, s.day), "cloud.fill"], 34, white, cx: 62, cy: 432)
-        let wf = sys(24, .semibold), n = Draw.Digits(wf, white), r = 92 + Glass.cells(Profil.temp) * n.w, it = n.item(r, 417, Weather.typeTemp, Align.right, Profil.temp)
+        Gallery.symAny(bg, [skyIcon(s.code, s.day), "cloud.fill"], 34, white, cx: 62, cy: 421)
+        let wf = sys(24, .semibold), n = Draw.Digits(wf, white), r = 92 + Glass.cells(Profil.temp) * n.w, it = n.item(r, 407, Weather.typeTemp, Align.right, Profil.temp)
         it.tag = "sabit_hava"; L.items.append(it)
-        Renderer.drawText(bg, "°", wf, CGFloat(r), 417, white)
+        Renderer.drawText(bg, "°", wf, CGFloat(r), 407, white)
         let px = CGFloat(r) + Renderer.advance(wf, "° "), p = fit(s.place, 24, .semibold, 284 - px, least: 14)
-        Renderer.drawText(bg, p.1, p.0, px, 417, white)
-        let w = fit(WeatherFetcher.name(s.code), 19, .medium, 190); Renderer.drawText(bg, w.1, w.0, 92, 441, white)
-        if let a = s.low, let b = s.top { Renderer.drawText(bg, "D \(a)° Y \(b)°", sys(18, .medium), 92, 464, white) }
+        Renderer.drawText(bg, p.1, p.0, px, 407, white)
+        let w = fit(WeatherFetcher.name(s.code), 19, .medium, 190); Renderer.drawText(bg, w.1, w.0, 92, 430, white)
+        if let a = s.low, let b = s.top { Renderer.drawText(bg, "D \(a)° Y \(b)°", sys(18, .medium), 92, 452, white) }
+        L.wxTimeY = 436   // "↻ 10:25" derece satırına yapışmasın
         // iPhone'un alarmı (Kestirmeler getirir); kurulmadıysa saatin kendi alarmı
         Draw.dot(c, 336, 430, 41, 41, UIColor(white: 1, alpha: 0.27))
         Gallery.symAny(bg, ["alarm.fill"], 23, white, cx: 336, cy: 411)
@@ -251,6 +252,17 @@ enum PhoneAlarm {
         }
         return Array(Set(all)).sorted()
     }
+    /// Kestirmeler saati ve dakikayı ayrı listeler hâlinde verir: "7 / 8 / 17" ve "59 / 0 / 59" sırayla eşlenir
+    static func pair(_ hours: String, _ minutes: String) -> [Int] {
+        func nums(_ s: String) -> [Int] { s.components(separatedBy: CharacterSet.decimalDigits.inverted).compactMap { Int($0) } }
+        let h = nums(hours), m = nums(minutes)
+        guard h.count == m.count else { return [] }
+        var all: [Int] = []
+        for i in h.indices where h[i] < 24 && m[i] < 60 { all.append(h[i] * 60 + m[i]) }
+        return Array(Set(all)).sorted()
+    }
+    /// Dakika alanı boş kalmış: gelen yazı yalnız saatlerden oluşuyor
+    static var half: Bool { !raw.isEmpty && !raw.contains(":") && !raw.contains("|") }
     /// Sıradaki alarm
     static func next(_ now: Date = PackFace.now) -> Int? {
         guard let l = list else { return GoodNight.alarm }
@@ -264,12 +276,15 @@ struct PhoneAlarmIntent: AppIntent {
     static var description = IntentDescription("Verilen alarm saatlerinden sıradakini Sade kilit kadranında gösterir. Saat uygulaması kapanınca çalışan otomasyonda kullan.")
     static var openAppWhenRun = false
     @Parameter(title: "Alarm saatleri") var times: String?
+    @Parameter(title: "Alarm dakikaları") var minutes: String?
     @MainActor func perform() async throws -> some IntentResult {
         // Kestirmeler birden çok alarmı tek tek de yollayabilir: peş peşe gelenler birleşir
-        let more = PhoneAlarm.at.map { Date().timeIntervalSince($0) < 8 } ?? false, got = times ?? ""
+        let more = PhoneAlarm.at.map { Date().timeIntervalSince($0) < 8 } ?? false, part = (minutes ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        let got = part.isEmpty ? times ?? "" : (times ?? "") + " | " + part
+        let found: [Int] = part.isEmpty ? PhoneAlarm.parse(got) : PhoneAlarm.pair(times ?? "", part)
         let old: [Int] = more ? PhoneAlarm.list ?? [] : []
         PhoneAlarm.raw = more ? PhoneAlarm.raw + " · " + got : got
-        PhoneAlarm.list = Array(Set(old + PhoneAlarm.parse(got))).sorted(); PhoneAlarm.at = Date()
+        PhoneAlarm.list = Array(Set(old + found)).sorted(); PhoneAlarm.at = Date()
         PackFace.changed(PackFace.plain)
         return .result()
     }
@@ -278,12 +293,13 @@ struct AlarmSteps: View {
     @Environment(\.openURL) private var openURL
     private let steps = ["Kestirmeler'de altta Otomasyon, sonra +, Uygulama. Saat'i seç, Kapatıldı ve Hemen Çalıştır'ı işaretle, Açıldı'yı kaldır. Boş otomasyon oluştur.",
                          "Bul: Alarmlar eylemini ekle, Filtre Ekle'den Etkin olanları seç.",
-                         "Alarmı kadrana yaz eylemini ekle. Alanına Alarmlar'ı koy, üstüne basıp Saat'i seç."]
+                         "Alarmı kadrana yaz eylemini ekle. Alarm saatleri'ne Alarmlar'ı koy, üstüne basıp Saat'i seç.",
+                         "Alarm dakikaları'na da Alarmlar'ı koy, üstüne basıp Dakika'yı seç."]
     private static func hm(_ d: Date) -> String { let f = DateFormatter(); f.dateFormat = "HH:mm"; return f.string(from: d) }
     var body: some View {
         Section {
             HStack { Text("iPhone alarmı"); Spacer(); Text(PhoneAlarm.list == nil ? "Kurulmadı" : PhoneAlarm.next().map(PhoneAlarm.text) ?? "Açık alarm yok").foregroundColor(.gray) }
-            if let t = PhoneAlarm.at, PhoneAlarm.list?.isEmpty ?? true { Text(PhoneAlarm.raw.isEmpty ? "Kestirme \(Self.hm(t)) çalıştı ama alarm göndermedi." : "Kestirmeden gelen: \(PhoneAlarm.raw)").font(.subheadline).foregroundColor(.gray) }
+            if let t = PhoneAlarm.at, PhoneAlarm.list?.isEmpty ?? true { Text(PhoneAlarm.raw.isEmpty ? "Kestirme \(Self.hm(t)) çalıştı ama alarm göndermedi." : PhoneAlarm.half ? "Yalnız saatler geldi. Kestirmede Alarm dakikaları alanına Alarmlar'ı koy, üstüne basıp Dakika'yı seç." : "Kestirmeden gelen: \(PhoneAlarm.raw)").font(.subheadline).foregroundColor(.gray) }
             DisclosureGroup("iPhone alarmı nasıl gelir") {
                 ForEach(steps.indices, id: \.self) { i in HStack(alignment: .top, spacing: 12) { Text("\(i + 1)").fontWeight(.semibold).foregroundColor(ContentView.violet).frame(width: 18); Text(steps[i]) } }
                 Button("Kestirmeler'i aç") { if let u = URL(string: "shortcuts://") { openURL(u) } }.tint(ContentView.violet)
@@ -330,6 +346,8 @@ extension FaceCheck {
         for t in ["07:59", "1 Oca 2001 07:59\n01.01.2001 22:15:00", "7:05", "", "25:00 Alarm", "07.59", "hour: 7 minute: 59 isLeapMonth: false", "7 sa 59 dk"] { lines.append("ALARMLAR|\(t.replacingOccurrences(of: "\n", with: "/"))|\(PhoneAlarm.parse(t).map(PhoneAlarm.text))") }
         ud.set(2, forKey: "cCode"); ud.set((0..<7).map { [2, 7, -2, $0] }, forKey: "xFc")
         for (i, n) in [(0, "sehir_anit"), (6, "sehir_kale"), (7, "sehir_aksam"), (8, "sehir_anit")] { if let u = Bundle.main.url(forResource: n, withExtension: "jpg"), let im = UIImage(contentsOfFile: u.path) { Profil.save(im, i) } }
+        lines.append("CIFT|\(PhoneAlarm.pair("7\n8\n17", "59\n0\n59").map(PhoneAlarm.text))|\(PhoneAlarm.pair("7", "59").map(PhoneAlarm.text))|\(PhoneAlarm.pair("7\n8", "59"))")
+        ud.set(Date(), forKey: "xAt"); one(PackFace.plain, "saat", nil, Look1())
         ud.set("Yenimahalle", forKey: "xCity"); ud.set(-12, forKey: "cTemp")
         for n in PackFace.twelve { one(n, "foto", nil, Look1()) }
     }
