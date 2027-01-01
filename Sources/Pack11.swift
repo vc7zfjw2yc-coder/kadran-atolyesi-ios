@@ -15,7 +15,7 @@ enum CarCare {
     static var on: Bool { get { ud.object(forKey: "panoBakim") as? Bool ?? true } set { ud.set(newValue, forKey: "panoBakim") } }
     static var hand: Int { get { ud.integer(forKey: "bakimElle") } set { ud.set(newValue, forKey: "bakimElle") } }
     /// Araçlarım'dan son gelen; telefon yeniden başlayınca kaybolmasın diye saklanır
-    static var saved: UInt64 { get { UInt64(ud.string(forKey: "bakimGelen") ?? "") ?? 0 } set { ud.set(String(newValue), forKey: "bakimGelen") } }
+    static var saved: UInt64 { get { if let s = FaceSame.drawnCar { return s.care }; return UInt64(ud.string(forKey: "bakimGelen") ?? "") ?? 0 } set { ud.set(String(newValue), forKey: "bakimGelen") } }
     static func pull() { var v: UInt64 = 0; if token >= 0, nGet(token, &v) == 0, v >> 57 == 94 { saved = v } }
     static func split(_ v: UInt64) -> (day: Int, km: Int?) { let k = Int(v >> 16 & 0xfffff); return (Int(v & 0xffff), k == 0 ? nil : k - 500_000) }
     /// Depoda kalan litre; eski Araçlarım göndermez
@@ -229,6 +229,13 @@ extension FaceCheck {
             r.append("DURDU"); r.append(k(133, 500, 40)); r.append(k(133, 500, 49))   // 15 dakika sonra 133
             r.append("YAKIT"); r.append(k(134, 900, 50))
             lines.append("KM|" + r.joined(separator: "|")); ud.removeObject(forKey: "parkAn")
+            var g = Design(); g.template = 559
+            func look() -> String { FaceSame.mark(Renderer.layout(g, photo: nil)).look }
+            CarCost.data = .init(tl: 500, other: 0, km: 100, kurus: 200, left: 90, fills: 1, day: today)
+            let a = look(), snap = CarSnap.take(), copy = (try? JSONEncoder().encode(snap)).flatMap { try? JSONDecoder().decode(CarSnap.self, from: $0) }
+            CarCost.data = .init(tl: 500, other: 0, km: 118, kurus: 200, left: 80, fills: 1, day: today)
+            FaceSame.drawnCar = copy; let b = look(); FaceSame.drawnCar = nil
+            lines.append("YOLDA|aynı=\(a == b)|park edince farklı=\(a != look())")
         }
         CarCost.data = .init(tl: 2450, other: 600, km: 1160, kurus: 211, left: 310, fills: 3, day: today - 40); one(PackFace.panel, "yeniay", nil, Look1())
         CarDays.days = [today - 2, today, today + 365]; CarCost.data = .init(tl: 104_857, other: 9000, km: 12_345, kurus: 1234, left: 20, fills: 31, day: today); CarCare.saved = UInt64(94) << 57 | UInt64(3) << 36

@@ -988,6 +988,7 @@ final class Model: ObservableObject {
         LiveText.visit(UserDefaults.standard.string(forKey: "xCity") ?? "")
         LiveText.building = LiveText.names()
         let sun = FaceSame.clock
+        let carNow = CarSnap.take()
         let liveN = MissedCalls.count, noHours = !WeatherFetcher.hoursReady, cells = Glass.cellsNow
         DispatchQueue.global(qos: .userInitiated).async {
             // Meşhur yer kadranı: ilçe değiştiyse önce yeni yerin fotoğrafını getir
@@ -998,10 +999,10 @@ final class Model: ObservableObject {
             }
             // kadrana çizilen meşhur yer (boş: fotoğraf henüz bulunamadı)
             let lm: String? = file == nil && (Gallery.name(s.template) ?? "").hasPrefix("Meşhur yer") ? Landmark.title : nil
-            FaceSame.sunMin = sun
+            FaceSame.sunMin = sun; FaceSame.drawnCar = carNow
             let data = file ?? Renderer.buildFile(s, photo: ph)
             let L0: Renderer.Layout? = file == nil ? Renderer.layout(s, photo: ph) : nil
-            FaceSame.sunMin = nil
+            FaceSame.sunMin = nil; FaceSame.drawnCar = nil
             let mark = L0.map { FaceSame.mark($0) }
             let stamped = L0.map { WxStamp.isStamped($0) } ?? false
             let live = L0.map { LiveText.state($0) } ?? LiveText.State()
@@ -1027,7 +1028,7 @@ final class Model: ObservableObject {
                     // bu kadranda canlı cevapsıza yer yoksa eski yönteme dön
                     if file == nil, !live.missed, LiveText.missedOK(s) { UserDefaults.standard.set(s.template, forKey: "missedNoRoom") }
                 }
-                if ok { FaceSame.saved(mark, sun: sun); if file == nil { NewFaceTick.sent() } }
+                if ok { FaceSame.saved(mark, sun: sun); if file == nil { NewFaceTick.sent(); CarSnap.onFace = carNow } }
                 if ok { WxStamp.onFace = stamped; WxStamp.faceStart = stamped ? wxStart : nil; UserDefaults.standard.set(wxSlot, forKey: "faceWxSlot") }
                 if ok { FaceLine.onFace = line; UserDefaults.standard.set(lm, forKey: "lmOnFace")
                     // kadran fotoğrafsız gitti ama gönderim sırasında fotoğraf bulunduysa bir kez daha gitsin

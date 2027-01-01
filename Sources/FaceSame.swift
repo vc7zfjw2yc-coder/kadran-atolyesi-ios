@@ -25,6 +25,11 @@ enum FaceSame {
         get { Thread.current.threadDictionary["kadran.cities"] as? [String] }
         set { if let v = newValue { Thread.current.threadDictionary["kadran.cities"] = v } else { Thread.current.threadDictionary.removeObject(forKey: "kadran.cities") } }
     }
+    /// Araç bilgisi: yolda km hep değişir. Karşılaştırma saatteki kadranın km'siyle yapılır, yoksa semt ya da hava değişince km yüzünden yüklenirdi
+    static var drawnCar: CarSnap? {
+        get { Thread.current.threadDictionary["kadran.arac"] as? CarSnap }
+        set { if let v = newValue { Thread.current.threadDictionary["kadran.arac"] = v } else { Thread.current.threadDictionary.removeObject(forKey: "kadran.arac") } }
+    }
     static var clock: Int { let t = Templates.now(); return t.h * 60 + t.m }
     /// Güneşin çizileceği dakika
     static var sunNow: Int { sunMin ?? clock }
@@ -76,15 +81,15 @@ enum FaceSame {
         guard let look = ud.string(forKey: "faceLook"), ud.object(forKey: "faceTpl") as? Int == s.template,
               !(place && (n.hasPrefix("Harita") || n.hasPrefix("Meşhur yer"))) else { done(true); return }
         let was = ud.string(forKey: "faceGeo"), sun = ud.integer(forKey: "faceSunMin"), at = ud.object(forKey: "lastFace") as? Date
-        let start = WxStamp.onFace ? WxStamp.faceStart : nil, towns = LiveText.onFace.cities
+        let start = WxStamp.onFace ? WxStamp.faceStart : nil, towns = LiveText.onFace.cities, car: CarSnap? = CarCost.settled ? nil : CarSnap.onFace
         checking = true
         DispatchQueue.global(qos: .userInitiated).async {
-            sunMin = sun; drawnStart = start; drawnCities = towns.isEmpty ? nil : towns
+            sunMin = sun; drawnStart = start; drawnCities = towns.isEmpty ? nil : towns; drawnCar = car
             func draw() -> (look: String, geo: String) { autoreleasepool { mark(Renderer.layout(s, photo: ph)) } }
             var now = draw()
             // "değişti" kararı ikinci çizimle doğrulanır: tek seferlik piksel farkı kadranı yükletmesin
             if now.look != look { now = draw() }
-            sunMin = nil; drawnStart = nil; drawnCities = nil
+            sunMin = nil; drawnStart = nil; drawnCities = nil; drawnCar = nil
             DispatchQueue.main.async {
                 checking = false
                 // bu sırada kadran zaten gönderildiyse karar eskidi
