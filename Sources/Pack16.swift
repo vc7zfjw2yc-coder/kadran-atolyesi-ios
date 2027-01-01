@@ -1,13 +1,13 @@
 import SwiftUI
 import UIKit
 
-/// On altıncı paket, hareketliler (1.1.2027): Fiorino jantı, Fiorino dünya turu, Radar, Uçak motoru, Kaplumbağa. Yönetici: Ali Kıyak
+/// On altıncı paket, hareketliler (1.1.2027): Fiorino jantı, Fiorino dünya turu, Radar taraması, Uçak motoru, Kaplumbağa. Yönetici: Ali Kıyak
 /// Dönen resim saniye ibresidir: saniyede bir adım, dakikada bir tur. Hiçbiri kendiliğinden yükleme istemez.
 /// Fotoğraflar: Fiorino Ali Kıyak, Dünya NASA, uçak motoru Ged Carroll (CC BY 2.0, kesildi), kaplumbağa Randall Ruiz (CC0)
 extension PackFace {
     /// "Cum 01   5°": ortalı, hepsi canlı. Dereceye iki basamak yer ayrılır ki 9'dan 10'a geçince yükleme gerekmesin
     private static func line(_ L: inout Renderer.Layout, _ z: CGFloat, _ w: UIFont.Weight, _ base: Int, _ col: UIColor) {
-        let f = sys(z, w), d = Draw.Digits(f, col), t = Templates.now(), sp = Int(ceil(Renderer.advance(f, " "))) + 1, gap = Int(z * 0.55)
+        let f = sys(z, w), d = Draw.Digits(f, col), t = Templates.now(), sp = Int(ceil(Renderer.advance(f, " "))) + 1, gap = Int(z * 0.95)
         let days: [String] = Gallery.trDaysFull.map { ["Çarşamba": "Çar", "Perşembe": "Per", "Pazartesi": "Pzt", "Cumartesi": "Cmt"][$0] ?? String($0.prefix(3)) }
         let wd = Draw.words(days, f, col, align: 1), widest = Int(ceil(days.map { Renderer.advance(f, $0) }.max() ?? 30))
         let sign = Int(ceil(Renderer.advance(f, "°")))
@@ -101,7 +101,7 @@ extension PackFace {
         let bg = ground([.black, .black], [0, 1]), c = bg.ctx
         for (w, v) in [(9, 0.15), (6, 0.36), (2, 0.6)] as [(CGFloat, CGFloat)] {
             c.setStrokeColor(UIColor(white: v, alpha: 1).cgColor); c.setLineWidth(w)
-            c.strokePart(UIBezierPath(ovalIn: CGRect(x: 205 - 139, y: 300 - 139, width: 278, height: 278)))
+            c.strokePart(UIBezierPath(ovalIn: CGRect(x: 205 - 130, y: 300 - 130, width: 260, height: 260)))
         }
         var L = Renderer.Layout(bg: bg)
         time(&L, 60, .semibold, 78)
