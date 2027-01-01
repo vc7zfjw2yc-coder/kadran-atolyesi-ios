@@ -98,7 +98,7 @@ enum FaceLook {
     }
     static let enough = 0.4
     /// Zeminini kendi çizenler (siyahı boyamaya gerek yok)
-    static func own(_ name: String) -> Bool { [RainModular.name, TrioFace.ring, TrioFace.plain, MarkFace.name, BadgeFace.badge, BadgeFace.photo, DiceFace.name, DrawFace.name, DepthFace.name, MoonFace.name, ReadyFace.name, OwnPicFace.name].contains(name) || CityFace.list.contains(name) || PackFace.list.contains(name) }
+    static func own(_ name: String) -> Bool { [RainModular.name, TrioFace.ring, TrioFace.plain, MarkFace.name, BadgeFace.badge, BadgeFace.photo, DiceFace.name, DrawFace.name, DepthFace.name, MoonFace.name, ReadyFace.name, OwnPicFace.name].contains(name) || CityFace.list.contains(name) || GlassWx.list.contains(name) || PackFace.list.contains(name) }
     /// Kendi arka plan ayarı olanlar ya da zemini saatte kendiliğinden değişenler
     static func apart(_ t: Int) -> Bool {
         let n = Gallery.name(t) ?? ""

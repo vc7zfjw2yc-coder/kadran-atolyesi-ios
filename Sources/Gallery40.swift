@@ -7,6 +7,7 @@ extension Gallery {
         (DepthFace.name, catNewApple7, { DepthFace.layout($0) }), (MoonFace.name, catNewApple7, { MoonFace.layout($0) }), (ReadyFace.name, catNewApple7, { ReadyFace.layout($0) }),
         (OwnPicFace.name, catNewApple7, { OwnPicFace.layout($0) })] + CityFace.list.map { n in (n, catNewApple7, { CityFace.build(n, $0) }) }
         + PackFace.list.map { n in (n, catNewApple7, { _ in PackFace.build(n) }) }
+        + GlassWx.list.map { n in (n, catNewApple7, { _ in GlassWx.build(n) }) }
 
     static func photoTime(_ s: Design) -> Renderer.Layout {
         let t = Templates.now()
