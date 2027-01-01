@@ -7,7 +7,8 @@ enum CarBoard {
     private static var last = "", calm = "", shown = Date.distantPast
     static var state: CarCardState {
         var s = CarCardState()
-        s.name = CarPanel.name.replacingOccurrences(of: "|", with: " ")
+        let plate = CarPanel.plate
+        s.name = (plate.isEmpty ? CarPanel.name : "#" + plate).replacingOccurrences(of: "|", with: " ")
         // ay başı hesabını widget kendisi yapar
         if let d = CarCost.data { s.left = d.left; s.km = d.km; s.tl = d.tl; s.fills = d.fills; s.day = d.day }
         let g = CarDays.days; s.test = g[0]; s.cover = g[1]; s.casco = g[2]
@@ -79,8 +80,8 @@ enum CarBoard {
 struct CarBoardShot: View {
     private func card(_ s: CarCardState, _ wide: Bool) -> some View { CarHomeView(s: s, now: Date(), wide: wide).frame(width: wide ? 338 : 158, height: 158).background(RoundedRectangle(cornerRadius: 24).fill(CarLook.back)) }
     var body: some View {
-        let a = CarCardState.sample
-        var b = a; b.km = 12_345; b.tl = 104_857; b.fills = 31; b.test = a.day - 2; b.cover = a.day; b.careKm = 3260; b.liters = 3; b.left = 20; b.care = a.day + 300
+        var a = CarCardState.sample; a.name = "#06 ABC 123"
+        var b = a; b.name = "#34 WWW 8888"; b.km = 12_345; b.tl = 104_857; b.fills = 31; b.test = a.day - 2; b.cover = a.day; b.careKm = 3260; b.liters = 3; b.left = 20; b.care = a.day + 300
         let c = CarCardState(packed: a.packed) ?? CarCardState()
         return VStack(spacing: 12) {
             card(c, true); card(b, true); card(CarCardState(), true)

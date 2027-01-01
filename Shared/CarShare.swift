@@ -13,6 +13,8 @@ struct CarCardState: Hashable {
     var showCare = true
     /// Kullanıcının seçtiği araba resminin sürümü (0: ilk resim) ve resmin alınacağı kapı (FaceDoor)
     var pic = 0, port = 0
+    /// Plaka varsa ad yerine "#06 ABC 123" diye gelir
+    var plate: String? { name.hasPrefix("#") && name.count > 1 ? String(name.dropFirst()) : nil }
     var packed: String {
         let days: [Int] = [left, km, tl, fills, day, test, cover, casco, care]
         var p: [String] = days.map { String($0) }
@@ -104,6 +106,24 @@ enum CarLook {
     }
 }
 
+/// Türk plakası: beyaz zemin, solda mavi TR şeridi. h: yükseklik
+struct PlateView: View {
+    var text: String, h: CGFloat
+    var body: some View {
+        HStack(spacing: 0) {
+            Text("TR").font(.system(size: h * 0.33, weight: .bold)).foregroundColor(.white)
+                .frame(width: h * 0.6, height: h - 3, alignment: .bottom)
+                .background(Color(red: 0.043, green: 0.247, blue: 0.647))
+            Text(text).font(.system(size: h * 0.68, weight: .bold)).foregroundColor(Color(white: 0.07)).lineLimit(1).fixedSize()
+                .padding(.horizontal, h * 0.22)
+        }
+        .frame(height: h - 3).background(Color.white)
+        .clipShape(RoundedRectangle(cornerRadius: h * 0.11))
+        .padding(0.75).background(RoundedRectangle(cornerRadius: h * 0.14).fill(Color(white: 0.07)))
+        .padding(0.75).background(RoundedRectangle(cornerRadius: h * 0.18).fill(Color.white))
+    }
+}
+
 struct CarHomeView: View {
     var s: CarCardState, now: Date, wide: Bool
     private var car: some View { Group { if let im = CarLook.photo(s) { Image(uiImage: im).resizable().scaledToFit() } } }
@@ -147,7 +167,10 @@ struct CarHomeView: View {
                             .font(.system(size: 11.5)).lineLimit(1).minimumScaleFactor(0.7)
                     }
                     Spacer(minLength: 0)
-                    car.frame(width: 116, height: 76)
+                    VStack(spacing: 3) {
+                        car.frame(width: 116, height: s.plate == nil ? 76 : 56)
+                        if let t = s.plate { PlateView(text: t, h: 17) }
+                    }
                 }.padding(.leading, 8).padding(.trailing, 4)
                 Spacer(minLength: 0)
                 HStack(spacing: 0) { ForEach(0..<4, id: \.self) { round(list[$0]) } }
@@ -156,7 +179,8 @@ struct CarHomeView: View {
             VStack(alignment: .leading, spacing: 0) {
                 far(m, 30)
                 Spacer(minLength: 0)
-                car.frame(maxWidth: .infinity).frame(height: 66)
+                car.frame(maxWidth: .infinity).frame(height: s.plate == nil ? 66 : 48)
+                if let t = s.plate { PlateView(text: t, h: 17).frame(maxWidth: .infinity).padding(.top, 2) }
                 Spacer(minLength: 0)
                 HStack {
                     Text(list[2].title).font(.system(size: 11.5)).foregroundColor(CarLook.soft)
