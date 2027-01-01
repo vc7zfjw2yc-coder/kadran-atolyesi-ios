@@ -51,7 +51,10 @@ enum GlassWx {
         let nx = 98 + Int(ceil(Renderer.advance(df, days[t.dow]))) + sp
         L.items.append(Renderer.Item(5, wd.imgs, 96, 47 - wd.up, type: DataType.weekday, sample: t.dow))
         L.items.append(dd.item(nx, 47, DataType.day, Align.left, t.day, pad2: true))
-        L.items.append(Renderer.Item(5, mo.imgs, nx + 2 * dd.w + sp - 2, 47 - mo.up, type: DataType.month, sample: t.month))
+        let ax = nx + 2 * dd.w + sp
+        // sade kadranda ay adı çizilidir: sayaç ve uyarılara bir öğelik yer kalır, ay değişince bir kez yüklenir (Glass.tick)
+        if long { L.items.append(Renderer.Item(5, mo.imgs, ax - 2, 47 - mo.up, type: DataType.month, sample: t.month)) }
+        else { Renderer.drawText(bg, String(Gallery.monthsTitle[t.month].prefix(3)), df, CGFloat(ax), 47, white) }
 
         // cam daire
         let ring = CGRect(x: cx - r, y: cy - r, width: 2 * r, height: 2 * r)

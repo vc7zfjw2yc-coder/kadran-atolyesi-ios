@@ -46,6 +46,11 @@ enum Glass {
             ud.set(true, forKey: "facePending")
             return
         }
+        if Gallery.name(t) == GlassWx.calm, let last = ud.object(forKey: "lastFace") as? Date, !Calendar.current.isDate(last, equalTo: Date(), toGranularity: .month) {
+            Model.keepLog("Ay değişti: kadran yenilenecek")
+            ud.set(true, forKey: "facePending")
+            return
+        }
         // Renkli şerit: ayın şekli zemine çizili, birkaç günde bir değişir
         if StripeFace.list.contains(Gallery.name(t) ?? ""), let last = ud.object(forKey: "lastFace") as? Date, StripeFace.moonOld(last) {
             Model.keepLog("Ayın şekli değişti: kadran yenilenecek")
