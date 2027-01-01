@@ -57,6 +57,7 @@ enum FaceLine {
         NewFaceTick.tick()
         CityPic.tick()
         PackFace.tick()
+        AlarmSound.tick()
         WxStamp.tick()
         LiveSky.cityTick()
         NightSwitch.tick()
