@@ -66,7 +66,6 @@ struct WeatherSettings: View {
                     NavigationLink { AppleWxPage() } label: { SetRow(icon: "thermometer.medium", color: .blue, title: "Apple derecesi", note: AppleWxPage.note) }
                 }
                 Section { link(.gecmis, "calendar", Color(red: 0.96, green: 0.36, blue: 0.3), "Ay ay, gün gün ne olmuş") }
-                Section { link(.kayit, "list.bullet", Color(white: 0.5), "Sorun olursa buraya bak") }
             }
         }
     }
