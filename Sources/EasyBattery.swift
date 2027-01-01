@@ -144,17 +144,57 @@ enum FaceHide {
         set { UserDefaults.standard.set(newValue, forKey: "gizliKadran") }
     }
     static func has(_ t: Int) -> Bool { list.contains(t) }
-    // MARK: silinenler: hiçbir listede ve aramada çıkmaz, numaralar kaymaz. Ayarlar › Görünüm'den geri gelir
+    // MARK: silinenler: hiçbir listede ve aramada çıkmaz, numaralar kaymaz. Süresi dolana kadar Ayarlar › Görünüm'den geri gelir
     private(set) static var gone: Set<Int> = Set(UserDefaults.standard.array(forKey: "silinenKadran") as? [Int] ?? [])
     private static func keep(_ s: Set<Int>) { gone = s; UserDefaults.standard.set(s.sorted(), forKey: "silinenKadran") }
     /// Seçili kadran silinmez
     static func erase() {
         let now = Model.shared.d.template, a = list.filter { $0 != now }
-        keep(gone.union(a)); list = list.filter { $0 == now }
+        keep(gone.union(a)); list = list.filter { $0 == now }; sweep()
         let ud = UserDefaults.standard
         ud.set((ud.array(forKey: "favs") as? [Int] ?? []).filter { !gone.contains($0) }, forKey: "favs")
     }
-    static func bringBack() { let a = gone.sorted(); keep([]); list += a.filter { !list.contains($0) } }
+    static func bringBack() { let a = trash; keep(gone.subtracting(a)); dates = [:]; list += a.filter { !list.contains($0) } }
+
+    // MARK: çöp kutusu: silinenler seçilen süre bekler, sonra geri getirilemez (numaralar yine kaymaz)
+    private static var dead: Set<Int> {
+        get { Set(UserDefaults.standard.array(forKey: "bitenKadran") as? [Int] ?? []) }
+        set { UserDefaults.standard.set(newValue.sorted(), forKey: "bitenKadran") }
+    }
+    /// Kadran numarası: silindiği an
+    private static var dates: [String: Double] {
+        get { UserDefaults.standard.dictionary(forKey: "silinmeAni") as? [String: Double] ?? [:] }
+        set { UserDefaults.standard.set(newValue, forKey: "silinmeAni") }
+    }
+    /// Geri getirilebilenler
+    static var trash: [Int] { gone.subtracting(dead).sorted() }
+    static let periods: [(days: Int, name: String)] = [(7, "1 hafta"), (14, "2 hafta"), (30, "1 ay"), (90, "3 ay"), (0, "Hiç silinmesin")]
+    /// Kaç gün sonra tamamen silinsin; 0: hiç
+    static var days: Int {
+        get { UserDefaults.standard.object(forKey: "copGun") as? Int ?? 7 }
+        set {
+            UserDefaults.standard.set(newValue, forKey: "copGun")
+            guard newValue > 0 else { return }
+            // süre kısaltılınca bekleyenler o anda silinmesin: en az bir gün kalır
+            let first = Date().timeIntervalSince1970 - Double(newValue - 1) * 86400
+            dates = dates.mapValues { max($0, first) }
+        }
+    }
+    /// Süresi dolanları ayırır; yeni silinenlerin süresini başlatır
+    static func sweep(_ now: Date = Date()) {
+        let t = now.timeIntervalSince1970
+        var m = dates, done = dead, moved = false
+        for k in trash {
+            guard let at = m["\(k)"] else { m["\(k)"] = t; moved = true; continue }
+            if days > 0, t - at >= Double(days) * 86400 { done.insert(k); m["\(k)"] = nil; moved = true }
+        }
+        if moved { dates = m; dead = done }
+    }
+    /// İlk silinecek olana kalan gün
+    static func nextDays(_ now: Date = Date()) -> Int? {
+        guard days > 0, let first = trash.compactMap({ dates["\($0)"] }).min() else { return nil }
+        return max(0, Int(ceil((first + Double(days) * 86400 - now.timeIntervalSince1970) / 86400)))
+    }
     static func toggle(_ t: Int) { if let i = list.firstIndex(of: t) { list.remove(at: i) } else { list.append(t) } }
     static var faces: [Gallery.T] { list.reversed().compactMap { t in Gallery.all.first { $0.template == t && !FaceNumber.hidden(t) } } }
 }

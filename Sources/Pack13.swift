@@ -320,6 +320,14 @@ struct CarScenePage: View {
 extension FaceCheck {
     static func pack13(_ lines: inout [String], _ one: (String, String, UIImage?, Look1) -> Void) {
         let z = Calendar.current.date(from: DateComponents(year: 2020, month: 1, day: 1))!, today = Calendar.current.dateComponents([.day], from: z, to: Date()).day!
+        do {   // çöp kutusu
+            let ud = UserDefaults.standard; for k in ["silinmeAni", "bitenKadran", "copGun"] { ud.removeObject(forKey: k) }
+            let now = Date(), was = FaceHide.list; FaceHide.list = [286, 287, 288]; FaceHide.erase()
+            func n(_ d: Double) -> String { FaceHide.sweep(now.addingTimeInterval(d * 86400)); return "\(FaceHide.trash.count)" }
+            lines.append("COP|\(n(0))|\(FaceHide.nextDays(now) ?? -1) gün|6. gün \(n(6))|7. gün \(n(7.1))")
+            FaceHide.list = [289, 290]; FaceHide.erase(); FaceHide.days = 0; let a = n(400); FaceHide.days = 7
+            lines.append("COP2|hiç \(a)|geri \({ () -> String in FaceHide.bringBack(); return "\(FaceHide.trash.count)-\(FaceHide.list.count)" }())"); FaceHide.list = was
+        }
         CarPanel.clear(); CarCare.on = true; CarBar.hex = CarBar.first; CarBar.warn = false
         for n in PackFace.cars { CarScene.remove(n); CarScene.setCards(n, false); CarScene.setCar(n, true); CarScene.setWhen(n, 1) }
         func set(_ left: Int, _ km: Int, _ l: Int, _ p: Int, _ care: Int) {
