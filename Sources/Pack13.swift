@@ -320,6 +320,22 @@ struct CarScenePage: View {
 extension FaceCheck {
     static func pack13(_ lines: inout [String], _ one: (String, String, UIImage?, Look1) -> Void) {
         let z = Calendar.current.date(from: DateComponents(year: 2020, month: 1, day: 1))!, today = Calendar.current.dateComponents([.day], from: z, to: Date()).day!
+        do {   // widget yazısı
+            var s = CarCardState.sample; s.name = "00ABC000 Fiorinom"; s.pic = 321; s.port = 65535; s.km = 12_345; s.tl = 104_857; s.careKm = 3260
+            let t = CarCardState(packed: s.packed) ?? CarCardState(), old = CarCardState(packed: "1|2|3|4|5|6|7|8|9||1|10|Fiorino") ?? CarCardState()
+            lines.append("WIDGET|\(s.packed.utf8.count) bayt|\(t.packed == s.packed)|\(t.pic) \(t.port) \(t.name)|eski \(old.name) \(old.pic)")
+            // resim kapıdan gerçekten geçiyor mu
+            let f = UIGraphicsImageRendererFormat.default(); f.scale = 1; f.opaque = false
+            let png = UIGraphicsImageRenderer(size: CGSize(width: 77, height: 33), format: f).pngData { c in UIColor.red.setFill(); c.fill(CGRect(x: 0, y: 0, width: 40, height: 33)) }
+            let door = FaceDoor(), ready = DispatchSemaphore(value: 0), over = DispatchSemaphore(value: 0)
+            s.pic = Int.random(in: 1000...9_000_000)
+            door.open(UInt32(s.pic), [png]) { p in s.port = Int(p); ready.signal() }
+            _ = ready.wait(timeout: .now() + 5)
+            let ask = s
+            Task.detached { await CarLook.pull(ask); over.signal() }
+            _ = over.wait(timeout: .now() + 8); door.close()
+            lines.append("RESIM|kapı \(s.port > 0)|geldi \(CarLook.photo(s)?.size.width ?? 0)|ilk resim \(CarLook.photo(CarCardState())?.size.width ?? 0)")
+        }
         do {   // çöp kutusu
             let ud = UserDefaults.standard; for k in ["silinmeAni", "bitenKadran", "copGun"] { ud.removeObject(forKey: k) }
             let now = Date(), was = FaceHide.list; FaceHide.list = [286, 287, 288]; FaceHide.erase()
@@ -342,6 +358,7 @@ extension FaceCheck {
             CarCare.saved = v
         }
         CarDays.days = [today + 219, today + 223, today + 6]; set(80, 180, 10, 31, 8260)
+        do { let was = CarPanel.name; CarPanel.name = "00ABC000 Fiorino"; one(PackFace.panel, "h-ad", nil, Look1()); CarPanel.name = was }
         for n in PackFace.cars { one(n, "a-sade", nil, Look1()); CarScene.setCards(n, true); one(n, "b-kart", nil, Look1()); CarScene.setCards(n, false) }
         for n in [PackFace.tomb, PackFace.fort] { CarScene.setWhen(n, 2); one(n, "c-gece", nil, Look1()); CarScene.setCards(n, true); one(n, "d-gecekart", nil, Look1()); CarScene.setCards(n, false) }
         // uzun rakamlar ve yaklaşan günler

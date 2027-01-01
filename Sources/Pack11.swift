@@ -158,9 +158,9 @@ extension PackFace {
         if let n = tankPart {
             Gallery.symAny(bg, ["fuelpump.fill"], 19, tone, cx: 42, cy: 375)
             Renderer.drawText(bg, "%\(n)", bf, 58, 382, white)
-            Gallery.symAny(bg, ["bolt.fill"], 18, soft, cx: 120, cy: 63)
-            Renderer.drawText(bg, "%", bf, 132, 70, soft)
-            L.items.append(Draw.Digits(bf, soft).item(Int(132 + pw), 70, DataType.battery, Align.left, 84))
+            Gallery.symAny(bg, ["bolt.fill"], 18, soft, cx: 120, cy: 52)
+            Renderer.drawText(bg, "%", bf, 132, 59, soft)
+            L.items.append(Draw.Digits(bf, soft).item(Int(132 + pw), 59, DataType.battery, Align.left, 84))
         } else {
             Gallery.symAny(bg, ["bolt.fill"], 19, tone, cx: 42, cy: 375)
             Renderer.drawText(bg, "%", bf, 54, 382, white)
