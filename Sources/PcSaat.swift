@@ -5,7 +5,9 @@ import UIKit
 /// bağlanır (kadranatolyesi://pc?k=…). Bilgi telefonda şifrelenir; anahtar yalnız karekodda ve bu telefondadır. Yönetici: Ali Kıyak
 final class PcSaat {
     static let shared = PcSaat()
-    static let ek = "/s"
+    static let ek = "/s", emirEk = "/k"
+    /// Uygulama öndeyken açık kalan bağlantı: PC'den seçilen kadran hemen gelir
+    private var live: [Mqtt] = []
     private let ud = UserDefaults.standard
     private var lines: [Mqtt] = [], key: PanoAnahtar?, wait: DispatchWorkItem?, back: UIBackgroundTaskIdentifier = .invalid
     private var sent: String { get { ud.string(forKey: "pcSaatSon") ?? "" } set { ud.set(newValue, forKey: "pcSaatSon") } }
@@ -15,7 +17,63 @@ final class PcSaat {
 
     private init() { key = ud.string(forKey: "pcSaatAnahtar").flatMap { PanoAnahtar(metin: $0) } }
     func start() {
-        NotificationCenter.default.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak self] _ in self?.changed() }
+        NotificationCenter.default.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak self] _ in self?.front(); self?.changed() }
+        NotificationCenter.default.addObserver(forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main) { [weak self] _ in self?.live.forEach { $0.kapat() }; self?.live = [] }
+    }
+    private func listen(_ m: Mqtt, _ k: PanoAnahtar) {
+        m.geldi = { [weak self] _, d in
+            guard self?.key?.konu == k.konu, let v = k.ac(d, PcSaat.emirEk), let o = (try? JSONSerialization.jsonObject(with: v)) as? [String: Any] else { return }
+            self?.order(o)
+        }
+    }
+    private func front() {
+        guard let k = key, live.isEmpty else { return }
+        for u in Mqtt.sunucular {
+            let m = Mqtt(dinle: [k.konu + PcSaat.emirEk], adresler: [u])
+            listen(m, k)
+            m.ac()
+            live.append(m)
+        }
+    }
+
+    // MARK: PC'den seçilen kadran
+
+    private var orderAt: Double { get { ud.double(forKey: "pcEmirAn") } set { ud.set(newValue, forKey: "pcEmirAn") } }
+    private var orderName: String { get { ud.string(forKey: "pcEmirAd") ?? "" } set { ud.set(newValue, forKey: "pcEmirAd") } }
+    /// gidiyor, tamam, olmadı
+    private var orderState: String { get { ud.string(forKey: "pcEmirHal") ?? "" } set { ud.set(newValue, forKey: "pcEmirHal") } }
+    /// Gelen emir geçerli mi: yeni ve en çok 12 saatlik. Saklanan eski emir yeniden gelirse atlanır
+    static func fresh(_ t: Double, last: Double, now: Date) -> Bool { t > last && abs(now.timeIntervalSince1970 * 1000 - t) < 12 * 3_600_000 }
+    private func order(_ o: [String: Any]) {
+        guard let t = (o["t"] as? NSNumber)?.doubleValue, let n = o["n"] as? String, PcSaat.fresh(t, last: orderAt, now: Date()) else { return }
+        orderAt = t; orderName = n
+        let m = Model.shared
+        guard let f = Gallery.all.first(where: { $0.name == n && !FaceNumber.hidden($0.template) }) else { finish("Bu kadran telefondaki uygulamada yok. Kadran Atölyesi'ni güncelle."); return }
+        guard m.deviceId != nil else { finish("Telefonda önce saati seç."); return }
+        orderState = "gidiyor"
+        m.d.template = f.template
+        m.status = "PC'den seçildi: \(n)"
+        push(force: true)
+        send(0)
+    }
+    /// Saat o an meşgulse sırasını bekler; 2 dakikada boşalmazsa dakikalık kontrol gönderir
+    private func send(_ i: Int) {
+        let m = Model.shared, t = orderAt
+        if m.busy || m.up.busy {
+            if i < 24 { DispatchQueue.main.asyncAfter(deadline: .now() + 5) { [weak self] in if self?.orderAt == t { self?.send(i + 1) } } } else { ud.set(true, forKey: "facePending") }
+            return
+        }
+        m.send()
+        if !m.busy { ud.set(true, forKey: "facePending"); finish(m.status) }
+    }
+    private func finish(_ s: String) { orderState = s; push(force: true) }
+    /// Kadran gönderimi bitti
+    static func done(_ ok: Bool, _ name: String) {
+        let p = shared
+        guard p.key != nil, p.orderState == "gidiyor" || (ok && p.orderState != "tamam"), name == p.orderName, !name.isEmpty else { return }
+        if !ok { p.ud.set(true, forKey: "facePending") }   // dakikalık kontrol saat yakındayken yeniden dener
+        // faceTpl bu çağrıdan sonra yazılır
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { p.finish(ok ? "tamam" : "Saate ulaşılamadı, birkaç dakika sonra yeniden denenecek.") }
     }
 
     // MARK: bilgi
@@ -59,6 +117,10 @@ final class PcSaat {
         if StripAlert.enabled.contains(.ilac) { o["ilac"] = medicine(StripAlert.medicine, StripAlert.plan, now).map { ms($0) } }
         if let t = ud.object(forKey: "faceTpl") as? Int, let k = Gallery.name(t) { o["kadran"] = k }
         if let d = try? Data(contentsOf: faceURL) { o["resim"] = d.base64EncodedString() }
+        let p = PcSaat.shared
+        if p.orderAt > 0 { o["emir"] = ["t": Int64(p.orderAt), "h": p.orderState] as [String: Any] }
+        o["fav"] = (ud.array(forKey: "favs") as? [Int] ?? []).filter { !FaceNumber.hidden($0) }.compactMap { FaceNumber.of($0) }
+        o["gizli"] = Set(FaceHide.list).union(FaceHide.gone).sorted().compactMap { FaceNumber.of($0) }
         return o
     }
 
@@ -89,10 +151,13 @@ final class PcSaat {
     }
     /// Kısa bağlantı: bırakır ve kapanır; sunucu son bilgiyi şifreli saklar, PC sonra açılsa da alır
     private func publish(_ k: PanoAnahtar, _ d: Data, _ done: @escaping () -> Void = {}) {
+        for m in live where m.bagli { m.yayinla(k.konu + PcSaat.ek, d, sakla: true) }
+        if live.contains(where: { $0.bagli }), live.allSatisfy({ $0.bagli }) { done(); return }
         lines.forEach { $0.kapat() }
         var new: [Mqtt] = []
         for u in Mqtt.sunucular {
-            let m = Mqtt(dinle: [], adresler: [u])
+            let m = Mqtt(dinle: [k.konu + PcSaat.emirEk], adresler: [u])
+            listen(m, k)
             m.baglandi = { [weak m] in m?.yayinla(k.konu + PcSaat.ek, d, sakla: true); done() }
             m.ac()
             new.append(m)
@@ -126,7 +191,7 @@ final class PcSaat {
         guard let a = PanoAnahtar(metin: t) else { tell("Karekod okunamadı", "PC'deki karekodu yeniden okut."); return }
         let same = key?.konu == a.konu
         let s = UIAlertController(title: same ? "PC bağlı" : "PC'deki saat panosuna bağlansın mı?",
-                                  message: same ? "Bilgiler yeniden gönderilebilir ya da bağlantı kesilebilir." : "Saatin pili, adım, nabız, uyku, alarm ve ilaç saatleri ile kadranın resmi PC'ye şifreli gider. Yalnız kendi PC'nin karekodunu onayla.",
+                                  message: same ? "Bilgiler yeniden gönderilebilir ya da bağlantı kesilebilir." : "Saatin pili, adım, nabız, uyku, alarm ve ilaç saatleri ile kadranın resmi PC'ye şifreli gider. PC'den seçtiğin kadran saate yüklenir. Yalnız kendi PC'nin karekodunu onayla.",
                                   preferredStyle: .alert)
         if same { s.addAction(UIAlertAction(title: "Bağlantıyı kes", style: .destructive) { _ in self.cut() }) }
         s.addAction(UIAlertAction(title: "Vazgeç", style: .cancel))
@@ -139,12 +204,15 @@ final class PcSaat {
         key = a
         ud.set(a.metin, forKey: "pcSaatAnahtar")
         sent = ""; sentAt = .distantPast
+        live.forEach { $0.kapat() }; live = []
+        front()
         DispatchQueue.main.asyncAfter(deadline: .now() + (old != nil ? 6 : 0.2)) { self.push(force: true) }
         Model.shared.objectWillChange.send()
         tell("PC bağlandı", "Bilgiler birkaç saniye içinde PC'de görünür. Telefon saatten bilgi aldıkça yenilenir.")
     }
     private func cut() {
         if let k = key { publish(k, Data()) }
+        live.forEach { $0.kapat() }; live = []
         key = nil
         ud.removeObject(forKey: "pcSaatAnahtar")
         Model.shared.objectWillChange.send()
@@ -171,6 +239,24 @@ extension FaceCheck {
         let a = PanoAnahtar(Data((0..<32).map { UInt8($0) }))
         let box = a.kapat(Data("deneme".utf8), PcSaat.ek)
         var o = PcSaat.info(n); let r = (o["resim"] as? String)?.count ?? 0; o["resim"] = nil
-        lines.append("PCSAAT|konu \(a.konu == "arck/b98c634954d5bc803731a08527501f2a")|şifre \(box.flatMap { a.ac($0, PcSaat.ek) } == Data("deneme".utf8))|başka ek \(box.flatMap { a.ac($0, "/w") } == nil)|ilaç \(PcSaat.medicine([600], [[first.timeIntervalSince1970 * 1000, 2]], n).map { f.string(from: $0) })|resim \(r)|json \(JSONSerialization.isValidJSONObject(o))|\(o.keys.sorted())")
+        lines.append("PCSAAT|konu \(a.konu == "arck/b98c634954d5bc803731a08527501f2a")|şifre \(box.flatMap { a.ac($0, PcSaat.ek) } == Data("deneme".utf8))|başka ek \(box.flatMap { a.ac($0, "/w") } == nil)|ilaç \(PcSaat.medicine([600], [[first.timeIntervalSince1970 * 1000, 2]], n).map { f.string(from: $0) })|resim \(r)|emir \(PcSaat.fresh(1000, last: 0, now: Date(timeIntervalSince1970: 1)))\(!PcSaat.fresh(1000, last: 1000, now: Date(timeIntervalSince1970: 1)))\(!PcSaat.fresh(1000, last: 0, now: Date(timeIntervalSince1970: 90000)))|json \(JSONSerialization.isValidJSONObject(o))|\(o.keys.sorted())")
+    }
+
+    /// PC'deki kadran listesi: her kadranın küçük resmi ve yeri (pc-kadran dalı)
+    static func pcList(_ dir: URL) {
+        let out = dir.appendingPathComponent("pc")
+        try? FileManager.default.createDirectory(at: out, withIntermediateDirectories: true)
+        var l: [[String: Any]] = []
+        for t in GalleryGroup.byDate {
+            guard let no = FaceNumber.of(t.template) else { continue }
+            autoreleasepool {
+                var d = Design(); d.template = t.template
+                let p = GalleryGroup.place(t)
+                if let j = PcSaat.small(UIImage(cgImage: Renderer.compose(Renderer.layout(d, photo: nil)).cgImage)) { try? j.write(to: out.appendingPathComponent("\(no).jpg")) }
+                l.append(["n": t.name, "no": no, "g": p.group.rawValue, "s": p.sub])
+            }
+        }
+        let j: [String: Any] = ["bolum": GalleryGroup.filters.map { ["ad": $0.rawValue, "alt": $0.subs] as [String: Any] }, "kadran": l]
+        try? JSONSerialization.data(withJSONObject: j, options: .sortedKeys).write(to: out.appendingPathComponent("liste.json"))
     }
 }

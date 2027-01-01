@@ -1030,6 +1030,7 @@ final class Model: ObservableObject {
                     if file == nil, !live.missed, LiveText.missedOK(s) { UserDefaults.standard.set(s.template, forKey: "missedNoRoom") }
                 }
                 if ok { PcSaat.face(shot) }
+                if file == nil { PcSaat.done(ok, Gallery.name(s.template) ?? "") }
                 if ok { FaceSame.saved(mark, sun: sun); if file == nil { NewFaceTick.sent(); CarSnap.onFace = carNow } }
                 if ok { WxStamp.onFace = stamped; WxStamp.faceStart = stamped ? wxStart : nil; UserDefaults.standard.set(wxSlot, forKey: "faceWxSlot") }
                 if ok { FaceLine.onFace = line; UserDefaults.standard.set(lm, forKey: "lmOnFace")
