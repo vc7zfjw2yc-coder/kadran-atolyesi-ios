@@ -37,7 +37,14 @@ enum CarCare {
         guard let n = l.days else { return ("—", false, false) }
         return (n < 0 ? "Geçti" : n == 0 ? "Bugün" : "\(n) gün", n <= 15, n > 120)
     }
-    static var key: String { on ? "b" + show(left()).text : "k" }
+    /// Bakım km'si yolda değişince kadran yüklenmesin: öbür km'lerle birlikte yenilenir
+    static var key: String {
+        guard on else { return "k" }
+        let t = show(left()).text, c = CarCost.calm(), old = ud.string(forKey: "bakimYazi") ?? ""
+        if t.hasSuffix(" km"), old.hasSuffix(" km"), ud.string(forKey: "bakimAn") == c { return "b" + old }
+        ud.set(t, forKey: "bakimYazi"); ud.set(c, forKey: "bakimAn")
+        return "b" + t
+    }
 }
 
 enum CarPanel {
@@ -172,7 +179,7 @@ struct CarPanelPage: View {
             } footer: { if care { Text(CarCare.fromApp ? "Araçlarım'daki bakım hatırlatmasından gelir." : "Araçlarım'ın yeni sürümünde bakım kaydına süre ya da km yazarsan kendiliğinden gelir.") } }
             Section {
                 HStack { Text("Ad"); TextField("Fiorino", text: $name).multilineTextAlignment(.trailing).submitLabel(.done).onSubmit { keep() } }
-            } footer: { Text("Kalan yol, yakıt ve günler Araçlarım'dan gelir. Mavi çubuk saatin pilidir. Bir bilgi değişince kadran bir kez yüklenir.\n\nWidget: ana ekrana basılı tut, Düzenle › Araç Takımı Ekle'den Kadran Atölyesi'ni aç, Araç panosu'nu seç. Widget'ta yüklemeye gerek yoktur.") }
+            } footer: { Text("Kalan yol, yakıt ve günler Araçlarım'dan gelir. Mavi çubuk saatin pilidir. Yakıt ya da masraf yazınca kadran hemen yüklenir. Sürerken yüklenmez, park edince yeni km ile bir kez yüklenir.\n\nWidget: ana ekrana basılı tut, Düzenle › Araç Takımı Ekle'den Kadran Atölyesi'ni aç, Araç panosu'nu seç. Widget'ta yüklemeye gerek yoktur.") }
         }
         .onChange(of: pick) { p in
             guard let p = p else { return }
@@ -202,9 +209,16 @@ extension FaceCheck {
         CarCare.saved = UInt64(94) << 57 | UInt64(503_260) << 16 | UInt64(today + 300); one(PackFace.panel, "bakimkm", nil, Look1())
         lines.append("BAKIM|\(CarCare.split(CarCare.saved))|\(CarCare.show((41, 9000)).text)|\(CarCare.show((41, 740)).text)|\(CarCare.show((nil, 12_345)).text)|\(CarCare.show((nil, -20)).text)|\(CarCare.show((nil, nil)).text)"); CarCare.on = false
         do {
-            let t = Date(), ud = UserDefaults.standard; ud.removeObject(forKey: "yakitGosterilen")
+            let t = Date(), ud = UserDefaults.standard; for k in ["yakitGosterilen", "yakitGosterilenAn", "yakitGorulen", "parkAn"] { ud.removeObject(forKey: k) }
             func k(_ km: Int, _ tl: Int, _ m: Double) -> String { CarCost.data = .init(tl: tl, other: 0, km: km, kurus: 200, left: 300 - km / 10, fills: 1, day: today); return CarCost.calm(t.addingTimeInterval(m * 60)) }
-            lines.append("KM|\(k(100, 500, 0))|\(k(101, 500, 1))|\(k(140, 500, 60))|\(k(150, 500, 181))|\(k(151, 900, 182))")
+            var r = [k(100, 500, 0)]
+            for m in 1...20 { r.append(k(100 + m, 500, Double(m))) }   // yolda: hep 100
+            ud.set(t.addingTimeInterval(21 * 60), forKey: "parkAn")
+            r.append("PARK"); r.append(k(121, 500, 21)); r.append(k(121, 500, 22.5)); r.append(k(121, 500, 24))   // 1-2 dakika sonra 121
+            r.append("YOL"); for m in 30...33 { r.append(k(100 + m, 500, Double(m))) }   // hep 121
+            r.append("DURDU"); r.append(k(133, 500, 40)); r.append(k(133, 500, 49))   // 15 dakika sonra 133
+            r.append("YAKIT"); r.append(k(134, 900, 50))
+            lines.append("KM|" + r.joined(separator: "|")); ud.removeObject(forKey: "parkAn")
         }
         CarCost.data = .init(tl: 2450, other: 600, km: 1160, kurus: 211, left: 310, fills: 3, day: today - 40); one(PackFace.panel, "yeniay", nil, Look1())
         CarDays.days = [today - 2, today, today + 365]; CarCost.data = .init(tl: 104_857, other: 9000, km: 12_345, kurus: 1234, left: 0, fills: 31, day: today)
