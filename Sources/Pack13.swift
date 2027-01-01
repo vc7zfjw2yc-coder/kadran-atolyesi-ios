@@ -343,8 +343,8 @@ extension FaceCheck {
             lines.append("COP|\(n(0))|\(FaceHide.nextDays(now) ?? -1) gün|6. gün \(n(6))|7. gün \(n(7.1))")
             FaceHide.list = [289, 290]; FaceHide.erase(); FaceHide.days = 0; let a = n(400); FaceHide.days = 7
             lines.append("COP2|hiç \(a)|geri \({ () -> String in FaceHide.bringBack(); return "\(FaceHide.trash.count)-\(FaceHide.list.count)" }())")
-            FaceHide.list = [286, 287, 288]; FaceHide.erase(); FaceHide.restore([287])
-            lines.append("COP3|tek geri|kalan \(FaceHide.trash)|gizli \(FaceHide.list)|ayrı \(FaceNumber.hidden(287))"); FaceHide.bringBack(); FaceHide.list = was
+            FaceHide.list = [291, 292, 293]; FaceHide.erase(); FaceHide.restore([292])
+            lines.append("COP3|tek geri|kalan \(FaceHide.trash)|gizli \(FaceHide.list)|ayrı \(FaceNumber.hidden(292))"); FaceHide.bringBack(); FaceHide.list = was
         }
         CarPanel.clear(); CarCare.on = true; CarBar.hex = CarBar.first; CarBar.warn = false
         for n in PackFace.cars { CarScene.remove(n); CarScene.setCards(n, false); CarScene.setCar(n, true); CarScene.setWhen(n, 1) }
@@ -358,7 +358,19 @@ extension FaceCheck {
             CarCare.saved = v
         }
         CarDays.days = [today + 219, today + 223, today + 6]; set(80, 180, 10, 31, 8260)
-        do { let was = CarPanel.name; CarPanel.name = "00ABC000 Fiorino"; one(PackFace.panel, "h-ad", nil, Look1()); CarPanel.name = was }
+        do {   // plaka
+            let was = CarPanel.name, ud = UserDefaults.standard
+            ud.removeObject(forKey: "aracPlaka")
+            var r: [String] = []
+            for n in ["06ABC123 Fiorino", "06 ABC 123 Fiorino", "06 ab 1234", "Fiorino", "34 yıl", "Fiat 500", "06ABC123Fiorino"] { CarPanel.name = n; r.append(n + "=" + CarPanel.plate) }
+            lines.append("PLAKA|" + r.joined(separator: "|") + "|elle=" + CarPanel.tidy("06i12345"))
+            CarPanel.name = "06ABC123 Fiorino"; one(PackFace.panel, "h-plaka", nil, Look1())
+            CarPanel.plate = "34 WWW 8888"; one(PackFace.panel, "i-uzunplaka", nil, Look1())
+            CarPanel.plate = ""; one(PackFace.panel, "j-ad", nil, Look1())
+            lines.append("PLAKA2|boş=\(CarPanel.plate.isEmpty)")
+            ud.removeObject(forKey: "aracPlaka"); CarPanel.name = was
+        }
+        if !lines.isEmpty { return }
         for n in PackFace.cars { one(n, "a-sade", nil, Look1()); CarScene.setCards(n, true); one(n, "b-kart", nil, Look1()); CarScene.setCards(n, false) }
         for n in [PackFace.tomb, PackFace.fort] { CarScene.setWhen(n, 2); one(n, "c-gece", nil, Look1()); CarScene.setCards(n, true); one(n, "d-gecekart", nil, Look1()); CarScene.setCards(n, false) }
         // uzun rakamlar ve yaklaşan günler

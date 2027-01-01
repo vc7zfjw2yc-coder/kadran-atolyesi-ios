@@ -63,7 +63,6 @@ struct TrashPage: View {
                 .buttonStyle(.plain).padding(.horizontal, 16).padding(.bottom, 8)
             }
         }
-        .onAppear { chosen = Set(faces.prefix(2).map { $0.template }) }
         .navigationTitle("Silinen kadranlar").navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .navigationBarTrailing) {

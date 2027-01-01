@@ -76,10 +76,39 @@ enum CarPanel {
     static var url: URL { FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("arac-resim.png") }
     static var rev: Int { get { ud.integer(forKey: "aracRev") } set { ud.set(newValue, forKey: "aracRev") } }
     static var name: String { get { let s = (ud.string(forKey: "aracAd") ?? "").trimmingCharacters(in: .whitespaces); return s.isEmpty ? "Fiorino" : s } set { ud.set(newValue, forKey: "aracAd") } }
+    /// Plaka: boşsa kadranda araba adı yazar. Hiç dokunulmadıysa adın başındaki plaka kullanılır
+    static var plate: String {
+        get { tidy(ud.string(forKey: "aracPlaka") ?? inName(name)) }
+        set { ud.set(tidy(newValue), forKey: "aracPlaka") }
+    }
+    private static let shape = try? NSRegularExpression(pattern: "^([0-9]{2})([A-Z]{1,3})([0-9]{2,5})")
+    private static func parts(_ s: String) -> [String]? {
+        let r = NSRange(s.startIndex..., in: s)
+        guard let m = shape?.firstMatch(in: s, range: r) else { return nil }
+        return (1...3).compactMap { i in Range(m.range(at: i), in: s).map { String(s[$0]) } }
+    }
+    private static func solid(_ s: String) -> String {
+        s.uppercased().replacingOccurrences(of: "İ", with: "I").filter { $0.isLetter || $0.isNumber }
+    }
+    private static func inName(_ s: String) -> String {
+        // "06 ABC 123 Fiorino" ya da "06ABC123 Fiorino"
+        let words = s.split(separator: " ").map(String.init)
+        for n in [1, 3, 2] where words.count >= n {
+            let t = solid(words.prefix(n).joined())
+            if let p = parts(t), p.joined() == t { return t }
+        }
+        return ""
+    }
+    /// 06abc123 → 06 ABC 123
+    static func tidy(_ s: String) -> String {
+        let t = solid(s)
+        if let p = parts(t), p.joined() == t { return p.joined(separator: " ") }
+        return String(s.trimmingCharacters(in: .whitespaces).uppercased().prefix(12))
+    }
     static var own: UIImage? { UIImage(contentsOfFile: url.path) }
     static var picture: UIImage? { own ?? Bundle.main.url(forResource: "ali_arac", withExtension: "png").flatMap { UIImage(contentsOfFile: $0.path) } }
     static var key: String {
-        return "\(rev)\(name)" + (CarCare.liters == nil ? "" : "L") + (CarCare.percent == nil ? "" : "Y") + CarBar.key + CarCare.key + CarCost.calm() + CarDays.days.map(String.init).joined(separator: ",")
+        return "\(rev)\(name)" + plate + (CarCare.liters == nil ? "" : "L") + (CarCare.percent == nil ? "" : "Y") + CarBar.key + CarCare.key + CarCost.calm() + CarDays.days.map(String.init).joined(separator: ",")
     }
     /// Arabayı arka plandan ayırır (iOS 17). Olmazsa fotoğraf olduğu gibi kalır
     static func save(_ im: UIImage) {
@@ -103,6 +132,23 @@ enum CarPanel {
 }
 
 extension PackFace {
+    /// Türk plakası: beyaz zemin, solda mavi TR şeridi. Sağ kenarı verilir
+    static func plate(_ b: Bitmap, _ text: String, _ right: CGFloat) {
+        let f = fit(text, 25, .bold, 200), ink = Draw.rgb(17, 17, 17)
+        let tw: CGFloat = Renderer.advance(f.0, f.1), strip: CGFloat = 21
+        let w: CGFloat = tw + strip + 16 + 7, x: CGFloat = right - w, y: CGFloat = 66.5
+        box(b, CGRect(x: x, y: y, width: w, height: 37), 7, white)
+        box(b, CGRect(x: x + 1.5, y: y + 1.5, width: w - 3, height: 34), 5.5, ink)
+        let inner = CGRect(x: x + 3.5, y: y + 3.5, width: w - 7, height: 30), c = b.ctx
+        c.saveGState()
+        c.addPath(UIBezierPath(roundedRect: inner, cornerRadius: 3.5).cgPath); c.clip()
+        c.setFillColor(white.cgColor); c.fillBox(inner)
+        c.setFillColor(Draw.rgb(11, 63, 165).cgColor); c.fillBox(CGRect(x: inner.minX, y: inner.minY, width: strip, height: inner.height))
+        c.restoreGState()
+        mid(b, "TR", sys(11.5, .bold), inner.minX + strip / 2, inner.maxY - 4, white)
+        let base: CGFloat = inner.midY + f.0.capHeight / 2
+        Renderer.drawText(b, f.1, f.0, inner.minX + strip + 8, base, ink)
+    }
     // MARK: 459 · Araç panosu
     static func carFace() -> Renderer.Layout {
         let bg = Bitmap(Renderer.W, Renderer.H), c = bg.ctx, tile = Draw.rgb(22, 24, 28), soft = Draw.rgb(164, 169, 177), sky = Draw.rgb(74, 174, 255), gold = Draw.rgb(255, 211, 56), d = CarCost.now
@@ -115,7 +161,8 @@ extension PackFace {
         L.items.append(hd.item(x0, 60, DataType.hour, Align.left, t.h, pad2: true))
         L.items.append(hd.item(x0 + 2 * hd.w + Int(cw), 60, DataType.minute, Align.left, t.m, pad2: true))
         Renderer.drawText(bg, ":", hf, CGFloat(x0 + 2 * hd.w), 58, white)
-        let nf = fit(CarPanel.name, 27, .medium, 250); right(bg, nf.1, nf.0, 374, 92, soft)
+        if CarPanel.plate.isEmpty { let nf = fit(CarPanel.name, 27, .medium, 250); right(bg, nf.1, nf.0, 374, 92, soft) }
+        else { plate(bg, CarPanel.plate, 375.5) }
 
         // kalan yol ve araba
         box(bg, CGRect(x: 20, y: 108, width: 370, height: 110), 32, tile)
@@ -198,6 +245,7 @@ extension PackFace {
 
 struct CarPanelPage: View {
     @State private var name = CarPanel.name
+    @State private var plate = CarPanel.plate
     @State private var pick: PhotosPickerItem?
     @State private var busy = false
     @State private var rev = 0
@@ -243,6 +291,7 @@ struct CarPanelPage: View {
             barPart
             Section {
                 HStack { Text("Ad"); TextField("Fiorino", text: $name).multilineTextAlignment(.trailing).submitLabel(.done).onSubmit { keep() } }
+                HStack { Text("Plaka"); TextField("Boşsa ad yazar", text: $plate).multilineTextAlignment(.trailing).textInputAutocapitalization(.characters).autocorrectionDisabled().submitLabel(.done).onSubmit { keep() } }
             } footer: { Text("Kalan yol, yakıt ve günler Araçlarım'dan gelir. Yakıt ya da masraf yazınca kadran hemen yüklenir. Sürerken yüklenmez, park edince yeni km ile bir kez yüklenir.\n\nWidget: ana ekrana basılı tut, Düzenle › Araç Takımı Ekle'den Kadran Atölyesi'ni aç, Araç panosu'nu seç. Widget'ta yüklemeye gerek yoktur.") }
         }
         .onChange(of: pick) { p in
@@ -259,7 +308,12 @@ struct CarPanelPage: View {
         let c = Calendar.current, z = c.date(from: DateComponents(year: 2020, month: 1, day: 1)) ?? Date()
         CarCare.hand = typed ? c.dateComponents([.day], from: z, to: c.startOfDay(for: day)).day ?? 0 : 0; done()
     }
-    private func keep() { guard name != CarPanel.name else { return }; CarPanel.name = name; name = CarPanel.name; done() }
+    private func keep() {
+        let p = CarPanel.tidy(plate), was = CarPanel.plate
+        guard name != CarPanel.name || p != was else { return }
+        if p != was { CarPanel.plate = p }
+        CarPanel.name = name; name = CarPanel.name; plate = CarPanel.plate; done()
+    }
 }
 
 extension FaceCheck {
