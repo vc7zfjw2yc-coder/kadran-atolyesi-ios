@@ -191,7 +191,7 @@ struct LookRows: View {
             if [BadgeFace.badge, BadgeFace.photo, DiceFace.name, DrawFace.name].contains(Gallery.name(m.d.template) ?? "") { NewFaceFields(m: m, accent: acc) }
             if Gallery.name(m.d.template) == NumFace.one { NumField(style: Binding(get: { NumFace.style(m.d.numStyle) }, set: { m.d.numStyle = $0 }), color: Binding(get: { m.d.numColor }, set: { m.d.numColor = $0 }), accent: acc) }
             if !wordless { AnyView(styleGrid) }
-            if PackFace.list.contains(Gallery.name(m.d.template) ?? ""), !PackFace.space.contains(Gallery.name(m.d.template) ?? "") { PackFields(m: m, accent: acc) }
+            if PackFace.list.contains(Gallery.name(m.d.template) ?? ""), !(PackFace.space + PackFace.whirl).contains(Gallery.name(m.d.template) ?? "") { PackFields(m: m, accent: acc) }
             if CityFace.scenes.contains(Gallery.name(m.d.template) ?? "") { CityRows(m: m, acc: acc) }
             if Gallery.name(m.d.template) == OwnPicFace.name { AnyView(ownPic) }
             else if !FaceLook.apart(m.d.template) { AnyView(grounds) }
