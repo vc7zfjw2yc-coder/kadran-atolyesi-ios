@@ -123,7 +123,10 @@ extension PackFace {
             Gallery.symAny(bg, care != nil ? ["wrench.adjustable.fill", "wrench.fill"] : i == 2 && !near ? ["shield.fill"] : icons[i], 31, white, cx: x, cy: 262)
             mid(bg, ["Muayene", "Sigorta", care != nil ? "Bakım" : "Kasko", fuel != nil ? "Yakıt" : "Dolum"][i], sys(18, .regular), x, 318, soft)
             let tank: String? = fuel.map { "\($0) L" }
-            let v: String = care?.text ?? tank ?? (i == 3 ? d.map { "\($0.fills) kez" } ?? "—" : n.map { $0 < 0 ? "Geçti" : $0 == 0 ? "Bugün" : "\($0) gün" } ?? "—")
+            var v = "—"
+            if let t = care?.text ?? tank { v = t }
+            else if i == 3 { if let k = d { v = "\(k.fills) kez" } }
+            else if let k = n { v = k < 0 ? "Geçti" : k == 0 ? "Bugün" : "\(k) gün" }
             let vf = fit(v, 21, .bold, 92, least: 15); mid(bg, vf.1, vf.0, x, 342, near || calm ? col : white)
         }
 
