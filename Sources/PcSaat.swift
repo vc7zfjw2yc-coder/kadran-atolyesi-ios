@@ -8,6 +8,8 @@ final class PcSaat {
     static let ek = "/s", emirEk = "/k"
     /// Uygulama öndeyken açık kalan bağlantı: PC'den seçilen kadran hemen gelir
     private var live: [Mqtt] = []
+    /// Bağlanan hatta bir kez daha gidecek son ayrıntı
+    private var detail: Data?
     private let ud = UserDefaults.standard
     private var lines: [Mqtt] = [], key: PanoAnahtar?, wait: DispatchWorkItem?, back: UIBackgroundTaskIdentifier = .invalid
     private var sent: String { get { ud.string(forKey: "pcSaatSon") ?? "" } set { ud.set(newValue, forKey: "pcSaatSon") } }
@@ -21,16 +23,22 @@ final class PcSaat {
         NotificationCenter.default.addObserver(forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main) { [weak self] _ in self?.live.forEach { $0.kapat() }; self?.live = [] }
     }
     private func listen(_ m: Mqtt, _ k: PanoAnahtar) {
-        m.geldi = { [weak self] _, d in
-            guard self?.key?.konu == k.konu, let v = k.ac(d, PcSaat.emirEk), let o = (try? JSONSerialization.jsonObject(with: v)) as? [String: Any] else { return }
+        m.geldi = { [weak self] topic, d in
+            guard self?.key?.konu == k.konu else { return }
+            if topic.hasSuffix(PcIs.isEk) {
+                if let v = k.ac(d, PcIs.isEk), let o = (try? JSONSerialization.jsonObject(with: v)) as? [String: Any] { PcIs.shared.got(o) }
+                return
+            }
+            guard let v = k.ac(d, PcSaat.emirEk), let o = (try? JSONSerialization.jsonObject(with: v)) as? [String: Any] else { return }
             self?.order(o)
         }
     }
     private func front() {
         guard let k = key, live.isEmpty else { return }
         for u in Mqtt.sunucular {
-            let m = Mqtt(dinle: [k.konu + PcSaat.emirEk], adresler: [u])
+            let m = Mqtt(dinle: [k.konu + PcSaat.emirEk, k.konu + PcIs.isEk], adresler: [u])
             listen(m, k)
+            m.baglandi = { [weak self, weak m] in if let d = self?.detail { m?.yayinla(k.konu + PcIs.ek, d, sakla: true) } }
             m.ac()
             live.append(m)
         }
@@ -144,21 +152,33 @@ final class PcSaat {
         guard let s = try? JSONSerialization.data(withJSONObject: short, options: .sortedKeys) else { return }
         let sum = PanoAnahtar(Data(s)).konu   // yalnız özet: değişti mi diye bakılır
         let old = Date().timeIntervalSince(sentAt)
+        if UIApplication.shared.applicationState == .active { pushDetail() }
         guard force || (sum != sent && (old > 600 || UIApplication.shared.applicationState == .active)) || old > 3600 else { return }
         o["t"] = PcSaat.ms(Date())
         guard let d = try? JSONSerialization.data(withJSONObject: o), let c = k.kapat(d, PcSaat.ek) else { return }
         publish(k, c) { [weak self] in self?.sent = sum; self?.sentAt = Date() }
     }
+    /// Saatim ve Kadran ayarları sayfalarının ayrıntısı; değişmediyse gitmez
+    func pushDetail() {
+        guard let k = key, let o = PcIs.shared.pack(force: false), let d = try? JSONSerialization.data(withJSONObject: o), let c = k.kapat(d, PcIs.ek) else { return }
+        detail = c
+        if live.contains(where: { $0.bagli }) || lines.contains(where: { $0.bagli }) { for m in live + lines where m.bagli { m.yayinla(k.konu + PcIs.ek, c, sakla: true) } }
+        else if live.isEmpty, lines.isEmpty { publish(k, c, ek: PcIs.ek) }
+    }
     /// Kısa bağlantı: bırakır ve kapanır; sunucu son bilgiyi şifreli saklar, PC sonra açılsa da alır
-    private func publish(_ k: PanoAnahtar, _ d: Data, _ done: @escaping () -> Void = {}) {
-        for m in live where m.bagli { m.yayinla(k.konu + PcSaat.ek, d, sakla: true) }
+    private func publish(_ k: PanoAnahtar, _ d: Data, ek: String = PcSaat.ek, _ done: @escaping () -> Void = {}) {
+        for m in live where m.bagli { m.yayinla(k.konu + ek, d, sakla: true); if d.isEmpty { m.yayinla(k.konu + PcIs.ek, Data(), sakla: true) } }
         if live.contains(where: { $0.bagli }), live.allSatisfy({ $0.bagli }) { done(); return }
         lines.forEach { $0.kapat() }
         var new: [Mqtt] = []
         for u in Mqtt.sunucular {
-            let m = Mqtt(dinle: [k.konu + PcSaat.emirEk], adresler: [u])
+            let m = Mqtt(dinle: [k.konu + PcSaat.emirEk, k.konu + PcIs.isEk], adresler: [u])
             listen(m, k)
-            m.baglandi = { [weak m] in m?.yayinla(k.konu + PcSaat.ek, d, sakla: true); done() }
+            m.baglandi = { [weak self, weak m] in
+                m?.yayinla(k.konu + ek, d, sakla: true)
+                if d.isEmpty { m?.yayinla(k.konu + PcIs.ek, Data(), sakla: true) } else if ek != PcIs.ek, let x = self?.detail { m?.yayinla(k.konu + PcIs.ek, x, sakla: true) }
+                done()
+            }
             m.ac()
             new.append(m)
         }
@@ -191,7 +211,7 @@ final class PcSaat {
         guard let a = PanoAnahtar(metin: t) else { tell("Karekod okunamadı", "PC'deki karekodu yeniden okut."); return }
         let same = key?.konu == a.konu
         let s = UIAlertController(title: same ? "PC bağlı" : "PC'deki saat panosuna bağlansın mı?",
-                                  message: same ? "Bilgiler yeniden gönderilebilir ya da bağlantı kesilebilir." : "Saatin pili, adım, nabız, uyku, alarm ve ilaç saatleri ile kadranın resmi PC'ye şifreli gider. PC'den seçtiğin kadran saate yüklenir. Yalnız kendi PC'nin karekodunu onayla.",
+                                  message: same ? "Bilgiler yeniden gönderilebilir ya da bağlantı kesilebilir." : "Saatin pili, adım, nabız, uyku, alarm, ilaç, sayaç ve notlar ile kadranın resmi PC'ye şifreli gider. PC'den kadran, alarm, sayaç, not ve kadran ayarları değiştirilebilir. Yalnız kendi PC'nin karekodunu onayla.",
                                   preferredStyle: .alert)
         if same { s.addAction(UIAlertAction(title: "Bağlantıyı kes", style: .destructive) { _ in self.cut() }) }
         s.addAction(UIAlertAction(title: "Vazgeç", style: .cancel))
@@ -204,6 +224,7 @@ final class PcSaat {
         key = a
         ud.set(a.metin, forKey: "pcSaatAnahtar")
         sent = ""; sentAt = .distantPast
+        detail = nil; PcIs.shared.reset()
         live.forEach { $0.kapat() }; live = []
         front()
         DispatchQueue.main.asyncAfter(deadline: .now() + (old != nil ? 6 : 0.2)) { self.push(force: true) }
