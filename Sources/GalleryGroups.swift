@@ -5,7 +5,7 @@ import UIKit
 /// Kadranların şablon numaraları ve kategorileri değişmez, yalnız galerideki yerleri değişir. Yönetici: Ali Kıyak
 enum GalleryGroup: String, CaseIterable, Identifiable {
     case used = "Kullandıklarım", new = "Yeni kadranlar", all = "Tüm kadranlar", fav = "Favoriler", wx = "Hava", apple = "Apple", digital = "Dijital"
-    case analog = "Analog", sport = "Spor", car = "Araba", brand = "Markalar", other = "Diğer"
+    case analog = "Analog", sport = "Spor", car = "Araba", move = "Hareketli", brand = "Markalar", other = "Diğer"
     var id: String { rawValue }
 
     var icon: String {
@@ -20,6 +20,7 @@ enum GalleryGroup: String, CaseIterable, Identifiable {
         case .analog: return "clock"
         case .sport: return "figure.run"
         case .car: return "car.fill"
+        case .move: return "rotate.3d"
         case .brand: return "tag"
         case .other: return "square.grid.2x2"
         }
@@ -59,11 +60,14 @@ enum GalleryGroup: String, CaseIterable, Identifiable {
 
     /// Araba klasörü: bütün araç kadranları bir arada
     private static let carFaces = Set(PackFace.cars).union([PackFace.panel, PackFace.fuel, PicFace.car, WayFace.name])
+    /// Hareketli klasörü: ibresi, gezegeni ya da rakamı dönen kadranlar
+    private static let moving = Set(PackFace.space).union([PicFace.planet, PicFace.record])
     /// Kadranın galerideki yeri
     static func place(_ t: Gallery.T) -> (group: GalleryGroup, sub: String) {
         let n = t.name
         if fixedSky(n) { return (.wx, "Deneme") }
         if tests.contains(n) { return (.other, "Deneme") }
+        if moving.contains(n) { return (.move, "") }
         if t.cat == "Araba" || carFaces.contains(n) { return (.car, "") }
         if n.hasPrefix("Liquid Glass") { return (.wx, "Liquid Glass") }
         if sky.contains(n) { return (.wx, "Gökyüzü") }
@@ -115,7 +119,7 @@ enum GalleryGroup: String, CaseIterable, Identifiable {
         case new = "Yeniden eskiye", old = "Eskiden yeniye", number = "Numaraya göre", name = "Ada göre"
         var id: String { rawValue }
     }
-    static let filters: [GalleryGroup] = [.wx, .apple, .digital, .analog, .sport, .car, .brand, .other]
+    static let filters: [GalleryGroup] = [.wx, .apple, .digital, .analog, .sport, .car, .move, .brand, .other]
     static func every(_ order: Order, _ filter: String) -> [Gallery.T] {
         let fit = FaceFit.filters.first { $0.name == filter }?.test
         let list: [Gallery.T] = filter.isEmpty ? byDate : fit != nil ? byDate.filter { fit!($0.template) } : byDate.filter { place($0).group.rawValue == filter }
@@ -497,7 +501,7 @@ struct GalleryView: View {
             wide(GalleryGroup.all.icon, GalleryGroup.all.rawValue, "\(GalleryGroup.byDate.count) kadran", !hiddenOnly && group == .all) { go(.all) }
             if hideRev >= 0, !FaceHide.list.isEmpty { wide("eye.slash", "Gizlenenler", "\(FaceHide.list.count) kadran", hiddenOnly) { query = ""; finding = false; hiddenOnly = true; sections = false } }
             if let custom = custom { wide("paintbrush.pointed.fill", "Kendi kadranın", "", false) { sections = false; DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { custom() } } }
-            LazyVGrid(columns: groupCols, spacing: 8) {
+            LazyVGrid(columns: [GridItem](repeating: GridItem(.flexible(), spacing: 8), count: 4), spacing: 8) {
                 ForEach(GalleryGroup.allCases.filter { $0 != .new && $0 != .all && $0 != .used }) { g in
                     Button { go(g) } label: {
                         VStack(spacing: 5) { Image(systemName: g.icon).font(.system(size: 20)).frame(height: 24); Text(g.rawValue).font(.system(size: 13, weight: .medium)).lineLimit(1).minimumScaleFactor(0.8) }

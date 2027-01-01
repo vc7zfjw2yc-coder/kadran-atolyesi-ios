@@ -378,8 +378,6 @@ extension FaceCheck {
             lines.append("PLAKA2|boş=\(CarPanel.plate.isEmpty)")
             ud.removeObject(forKey: "aracPlaka"); CarPanel.name = was
         }
-        do { let ud = UserDefaults.standard, was = ud.object(forKey: "cCode"); ud.set(0, forKey: "cCode"); one(CityFace.tomb, "k-hava", nil, Look1()); ud.set(was, forKey: "cCode") }
-        if !lines.isEmpty { return }
         for n in PackFace.cars { one(n, "a-sade", nil, Look1()); CarScene.setCards(n, true); one(n, "b-kart", nil, Look1()); CarScene.setCards(n, false) }
         for n in [PackFace.tomb, PackFace.fort] { CarScene.setWhen(n, 2); one(n, "c-gece", nil, Look1()); CarScene.setCards(n, true); one(n, "d-gecekart", nil, Look1()); CarScene.setCards(n, false) }
         // uzun rakamlar ve yaklaşan günler
