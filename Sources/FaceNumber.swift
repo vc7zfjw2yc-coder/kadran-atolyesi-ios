@@ -26,7 +26,7 @@ enum FaceNumber {
         444, 443, 442, 441, 440, 438, 437, 436, 435, 434, 433, 432, 431, 430, 419, 290, 289, 288, 287, 286,
     ]
     /// Ali'nin galeriden kaldırdıkları (25.12.2026). Çizimleri durur: geri istenirse buradan silinip yukarıdaki sıraya eklenir.
-    private static let removed: Set<Int> = [
+    static let removed: Set<Int> = [
         312,   // Yağmurlu gün
         310,   // Gece havası
         196,   // Fotoğraflı hava

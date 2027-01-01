@@ -322,11 +322,13 @@ struct WatchSettings: View {
             }
             TintRows()
             Section { Toggle("Tema galerisi eski düzeninde olsun", isOn: $oldGallery).tint(acc) } footer: { Text("Açarsan bölüm düğmeleri galerinin üstünde hep durur.") }
-            if goneRev >= 0, !FaceHide.trash.isEmpty {
-                Section { 
-                    Button("Silinen \(FaceHide.trash.count) kadranı geri getir") { FaceHide.bringBack(); goneRev += 1 }.tint(acc)
+            if goneRev >= 0, !FaceHide.trashFaces.isEmpty {
+                Section {
+                    NavigationLink { TrashPage { goneRev += 1 } } label: {
+                        HStack { Text("Silinen kadranlar"); Spacer(); Text("\(FaceHide.trashFaces.count)").foregroundColor(.secondary) }
+                    }
                     Picker("Tamamen silinsin", selection: Binding(get: { FaceHide.days }, set: { FaceHide.days = $0; goneRev += 1 })) { ForEach(FaceHide.periods, id: \.days) { Text($0.name).tag($0.days) } }
-                } footer: { Text(FaceHide.nextDays().map { "Geri getirirsen Gizlenenler bölümüne döner. \($0 == 0 ? "Bugün" : "\($0) gün sonra") tamamen silinir, sonra geri gelmez." } ?? "Geri getirirsen Gizlenenler bölümüne döner.") }
+                } footer: { Text(FaceHide.nextDays().map { "İçine gir, istediğini geri al. \($0 == 0 ? "Bugün" : "\($0) gün sonra") tamamen silinmeye başlar." } ?? "İçine gir, istediğini geri al.") }
             }
             Section { Toggle("Ayarlar eski düzeninde olsun", isOn: $oldMenu).tint(acc) } footer: { Text("Yeni düzeni beğenmezsen aç, Ayarlar eskisi gibi sıralanır.") }
         })
@@ -427,6 +429,7 @@ struct SettingsShot: View {
                 if name == "ayar-durum" { StatusPage(m: Model.shared) }
                 else if name == "ayar-pbarac" { CarPanelPage() }
                 else if name == "ayar-pbwidget" { CarBoardShot() }
+                else if name == "ayar-silinen" { TrashShot() }
                 else if name == "ayar-psahne" { NavigationView { CarScenePage(PackFace.tomb).navigationTitle("Anıtkabir ve araba").navigationBarTitleDisplayMode(.inline) }.navigationViewStyle(.stack) }
                 else if name.hasPrefix("ayar-pa") && name != "ayar-pa" { Pack10Shot(name: name) }
                 else if name.hasPrefix("ayar-p8") { Pack8Shot(name: name) }
