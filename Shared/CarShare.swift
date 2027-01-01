@@ -11,12 +11,15 @@ struct CarCardState: Hashable {
     /// Depoda kalan litre
     var liters: Int?
     var showCare = true
+    /// Kullanıcının seçtiği araba resminin sürümü (0: ilk resim) ve resmin alınacağı kapı (FaceDoor)
+    var pic = 0, port = 0
     var packed: String {
         let days: [Int] = [left, km, tl, fills, day, test, cover, casco, care]
         var p: [String] = days.map { String($0) }
         p.append(careKm == nil ? "" : String(careKm!))
         p.append(showCare ? "1" : "0")
         p.append(liters == nil ? "" : String(liters!))
+        p.append(pic == 0 ? "" : String(pic, radix: 36) + "." + String(port, radix: 36))
         p.append(String(name.prefix(14)))
         return p.joined(separator: "|")
     }
@@ -27,7 +30,12 @@ struct CarCardState: Hashable {
         let n = p.prefix(9).compactMap { Int($0) }
         guard n.count == 9 else { return nil }
         left = n[0]; km = n[1]; tl = n[2]; fills = n[3]; day = n[4]; test = n[5]; cover = n[6]; casco = n[7]; care = n[8]
-        careKm = Int(p[9]); showCare = p[10] == "1"; liters = Int(p[11]); name = p[12...].joined(separator: " ")
+        careKm = Int(p[9]); showCare = p[10] == "1"; liters = Int(p[11])
+        if p.count >= 14 {   // eski sürümün sakladığı yazıda resim yoktur
+            let g = p[12].components(separatedBy: ".")
+            if g.count == 2 { pic = Int(g[0], radix: 36) ?? 0; port = Int(g[1], radix: 36) ?? 0 }
+            name = p[13...].joined(separator: " ")
+        } else { name = p[12] }
     }
     static func date(_ n: Int) -> Date? {
         guard n > 0, let z = Calendar.current.date(from: DateComponents(year: 2020, month: 1, day: 1)) else { return nil }
@@ -77,11 +85,28 @@ enum CarLook {
     static let back = Color(red: 0.067, green: 0.071, blue: 0.078), soft = Color(red: 0.604, green: 0.612, blue: 0.639), blue = Color(red: 0.294, green: 0.639, blue: 1)
     static let green = Color(red: 0.204, green: 0.816, blue: 0.416), red = Color(red: 1, green: 0.27, blue: 0.23)
     static let photo: UIImage? = Bundle.main.url(forResource: "ali_arac", withExtension: "png").flatMap { UIImage(contentsOfFile: $0.path) }
+
+    // MARK: kendi araba resmi: uygulamadan bir kez alınır, widget'ın yanında durur
+    private static var file: URL { FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("widget-arac.png") }
+    static func photo(_ s: CarCardState) -> UIImage? {
+        guard s.pic > 0, let im = UIImage(contentsOfFile: file.path) else { return photo }
+        return im
+    }
+    static func pull(_ s: CarCardState) async {
+        let ud = UserDefaults.standard
+        guard s.pic > 0, s.port > 0, ud.integer(forKey: "widgetArac") != s.pic else { return }
+        var shelf = FaceShelf()
+        shelf.version = UInt32(s.pic); shelf.port = UInt16(s.port)
+        guard let d = await FaceDoor.fetch(shelf)?.first, UIImage(data: d) != nil else { return }
+        try? FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+        guard (try? d.write(to: file, options: .atomic)) != nil else { return }
+        ud.set(s.pic, forKey: "widgetArac")
+    }
 }
 
 struct CarHomeView: View {
     var s: CarCardState, now: Date, wide: Bool
-    private var car: some View { Group { if let im = CarLook.photo { Image(uiImage: im).resizable().scaledToFit() } } }
+    private var car: some View { Group { if let im = CarLook.photo(s) { Image(uiImage: im).resizable().scaledToFit() } } }
     /// Kalan yol; Araçlarım'da hesaplanamıyorsa bu ay gidilen
     private func far(_ m: CarCardState, _ z: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: 0) {

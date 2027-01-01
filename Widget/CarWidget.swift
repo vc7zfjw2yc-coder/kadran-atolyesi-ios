@@ -11,10 +11,17 @@ struct CarProvider: TimelineProvider {
     func placeholder(in c: Context) -> CarEntry { CarEntry(date: Date(), state: .sample) }
     func getSnapshot(in c: Context, completion: @escaping (CarEntry) -> Void) { let s = Self.now(); completion(CarEntry(date: Date(), state: c.isPreview && s.km < 0 ? .sample : s)) }
     func getTimeline(in c: Context, completion: @escaping (Timeline<CarEntry>) -> Void) {
-        // kalan günler her gece kendiliğinden azalır
-        let s = Self.now(), cal = Calendar.current, z = cal.startOfDay(for: Date())
+        Task {
+            let s = Self.now()
+            await CarLook.pull(s)
+            completion(Self.line(s))
+        }
+    }
+    /// Kalan günler her gece kendiliğinden azalır
+    private static func line(_ s: CarCardState) -> Timeline<CarEntry> {
+        let cal = Calendar.current, z = cal.startOfDay(for: Date())
         let nights = (1...7).compactMap { cal.date(byAdding: .day, value: $0, to: z) }.map { CarEntry(date: $0.addingTimeInterval(5), state: s) }
-        completion(Timeline(entries: [CarEntry(date: Date(), state: s)] + nights, policy: .atEnd))
+        return Timeline(entries: [CarEntry(date: Date(), state: s)] + nights, policy: .atEnd)
     }
 }
 struct CarEntryView: View {
