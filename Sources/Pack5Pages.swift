@@ -237,6 +237,7 @@ struct PackSheet: View {
                 case PackFace.desk: ProfilPage(.desk)
                 case PackFace.phone: ProfilPage(.phone)
                 case PackFace.panel: CarPanelPage()
+                case PackFace.gauge, PackFace.road, PackFace.garage, PackFace.pump, PackFace.tomb, PackFace.fort, PackFace.wheel: CarScenePage(name)
                 case PackFace.blue: ProfilPage(.blue)
                 case PackFace.pulse: GraphPage(pulse: true)
                 case PackFace.stress: GraphPage(pulse: false)

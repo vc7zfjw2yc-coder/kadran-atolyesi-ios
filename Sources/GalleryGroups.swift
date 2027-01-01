@@ -5,7 +5,7 @@ import UIKit
 /// Kadranların şablon numaraları ve kategorileri değişmez, yalnız galerideki yerleri değişir. Yönetici: Ali Kıyak
 enum GalleryGroup: String, CaseIterable, Identifiable {
     case used = "Kullandıklarım", new = "Yeni kadranlar", all = "Tüm kadranlar", fav = "Favoriler", wx = "Hava", apple = "Apple", digital = "Dijital"
-    case analog = "Analog", sport = "Spor", brand = "Markalar", other = "Diğer"
+    case analog = "Analog", sport = "Spor", car = "Araba", brand = "Markalar", other = "Diğer"
     var id: String { rawValue }
 
     var icon: String {
@@ -19,6 +19,7 @@ enum GalleryGroup: String, CaseIterable, Identifiable {
         case .digital: return "textformat.123"
         case .analog: return "clock"
         case .sport: return "figure.run"
+        case .car: return "car.fill"
         case .brand: return "tag"
         case .other: return "square.grid.2x2"
         }
@@ -30,7 +31,7 @@ enum GalleryGroup: String, CaseIterable, Identifiable {
         case .wx: return ["Gökyüzü", "Tahminli", "Liquid Glass", "Bilgili", "Harita", "Deneme"]
         case .apple: return ["Modüler", "Analog", "Dijital", "Çelik kordon"]
         case .brand: return ["Huawei", "Samsung", "Garmin", "Amazfit", "Xiaomi", "Fitbit"]
-        case .other: return ["Araba", "Doğa", "Uzay", "Deneme"]
+        case .other: return ["Doğa", "Uzay", "Deneme"]
         default: return []
         }
     }
@@ -56,11 +57,14 @@ enum GalleryGroup: String, CaseIterable, Identifiable {
         "Saat odası", "Zümrüt", "Nokta kadran", "Su altı", "Siyah beyaz", "Mavi ve turuncu", "Gece modu analog",
         "Gök mavisi analog", "Şampanya", "Gül altın", "Beyaz rakamlı siyah", "Tam daire halka", "Rüzgâr pusulası", "Analog ve saatlik yağış"]
 
+    /// Araba klasörü: bütün araç kadranları bir arada
+    private static let carFaces = Set(PackFace.cars).union([PackFace.panel, PackFace.fuel, PicFace.car, WayFace.name])
     /// Kadranın galerideki yeri
     static func place(_ t: Gallery.T) -> (group: GalleryGroup, sub: String) {
         let n = t.name
         if fixedSky(n) { return (.wx, "Deneme") }
         if tests.contains(n) { return (.other, "Deneme") }
+        if t.cat == "Araba" || carFaces.contains(n) { return (.car, "") }
         if n.hasPrefix("Liquid Glass") { return (.wx, "Liquid Glass") }
         if sky.contains(n) { return (.wx, "Gökyüzü") }
         if forecast.contains(n) { return (.wx, "Tahminli") }
@@ -75,7 +79,7 @@ enum GalleryGroup: String, CaseIterable, Identifiable {
         case "Dijital": return (.digital, "")
         case "Analog": return (.analog, "")
         case "Spor": return (.sport, "")
-        case "Araba", "Doğa", "Uzay": return (.other, t.cat)
+        case "Doğa", "Uzay": return (.other, t.cat)
         default:
             let b = t.cat.replacingOccurrences(of: " tarzı", with: "")
             return GalleryGroup.brand.subs.contains(b) ? (.brand, b) : (.other, "Deneme")
@@ -111,7 +115,7 @@ enum GalleryGroup: String, CaseIterable, Identifiable {
         case new = "Yeniden eskiye", old = "Eskiden yeniye", number = "Numaraya göre", name = "Ada göre"
         var id: String { rawValue }
     }
-    static let filters: [GalleryGroup] = [.wx, .apple, .digital, .analog, .sport, .brand, .other]
+    static let filters: [GalleryGroup] = [.wx, .apple, .digital, .analog, .sport, .car, .brand, .other]
     static func every(_ order: Order, _ filter: String) -> [Gallery.T] {
         let fit = FaceFit.filters.first { $0.name == filter }?.test
         let list: [Gallery.T] = filter.isEmpty ? byDate : fit != nil ? byDate.filter { fit!($0.template) } : byDate.filter { place($0).group.rawValue == filter }
@@ -265,7 +269,7 @@ struct SkyHoursView: View {
     @Environment(\.dismiss) private var dismiss
     @StateObject private var thumbs = SkyThumbs()
     private let accent = Color(red: 0.48, green: 0.36, blue: 1)
-    private let cols = [GridItem](repeating: GridItem(.flexible(), spacing: 8), count: 4)
+    private let cols = [GridItem](repeating: GridItem(.flexible(), spacing: 8), count: 3)
 
     init(face: Gallery.T, design: Design, features: [FaceFeature], choose: @escaping (Int) -> Void) {
         self.face = face; self.design = design; self.features = features; self.choose = choose
@@ -405,7 +409,7 @@ struct GalleryView: View {
     }
     private let box = Color.tone(0.16)
     private let cols = [GridItem(.flexible(), spacing: 14), GridItem(.flexible(), spacing: 14)]
-    private let groupCols = [GridItem](repeating: GridItem(.flexible(), spacing: 8), count: 4)
+    private let groupCols = [GridItem](repeating: GridItem(.flexible(), spacing: 8), count: 3)
 
     /// @State alanları private olduğu için açık yazılır: App.swift buradan açar
     init(design: Design, choose: @escaping (Int) -> Void, custom: (() -> Void)? = nil) {
@@ -515,7 +519,7 @@ struct GalleryView: View {
         .padding(.horizontal, 16).padding(.top, 26)
         .presentationDetents([.height(sheetHeight)]).presentationDragIndicator(.visible).modifier(GlassSheet())
     }
-    private var sheetHeight: CGFloat { 400 + 56 * CGFloat((GalleryGroup.lastUsed.isEmpty ? 0 : 1) + (FaceHide.list.isEmpty ? 0 : 1) + (custom == nil ? 0 : 1)) }
+    private var sheetHeight: CGFloat { 474 + 56 * CGFloat((GalleryGroup.lastUsed.isEmpty ? 0 : 1) + (FaceHide.list.isEmpty ? 0 : 1) + (custom == nil ? 0 : 1)) }
     private func go(_ g: GalleryGroup) { query = ""; finding = false; hiddenOnly = false; group = g; sections = false }
     private func wide(_ icon: String, _ t: String, _ note: String, _ on: Bool, _ act: @escaping () -> Void) -> some View {
         Button(action: act) {
