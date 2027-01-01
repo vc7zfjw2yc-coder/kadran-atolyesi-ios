@@ -424,6 +424,7 @@ struct SettingsShot: View {
                 if name == "ayar-durum" { StatusPage(m: Model.shared) }
                 else if name == "ayar-pbarac" { CarPanelPage() }
                 else if name == "ayar-pbwidget" { CarBoardShot() }
+                else if name == "ayar-psahne" { NavigationView { CarScenePage(PackFace.tomb).navigationTitle("Anıtkabir ve araba").navigationBarTitleDisplayMode(.inline) }.navigationViewStyle(.stack) }
                 else if name.hasPrefix("ayar-pa") && name != "ayar-pa" { Pack10Shot(name: name) }
                 else if name.hasPrefix("ayar-p8") { Pack8Shot(name: name) }
                 else if name.hasPrefix("ayar-p7") { Pack7Shot(name: name) }

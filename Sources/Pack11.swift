@@ -209,7 +209,7 @@ struct CarPanelPage: View {
     @State private var day = CarDays.date(CarCare.hand) ?? Date()
     @State private var typed = CarCare.hand > 0
     init() {}
-    private func done() { rev += 1; PackFace.changed(PackFace.panel); CarBoard.push() }
+    private func done() { rev += 1; PackFace.changed(PackFace.panel); CarScene.changed(); CarBoard.push() }
     @ViewBuilder private var barPart: some View {
         Section {
             Picker("Çubuk", selection: Binding(get: { fuel }, set: { fuel = $0; CarBar.fuel = $0; done() })) { Text("Kalan yakıt").tag(true); Text("Saatin şarjı").tag(false) }
