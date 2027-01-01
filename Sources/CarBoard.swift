@@ -14,7 +14,7 @@ enum CarBoard {
         CarCare.pull()
         let c = CarCare.split(CarCare.saved)
         if c.day > 0 || c.km != nil { s.care = c.day; s.careKm = c.km } else { s.care = CarCare.hand }
-        s.showCare = CarCare.on
+        s.showCare = CarCare.on; s.liters = CarCare.liters
         return s
     }
     /// Yalnız km değiştiyse en çok 20 dakikada bir yenilenir: iOS bir widget'a günde sınırlı yenileme verir
@@ -22,7 +22,7 @@ enum CarBoard {
         let s = state, p = s.packed
         guard p != last else { return }
         last = p; TimerLink.car.write(p)
-        var q = s; q.km = s.km < 0 ? -1 : 0; q.left = 0; q.careKm = nil
+        var q = s; q.km = s.km < 0 ? -1 : 0; q.left = 0; q.careKm = nil; q.liters = s.liters == nil ? nil : 0
         guard q.packed != calm || Date().timeIntervalSince(shown) > 1200 else {
             let wait = 1205 - Date().timeIntervalSince(shown)
             if !late { late = true; DispatchQueue.main.asyncAfter(deadline: .now() + wait) { late = false; show() } }
@@ -46,7 +46,7 @@ struct CarBoardShot: View {
     private func card(_ s: CarCardState, _ wide: Bool) -> some View { CarHomeView(s: s, now: Date(), wide: wide).frame(width: wide ? 338 : 158, height: 158).background(RoundedRectangle(cornerRadius: 24).fill(CarLook.back)) }
     var body: some View {
         let a = CarCardState.sample
-        var b = a; b.left = 0; b.km = 12_345; b.tl = 104_857; b.fills = 31; b.test = a.day - 2; b.cover = a.day; b.careKm = 3260; b.care = a.day + 300
+        var b = a; b.km = 12_345; b.tl = 104_857; b.fills = 31; b.test = a.day - 2; b.cover = a.day; b.careKm = 3260; b.liters = 3; b.left = 20; b.care = a.day + 300
         let c = CarCardState(packed: a.packed) ?? CarCardState()
         return VStack(spacing: 12) {
             card(c, true); card(b, true); card(CarCardState(), true)
