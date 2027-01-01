@@ -13,7 +13,14 @@ enum PhoneAlarmSync {
     private static var working = false, fails = 0
     static let most = 6, name = "Alarm"
 
-    private static var base: [Int] { on ? Array((PhoneAlarm.list ?? []).prefix(most)) : [] }
+    private static var phone: [Int] { on ? Array((PhoneAlarm.list ?? []).prefix(most)) : [] }
+    /// Saatte çalacakların hepsi: telefon alarmları ve yaklaşan ilaçlar
+    static var base: [Int] { Array(Set(phone + MedAlarm.now(3 * 3600))).sorted() }
+    private static var labels: [Int: String] {
+        var n = on ? PhoneAlarm.names : [:]
+        for m in MedAlarm.now(3 * 3600) { n[m] = MedAlarm.name }
+        return n
+    }
     /// Saat kendi alarmı çalarken "Saatimi bul" komutunu yok sayıyor (1.1.2027'de saatte denendi). Sesli açıkken saatin kendi alarmı
     /// bu yüzden 1 dakika sonraya yedek yazılır; sesli çalarsa o günkü yedek kapatılır, dakikası geçince yeniden açılır
     static func backup(_ list: [Int], loud: Bool, quiet: Int?) -> [Int] {
@@ -37,7 +44,7 @@ enum PhoneAlarmSync {
     private static func key(_ a: [Int], _ n: [Int: String] = [:]) -> String { a.map { PhoneAlarm.text($0) + (n[$0].map { " " + $0 } ?? "") }.joined(separator: ", ") }
     /// Saate yazılan dakikanın adı: yedek 1 dakika ileri olduğu için adı bir önceki dakikanınkidir
     private static var titles: [Int: String] {
-        let n = PhoneAlarm.names, loud = AlarmSound.on
+        let n = labels, loud = AlarmSound.on
         guard !n.isEmpty else { return [:] }
         var o: [Int: String] = [:]
         for m in base { o[loud ? (m + 1) % 1440 : m] = n[m] ?? name }
@@ -66,7 +73,7 @@ enum PhoneAlarmSync {
     }
 
     static func apply() {
-        let w = want, tt = titles, k = key(w, tt), shown = key(base, PhoneAlarm.names), hush = quiet != nil
+        let w = want, tt = titles, k = key(w, tt), shown = key(base, labels), hush = quiet != nil
         guard !working, k != sent, Model.shared.deviceId != nil else { return }
         working = true
         let have = slots
@@ -84,12 +91,12 @@ enum PhoneAlarmSync {
                 sent = k; fails = 0
                 state = shown.isEmpty ? "" : "Saatte kurulu: " + shown
                 if hush { Model.keepLog("Sesli çaldı, saatin yedek alarmı bugün için kapatıldı") }
-                else { Model.keepLog(w.isEmpty ? "iPhone alarmları saatte kapatıldı" : "iPhone alarmları saate kuruldu: " + shown) }
+                else { Model.keepLog(w.isEmpty ? "Alarmlar saatte kapatıldı" : "Alarmlar saate kuruldu: " + shown) }
                 if key(want, titles) != k { apply() }   // bu sırada değişti
             } else {
                 fails += 1
                 state = "Henüz saate yazılamadı, yeniden denenecek."
-                if fails == 1 { Model.keepLog("iPhone alarmları saate yazılamadı: " + (ok ? "yanıt gelmedi" : why)) }
+                if fails == 1 { Model.keepLog("Alarmlar saate yazılamadı: " + (ok ? "yanıt gelmedi" : why)) }
                 if fails < 40 { DispatchQueue.main.asyncAfter(deadline: .now() + (fails < 4 ? 3 : 30)) { apply() } }
             }
         }
@@ -120,15 +127,15 @@ enum AlarmSound {
     }
     /// Dakikalık kontrol
     static func tick(_ now: Date = Date()) {
-        guard PhoneAlarmSync.on, Model.shared.deviceId != nil else { return }
+        guard Model.shared.deviceId != nil else { return }
         PhoneAlarmSync.apply()   // yedek alarm yeniden açılacaksa (değişen yoksa bir şey göndermez)
-        guard on, let x = due(PhoneAlarm.list ?? [], now) else { return }
+        guard on, let x = due(PhoneAlarmSync.base, now) else { return }
         let at = now.addingTimeInterval(x.left), k = "\(Calendar.current.component(.day, from: at))-\(x.minute)"
         guard done != k, waiting != k else { return }
         waiting = k
         DispatchQueue.main.asyncAfter(deadline: .now() + x.left + 0.5) {
             // bu arada telefonda kapatıldıysa ya da iPhone uygulamayı durdurup geciktirdiyse çalmaz
-            guard on, PhoneAlarmSync.on, (PhoneAlarm.list ?? []).contains(x.minute), Date().timeIntervalSince(at) < 50 else { waiting = ""; return }
+            guard on, PhoneAlarmSync.base.contains(x.minute), Date().timeIntervalSince(at) < 50 else { waiting = ""; return }
             ring(x.minute, k, at)
         }
     }
@@ -148,11 +155,49 @@ enum AlarmSound {
     }
 }
 
+/// İlaç vakti saatte alarm olarak çalar. Saatler Araçlarım › İlaç Takip'teki "Saate aktar"dan ve uyarılardaki ilaç saatlerinden gelir.
+/// Saatin alarmı her gün tekrarladığı için gün aralıklı ilacın alarmı yalnız kendi günü, son 3 saatte yazılır ve çalınca kaldırılır: yanlış gün ilaç hatırlatmasın
+enum MedAlarm {
+    private static var ud: UserDefaults { .standard }
+    static let name = "İlaç"
+    static var on: Bool { get { ud.object(forKey: "ilacSaatte") as? Bool ?? true } set { ud.set(newValue, forKey: "ilacSaatte"); PhoneAlarmSync.resume() } }
+    private static var open: Bool { on && StripAlert.enabled.contains(.ilac) }
+    /// Her gün olanlar hep, ötekiler vaktine en çok ahead saniye kala. Vakti geçen 2 dakika daha durur ki yedek alarm çalabilsin
+    static func now(_ ahead: TimeInterval, _ t: Date = Date()) -> [Int] { open ? pick(StripAlert.medicine, StripAlert.plan, ahead, t) : [] }
+    static func pick(_ daily: [Int], _ plan: [[Double]], _ ahead: TimeInterval, _ t: Date) -> [Int] {
+        let c = Calendar.current
+        var out = Set(daily)
+        for p in plan where p.count == 2 && p[1] >= 1 {
+            let first = Date(timeIntervalSince1970: p[0] / 1000), m = c.component(.hour, from: first) * 60 + c.component(.minute, from: first)
+            if p[1] == 1, first.timeIntervalSince(t) < 20 * 3600 { out.insert(m); continue }
+            for d in [0, 1] {
+                guard let day = c.date(byAdding: .day, value: d, to: t), let at = c.date(bySettingHour: m / 60, minute: m % 60, second: 0, of: day) else { continue }
+                let n = c.dateComponents([.day], from: c.startOfDay(for: first), to: c.startOfDay(for: at)).day ?? -1, left = at.timeIntervalSince(t)
+                if n >= 0, n % Int(p[1]) == 0, left > -120, left < ahead { out.insert(m) }
+            }
+        }
+        return out.sorted()
+    }
+    /// Ayar sayfasındaki yazı
+    static var note: String {
+        guard StripAlert.enabled.contains(.ilac) else { return "Araçlarım › İlaç Takip'te ⌚ Saate aktar'a bas, ilaç saatleri buraya gelir." }
+        let f = DateFormatter(); f.locale = Locale(identifier: "tr_TR"); f.dateFormat = "d MMMM HH:mm"
+        var a = StripAlert.medicine.map { "her gün " + PhoneAlarm.text($0) }
+        for p in StripAlert.plan where p.count == 2 && p[1] >= 1 {
+            var d = Date(timeIntervalSince1970: p[0] / 1000)
+            while d < Date(), let n = Calendar.current.date(byAdding: .day, value: Int(p[1]), to: d) { d = n }
+            a.append(f.string(from: d) + (p[1] == 1 ? ", her gün" : ", \(Int(p[1])) günde bir"))
+        }
+        return a.isEmpty ? "Araçlarım › İlaç Takip'te ⌚ Saate aktar'a bas, ilaç saatleri buraya gelir." : "Sıradaki: " + a.joined(separator: " · ") + "\nİlacın günü ya da saati değişirse Araçlarım'da yeniden ⌚ Saate aktar'a bas."
+    }
+}
+
 /// Alarm sayfasının altında: iPhone alarmı da saatte çalsın
 struct PhoneAlarmRows: View {
     let acc: Color
     @State private var on = PhoneAlarmSync.on
     @State private var loud = AlarmSound.on
+    @State private var med = MedAlarm.on
     private var note: String {
         if PhoneAlarm.list == nil { return "Önce aşağıdaki kestirmeyi kur, alarm saatleri oradan gelir." }
         if on, !PhoneAlarmSync.state.isEmpty { return PhoneAlarmSync.state + "\nHer gün çalar. Telefonda alarmı kapatınca saatteki de kapanır." }
@@ -160,7 +205,8 @@ struct PhoneAlarmRows: View {
     }
     var body: some View {
         Section { Toggle("iPhone alarmları saatte de çalsın", isOn: Binding(get: { on }, set: { on = $0; PhoneAlarmSync.on = $0 })).tint(acc) } footer: { Text(note) }
-        if on {
+        Section { Toggle("İlaç vakti saatte çalsın", isOn: Binding(get: { med }, set: { med = $0; MedAlarm.on = $0 })).tint(acc) } footer: { Text(MedAlarm.note) }
+        if on || med {
             Section { Toggle("Sesli çalsın", isOn: Binding(get: { loud }, set: { loud = $0; AlarmSound.on = $0 })).tint(acc) } footer: { Text("Saatin sesi kapalı olsa da öter. Saatte \"Merhaba, Buradayım\" yazar, Dur'a basınca susar. Telefon yakında olmalı. Uzaktaysa saat 1 dakika sonra kendi alarmını çalar; saatte alarm bu yüzden 1 dakika ileri görünür.") }
         }
         AlarmSteps()
@@ -168,6 +214,14 @@ struct PhoneAlarmRows: View {
 }
 
 extension FaceCheck {
+    static func ilac(_ lines: inout [String]) {
+        let c = Calendar.current
+        func at(_ d: Int, _ h: Int, _ m: Int, _ s: Int = 0) -> Date { c.date(from: DateComponents(year: 2027, month: 1, day: d, hour: h, minute: m, second: s))! }
+        let five: [[Double]] = [[at(2, 9, 0).timeIntervalSince1970 * 1000, 5]], daily: [[Double]] = [[at(2, 9, 0).timeIntervalSince1970 * 1000, 1]]
+        func s(_ p: [[Double]], _ t: Date) -> String { MedAlarm.pick([], p, 3 * 3600, t).description }
+        let a: [String] = [s(five, at(1, 9, 0)), s(five, at(2, 5, 0)), s(five, at(2, 7, 0)), s(five, at(2, 9, 1)), s(five, at(2, 9, 3)), s(five, at(3, 8, 0)), s(five, at(7, 8, 0))]
+        lines.append("ILAC|5 günde bir: önceki gün, 05:00, 07:00, 09:01, 09:03, ertesi gün, 5 gün sonra = \(a.joined(separator: " "))|her gün: \(s(daily, at(1, 20, 0))) \(s(daily, at(5, 20, 0)))|elle \(MedAlarm.pick([540], [], 0, at(1, 1, 0)))")
+    }
     static func phoneAlarms(_ lines: inout [String]) {
         func a(_ n: Int, _ h: Int, _ m: Int, _ on: Bool, _ name: String = "Alarm") -> WatchAlarm { var x = WatchAlarm(); x.number = n; x.hour = h; x.minute = m; x.on = on; x.name = name; return x }
         func say(_ t: String, _ want: [Int], _ have: [Int], _ now: [WatchAlarm]) {
