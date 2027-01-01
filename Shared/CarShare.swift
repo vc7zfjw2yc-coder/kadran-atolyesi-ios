@@ -77,6 +77,12 @@ struct CarHomeView: View {
             }.lineLimit(1).minimumScaleFactor(0.6)
         }
     }
+    private func sum(_ m: CarCardState) -> Text {
+        let a = Text("Bu ay ").foregroundColor(CarLook.soft)
+        guard m.km >= 0 else { return a + Text("—").foregroundColor(.white) }
+        let tl = Text(CarCardState.num(m.tl) + " ₺").bold().foregroundColor(.white), dot = Text(" · ").foregroundColor(CarLook.soft), km = Text(CarCardState.num(m.km) + " km").bold().foregroundColor(.white)
+        return a + tl + dot + km
+    }
     private func ink(_ p: CarCardState.Spot) -> Color { p.near ? CarLook.red : p.calm ? CarLook.green : .white }
     private func round(_ p: CarCardState.Spot) -> some View {
         let lit = p.near || p.calm
@@ -97,7 +103,7 @@ struct CarHomeView: View {
                 HStack(alignment: .top, spacing: 6) {
                     VStack(alignment: .leading, spacing: 0) {
                         far(m, 34)
-                        (Text("Bu ay ").foregroundColor(CarLook.soft) + Text(m.km < 0 ? "—" : CarCardState.num(m.tl) + " ₺").bold().foregroundColor(.white) + Text(" · ").foregroundColor(CarLook.soft) + Text(m.km < 0 ? "—" : CarCardState.num(m.km) + " km").bold().foregroundColor(.white))
+                        sum(m)
                             .font(.system(size: 11.5)).lineLimit(1).minimumScaleFactor(0.7)
                     }
                     Spacer(minLength: 0)
