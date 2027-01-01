@@ -40,7 +40,7 @@ extension PackFace {
         for q in [0.18, 0.72] as [CGFloat] { Draw.dot(L.bg.ctx, x, CGFloat(base) - f.capHeight * q, r, r, col) }
     }
     /// "01 Oca Cum" ya da "01 Ocak Cuma", ortalı ve canlı
-    static func day(_ L: inout Renderer.Layout, _ z: CGFloat, _ base: Int, _ long: Bool, _ col: UIColor = Draw.rgb(160, 169, 186), _ w: UIFont.Weight = .regular) {
+    static func day(_ L: inout Renderer.Layout, _ z: CGFloat, _ base: Int, _ long: Bool, _ col: UIColor = Draw.rgb(160, 169, 186), _ w: UIFont.Weight = .regular, first: Bool = false) {
         let pale = col
         let f = sys(z, w), d = Draw.Digits(f, pale), t = Templates.now(), sp = Int(ceil(Renderer.advance(f, " "))) + 1
         let months: [String] = Gallery.monthsTitle.map { long ? $0 : String($0.prefix(3)) }
@@ -48,10 +48,12 @@ extension PackFace {
         let mo = Draw.words(months, f, pale, align: -1), wd = Draw.words(days, f, pale, align: -1)
         let mw = Int(ceil(Renderer.advance(f, months[t.month]))), ww = Int(ceil(Renderer.advance(f, days[t.dow])))
         let all: Int = 2 * d.w + sp + mw + sp + ww
-        let x: Int = 205 - all / 2, mx: Int = x + 2 * d.w + sp
+        let left: Int = 205 - all / 2, x: Int = first ? left + ww + sp : left, mx: Int = x + 2 * d.w + sp
+        // gün adı önde: sağa dayalı, sayıya bitişik
+        let front = first ? Draw.words(days, f, pale, align: 1) : wd
         L.items.append(d.item(x, base, DataType.day, Align.left, t.day, pad2: true))
         L.items.append(Renderer.Item(5, mo.imgs, mx - 2, base - mo.up, type: DataType.month, sample: t.month))
-        L.items.append(Renderer.Item(5, wd.imgs, mx + mw + sp - 2, base - wd.up, type: DataType.weekday, sample: t.dow))
+        L.items.append(Renderer.Item(5, front.imgs, first ? x - sp - front.w + 2 : mx + mw + sp - 2, base - front.up, type: DataType.weekday, sample: t.dow))
     }
     static func ring(_ b: Bitmap, _ cx: CGFloat, _ cy: CGFloat, _ r: CGFloat, _ a: CGFloat) {
         b.ctx.setStrokeColor(UIColor(white: 1, alpha: a).cgColor); b.ctx.setLineWidth(1.3)
