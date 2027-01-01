@@ -160,7 +160,7 @@ final class PcIs {
         let what = s("i")
         // saate gitmeyen işler
         switch what {
-        case "not": done(QuickNotes.add(s("t")) ? "tamam" : "Not boş."); return
+        case "not": done(QuickNotes.add(s("m")) ? "tamam" : "Not boş."); return
         case "notSil": QuickNotes.done(s("id")); done("tamam"); return
         case "sayacSil": Timers.stop(s("id")); Timers.delete(s("id")); done("tamam"); return
         case "sayacEkle":
@@ -188,7 +188,7 @@ final class PcIs {
                     self.idle { _ in m.readHealth(); self.idle { _ in done(m.statusColor == Color.okText ? "tamam" : PcIs.far) } }
                 }
             case "alarm":
-                let h = n("s"), d = n("d")
+                let h = n("sa"), d = n("d")
                 guard h >= 0, h < 24, d >= 0, d < 60 else { done("Saat yanlış."); return }
                 self.alarms((n("no"), h, d, String(s("ad").prefix(16)), o["ac"] as? Bool ?? true)) { done($0 ? "tamam" : PcIs.far) }
             case "ayar":
