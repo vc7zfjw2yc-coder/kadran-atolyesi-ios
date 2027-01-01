@@ -10,7 +10,7 @@ import UIKit
 struct TripCard: Codable, Equatable {
     var start = Date(), minutes = 0, km = 0.0, steps: Int?, from = "", to = "", pts: [[Int]] = []
     var id: String { "\(Int(start.timeIntervalSince1970))-\(Int(km * 10))-\(from)-\(to)" }
-    var kmText: String { km >= 100 ? "\(Int(km.rounded()))" : String(format: km < 10 ? "%.2f" : "%.1f", km).replacingOccurrences(of: ".", with: ",") }
+    var kmText: String { km >= 100 ? "\(Int(km.rounded()))" : String(format: km < 1 ? "%.2f" : "%.1f", km).replacingOccurrences(of: ".", with: ",") }
     var time: (String, String) { minutes < 100 ? ("\(max(1, minutes))", "dk") : (String(format: "%d:%02d", minutes / 60, minutes % 60), "sa") }
     /// Bir km'nin süresi: "12:49 dk/km"
     var pace: String {
@@ -349,8 +349,19 @@ enum SunArc {
         let b = Bitmap(Renderer.W, Renderer.H), c = b.ctx, night = i > 6
         let u: CGFloat = night ? (CGFloat(i - 7) + 0.5) / 3 : (CGFloat(i) + 0.5) / 7
         let k: CGFloat = night ? 0 : pow(sin(.pi * u), 0.7)
-        func mix(_ a: (CGFloat, CGFloat, CGFloat), _ b: (CGFloat, CGFloat, CGFloat)) -> UIColor { Draw.rgb(a.0 + (b.0 - a.0) * k, a.1 + (b.1 - a.1) * k, a.2 + (b.2 - a.2) * k) }
-        Renderer.linear(c, [mix((12, 16, 40), (22, 92, 178)), mix((38, 44, 84), (84, 158, 236))], [0, 1], .zero, CGPoint(x: 0, y: CGFloat(Renderer.H)))
+        // satır satır düz renk: hazır geçiş noktaları karıştırıyor, kadran saate sığmıyordu (1,2 MB)
+        let jog: [CGFloat] = [-4, 0, -2, 2, -3, 1, -1, 3]
+        func row(_ y: Int, _ x0: CGFloat, _ x1: CGFloat, _ col: UIColor) { c.setFillColor(col.cgColor); c.fillBox(CGRect(x: x0, y: CGFloat(y), width: x1 - x0, height: 1)) }
+        func mix(_ a: (CGFloat, CGFloat, CGFloat), _ b: (CGFloat, CGFloat, CGFloat)) -> [CGFloat] { [a.0 + (b.0 - a.0) * k, a.1 + (b.1 - a.1) * k, a.2 + (b.2 - a.2) * k] }
+        let top = mix((12, 16, 40), (22, 92, 178)), low = mix((38, 44, 84), (84, 158, 236))
+        for y in 0..<Renderer.H {
+            let f = CGFloat(y) / CGFloat(Renderer.H - 1), j = jog[y % 8]
+            let p: [CGFloat] = (0..<3).map { q in
+                let v: CGFloat = top[q] + (low[q] - top[q]) * f
+                return max(0, min(255, (v + (q == 1 ? j / 2 : j)).rounded()))
+            }
+            row(y, 0, CGFloat(Renderer.W), Draw.rgb(p[0], p[1], p[2]))
+        }
         // yay, aşağı doğru söner
         let o = CGPoint(x: 205, y: 430), r: CGFloat = 170
         c.saveGState()
@@ -358,29 +369,25 @@ enum SunArc {
         c.addEllipse(in: CGRect(x: o.x - r + 13, y: o.y - r + 13, width: 2 * r - 26, height: 2 * r - 26))
         c.clip(using: .evenOdd)
         c.clip(to: CGRect(x: 0, y: 240, width: 410, height: 156))
-        Renderer.linear(c, [UIColor(white: 1, alpha: 0.46), UIColor(white: 1, alpha: 0)], [0, 1], CGPoint(x: 0, y: 250), CGPoint(x: 0, y: 395))
+        for y in 244..<394 {
+            let f: CGFloat = max(0, min(1, (CGFloat(y) - 250) / 145))
+            row(y, 0, CGFloat(Renderer.W), UIColor(white: 1, alpha: 0.46 * (1 - f)))
+        }
         c.restoreGState()
         // güneş ya da ay, kenarı yumuşak
         let a: CGFloat = .pi * (1 - (0.17 + 0.66 * u)), x = o.x + r * cos(a), y = o.y - r * sin(a)
         let col = night ? Draw.rgb(230, 228, 234) : k > 0.6 ? Draw.rgb(255, 194, 26) : Draw.rgb(244, 182, 74)
-        for q in 0..<12 { let z = 30 - CGFloat(q) * 1.1; Draw.dot(c, x, y, z, z, col.withAlphaComponent(0.1)) }
+        for z in [30, 27, 24, 21] as [CGFloat] { Draw.dot(c, x, y, z, z, col.withAlphaComponent(0.2)) }
         Draw.dot(c, x, y, 18, 18, col)
         return b
     }
     static func face() -> Renderer.Layout {
         let white = UIColor.white, n = index(), W = Renderer.W, H = Renderer.H, t = Templates.now()
-        // semt, derece işareti, en yüksek ve en düşük: on gökyüzünde de aynı
         let cf = PackFace.fit(ud.string(forKey: "xCity") ?? "", 26, .medium, 170, least: 15), tf = PackFace.sys(70, .light), td = Draw.Digits(tf, white)
         let right = 40 + cells * td.w, lf = PackFace.sys(20, .regular)
         func deg(_ k: String) -> String { (ud.object(forKey: k) as? Int).map { "\($0)°" } ?? "--" }
         let range = "Y:" + deg("dHi") + " D:" + deg("dLo")
-        let full: [Bitmap] = (0..<10).map { i in
-            let b = sky(i)
-            Renderer.drawText(b, cf.1, cf.0, 44, 76, white)
-            Renderer.drawText(b, "°", tf, CGFloat(right), 142, white)
-            PackFace.right(b, range, lf, 368, 142, white)
-            return b
-        }
+        let full: [Bitmap] = (0..<10).map { sky($0) }
         let bg = Bitmap(W, H); bg.ctx.setFillColor(UIColor.black.cgColor); bg.ctx.fillBox(CGRect(x: 0, y: 0, width: W, height: H))
         var L = Renderer.Layout(bg: bg)
         let tw = W / 2, th = H / 2
@@ -390,6 +397,13 @@ enum SunArc {
             it.tag = LiveSky.tag
             L.items.append(it)
         }
+        // değişmeyen yazılar gökyüzünün üstünde tek saydam resim: semt, derece işareti, en yüksek ve en düşük
+        let over = Bitmap(340, 116)
+        Renderer.drawText(over, cf.1, cf.0, 44 - 36, 76 - 46, white)
+        Renderer.drawText(over, "°", tf, CGFloat(right) - 36, 142 - 46, white)
+        PackFace.right(over, range, lf, 368 - 36, 142 - 46, white)
+        let ov = Renderer.Item(4, [over], 36, 46); ov.tag = LiveSky.overlayTag
+        L.items.append(ov)
         // hava simgesi ve yazısı
         let wf = PackFace.sys(21, .medium), w = Int(ceil(GlassWx.words.values.map { Renderer.advance(wf, $0) }.max() ?? 150)) + 6, sun = Draw.rgb(255, 210, 31)
         let icons: [String: ([String], UIColor)] = ["gunes": (["sun.max.fill"], sun), "ay": (["moon.stars.fill", "moon.fill"], white), "bulut": (["cloud.fill"], white), "parcali": (["cloud.sun.fill"], white), "parcaliay": (["cloud.moon.fill"], white),
@@ -413,7 +427,7 @@ enum SunArc {
         for q in [0.2, 0.74] as [CGFloat] { Draw.dot(dots.ctx, CGFloat(gap) / 2, 58 - hf.capHeight * q, 4.7, 4.7, white) }
         let di = Renderer.Item(4, [dots], x0 + 2 * hd.w, 334); di.tag = LiveSky.overlayTag
         L.items.append(di)
-        PackFace.day(&L, 21, 428, true, Draw.rgb(223, 231, 245), .medium)
+        PackFace.day(&L, 21, 428, true, Draw.rgb(223, 231, 245), .medium, first: true)
         return L
     }
 }
