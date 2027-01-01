@@ -216,6 +216,8 @@ struct PackSheet: View {
             Group {
                 switch name {
                 case PackFace.album: AlbumPage(m: m)
+                case PackFace.walk: WalkPage()
+                case PackFace.trip: TripPage()
                 case PackFace.days: SpecialDaysPage()
                 case PackFace.fuel: CarDaysPage(m: m)
                 case PackFace.note: QuickNotesPage()

@@ -102,7 +102,7 @@ enum FaceLook {
     /// Kendi arka plan ayarı olanlar ya da zemini saatte kendiliğinden değişenler
     static func apart(_ t: Int) -> Bool {
         let n = Gallery.name(t) ?? ""
-        return t < 100 || n == "Boş tuval" || n == WayFace.name || n == DiceFace.name || n == DrawFace.name || n == PackFace.album || n == PackFace.memory || n == PackFace.card || n == PackFace.social || n == PackFace.blue || n == PackFace.panel || PackFace.twelve.contains(n) || PackFace.cars.contains(n) || n == TallFace.tall || n == AIFace.name || n == AIFace.dual || Glass.isGlass(t)
+        return t < 100 || n == "Boş tuval" || n == WayFace.name || n == DiceFace.name || n == DrawFace.name || n == PackFace.album || n == PackFace.memory || n == PackFace.card || n == PackFace.social || n == PackFace.blue || n == PackFace.panel || PackFace.twelve.contains(n) || PackFace.cars.contains(n) || n == PackFace.arc || n == TallFace.tall || n == AIFace.name || n == AIFace.dual || Glass.isGlass(t)
     }
     /// Siyah yerler seçilen zemine döner; yazı, simge ve resimler üstünde kalır, koyu kutular yarı saydam olur
     static func paint(_ L: inout Renderer.Layout) {
@@ -191,7 +191,7 @@ struct LookRows: View {
             if [BadgeFace.badge, BadgeFace.photo, DiceFace.name, DrawFace.name].contains(Gallery.name(m.d.template) ?? "") { NewFaceFields(m: m, accent: acc) }
             if Gallery.name(m.d.template) == NumFace.one { NumField(style: Binding(get: { NumFace.style(m.d.numStyle) }, set: { m.d.numStyle = $0 }), color: Binding(get: { m.d.numColor }, set: { m.d.numColor = $0 }), accent: acc) }
             if !wordless { AnyView(styleGrid) }
-            if PackFace.list.contains(Gallery.name(m.d.template) ?? ""), !(PackFace.space + PackFace.whirl).contains(Gallery.name(m.d.template) ?? "") { PackFields(m: m, accent: acc) }
+            if PackFace.list.contains(Gallery.name(m.d.template) ?? ""), !(PackFace.space + PackFace.whirl + [PackFace.sheet, PackFace.arc]).contains(Gallery.name(m.d.template) ?? "") { PackFields(m: m, accent: acc) }
             if CityFace.scenes.contains(Gallery.name(m.d.template) ?? "") { CityRows(m: m, acc: acc) }
             if Gallery.name(m.d.template) == OwnPicFace.name { AnyView(ownPic) }
             else if !FaceLook.apart(m.d.template) { AnyView(grounds) }

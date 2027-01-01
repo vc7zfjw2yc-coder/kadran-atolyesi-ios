@@ -40,8 +40,9 @@ extension PackFace {
         for q in [0.18, 0.72] as [CGFloat] { Draw.dot(L.bg.ctx, x, CGFloat(base) - f.capHeight * q, r, r, col) }
     }
     /// "01 Oca Cum" ya da "01 Ocak Cuma", ortalı ve canlı
-    private static func day(_ L: inout Renderer.Layout, _ z: CGFloat, _ base: Int, _ long: Bool) {
-        let f = sys(z, .regular), d = Draw.Digits(f, pale), t = Templates.now(), sp = Int(ceil(Renderer.advance(f, " "))) + 1
+    static func day(_ L: inout Renderer.Layout, _ z: CGFloat, _ base: Int, _ long: Bool, _ col: UIColor = Draw.rgb(160, 169, 186), _ w: UIFont.Weight = .regular) {
+        let pale = col
+        let f = sys(z, w), d = Draw.Digits(f, pale), t = Templates.now(), sp = Int(ceil(Renderer.advance(f, " "))) + 1
         let months: [String] = Gallery.monthsTitle.map { long ? $0 : String($0.prefix(3)) }
         let days: [String] = Gallery.trDaysFull.map { long ? $0 : ["Çarşamba": "Çar", "Perşembe": "Per", "Pazartesi": "Pzt", "Cumartesi": "Cmt"][$0] ?? String($0.prefix(3)) }
         let mo = Draw.words(months, f, pale, align: -1), wd = Draw.words(days, f, pale, align: -1)

@@ -352,10 +352,12 @@ enum PackFace {
     static let lock = "Kilit ekranı", term = "Eski bilgisayar", desk = "Masaüstü", phone = "Telefon", plain = "Sade kilit"   // on ikinci paket (Pack12.swift)
     static let panel = "Araç panosu"   // on birinci paket (Pack11.swift)
     static let gauge = "Yakıt göstergesi", road = "Gece yolu", garage = "Garaj", pump = "Benzinlik", tomb = "Anıtkabir ve araba", fort = "Ankara Kalesi ve araba", wheel = "Direksiyon başı"   // on üçüncü paket (Pack13.swift)
-    static let list = [album, days, fuel, note, pay, ram, home, saying, jobs, water, bill, week, year, night, month, memory, exit, card, pulse, stress, social, blue, panel, lock, term, desk, phone, plain, gauge, road, garage, pump, tomb, fort, wheel, orbit, stars, bigHour, turning] + whirl
+    static let list = [album, days, fuel, note, pay, ram, home, saying, jobs, water, bill, week, year, night, month, memory, exit, card, pulse, stress, social, blue, panel, lock, term, desk, phone, plain, gauge, road, garage, pump, tomb, fort, wheel, orbit, stars, bigHour, turning] + whirl + late
     static let orbit = "Yörünge", stars = "Takımyıldız", bigHour = "Büyük saat", turning = "Dönen rakam"   // on dördüncü paket (Pack14.swift)
     static let rim = "Fiorino jantı", tour = "Fiorino dünya turu", radar = "Radar taraması", jet = "Uçak motoru", turtle = "Kaplumbağa"   // on altıncı paket (Pack16.swift)
     static let whirl = [rim, tour, radar, jet, turtle]
+    static let trip = "Son yolculuk", walk = "Yürüyüş", sheet = "Kartlı hava", arc = "Güneş yayı"   // on yedinci paket (Pack17.swift)
+    static let late = [trip, walk, sheet, arc]
     private static var ud: UserDefaults { .standard }
     static let white = UIColor.white
     /// Denetim: bu an çizilir
@@ -392,12 +394,16 @@ enum PackFace {
         case gauge, road, garage, pump, tomb, fort, wheel: return d + CarPanel.key + CarScene.key(n)
         case plain: return d + Profil.key + plainKey
         case orbit, stars, bigHour, turning: return "m\(Templates.now().month)"   // yazıların yeri ayın adına göre ortalanır
+        case trip: return TripCard.trip?.id ?? "yok"
+        case walk: return TripCard.walk?.id ?? "yok"
+        case sheet: return CityPic.province
+        case arc: return d + "-\(SunArc.cells)"
         case rim, tour, radar, jet, turtle: return "sabit"   // her yazı saatte kendisi değişir, yükleme gerekmez
         case pulse, stress: return d + DayGraph.key(n == pulse)
         default: return d
         }
     }
-    static func sent() { ud.set(key(Gallery.name(Model.shared.d.template) ?? ""), forKey: "paketGitti") }
+    static func sent() { SunArc.loaded(); ud.set(key(Gallery.name(Model.shared.d.template) ?? ""), forKey: "paketGitti") }
     static func tick() {
         Ramadan.tick(); WorkPlan.tick(); Festive.tick(); tick7(); DayGraph.tick()
         guard let n = Gallery.name(Model.shared.d.template), list.contains(n), on(n), !ud.bool(forKey: "facePending") else { return }
@@ -444,6 +450,10 @@ enum PackFace {
         case bigHour: return bigHourFace()
         case turning: return turningFace()
         case rim, tour, radar, jet, turtle: return whirlFace(n)
+        case trip: return routeFace(TripCard.trip, false)
+        case walk: return routeFace(TripCard.walk, true)
+        case sheet: return sheetFace()
+        case arc: return SunArc.face()
         default: return ramFace()
         }
     }

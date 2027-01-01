@@ -15,7 +15,7 @@ enum FaceLine {
         // canlı cevapsız kadranda hazır bekler, bu satıra yazılmaz
         // Gökyüzü hava 4: cevapsız canlıdır; canlı olamadığında sayı değişince kadran boşuna yeniden gitmesin
         // yüklemesiz uyarıları olan kadranda cevapsız oradan çıkar: kadran bir de baştan yüklenmesin (29.12.2026)
-        if s.showMissed, MissedCalls.count > 0, !HideTimer.wanted(s.template), !LiveText.missedOK(s), Gallery.name(s.template) != LiveSky.faceName { return (MissedCalls.text, UIColor(red: 1, green: 0.42, blue: 0.38, alpha: 1)) }
+        if s.showMissed, MissedCalls.count > 0, !HideTimer.wanted(s.template), !LiveText.missedOK(s), ![LiveSky.faceName, PackFace.arc].contains(Gallery.name(s.template) ?? "") { return (MissedCalls.text, UIColor(red: 1, green: 0.42, blue: 0.38, alpha: 1)) }
         if let n = note { return (n, UIColor(red: 1, green: 0.82, blue: 0.35, alpha: 1)) }
         if Car.onFaceOn, Car.fresh, let c = Car.text { return (c, UIColor(red: 0.5, green: 0.85, blue: 1, alpha: 1)) }
         if PayDay.line, let n = PayDay.left { return (n == 0 ? "Bugün maaş günü" : "Maaşa \(n) gün", UIColor(red: 0.45, green: 0.86, blue: 0.62, alpha: 1)) }
