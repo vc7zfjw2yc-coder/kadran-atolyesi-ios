@@ -167,17 +167,24 @@ enum CarCost {
     }
     /// Kadranın yenilenmesi için: yakıt ya da masraf eklenince hemen, yalnız km değiştiyse park edince bir kez.
     /// Yolda km her dakika değişir, kadran o sırada yüklenmez. Park haberi gelmezse km 15 dakika aynı kalınca yenilenir
-    private static func raw(_ d: YakitKopru.Data) -> String { "\(d.tl)-\(d.other)-\(d.fills)-\(d.km)-\(d.left)-\(d.kurus)" }
+    private static func raw(_ d: YakitKopru.Data) -> String {
+        let all: [Int] = [d.tl, d.other, d.fills, d.km, d.left, d.kurus]
+        return all.map { String($0) }.joined(separator: "-")
+    }
     /// Bekleyen km yok: kadran yeni bilgiyle çizilebilir
-    static var settled: Bool { now.map { raw($0) == calm() } ?? true }
+    static var settled: Bool { guard let d = now else { return true }; return raw(d) == calm() }
     static func calm(_ at: Date = Date()) -> String {
         guard let d = now else { return "" }
         let money = "\(d.tl)-\(d.other)-\(d.fills)", all = raw(d), old = ud.string(forKey: "yakitGosterilen") ?? ""
         if old == all { return old }
         if ud.string(forKey: "yakitGorulen") != all { ud.set(all, forKey: "yakitGorulen"); ud.set(at, forKey: "yakitGorulenAn") }
         if old.hasPrefix(money + "-") {
-            let still = at.timeIntervalSince(ud.object(forKey: "yakitGorulenAn") as? Date ?? at), park = ud.object(forKey: "parkAn") as? Date ?? .distantPast
-            let parked = still >= 60 && at.timeIntervalSince(park) >= 60 && at.timeIntervalSince(park) < 1800 && park > (ud.object(forKey: "yakitGosterilenAn") as? Date ?? .distantPast)
+            let seen: Date = ud.object(forKey: "yakitGorulenAn") as? Date ?? at
+            let park: Date = ud.object(forKey: "parkAn") as? Date ?? Date.distantPast
+            let shown: Date = ud.object(forKey: "yakitGosterilenAn") as? Date ?? Date.distantPast
+            let still: TimeInterval = at.timeIntervalSince(seen), since: TimeInterval = at.timeIntervalSince(park)
+            var parked = false
+            if still >= 60, since >= 60, since < 1800, park > shown { parked = true }
             guard parked || still >= 900 else { return old }
         }
         ud.set(all, forKey: "yakitGosterilen"); ud.set(at, forKey: "yakitGosterilenAn")

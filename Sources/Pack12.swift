@@ -262,8 +262,8 @@ struct PhoneAlarmIntent: AppIntent {
 }
 struct AlarmSteps: View {
     @Environment(\.openURL) private var openURL
-    private let steps = ["Kestirmeler'de Otomasyon, sonra +, Uygulama. Saat uygulamasını seç, Kapatıldı ve Hemen Çalıştır'ı işaretle.",
-                         "Alarmları Bul eylemini ekle, süzgeçte Etkin olanları seç.",
+    private let steps = ["Kestirmeler'de altta Otomasyon, sonra +, Uygulama. Saat'i seç, Kapatıldı ve Hemen Çalıştır'ı işaretle, Açıldı'yı kaldır. Boş otomasyon oluştur.",
+                         "Bul: Alarmlar eylemini ekle, Filtre Ekle'den Etkin olanları seç.",
                          "Alarmı kadrana yaz eylemini ekle. Alanına Alarmlar'ı koy, üstüne basıp Saat'i seç."]
     var body: some View {
         Section {
