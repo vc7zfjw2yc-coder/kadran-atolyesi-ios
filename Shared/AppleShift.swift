@@ -6,9 +6,21 @@ enum AppleShift {
         let h = t.timeIntervalSince(at) / 3600
         return h < -0.2 || h >= 8 ? 0 : h <= 3 ? 1 : (8 - h) / 5
     }
+    /// Çoğunlukla güneşli (kod 1) Apple'da güneşle gösterilir, saatin kendisinde ise ayrı resmi yoktur ve "Parçalı bulutlu" çıkar.
+    /// Simge ve yazılar her yerde aynı olsun diye açık hava (kod 0) sayılır
+    static func plain(_ j0: [String: Any]) -> [String: Any] {
+        var j = j0
+        if var c = j["current"] as? [String: Any], (c["weather_code"] as? NSNumber)?.intValue == 1 { c["weather_code"] = 0; j["current"] = c }
+        for k in ["hourly", "daily"] {
+            guard var h = j[k] as? [String: Any], let a = h["weather_code"] as? [Int], a.contains(1) else { continue }
+            h["weather_code"] = a.map { $0 == 1 ? 0 : $0 }; j[k] = h
+        }
+        return j
+    }
     /// Şimdiki derece, saatlik tahmin ve günün en düşük/en yükseği birlikte kayar ki birbirini tutsun
     /// code: Apple'ın hava durumu (yoksa -1), was: o anda bizim kaynağın kodu. Kaynak başka bir havaya geçince Apple'ınki bırakılır
-    static func apply(_ j0: [String: Any], _ diff: Double, _ at: Date, _ code: Int = -1, _ was: Int = -1, now: Date = Date()) -> [String: Any] {
+    static func apply(_ j0: [String: Any], _ diff: Double, _ at: Date, _ code0: Int = -1, _ was: Int = -1, now: Date = Date()) -> [String: Any] {
+        let code = code0 == 1 ? 0 : code0
         let f = factor(at, now)
         var j = j0
         if f == 1, code >= 0, var cur = j["current"] as? [String: Any], let w = (cur["weather_code"] as? NSNumber)?.intValue, group(w) == group(was) {
@@ -54,7 +66,7 @@ enum AppleShift {
         if has("yağmur", "yağış", "rain") { return 63 }
         if has("sis", "pus", "duman", "fog", "haze", "smok") { return 45 }
         if has("parçalı", "az bulut", "partly") { return 2 }
-        if has("çoğunlukla açık", "çoğunlukla güneş", "mostly clear", "mostly sunny") { return 1 }
+        if has("çoğunlukla açık", "çoğunlukla güneş", "mostly clear", "mostly sunny") { return 0 }
         if has("bulut", "kapalı", "cloud", "overcast") { return 3 }
         if has("açık", "güneş", "clear", "sunny") { return 0 }
         return nil

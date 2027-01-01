@@ -23,7 +23,8 @@ enum AppleWx {
     private static var was: Int { ud.object(forKey: "awWas") as? Int ?? -1 }
 
     /// Hava her alındığında: yeni Apple derecesi geldiyse fark ölçülür, sonra uygulanır
-    static func adjust(_ j: [String: Any]) -> [String: Any] {
+    static func adjust(_ j0: [String: Any]) -> [String: Any] {
+        let j = AppleShift.plain(j0)
         guard let a = temp, let at = at else { return j }
         if ud.object(forKey: "awDiffAt") as? Date != at {
             guard Date().timeIntervalSince(at) < 2700, let raw = ((j["current"] as? [String: Any])?["temperature_2m"] as? NSNumber)?.doubleValue else { return j }

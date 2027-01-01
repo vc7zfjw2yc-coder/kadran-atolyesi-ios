@@ -358,6 +358,14 @@ extension FaceCheck {
             CarCare.saved = v
         }
         CarDays.days = [today + 219, today + 223, today + 6]; set(80, 180, 10, 31, 8260)
+        do {   // hava: çoğunlukla güneşli her yerde güneş
+            let t: [String] = ["5°C ve Çoğunlukla Güneşli", "5°C ve Parçalı Bulutlu", "5°C ve Güneşli", "5°C ve Çok Bulutlu"]
+            let codes: String = t.map { "\(AppleShift.code($0) ?? -1)" }.joined(separator: ",")
+            let j: [String: Any] = ["current": ["weather_code": 1, "temperature_2m": 4.4], "hourly": ["weather_code": [1, 2, 3]], "daily": ["weather_code": [3, 1]]]
+            let p = AppleShift.plain(j)
+            let c = (p["current"] as? [String: Any])?["weather_code"] as? Int ?? -1, h = (p["hourly"] as? [String: Any])?["weather_code"] as? [Int] ?? [], d = (p["daily"] as? [String: Any])?["weather_code"] as? [Int] ?? []
+            lines.append("HAVA|\(codes)|\(c)|\(h)|\(d)|\(WeatherFetcher.name(0, day: true))|\(WeatherFetcher.name(0, day: false))|\(WeatherFetcher.toWatch(0, day: true))")
+        }
         do {   // plaka
             let was = CarPanel.name, ud = UserDefaults.standard
             ud.removeObject(forKey: "aracPlaka")
@@ -370,6 +378,7 @@ extension FaceCheck {
             lines.append("PLAKA2|boş=\(CarPanel.plate.isEmpty)")
             ud.removeObject(forKey: "aracPlaka"); CarPanel.name = was
         }
+        do { let ud = UserDefaults.standard, was = ud.object(forKey: "cCode"); ud.set(0, forKey: "cCode"); one(CityFace.tomb, "k-hava", nil, Look1()); ud.set(was, forKey: "cCode") }
         if !lines.isEmpty { return }
         for n in PackFace.cars { one(n, "a-sade", nil, Look1()); CarScene.setCards(n, true); one(n, "b-kart", nil, Look1()); CarScene.setCards(n, false) }
         for n in [PackFace.tomb, PackFace.fort] { CarScene.setWhen(n, 2); one(n, "c-gece", nil, Look1()); CarScene.setCards(n, true); one(n, "d-gecekart", nil, Look1()); CarScene.setCards(n, false) }
