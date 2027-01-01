@@ -13,22 +13,11 @@ enum GlassWx {
     private static func sys(_ z: CGFloat, _ w: UIFont.Weight) -> UIFont { PackFace.sys(z, w) }
 
     // MARK: resimler
-    private static let lock = NSLock()
-    private static var made: [String: Bitmap] = [:]
-    private static func picture(_ n: String, _ w: Int) -> Bitmap {
-        lock.lock(); defer { lock.unlock() }
-        let k = "\(n)\(w)"
-        if let b = made[k] { return b }
-        let h = w * 2 / 3, b = Bitmap(w, h)
-        if let u = Bundle.main.url(forResource: "cam_" + n, withExtension: "png"), let im = UIImage(contentsOfFile: u.path)?.cgImage {
-            b.draw(im, CGRect(x: 0, y: 0, width: w, height: h))
-        }
-        made[k] = b
-        return b
-    }
     /// Saatin 24 hava resmine karşılık gelenler (Weather.liveNames sırası); aynı resim dosyaya bir kez girer
     private static let live = ["kar", "ay", "bulut", "yagmur", "sis", "yagmur", "kar", "gunes", "firtina", "kar", "bulut", "parcali",
                                "parcaliay", "firtina", "kar", "kar", "kar", "kar", "gunes", "firtina", "firtina", "sis", "firtina", "bulut"]
+    /// Yazılar da aynı sekiz hava: az resim, sayaçlara yer kalır
+    private static let words: [String: String] = ["kar": "Karlı", "ay": "Açık", "bulut": "Bulutlu", "yagmur": "Yağmurlu", "sis": "Sisli", "gunes": "Güneşli", "firtina": "Fırtına", "parcali": "Parçalı bulutlu", "parcaliay": "Parçalı bulutlu"]
     private static func name(_ code: Int, _ day: Bool) -> String {
         switch code {
         case 0: return day ? "gunes" : "ay"
@@ -44,7 +33,7 @@ enum GlassWx {
     // MARK: kadran
     private static func face(_ long: Bool) -> Renderer.Layout {
         let W = Renderer.W, H = Renderer.H, own = FaceLook.ground(), bg = own ?? Bitmap(W, H), c = bg.ctx
-        let photo: CGImage? = own == nil ? Bundle.main.url(forResource: "cam_zemin", withExtension: "jpg").flatMap { UIImage(contentsOfFile: $0.path)?.cgImage } : nil
+        let photo: CGImage? = own == nil ? PicFace.pic("cam_zemin").cgImage : nil
         if let im = photo { bg.draw(im, CGRect(x: 0, y: 0, width: W, height: H)) }
         var L = Renderer.Layout(bg: bg)
         let t = Templates.now(), cx: CGFloat = 205, cy: CGFloat = 212, r: CGFloat = 131
@@ -93,15 +82,15 @@ enum GlassWx {
         Renderer.drawText(bg, "°C", uf, CGFloat(right) + 2, 122, white)
 
         // ortadaki resim ve hava yazısı canlı
-        let iw = long ? 112 : 132
-        let pics = live.map { picture($0, iw) }
-        L.items.append(Renderer.Item(5, pics, long ? 152 : 139, long ? 160 : 154, type: Weather.typeIcon, sample: WxStamp.nowSlot))
-        let wf = sys(23, .bold), ws = Draw.words(Weather.liveNames, wf, white, align: 0)
-        L.items.append(Renderer.Item(5, ws.imgs, 205 - ws.w / 2, (long ? 284 : 276) - ws.up, type: Weather.typeIcon, sample: WxStamp.nowSlot))
+        let pics = live.map { PicFace.pic("cam_" + $0 + (long ? "" : "_b")) }
+        L.items.append(Renderer.Item(5, pics, long ? 152 : 142, long ? 160 : 156, type: Weather.typeIcon, sample: WxStamp.nowSlot))
+        let wf = sys(23, .bold), all = Array(Set(words.values)).sorted(), ws = Draw.words(all, wf, white, align: 0)
+        let said = live.map { ws.imgs[all.firstIndex(of: words[$0] ?? "Bulutlu") ?? 0] }
+        L.items.append(Renderer.Item(5, said, 205 - ws.w / 2, (long ? 284 : 276) - ws.up, type: Weather.typeIcon, sample: WxStamp.nowSlot))
 
         if long { forecast(bg, t.dow) } else {
             Draw.city(&L, { sys($0, .medium) }, 18, 205, 306, soft, maxW: 150)
-            let lf = sys(15, .medium), vf = sys(25, .bold), vd = Draw.Digits(vf, white)
+            let lf = sys(15, .medium), vf = sys(23, .bold), vd = Draw.Digits(vf, white)
             for (i, s) in ["Pil", "Adım", "Nabız"].enumerated() {
                 let x: CGFloat = 54 + CGFloat(i) * 104
                 PackFace.box(bg, CGRect(x: x, y: 376, width: 94, height: 86), 30, dark)
@@ -110,8 +99,7 @@ enum GlassWx {
             let p = Renderer.advance(vf, "%"), a: CGFloat = 101 - (p + CGFloat(2 * vd.w)) / 2
             Renderer.drawText(bg, "%", vf, a, 439, white)
             L.items.append(vd.item(Int(a + p), 439, DataType.battery, Align.left, 84))
-            let sf = sys(22, .bold), sd = Draw.Digits(sf, white)
-            L.items.append(sd.item(205, 438, DataType.steps, Align.center, 6240))
+            L.items.append(vd.item(205, 439, DataType.steps, Align.center, 6240))
             L.items.append(vd.item(309, 439, DataType.heart, Align.center, 72))
         }
         return L
@@ -126,7 +114,7 @@ enum GlassWx {
         pair("Maks", num("dHi", "°"), 80)
         pair("Min", num("dLo", "°"), 268)
         Gallery.symAny(bg, ["wind"], 18, white, cx: 89, cy: 226)
-        let wind = PackFace.fit(num("xWind", " km/sa"), 13.5, .semibold, 50, least: 10)
+        let wind = PackFace.fit(num("xWind", ud.integer(forKey: "xWind") > 99 ? " km" : " km/sa"), 13.5, .semibold, 50, least: 10)
         Renderer.drawText(bg, wind.1, wind.0, 101, 231, white)
         Gallery.symAny(bg, ["umbrella.fill"], 18, white, cx: 279, cy: 226); Renderer.drawText(bg, num("xPop", "", "%"), sf, 293, 231, white)
         let hf = sys(16, .regular), feel = num("xFeel", "°"), a = "Hissedilen ", w = Renderer.advance(hf, a) + Renderer.advance(vf, feel)
@@ -153,7 +141,7 @@ enum GlassWx {
             PackFace.mid(bg, String(format: "%02d:00", (h.hour + i) % 24), sys(13.5, .medium), mid, 420, soft)
             let day = i < h.days.count ? h.days[i] == 1 : WeatherFetcher.dayNow
             if i < h.codes.count {
-                let p = picture(name(h.codes[i], day), 120)
+                let p = PicFace.pic("cam_" + name(h.codes[i], day) + "_b")
                 bg.draw(p.cgImage, CGRect(x: mid - 22, y: 424, width: 44, height: 44 * 2 / 3))
             }
             let ok = !h.codes.isEmpty && off + i < temps.count
