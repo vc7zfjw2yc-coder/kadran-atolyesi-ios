@@ -93,6 +93,9 @@ struct StatusPage: View {
             }
             if !bad.isEmpty { Section("Bakılacaklar") { ForEach(bad) { row($0) } } }
             Section("Çalışanlar") { ForEach(a.filter { $0.ok }) { row($0) } }
+            Section {
+                NavigationLink { WeatherSettings(m: m, acc: ContentView.violet, only: .kayit) } label: { SetRow(icon: "list.bullet", color: Color(white: 0.5), title: "Kayıtlar", note: "Sorun olursa buraya bak") }
+            }
         }
         .background(NavigationLink(isActive: $goBackup) { Form { FullBackupRows() }.navigationTitle("Tam yedek").navigationBarTitleDisplayMode(.inline) } label: { EmptyView() }.hidden())
         .navigationTitle("Her şey yolunda mı").navigationBarTitleDisplayMode(.inline)
