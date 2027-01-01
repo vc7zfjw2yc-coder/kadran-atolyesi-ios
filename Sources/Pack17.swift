@@ -436,6 +436,7 @@ extension FaceCheck {
     static func pack17(_ lines: inout [String], _ one: (String, String, UIImage?, Look1) -> Void) {
         let ud = UserDefaults.standard, c = Calendar.current
         ud.set("Mamak", forKey: "xCity"); ud.set("Ankara", forKey: "cityIl"); ud.set(["08:06"], forKey: "xRise"); ud.set(["17:32"], forKey: "xSet"); ud.set(6, forKey: "dHi"); ud.set(-2, forKey: "dLo")
+        pcSaat(&lines)
         // köprü: 300 noktalı yol
         let raw: [(Double, Double)] = (0..<300).map { i in let a = Double(i) / 300 * 5.2; return (39.93 + 0.021 * sin(a) + 0.002 * sin(a * 9), 32.94 + 0.03 * cos(a) + 0.002 * cos(a * 7)) }
         var y = RotaKopru.Yol(); y.basla = RotaKopru.dakikaNo(Date().timeIntervalSince1970); y.dakika = 24; y.km10 = 123; y.ilk = (39.93, 32.97); y.son = (39.92, 32.95); y.nokta = RotaKopru.cizgi(raw)

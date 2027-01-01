@@ -503,6 +503,22 @@
   },
   {
    "tab": "Araçlar",
+   "name": "PC saat panosu",
+   "go": "tab:3",
+   "what": "Saatin pili, adım, nabız, uyku ve alarm Windows masaüstünde görünür.",
+   "items": [
+    {
+     "n": "Bağlama",
+     "d": "Araç Panosu programındaki karekodu iPhone'un kamerasıyla okut, Bağla'ya bas."
+    },
+    {
+     "n": "Bağlantıyı kesme",
+     "d": "Araçlar › Günlük › PC saat panosu."
+    }
+   ]
+  },
+  {
+   "tab": "Araçlar",
    "name": "Kr saat, QCY saat",
    "go": "kr",
    "what": "Öbür saatlerine kadran ve hava yollar.",
