@@ -13,7 +13,27 @@ enum PhoneAlarmSync {
     private static var working = false, fails = 0
     static let most = 6, name = "Alarm"
 
-    private static var want: [Int] { on ? Array((PhoneAlarm.list ?? []).prefix(most)) : [] }
+    private static var base: [Int] { on ? Array((PhoneAlarm.list ?? []).prefix(most)) : [] }
+    /// Saat kendi alarmı çalarken "Saatimi bul" komutunu yok sayıyor (1.1.2027'de saatte denendi). Sesli açıkken saatin kendi alarmı
+    /// bu yüzden 1 dakika sonraya yedek yazılır; sesli çalarsa o günkü yedek kapatılır, dakikası geçince yeniden açılır
+    static func backup(_ list: [Int], loud: Bool, quiet: Int?) -> [Int] {
+        guard loud else { return list }
+        var out: [Int] = []
+        for m in list { let x = (m + 1) % 1440; if x != quiet, !out.contains(x) { out.append(x) } }
+        return out
+    }
+    private static var quiet: Int? {
+        guard let t = ud.object(forKey: "telSusBitis") as? Date, t > Date() else { return nil }
+        return ud.object(forKey: "telSus") as? Int
+    }
+    /// Sesli çaldı: bir dakika sonraki yedek bugün çalmasın
+    static func rang(_ m: Int) {
+        ud.set((m + 1) % 1440, forKey: "telSus"); ud.set(Date().addingTimeInterval(150), forKey: "telSusBitis")
+        fails = 0
+        DispatchQueue.main.asyncAfter(deadline: .now() + 3) { apply() }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 155) { apply() }
+    }
+    private static var want: [Int] { backup(base, loud: AlarmSound.on, quiet: quiet) }
     private static func key(_ a: [Int]) -> String { a.map(PhoneAlarm.text).joined(separator: ", ") }
 
     /// Yapılacaklar: eldeki yerler yeni saatlere verilir, artanı kapatılır, yetmeyen eklenir.
@@ -37,7 +57,7 @@ enum PhoneAlarmSync {
     }
 
     static func apply() {
-        let w = want, k = key(w)
+        let w = want, k = key(w), shown = key(base), hush = quiet != nil
         guard !working, k != sent, Model.shared.deviceId != nil else { return }
         working = true
         let have = slots
@@ -53,8 +73,9 @@ enum PhoneAlarmSync {
             slots = used
             if ok, good {
                 sent = k; fails = 0
-                state = w.isEmpty ? "" : "Saatte kurulu: " + k
-                Model.keepLog(w.isEmpty ? "iPhone alarmları saatte kapatıldı" : "iPhone alarmları saate kuruldu: " + k)
+                state = shown.isEmpty ? "" : "Saatte kurulu: " + shown
+                if hush { Model.keepLog("Sesli çaldı, saatin yedek alarmı bugün için kapatıldı") }
+                else { Model.keepLog(w.isEmpty ? "iPhone alarmları saatte kapatıldı" : "iPhone alarmları saate kuruldu: " + shown) }
                 if key(want) != k { apply() }   // bu sırada değişti
             } else {
                 fails += 1
@@ -64,15 +85,17 @@ enum PhoneAlarmSync {
             }
         }
     }
-    static func resume() { fails = 0; apply() }
+    static func resume() { fails = 0; apply(); AlarmSound.tick() }
 }
 
 /// Alarm sesli çalsın: saatin sesi kapalıyken bile "Saatimi bul" komutu ses çıkarır (1.1.2027'de saatte denendi).
-/// Alarm vakti gelince bu komut gider; ekrandaki "Merhaba, Buradayım" yazısı saatin içindedir, değişmez. Telefon uzaktaysa saatin kendi alarmı titrer
+/// Alarm vakti gelince bu komut gider; ekrandaki "Merhaba, Buradayım" yazısı saatin içindedir, değişmez. Telefon uzaktaysa saatin kendi alarmı 1 dakika sonra çalar
 enum AlarmSound {
     private static var ud: UserDefaults { .standard }
-    static var on: Bool { get { ud.object(forKey: "telSesli") as? Bool ?? true } set { ud.set(newValue, forKey: "telSesli") } }
-    private static var armed: String { get { ud.string(forKey: "telSesKurulu") ?? "" } set { ud.set(newValue, forKey: "telSesKurulu") } }
+    static var on: Bool { get { ud.object(forKey: "telSesli") as? Bool ?? true } set { ud.set(newValue, forKey: "telSesli"); PhoneAlarmSync.resume() } }
+    private static var waiting = ""
+    /// Son sesli çalan alarm (gün-dakika): aynı alarm iki kez çalmaz
+    private static var done: String { get { ud.string(forKey: "telSesKurulu") ?? "" } set { ud.set(newValue, forKey: "telSesKurulu") } }
 
     /// Bu dakikada ya da iki dakika içinde çalacak alarm: dakikası ve kalan saniye
     static func due(_ list: [Int], _ now: Date) -> (minute: Int, left: TimeInterval)? {
@@ -88,20 +111,30 @@ enum AlarmSound {
     }
     /// Dakikalık kontrol
     static func tick(_ now: Date = Date()) {
-        guard on, PhoneAlarmSync.on, Model.shared.deviceId != nil, let x = due(PhoneAlarm.list ?? [], now) else { return }
-        let day = Calendar.current.component(.day, from: now.addingTimeInterval(x.left)), k = "\(day)-\(x.minute)"
-        guard armed != k else { return }
-        armed = k
-        DispatchQueue.main.asyncAfter(deadline: .now() + x.left + 2) {
-            // bu arada telefonda kapatıldıysa çalmaz
-            guard on, PhoneAlarmSync.on, (PhoneAlarm.list ?? []).contains(x.minute) else { return }
-            ring(x.minute, 0)
+        guard PhoneAlarmSync.on, Model.shared.deviceId != nil else { return }
+        PhoneAlarmSync.apply()   // yedek alarm yeniden açılacaksa (değişen yoksa bir şey göndermez)
+        guard on, let x = due(PhoneAlarm.list ?? [], now) else { return }
+        let at = now.addingTimeInterval(x.left), k = "\(Calendar.current.component(.day, from: at))-\(x.minute)"
+        guard done != k, waiting != k else { return }
+        waiting = k
+        DispatchQueue.main.asyncAfter(deadline: .now() + x.left + 0.5) {
+            // bu arada telefonda kapatıldıysa ya da iPhone uygulamayı durdurup geciktirdiyse çalmaz
+            guard on, PhoneAlarmSync.on, (PhoneAlarm.list ?? []).contains(x.minute), Date().timeIntervalSince(at) < 50 else { waiting = ""; return }
+            ring(x.minute, k, at)
         }
     }
-    private static func ring(_ m: Int, _ tries: Int) {
+    private static func ring(_ m: Int, _ k: String, _ at: Date) {
         Model.shared.buzzWatch(log: true) { ok in
-            if ok { Model.keepLog("Alarm saatte sesli çaldı: " + PhoneAlarm.text(m)); return }
-            if tries < 4 { DispatchQueue.main.asyncAfter(deadline: .now() + 6) { ring(m, tries + 1) } }
+            if ok {
+                done = k; waiting = ""
+                Model.keepLog("Alarm sesi saate gönderildi: " + PhoneAlarm.text(m))
+                PhoneAlarmSync.rang(m)
+            } else if Date().timeIntervalSince(at) < 45 {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 4) { ring(m, k, at) }
+            } else {
+                waiting = ""
+                Model.keepLog("Alarm sesi saate gidemedi: " + PhoneAlarm.text(m) + ", saat kendi alarmını çalar")
+            }
         }
     }
 }
@@ -119,7 +152,7 @@ struct PhoneAlarmRows: View {
     var body: some View {
         Section { Toggle("iPhone alarmları saatte de çalsın", isOn: Binding(get: { on }, set: { on = $0; PhoneAlarmSync.on = $0 })).tint(acc) } footer: { Text(note) }
         if on {
-            Section { Toggle("Sesli çalsın", isOn: Binding(get: { loud }, set: { loud = $0; AlarmSound.on = $0 })).tint(acc) } footer: { Text("Saatin sesi kapalı olsa da öter. Saatte \"Merhaba, Buradayım\" yazar, Dur'a basınca susar. Telefon yakında olmalı, uzaktaysa saat yalnız kendi alarmını çalar.") }
+            Section { Toggle("Sesli çalsın", isOn: Binding(get: { loud }, set: { loud = $0; AlarmSound.on = $0 })).tint(acc) } footer: { Text("Saatin sesi kapalı olsa da öter. Saatte \"Merhaba, Buradayım\" yazar, Dur'a basınca susar. Telefon yakında olmalı. Uzaktaysa saat 1 dakika sonra kendi alarmını çalar; saatte alarm bu yüzden 1 dakika ileri görünür.") }
         }
         AlarmSteps()
     }
@@ -145,6 +178,7 @@ extension FaceCheck {
             func s(_ l: [Int], _ t: Date) -> String { AlarmSound.due(l, t).map { "\(PhoneAlarm.text($0.minute)) \(Int($0.left)) sn" } ?? "yok" }
             lines.append("TELSES|\(s([450], d))|uzak \(s([460], d))|geçti \(s([448], d))|az önce \(s([449], d))|gece yarısı \(s([0], n))")
         }
+        lines.append("TELYEDEK|\(PhoneAlarmSync.backup([450, 451, 1439], loud: true, quiet: nil))|sustu \(PhoneAlarmSync.backup([450, 480], loud: true, quiet: 451))|sessiz \(PhoneAlarmSync.backup([450], loud: false, quiet: nil))")
         say("çoğaldı", [420, 500], [3], [own, a(3, 8, 20, true, "Telefon")])
     }
 }
