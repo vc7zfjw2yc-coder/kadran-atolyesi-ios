@@ -85,11 +85,26 @@ enum GlassWx {
         Renderer.drawText(bg, "°C", uf, CGFloat(right) + 2, 122, white)
 
         // ortadaki resim ve hava yazısı canlı
-        let pics = live.map { PicFace.pic("cam_" + $0 + (long ? "" : "_b")) }
-        L.items.append(Renderer.Item(5, pics, long ? 152 : 142, long ? 160 : 156, type: Weather.typeIcon, sample: WxStamp.nowSlot))
-        let wf = sys(23, .bold), all = Array(Set(words.values)).sorted(), ws = Draw.words(all, wf, white, align: 0)
-        let said = live.map { ws.imgs[all.firstIndex(of: words[$0] ?? "Bulutlu") ?? 0] }
-        L.items.append(Renderer.Item(5, said, 205 - ws.w / 2, (long ? 284 : 276) - ws.up, type: Weather.typeIcon, sample: WxStamp.nowSlot))
+        let wf = sys(23, .bold)
+        if long {
+            let pics = live.map { PicFace.pic("cam_" + $0) }
+            L.items.append(Renderer.Item(5, pics, 152, 160, type: Weather.typeIcon, sample: WxStamp.nowSlot))
+            let all = Array(Set(words.values)).sorted(), ws = Draw.words(all, wf, white, align: 0)
+            let said = live.map { ws.imgs[all.firstIndex(of: words[$0] ?? "Bulutlu") ?? 0] }
+            L.items.append(Renderer.Item(5, said, 205 - ws.w / 2, 284 - ws.up, type: Weather.typeIcon, sample: WxStamp.nowSlot))
+        } else {
+            // resim ve yazı tek öğe: arabanın yön okuna da yer kalır
+            let wide = Int(ceil(words.values.map { Renderer.advance(wf, $0) }.max() ?? 150)) + 6
+            var both: [String: Bitmap] = [:]
+            for (n, w) in words {
+                let im = PicFace.pic("cam_" + n + "_b"), b = Bitmap(wide, 130)
+                b.draw(im.cgImage, CGRect(x: (wide - im.w) / 2, y: 0, width: im.w, height: im.h))
+                PackFace.mid(b, w, wf, CGFloat(wide) / 2, 120, white)
+                both[n] = b
+            }
+            let pics: [Bitmap] = live.compactMap { both[$0] }
+            L.items.append(Renderer.Item(5, pics, 205 - wide / 2, 156, type: Weather.typeIcon, sample: WxStamp.nowSlot))
+        }
 
         if long { forecast(bg, t.dow) } else {
             Draw.city(&L, { sys($0, .medium) }, 18, 205, 306, soft, maxW: 150)
