@@ -3,7 +3,7 @@ UA={"User-Agent":"KadranAtolyesi/1.0 (github actions; vc7zfjw2yc-coder)"}
 get=lambda u: urllib.request.urlopen(urllib.request.Request(u,headers=UA),timeout=60).read()
 api=lambda **k: json.loads(get("https://commons.wikimedia.org/w/api.php?"+urllib.parse.urlencode(dict(format="json",action="query",**k))))
 os.makedirs("aday",exist_ok=True); o=[]; seen=set()
-for q,n0 in (("Category:Cumulus humilis clouds",50),("Category:Cumulus mediocris clouds",50),("Category:Cumulus clouds",50),("Category:Single clouds",50)):
+for q,n0 in (("Category:Snowflakes by Wilson Bentley",20),("Category:Snowflakes",40),("Category:Lightning",50),("Category:Cloud-to-ground lightning",50),("Category:Rain",40),("Category:Cumulonimbus clouds",40),("Category:Sun and clouds",40),("Category:Nimbostratus clouds",30)):
     try: r=api(generator="categorymembers",gcmtitle=q,gcmtype="file",gcmlimit=n0,prop="imageinfo",iiprop="url|size|extmetadata",iiurlwidth=900)
     except Exception as e: print(q,e); continue
     for p in r.get("query",{}).get("pages",{}).values():
