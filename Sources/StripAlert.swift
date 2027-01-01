@@ -137,6 +137,7 @@ enum StripAlert: String, CaseIterable, Identifiable {
         }
         guard let next = plan.map({ $0[0] }).min() else { return "Araçlarım'dan ilaç günü gelmedi." }
         if !enabled.contains(.ilac) { enabled = enabled + [.ilac] }
+        PhoneAlarmSync.resume()
         let f = DateFormatter(); f.locale = Locale(identifier: "tr_TR"); f.dateFormat = "d MMMM HH:mm"
         return "İlaç günleri alındı. Sıradaki: \(f.string(from: Date(timeIntervalSince1970: next / 1000)))"
     }
