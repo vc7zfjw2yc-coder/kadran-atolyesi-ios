@@ -363,7 +363,7 @@ final class Model: ObservableObject {
             let n = L.items.count + 1
             let ag = Renderer.lastGroups
             let dr = Renderer.lastDropped
-            DispatchQueue.main.async { self.preview = img; self.groupRects = gr; self.itemCount = n; self.allGroups = ag; self.dropped = dr }
+            DispatchQueue.main.async { self.preview = img; self.groupRects = gr; self.itemCount = n; self.allGroups = ag; self.dropped = dr; PcSaat.shared.changed() }
         }
     }
 
