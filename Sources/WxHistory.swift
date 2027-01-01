@@ -377,7 +377,7 @@ struct WxMonthPage: View {
             Text("\(num(x.d))").font(.system(size: 17, weight: .semibold)).frame(width: 28, alignment: .leading)
             Image(systemName: ic.0).foregroundColor(ic.1).frame(width: 26)
             VStack(alignment: .leading, spacing: 2) {
-                Text(WeatherFetcher.name(x.code) + rain).font(.subheadline).lineLimit(1).minimumScaleFactor(0.8)
+                Text(WeatherFetcher.name(x.code, day: true) + rain).font(.subheadline).lineLimit(1).minimumScaleFactor(0.8)
                 if let p = x.place { Text(p).font(.footnote).foregroundColor(.gray).lineLimit(1) }
             }
             Spacer()

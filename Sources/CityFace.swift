@@ -203,7 +203,7 @@ enum CityFace {
 
         // yer, tarih, saat
         pin(c, 43, 45)
-        Draw.city(&L, { sys($0, .semibold) }, 26, 60, 66, white, maxW: 168, left: true)
+        Draw.city(&L, { sys($0, .semibold) }, 26, 60, 66, white, maxW: 160, left: true)
         let f = sys(17, .medium), soft = UIColor(white: 1, alpha: 0.88), d = Tight(f, soft), sp = Int(ceil(Renderer.advance(f, " "))) + 1
         let wd = Draw.words(Renderer.days, f, soft, align: -1), mo = Draw.words(Gallery.monthsTitle.map { $0.uppercased(with: Locale(identifier: "tr_TR")) }, f, soft, align: -1)
         let dx = 34 + Int(ceil(Renderer.advance(f, Renderer.days[t.dow]))) + sp

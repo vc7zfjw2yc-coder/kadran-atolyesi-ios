@@ -162,7 +162,7 @@ struct Provider: AppIntentTimelineProvider {
                          l.coordinate.latitude, l.coordinate.longitude)
         guard let (data, _) = try? await URLSession.shared.data(from: URL(string: url)!),
               let j0 = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return fail }
-        var j = await blend(j0, l.coordinate.latitude, l.coordinate.longitude)
+        var j = AppleShift.plain(await blend(j0, l.coordinate.latitude, l.coordinate.longitude))
         // Apple derecesi farkı: uygulamadan gelir, widget kendi yanında da saklar
         if let s = TimerLink.degree.read(), !s.isEmpty { UserDefaults.standard.set(s, forKey: "awShift") }
         if let s = UserDefaults.standard.string(forKey: "awShift"), let x = AppleShift.unpack(s) { j = AppleShift.apply(j, x.diff, x.at, x.code, x.was) }

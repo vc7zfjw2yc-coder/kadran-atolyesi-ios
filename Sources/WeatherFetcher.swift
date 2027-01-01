@@ -145,8 +145,9 @@ final class WeatherFetcher: NSObject, CLLocationManagerDelegate {
         }
     }
 
-    static func name(_ w: Int) -> String {
-        if w == 0 { return "Açık" }
+    /// Saatin canlı yazısıyla aynı: gündüz "Güneşli", gece "Açık"
+    static func name(_ w: Int, day: Bool? = nil) -> String {
+        if w == 0 { return day ?? dayNow ? "Güneşli" : "Açık" }
         if w == 1 { return "Az bulutlu" }
         if w == 2 { return "Parçalı bulutlu" }
         if w == 3 { return "Çok bulutlu" }
