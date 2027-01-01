@@ -198,7 +198,7 @@ extension Model {
         busy = true; statusColor = Color.tone(0.6); status = "Saat aranıyor…"
         buzzWatch(log: true) { ok in
             self.busy = false
-            self.status = ok ? "Saatinde \"Merhaba, Buradayım\" açıldı. Bulunca saatte Dur'a bas." : "Saate ulaşılamadı: uzakta, kapalı ya da meşgul olabilir. Yaklaşıp yeniden dene."
+            self.status = ok ? "Saate gönderildi, \"Merhaba, Buradayım\" açılır. Bulunca saatte Dur'a bas. Saatte o an alarm çalıyorsa açılmaz." : "Saate ulaşılamadı: uzakta, kapalı ya da meşgul olabilir. Yaklaşıp yeniden dene."
             self.statusColor = ok ? Color.okText : Color.badText
         }
     }
