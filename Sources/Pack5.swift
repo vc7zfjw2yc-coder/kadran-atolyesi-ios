@@ -155,13 +155,18 @@ enum CarCost {
         if Calendar.current.isDate(at, equalTo: Date(), toGranularity: .month) { return d }
         return YakitKopru.Data(tl: 0, other: 0, km: 0, kurus: d.kurus, left: d.left, fills: 0, day: d.day)
     }
-    /// Kadranın yenilenmesi için: yakıt ya da masraf eklenince hemen, yalnız km değiştiyse en çok üç saatte bir.
-    /// Yolda km her dakika değişir, kadran her seferinde yüklenmesin
+    /// Kadranın yenilenmesi için: yakıt ya da masraf eklenince hemen, yalnız km değiştiyse park edince bir kez.
+    /// Yolda km her dakika değişir, kadran o sırada yüklenmez. Park haberi gelmezse km 15 dakika aynı kalınca yenilenir
     static func calm(_ at: Date = Date()) -> String {
         guard let d = now else { return "" }
         let money = "\(d.tl)-\(d.other)-\(d.fills)", all = money + "-\(d.km)-\(d.left)-\(d.kurus)", old = ud.string(forKey: "yakitGosterilen") ?? ""
         if old == all { return old }
-        if old.hasPrefix(money + "-"), at.timeIntervalSince(ud.object(forKey: "yakitGosterilenAn") as? Date ?? .distantPast) < 3 * 3600 { return old }
+        if ud.string(forKey: "yakitGorulen") != all { ud.set(all, forKey: "yakitGorulen"); ud.set(at, forKey: "yakitGorulenAn") }
+        if old.hasPrefix(money + "-") {
+            let still = at.timeIntervalSince(ud.object(forKey: "yakitGorulenAn") as? Date ?? at), park = ud.object(forKey: "parkAn") as? Date ?? .distantPast
+            let parked = still >= 60 && at.timeIntervalSince(park) >= 60 && at.timeIntervalSince(park) < 1800 && park > (ud.object(forKey: "yakitGosterilenAn") as? Date ?? .distantPast)
+            guard parked || still >= 900 else { return old }
+        }
         ud.set(all, forKey: "yakitGosterilen"); ud.set(at, forKey: "yakitGosterilenAn")
         return all
     }

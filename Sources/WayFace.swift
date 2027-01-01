@@ -112,6 +112,7 @@ final class WayFinder: NSObject, ObservableObject, CLLocationManagerDelegate {
     static func pull() {
         guard let p = ParkKopru.oku(), ud.string(forKey: "wayCarNo") != String(p.sayi) else { return }
         ud.set(String(p.sayi), forKey: "wayCarNo")
+        ud.set(Date(), forKey: "parkAn")   // Araç panosu ve Yakıt kadranı yeni km ile bir kez yüklenir
         ud.set(["t": Date(), "lat": p.lat, "lon": p.lon], forKey: "wayCar")
         ud.removeObject(forKey: "wayCarPlace")
         Model.keepLog("Arabanın yeri Araçlarım'dan alındı")
