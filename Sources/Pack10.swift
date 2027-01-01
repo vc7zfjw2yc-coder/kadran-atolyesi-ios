@@ -79,7 +79,8 @@ extension PackFace {
 
     /// Resmi alana doldurur, taşan yer kesilir
     static func fill(_ b: Bitmap, _ im: CGImage, _ r: CGRect, _ clip: UIBezierPath, _ up: CGFloat = 0.4) {
-        let k = max(r.width / CGFloat(im.width), r.height / CGFloat(im.height)), w = CGFloat(im.width) * k, h = CGFloat(im.height) * k
+        // 2 piksel taşar: küçültülmüş resmin yarım kalan kenarı ince beyaz çizgi bırakıyordu
+        let k = max((r.width + 4) / CGFloat(im.width), (r.height + 4) / CGFloat(im.height)), w = CGFloat(im.width) * k, h = CGFloat(im.height) * k
         b.ctx.saveGState(); b.ctx.addPath(clip.cgPath); b.ctx.clip()
         b.draw(im, CGRect(x: r.minX + (r.width - w) / 2, y: r.minY + (r.height - h) * up, width: w, height: h))
         b.ctx.restoreGState()
