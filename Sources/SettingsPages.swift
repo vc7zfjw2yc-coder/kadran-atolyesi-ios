@@ -322,8 +322,11 @@ struct WatchSettings: View {
             }
             TintRows()
             Section { Toggle("Tema galerisi eski düzeninde olsun", isOn: $oldGallery).tint(acc) } footer: { Text("Açarsan bölüm düğmeleri galerinin üstünde hep durur.") }
-            if goneRev >= 0, !FaceHide.gone.isEmpty {
-                Section { Button("Silinen \(FaceHide.gone.count) kadranı geri getir") { FaceHide.bringBack(); goneRev += 1 }.tint(acc) } footer: { Text("Galeride Gizlenenler bölümüne döner.") }
+            if goneRev >= 0, !FaceHide.trash.isEmpty {
+                Section { 
+                    Button("Silinen \(FaceHide.trash.count) kadranı geri getir") { FaceHide.bringBack(); goneRev += 1 }.tint(acc)
+                    Picker("Tamamen silinsin", selection: Binding(get: { FaceHide.days }, set: { FaceHide.days = $0; goneRev += 1 })) { ForEach(FaceHide.periods, id: \.days) { Text($0.name).tag($0.days) } }
+                } footer: { Text(FaceHide.nextDays().map { "Geri getirirsen Gizlenenler bölümüne döner. \($0 == 0 ? "Bugün" : "\($0) gün sonra") tamamen silinir, sonra geri gelmez." } ?? "Geri getirirsen Gizlenenler bölümüne döner.") }
             }
             Section { Toggle("Ayarlar eski düzeninde olsun", isOn: $oldMenu).tint(acc) } footer: { Text("Yeni düzeni beğenmezsen aç, Ayarlar eskisi gibi sıralanır.") }
         })

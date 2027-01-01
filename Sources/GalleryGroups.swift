@@ -463,7 +463,7 @@ struct GalleryView: View {
         .confirmationDialog("Gizlediğin \(FaceHide.list.count) kadran silinsin mi?", isPresented: $erasing, titleVisibility: .visible) {
             Button("Hepsini sil", role: .destructive) { FaceHide.erase(); favs = UserDefaults.standard.array(forKey: "favs") as? [Int] ?? []; hideRev += 1; if FaceHide.list.isEmpty { hiddenOnly = false } }
             Button("Vazgeç", role: .cancel) {}
-        } message: { Text("Galeride ve aramada artık çıkmazlar. Ayarlar › Görünüm'den geri getirebilirsin.") }
+        } message: { Text(FaceHide.days == 0 ? "Galeride ve aramada artık çıkmazlar. Ayarlar › Görünüm'den geri getirebilirsin." : "Galeride ve aramada artık çıkmazlar. \(FaceHide.days) gün içinde Ayarlar › Görünüm'den geri getirebilirsin.") }
     }
     private var glassBar: some View {
         HStack(spacing: 9) {

@@ -82,8 +82,10 @@ extension PackFace {
     private static func putCar(_ b: Bitmap, _ s: CarScene.Spot) {
         guard let im = CarPanel.picture?.cgImage else { return }
         // kendi resmi yüksekse sahneye sığsın
-        let k = min(s.w / CGFloat(im.width), s.w * 0.72 / CGFloat(im.height)), w = (CGFloat(im.width) * k).rounded(), h = (CGFloat(im.height) * k).rounded()
-        let x = (s.x - w / 2).rounded(), y = (s.base - h).rounded()
+        let iw = CGFloat(im.width), ih = CGFloat(im.height)
+        let k: CGFloat = min(s.w / iw, s.w * 0.72 / ih)
+        let w: CGFloat = (iw * k).rounded(), h: CGFloat = (ih * k).rounded()
+        let x: CGFloat = (s.x - w / 2).rounded(), y: CGFloat = (s.base - h).rounded()
         shadow(b.ctx, x + w * 0.515, s.base - h * 0.085, w * 0.56, h * 0.18, 0.7)
         shadow(b.ctx, x + w * 0.33, s.base - h * 0.06, w * 0.27, h * 0.09, 0.85)
         shadow(b.ctx, x + w * 0.73, s.base - h * 0.14, w * 0.25, h * 0.08, 0.75)
@@ -113,9 +115,13 @@ extension PackFace {
     }
     /// "80 km": sayı büyük, birim küçük; x'e ortalı
     private static func unit(_ b: Bitmap, _ v: String, _ u: String, _ z: CGFloat, _ x: CGFloat, _ y: CGFloat, _ col: UIColor, _ uc: UIColor? = nil) {
-        let f = sys(z, .bold), g = sys(z * 0.56, .semibold), a = Renderer.advance(f, v), gap = z * 0.16, w = a + (u.isEmpty ? 0 : gap + Renderer.advance(g, u))
-        Renderer.drawText(b, v, f, x - w / 2, y, col)
-        if !u.isEmpty { Renderer.drawText(b, u, g, x - w / 2 + a + gap, y, uc ?? col) }
+        let f = sys(z, .bold), g = sys(z * 0.56, .semibold)
+        let a: CGFloat = Renderer.advance(f, v), gap: CGFloat = z * 0.16
+        var w: CGFloat = a
+        if !u.isEmpty { w += gap + Renderer.advance(g, u) }
+        let x0: CGFloat = x - w / 2
+        Renderer.drawText(b, v, f, x0, y, col)
+        if !u.isEmpty { Renderer.drawText(b, u, g, x0 + a + gap, y, uc ?? col) }
     }
     private static func fuelUnit(_ b: Bitmap, _ t: String, _ z: CGFloat, _ x: CGFloat, _ y: CGFloat, _ col: UIColor) {
         let p = t.components(separatedBy: " ")
@@ -137,7 +143,9 @@ extension PackFace {
     private static func fuelBar(_ b: Bitmap, _ r: CGRect, _ p: Int?, _ col: UIColor) {
         box(b, r, r.height / 2, UIColor(white: 1, alpha: 0.2))
         guard let p = p, p > 0 else { return }
-        box(b, CGRect(x: r.minX, y: r.minY, width: max(r.height, r.width * CGFloat(min(100, p)) / 100), height: r.height), r.height / 2, col)
+        let part: CGFloat = CGFloat(min(100, p)) / 100
+        let w: CGFloat = max(r.height, r.width * part)
+        box(b, CGRect(x: r.minX, y: r.minY, width: w, height: r.height), r.height / 2, col)
     }
     private static let plate = UIColor(red: 0.043, green: 0.05, blue: 0.067, alpha: 0.64)
     /// Kalan yol ve yakıt kartı
@@ -176,8 +184,15 @@ extension PackFace {
         case gauge:
             // gerçek göstergenin ibresi: depo yüzdesine göre
             if let p = q.percent {
-                let a = (44.8 - 89.4 * CGFloat(min(100, max(0, p))) / 100) * .pi / 180, hx: CGFloat = 107.5, hy: CGFloat = 262.9
-                func at(_ r: CGFloat, _ o: CGFloat) -> CGPoint { CGPoint(x: hx + r * cos(a) - o * sin(a), y: hy + r * sin(a) + o * cos(a)) }
+                let part = CGFloat(min(100, max(0, p))) / 100
+                let deg: CGFloat = 44.8 - 89.4 * part
+                let a: CGFloat = deg * CGFloat.pi / 180
+                let ca: CGFloat = cos(a), sa: CGFloat = sin(a), hx: CGFloat = 107.5, hy: CGFloat = 262.9
+                func at(_ r: CGFloat, _ o: CGFloat) -> CGPoint {
+                    let x: CGFloat = hx + r * ca - o * sa
+                    let y: CGFloat = hy + r * sa + o * ca
+                    return CGPoint(x: x, y: y)
+                }
                 let needle = UIBezierPath(); needle.move(to: at(43.7, -4)); needle.addLine(to: at(164, -2.2)); needle.addLine(to: at(164, 2.2)); needle.addLine(to: at(43.7, 4)); needle.close()
                 c.saveGState(); c.setShadow(offset: .zero, blur: 9, color: Draw.rgb(255, 40, 24).cgColor)
                 c.setFillColor(Draw.rgb(255, 38, 22).cgColor); c.fillPart(needle); c.restoreGState()
@@ -305,11 +320,24 @@ struct CarScenePage: View {
 extension FaceCheck {
     static func pack13(_ lines: inout [String], _ one: (String, String, UIImage?, Look1) -> Void) {
         let z = Calendar.current.date(from: DateComponents(year: 2020, month: 1, day: 1))!, today = Calendar.current.dateComponents([.day], from: z, to: Date()).day!
+        do {   // çöp kutusu
+            let ud = UserDefaults.standard; for k in ["silinmeAni", "bitenKadran", "copGun"] { ud.removeObject(forKey: k) }
+            let now = Date(), was = FaceHide.list; FaceHide.list = [286, 287, 288]; FaceHide.erase()
+            func n(_ d: Double) -> String { FaceHide.sweep(now.addingTimeInterval(d * 86400)); return "\(FaceHide.trash.count)" }
+            lines.append("COP|\(n(0))|\(FaceHide.nextDays(now) ?? -1) gün|6. gün \(n(6))|7. gün \(n(7.1))")
+            FaceHide.list = [289, 290]; FaceHide.erase(); FaceHide.days = 0; let a = n(400); FaceHide.days = 7
+            lines.append("COP2|hiç \(a)|geri \({ () -> String in FaceHide.bringBack(); return "\(FaceHide.trash.count)-\(FaceHide.list.count)" }())"); FaceHide.list = was
+        }
         CarPanel.clear(); CarCare.on = true; CarBar.hex = CarBar.first; CarBar.warn = false
         for n in PackFace.cars { CarScene.remove(n); CarScene.setCards(n, false); CarScene.setCar(n, true); CarScene.setWhen(n, 1) }
         func set(_ left: Int, _ km: Int, _ l: Int, _ p: Int, _ care: Int) {
             CarCost.data = .init(tl: 2450, other: 600, km: km, kurus: 211, left: left, fills: 3, day: today)
-            CarCare.saved = UInt64(94) << 57 | UInt64(p + 1) << 44 | UInt64(l + 1) << 36 | UInt64(500_000 + care) << 16 | UInt64(today + 300)
+            var v = UInt64(94) << 57
+            v |= UInt64(p + 1) << 44
+            v |= UInt64(l + 1) << 36
+            v |= UInt64(500_000 + care) << 16
+            v |= UInt64(today + 300)
+            CarCare.saved = v
         }
         CarDays.days = [today + 219, today + 223, today + 6]; set(80, 180, 10, 31, 8260)
         for n in PackFace.cars { one(n, "a-sade", nil, Look1()); CarScene.setCards(n, true); one(n, "b-kart", nil, Look1()); CarScene.setCards(n, false) }
