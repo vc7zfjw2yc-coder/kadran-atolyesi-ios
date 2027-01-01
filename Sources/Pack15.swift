@@ -14,10 +14,10 @@ enum GlassWx {
 
     // MARK: resimler
     /// Saatin 24 hava resmine karşılık gelenler (Weather.liveNames sırası); aynı resim dosyaya bir kez girer
-    private static let live = ["kar", "ay", "bulut", "yagmur", "sis", "yagmur", "kar", "gunes", "firtina", "kar", "bulut", "parcali",
+    static let live = ["kar", "ay", "bulut", "yagmur", "sis", "yagmur", "kar", "gunes", "firtina", "kar", "bulut", "parcali",
                                "parcaliay", "firtina", "kar", "kar", "kar", "kar", "gunes", "firtina", "firtina", "sis", "firtina", "bulut"]
     /// Yazılar da aynı sekiz hava: az resim, sayaçlara yer kalır
-    private static let words: [String: String] = ["kar": "Karlı", "ay": "Açık", "bulut": "Bulutlu", "yagmur": "Yağmurlu", "sis": "Sisli", "gunes": "Güneşli", "firtina": "Fırtına", "parcali": "Parçalı bulutlu", "parcaliay": "Parçalı bulutlu"]
+    static let words: [String: String] = ["kar": "Karlı", "ay": "Açık", "bulut": "Bulutlu", "yagmur": "Yağmurlu", "sis": "Sisli", "gunes": "Güneşli", "firtina": "Fırtına", "parcali": "Parçalı bulutlu", "parcaliay": "Parçalı bulutlu"]
     private static func name(_ code: Int, _ day: Bool) -> String {
         switch code {
         case 0: return day ? "gunes" : "ay"

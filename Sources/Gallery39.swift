@@ -17,7 +17,8 @@ enum LiveSky {
     ]
 
     /// Şu an görünmesi gereken gökyüzü (her hava paketinde yeniden hesaplanır)
-    static func index() -> Int {
+    static func index(arc: Bool = SunArc.onWatch) -> Int {
+        if arc { return SunArc.index() }
         let demo = WxPreview.now
         let code = demo?.code ?? (UserDefaults.standard.object(forKey: "cCode") as? Int ?? 2)
         let day = demo?.day ?? WeatherFetcher.dayNow
@@ -162,7 +163,7 @@ extension Gallery {
     static func ngLiveSky(_ s: Design) -> Renderer.Layout {
         // düzen Gökyüzü hava 3 ile aynı; zemini saydam çizilir
         let src = ngCloudy(s, sky: true, sky3: true, live: true)
-        let n = LiveSky.index()
+        let n = LiveSky.index(arc: false)
         var L = Renderer.Layout(bg: black())
         // Saat tam ekran canlı resimleri açamadı (kendi kadranına döndü): gökyüzü dört parça. Aynı sayıya bağlı oldukları için
         // simge ve ° da parçaların içinde (ayrı öğe olsalar 15 öğe sınırı aşılırdı). Hava yazısı D/Y satırıyla birlikte ayrı öğedir.

@@ -148,6 +148,7 @@ struct Pack7Shot: View {
     var body: some View {
         switch name {
         case "ayar-p7su": WaterPage()
+        case "ayar-p7yuru": WalkPage()
         case "ayar-p7hafta": WeekPlanPage()
         case "ayar-p7gece": GoodNightPage()
         case "ayar-p7cikis": ExitPage()

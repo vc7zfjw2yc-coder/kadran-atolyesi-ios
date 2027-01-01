@@ -14,7 +14,7 @@ struct KadranApp: App {
         if ProcessInfo.processInfo.arguments.contains("-faceCheck") { FaceCheck.run(); exit(0) }
         BackgroundSync.shared.register()
         KrWeather.start()   // hava yenilenince yuvarlak Kr saate de gönderilir
-        DispatchQueue.main.async { TimerCard.setUp(); WayCard.setUp(); Modes.setUp(); CarDays.listen(); CarCost.listen(); CarBoard.listen(); FaceHide.sweep(); HomeWay.setUp(); WaterHook.add = { Water.add($0) }; Water.push(); MonthSum.keep() }   // kilit ekranı kartı ve widget
+        DispatchQueue.main.async { TimerCard.setUp(); WayCard.setUp(); Modes.setUp(); CarDays.listen(); CarCost.listen(); CarBoard.listen(); TripCard.listen(); FaceHide.sweep(); HomeWay.setUp(); WaterHook.add = { Water.add($0) }; Water.push(); MonthSum.keep() }   // kilit ekranı kartı ve widget
         AlertActions.setUp()   // bildirimdeki "Saatteki uyarıyı kapat"
         Gallery.EarthPhoto.fetch()   // İnfograf kadranlarındaki gerçek dünya fotoğrafı
         // iOS konum değişince uygulamayı arka planda yeniden başlatırsa ekran açılmaz; konum takibini yeniden kurmak için modeli hemen oluştur
@@ -322,7 +322,7 @@ final class Model: ObservableObject {
         switch c { case 0: g = 0; case 1, 2: g = 1; case 3: g = 3; case 45, 48: g = 45; case 51...67, 80...82: g = 61; case 71...77, 85, 86: g = 71; default: g = 95 }
         // Gökyüzü hava 4: gökyüzü hava paketiyle değişir, kadranın yeniden yüklenmesi (ve bildirimi) gerekmez
         if let data = d.data(forKey: "design"), let des = try? JSONDecoder().decode(Design.self, from: data),
-           Gallery.name(des.template) == LiveSky.faceName { return "canli" }
+           [LiveSky.faceName, PackFace.arc].contains(Gallery.name(des.template) ?? "") { return "canli" }
         // Modüler tahmin: 2 saatte bir bakılır (güneş yolu: FaceSame.sunTick)
         if let data = d.data(forKey: "design"), let des = try? JSONDecoder().decode(Design.self, from: data),
            Gallery.name(des.template) == "Modüler tahmin" {
@@ -1121,6 +1121,7 @@ struct ContentView: View {
     @State var customMin = 25
     @State var showHelp = false
     @State var showWay = false
+    @State var showWalk = false
     @State var showCounters = false
     @State private var showAlerts = false
     @State private var showCountersHome = false
@@ -1383,9 +1384,12 @@ struct ContentView: View {
                     line
                     row("location.north.circle.fill", Color(red: 0.31, green: 0.72, blue: 0.38), "Yön bul", "Arabana ya da kaydettiğin yere") { showWay = true }
                     line
+                    row("figure.walk", Color(red: 0.16, green: 0.66, blue: 0.53), PackFace.walk, WalkTrack.shared.on ? "Yürüyüş sürüyor" : TripCard.walk.map { "Son: " + $0.kmText + " km" } ?? "Yolunu saate çizer") { showWalk = true }
+                    line
                     row("cart.fill", .green, "Market ve faturalar", Money.bills.map { "Bu ay \(Money.tl($0.monthTotal))" } ?? "") { showMoney = true }
                 }
                 .sheet(isPresented: $showWay) { WayPage(m: m) }
+                .sheet(isPresented: $showWalk) { PackSheet(name: PackFace.walk, m: m) }
                 Button { withAnimation(.easeInOut(duration: 0.2)) { remOpen.toggle() } } label: {
                     HStack(spacing: 8) {
                         group("Hatırlatma"); Spacer()
