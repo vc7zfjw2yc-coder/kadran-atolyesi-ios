@@ -8,7 +8,7 @@ extension PackFace {
     private static let amber = Draw.rgb(255, 157, 46), pale = Draw.rgb(160, 169, 186)
 
     /// Yıldızlı zemin; keep: yazıların yeri, orada yıldız olmaz. Kullanıcı zemin seçtiyse o çizilir
-    private static func sky(_ keep: [CGRect]) -> Bitmap {
+    static func sky(_ keep: [CGRect]) -> Bitmap {
         if let g = FaceLook.ground() { return g }
         let b = Bitmap(Renderer.W, Renderer.H), c = b.ctx
         c.setFillColor(UIColor.black.cgColor); c.fillBox(CGRect(x: 0, y: 0, width: Renderer.W, height: Renderer.H))
@@ -24,7 +24,7 @@ extension PackFace {
         }
         return b
     }
-    private static func spin(_ L: inout Renderer.Layout, _ b: Bitmap, _ px: Int, _ py: Int, _ cx: Int, _ cy: Int, _ type: Int) {
+    static func spin(_ L: inout Renderer.Layout, _ b: Bitmap, _ px: Int, _ py: Int, _ cx: Int, _ cy: Int, _ type: Int) {
         let t = Templates.now(), sec = Calendar(identifier: .gregorian).component(.second, from: Date())
         let deg: Int = type == DataType.handHour ? (t.h % 12) * 30 + t.m / 2 : type == DataType.handMinute ? t.m * 6 : sec * 6
         let it = Renderer.Item(8, [b], cx, cy, type: type, sample: deg)
@@ -32,12 +32,12 @@ extension PackFace {
         L.items.append(it)
     }
     /// Ortalı saat
-    private static func time(_ L: inout Renderer.Layout, _ z: CGFloat, _ w: UIFont.Weight, _ base: Int) {
-        let f = sys(z, w), d = Draw.Digits(f, white), t = Templates.now(), gap = Int(z * 0.27), x0 = 205 - (4 * d.w + gap) / 2
+    static func time(_ L: inout Renderer.Layout, _ z: CGFloat, _ w: UIFont.Weight, _ base: Int, _ col: UIColor = .white) {
+        let f = sys(z, w), d = Draw.Digits(f, col), t = Templates.now(), gap = Int(z * 0.27), x0 = 205 - (4 * d.w + gap) / 2
         L.items.append(d.item(x0, base, DataType.hour, Align.left, t.h, pad2: true))
         L.items.append(d.item(x0 + 2 * d.w + gap, base, DataType.minute, Align.left, t.m, pad2: true))
         let x: CGFloat = CGFloat(x0 + 2 * d.w) + CGFloat(gap) / 2, r: CGFloat = z * 0.055
-        for q in [0.18, 0.72] as [CGFloat] { Draw.dot(L.bg.ctx, x, CGFloat(base) - f.capHeight * q, r, r, white) }
+        for q in [0.18, 0.72] as [CGFloat] { Draw.dot(L.bg.ctx, x, CGFloat(base) - f.capHeight * q, r, r, col) }
     }
     /// "01 Oca Cum" ya da "01 Ocak Cuma", ortalı ve canlı
     private static func day(_ L: inout Renderer.Layout, _ z: CGFloat, _ base: Int, _ long: Bool) {
@@ -52,7 +52,7 @@ extension PackFace {
         L.items.append(Renderer.Item(5, mo.imgs, mx - 2, base - mo.up, type: DataType.month, sample: t.month))
         L.items.append(Renderer.Item(5, wd.imgs, mx + mw + sp - 2, base - wd.up, type: DataType.weekday, sample: t.dow))
     }
-    private static func ring(_ b: Bitmap, _ cx: CGFloat, _ cy: CGFloat, _ r: CGFloat, _ a: CGFloat) {
+    static func ring(_ b: Bitmap, _ cx: CGFloat, _ cy: CGFloat, _ r: CGFloat, _ a: CGFloat) {
         b.ctx.setStrokeColor(UIColor(white: 1, alpha: a).cgColor); b.ctx.setLineWidth(1.3)
         b.ctx.strokePart(UIBezierPath(ovalIn: CGRect(x: cx - r, y: cy - r, width: 2 * r, height: 2 * r)))
     }

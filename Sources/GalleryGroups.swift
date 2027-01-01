@@ -61,7 +61,7 @@ enum GalleryGroup: String, CaseIterable, Identifiable {
     /// Araba klasörü: bütün araç kadranları bir arada
     private static let carFaces = Set(PackFace.cars).union([PackFace.panel, PackFace.fuel, PicFace.car, WayFace.name])
     /// Hareketli klasörü: ibresi, gezegeni ya da rakamı dönen kadranlar
-    private static let moving = Set(PackFace.space).union([PicFace.planet, PicFace.record])
+    private static let moving = Set(PackFace.space + PackFace.whirl).union([PicFace.planet, PicFace.record])
     /// Kadranın galerideki yeri
     static func place(_ t: Gallery.T) -> (group: GalleryGroup, sub: String) {
         let n = t.name
