@@ -43,9 +43,9 @@ enum GalleryGroup: String, CaseIterable, Identifiable {
     static let forecast: Set<String> = ["Hava ekranı", "Liquid Glass hava ekranı", "Liquid Glass modüler tahmin", "Modüler tahmin", "Modüler sade hava", "Hava paneli", "Renkli tahmin", "Hava şeridi",
         "Modüler hava grafiği", "Modüler ajanda", "Haftalık ajanda", "İnfograf canlı", "Tek kart hava", "Hava ve 3 gün", "İnfograf saatlik hava",
         "Hava ve gün kartı", "Hava şeritli dijital", "Dişli hava", "Güneşli hava", "Turuncu çift pil", "Mavi halka hava",
-        "Analog ve saatlik yağış", "Hava kartı ve halkalar", "Süper Hava", "Etkinlik paneli", RainModular.name, TrioFace.ring, CityFace.night, CityFace.dusk, CityFace.castle, CityFace.tomb]
+        "Analog ve saatlik yağış", "Hava kartı ve halkalar", "Süper Hava", "Etkinlik paneli", RainModular.name, TrioFace.ring, CityFace.night, CityFace.dusk, CityFace.castle, CityFace.tomb, GlassWx.full]
     private static let map: Set<String> = ["Harita", "Harita Pro", "Meşhur yer", "Meşhur yer büyük"]
-    private static let info: Set<String> = [PicFace.pamuk, PicFace.car, PicFace.card, "Krem hava", "Ana ekran", "Sade gri", "Canlı kartlar", "Kenar çizgili", "Pusula halkası", "Hava modüler", "Hava dev simge", "Saat ve hava kartları", "Hava ve halkalar", "Hava kartı ve değerler"]
+    private static let info: Set<String> = [GlassWx.calm, PicFace.pamuk, PicFace.car, PicFace.card, "Krem hava", "Ana ekran", "Sade gri", "Canlı kartlar", "Kenar çizgili", "Pusula halkası", "Hava modüler", "Hava dev simge", "Saat ve hava kartları", "Hava ve halkalar", "Hava kartı ve değerler"]
     private static let tests: Set<String> = ["Hareket denemesi", "Veri bulucu (deneme)", "Veri bulucu 2 (deneme)", "Veri bulucu 3 (deneme)",
         "Veri bulucu 4 (deneme)", "Veri bulucu 5 (deneme)"]
     private static let hands: Set<String> = [MarkFace.name, NumFace.one, NumFace.plain, PicFace.planet, PicFace.single, PicFace.cat, "Turuncu saniye", "Turuncu saniye hava", "Analog takvim", "Birlik ışıkları", "Siyah altın rakamlı", "Krem analog", "Mor gradyan analog", "İkili analog dijital", "Okyanus mavisi analog",

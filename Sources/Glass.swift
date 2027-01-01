@@ -40,7 +40,7 @@ enum Glass {
         let ud = UserDefaults.standard, t = Model.shared.d.template
         guard ud.object(forKey: "faceTpl") as? Int == t, !ud.bool(forKey: "facePending") else { return }
         // hafta şeridi, ay evresi ve günlük tahmin çizilidir: gün değişince kadran bir kez yenilenir
-        if ["Liquid Glass hafta", "Liquid Glass ay", "Liquid Glass büyük hava", CardFace.daysName, UltraFace.night, CityFace.dusk, CityFace.castle, CityFace.tomb].contains(Gallery.name(t) ?? ""), let last = ud.object(forKey: "lastFace") as? Date,
+        if ["Liquid Glass hafta", "Liquid Glass ay", "Liquid Glass büyük hava", CardFace.daysName, UltraFace.night, CityFace.dusk, CityFace.castle, CityFace.tomb, GlassWx.full].contains(Gallery.name(t) ?? ""), let last = ud.object(forKey: "lastFace") as? Date,
            !Calendar.current.isDateInToday(last) {
             Model.keepLog("Gün değişti: kadran yenilenecek")
             ud.set(true, forKey: "facePending")
