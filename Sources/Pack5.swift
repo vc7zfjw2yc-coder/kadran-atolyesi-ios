@@ -147,7 +147,8 @@ enum YakitKopru {
 }
 /// Kadrana çizilen araç bilgisi
 struct CarSnap: Codable {
-    var data: YakitKopru.Data?, care: UInt64
+    var data: YakitKopru.Data?
+    var care: UInt64
     static func take() -> CarSnap { CarCare.pull(); return CarSnap(data: CarCost.data, care: CarCare.saved) }
     /// Saatteki kadranın bilgisi
     static var onFace: CarSnap? {
