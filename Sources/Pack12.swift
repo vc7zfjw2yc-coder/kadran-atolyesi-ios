@@ -231,15 +231,25 @@ enum PhoneAlarm {
     /// Günün dakikaları; nil: hiç kurulmadı
     static var list: [Int]? { get { ud.array(forKey: "telAlarm") as? [Int] } set { ud.set(newValue, forKey: "telAlarm") } }
     static var at: Date? { get { ud.object(forKey: "telAlarmAn") as? Date } set { ud.set(newValue, forKey: "telAlarmAn") } }
-    /// Metindeki bütün saatler: "07:59", "1 Oca 2001 07:59"
+    /// Kestirmeler'den gelen yazı (ayar sayfasında görünür)
+    static var raw: String { get { ud.string(forKey: "telAlarmYazi") ?? "" } set { ud.set(String(newValue.prefix(300)), forKey: "telAlarmYazi") } }
+    /// Metindeki bütün saatler: "07:59", "1 Oca 2001 07:59", "07.59"
     static func parse(_ s: String) -> [Int] {
-        guard let r = try? NSRegularExpression(pattern: "(?<![0-9:])([0-9]{1,2}):([0-9]{2})(?![0-9])") else { return [] }
+        guard let r = try? NSRegularExpression(pattern: "(?<![0-9:.])([0-9]{1,2})[:.]([0-9]{2})(?![0-9.])") else { return [] }
         let n = s as NSString
         let a = r.matches(in: s, range: NSRange(location: 0, length: n.length)).compactMap { m -> Int? in
             guard let h = Int(n.substring(with: m.range(at: 1))), let k = Int(n.substring(with: m.range(at: 2))), h < 24, k < 60 else { return nil }
             return h * 60 + k
         }
-        return Array(Set(a)).sorted()
+        // "hour: 7 minute: 59" ya da "7 sa 59 dk" diye de gelebilir
+        var all = a
+        if a.isEmpty, let q = try? NSRegularExpression(pattern: "([0-9]{1,2})\\s*(?:sa|saat|h)\\w*[^0-9]{1,6}([0-9]{1,2})\\s*(?:dk|dakika|m)|hour:?\\s*([0-9]{1,2})[^0-9]{1,20}minute:?\\s*([0-9]{1,2})", options: [.caseInsensitive]) {
+            for m in q.matches(in: s, range: NSRange(location: 0, length: n.length)) {
+                let i = m.range(at: 1).location == NSNotFound ? 3 : 1
+                if let h = Int(n.substring(with: m.range(at: i))), let k = Int(n.substring(with: m.range(at: i + 1))), h < 24, k < 60 { all.append(h * 60 + k) }
+            }
+        }
+        return Array(Set(all)).sorted()
     }
     /// Sıradaki alarm
     static func next(_ now: Date = PackFace.now) -> Int? {
@@ -255,7 +265,11 @@ struct PhoneAlarmIntent: AppIntent {
     static var openAppWhenRun = false
     @Parameter(title: "Alarm saatleri") var times: String?
     @MainActor func perform() async throws -> some IntentResult {
-        PhoneAlarm.list = PhoneAlarm.parse(times ?? ""); PhoneAlarm.at = Date()
+        // Kestirmeler birden çok alarmı tek tek de yollayabilir: peş peşe gelenler birleşir
+        let more = PhoneAlarm.at.map { Date().timeIntervalSince($0) < 8 } ?? false, got = times ?? ""
+        let old: [Int] = more ? PhoneAlarm.list ?? [] : []
+        PhoneAlarm.raw = more ? PhoneAlarm.raw + " · " + got : got
+        PhoneAlarm.list = Array(Set(old + PhoneAlarm.parse(got))).sorted(); PhoneAlarm.at = Date()
         PackFace.changed(PackFace.plain)
         return .result()
     }
@@ -265,9 +279,11 @@ struct AlarmSteps: View {
     private let steps = ["Kestirmeler'de altta Otomasyon, sonra +, Uygulama. Saat'i seç, Kapatıldı ve Hemen Çalıştır'ı işaretle, Açıldı'yı kaldır. Boş otomasyon oluştur.",
                          "Bul: Alarmlar eylemini ekle, Filtre Ekle'den Etkin olanları seç.",
                          "Alarmı kadrana yaz eylemini ekle. Alanına Alarmlar'ı koy, üstüne basıp Saat'i seç."]
+    private static func hm(_ d: Date) -> String { let f = DateFormatter(); f.dateFormat = "HH:mm"; return f.string(from: d) }
     var body: some View {
         Section {
             HStack { Text("iPhone alarmı"); Spacer(); Text(PhoneAlarm.list == nil ? "Kurulmadı" : PhoneAlarm.next().map(PhoneAlarm.text) ?? "Açık alarm yok").foregroundColor(.gray) }
+            if let t = PhoneAlarm.at, PhoneAlarm.list?.isEmpty ?? true { Text(PhoneAlarm.raw.isEmpty ? "Kestirme \(Self.hm(t)) çalıştı ama alarm göndermedi." : "Kestirmeden gelen: \(PhoneAlarm.raw)").font(.subheadline).foregroundColor(.gray) }
             DisclosureGroup("iPhone alarmı nasıl gelir") {
                 ForEach(steps.indices, id: \.self) { i in HStack(alignment: .top, spacing: 12) { Text("\(i + 1)").fontWeight(.semibold).foregroundColor(ContentView.violet).frame(width: 18); Text(steps[i]) } }
                 Button("Kestirmeler'i aç") { if let u = URL(string: "shortcuts://") { openURL(u) } }.tint(ContentView.violet)
@@ -311,7 +327,7 @@ extension FaceCheck {
         for k in ["sadeHava", "xFc", "geceAlarm", "telAlarm"] { ud.removeObject(forKey: k) }
         for n in PackFace.twelve { one(n, "a", nil, Look1()) }
         ud.removeObject(forKey: "sadeHava"); PhoneAlarm.list = PhoneAlarm.parse("1 Oca 2001 07:59\n1 Oca 2001 06:30");
-        for t in ["07:59", "1 Oca 2001 07:59\n01.01.2001 22:15:00", "7:05", "", "25:00 Alarm"] { lines.append("ALARMLAR|\(t.replacingOccurrences(of: "\n", with: "/"))|\(PhoneAlarm.parse(t).map(PhoneAlarm.text))") }
+        for t in ["07:59", "1 Oca 2001 07:59\n01.01.2001 22:15:00", "7:05", "", "25:00 Alarm", "07.59", "hour: 7 minute: 59 isLeapMonth: false", "7 sa 59 dk"] { lines.append("ALARMLAR|\(t.replacingOccurrences(of: "\n", with: "/"))|\(PhoneAlarm.parse(t).map(PhoneAlarm.text))") }
         ud.set(2, forKey: "cCode"); ud.set((0..<7).map { [2, 7, -2, $0] }, forKey: "xFc")
         for (i, n) in [(0, "sehir_anit"), (6, "sehir_kale"), (7, "sehir_aksam"), (8, "sehir_anit")] { if let u = Bundle.main.url(forResource: n, withExtension: "jpg"), let im = UIImage(contentsOfFile: u.path) { Profil.save(im, i) } }
         ud.set("Yenimahalle", forKey: "xCity"); ud.set(-12, forKey: "cTemp")
