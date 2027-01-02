@@ -81,14 +81,56 @@ struct ThemePair: Identifiable {
     }
 }
 
+/// Kilit ekranı resmi: temanın fotoğrafı, istenirse üstünde güncel hava ve gün
+@MainActor enum ThemeLock {
+    private static var ud: UserDefaults { .standard }
+    static var on: Bool { get { ud.object(forKey: "ortakHava") as? Bool ?? true } set { ud.set(newValue, forKey: "ortakHava") } }
+    private static var keep: WeatherFetcher?
+    /// Hava 40 dakikadan eskiyse yenilenir; 14 saniyede gelmezse eldekiyle çizilir
+    static func fresh() async {
+        if let at = ud.object(forKey: "xAt") as? Date, Date().timeIntervalSince(at) < 2400 { return }
+        await withCheckedContinuation { (c: CheckedContinuation<Void, Never>) in
+            var open = true
+            func end() { if open { open = false; keep = nil; c.resume() } }
+            let w = WeatherFetcher(); keep = w
+            w.fetch { _, _ in DispatchQueue.main.async { end() } }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 14) { end() }
+        }
+    }
+    static func data() -> ThemeData {
+        var d = ThemeData()
+        d.city = (ud.string(forKey: "xCity") ?? "").components(separatedBy: ",").first ?? ""
+        d.ok = ud.object(forKey: "cTemp") != nil
+        d.temp = ud.integer(forKey: "cTemp"); d.hi = ud.integer(forKey: "dHi"); d.lo = ud.integer(forKey: "dLo")
+        d.icon = ThemeData.icon(ud.object(forKey: "cCode") as? Int ?? 2, WeatherFetcher.dayNow)
+        d.word = GlassWx.words[d.icon] ?? ""; d.battery = nil
+        d.days = ThemeFace.days().map { ($0.0, $0.1, Int($0.2.replacingOccurrences(of: "°", with: "")) ?? 0) }
+        return d
+    }
+    static func image(_ t: ThemePair, _ d: ThemeData) -> UIImage {
+        let w = t.wall
+        let v = ThemeCard(theme: t.id, alarm: "", data: d, lock: true).environment(\.locale, Locale(identifier: "tr_TR"))
+        let r = ImageRenderer(content: v); r.scale = 1170 / 410
+        guard let top = r.uiImage else { return w }
+        let f = UIGraphicsImageRendererFormat(); f.scale = 1; f.opaque = true
+        return UIGraphicsImageRenderer(size: CGSize(width: 1170, height: 2532), format: f).image { _ in
+            w.draw(in: CGRect(x: 0, y: 0, width: 1170, height: 2532))
+            top.draw(in: CGRect(x: 0, y: 0, width: 1170, height: 1170 * top.size.height / top.size.width))
+        }
+    }
+}
+
 /// Kestirmeler için: seçili ortak temanın duvar kâğıdı
 struct ThemeWallIntent: AppIntent {
     static var title: LocalizedStringResource = "Ortak temanın resmi"
     static var description = IntentDescription("Kadran Atölyesi'nde seçtiğin ortak temanın duvar kâğıdını verir. Arkasına duvar kâğıdını ayarlayan eylemi ekle.")
     static var openAppWhenRun = false
+    @Parameter(title: "Yalnız fotoğraf", description: "Açıkken hava ve tarih yazılmaz. Ana ekran için kullan.", default: false) var plain: Bool
     @MainActor func perform() async throws -> some IntentResult & ReturnsValue<IntentFile> {
-        let d = (ThemePair.current ?? ThemePair.all[0]).wall.jpegData(compressionQuality: 0.92) ?? Data()
-        return .result(value: IntentFile(data: d, filename: "ortak-tema.jpg", type: .jpeg))
+        let t = ThemePair.current ?? ThemePair.all[0]
+        var i = t.wall
+        if ThemeLock.on, !plain { await ThemeLock.fresh(); i = ThemeLock.image(t, ThemeLock.data()) }
+        return .result(value: IntentFile(data: i.jpegData(compressionQuality: 0.92) ?? Data(), filename: "ortak-tema.jpg", type: .jpeg))
     }
 }
 
@@ -104,10 +146,13 @@ struct ThemePairPage: View {
     @State private var saved = ""
     @State private var tell = false
     @State private var quiet = ThemePair.quiet
+    @State private var wx = ThemeLock.on
+    @State private var lockPic: UIImage?
     private let steps = ["Kestirmeler'i aç, sağ üstteki + işaretine bas.",
                          "Aramaya Ortak tema yaz, \"Ortak temanın resmi\" eylemine bas.",
                          "Aramaya duvar kâğıdı yaz, duvar kâğıdı fotoğrafını ayarlayan eyleme bas.",
-                         "Bu eylemde Kilitli Ekran'ı seç. Yanındaki oka bas, Ön İzlemeyi Göster'i kapat.",
+                         "Soluk yazan Duvar Kâğıdı'na bas, kullandığın duvar kâğıdını seç. Ekran olarak Kilitli Ekran'ı seç.",
+                         "Yanındaki oka bas; Önizlemeyi Göster, Nesneye Kadar Kırp ve Okunurluk Bulanıklığı'nı kapat.",
                          "En üstteki ada bas, Adını Değiştir de, Ortak tema yaz. Bitti'ye bas.",
                          "Buraya dön, Kurulumu dene'ye bas. İzin sorarsa İzin Ver de."]
     var body: some View {
@@ -118,6 +163,7 @@ struct ThemePairPage: View {
                     if !m.status.isEmpty { Text(m.status).font(.footnote).foregroundColor(m.statusColor).frame(maxWidth: .infinity, alignment: .leading) }
                     setup
                     when
+                    lockCard
                     VStack(alignment: .leading, spacing: 10) {
                         Text("Ana ekrana da koy").font(.headline)
                         Text("Ana ekranda boş yere basılı tut, Düzenle › Widget Ekle › Kadran Atölyesi › Ortak tema. Tema değişince widget da değişir.").font(.footnote).foregroundColor(.gray)
@@ -137,7 +183,7 @@ struct ThemePairPage: View {
             Button("Kurulumu dene") { if let u = ThemePair.runURL() { openURL(u) } }
             Button("Yalnız saat değişsin", role: .cancel) { }
         } message: { Text("Ortak tema kestirmesini kurduysan bir kez denemen yeter. Sonra telefon ve saat birlikte değişir.") }
-        .onAppear { open = !ready; ThemePair.hint = { tell = true }; ThemePair.changed = { now = ThemePair.current?.id; ready = ThemePair.ready }; load() }
+        .onAppear { open = !ready; ThemePair.hint = { tell = true }; ThemePair.changed = { now = ThemePair.current?.id; ready = ThemePair.ready; draw() }; load(); draw() }
     }
     private func card(_ t: ThemePair) -> some View {
         VStack(spacing: 10) {
@@ -193,6 +239,28 @@ struct ThemePairPage: View {
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(RoundedRectangle(cornerRadius: 20).fill(ContentView.cardFill))
+    }
+    private let hourSteps = ["Kestirmeler'de Otomasyon'a bas, + işaretine bas, Günün Saati'ni seç.",
+                             "Saati 07:00 yap. Günlük ve Hemen Çalıştır'ı seç, İleri'ye bas.",
+                             "Listeden Ortak tema kestirmesini seç.",
+                             "Aynısını 12:00, 18:00 ve 00:01 için de yap. 00:01, yeni günün tarihi içindir."]
+    private var lockCard: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Toggle("Kilit ekranında hava yazsın", isOn: $wx).font(.headline).tint(ContentView.violet).onChange(of: wx) { v in ThemeLock.on = v; draw() }
+            if let p = lockPic { Image(uiImage: p).resizable().scaledToFit().frame(height: 300).clipShape(RoundedRectangle(cornerRadius: 24)).frame(maxWidth: .infinity) }
+            if wx {
+                Text("Hava ve tarih resmin içindedir, kestirme her çalıştığında yenilenir. Kendiliğinden yenilensin diye bir kez kur:").font(.footnote).foregroundColor(.gray)
+                ForEach(hourSteps.indices, id: \.self) { i in HStack(alignment: .top, spacing: 12) { Text("\(i + 1)").fontWeight(.semibold).foregroundColor(ContentView.violet).frame(width: 18); Text(hourSteps[i]).fixedSize(horizontal: false, vertical: true) } }
+                Text("Kestirmede Kilitli Ekran ve Ana Ekran birlikte seçiliyse yazılar ana ekranda da çıkar. Yalnız Kilitli Ekran'ı seç.").font(.footnote).foregroundColor(.gray)
+            }
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: 20).fill(ContentView.cardFill))
+    }
+    private func draw() {
+        let t = ThemePair.current ?? ThemePair.all[3], i = wx ? ThemeLock.image(t, ThemeLock.data()) : t.wall
+        lockPic = i.preparingThumbnail(of: CGSize(width: 585, height: 1266)) ?? i
     }
     private func save(_ t: ThemePair) { UIImageWriteToSavedPhotosAlbum(t.wall, nil, nil, nil); saved = t.name }
     private func load() {
