@@ -3,7 +3,7 @@ import WidgetKit
 
 /// Yirminci paket (2.1.2027): sekiz tema kadranı ve yenilenen Kumsal. Hepsi tek sabit fotoğraf ve üstünde canlı yazılar: çalıştığı görülen "Kale gecesi" yapısı.
 /// Kumsal'ın güneş yayı (10 kez değişen beş parça zemin) saati dondurdu, bu yapı temalarda kullanılmaz. Ön izleme: tools dışında, ciz8.py.
-/// Fotoğraflar (Wikimedia, kırpıldı, tonlandı): palmiye Senur senadeera (CC BY-SA 4.0), ağaçlar Dietmar Rabich (CC BY-SA 4.0), kündekâri Mustafa Duman (CC BY 3.0),
+/// Fotoğraflar (Wikimedia, kırpıldı, tonlandı): palmiye Senur senadeera (CC BY-SA 4.0), tünel Klaus Wessel (CC BY 2.0), kündekâri Mustafa Duman (CC BY 3.0),
 /// Kapadokya cankurtaran (CC BY 3.0), Galata Nevit Dilmen (CC BY-SA 3.0), göl Giles Laurent (CC BY-SA 4.0), orman Dreamy Pixel (CC BY 4.0). Yönetici: Ali Kıyak
 enum ThemeFace {
     private static var ud: UserDefaults { .standard }
@@ -166,7 +166,8 @@ enum ThemeFace {
     private static func mono() -> Renderer.Layout {
         let bg = ground("siyahbeyaz"), ink = Draw.rgb(14, 14, 14), t = Templates.now(), cx: CGFloat = 205, cy: CGFloat = 138, r: CGFloat = 90
         var L = Renderer.Layout(bg: bg)
-        Draw.dot(bg.ctx, cx, cy, r, r, UIColor(white: 0.93, alpha: 0.86))
+        Draw.dot(bg.ctx, cx, cy, r + 3, r + 3, UIColor(white: 0.08, alpha: 0.75))
+        Draw.dot(bg.ctx, cx, cy, r, r, UIColor(white: 0.95, alpha: 1))
         for i in 0..<12 {
             let a = CGFloat(i) * .pi / 6 - .pi / 2, q = r * (i == 0 ? 0.13 : 0.055 + 0.075 * CGFloat(12 - i) / 11)
             Draw.dot(bg.ctx, cx + r * 0.78 * cos(a), cy + r * 0.78 * sin(a), q, q, ink)

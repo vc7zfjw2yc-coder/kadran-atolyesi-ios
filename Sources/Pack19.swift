@@ -7,7 +7,7 @@ import SwiftUI
 struct ThemePair: Identifiable {
     let id: Int, name: String, face: String, file: String?
     static let all = [ThemePair(id: 0, name: "Kumsal", face: PackFace.beach, file: "duvar_kumsal"), ThemePair(id: 1, name: "Ankara Kalesi", face: PackFace.fortNight, file: "duvar_kale"), ThemePair(id: 2, name: "Siyah ve bej", face: PackFace.agenda, file: nil),
-        ThemePair(id: 3, name: "Palmiye", face: PackFace.palm, file: "duvar_palmiye"), ThemePair(id: 4, name: "Yaprak saat", face: PackFace.flip, file: "duvar_yaprak"), ThemePair(id: 5, name: "Siyah beyaz", face: PackFace.tunnel, file: "duvar_siyahbeyaz"), ThemePair(id: 6, name: "Kündekâri", face: PackFace.carved, file: "duvar_kundekari"),
+        ThemePair(id: 3, name: "Palmiye", face: PackFace.palm, file: "duvar_palmiye"), ThemePair(id: 4, name: "Yaprak saat", face: PackFace.flip, file: "duvar_yaprak"), ThemePair(id: 5, name: "Siyah beyaz tünel", face: PackFace.tunnel, file: "duvar_siyahbeyaz"), ThemePair(id: 6, name: "Kündekâri", face: PackFace.carved, file: "duvar_kundekari"),
         ThemePair(id: 7, name: "Kapadokya", face: PackFace.balloon, file: "duvar_kapadokya"), ThemePair(id: 8, name: "Galata", face: PackFace.galata, file: "duvar_galata"), ThemePair(id: 9, name: "Yıldızlı göl", face: PackFace.lake, file: "duvar_gol"), ThemePair(id: 10, name: "Karlı orman", face: PackFace.snow, file: "duvar_orman")]
     /// Sayfadaki sıra: yeniler önce
     static let shown = Array(all.dropFirst(3)) + Array(all.prefix(3))
@@ -19,6 +19,8 @@ struct ThemePair: Identifiable {
     /// Kestirmeden dönünce kadran da gidecek mi
     private static var sendAfter = false
     static var changed: (() -> Void)?
+    /// Kurulum denenmemiş: yalnız saat değişti, sayfa söyler
+    static var hint: (() -> Void)?
 
     var wall: UIImage {
         if let f = file, let u = Bundle.main.url(forResource: f, withExtension: "jpg"), let i = UIImage(contentsOfFile: u.path) { return i }
@@ -40,7 +42,7 @@ struct ThemePair: Identifiable {
         if ThemePair.ready, let u = ThemePair.runURL() {
             ThemePair.sendAfter = true
             UIApplication.shared.open(u) { ok in if !ok { ThemePair.sendAfter = false; ThemePair.watch() } }
-        } else { ThemePair.watch() }
+        } else { ThemePair.watch(); ThemePair.hint?() }
         ThemePair.changed?()
     }
     static func watch() { let m = Model.shared; guard !m.busy else { return }; m.send() }
@@ -98,6 +100,7 @@ struct ThemePairPage: View {
     @State private var walls: [Int: UIImage] = [:]
     @State private var open = false
     @State private var saved = ""
+    @State private var tell = false
     private let steps = ["Kestirmeler'i aç, sağ üstteki + işaretine bas.",
                          "Aramaya Ortak tema yaz, \"Ortak temanın resmi\" eylemine bas.",
                          "Aramaya duvar kâğıdı yaz, duvar kâğıdı fotoğrafını ayarlayan eyleme bas.",
@@ -118,7 +121,7 @@ struct ThemePairPage: View {
                     }
                     .padding(16)
                     .background(RoundedRectangle(cornerRadius: 20).fill(ContentView.cardFill))
-                    Text("Fotoğraflar (Wikimedia, kırpıldı): Owen Au, Diego Delso, Senur senadeera, Dietmar Rabich, Mustafa Duman, cankurtaran, Nevit Dilmen, Giles Laurent, Dreamy Pixel. CC BY ve CC BY-SA.").font(.caption2).foregroundColor(.gray)
+                    Text("Fotoğraflar (Wikimedia, kırpıldı): Owen Au, Diego Delso, Senur senadeera, Klaus Wessel, Mustafa Duman, cankurtaran, Nevit Dilmen, Giles Laurent, Dreamy Pixel. CC BY ve CC BY-SA.").font(.caption2).foregroundColor(.gray)
                 }
                 .padding(18)
             }
@@ -126,7 +129,11 @@ struct ThemePairPage: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .navigationBarTrailing) { Button("Kapat") { dismiss() } } }
         }
-        .onAppear { open = !ready; ThemePair.changed = { now = ThemePair.current?.id; ready = ThemePair.ready }; load() }
+        .alert("Telefon değişmedi", isPresented: $tell) {
+            Button("Kurulumu dene") { if let u = ThemePair.runURL() { openURL(u) } }
+            Button("Yalnız saat değişsin", role: .cancel) { }
+        } message: { Text("Ortak tema kestirmesini kurduysan bir kez denemen yeter. Sonra telefon ve saat birlikte değişir.") }
+        .onAppear { open = !ready; ThemePair.hint = { tell = true }; ThemePair.changed = { now = ThemePair.current?.id; ready = ThemePair.ready }; load() }
     }
     private func card(_ t: ThemePair) -> some View {
         VStack(spacing: 10) {
