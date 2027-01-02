@@ -11,12 +11,12 @@ def pk(b,g):
         if not n:break
     return p+g
 mt=lambda s:struct.pack('>H',len(s))+s.encode()
-S={'n':0,'a':0,'t':{},'say':0,'bytes':0,'son':None,'an':0}
+OT=os.urandom(3).hex();S={'n':0,'a':0,'t':{},'say':0,'bytes':0,'son':None,'an':0}
 async def main():
     U=sys.argv[2]; ws=await websockets.connect(U,subprotocols=['mqtt'],max_size=None)
     await ws.send(pk(0x10,mt('MQTT')+bytes([4,2,0,60])+mt('pytest'+os.urandom(4).hex())));await ws.recv();await ws.send(pk(0x82,b'\0\1'+mt(konu+'/e')+b'\0'))
     async def yol(h=[]):
-        S['n']+=1; n=os.urandom(12); d=json.dumps({'o':'sina','n':S['n'],'a':S['a'],'h':h}).encode(); await ws.send(pk(0x30,mt(konu+'/f')+n+A.encrypt(n,d,b'/f')))
+        S['n']+=1; n=os.urandom(12); d=json.dumps({'o':OT,'n':S['n'],'a':S['a'],'h':h}).encode(); await ws.send(pk(0x30,mt(konu+'/f')+n+A.encrypt(n,d,b'/f')))
     async def oku():
         buf=b''
         while True:
@@ -37,10 +37,10 @@ async def main():
     def kaydet(a):
         if S['son']: open(f'out/zz-ekran-{a}.png.jpg','wb').write(S['son'])
         print(a,'kare',S['say'],'ort KB',S['bytes']//1024//max(1,S['say']),flush=True)
-    await bekle(8); kaydet('0')
+    await bekle(20); kaydet('0')
     async def olc(ad,h,s=3):
         a=S['say'];b=time.time();await yol(h);ilk=None
-        while time.time()-b<s:
+        while time.time()-b<s*2:
             if ilk is None and S['say']>a: ilk=time.time()-b
             await asyncio.sleep(.02)
         print(ad,'ilk tepki',ilk,'yeni kare',S['say']-a); await yol(); kaydet(ad)
@@ -48,4 +48,4 @@ async def main():
     await olc('geri',[['t',.07,.085]],4); await olc('kadran',[['t',.17,.955]],4); await olc('galeri',[['t',.3,.72]],5); await olc('surukle',[['b',.5,.7],['g',.5,.6],['g',.5,.45],['g',.5,.3],['s',.5,.3]],4)
     await olc('ara',[['t',.5,.2]],4); await olc('yaz',[['y','cam']],4)
     print('sunucu',U,'toplam',S['say'],flush=True)
-asyncio.run(asyncio.wait_for(main(),110))
+asyncio.run(asyncio.wait_for(main(),240))

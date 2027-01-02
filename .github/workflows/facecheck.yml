@@ -50,7 +50,7 @@ jobs:
           KEY=$(python3 -c "import base64,os;print(base64.urlsafe_b64encode(os.urandom(32)).decode().rstrip('='))")
           xcrun simctl launch --terminate-running-process "$UDID" com.alikiyak.kadranatolyesi -pcSaatAnahtar $KEY -pcEkranIzin YES >/dev/null 2>&1 || true
           sleep 25; xcrun simctl io "$UDID" screenshot out/zz-sayfa-gercek.png || true
-          for U in wss://broker.hivemq.com:8884/mqtt wss://broker.emqx.io:8084/mqtt; do python3 tools/ekran_sina.py $KEY $U 2>&1 | tail -30 | tee -a out/ekran.txt; done
+          for U in wss://broker.hivemq.com:8884/mqtt wss://broker.emqx.io:8084/mqtt; do python3 tools/ekran_sina.py $KEY $U 2>&1 | tail -60 | tee -a out/ekran.txt; done
           xcrun simctl io "$UDID" screenshot out/zz-sayfa-gercek2.png || true
           cp out/ekran.txt out/zz-ekran.bin
           mkdir -p "$DATA/Documents/facecheck"; echo KISA > "$DATA/Documents/facecheck/rapor.txt"
@@ -61,7 +61,7 @@ jobs:
           done
           cp -R "$DATA/Documents/facecheck/." out/ || true
           ls out | wc -l
-          grep -c KISACHECK out/rapor.txt || tail -50 launch.log
+          grep -c KISACHECK out/rapor.txt || true
           grep TASMA out/rapor.txt || echo TASMA-yok
           # günlük uzun çıktıyı yarıda kesiyor: yalnız sorunlular
           grep KISACHECK out/rapor.txt | grep -E "YOK|ÇAKIŞMA|Hava saati|Modüler sade" | cut -c11- || true
