@@ -3,8 +3,8 @@ U='KadranAtolyesi/1.0 (github.com/vc7zfjw2yc-coder/kadran-atolyesi-ios)'
 def al(u):
     return urllib.request.urlopen(urllib.request.Request(u,headers={'User-Agent':U}),timeout=60).read()
 os.makedirs('aday',exist_ok=True);L=[];n=0;g=set()
-for q in ['Ankara castle night Diego Delso','Ankara Kalesi gece','Castillo de Ankara Turquia DD','Ankara citadel night','Ankara castle blue hour flag']:
-    j=json.loads(al('https://commons.wikimedia.org/w/api.php?'+urllib.parse.urlencode(dict(action='query',format='json',generator='search',gsrsearch=q+' filetype:bitmap',gsrnamespace=6,gsrlimit=25,prop='imageinfo',iiprop='url|size|extmetadata',iiurlwidth=2600))))
+for q in ['palm leaves silhouette blue sky','palm frond silhouette sunset sky','palm leaves against sky looking up','coconut palm leaf silhouette dusk','palm branches evening sky','palm fronds teal sky']:
+    j=json.loads(al('https://commons.wikimedia.org/w/api.php?'+urllib.parse.urlencode(dict(action='query',format='json',generator='search',gsrsearch=q+' filetype:bitmap',gsrnamespace=6,gsrlimit=12,prop='imageinfo',iiprop='url|size|extmetadata',iiurlwidth=1920))))
     for p in (j.get('query') or {}).get('pages',{}).values():
         i=p['imageinfo'][0]
         if p['title'] in g:continue
