@@ -310,7 +310,7 @@ struct SkyHoursView: View {
         "Saatler bugünün güneşine göre. " + (face.name == LiveSky.faceName || PackFace.arcs.contains(face.name) ? "Saatte değişmesi yarım saati bulabilir."
             : SkyAuto.enabled ? "Gökyüzü değişince kadran arka planda bir kez kendisi yüklenir; telefon saate yakın olmalı."
             : "Gökyüzünün değişmesi için kadranın yeniden yüklenmesi gerekir.")
-            + (face.name == PackFace.arcPhoto ? " Fotoğraflar: Famartin, Yowan christo, Owen Au, nanamori, John Champion (Wikimedia, CC BY ve BY-SA)." : "")
+            + (face.name == PackFace.arcPhoto ? " Fotoğraflar: Gerry Johansson, Yowan christo, Owen Au, nanamori, John Champion (Wikimedia, CC BY ve BY-SA, kırpıldı)." : "")
     }
 
     private func partCard(_ p: SkyHours.Part) -> some View {

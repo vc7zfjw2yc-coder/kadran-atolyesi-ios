@@ -357,7 +357,8 @@ enum PackFace {
     static let rim = "Fiorino jantı", tour = "Fiorino dünya turu", radar = "Radar taraması", jet = "Uçak motoru", turtle = "Kaplumbağa"   // on altıncı paket (Pack16.swift)
     static let whirl = [rim, tour, radar, jet, turtle]
     static let trip = "Son yolculuk", walk = "Yürüyüş", sheet = "Kartlı hava", arc = "Güneş yayı", arcPhoto = "Fotoğraflı güneş yayı"   // on yedinci paket (Pack17.swift)
-    static let late = [trip, walk, sheet, arc, arcPhoto]
+    static let agenda = "Büyük saat ve randevu"   // on sekizinci paket (Pack18.swift)
+    static let late = [trip, walk, sheet, arc, arcPhoto, agenda]
     static let arcs: Set<String> = [arc, arcPhoto]
     private static var ud: UserDefaults { .standard }
     static let white = UIColor.white
@@ -398,6 +399,7 @@ enum PackFace {
         case trip: return TripCard.trip?.id ?? "yok"
         case walk: return TripCard.walk?.id ?? "yok"
         case sheet: return CityPic.province
+        case agenda: return AgendaFace.key
         case arc, arcPhoto: return d + "-\(SunArc.cells)"
         case rim, tour, radar, jet, turtle: return "sabit"   // her yazı saatte kendisi değişir, yükleme gerekmez
         case pulse, stress: return d + DayGraph.key(n == pulse)
@@ -456,6 +458,7 @@ enum PackFace {
         case sheet: return sheetFace()
         case arc: return SunArc.face()
         case arcPhoto: return SunArc.face(photo: true)
+        case agenda: return AgendaFace.face()
         default: return ramFace()
         }
     }

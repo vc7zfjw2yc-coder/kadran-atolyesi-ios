@@ -232,6 +232,7 @@ struct PackSheet: View {
                 case PackFace.month: MonthPage()
                 case PackFace.memory: MemoryPage()
                 case PackFace.exit: ExitPage()
+                case PackFace.agenda: AgendaPage(m: m)
                 case PackFace.card: ProfilPage(.card)
                 case PackFace.social: ProfilPage(.social)
                 case PackFace.lock, PackFace.plain: ProfilPage(.lock)
