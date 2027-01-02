@@ -9,7 +9,7 @@ def al(u):
             if k==5: raise
             time.sleep(8*(k+1))
 os.makedirs('aday',exist_ok=True);L=[];n=0;g=set()
-for q in ['metro tunnel black and white', 'subway tunnel perspective symmetry', 'brick tunnel vault interior', 'Islamic geometric pattern carved', 'girih pattern wood', 'Seljuk geometric pattern door', 'black geometric pattern relief', 'Alhambra stucco pattern']:
+for q in ['subway tunnel', 'metro tunnel', 'incategory:"Railway tunnels in black and white"', 'brick tunnel', 'Islamic geometric pattern', 'girih tiles', 'kündekari', 'geometric pattern Seljuk', 'Kapadokya balon', 'Cappadocia balloon', 'milky way mountain', 'pine forest fog', 'snow forest night']:
     j=json.loads(al('https://commons.wikimedia.org/w/api.php?'+urllib.parse.urlencode(dict(action='query',format='json',generator='search',gsrsearch=q+' filetype:bitmap',gsrnamespace=6,gsrlimit=8,prop='imageinfo',iiprop='url|size|extmetadata',iiurlwidth=1920))))
     for p in (j.get('query') or {}).get('pages',{}).values():
         i=p['imageinfo'][0]
@@ -17,5 +17,5 @@ for q in ['metro tunnel black and white', 'subway tunnel perspective symmetry', 
         g.add(p['title']);m=i['extmetadata']
         try:
             d=al(i.get('thumburl') or i['url']);f='%03d.jpg'%n;open('aday/'+f,'wb').write(d);L.append([f,p['title'],m.get('Artist',{}).get('value',''),m.get('LicenseShortName',{}).get('value',''),i['width'],i['height']]);n+=1
-        except Exception as e: print(p['title'],e)
+        except Exception as e: print('HATA',q,end=' ');print(p['title'],e)
 json.dump(L,open('aday/liste.json','w'),ensure_ascii=False)
