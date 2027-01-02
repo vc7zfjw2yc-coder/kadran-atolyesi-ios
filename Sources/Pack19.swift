@@ -16,6 +16,8 @@ struct ThemePair: Identifiable {
     static var current: ThemePair? { get { (ud.object(forKey: "ortakTema") as? Int).flatMap { i in all.first { $0.id == i } } } set { ud.set(newValue?.id, forKey: "ortakTema") } }
     /// Kestirme bir kez sorunsuz çalıştı
     static var ready: Bool { get { ud.bool(forKey: "ortakKurulu") } set { ud.set(newValue, forKey: "ortakKurulu") } }
+    /// Telefon ne zaman değişsin: hemen (Kestirmeler bir an açılır) ya da uygulamadan çıkınca (kişisel otomasyon, sessiz)
+    static var quiet: Bool { get { ud.bool(forKey: "ortakSessiz") } set { ud.set(newValue, forKey: "ortakSessiz") } }
     /// Kestirmeden dönünce kadran da gidecek mi
     private static var sendAfter = false
     static var changed: (() -> Void)?
@@ -39,7 +41,7 @@ struct ThemePair: Identifiable {
         ThemePair.current = self
         ThemeShare.push()
         m.d.template = t; m.render()
-        if ThemePair.ready, let u = ThemePair.runURL() {
+        if ThemePair.quiet { ThemePair.watch() } else if ThemePair.ready, let u = ThemePair.runURL() {
             ThemePair.sendAfter = true
             UIApplication.shared.open(u) { ok in if !ok { ThemePair.sendAfter = false; ThemePair.watch() } }
         } else { ThemePair.watch(); ThemePair.hint?() }
@@ -101,6 +103,7 @@ struct ThemePairPage: View {
     @State private var open = false
     @State private var saved = ""
     @State private var tell = false
+    @State private var quiet = ThemePair.quiet
     private let steps = ["Kestirmeler'i aç, sağ üstteki + işaretine bas.",
                          "Aramaya Ortak tema yaz, \"Ortak temanın resmi\" eylemine bas.",
                          "Aramaya duvar kâğıdı yaz, duvar kâğıdı fotoğrafını ayarlayan eyleme bas.",
@@ -114,6 +117,7 @@ struct ThemePairPage: View {
                     LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) { ForEach(ThemePair.shown) { t in card(t) } }
                     if !m.status.isEmpty { Text(m.status).font(.footnote).foregroundColor(m.statusColor).frame(maxWidth: .infinity, alignment: .leading) }
                     setup
+                    when
                     VStack(alignment: .leading, spacing: 10) {
                         Text("Ana ekrana da koy").font(.headline)
                         Text("Ana ekranda boş yere basılı tut, Düzenle › Widget Ekle › Kadran Atölyesi › Ortak tema. Tema değişince widget da değişir.").font(.footnote).foregroundColor(.gray)
@@ -168,6 +172,26 @@ struct ThemePairPage: View {
             Text("Kurmazsan yalnız saat değişir. Resmi kaydet, duvar kâğıdını elle koymak içindir.").font(.footnote).foregroundColor(.gray)
         }
         .padding(16)
+        .background(RoundedRectangle(cornerRadius: 20).fill(ContentView.cardFill))
+    }
+    private let quietSteps = ["Önce yukarıdaki kurulumu bitir.",
+                              "Kestirmeler'de alttaki Otomasyon'a bas, + işaretine bas.",
+                              "Uygulama'yı seç. Uygulama olarak Kadran Atölyesi'ni seç.",
+                              "Kapatıldığında'yı işaretle, Açıldığında'nın işaretini kaldır. Hemen Çalıştır'ı seç, İleri'ye bas.",
+                              "Listeden Ortak tema kestirmesini seç."]
+    private var when: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Telefon ne zaman değişsin").font(.headline)
+            Picker("Telefon ne zaman değişsin", selection: $quiet) { Text("Hemen").tag(false); Text("Uygulamadan çıkınca").tag(true) }
+                .pickerStyle(.segmented).labelsHidden()
+                .onChange(of: quiet) { v in ThemePair.quiet = v }
+            if quiet {
+                ForEach(quietSteps.indices, id: \.self) { i in HStack(alignment: .top, spacing: 12) { Text("\(i + 1)").fontWeight(.semibold).foregroundColor(ContentView.violet).frame(width: 18); Text(quietSteps[i]).fixedSize(horizontal: false, vertical: true) } }
+                Text("Otomasyon açıkken uygulamadan her çıkışta temanın resmi konur. Kendi resmini kullanmak istersen otomasyonu kapat.").font(.footnote).foregroundColor(.gray)
+            } else { Text("Kestirmeler bir an açılır, sonra buraya döner.").font(.footnote).foregroundColor(.gray) }
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .background(RoundedRectangle(cornerRadius: 20).fill(ContentView.cardFill))
     }
     private func save(_ t: ThemePair) { UIImageWriteToSavedPhotosAlbum(t.wall, nil, nil, nil); saved = t.name }

@@ -238,7 +238,7 @@ enum ThemeFace {
         temp(&L, sys(50, .light), white, 54, 253 + dy)
         icon(&L, 185, 235 + dy, 48)
         Draw.city(&L, { sys($0, .semibold) }, 20, 298, 230 + dy, white, maxW: 132)
-        PackFace.mid(bg, hiLo, sys(19, .regular), 300, 257 + dy, white)
+        PackFace.mid(bg, hiLo, sys(19, .regular), 300, CGFloat(257 + dy), white)
         return L
     }
 }
