@@ -169,7 +169,7 @@ enum ThemeFace {
         Draw.dot(bg.ctx, cx, cy, r + 3, r + 3, UIColor(white: 0.08, alpha: 0.75))
         Draw.dot(bg.ctx, cx, cy, r, r, UIColor(white: 0.95, alpha: 1))
         for i in 0..<12 {
-            let a = CGFloat(i) * .pi / 6 - .pi / 2, q = r * (i == 0 ? 0.13 : 0.055 + 0.075 * CGFloat(12 - i) / 11)
+            let a: CGFloat = CGFloat(i) * .pi / 6 - .pi / 2, step: CGFloat = 0.055 + 0.075 * CGFloat(12 - i) / 11, q: CGFloat = r * (i == 0 ? 0.13 : step)
             Draw.dot(bg.ctx, cx + r * 0.78 * cos(a), cy + r * 0.78 * sin(a), q, q, ink)
         }
         PackFace.box(bg, CGRect(x: 46, y: 278, width: 318, height: 182), 3, Draw.rgb(224, 225, 227))
@@ -259,7 +259,10 @@ extension FaceCheck {
         let ud = UserDefaults.standard, dow = Templates.now().dow
         func set(_ t: Int, _ code: Int) {
             ud.set(t, forKey: "cTemp"); ud.set(code, forKey: "cCode"); ud.set(t + 5, forKey: "dHi"); ud.set(t - 2, forKey: "dLo"); ud.removeObject(forKey: "yayBasamak")
-            ud.set((0..<5).map { [[3, 61, 2, 0, 73][$0], t + 2 + $0, t - 6 - $0, (dow + $0) % 7] }, forKey: "xFc")
+            let codes: [Int] = [3, 61, 2, 0, 73]
+            var fc: [[Int]] = []
+            for k in 0..<5 { let hi: Int = t + 2 + k, lo: Int = t - 6 - k, d: Int = (dow + k) % 7; fc.append([codes[k], hi, lo, d]) }
+            ud.set(fc, forKey: "xFc")
         }
         ud.set("Mamak", forKey: "xCity")
         set(3, 2); for n in PackFace.themes { one(n, "a", nil, Look1()) }
