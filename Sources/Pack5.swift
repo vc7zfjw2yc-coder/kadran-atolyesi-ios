@@ -359,7 +359,7 @@ enum PackFace {
     static let trip = "Son yolculuk", walk = "Yürüyüş", sheet = "Kartlı hava", arc = "Güneş yayı", arcPhoto = "Fotoğraflı güneş yayı"   // on yedinci paket (Pack17.swift)
     static let agenda = "Büyük saat ve randevu"   // on sekizinci paket (Pack18.swift)
     static let beach = "Kumsal", fortNight = "Kale gecesi"   // on dokuzuncu paket (Pack19.swift): ortak temalar. Kumsal güneş yaylıydı, saati dondurdu
-    static let palm = "Palmiye", flip = "Yaprak saat", tunnel = "Siyah beyaz ağaçlar", carved = "Kündekâri", balloon = "Kapadokya", galata = "Galata", lake = "Yıldızlı göl", snow = "Karlı orman"   // yirminci paket (Pack20.swift)
+    static let palm = "Palmiye", flip = "Yaprak saat", tunnel = "Siyah beyaz tünel", carved = "Kündekâri", balloon = "Kapadokya", galata = "Galata", lake = "Yıldızlı göl", snow = "Karlı orman"   // yirminci paket (Pack20.swift)
     static let themes = [beach, palm, flip, tunnel, carved, balloon, galata, lake, snow]
     static let late = [trip, walk, sheet, arc, arcPhoto, agenda, beach, fortNight, palm, flip, tunnel, carved, balloon, galata, lake, snow]
     static let arcs: Set<String> = [arc, arcPhoto]
