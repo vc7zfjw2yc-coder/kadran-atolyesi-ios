@@ -123,7 +123,7 @@ extension FaceCheck {
             HideTimer.slim = 0
             let L = Renderer.layout(d, photo: photo), b = Renderer.bakeSet(L)
             let size = Renderer.buildFile(d, photo: photo).count, imgs = FaceBuilder.lastImageCount, L2 = Renderer.layout(d, photo: photo), st = LiveText.state(L2)
-            lines.append("YENİ|\(t)|\(FaceNumber.of(t) ?? 0)|\(name)|\(tag)|öğe=\(L.items.filter { $0.kind != 8 && !b.contains(ObjectIdentifier($0)) }.count)|bayt=\(size)|resim=\(imgs)|sayaç=\(st.timer)|ok=\(st.slots.contains("yon"))|düşen=\(Renderer.lastDropped.joined(separator: ","))|\(Renderer.lastSqueeze)|aynı=\(FaceSame.mark(L).look == FaceSame.mark(Renderer.layout(d, photo: photo)).look)")
+            lines.append("YENİ|\(t)|\(FaceNumber.of(t) ?? 0)|\(name)|\(tag)|öğe=\(L.items.filter { $0.kind != 8 && !b.contains(ObjectIdentifier($0)) }.count)|bayt=\(size)|resim=\(imgs)|sayaç=\(st.timer)|ok=\(st.slots.contains("yon"))|düşen=\(Renderer.lastDropped.joined(separator: ","))|\(Renderer.lastSqueeze)|\(Renderer.lastBreakdown)|aynı=\(FaceSame.mark(L).look == FaceSame.mark(Renderer.layout(d, photo: photo)).look)")
             HideTimer.slim = 0
             if let png = UIImage(cgImage: Renderer.compose(L).cgImage).pngData() { try? png.write(to: dir.appendingPathComponent("zz-yeni-\(t)-\(tag).png")) }
         }
