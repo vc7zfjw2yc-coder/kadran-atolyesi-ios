@@ -12,7 +12,7 @@ jobs:
       - env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh run download 53267563902 -R "$GITHUB_REPOSITORY" -n kadran-denetimi -D out
+          gh run download 53290788753 -R "$GITHUB_REPOSITORY" -n kadran-denetimi -D out
           cd out/pc && ls | wc -l && du -sh . && test -f liste.json
           git init -q && git checkout -q -b pc-kadran && git add -A && git -c user.name=ci -c user.email=ci@x commit -qm "PC kadran resimleri"
           git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" pc-kadran
