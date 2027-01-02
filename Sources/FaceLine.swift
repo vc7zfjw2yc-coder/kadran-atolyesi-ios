@@ -56,7 +56,7 @@ enum FaceLine {
         FaceSame.sunTick()
         NewFaceTick.tick()
         CityPic.tick()
-        PackFace.tick()
+        PackFace.tick(); ThemeShare.push()
         AlarmSound.tick()
         WxStamp.tick()
         LiveSky.cityTick()

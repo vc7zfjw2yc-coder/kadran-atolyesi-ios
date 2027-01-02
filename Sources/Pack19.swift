@@ -6,7 +6,11 @@ import SwiftUI
 /// Fotoğraflar: kumsal Owen Au (CC BY 3.0), Ankara Kalesi Diego Delso (CC BY-SA 4.0); kırpıldı, gökyüzü uzatıldı. Yönetici: Ali Kıyak
 struct ThemePair: Identifiable {
     let id: Int, name: String, face: String, file: String?
-    static let all = [ThemePair(id: 0, name: "Kumsal", face: PackFace.beach, file: "duvar_kumsal"), ThemePair(id: 1, name: "Ankara Kalesi", face: PackFace.fortNight, file: "duvar_kale"), ThemePair(id: 2, name: "Siyah ve bej", face: PackFace.agenda, file: nil)]
+    static let all = [ThemePair(id: 0, name: "Kumsal", face: PackFace.beach, file: "duvar_kumsal"), ThemePair(id: 1, name: "Ankara Kalesi", face: PackFace.fortNight, file: "duvar_kale"), ThemePair(id: 2, name: "Siyah ve bej", face: PackFace.agenda, file: nil),
+        ThemePair(id: 3, name: "Palmiye", face: PackFace.palm, file: "duvar_palmiye"), ThemePair(id: 4, name: "Yaprak saat", face: PackFace.flip, file: "duvar_yaprak"), ThemePair(id: 5, name: "Siyah beyaz", face: PackFace.tunnel, file: "duvar_siyahbeyaz"), ThemePair(id: 6, name: "Kündekâri", face: PackFace.carved, file: "duvar_kundekari"),
+        ThemePair(id: 7, name: "Kapadokya", face: PackFace.balloon, file: "duvar_kapadokya"), ThemePair(id: 8, name: "Galata", face: PackFace.galata, file: "duvar_galata"), ThemePair(id: 9, name: "Yıldızlı göl", face: PackFace.lake, file: "duvar_gol"), ThemePair(id: 10, name: "Karlı orman", face: PackFace.snow, file: "duvar_orman")]
+    /// Sayfadaki sıra: yeniler önce
+    static let shown = Array(all.dropFirst(3)) + Array(all.prefix(3))
     static let shortcut = "Ortak tema"
     private static var ud: UserDefaults { .standard }
     static var current: ThemePair? { get { (ud.object(forKey: "ortakTema") as? Int).flatMap { i in all.first { $0.id == i } } } set { ud.set(newValue?.id, forKey: "ortakTema") } }
@@ -31,6 +35,7 @@ struct ThemePair: Identifiable {
     func apply(_ m: Model) {
         guard let t = template else { return }
         ThemePair.current = self
+        ThemeShare.push()
         m.d.template = t; m.render()
         if ThemePair.ready, let u = ThemePair.runURL() {
             ThemePair.sendAfter = true
@@ -90,6 +95,7 @@ struct ThemePairPage: View {
     @State private var now = ThemePair.current?.id
     @State private var ready = ThemePair.ready
     @State private var faces: [Int: UIImage] = [:]
+    @State private var walls: [Int: UIImage] = [:]
     @State private var open = false
     @State private var saved = ""
     private let steps = ["Kestirmeler'i aç, sağ üstteki + işaretine bas.",
@@ -102,9 +108,17 @@ struct ThemePairPage: View {
         NavigationView {
             ScrollView {
                 VStack(spacing: 14) {
-                    ForEach(ThemePair.all) { t in card(t) }
+                    LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) { ForEach(ThemePair.shown) { t in card(t) } }
                     if !m.status.isEmpty { Text(m.status).font(.footnote).foregroundColor(m.statusColor).frame(maxWidth: .infinity, alignment: .leading) }
                     setup
+                    VStack(alignment: .leading, spacing: 10) {
+                        Text("Ana ekrana da koy").font(.headline)
+                        Text("Ana ekranda boş yere basılı tut, Düzenle › Widget Ekle › Kadran Atölyesi › Ortak tema. Tema değişince widget da değişir.").font(.footnote).foregroundColor(.gray)
+                        ThemeCard(theme: now ?? 3, alarm: PhoneAlarm.next().map { PhoneAlarm.text($0) } ?? "Yok", data: .sample).frame(width: 236, height: 247).clipShape(RoundedRectangle(cornerRadius: 24)).frame(maxWidth: .infinity)
+                    }
+                    .padding(16)
+                    .background(RoundedRectangle(cornerRadius: 20).fill(ContentView.cardFill))
+                    Text("Fotoğraflar (Wikimedia, kırpıldı): Owen Au, Diego Delso, Senur senadeera, Dietmar Rabich, Mustafa Duman, cankurtaran, Nevit Dilmen, Giles Laurent, Dreamy Pixel. CC BY ve CC BY-SA.").font(.caption2).foregroundColor(.gray)
                 }
                 .padding(18)
             }
@@ -115,18 +129,22 @@ struct ThemePairPage: View {
         .onAppear { open = !ready; ThemePair.changed = { now = ThemePair.current?.id; ready = ThemePair.ready }; load() }
     }
     private func card(_ t: ThemePair) -> some View {
-        HStack(spacing: 16) {
-            Image(uiImage: t.wall).resizable().scaledToFill().frame(width: 76, height: 160).clipShape(RoundedRectangle(cornerRadius: 14)).overlay(RoundedRectangle(cornerRadius: 14).stroke(Color.tone(0.3), lineWidth: 2))
-            Group { if let f = faces[t.id] { Image(uiImage: f).resizable().scaledToFill() } else { Color.black } }.frame(width: 90, height: 110).clipShape(RoundedRectangle(cornerRadius: 24)).overlay(RoundedRectangle(cornerRadius: 24).stroke(Color.tone(0.3), lineWidth: 2))
-            VStack(alignment: .leading, spacing: 10) {
-                Text(t.name).font(.headline)
-                if now == t.id { Label("Seçili", systemImage: "checkmark.circle.fill").font(.footnote).foregroundColor(.green) }
-                Button { t.apply(m) } label: { Text(now == t.id ? "Yeniden uygula" : "Uygula").font(.system(size: 15, weight: .semibold)).padding(.horizontal, 14).padding(.vertical, 9).background(Capsule().fill(ContentView.violet)).foregroundColor(.white) }.buttonStyle(.plain).disabled(m.busy).opacity(m.busy ? 0.5 : 1)
-                Button { save(t) } label: { Text(saved == t.name ? "Kaydedildi" : "Resmi kaydet").font(.footnote) }.tint(ContentView.violet)
+        VStack(spacing: 10) {
+            HStack(spacing: 10) {
+                Group { if let w = walls[t.id] { Image(uiImage: w).resizable().scaledToFill() } else { Color.black } }.frame(width: 54, height: 116).clipShape(RoundedRectangle(cornerRadius: 11)).overlay(RoundedRectangle(cornerRadius: 11).stroke(Color.tone(0.3), lineWidth: 2))
+                Group { if let f = faces[t.id] { Image(uiImage: f).resizable().scaledToFill() } else { Color.black } }.frame(width: 76, height: 93).clipShape(RoundedRectangle(cornerRadius: 20)).overlay(RoundedRectangle(cornerRadius: 20).stroke(Color.tone(0.3), lineWidth: 2))
             }
-            Spacer(minLength: 0)
+            HStack(spacing: 5) {
+                if now == t.id { Image(systemName: "checkmark.circle.fill").foregroundColor(.green) }
+                Text(t.name).font(.system(size: 16, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.7)
+            }
+            HStack(spacing: 12) {
+                Button { t.apply(m) } label: { Text(now == t.id ? "Yeniden" : "Uygula").font(.system(size: 15, weight: .semibold)).padding(.horizontal, 16).padding(.vertical, 9).background(Capsule().fill(ContentView.violet)).foregroundColor(.white) }.buttonStyle(.plain).disabled(m.busy)
+                Button { save(t) } label: { Image(systemName: saved == t.name ? "checkmark" : "square.and.arrow.down").font(.system(size: 17, weight: .medium)).frame(width: 34, height: 34) }.buttonStyle(.plain).foregroundColor(ContentView.violet).accessibilityLabel("Duvar kâğıdını fotoğraflara kaydet")
+            }
         }
-        .padding(14)
+        .padding(12)
+        .frame(maxWidth: .infinity)
         .background(RoundedRectangle(cornerRadius: 20).fill(ContentView.cardFill))
     }
     private var setup: some View {
@@ -149,7 +167,9 @@ struct ThemePairPage: View {
     private func load() {
         let base = m.d
         DispatchQueue.global(qos: .userInitiated).async {
-            for t in ThemePair.all {
+            for t in ThemePair.shown {
+                let w = autoreleasepool { t.wall.preparingThumbnail(of: CGSize(width: 234, height: 506)) }
+                DispatchQueue.main.async { walls[t.id] = w }
                 guard let n = t.template else { continue }
                 var d = base; d.template = n
                 let i = autoreleasepool { UIImage(cgImage: Renderer.compose(Renderer.layout(d, photo: nil)).cgImage) }
@@ -164,8 +184,6 @@ extension FaceCheck {
         vardiyaAlarm(&lines)
         let ud = UserDefaults.standard, c = Calendar.current
         ud.set("Mamak, Misket", forKey: "xCity"); ud.set(8, forKey: "dHi"); ud.set(1, forKey: "dLo"); ud.set(["08:06"], forKey: "xRise"); ud.set(["17:32"], forKey: "xSet")
-        for (h, v, tag) in [(8, 3, "a-sabah"), (13, 24, "b-ogle"), (17, -12, "c-aksam"), (23, 1, "d-gece")] { PackFace.testNow = c.date(bySettingHour: h, minute: 10, second: 0, of: Date()); ud.set(v, forKey: "cTemp"); ud.set(h == 13 ? 2 : 0, forKey: "cCode"); ud.set(h < 17, forKey: "cDay"); ud.removeObject(forKey: "yayBasamak"); one(PackFace.beach, tag, nil, Look1()) }
-        PackFace.testNow = nil
         ud.set(3, forKey: "cTemp"); one(PackFace.fortNight, "a", nil, Look1()); ud.set(-12, forKey: "cTemp"); ud.set(2, forKey: "cCode"); one(PackFace.fortNight, "b", nil, Look1())
         one(PackFace.agenda, "a", nil, Look1())
         lines.append("TEMA|" + ThemePair.all.map { "\($0.name) \($0.template ?? -1) \($0.wall.size)" }.joined(separator: ", ") + "|\(ThemePair.runURL()?.absoluteString ?? "-")|" + PackFace.late.suffix(3).map { n in Gallery.all.first { $0.name == n }.map { "\(n) \(FaceNumber.of($0.template) ?? 0) \(GalleryGroup.place($0).group.rawValue)" } ?? "-" }.joined(separator: ", "))

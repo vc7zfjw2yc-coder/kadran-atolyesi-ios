@@ -80,6 +80,18 @@ targets:
       - Widget
       - Shared
       - Resources/ali_arac.png
+      - Resources/TemaW
+      - Resources/Fonts/Poppins-Light.ttf
+      - Resources/Fonts/Poppins-Medium.ttf
+      - Resources/Cizim/kh_ay.png
+      - Resources/Cizim/kh_bulut.png
+      - Resources/Cizim/kh_firtina.png
+      - Resources/Cizim/kh_gunes.png
+      - Resources/Cizim/kh_kar.png
+      - Resources/Cizim/kh_parcali.png
+      - Resources/Cizim/kh_parcaliay.png
+      - Resources/Cizim/kh_sis.png
+      - Resources/Cizim/kh_yagmur.png
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.alikiyak.kadranatolyesi.widget
@@ -98,6 +110,9 @@ targets:
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         NSWidgetWantsLocation: true
+        UIAppFonts:
+          - Poppins-Light.ttf
+          - Poppins-Medium.ttf
         NSLocationWhenInUseUsageDescription: Widget'ta bulunduğun yerin hava durumunu göstermek için konum kullanılır.
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension

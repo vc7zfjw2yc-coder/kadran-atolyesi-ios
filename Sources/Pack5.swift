@@ -358,9 +358,11 @@ enum PackFace {
     static let whirl = [rim, tour, radar, jet, turtle]
     static let trip = "Son yolculuk", walk = "Yürüyüş", sheet = "Kartlı hava", arc = "Güneş yayı", arcPhoto = "Fotoğraflı güneş yayı"   // on yedinci paket (Pack17.swift)
     static let agenda = "Büyük saat ve randevu"   // on sekizinci paket (Pack18.swift)
-    static let beach = "Kumsal güneş yayı", fortNight = "Kale gecesi"   // on dokuzuncu paket (Pack19.swift): ortak temalar
-    static let late = [trip, walk, sheet, arc, arcPhoto, agenda, beach, fortNight]
-    static let arcs: Set<String> = [arc, arcPhoto, beach]
+    static let beach = "Kumsal", fortNight = "Kale gecesi"   // on dokuzuncu paket (Pack19.swift): ortak temalar. Kumsal güneş yaylıydı, saati dondurdu
+    static let palm = "Palmiye", flip = "Yaprak saat", tunnel = "Siyah beyaz ağaçlar", carved = "Kündekâri", balloon = "Kapadokya", galata = "Galata", lake = "Yıldızlı göl", snow = "Karlı orman"   // yirminci paket (Pack20.swift)
+    static let themes = [beach, palm, flip, tunnel, carved, balloon, galata, lake, snow]
+    static let late = [trip, walk, sheet, arc, arcPhoto, agenda, beach, fortNight, palm, flip, tunnel, carved, balloon, galata, lake, snow]
+    static let arcs: Set<String> = [arc, arcPhoto]
     private static var ud: UserDefaults { .standard }
     static let white = UIColor.white
     /// Denetim: bu an çizilir
@@ -402,10 +404,10 @@ enum PackFace {
         case sheet: return CityPic.province
         case agenda: return AgendaFace.key
         case fortNight: return "sabit"
-        case arc, arcPhoto, beach: return d + "-\(SunArc.cells)"
+        case arc, arcPhoto: return d + "-\(SunArc.cells)"
         case rim, tour, radar, jet, turtle: return "sabit"   // her yazı saatte kendisi değişir, yükleme gerekmez
         case pulse, stress: return d + DayGraph.key(n == pulse)
-        default: return d
+        default: return themes.contains(n) ? ThemeFace.key(n) : d
         }
     }
     static func sent() { SunArc.loaded(); ud.set(key(Gallery.name(Model.shared.d.template) ?? ""), forKey: "paketGitti") }
@@ -460,10 +462,9 @@ enum PackFace {
         case sheet: return sheetFace()
         case arc: return SunArc.face()
         case arcPhoto: return SunArc.face(pics: "yayf_")
-        case beach: return SunArc.face(pics: "kmsl_")
         case fortNight: return ThemePair.fortFace()
         case agenda: return AgendaFace.face()
-        default: return ramFace()
+        default: return themes.contains(n) ? ThemeFace.build(n) : ramFace()
         }
     }
 
