@@ -23,8 +23,12 @@ final class PcSaat {
         NotificationCenter.default.addObserver(forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main) { [weak self] _ in self?.live.forEach { $0.kapat() }; self?.live = [] }
     }
     private func listen(_ m: Mqtt, _ k: PanoAnahtar) {
-        m.geldi = { [weak self] topic, d in
+        m.geldi = { [weak self, weak m] topic, d in
             guard self?.key?.konu == k.konu else { return }
+            if topic.hasSuffix(PcEkran.girisEk) {
+                if let m = m, let v = k.ac(d, PcEkran.girisEk) { PcEkran.shared.got(v, m, k) }
+                return
+            }
             if topic.hasSuffix(PcIs.isEk) {
                 if let v = k.ac(d, PcIs.isEk), let o = (try? JSONSerialization.jsonObject(with: v)) as? [String: Any] { PcIs.shared.got(o) }
                 return
@@ -36,7 +40,7 @@ final class PcSaat {
     private func front() {
         guard let k = key, live.isEmpty else { return }
         for u in Mqtt.sunucular {
-            let m = Mqtt(dinle: [k.konu + PcSaat.emirEk, k.konu + PcIs.isEk], adresler: [u])
+            let m = Mqtt(dinle: [k.konu + PcSaat.emirEk, k.konu + PcIs.isEk, k.konu + PcEkran.girisEk], adresler: [u])
             listen(m, k)
             m.baglandi = { [weak self, weak m] in if let d = self?.detail { m?.yayinla(k.konu + PcIs.ek, d, sakla: true) } }
             m.ac()
