@@ -176,6 +176,7 @@ final class Model: ObservableObject {
     @Published var battery: Int? = BatteryLog.all().last?.v
     var batteryTimer: Timer?
     var groupRects: [(String, String, CGRect)] = []
+    var grabs: [Grab] = []
     @Published var allGroups: [(String, String)] = []
     @Published var itemCount = 0
     @Published var dropped: [String] = []
@@ -361,11 +362,11 @@ final class Model: ObservableObject {
         DispatchQueue.global(qos: .userInitiated).async {
             let L = Renderer.layout(s, photo: ph)
             let img = UIImage(cgImage: Renderer.compose(L).cgImage)
-            let gr = Renderer.groups(L).map { ($0.key, $0.name, $0.rect) }
+            let gr = Renderer.groups(L).map { ($0.key, $0.name, $0.rect) }, gb = Grab.list(L)
             let n = L.items.count + 1
             let ag = Renderer.lastGroups
             let dr = Renderer.lastDropped
-            DispatchQueue.main.async { self.preview = img; self.groupRects = gr; self.itemCount = n; self.allGroups = ag; self.dropped = dr; PcSaat.shared.changed() }
+            DispatchQueue.main.async { self.preview = img; self.groupRects = gr; self.grabs = gb; self.itemCount = n; self.allGroups = ag; self.dropped = dr; PcSaat.shared.changed() }
         }
     }
 
@@ -1891,22 +1892,20 @@ struct ContentView: View {
                             if dragKey == nil {
                                 let k = 410.0 / 250.0
                                 let p = CGPoint(x: (g.startLocation.x - 10) * k, y: (g.startLocation.y - 10) * k)
-                                // dokunulan öğe; yoksa en yakını (60 px içinde)
-                                let hit = m.groupRects.first { $0.2.insetBy(dx: -12, dy: -12).contains(p) }
-                                    ?? m.groupRects.min { dist($0.2, p) < dist($1.2, p) }.flatMap { dist($0.2, p) < 60 ? $0 : nil }
-                                dragKey = hit?.0 ?? ""; dragName = hit?.1 ?? ""
+                                let hit = Grab.at(p, m.grabs)
+                                dragKey = hit?.key ?? ""; dragName = hit?.name ?? ""
                             }
                             drag = g.translation
                         }
                         .onEnded { g in
                             let k = 410.0 / 250.0
                             if let key = dragKey, !key.isEmpty {
-                                let o = m.d.offset(key)
-                                m.d.setOffset(key, (o.0 + Int(g.translation.width * k), o.1 + Int(g.translation.height * k)))
+                                m.drop(key, (Int(g.translation.width * k), Int(g.translation.height * k)))
                             }
                             drag = .zero; dragKey = nil
                         })
                 if drag != .zero {
+                    if let q = dragKey, !q.isEmpty { GrabFrame(parts: m.grabs.filter { $0.key == q }.map { $0.rect }, k: 250.0 / 410.0, by: drag).padding(10) }
                     Text(dragName.isEmpty ? "Burada taşınacak öğe yok" : "\(dragName) taşınıyor")
                         .font(.caption).padding(6).background(Capsule().fill(Color.black.opacity(0.7))).foregroundColor(.white)
                 }

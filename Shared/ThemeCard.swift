@@ -107,6 +107,17 @@ struct ThemeCard: View {
             Rectangle().fill(rgb(66, 66, 68)).frame(height: 3).padding(.horizontal, 4)
         }.frame(width: 99, height: 88).offset(x: x, y: 27)
     }
+    private var hello: Text {
+        let a: Text = Text("Merhaba ") + Text("Ali").bold()
+        let b: Text = Text(", bugün ") + Text(data.city).bold()
+        return a + b
+    }
+    private var range2: Text {
+        let a: Text = Text("en çok ").foregroundColor(rgb(240, 96, 50)) + Text("\(data.hi)°").bold()
+        let b: Text = Text(", ") + Text("en az ").foregroundColor(rgb(96, 130, 250))
+        let c: Text = Text("\(data.lo)°").bold() + Text(", hava " + data.word.lowercased(with: Self.tr))
+        return a + b + c
+    }
     private var flip: some View {
         let gray = rgb(202, 202, 204), orange = rgb(238, 140, 50), cx: CGFloat = 213, cy: CGFloat = 268.5
         func at(_ r: CGFloat, _ a: CGFloat) -> CGPoint { CGPoint(x: cx + r * cos(a * .pi / 180), y: cy + r * sin(a * .pi / 180)) }
@@ -128,8 +139,8 @@ struct ThemeCard: View {
             }
             t(data.battery == nil ? "--" : power, sf(18, .medium), 295, 298, orange, al: 0, maxW: 56)
             VStack(alignment: .leading, spacing: 5) {
-                (Text("Merhaba ") + Text("Ali").bold() + Text(", bugün ") + Text(data.city).bold())
-                (Text("en çok ").foregroundColor(rgb(240, 96, 50)) + Text("\(data.hi)°").bold() + Text(", ") + Text("en az ").foregroundColor(rgb(96, 130, 250)) + Text("\(data.lo)°").bold() + Text(", hava " + data.word.lowercased(with: Self.tr)))
+                hello
+                range2
             }.font(Font(sf(19, .regular))).foregroundColor(gray).lineLimit(1).minimumScaleFactor(0.6).frame(width: 336, alignment: .leading).offset(x: 38, y: 373)
         }
     }
