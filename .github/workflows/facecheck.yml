@@ -18,7 +18,7 @@ permissions:
 
 jobs:
   check:
-    runs-on: ${{ inputs.mac || 'macos-26-intel' }}
+    runs-on: macos-26
     steps:
       - uses: actions/checkout@v4
       - name: Hava fotograflari (Commons, kamu mali / CC0)
@@ -31,7 +31,7 @@ jobs:
         run: |
           set -o pipefail
           xcodebuild -project KadranAtolyesi.xcodeproj -scheme KadranAtolyesi -configuration Debug -sdk iphonesimulator \
-            -destination 'generic/platform=iOS Simulator' -derivedDataPath build ARCHS=x86_64 CODE_SIGNING_ALLOWED=NO build 2>&1 | tee build.log | tail -20
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build ARCHS=arm64 CODE_SIGNING_ALLOWED=NO build 2>&1 | tee build.log | tail -20
       - name: Hatalari goster
         if: failure()
         run: grep -E "error:" build.log | sort -u | head -40 | while IFS= read -r l; do echo "::error::$l"; done
@@ -74,9 +74,9 @@ jobs:
           cp $GITHUB_WORKSPACE/out/rapor.txt .
           for f in $(ls $GITHUB_WORKSPACE/out/*.png | grep -v zz- | sort | tail -8); do cp $f .; done
           cp $GITHUB_WORKSPACE/out/zz-*.png $GITHUB_WORKSPACE/out/zz-*.jpg $GITHUB_WORKSPACE/out/zz-*.bin . 2>/dev/null || true
-          git init -q && git checkout -q -b facecheck-out
+          git init -q && git checkout -q -b ekran-out
           git add -A && git -c user.name=ci -c user.email=ci@x commit -qm out
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" facecheck-out
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" ekran-out
       - uses: actions/upload-artifact@v4
         with:
           name: kadran-denetimi
