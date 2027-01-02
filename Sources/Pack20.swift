@@ -32,7 +32,7 @@ enum ThemeFace {
         case PackFace.carved: return carved()
         case PackFace.balloon: return plain("kapadokya", 181, UIColor(red: 0.08, green: 0.08, blue: 0.2, alpha: 0.3))
         case PackFace.galata: return plain("galata", 0, UIColor(red: 0.24, green: 0.1, blue: 0, alpha: 0.38))
-        case PackFace.lake: return plain("gol", 0, UIColor(white: 1, alpha: 0.14))
+        case PackFace.lake: return plain("gol", 0, UIColor(red: 0.02, green: 0.07, blue: 0.11, alpha: 0.5))
         case PackFace.snow: return plain("orman", 117, UIColor(red: 0.03, green: 0.07, blue: 0.15, alpha: 0.58))
         default: return plain("kumsal", 0, UIColor(red: 0.05, green: 0.1, blue: 0.22, alpha: 0.3))
         }
