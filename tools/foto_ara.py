@@ -1,50 +1,15 @@
-# Wikimedia Commons'ta kamu malı / CC0 hava fotoğrafı adayları arar, küçük hallerini indirir (yalnız seçim için)
-import json, urllib.request, urllib.error, urllib.parse, os, sys, time
-UA = {"User-Agent": "KadranAtolyesi/1.0 (github actions; vc7zfjw2yc-coder)"}
-Q = {
-  "parcali_gece": ["night sky clouds", "clouds at night", "evening clouds dark blue sky", "stars and clouds night", "night clouds stars", "cloudy night sky", "Nachthimmel Wolken", "moonlit clouds", "night sky"],
-}
-OK = ("public domain", "cc0", "pd")
-def get(u):
-    for k in range(6):
+import json,urllib.request,urllib.parse,os
+U='KadranAtolyesi/1.0 (github.com/vc7zfjw2yc-coder/kadran-atolyesi-ios)'
+def al(u):
+    return urllib.request.urlopen(urllib.request.Request(u,headers={'User-Agent':U}),timeout=60).read()
+os.makedirs('aday',exist_ok=True);L=[];n=0;g=set()
+for q in ['Ankara castle night Diego Delso','Ankara Kalesi gece','Castillo de Ankara Turquia DD','Ankara citadel night','Ankara castle blue hour flag']:
+    j=json.loads(al('https://commons.wikimedia.org/w/api.php?'+urllib.parse.urlencode(dict(action='query',format='json',generator='search',gsrsearch=q+' filetype:bitmap',gsrnamespace=6,gsrlimit=25,prop='imageinfo',iiprop='url|size|extmetadata',iiurlwidth=2600))))
+    for p in (j.get('query') or {}).get('pages',{}).values():
+        i=p['imageinfo'][0]
+        if p['title'] in g:continue
+        g.add(p['title']);m=i['extmetadata']
         try:
-            return urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=30).read()
-        except urllib.error.HTTPError as e:
-            if e.code != 429: raise
-            time.sleep(10 * (k + 1))
-    raise Exception("429")
-def api(p):
-    time.sleep(2)
-    return json.loads(get("https://commons.wikimedia.org/w/api.php?" + urllib.parse.urlencode(p)))
-CATS = [c for c in os.environ.get("CATS", "").split(",") if c]
-if CATS: Q = {k: v for k, v in Q.items() if k in CATS}
-out = {}
-os.makedirs("aday", exist_ok=True)
-for cat, qs in Q.items():
-    got = []
-    for q in qs:
-        try:
-            r = api({"action": "query", "format": "json", "generator": "search", "gsrsearch": q + " filetype:bitmap", "gsrnamespace": 6, "gsrlimit": 40,
-                     "prop": "imageinfo", "iiprop": "url|size|extmetadata", "iiurlwidth": 330})
-        except Exception as e:
-            print("hata", cat, q, e); continue
-        pages = sorted(r.get("query", {}).get("pages", {}).values(), key=lambda p: p.get("index", 0))
-        for p in pages:
-            ii = (p.get("imageinfo") or [{}])[0]
-            lic = ii.get("extmetadata", {}).get("LicenseShortName", {}).get("value", "").lower()
-            if not any(lic.startswith(o) for o in OK): continue
-            if ii.get("width", 0) < 1200 or ii.get("height", 0) < 900: continue
-            if any(g["title"] == p["title"] for g in got): continue
-            got.append({"title": p["title"], "lic": lic, "url": ii.get("url"), "thumb": ii.get("thumburl"), "w": ii["width"], "h": ii["height"]})
-            if len(got) >= 12: break
-        if len(got) >= 12: break
-    for i, g in enumerate(got):
-        try:
-            data = get(g["thumb"])
-            open(f"aday/{cat}_{i}.jpg", "wb").write(data)
-        except Exception as e:
-            print("indirilemedi", g["title"], e)
-        time.sleep(1.5)
-    out[cat] = got
-    print(cat, len(got))
-json.dump(out, open("aday/liste.json", "w"), ensure_ascii=False, indent=1)
+            d=al(i.get('thumburl') or i['url']);f='%03d.jpg'%n;open('aday/'+f,'wb').write(d);L.append([f,p['title'],m.get('Artist',{}).get('value',''),m.get('LicenseShortName',{}).get('value',''),i['width'],i['height']]);n+=1
+        except Exception as e: print(p['title'],e)
+json.dump(L,open('aday/liste.json','w'),ensure_ascii=False)

@@ -23,6 +23,6 @@ jobs:
       - name: Dala koy
         run: |
           cd /tmp/pub/aday
-          git init -q && git checkout -q -b foto-aday
+          git init -q && git checkout -q -b tema-aday
           git add -A && git -c user.name=ci -c user.email=ci@x commit -qm aday
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" foto-aday
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" tema-aday
