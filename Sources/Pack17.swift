@@ -5,6 +5,7 @@ import UIKit
 
 /// On yedinci paket (1.1.2027): Son yolculuk, Yürüyüş, Kartlı hava, Güneş yayı. Yönetici: Ali Kıyak
 /// Bulut fotoğrafları Thomas Bresson (CC BY 3.0), Ay NASA
+/// Fotoğraflı güneş yayı: bulutlar Famartin (CC BY-SA 4.0), güneş Yowan christo (CC BY-SA 4.0), kumsal Owen Au (CC BY 3.0), gece nanamori (CC BY 3.0), ay John Champion (CC BY 2.0); kesildi, renkleri değişti
 
 // MARK: - Son yol (yolculuk ya da yürüyüş)
 struct TripCard: Codable, Equatable {
@@ -324,7 +325,7 @@ extension PackFace {
 /// (LiveSky'daki yol) değişir, yükleme istemez. En yüksek ve en düşük derece çizilidir, günde bir yenilenir
 enum SunArc {
     private static var ud: UserDefaults { .standard }
-    static var onWatch: Bool { Gallery.name(ud.object(forKey: "faceTpl") as? Int ?? -1) == PackFace.arc }
+    static var onWatch: Bool { Gallery.name(ud.object(forKey: "faceTpl") as? Int ?? -1).map { PackFace.arcs.contains($0) } ?? false }
     /// Derecenin yeri: yüklemeden beri en çok basamak. 9 ile 10 arasında gidip gelirken yeniden yüklenmesin
     static var cells: Int { max(Glass.cellsNow, ud.integer(forKey: "yayBasamak")) }
     static func loaded() { ud.set(Glass.cellsNow, forKey: "yayBasamak") }
@@ -381,19 +382,22 @@ enum SunArc {
         Draw.dot(c, x, y, 18, 18, col)
         return b
     }
-    static func face() -> Renderer.Layout {
+    static func face(photo: Bool = false) -> Renderer.Layout {
         let white = UIColor.white, n = index(), W = Renderer.W, H = Renderer.H, t = Templates.now()
         let cf = PackFace.fit(ud.string(forKey: "xCity") ?? "", 26, .medium, 170, least: 15), tf = PackFace.sys(70, .light), td = Draw.Digits(tf, white)
         let right = 40 + cells * td.w, lf = PackFace.sys(20, .regular)
         func deg(_ k: String) -> String { (ud.object(forKey: k) as? Int).map { "\($0)°" } ?? "--" }
         let range = "Y:" + deg("dHi") + " D:" + deg("dLo")
-        let full: [Bitmap] = (0..<10).map { sky($0) }
+        // fotoğraflı: gündüz bulutlar, sabah ve akşam kumsal, gece ağaçlar; güneş ve ay da fotoğraf (Resources/Cizim/yayf_*)
+        let full: [Bitmap] = (0..<10).map { photo ? PicFace.pic("yayf_\($0)") : sky($0) }
         let bg = Bitmap(W, H); bg.ctx.setFillColor(UIColor.black.cgColor); bg.ctx.fillBox(CGRect(x: 0, y: 0, width: W, height: H))
         var L = Renderer.Layout(bg: bg)
         let tw = W / 2, th = H / 2
-        for (x, y) in [(0, 0), (tw, 0), (0, th), (tw, th)] {
-            let r = CGRect(x: x, y: y, width: tw, height: th)
-            let it = Renderer.Item(6, full.map { Gallery.crop($0, r) }, x, y, type: LiveText.typeCity, align: Align.left, dw: tw, dh: th, sample: n)
+        // fotoğrafta güneş yalnız orta şeritte gezer: üst ve alt parçalar aynı kalır, bir kez yazılır
+        let parts: [(Int, Int, Int, Int)] = photo ? [(0, 0, tw, 190), (tw, 0, tw, 190), (0, 190, tw, 230), (tw, 190, tw, 230), (0, 420, W, 82)] : [(0, 0, tw, th), (tw, 0, tw, th), (0, th, tw, th), (tw, th, tw, th)]
+        for (x, y, pw, ph) in parts {
+            let r = CGRect(x: x, y: y, width: pw, height: ph)
+            let it = Renderer.Item(6, full.map { Gallery.crop($0, r) }, x, y, type: LiveText.typeCity, align: Align.left, dw: pw, dh: ph, sample: n)
             it.tag = LiveSky.tag
             L.items.append(it)
         }
@@ -410,12 +414,13 @@ enum SunArc {
             "yagmur": (["cloud.rain.fill"], white), "kar": (["cloud.snow.fill"], white), "firtina": (["cloud.bolt.fill"], white), "sis": (["cloud.fog.fill"], white)]
         var both: [String: Bitmap] = [:]
         for (k, s) in GlassWx.words {
+            if photo { let b = Bitmap(w, 30); PackFace.right(b, s, wf, CGFloat(w) - 2, 22, white); both[k] = b; continue }
             let b = Bitmap(w, 72), ic = icons[k] ?? (["cloud.fill"], white)
             Gallery.symAny(b, ic.0, 30, ic.1, cx: CGFloat(w) - 20, cy: 20)
             PackFace.right(b, s, wf, CGFloat(w) - 2, 62, white)
             both[k] = b
         }
-        L.items.append(Renderer.Item(5, GlassWx.live.compactMap { both[$0] }, 370 - w, 50, type: Weather.typeIcon, sample: WxStamp.nowSlot))
+        L.items.append(Renderer.Item(5, GlassWx.live.compactMap { both[$0] }, 370 - w, photo ? 90 : 50, type: Weather.typeIcon, sample: WxStamp.nowSlot))
         let it = td.item(right, 142, Weather.typeTemp, Align.right, ud.object(forKey: "cTemp") as? Int ?? 21)
         it.tag = "sabit_hava"
         L.items.append(it)
@@ -458,7 +463,7 @@ extension FaceCheck {
         for (code, temp, tag) in [(2, 5, "a-parcali"), (0, 24, "b-gunes"), (61, 7, "c-yagmur"), (73, -12, "d-kar"), (95, 18, "e-firtina"), (45, 2, "f-sis"), (3, 9, "g-bulut")] { set(code, temp, true); one(PackFace.sheet, tag, nil, Look1()) }
         for (h, temp, tag) in [(8, 5, "a-sabah"), (12, 24, "b-ogle"), (16, -12, "c-aksam"), (22, 2, "d-gece"), (3, -5, "e-sabaha")] {
             PackFace.testNow = c.date(bySettingHour: h, minute: 40, second: 0, of: Date())
-            ud.removeObject(forKey: "yayBasamak"); set(h > 17 || h < 8 ? 0 : 2, temp, h > 8 && h < 17); one(PackFace.arc, tag, nil, Look1())
+            ud.removeObject(forKey: "yayBasamak"); set(h > 17 || h < 8 ? 0 : 2, temp, h > 8 && h < 17); for n in [PackFace.arc, PackFace.arcPhoto] { one(n, tag, nil, Look1()) }
         }
         PackFace.testNow = nil
         lines.append("YAY|" + [0, 485, 486, 560, 800, 1051, 1052, 1100, 1300].map { "\($0 / 60):\(String(format: "%02d", $0 % 60))=\(SunArc.step($0, 486, 1052))" }.joined(separator: " "))
