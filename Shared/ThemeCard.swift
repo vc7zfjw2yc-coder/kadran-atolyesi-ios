@@ -26,6 +26,8 @@ struct ThemeCard: View {
     /// ThemePair sırası: 0 Kumsal, 1 Ankara Kalesi, 2 Siyah ve bej, 3 Palmiye, 4 Yaprak saat, 5 Siyah beyaz, 6 Kündekâri, 7 Kapadokya, 8 Galata, 9 Göl, 10 Orman
     static let files = ["kumsal", "kale", "", "palmiye", "", "siyahbeyaz", "kundekari", "kapadokya", "galata", "gol", "orman"]
     let theme: Int, alarm: String, data: ThemeData
+    /// Kilit ekranı resmi: saat iPhone'un kendi saatidir, burada yalnız hava, gün ve tarih çizilir
+    var lock = false
 
     static func picture(_ n: String) -> Image? { Bundle.main.url(forResource: n, withExtension: n.hasPrefix("tw_") ? "jpg" : "png").flatMap { UIImage(contentsOfFile: $0.path) }.map { Image(uiImage: $0) } }
     private static let tr = Locale(identifier: "tr_TR")
@@ -34,7 +36,8 @@ struct ThemeCard: View {
     private func sf(_ z: CGFloat, _ w: UIFont.Weight) -> UIFont { .systemFont(ofSize: z, weight: w) }
     private func pop(_ n: String, _ z: CGFloat) -> UIFont { UIFont(name: "Poppins-" + n, size: z) ?? .systemFont(ofSize: z) }
 
-    var body: some View {
+    var body: some View { if lock { AnyView(lockBody) } else { AnyView(cardBody) } }
+    private var cardBody: some View {
         GeometryReader { g in
             ZStack(alignment: .topLeading) {
                 Color.clear
@@ -80,8 +83,10 @@ struct ThemeCard: View {
     private var palm: some View {
         let ink = rgb(20, 44, 56), cyan = rgb(140, 222, 238), a = pop("Medium", 18)
         return ZStack(alignment: .topLeading) {
-            clock(pop("Light", 80), 40, 183, ink)
-            box(262, 120, 111, 34, 17, cyan); t(day("EEEE"), pop("Medium", 17), 317.5, 143, ink, al: 0, maxW: 106)
+            if !lock {
+                clock(pop("Light", 80), 40, 183, ink)
+                box(262, 120, 111, 34, 17, cyan); t(day("EEEE"), pop("Medium", 17), 317.5, 143, ink, al: 0, maxW: 106)
+            }
             Circle().fill(rgb(24, 50, 60)).frame(width: 122, height: 122).offset(x: 40, y: 215)
             t(deg, pop("Light", 42), 104, 269, cyan, al: 0, maxW: 110)
             icon(data.icon, 101, 302, 50)
@@ -126,18 +131,21 @@ struct ThemeCard: View {
             p.addLines(o.map { at(112, $0) } + o.reversed().map { at(61, $0) }); p.closeSubpath()
         }
         return ZStack(alignment: .topLeading) {
-            leaf(38, true); leaf(147, false)
-            t("Alarm", sf(18, .medium), 262, 59, gray, maxW: 120); t(alarm, sf(24, .medium), 262, 86, orange, maxW: 120)
+            if !lock {
+                leaf(38, true); leaf(147, false)
+                t("Alarm", sf(18, .medium), 262, 59, gray, maxW: 120); t(alarm, sf(24, .medium), 262, 86, orange, maxW: 120)
+            }
             t(day("d MMMM yyyy"), sf(24, .semibold), 38, 171, gray, maxW: 240); t(day("EEEE"), sf(20, .regular), 38, 198, gray)
             box(38, 220, 226, 97, 48, rgb(36, 36, 37)); t(data.ok ? "\(data.temp)°C" : "--", sf(42, .regular), 106, 284, gray, al: 0, maxW: 122)
             Circle().fill(rgb(50, 50, 52)).overlay(Circle().stroke(rgb(120, 110, 100), lineWidth: 1.4)).frame(width: 81, height: 81).offset(x: cx - 40.5, y: cy - 40.5)
             icon(data.icon, cx, cy, 42)
             arc.fill(rgb(22, 22, 22)); arc.stroke(orange, lineWidth: 1.6)
-            ForEach(Array(zip(["P", "İ", "L"], [-64, -44, -25] as [CGFloat])), id: \.0) { s, a in
+            ForEach(Array(zip(lock ? [] : ["P", "İ", "L"], [-64, -44, -25] as [CGFloat])), id: \.0) { s, a in
                 let q = at(86, a)
                 Text(s).font(Font(sf(20, .medium))).foregroundColor(orange).frame(width: 30, height: 30).rotationEffect(.degrees(Double(a) + 90)).offset(x: q.x - 15, y: q.y - 15)
             }
-            t(data.battery == nil ? "--" : power, sf(18, .medium), 295, 298, orange, al: 0, maxW: 56)
+            if lock { t("↑\(data.hi)°", sf(19, .medium), 284, 228, orange, al: 0, maxW: 56) }
+            t(lock ? "↓\(data.lo)°" : data.battery == nil ? "--" : power, sf(18, .medium), 295, 298, orange, al: 0, maxW: 56)
             VStack(alignment: .leading, spacing: 5) {
                 hello
                 range2
@@ -148,7 +156,8 @@ struct ThemeCard: View {
         let ink = rgb(14, 14, 14)
         return ZStack(alignment: .topLeading) {
             box(46, 208, 318, 182, 3, rgb(224, 225, 227))
-            clock(sf(32, .bold), 62, 250, ink); t(deg + "  " + data.word, sf(18, .medium), 349, 250, ink, al: 1, maxW: 185)
+            if lock { t(data.city, sf(28, .bold), 62, 250, ink, maxW: 120) } else { clock(sf(32, .bold), 62, 250, ink) }
+            t(deg + "  " + data.word, sf(18, .medium), 349, 250, ink, al: 1, maxW: 185)
             box(62, 262, 287, 3, 0, ink)
             ForEach(Array(["B", "U", "G", "Ü", "N"].enumerated()), id: \.offset) { i, s in
                 let x = 62 + 58.6 * CGFloat(i), f = sf(40, .bold)
@@ -160,7 +169,7 @@ struct ThemeCard: View {
     private var carved: some View {
         let pale = rgb(236, 236, 234), orange = rgb(245, 82, 30), g = pop("Light", 20), s = day("EEEE"), cut = s == "Pazartesi" ? 5 : 4
         return ZStack(alignment: .topLeading) {
-            clock(pop("Medium", 48), 45, 172, pale); box(45, 183, 60, 2.6, 0, orange)
+            if !lock { clock(pop("Medium", 48), 45, 172, pale); box(45, 183, 60, 2.6, 0, orange) }
             t("Bugün", g.withSize(34), 45, 236, rgb(206, 206, 204)).italic()
             put(Text(String(s.prefix(cut))).foregroundColor(orange) + Text(String(s.dropFirst(cut))).foregroundColor(rgb(128, 128, 126)), pop("Medium", 60), 43, 290, -1, 330)
             box(45, 320, 65, 1.6, 0, pale); t(day("d MMMM yyyy").uppercased(with: Self.tr), pop("Medium", 21), 124, 327, pale, maxW: 250)
@@ -180,8 +189,10 @@ struct ThemeCard: View {
     private func plain(dy top: CGFloat, card: CGFloat, glass: Color) -> some View {
         let dy = top + card
         return ZStack(alignment: .topLeading) {
-            clock(sf(104, .light), 32, 122 + top, .white)
-            t(day("d MMMM EEEE"), sf(23, .medium), 40, 159 + top, .white)
+            if !lock {
+                clock(sf(104, .light), 32, 122 + top, .white)
+                t(day("d MMMM EEEE"), sf(23, .medium), 40, 159 + top, .white)
+            }
             box(30, 180 + dy, 350, 104, 30, glass)
             t(deg, sf(48, .light), 50, 249 + dy, .white, maxW: 92); icon(data.icon, 158, 232 + dy, 40)
             ForEach(Array(data.days.prefix(3).enumerated()), id: \.offset) { k, d in
@@ -190,4 +201,24 @@ struct ThemeCard: View {
             }
         }
     }
+
+    // MARK: kilit ekranı
+    /// 410 x 887 birim. Yazıların yeri fotoğrafa göre: iPhone saatinin altında, el feneri ve kamera tuşlarının üstünde
+    private var lockBody: some View {
+        ZStack(alignment: .topLeading) {
+            Color.clear
+            switch theme {
+            case 3: palm.offset(y: 222); stamp(41, 648, rgb(20, 44, 56))
+            case 4: flip.offset(y: 240); stamp(38, 690, rgb(150, 150, 152))
+            case 5: mono.offset(y: 330); stamp(62, 742, rgb(225, 225, 225))
+            case 6: carved.scaleEffect(0.74, anchor: .topLeading).offset(y: 235); stamp(33, 555, rgb(150, 150, 148))
+            default:
+                let y: CGFloat = [0: 440, 1: 385, 2: 430, 7: 615, 8: 640, 9: 640, 10: 362][theme] ?? 620
+                plain(dy: y - 180, card: 0, glass: glass); stamp(46, y + 126, .white)
+            }
+        }
+        .frame(width: 410, height: 887, alignment: .topLeading)
+    }
+    /// "Mamak · 12:00": resmin hangi havayla çizildiği görünsün
+    private func stamp(_ x: CGFloat, _ base: CGFloat, _ c: Color) -> some View { t("\(data.city) · \(day("HH:mm")) havası", sf(14, .medium), x, base, c.opacity(0.85)) }
 }

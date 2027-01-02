@@ -273,6 +273,8 @@ extension FaceCheck {
             let draw = { MainActor.assumeIsolated {
                 let r = ImageRenderer(content: v); r.scale = 1.4
                 if let p = r.uiImage?.pngData() { try? p.write(to: dir.appendingPathComponent(String(format: "zz-yeni-w%02d.png", id))) }
+                let q = ThemeLock.image(ThemePair.all[id], .sample).preparingThumbnail(of: CGSize(width: 390, height: 844))
+                if let p = q?.pngData() { try? p.write(to: dir.appendingPathComponent(String(format: "zz-yeni-k%02d.png", id))) }
             } }
             if Thread.isMainThread { draw() } else { DispatchQueue.main.sync(execute: draw) }
         }
