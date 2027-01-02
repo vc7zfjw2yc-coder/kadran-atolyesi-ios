@@ -86,7 +86,7 @@ extension FaceCheck {
         ud.set(Date(), forKey: "xAt"); ud.set("Mamak", forKey: "xCity"); ud.set(3, forKey: "cTemp")
         for n in names {
             guard let t = Gallery.all.first(where: { $0.name == n })?.template else { lines.append("TUT|\(n)|yok"); continue }
-            var d = Design(); d.template = t; d.wxShort = true
+            var d = Design(); d.template = t; d.wxShort = true; d.setExtra("wxshort", true)
             let L = Renderer.layout(d, photo: nil), g = Grab.list(L), old = Renderer.groups(L)
             var bad: [String] = [], before = 0
             for x in g {
