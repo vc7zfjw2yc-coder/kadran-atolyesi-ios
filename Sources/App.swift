@@ -322,7 +322,7 @@ final class Model: ObservableObject {
         switch c { case 0: g = 0; case 1, 2: g = 1; case 3: g = 3; case 45, 48: g = 45; case 51...67, 80...82: g = 61; case 71...77, 85, 86: g = 71; default: g = 95 }
         // Gökyüzü hava 4: gökyüzü hava paketiyle değişir, kadranın yeniden yüklenmesi (ve bildirimi) gerekmez
         if let data = d.data(forKey: "design"), let des = try? JSONDecoder().decode(Design.self, from: data),
-           [LiveSky.faceName, PackFace.arc].contains(Gallery.name(des.template) ?? "") { return "canli" }
+           [LiveSky.faceName, PackFace.arc, PackFace.arcPhoto].contains(Gallery.name(des.template) ?? "") { return "canli" }
         // Modüler tahmin: 2 saatte bir bakılır (güneş yolu: FaceSame.sunTick)
         if let data = d.data(forKey: "design"), let des = try? JSONDecoder().decode(Design.self, from: data),
            Gallery.name(des.template) == "Modüler tahmin" {

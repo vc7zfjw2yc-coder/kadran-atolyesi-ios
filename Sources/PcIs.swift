@@ -102,7 +102,46 @@ final class PcIs {
         o["t"] = PcIs.ms(Date())
         return o
     }
-    func reset() { sent = ""; result = nil }
+    func reset() { sent = ""; result = nil; histSent = "" }
+
+    // MARK: geçmiş (PC'deki Sağlık sayfası)
+
+    static let gecmisEk = "/h"
+    private var histSent = "", histAt = Date.distantPast
+    func history(_ now: Date = Date()) -> [String: Any] {
+        let c = Calendar.current, from = c.date(byAdding: .day, value: -62, to: c.startOfDay(for: now)) ?? now, week = c.date(byAdding: .day, value: -7, to: c.startOfDay(for: now)) ?? now
+        var o: [String: Any] = ["hedef": ud.object(forKey: "stepGoal") as? Int ?? 7000]
+        o["gun"] = DayLog.all.filter { $0.day >= from }.map { r -> [String: Any] in
+            var x: [String: Any] = ["g": PcIs.ms(c.startOfDay(for: r.day)), "ad": r.steps, "km": (r.km * 100).rounded() / 100, "kc": Int(r.kcal), "dk": Int(r.mins), "uy": r.sleep, "nb": r.bpm, "al": r.bpmLow, "us": r.bpmTop, "ox": r.oxygen, "st": r.stress]
+            if let d = r.rest { x["di"] = d }
+            if let h = r.hours, r.steps > 0 { x["sa"] = h }
+            return x
+        }
+        // uyku: başlangıçtan dakika, süre, evre
+        let raw = HealthLog.sleep.filter { $0.t >= from }
+        o["uyku"] = raw.isEmpty ? [] : (0..<31).compactMap { k -> [String: Any]? in
+            guard let d = c.date(byAdding: .day, value: -k, to: now) else { return nil }
+            let n = SleepDetailView.Night(segs: HealthLog.night(endingOn: d))
+            guard let b = n.segs.first?.start, n.asleep > 0 else { return nil }
+            return ["g": PcIs.ms(c.startOfDay(for: d)), "b": PcIs.ms(b), "p": n.score, "s": n.segs.map { [Int($0.start.timeIntervalSince(b) / 60), max(1, Int($0.end.timeIntervalSince($0.start) / 60)), $0.stage] }] as [String: Any]
+        }
+        o["nabiz"] = HealthLog.heart.filter { $0.t >= week }.suffix(3000).map { [PcIs.ms($0.t), Int64($0.bpm)] }
+        o["vucut"] = HealthLog.body.filter { $0.t >= from }.suffix(1200).map { [PcIs.ms($0.t), Int64($0.stress), Int64($0.spo2)] }
+        o["pil"] = PcIs.thin(BatteryLog.all().filter { $0.t >= from }, 700).map { [PcIs.ms($0.t), Int64($0.v)] }
+        return o
+    }
+    /// Sıkıştırılmış geçmiş; en sık 5 dakikada bir ve yalnız değişince
+    func packHistory() -> Data? {
+        guard histSent.isEmpty || Date().timeIntervalSince(histAt) > 300 else { return nil }
+        var o = history()
+        guard let j = try? JSONSerialization.data(withJSONObject: o, options: .sortedKeys) else { return nil }
+        histAt = Date()
+        let k = PanoAnahtar(j).konu
+        guard k != histSent else { return nil }
+        histSent = k
+        o["t"] = PcIs.ms(Date())
+        return (try? JSONSerialization.data(withJSONObject: o)).flatMap { try? ($0 as NSData).compressed(using: .zlib) as Data }
+    }
 
     // MARK: işler
 
@@ -258,7 +297,8 @@ extension FaceCheck {
         let p = PcIs.pick(q, last: 2, now: now).compactMap { $0["s"] as? Int }
         var d = Design(); d.template = Gallery.all.first { $0.name == PackFace.trip }!.template
         var v = PcIs.switches(d); v["steps"] = false; v["loc"] = true; PcIs.set(&d, v)
-        let o = PcIs.shared.detail(now)
+        let o = PcIs.shared.detail(now), h = PcIs.shared.history(now), z = PcIs.shared.packHistory()
+        lines.append("PCGECMIS|\(h.keys.sorted())|gün \((h["gun"] as? [Any])?.count ?? 0)|json \(JSONSerialization.isValidJSONObject(h))|sıkışık \(z?.count ?? 0)|ikinci kez \(PcIs.shared.packHistory() == nil)")
         lines.append("PCIS|sıra \(p == [3, 5])|aç kapa \(!d.steps && d.showLoc && PcIs.switches(d) == v)|json \(JSONSerialization.isValidJSONObject(o))|\((try? JSONSerialization.data(withJSONObject: o).count) ?? 0)|\(o.keys.sorted())|\(o["gor"] ?? "")|seyrek \(PcIs.thin((0..<500).map { BatterySample(t: now.addingTimeInterval(Double($0)), v: $0 % 100) }).count)")
     }
 }

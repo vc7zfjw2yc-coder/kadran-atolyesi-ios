@@ -45,7 +45,7 @@ enum GalleryGroup: String, CaseIterable, Identifiable {
         "Hava ve gün kartı", "Hava şeritli dijital", "Dişli hava", "Güneşli hava", "Turuncu çift pil", "Mavi halka hava",
         "Analog ve saatlik yağış", "Hava kartı ve halkalar", "Süper Hava", "Etkinlik paneli", RainModular.name, TrioFace.ring, CityFace.night, CityFace.dusk, CityFace.castle, CityFace.tomb, GlassWx.full]
     private static let map: Set<String> = ["Harita", "Harita Pro", "Meşhur yer", "Meşhur yer büyük"]
-    private static let info: Set<String> = [GlassWx.calm, PackFace.sheet, PackFace.arc, PicFace.pamuk, PicFace.car, PicFace.card, "Krem hava", "Ana ekran", "Sade gri", "Canlı kartlar", "Kenar çizgili", "Pusula halkası", "Hava modüler", "Hava dev simge", "Saat ve hava kartları", "Hava ve halkalar", "Hava kartı ve değerler"]
+    private static let info: Set<String> = [GlassWx.calm, PackFace.sheet, PackFace.arc, PackFace.arcPhoto, PicFace.pamuk, PicFace.car, PicFace.card, "Krem hava", "Ana ekran", "Sade gri", "Canlı kartlar", "Kenar çizgili", "Pusula halkası", "Hava modüler", "Hava dev simge", "Saat ve hava kartları", "Hava ve halkalar", "Hava kartı ve değerler"]
     private static let tests: Set<String> = ["Hareket denemesi", "Veri bulucu (deneme)", "Veri bulucu 2 (deneme)", "Veri bulucu 3 (deneme)",
         "Veri bulucu 4 (deneme)", "Veri bulucu 5 (deneme)"]
     private static let hands: Set<String> = [MarkFace.name, NumFace.one, NumFace.plain, PicFace.planet, PicFace.single, PicFace.cat, "Turuncu saniye", "Turuncu saniye hava", "Analog takvim", "Birlik ışıkları", "Siyah altın rakamlı", "Krem analog", "Mor gradyan analog", "İkili analog dijital", "Okyanus mavisi analog",
@@ -307,9 +307,10 @@ struct SkyHoursView: View {
     }
 
     private var note: String {
-        "Saatler bugünün güneşine göre. " + (face.name == LiveSky.faceName || face.name == PackFace.arc ? "Saatte değişmesi yarım saati bulabilir."
+        "Saatler bugünün güneşine göre. " + (face.name == LiveSky.faceName || PackFace.arcs.contains(face.name) ? "Saatte değişmesi yarım saati bulabilir."
             : SkyAuto.enabled ? "Gökyüzü değişince kadran arka planda bir kez kendisi yüklenir; telefon saate yakın olmalı."
             : "Gökyüzünün değişmesi için kadranın yeniden yüklenmesi gerekir.")
+            + (face.name == PackFace.arcPhoto ? " Fotoğraflar: Famartin, Yowan christo, Owen Au, nanamori, John Champion (Wikimedia, CC BY ve BY-SA)." : "")
     }
 
     private func partCard(_ p: SkyHours.Part) -> some View {

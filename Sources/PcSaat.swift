@@ -9,7 +9,7 @@ final class PcSaat {
     /// Uygulama öndeyken açık kalan bağlantı: PC'den seçilen kadran hemen gelir
     private var live: [Mqtt] = []
     /// Bağlanan hatta bir kez daha gidecek son ayrıntı
-    private var detail: Data?
+    private var detail: Data?, hist: Data?
     private let ud = UserDefaults.standard
     private var lines: [Mqtt] = [], key: PanoAnahtar?, wait: DispatchWorkItem?, back: UIBackgroundTaskIdentifier = .invalid
     private var sent: String { get { ud.string(forKey: "pcSaatSon") ?? "" } set { ud.set(newValue, forKey: "pcSaatSon") } }
@@ -23,8 +23,12 @@ final class PcSaat {
         NotificationCenter.default.addObserver(forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main) { [weak self] _ in self?.live.forEach { $0.kapat() }; self?.live = [] }
     }
     private func listen(_ m: Mqtt, _ k: PanoAnahtar) {
-        m.geldi = { [weak self] topic, d in
+        m.geldi = { [weak self, weak m] topic, d in
             guard self?.key?.konu == k.konu else { return }
+            if topic.hasSuffix(PcEkran.girisEk) {
+                if let m = m, let v = k.ac(d, PcEkran.girisEk) { PcEkran.shared.got(v, m, k) }
+                return
+            }
             if topic.hasSuffix(PcIs.isEk) {
                 if let v = k.ac(d, PcIs.isEk), let o = (try? JSONSerialization.jsonObject(with: v)) as? [String: Any] { PcIs.shared.got(o) }
                 return
@@ -36,9 +40,9 @@ final class PcSaat {
     private func front() {
         guard let k = key, live.isEmpty else { return }
         for u in Mqtt.sunucular {
-            let m = Mqtt(dinle: [k.konu + PcSaat.emirEk, k.konu + PcIs.isEk], adresler: [u])
+            let m = Mqtt(dinle: [k.konu + PcSaat.emirEk, k.konu + PcIs.isEk, k.konu + PcEkran.girisEk], adresler: [u])
             listen(m, k)
-            m.baglandi = { [weak self, weak m] in if let d = self?.detail { m?.yayinla(k.konu + PcIs.ek, d, sakla: true) } }
+            m.baglandi = { [weak self, weak m] in if let d = self?.detail { m?.yayinla(k.konu + PcIs.ek, d, sakla: true) }; if let h = self?.hist { m?.yayinla(k.konu + PcIs.gecmisEk, h, sakla: true) } }
             m.ac()
             live.append(m)
         }
@@ -152,6 +156,8 @@ final class PcSaat {
         guard let s = try? JSONSerialization.data(withJSONObject: short, options: .sortedKeys) else { return }
         let sum = PanoAnahtar(Data(s)).konu   // yalnız özet: değişti mi diye bakılır
         let old = Date().timeIntervalSince(sentAt)
+        // geçmiş arka planda da yenilenir: PC'de nabız ve uyku için uygulamayı açmak gerekmez
+        pushHistory()
         if UIApplication.shared.applicationState == .active { pushDetail() }
         guard force || (sum != sent && (old > 600 || UIApplication.shared.applicationState == .active)) || old > 3600 else { return }
         o["t"] = PcSaat.ms(Date())
@@ -159,6 +165,11 @@ final class PcSaat {
         publish(k, c) { [weak self] in self?.sent = sum; self?.sentAt = Date() }
     }
     /// Saatim ve Kadran ayarları sayfalarının ayrıntısı; değişmediyse gitmez
+    private func pushHistory() {
+        guard let k = key, let z = PcIs.shared.packHistory(), let c = k.kapat(z, PcIs.gecmisEk) else { return }
+        hist = c
+        for m in live + lines where m.bagli { m.yayinla(k.konu + PcIs.gecmisEk, c, sakla: true) }
+    }
     func pushDetail() {
         guard let k = key, let o = PcIs.shared.pack(force: false), let d = try? JSONSerialization.data(withJSONObject: o), let c = k.kapat(d, PcIs.ek) else { return }
         detail = c
@@ -167,7 +178,7 @@ final class PcSaat {
     }
     /// Kısa bağlantı: bırakır ve kapanır; sunucu son bilgiyi şifreli saklar, PC sonra açılsa da alır
     private func publish(_ k: PanoAnahtar, _ d: Data, ek: String = PcSaat.ek, _ done: @escaping () -> Void = {}) {
-        for m in live where m.bagli { m.yayinla(k.konu + ek, d, sakla: true); if d.isEmpty { m.yayinla(k.konu + PcIs.ek, Data(), sakla: true) } }
+        for m in live where m.bagli { m.yayinla(k.konu + ek, d, sakla: true); if d.isEmpty { m.yayinla(k.konu + PcIs.ek, Data(), sakla: true); m.yayinla(k.konu + PcIs.gecmisEk, Data(), sakla: true) } }
         if live.contains(where: { $0.bagli }), live.allSatisfy({ $0.bagli }) { done(); return }
         lines.forEach { $0.kapat() }
         var new: [Mqtt] = []
@@ -176,7 +187,7 @@ final class PcSaat {
             listen(m, k)
             m.baglandi = { [weak self, weak m] in
                 m?.yayinla(k.konu + ek, d, sakla: true)
-                if d.isEmpty { m?.yayinla(k.konu + PcIs.ek, Data(), sakla: true) } else if ek != PcIs.ek, let x = self?.detail { m?.yayinla(k.konu + PcIs.ek, x, sakla: true) }
+                if d.isEmpty { m?.yayinla(k.konu + PcIs.ek, Data(), sakla: true); m?.yayinla(k.konu + PcIs.gecmisEk, Data(), sakla: true) } else if ek != PcIs.ek, let x = self?.detail { m?.yayinla(k.konu + PcIs.ek, x, sakla: true) ; if let h = self?.hist { m?.yayinla(k.konu + PcIs.gecmisEk, h, sakla: true) } }
                 done()
             }
             m.ac()
@@ -224,7 +235,7 @@ final class PcSaat {
         key = a
         ud.set(a.metin, forKey: "pcSaatAnahtar")
         sent = ""; sentAt = .distantPast
-        detail = nil; PcIs.shared.reset()
+        detail = nil; hist = nil; PcIs.shared.reset()
         live.forEach { $0.kapat() }; live = []
         front()
         DispatchQueue.main.asyncAfter(deadline: .now() + (old != nil ? 6 : 0.2)) { self.push(force: true) }
