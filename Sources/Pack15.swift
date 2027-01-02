@@ -18,7 +18,7 @@ enum GlassWx {
                                "parcaliay", "firtina", "kar", "kar", "kar", "kar", "gunes", "firtina", "firtina", "sis", "firtina", "bulut"]
     /// Yazılar da aynı sekiz hava: az resim, sayaçlara yer kalır
     static let words: [String: String] = ["kar": "Karlı", "ay": "Açık", "bulut": "Bulutlu", "yagmur": "Yağmurlu", "sis": "Sisli", "gunes": "Güneşli", "firtina": "Fırtına", "parcali": "Parçalı bulutlu", "parcaliay": "Parçalı bulutlu"]
-    private static func name(_ code: Int, _ day: Bool) -> String {
+    static func name(_ code: Int, _ day: Bool) -> String {
         switch code {
         case 0: return day ? "gunes" : "ay"
         case 1, 2: return day ? "parcali" : "parcaliay"
