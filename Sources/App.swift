@@ -521,6 +521,7 @@ final class Model: ObservableObject {
     }
 
     func noteSync() {
+        NewFaceGuard.alive()
         let now = Date()
         UserDefaults.standard.set(now, forKey: "lastSync")
         lastSync = now
@@ -601,7 +602,7 @@ final class Model: ObservableObject {
         if alerting { lastBrokenTry = .distantPast }
         let restore = FaceAlert.restoring
         newPlacesCheck()
-        if ud.bool(forKey: "faceBroken") || ud.bool(forKey: "facePending") || restore, auto || restore, !busy, deviceId != nil, Date().timeIntervalSince(lastBrokenTry) > 60 {
+        if ud.bool(forKey: "faceBroken") || ud.bool(forKey: "facePending") || restore, auto || restore, !busy, deviceId != nil, !NewFaceGuard.blocked(d.template), Date().timeIntervalSince(lastBrokenTry) > 60 {
             lastBrokenTry = Date()
             up.rssi { [weak self] v in
                 guard let self = self, !self.busy, let id = self.deviceId else { return }
@@ -1014,6 +1015,7 @@ final class Model: ObservableObject {
                 if file == nil, Renderer.lastDropped.contains("Yüklemesiz sayaç") { Model.keepLog("Yüklemesiz sayaç konmadı: fazla öğe \(HideTimer.extra), \(Renderer.lastSqueeze). En çok yer: \(Renderer.lastBreakdown)") }
                 Model.keepLog((ok ? "Tamam: " : "") + m + (file == nil ? " [\(data.count / 1024) KB\(Renderer.lastSqueeze.isEmpty ? "" : ", " + Renderer.lastSqueeze)]" : "") + (weather == nil && !self.faceInBg ? " (hava alınamadı)" : ""))
                 // yarıda kaldıysa (saat "Yükseltme başarısız" der, eski kadranda kalır) 2 dakika sonra yeniden dene
+                if file == nil { NewFaceGuard.result(s.template, ok) }
                 if !ok { self.retrySoon() } else { self.faceInBg = false }
                 // yarıda kalan kadran gönderiminde saat kendi hazır kadranına (renkli şeritler) düşüyor: işaretle, en kısa sürede yeniden gönder
                 // Gökyüzü hava 4: saate hiç ulaşılamadıysa (telefon uzaktaydı) saatteki kadran sağlamdır, dönünce boşuna yüklenmesin
