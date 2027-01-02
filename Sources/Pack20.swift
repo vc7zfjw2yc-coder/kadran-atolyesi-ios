@@ -99,8 +99,8 @@ enum ThemeFace {
         PackFace.box(bg, CGRect(x: 265, y: 155, width: 108, height: 34), 17, cyan)
         weekday(&L, pop("Medium", 17), ink, 319, 178, align: 0)
         Draw.dot(bg.ctx, 101, 313, 61, 61, Draw.rgb(24, 50, 60))
-        temp(&L, pop("Light", 42), cyan, 104, 305, center: true)
-        icon(&L, 101, 337, 50)
+        temp(&L, pop("Light", SunArc.cells > 2 ? 33 : 42), cyan, 104, 305, center: true)
+        icon(&L, 101, 336, 44)
         let f = pop("Medium", 16)
         for (k, d) in days().enumerated() {
             let x = 179 + 66 * CGFloat(k)
@@ -109,12 +109,12 @@ enum ThemeFace {
             bg.draw(small(d.1, 52, 29).cgImage, CGRect(x: x + 2.5, y: 298, width: 52, height: 29))
             PackFace.mid(bg, d.2, f, x + 29.5, 359, ink)
         }
-        let a = pop("Medium", 18), b = pop("Light", 18), bd = Draw.Digits(a, ink), px = 373 - 3 * bd.w
+        let a = pop("Medium", 18), b = pop("Medium", 18), bd = Draw.Digits(a, ink), px = 250 + Int(ceil(Renderer.advance(a, "Pil %")))
         date(&L, a, ink, 41, 406, year: true)
         words(&L, a, ink, 41, 433)
         PackFace.right(bg, "Pil %", a, CGFloat(px), 433, ink)
         L.items.append(bd.item(px, 433, DataType.battery, Align.left, 84))
-        Draw.city(&L, { b.withSize($0) }, 18, 310, 406, ink, maxW: 124)
+        Draw.city(&L, { b.withSize($0) }, 18, 250, 406, ink, maxW: 124, left: true)
         return L
     }
 
@@ -137,10 +137,10 @@ enum ThemeFace {
         date(&L, sys(24, .semibold), gray, 38, 219, year: true)
         weekday(&L, sys(20, .regular), gray, 38, 246)
         PackFace.box(bg, CGRect(x: 38, y: 268, width: 226, height: 97), 48, Draw.rgb(36, 36, 37))
-        temp(&L, sys(42, .regular), gray, 106, 332, center: true, unit: "°C")
+        temp(&L, sys(SunArc.cells > 2 ? 34 : 42, .regular), gray, 106, 332, center: true, unit: "°C")
         let cx: CGFloat = 213, cy: CGFloat = 316.5
         Draw.dot(c, cx, cy, 41, 41, Draw.rgb(120, 110, 100)); Draw.dot(c, cx, cy, 39.6, 39.6, Draw.rgb(50, 50, 52))
-        icon(&L, 213, 316, 42)
+        icon(&L, 213, 316, 40)
         func at(_ r: CGFloat, _ a: CGFloat) -> CGPoint { CGPoint(x: cx + r * cos(a * .pi / 180), y: cy + r * sin(a * .pi / 180)) }
         let p = CGMutablePath(), o = Array(stride(from: CGFloat(-84), through: 62, by: 2))
         p.addLines(between: o.map { at(112, $0) } + o.reversed().map { at(61, $0) }); p.closeSubpath()
@@ -235,8 +235,8 @@ enum ThemeFace {
         let f = sys(23, .medium), e = date(&L, f, white, 42, 166 + dy, year: false)
         weekday(&L, f, white, e + Int(Renderer.advance(f, " ")), 166 + dy)
         PackFace.box(bg, CGRect(x: 35, y: 189 + dy, width: 340, height: 91), 30, glass)
-        temp(&L, sys(50, .light), white, 54, 253 + dy)
-        icon(&L, 185, 235 + dy, 48)
+        temp(&L, sys(SunArc.cells > 2 ? 38 : 50, .light), white, 54, 253 + dy)
+        icon(&L, 186, 235 + dy, 40)
         Draw.city(&L, { sys($0, .semibold) }, 20, 298, 230 + dy, white, maxW: 132)
         PackFace.mid(bg, hiLo, sys(19, .regular), 300, CGFloat(257 + dy), white)
         return L
@@ -264,6 +264,7 @@ extension FaceCheck {
         ud.set("Mamak", forKey: "xCity")
         set(3, 2); for n in PackFace.themes { one(n, "a", nil, Look1()) }
         ud.set("Yenimahalle, Batıkent", forKey: "xCity"); set(-12, 73); for n in PackFace.themes { one(n, "b-eksi", nil, Look1()) }
+        set(6, 2); for n in [PackFace.arc, PackFace.arcPhoto] { one(n, "a", nil, Look1()) }
         for id in 0..<ThemePair.all.count {
             let v = ThemeCard(theme: id, alarm: "07:55", data: .sample).frame(width: 338, height: 354).environment(\.locale, Locale(identifier: "tr_TR"))
             let draw = { MainActor.assumeIsolated {

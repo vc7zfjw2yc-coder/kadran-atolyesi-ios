@@ -390,25 +390,14 @@ enum SunArc {
         func deg(_ k: String) -> String { (ud.object(forKey: k) as? Int).map { "\($0)°" } ?? "--" }
         let range = "Y:" + deg("dHi") + " D:" + deg("dLo")
         // fotoğraflı: gündüz ağaçlar ve deniz, sabah ve akşam kumsal, gece ağaçlar; güneş ve ay da fotoğraf (Resources/Cizim/yayf_*)
-        let full: [Bitmap] = (0..<10).map { pics != nil ? PicFace.pic("\(pics ?? "")\($0)") : sky($0) }
-        let bg = Bitmap(W, H); bg.ctx.setFillColor(UIColor.black.cgColor); bg.ctx.fillBox(CGRect(x: 0, y: 0, width: W, height: H))
+        // Zemin tek sabit resim: 10 kez değişen beş parça zemin saati dondurdu (Kumsal hemen, 487 iki saat sonra; 2.1.2027). Güneş öğle yerinde durur, gece ay
+        let bg = Bitmap(W, H), still = n > 6 ? 8 : 3
+        bg.draw(pics != nil ? PicFace.pic("\(pics ?? "")\(still)") : sky(still), 0, 0)
         var L = Renderer.Layout(bg: bg)
-        let tw = W / 2, th = H / 2
-        // fotoğrafta güneş yalnız orta şeritte gezer: üst ve alt parçalar aynı kalır, bir kez yazılır
-        let parts: [(Int, Int, Int, Int)] = photo ? [(0, 0, tw, 190), (tw, 0, tw, 190), (0, 190, tw, 230), (tw, 190, tw, 230), (0, 420, W, 82)] : [(0, 0, tw, th), (tw, 0, tw, th), (0, th, tw, th), (tw, th, tw, th)]
-        for (x, y, pw, ph) in parts {
-            let r = CGRect(x: x, y: y, width: pw, height: ph)
-            let it = Renderer.Item(6, full.map { Gallery.crop($0, r) }, x, y, type: LiveText.typeCity, align: Align.left, dw: pw, dh: ph, sample: n)
-            it.tag = LiveSky.tag
-            L.items.append(it)
-        }
         // değişmeyen yazılar gökyüzünün üstünde tek saydam resim: semt, derece işareti, en yüksek ve en düşük
-        let over = Bitmap(340, 116)
-        Renderer.drawText(over, cf.1, cf.0, 44 - 36, 76 - 46, white)
-        Renderer.drawText(over, "°", tf, CGFloat(right) - 36, 142 - 46, white)
-        PackFace.right(over, range, lf, 368 - 36, 142 - 46, white)
-        let ov = Renderer.Item(4, [over], 36, 46); ov.tag = LiveSky.overlayTag
-        L.items.append(ov)
+        Renderer.drawText(bg, cf.1, cf.0, 44, 76, white)
+        Renderer.drawText(bg, "°", tf, CGFloat(right), 142, white)
+        PackFace.right(bg, range, lf, 368, 142, white)
         // hava simgesi ve yazısı
         let wf = PackFace.sys(21, .medium), w = Int(ceil(GlassWx.words.values.map { Renderer.advance(wf, $0) }.max() ?? 150)) + 6, sun = Draw.rgb(255, 210, 31)
         let icons: [String: ([String], UIColor)] = ["gunes": (["sun.max.fill"], sun), "ay": (["moon.stars.fill", "moon.fill"], white), "bulut": (["cloud.fill"], white), "parcali": (["cloud.sun.fill"], white), "parcaliay": (["cloud.moon.fill"], white),
@@ -429,10 +418,7 @@ enum SunArc {
         let hf = PackFace.sys(76, .semibold), hd = Draw.Digits(hf, white), gap = 20, x0 = 205 - (4 * hd.w + gap) / 2
         L.items.append(hd.item(x0, 392, DataType.hour, Align.left, t.h, pad2: true))
         L.items.append(hd.item(x0 + 2 * hd.w + gap, 392, DataType.minute, Align.left, t.m, pad2: true))
-        let dots = Bitmap(gap, 60)
-        for q in [0.2, 0.74] as [CGFloat] { Draw.dot(dots.ctx, CGFloat(gap) / 2, 58 - hf.capHeight * q, 4.7, 4.7, white) }
-        let di = Renderer.Item(4, [dots], x0 + 2 * hd.w, 334); di.tag = LiveSky.overlayTag
-        L.items.append(di)
+        for q in [0.2, 0.74] as [CGFloat] { Draw.dot(bg.ctx, CGFloat(x0 + 2 * hd.w) + CGFloat(gap) / 2, 392 - hf.capHeight * q, 4.7, 4.7, white) }
         PackFace.day(&L, 21, 428, true, Draw.rgb(223, 231, 245), .medium, first: true)
         return L
     }
