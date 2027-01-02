@@ -106,6 +106,26 @@
   },
   {
    "tab": "Kadran",
+   "name": "Ortak tema",
+   "go": "tema",
+   "what": "Saatin kadranı ve telefonun kilit ekranı birlikte aynı temaya geçer.",
+   "items": [
+    {
+     "n": "Uygula",
+     "d": "Kadranı saate yollar, kilit ekranı resmini değiştirir. YENİ"
+    },
+    {
+     "n": "Telefon kurulumu",
+     "d": "Kestirmeler'de bir kez yapılır. Kurmazsan yalnız saat değişir. YENİ"
+    },
+    {
+     "n": "Resmi kaydet",
+     "d": "Duvar kâğıdını elle koymak için Fotoğraflar'a kaydeder. YENİ"
+    }
+   ]
+  },
+  {
+   "tab": "Kadran",
    "name": "Yazı ve arka plan",
    "go": "panel:sablon",
    "what": "Her kadranın yazısını ve zeminini ayrı ayrı değiştirir. YENİ",

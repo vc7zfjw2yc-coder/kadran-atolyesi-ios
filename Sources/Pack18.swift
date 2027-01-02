@@ -34,18 +34,18 @@ enum AgendaFace {
     static func strokes(_ d: Int, _ t: CGFloat) -> (CGFloat, [[CGPoint]]) {
         let h = t / 2
         switch d {
-        case 0: return (0.68, [arc(0.34, 0.5, 0.34 - h, 0.5 - h, 0, 360)])
+        case 0: return (0.68, [arc(0.34, 0.5, 0.34 - h, 0.5 - h, 0, 366)])
         case 1: return (0.30, [[p(h * 0.6, 0.2), p(0.30 - h, h), p(0.30 - h, 1)]])
         case 2: return (0.62, [arc(0.31, 0.31, 0.31 - h, 0.31 - h, -180, 28) + [p(h + 0.02, 1 - h), p(0.62, 1 - h)]])
         case 3: return (0.60, [arc(0.29, 0.27, 0.25 - h, 0.27 - h, -165, 90), arc(0.28, 0.72, 0.32 - h, 0.28 - h, -90, 160)])
         case 4: return (0.70, [[p(0.70, 0.74), p(h, 0.74), p(0.50, h), p(0.50, 1)]])
         case 5: return (0.60, [[p(0.55, h), p(0.16, h), p(0.10, 0.44)] + arc(0.27, 0.67, 0.33 - h, 0.33 - h, -128, 150)])
         case 7: return (0.60, [[p(0, h), p(0.60 - h, h), p(0.128, 1.1)]])
-        case 8: return (0.64, [arc(0.32, 0.26, 0.26 - h, 0.26 - h, 0, 360), arc(0.32, 0.72, 0.32 - h, 0.28 - h, 0, 360)])
+        case 8: return (0.64, [arc(0.32, 0.26, 0.26 - h, 0.26 - h, 0, 366), arc(0.32, 0.72, 0.32 - h, 0.28 - h, 0, 366)])
         default:
             // 9: daire ve düz kuyruk; 6 onun tersi
             let r: CGFloat = 0.34 - h, a: CGFloat = 38 * .pi / 180, q = p(0.34 + r * cos(a), 0.34 + r * sin(a))
-            let tail = p(q.x - (1.1 - q.y) * tan(a), 1.1), l = [arc(0.34, 0.34, r, r, 0, 360), [q, tail]]
+            let tail = p(q.x - (1.1 - q.y) * tan(a), 1.1), l = [arc(0.34, 0.34, r, r, 0, 366), [q, tail]]
             return (0.68, d == 9 ? l : l.map { $0.map { p(0.68 - $0.x, 1 - $0.y) } })
         }
     }

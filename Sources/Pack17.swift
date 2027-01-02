@@ -382,14 +382,15 @@ enum SunArc {
         Draw.dot(c, x, y, 18, 18, col)
         return b
     }
-    static func face(photo: Bool = false) -> Renderer.Layout {
+    static func face(pics: String? = nil) -> Renderer.Layout {
+        let photo = pics != nil
         let white = UIColor.white, n = index(), W = Renderer.W, H = Renderer.H, t = Templates.now()
         let cf = PackFace.fit(ud.string(forKey: "xCity") ?? "", 26, .medium, 170, least: 15), tf = PackFace.sys(70, .light), td = Draw.Digits(tf, white)
         let right = 40 + cells * td.w, lf = PackFace.sys(20, .regular)
         func deg(_ k: String) -> String { (ud.object(forKey: k) as? Int).map { "\($0)°" } ?? "--" }
         let range = "Y:" + deg("dHi") + " D:" + deg("dLo")
         // fotoğraflı: gündüz ağaçlar ve deniz, sabah ve akşam kumsal, gece ağaçlar; güneş ve ay da fotoğraf (Resources/Cizim/yayf_*)
-        let full: [Bitmap] = (0..<10).map { photo ? PicFace.pic("yayf_\($0)") : sky($0) }
+        let full: [Bitmap] = (0..<10).map { pics != nil ? PicFace.pic("\(pics ?? "")\($0)") : sky($0) }
         let bg = Bitmap(W, H); bg.ctx.setFillColor(UIColor.black.cgColor); bg.ctx.fillBox(CGRect(x: 0, y: 0, width: W, height: H))
         var L = Renderer.Layout(bg: bg)
         let tw = W / 2, th = H / 2

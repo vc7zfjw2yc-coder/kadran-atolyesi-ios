@@ -47,6 +47,8 @@ struct KadranApp: App {
                 } else if CommandLine.arguments[i + 1] == "halkakadran" {
                     let _ = RingFace.sample()
                     RingFaceSheet(m: Model.shared, name: RingFace.sleep)
+                } else if CommandLine.arguments[i + 1] == "tema" {
+                    AnyView(ThemePairPage(m: Model.shared))
                 } else if CommandLine.arguments[i + 1] == "saglik" {
                     HealthView(m: Model.shared)
                 } else if CommandLine.arguments[i + 1] == "hareket" {
@@ -322,7 +324,7 @@ final class Model: ObservableObject {
         switch c { case 0: g = 0; case 1, 2: g = 1; case 3: g = 3; case 45, 48: g = 45; case 51...67, 80...82: g = 61; case 71...77, 85, 86: g = 71; default: g = 95 }
         // Gökyüzü hava 4: gökyüzü hava paketiyle değişir, kadranın yeniden yüklenmesi (ve bildirimi) gerekmez
         if let data = d.data(forKey: "design"), let des = try? JSONDecoder().decode(Design.self, from: data),
-           [LiveSky.faceName, PackFace.arc, PackFace.arcPhoto].contains(Gallery.name(des.template) ?? "") { return "canli" }
+           ([LiveSky.faceName] + PackFace.arcs).contains(Gallery.name(des.template) ?? "") { return "canli" }
         // Modüler tahmin: 2 saatte bir bakılır (güneş yolu: FaceSame.sunTick)
         if let data = d.data(forKey: "design"), let des = try? JSONDecoder().decode(Design.self, from: data),
            Gallery.name(des.template) == "Modüler tahmin" {
@@ -1079,6 +1081,7 @@ struct ContentView: View {
     @State var dragName = ""
     func dist(_ r: CGRect, _ p: CGPoint) -> CGFloat { hypot(max(r.minX - p.x, 0, p.x - r.maxX), max(r.minY - p.y, 0, p.y - r.maxY)) }
     @State var showGallery = false
+    @State var showTheme = false
     @State var showBattery = false
     @State var showNotify = false
     @State var showSmart = false
@@ -1267,6 +1270,11 @@ struct ContentView: View {
                     line
                     row("wand.and.stars", .pink, "Yapay zekâ kadranı") { extra = .ai }
                     line
+                    Group {
+                        row("iphone.and.arrow.forward", .teal, "Ortak tema", ThemePair.current?.name ?? "") { showTheme = true }
+                            .sheet(isPresented: $showTheme) { AnyView(ThemePairPage(m: m)) }
+                        line
+                    }
                     row("textformat", .orange, "Yazı ve arka plan", styleName) { panel = .sablon }
                     line
                     row("eye.fill", .blue, "Kadranda görünenler", m.d.hidden.isEmpty ? "" : "\(m.d.hidden.count) silinen") { panel = .goster }
@@ -1490,6 +1498,7 @@ struct ContentView: View {
                 return
             }
             if PcSaat.shared.open(url) { return }
+            if ThemePair.back(url) { return }
             if let msg = ShiftSync.handle(url) {
                 m.status = msg; m.statusColor = .green
                 m.d.showShift = true; m.render(); m.send()
@@ -1551,6 +1560,7 @@ struct ContentView: View {
         if a.count == 2, a[0] == "panel" { panel = Panel(rawValue: a[1]); return }
         switch go {
         case "gallery": showGallery = true
+        case "tema": tab = 0; showTheme = true
         case "battery": showBattery = true
         case "health": tab = 2
         case "counters": tab = 3; showCounters = true
