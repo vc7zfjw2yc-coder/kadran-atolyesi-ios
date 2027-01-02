@@ -80,7 +80,7 @@ final class PcEkran {
         guard let j = PcEkran.shot(), j != last else { return }
         last = j
         frame += 1
-        var d = Data((0..<4).map { UInt8(truncatingIfNeeded: frame >> (UInt32(3 - $0) * 8)) })
+        var d = withUnsafeBytes(of: frame.bigEndian) { Data($0) }
         d.append(j)
         sentAt = Date()
         if let c = k.kapat(d, PcEkran.ek) { m.yayinla(k.konu + PcEkran.ek, c, sakla: false) }
@@ -98,7 +98,11 @@ final class PcEkran {
 /// Uygulamanın kendi penceresine dokunuş. Uygulama dışına çıkamaz
 final class Dokunus {
     static var windows: [UIWindow] {
-        UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.flatMap { $0.windows }.filter { !$0.isHidden && $0.alpha > 0.01 && $0.bounds.width > 100 }.sorted { $0.windowLevel < $1.windowLevel }
+        let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+        var out: [UIWindow] = []
+        for c in scenes { for w in c.windows where !w.isHidden && w.alpha > 0.01 && w.bounds.width > 100 { out.append(w) } }
+        out.sort { $0.windowLevel.rawValue < $1.windowLevel.rawValue }
+        return out
     }
     static var window: UIWindow? { windows.first { $0.isKeyWindow } ?? windows.last }
     private typealias Ev = UnsafeMutableRawPointer
