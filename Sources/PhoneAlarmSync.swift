@@ -15,10 +15,11 @@ enum PhoneAlarmSync {
 
     private static var phone: [Int] { on ? Array((PhoneAlarm.list ?? []).prefix(most)) : [] }
     /// Saatte çalacakların hepsi: telefon alarmları ve yaklaşan ilaçlar
-    static var base: [Int] { Array(Set(phone + MedAlarm.now(3 * 3600))).sorted() }
+    static var base: [Int] { Array(Set(phone + MedAlarm.now(3 * 3600) + ShiftAlarm.now().map { $0.minute })).sorted() }
     private static var labels: [Int: String] {
         var n = on ? PhoneAlarm.names : [:]
         for m in MedAlarm.now(3 * 3600) { n[m] = MedAlarm.name }
+        for a in ShiftAlarm.now() where n[a.minute] == nil { n[a.minute] = a.name }
         return n
     }
     /// Saat kendi alarmı çalarken "Saatimi bul" komutunu yok sayıyor (1.1.2027'de saatte denendi). Sesli açıkken saatin kendi alarmı
@@ -204,12 +205,52 @@ enum MedAlarm {
     }
 }
 
+/// Araçlarım › Vardiya takvimindeki alarmlar saatte de çalar; telefonun içinde kendiliğinden gelir (AlarmKopru).
+/// Saatin alarmı her gün tekrarladığı için yalnız önümüzdeki 14 saatin alarmları saate yazılır, çalınca kaldırılır: izin günü çalmasın
+enum ShiftAlarm {
+    private static var ud: UserDefaults { .standard }
+    static let names = ["Mesai", "2. alarm", "Mola bitti", "Alarm"], ahead: TimeInterval = 14 * 3600
+    static var on: Bool { get { ud.object(forKey: "vardiyaSaatte") as? Bool ?? true } set { ud.set(newValue, forKey: "vardiyaSaatte"); PhoneAlarmSync.resume() } }
+    private(set) static var list: [AlarmKopru.Bir] {
+        get { ud.data(forKey: "vardiyaAlarm").flatMap { try? JSONDecoder().decode([AlarmKopru.Bir].self, from: $0) } ?? [] }
+        set { ud.set(try? JSONEncoder().encode(newValue), forKey: "vardiyaAlarm") }
+    }
+    static func now(_ t: Date = Date()) -> [(minute: Int, name: String)] { on ? pick(list, t) : [] }
+    /// Vakti geçen 2 dakika daha durur ki yedek alarm çalabilsin
+    static func pick(_ l: [AlarmKopru.Bir], _ t: Date) -> [(minute: Int, name: String)] {
+        let c = Calendar.current
+        return l.compactMap { a in
+            let d = AlarmKopru.zaman(a.dakika), left = d.timeIntervalSince(t)
+            guard left > -120, left < ahead else { return nil }
+            return (c.component(.hour, from: d) * 60 + c.component(.minute, from: d), names[a.tur & 3])
+        }
+    }
+    static func pull() {
+        guard let l = AlarmKopru.oku(), l != list else { return }
+        list = l
+        Model.keepLog("Vardiya alarmları Araçlarım'dan alındı: \(l.count)")
+        PhoneAlarmSync.resume()
+    }
+    static func listen() {
+        pull()
+        CFNotificationCenterAddObserver(CFNotificationCenterGetDarwinNotifyCenter(), nil, { _, _, _, _, _ in DispatchQueue.main.asyncAfter(deadline: .now() + 1) { ShiftAlarm.pull() } }, (AlarmKopru.ad + "0") as CFString, nil, .deliverImmediately)
+        NotificationCenter.default.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { _ in pull() }
+    }
+    /// Ayar sayfasındaki yazı
+    static var note: String {
+        let f = DateFormatter(); f.locale = Locale(identifier: "tr_TR"); f.dateFormat = "d MMMM EEEE HH:mm"
+        let n = list.map { AlarmKopru.zaman($0.dakika) }.filter { $0 > Date() }.sorted().prefix(2).map { f.string(from: $0) }
+        return n.isEmpty ? "Araçlarım'da Vardiya takvimini bir kez aç, alarmlar buraya kendiliğinden gelir." : "Sıradaki: " + n.joined(separator: " · ") + ". Saate vaktinden 14 saat önce yazılır."
+    }
+}
+
 /// Alarm sayfasının altında: iPhone alarmı da saatte çalsın
 struct PhoneAlarmRows: View {
     let acc: Color
     @State private var on = PhoneAlarmSync.on
     @State private var loud = AlarmSound.on
     @State private var med = MedAlarm.on
+    @State private var shift = ShiftAlarm.on
     private var note: String {
         if PhoneAlarm.list == nil { return "Önce aşağıdaki kestirmeyi kur, alarm saatleri oradan gelir." }
         if on, !PhoneAlarmSync.state.isEmpty { return PhoneAlarmSync.state + "\nHer gün çalar. Telefonda alarmı kapatınca saatteki de kapanır." }
@@ -218,7 +259,8 @@ struct PhoneAlarmRows: View {
     var body: some View {
         Section { Toggle("iPhone alarmları saatte de çalsın", isOn: Binding(get: { on }, set: { on = $0; PhoneAlarmSync.on = $0 })).tint(acc) } footer: { Text(note) }
         Section { Toggle("İlaç vakti saatte çalsın", isOn: Binding(get: { med }, set: { med = $0; MedAlarm.on = $0 })).tint(acc) } footer: { Text(MedAlarm.note) }
-        if on || med {
+        Section { Toggle("Vardiya alarmı saatte çalsın", isOn: Binding(get: { shift }, set: { shift = $0; ShiftAlarm.on = $0 })).tint(acc) } footer: { Text(ShiftAlarm.note) }
+        if on || med || shift {
             Section { Toggle("Sesli çalsın", isOn: Binding(get: { loud }, set: { loud = $0; AlarmSound.on = $0 })).tint(acc) } footer: { Text("Saatin sesi kapalı olsa da öter. 10 saniye önce alarmın adı çıkar, sonra ses başlar. Saatte \"Merhaba, Buradayım\" yazar, Dur'a basınca susar. Telefon yakında olmalı. Uzaktaysa saat 1 dakika sonra kendi alarmını çalar; saatte alarm bu yüzden 1 dakika ileri görünür.") }
         }
         AlarmSteps()
@@ -233,6 +275,19 @@ extension FaceCheck {
         func s(_ p: [[Double]], _ t: Date) -> String { MedAlarm.pick([], p, 3 * 3600, t).description }
         let a: [String] = [s(five, at(1, 9, 0)), s(five, at(2, 5, 0)), s(five, at(2, 7, 0)), s(five, at(2, 9, 1)), s(five, at(2, 9, 3)), s(five, at(3, 8, 0)), s(five, at(7, 8, 0))]
         lines.append("ILAC|5 günde bir: önceki gün, 05:00, 07:00, 09:01, 09:03, ertesi gün, 5 gün sonra = \(a.joined(separator: " "))|her gün: \(s(daily, at(1, 20, 0))) \(s(daily, at(5, 20, 0)))|elle \(MedAlarm.pick([540], [], 0, at(1, 1, 0)))")
+    }
+    static func vardiyaAlarm(_ lines: inout [String]) {
+        let c = Calendar.current
+        func at(_ d: Int, _ h: Int, _ m: Int) -> Date { c.date(from: DateComponents(year: 2027, month: 1, day: d, hour: h, minute: m))! }
+        var l = [AlarmKopru.Bir(dakika: AlarmKopru.dakikaNo(at(9, 7, 55)), tur: 0), AlarmKopru.Bir(dakika: AlarmKopru.dakikaNo(at(9, 17, 59)), tur: 1)]
+        func s(_ t: Date) -> String { ShiftAlarm.pick(l, t).map { PhoneAlarm.text($0.minute) + " " + $0.name }.joined(separator: "+") }
+        let w = AlarmKopru.sayilar(l); var bad = w; bad[3] ^= 1 << 53
+        let p = "önceki gün 17:00 [\(s(at(8, 17, 0)))] 18:30 [\(s(at(8, 18, 30)))]|sabah 05:00 [\(s(at(9, 5, 0)))] 07:56 [\(s(at(9, 7, 56)))] 07:58 [\(s(at(9, 7, 58)))]|ertesi gün [\(s(at(10, 5, 0)))]"
+        let same = AlarmKopru.coz(w) == l, broken = AlarmKopru.coz(bad) == nil
+        AlarmKopru.yaz(l); let live = AlarmKopru.oku() == l
+        l = (0..<45).map { AlarmKopru.Bir(dakika: 3_700_000 + $0 * 700, tur: $0 % 3) }
+        lines.append("VARDIYA|\(p)|aynı \(same)|bozuk \(broken)|canlı \(live)|40 \(AlarmKopru.coz(AlarmKopru.sayilar(l)) == Array(l.prefix(40)))|boş \(AlarmKopru.coz(AlarmKopru.sayilar([]))?.count ?? -1)")
+        AlarmKopru.yaz([])
     }
     static func phoneAlarms(_ lines: inout [String]) {
         func a(_ n: Int, _ h: Int, _ m: Int, _ on: Bool, _ name: String = "Alarm") -> WatchAlarm { var x = WatchAlarm(); x.number = n; x.hour = h; x.minute = m; x.on = on; x.name = name; return x }
