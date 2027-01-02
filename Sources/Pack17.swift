@@ -5,7 +5,7 @@ import UIKit
 
 /// On yedinci paket (1.1.2027): Son yolculuk, Yürüyüş, Kartlı hava, Güneş yayı. Yönetici: Ali Kıyak
 /// Bulut fotoğrafları Thomas Bresson (CC BY 3.0), Ay NASA
-/// Fotoğraflı güneş yayı: bulutlar Famartin (CC BY-SA 4.0), güneş Yowan christo (CC BY-SA 4.0), kumsal Owen Au (CC BY 3.0), gece nanamori (CC BY 3.0), ay John Champion (CC BY 2.0); kesildi, renkleri değişti
+/// Fotoğraflı güneş yayı: ağaçlar ve deniz Gerry Johansson (CC BY 4.0), güneş Yowan christo (CC BY-SA 4.0), kumsal Owen Au (CC BY 3.0), gece nanamori (CC BY 3.0), ay John Champion (CC BY 2.0); kesildi, renkleri değişti
 
 // MARK: - Son yol (yolculuk ya da yürüyüş)
 struct TripCard: Codable, Equatable {
@@ -388,7 +388,7 @@ enum SunArc {
         let right = 40 + cells * td.w, lf = PackFace.sys(20, .regular)
         func deg(_ k: String) -> String { (ud.object(forKey: k) as? Int).map { "\($0)°" } ?? "--" }
         let range = "Y:" + deg("dHi") + " D:" + deg("dLo")
-        // fotoğraflı: gündüz bulutlar, sabah ve akşam kumsal, gece ağaçlar; güneş ve ay da fotoğraf (Resources/Cizim/yayf_*)
+        // fotoğraflı: gündüz ağaçlar ve deniz, sabah ve akşam kumsal, gece ağaçlar; güneş ve ay da fotoğraf (Resources/Cizim/yayf_*)
         let full: [Bitmap] = (0..<10).map { photo ? PicFace.pic("yayf_\($0)") : sky($0) }
         let bg = Bitmap(W, H); bg.ctx.setFillColor(UIColor.black.cgColor); bg.ctx.fillBox(CGRect(x: 0, y: 0, width: W, height: H))
         var L = Renderer.Layout(bg: bg)

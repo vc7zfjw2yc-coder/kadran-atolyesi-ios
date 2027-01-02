@@ -131,6 +131,7 @@ enum FaceLook {
                 let m = cut(b); made[ObjectIdentifier(b)] = m; return m
             }
         }
+        AgendaFace.cover(L)
     }
     /// Resmin kenarlarından başlayan siyah alan saydam olur; içindeki siyah çizgiler kalır
     private static func cut(_ src: Bitmap) -> Bitmap {
