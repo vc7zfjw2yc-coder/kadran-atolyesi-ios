@@ -114,7 +114,9 @@ enum AgendaFace {
 
 struct AgendaPage: View {
     @ObservedObject var m: Model
-    @State private var allowed = CalAlert.allowed, denied = false, list = CalAlert.events
+    @State private var allowed = CalAlert.allowed
+    @State private var denied = false
+    @State private var list = CalAlert.events
     var body: some View {
         Form {
             if !allowed {
