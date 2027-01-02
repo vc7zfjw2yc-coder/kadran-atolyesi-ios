@@ -1,0 +1,52 @@
+YENİ|589|489|Kumsal|a|öğe=13|bayt=300096|resim=92|sayaç=true|ok=true|düşen=||sabit_sayac 102 KB, Hava simgesi 80 KB, Fotoğraf/arka plan 45 KB, Önizleme 38 KB, Saat rakamları 28 KB|aynı=true
+YENİ|591|491|Palmiye|a|öğe=15|bayt=301901|resim=100|sayaç=true|ok=true|düşen=||Hava simgesi 140 KB, sabit_sayac 94 KB, Fotoğraf/arka plan 49 KB, Ay 36 KB, Önizleme 26 KB|aynı=true
+YENİ|592|492|Yaprak saat|a|öğe=15|bayt=248005|resim=97|sayaç=true|ok=false|düşen=||sabit_sayac 87 KB, Hava simgesi 80 KB, Ay 52 KB, sabit_konum 23 KB, Fotoğraf/arka plan 18 KB|aynı=true
+YENİ|593|493|Siyah beyaz tünel|a|öğe=13|bayt=318273|resim=93|sayaç=true|ok=true|düşen=||sabit_sayac 105 KB, Fotoğraf/arka plan 72 KB, Önizleme 53 KB, Hava simgesi 44 KB, Ay 42 KB|aynı=true
+YENİ|594|494|Kündekâri|a|öğe=13|bayt=328660|resim=91|sayaç=true|ok=true|düşen=||sabit_sayac 94 KB, Gün adı 59 KB, Fotoğraf/arka plan 57 KB, Ay 47 KB, Hava simgesi 46 KB|aynı=true
+YENİ|595|495|Kapadokya|a|öğe=13|bayt=323537|resim=92|sayaç=true|ok=true|düşen=||sabit_sayac 120 KB, Hava simgesi 80 KB, Fotoğraf/arka plan 61 KB, Önizleme 36 KB, Saat rakamları 28 KB|aynı=true
+YENİ|596|496|Galata|a|öğe=13|bayt=333272|resim=92|sayaç=true|ok=true|düşen=||sabit_sayac 112 KB, Hava simgesi 80 KB, Fotoğraf/arka plan 69 KB, Önizleme 42 KB, Saat rakamları 28 KB|aynı=true
+YENİ|597|497|Yıldızlı göl|a|öğe=13|bayt=306259|resim=92|sayaç=true|ok=true|düşen=||sabit_sayac 100 KB, Hava simgesi 80 KB, Fotoğraf/arka plan 52 KB, Önizleme 38 KB, Saat rakamları 28 KB|aynı=true
+YENİ|598|498|Karlı orman|a|öğe=13|bayt=353963|resim=92|sayaç=true|ok=true|düşen=||sabit_sayac 95 KB, Fotoğraf/arka plan 82 KB, Hava simgesi 80 KB, Önizleme 57 KB, Saat rakamları 28 KB|aynı=true
+YENİ|589|489|Kumsal|b-eksi|öğe=13|bayt=299230|resim=93|sayaç=true|ok=true|düşen=||sabit_sayac 102 KB, Hava simgesi 80 KB, Fotoğraf/arka plan 45 KB, Önizleme 38 KB, Saat rakamları 28 KB|aynı=true
+YENİ|591|491|Palmiye|b-eksi|öğe=14|bayt=257474|resim=90|sayaç=true|ok=false|düşen=|sayaç adları/uyarılar azaltıldı 6|Hava simgesi 140 KB, sabit_sayac 53 KB, Fotoğraf/arka plan 49 KB, Ay 36 KB, Önizleme 26 KB|aynı=true
+YENİ|592|492|Yaprak saat|b-eksi|öğe=15|bayt=248697|resim=98|sayaç=true|ok=false|düşen=||sabit_sayac 87 KB, Hava simgesi 80 KB, Ay 52 KB, sabit_konum 22 KB, Fotoğraf/arka plan 18 KB|aynı=true
+YENİ|593|493|Siyah beyaz tünel|b-eksi|öğe=13|bayt=317710|resim=93|sayaç=true|ok=true|düşen=||sabit_sayac 105 KB, Fotoğraf/arka plan 72 KB, Önizleme 52 KB, Hava simgesi 44 KB, Ay 42 KB|aynı=true
+YENİ|594|494|Kündekâri|b-eksi|öğe=13|bayt=336186|resim=92|sayaç=true|ok=true|düşen=||sabit_sayac 94 KB, Gün adı 59 KB, Fotoğraf/arka plan 57 KB, Ay 47 KB, Hava simgesi 46 KB|aynı=true
+YENİ|595|495|Kapadokya|b-eksi|öğe=13|bayt=322778|resim=93|sayaç=true|ok=true|düşen=||sabit_sayac 120 KB, Hava simgesi 80 KB, Fotoğraf/arka plan 61 KB, Önizleme 36 KB, Saat rakamları 28 KB|aynı=true
+YENİ|596|496|Galata|b-eksi|öğe=13|bayt=332510|resim=93|sayaç=true|ok=true|düşen=||sabit_sayac 112 KB, Hava simgesi 80 KB, Fotoğraf/arka plan 69 KB, Önizleme 42 KB, Saat rakamları 28 KB|aynı=true
+YENİ|597|497|Yıldızlı göl|b-eksi|öğe=13|bayt=305413|resim=93|sayaç=true|ok=true|düşen=||sabit_sayac 100 KB, Hava simgesi 80 KB, Fotoğraf/arka plan 52 KB, Önizleme 38 KB, Saat rakamları 28 KB|aynı=true
+YENİ|598|498|Karlı orman|b-eksi|öğe=13|bayt=352885|resim=93|sayaç=true|ok=true|düşen=||sabit_sayac 95 KB, Fotoğraf/arka plan 82 KB, Hava simgesi 80 KB, Önizleme 58 KB, Saat rakamları 28 KB|aynı=true
+YENİ|586|486|Güneş yayı|a|öğe=12|bayt=240476|resim=91|sayaç=true|ok=true|düşen=||sabit_sayac 94 KB, Hava simgesi 91 KB, Ay 25 KB, Saat rakamları 20 KB, sabit_hava 19 KB|aynı=true
+YENİ|587|487|Fotoğraflı güneş yayı|a|öğe=12|bayt=249881|resim=90|sayaç=true|ok=true|düşen=||sabit_sayac 94 KB, Hava simgesi 53 KB, Fotoğraf/arka plan 35 KB, Ay 25 KB, Önizleme 23 KB|aynı=true
+TEMA|Kumsal 489 (1170.0, 2532.0), Ankara Kalesi 490 (1170.0, 2532.0), Siyah ve bej 488 (1170.0, 2532.0), Palmiye 491 (1170.0, 2532.0), Yaprak saat 492 (1170.0, 2532.0), Siyah beyaz tünel 493 (1170.0, 2532.0), Kündekâri 494 (1170.0, 2532.0), Kapadokya 495 (1170.0, 2532.0), Galata 496 (1170.0, 2532.0), Yıldızlı göl 497 (1170.0, 2532.0), Karlı orman 498 (1170.0, 2532.0)
+TUT|Son yolculuk|parça 2|yanlış |eskiden yanlış 0|güncelleme yok
+TUT|Yürüyüş|parça 2|yanlış |eskiden yanlış 0|güncelleme yok
+TUT|Kartlı hava|parça 8|yanlış |eskiden yanlış 1|güncelleme yok
+TUT|Güneş yayı|parça 7|yanlış |eskiden yanlış 0|güncelleme yok
+TUT|Fotoğraflı güneş yayı|parça 7|yanlış |eskiden yanlış 0|güncelleme yok
+TUT|Büyük saat ve randevu|parça 5|yanlış |eskiden yanlış 0|güncelleme yok
+TUT|Kumsal|parça 8|yanlış |eskiden yanlış 0|güncelleme yok
+TUT|Kale gecesi|parça 7|yanlış |eskiden yanlış 0|güncelleme yok
+TUT|Palmiye|parça 10|yanlış |eskiden yanlış 4|güncelleme yok
+TUT|Yaprak saat|parça 11|yanlış |eskiden yanlış 0|güncelleme yok
+TUT|Siyah beyaz tünel|parça 7|yanlış |eskiden yanlış 1|güncelleme yok
+TUT|Kündekâri|parça 8|yanlış |eskiden yanlış 0|güncelleme yok
+TUT|Kapadokya|parça 8|yanlış |eskiden yanlış 0|güncelleme yok
+TUT|Galata|parça 8|yanlış |eskiden yanlış 0|güncelleme yok
+TUT|Yıldızlı göl|parça 8|yanlış |eskiden yanlış 0|güncelleme yok
+TUT|Karlı orman|parça 8|yanlış |eskiden yanlış 0|güncelleme yok
+TUT|Fiorino jantı|parça 5|yanlış |eskiden yanlış 1|güncelleme yok
+TUT|Fiorino dünya turu|parça 5|yanlış |eskiden yanlış 0|güncelleme yok
+TUT|Radar taraması|parça 5|yanlış |eskiden yanlış 0|güncelleme yok
+TUT|Uçak motoru|parça 5|yanlış |eskiden yanlış 0|güncelleme yok
+TUT|Kaplumbağa|parça 5|yanlış |eskiden yanlış 0|güncelleme yok
+TUT|Cam hava|parça 8|yanlış |eskiden yanlış 0|güncelleme yok
+TUT|Cam hava sade|parça 10|yanlış |eskiden yanlış 0|güncelleme yok
+TUT|Gökyüzü hava 4|parça 15|yanlış Parça,Parça,Halkalar|eskiden yanlış 8|güncelleme 191,321 > 191,281
+TUT|Modüler tahmin|parça 14|yanlış |eskiden yanlış 0|güncelleme 315,196 > 315,236
+TUT|Ana ekran|parça 14|yanlış |eskiden yanlış 0|güncelleme 335,331 > 335,291
+TUT|Sade gri|parça 15|yanlış |eskiden yanlış 2|güncelleme 218,450 > 218,410
+TUT|Kompakt modüler|parça 15|yanlış |eskiden yanlış 0|güncelleme 281,284 > 281,324
+TUT|Hava odaklı|parça 8|yanlış |eskiden yanlış 0|güncelleme yok
+TUT|Hava paneli|parça 16|yanlış Halkalar|eskiden yanlış 1|güncelleme 102,184 > 169,252
+KISA|bitti
