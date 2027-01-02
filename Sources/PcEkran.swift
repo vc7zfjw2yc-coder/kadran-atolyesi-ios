@@ -77,11 +77,14 @@ final class PcEkran {
         let past = Date().timeIntervalSince(sentAt)
         // PC öncekini göstermeden yenisi gitmez, ağ yavaşsa görüntü birikmez; hareket yokken seyrek bakılır
         guard acked >= frame || past > 2, past > (Date().timeIntervalSince(quick) < 4 ? 0.1 : 0.9) else { return }
-        guard let j = PcEkran.shot(), j != last else { return }
+        guard let j = PcEkran.shot() else { return }
+        // görüntü değişmediyse arada bir boş haber: PC telefonun orada olduğunu bilsin
+        let same = j == last
+        if same, past < 4 { return }
         last = j
         frame += 1
         var d = withUnsafeBytes(of: frame.bigEndian) { Data($0) }
-        d.append(j)
+        if !same { d.append(j) }
         sentAt = Date()
         if let c = k.kapat(d, PcEkran.ek) { m.yayinla(k.konu + PcEkran.ek, c, sakla: false) }
     }
