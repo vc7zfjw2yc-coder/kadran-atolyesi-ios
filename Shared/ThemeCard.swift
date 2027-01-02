@@ -43,7 +43,7 @@ struct ThemeCard: View {
                 case 4: flip
                 case 5: mono
                 case 6: carved
-                default: plain(dy: theme == 7 ? 128 : theme == 10 ? 96 : 8, glass: glass)
+                default: plain(dy: theme == 7 ? 132 : theme == 10 ? 96 : theme == 1 ? -14 : 8, card: theme == 1 ? 142 : 0, glass: glass)
                 }
             }
             .frame(width: 410, height: 429, alignment: .topLeading)
@@ -130,7 +130,7 @@ struct ThemeCard: View {
             VStack(alignment: .leading, spacing: 5) {
                 (Text("Merhaba ") + Text("Ali").bold() + Text(", bugün ") + Text(data.city).bold())
                 (Text("en çok ").foregroundColor(rgb(240, 96, 50)) + Text("\(data.hi)°").bold() + Text(", ") + Text("en az ").foregroundColor(rgb(96, 130, 250)) + Text("\(data.lo)°").bold() + Text(", hava " + data.word.lowercased(with: Self.tr)))
-            }.font(Font(sf(19, .regular))).foregroundColor(gray).lineLimit(1).minimumScaleFactor(0.6).frame(width: 336, alignment: .leading).offset(x: 38, y: 350)
+            }.font(Font(sf(19, .regular))).foregroundColor(gray).lineLimit(1).minimumScaleFactor(0.6).frame(width: 336, alignment: .leading).offset(x: 38, y: 373)
         }
     }
     private var mono: some View {
@@ -166,10 +166,11 @@ struct ThemeCard: View {
         default: return Color(red: 0.06, green: 0.09, blue: 0.2).opacity(0.34)
         }
     }
-    private func plain(dy: CGFloat, glass: Color) -> some View {
-        ZStack(alignment: .topLeading) {
-            clock(sf(104, .light), 32, 122 + dy, .white)
-            t(day("d MMMM EEEE"), sf(23, .medium), 40, 159 + dy, .white)
+    private func plain(dy top: CGFloat, card: CGFloat, glass: Color) -> some View {
+        let dy = top + card
+        return ZStack(alignment: .topLeading) {
+            clock(sf(104, .light), 32, 122 + top, .white)
+            t(day("d MMMM EEEE"), sf(23, .medium), 40, 159 + top, .white)
             box(30, 180 + dy, 350, 104, 30, glass)
             t(deg, sf(48, .light), 50, 249 + dy, .white, maxW: 92); icon(data.icon, 158, 232 + dy, 40)
             ForEach(Array(data.days.prefix(3).enumerated()), id: \.offset) { k, d in

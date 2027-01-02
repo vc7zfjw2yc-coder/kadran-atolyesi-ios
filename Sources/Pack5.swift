@@ -362,7 +362,7 @@ enum PackFace {
     static let palm = "Palmiye", flip = "Yaprak saat", tunnel = "Siyah beyaz tünel", carved = "Kündekâri", balloon = "Kapadokya", galata = "Galata", lake = "Yıldızlı göl", snow = "Karlı orman"   // yirminci paket (Pack20.swift)
     static let themes = [beach, palm, flip, tunnel, carved, balloon, galata, lake, snow]
     static let late = [trip, walk, sheet, arc, arcPhoto, agenda, beach, fortNight, palm, flip, tunnel, carved, balloon, galata, lake, snow]
-    static let arcs: Set<String> = [arc, arcPhoto]
+    static let arcs: Set<String> = []   // zemini saatte değişen güneş yayı kalmadı: saati donduruyordu (2.1.2027)
     private static var ud: UserDefaults { .standard }
     static let white = UIColor.white
     /// Denetim: bu an çizilir
