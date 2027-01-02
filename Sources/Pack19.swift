@@ -161,6 +161,7 @@ struct ThemePairPage: View {
 
 extension FaceCheck {
     static func pack19(_ lines: inout [String], _ one: (String, String, UIImage?, Look1) -> Void) {
+        vardiyaAlarm(&lines)
         let ud = UserDefaults.standard, c = Calendar.current
         ud.set("Mamak, Misket", forKey: "xCity"); ud.set(8, forKey: "dHi"); ud.set(1, forKey: "dLo"); ud.set(["08:06"], forKey: "xRise"); ud.set(["17:32"], forKey: "xSet")
         for (h, v, tag) in [(8, 3, "a-sabah"), (13, 24, "b-ogle"), (17, -12, "c-aksam"), (23, 1, "d-gece")] { PackFace.testNow = c.date(bySettingHour: h, minute: 10, second: 0, of: Date()); ud.set(v, forKey: "cTemp"); ud.set(h == 13 ? 2 : 0, forKey: "cCode"); ud.set(h < 17, forKey: "cDay"); ud.removeObject(forKey: "yayBasamak"); one(PackFace.beach, tag, nil, Look1()) }

@@ -14,7 +14,7 @@ struct KadranApp: App {
         if ProcessInfo.processInfo.arguments.contains("-faceCheck") { FaceCheck.run(); exit(0) }
         BackgroundSync.shared.register()
         KrWeather.start()   // hava yenilenince yuvarlak Kr saate de gönderilir
-        DispatchQueue.main.async { TimerCard.setUp(); WayCard.setUp(); Modes.setUp(); CarDays.listen(); CarCost.listen(); CarBoard.listen(); TripCard.listen(); PcSaat.shared.start(); FaceHide.sweep(); HomeWay.setUp(); WaterHook.add = { Water.add($0) }; Water.push(); MonthSum.keep() }   // kilit ekranı kartı ve widget
+        DispatchQueue.main.async { TimerCard.setUp(); WayCard.setUp(); Modes.setUp(); CarDays.listen(); CarCost.listen(); CarBoard.listen(); ShiftAlarm.listen(); TripCard.listen(); PcSaat.shared.start(); FaceHide.sweep(); HomeWay.setUp(); WaterHook.add = { Water.add($0) }; Water.push(); MonthSum.keep() }   // kilit ekranı kartı ve widget
         AlertActions.setUp()   // bildirimdeki "Saatteki uyarıyı kapat"
         Gallery.EarthPhoto.fetch()   // İnfograf kadranlarındaki gerçek dünya fotoğrafı
         // iOS konum değişince uygulamayı arka planda yeniden başlatırsa ekran açılmaz; konum takibini yeniden kurmak için modeli hemen oluştur
