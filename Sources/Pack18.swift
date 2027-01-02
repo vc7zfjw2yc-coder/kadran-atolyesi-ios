@@ -50,17 +50,16 @@ enum AgendaFace {
         }
     }
     /// On rakam aynı genişlikte; 1, yanındakine yakın dursun diye biraz sağda
-    static func digits(_ H: CGFloat, _ cell: Int, _ t: CGFloat, _ col: UIColor, skipZero: Bool = false) -> [Bitmap] {
+    static func digits(_ H: CGFloat, _ cell: Int, _ t: CGFloat, _ col: UIColor) -> [Bitmap] {
         (0..<10).map { d in
             let b = Bitmap(cell, Int(H) + 4), c = b.ctx
-            if skipZero, d == 0 { return b }
             if let i = FaceLook.now?.look.font, i > 0 {
                 // yazı stili seçildiyse rakamlar da onunla
                 let f = FaceLook.fit(UIFont.systemFont(ofSize: H * 1.38, weight: .light)), s = String(d), w = Renderer.advance(f, s), k: CGFloat = min(1, CGFloat(cell) / max(1, w)), g = f.withSize(f.pointSize * k)
                 Renderer.drawText(b, s, g, (CGFloat(cell) - Renderer.advance(g, s)) / 2, H + 2, col)
                 return b
             }
-            let (w, l) = strokes(d, t), x0: CGFloat = (CGFloat(cell) - w * H) * (d == 1 ? 0.62 : 0.5)
+            let (w, l) = strokes(d, t), x0: CGFloat = (CGFloat(cell) - w * H) * 0.5
             c.saveGState()
             c.clip(to: CGRect(x: 0, y: 2, width: CGFloat(cell), height: H))
             c.setStrokeColor(col.cgColor); c.setLineWidth(t * H); c.setLineJoin(.round); c.setLineCap(.butt)
@@ -74,16 +73,12 @@ enum AgendaFace {
         bg.ctx.setFillColor(UIColor.black.cgColor); bg.ctx.fillBox(CGRect(x: 0, y: 0, width: Renderer.W, height: Renderer.H))
         var L = Renderer.Layout(bg: bg)
         func font(_ n: String, _ z: CGFloat) -> UIFont { FaceLook.fit(UIFont(name: n, size: z) ?? UIFont.systemFont(ofSize: z)) }
-        // Saat her zaman iki hane yazar (09). Baştaki sıfır kalksın diye: önce iki hane, sol hanenin üstüne zemin, sonra sıfırı boş olan aynı rakamlar
-        let x0 = 20, cell = 146, H: CGFloat = 212, base = 300, top = base - Int(H) - 2
-        let full = digits(H, cell, 0.095, white), part = digits(H, cell, 0.095, white, skipZero: true)
-        L.items.append(Renderer.Item(6, full, x0, top, type: DataType.hour, align: Align.left, dw: cell, dh: full[0].h, sample: t.h, pad2: true))
-        let r = CGRect(x: x0, y: top, width: cell, height: full[0].h), cover = Renderer.Item(4, [Gallery.crop(bg, r)], x0, top)
-        cover.tag = coverTag
-        L.items.append(cover)
-        L.items.append(Renderer.Item(6, part, x0, top, type: DataType.hour, align: Align.left, dw: cell, dh: part[0].h, sample: t.h, pad2: true))
+        // Saat her zaman iki hane yazar (09). Sıfırı örten üst üste iki dev saat saati dondurdu (2.1.2027): tek öğe, denenmiş boyda ("Tam ekran saat" 146x180)
+        let x0 = 36, cell = 124, H: CGFloat = 174, base = 292
+        let full = digits(H, cell, 0.095, white)
+        L.items.append(Renderer.Item(6, full, x0, base - Int(H) - 2, type: DataType.hour, align: Align.left, dw: cell, dh: full[0].h, sample: t.h, pad2: true))
         let m = digits(56, 40, 0.075, rose)
-        L.items.append(Renderer.Item(6, m, x0 + 2 * cell + 2, base - 58, type: DataType.minute, align: Align.left, dw: 40, dh: m[0].h, sample: t.m, pad2: true))
+        L.items.append(Renderer.Item(6, m, x0 + 2 * cell + 8, base - 58, type: DataType.minute, align: Align.left, dw: 40, dh: m[0].h, sample: t.m, pad2: true))
         // randevu
         let s = lines(), f1 = font("Poppins-Medium", 21)
         func cut(_ q: String) -> String {
@@ -105,10 +100,24 @@ enum AgendaFace {
         Renderer.drawText(bg, "°", f2, CGFloat(370 - deg), 453, soft)
         return L
     }
-    /// Zemini taklit eden örtü: arka plan seçilince onun parçası olur (FaceLook.paint)
-    static let coverTag = "sabit_ort"
-    static func cover(_ L: Renderer.Layout) {
-        for i in L.items where i.tag == coverTag { i.imgs = [Gallery.crop(L.bg, CGRect(x: i.x, y: i.y, width: i.imgs[0].w, height: i.imgs[0].h))] }
+}
+
+/// Yeni kadran saati dondurursa döngü olmasın (2.1.2027: saat sıfırlandı, uygulama aynı kadranı yeniden yolladı). Son eklenen kadranlardan
+/// biri yarıda kalırsa kendiliğinden yeniden gitmez; elle gönderilir ya da başka kadran seçilir. Saatle 3 dakika sorunsuz konuşan kadran güvenlidir
+enum NewFaceGuard {
+    private static var ud: UserDefaults { .standard }
+    private static var safe: [Int] { get { ud.array(forKey: "yeniSaglam") as? [Int] ?? [] } set { ud.set(newValue, forKey: "yeniSaglam") } }
+    private static func fresh(_ t: Int) -> Bool { !safe.contains(t) && GalleryGroup.newest.contains { $0.template == t } }
+    static func blocked(_ t: Int) -> Bool { ud.object(forKey: "yeniTakildi") as? Int == t && fresh(t) }
+    static func result(_ t: Int, _ ok: Bool) {
+        if ok { if ud.object(forKey: "yeniTakildi") != nil { ud.removeObject(forKey: "yeniTakildi") }; return }
+        guard fresh(t) else { return }
+        ud.set(t, forKey: "yeniTakildi")
+        Model.keepLog("Yeni kadran yarıda kaldı: kendiliğinden yeniden gönderilmeyecek")
+    }
+    static func alive() {
+        guard let t = ud.object(forKey: "faceTpl") as? Int, let d = ud.object(forKey: "lastFace") as? Date, Date().timeIntervalSince(d) > 180, fresh(t) else { return }
+        safe += [t]
     }
 }
 
