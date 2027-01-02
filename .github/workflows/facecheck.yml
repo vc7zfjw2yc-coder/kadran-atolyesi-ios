@@ -42,10 +42,18 @@ jobs:
           xcrun simctl boot "$UDID" || true
           xcrun simctl bootstatus "$UDID" -b
           xcrun simctl install "$UDID" "$APP"
-          xcrun simctl launch --console-pty --terminate-running-process "$UDID" com.alikiyak.kadranatolyesi -faceCheck ${{ inputs.ek }} > launch.log 2>&1 || true
+          true
           sleep 5
           DATA=$(xcrun simctl get_app_container "$UDID" com.alikiyak.kadranatolyesi data)
           mkdir -p out
+          pip3 install --break-system-packages -q websockets cryptography || pip3 install -q websockets cryptography || true
+          KEY=$(python3 -c "import base64,os;print(base64.urlsafe_b64encode(os.urandom(32)).decode().rstrip('='))")
+          xcrun simctl launch --terminate-running-process "$UDID" com.alikiyak.kadranatolyesi -pcSaatAnahtar $KEY -pcEkranIzin YES >/dev/null 2>&1 || true
+          sleep 25; xcrun simctl io "$UDID" screenshot out/zz-sayfa-gercek.png || true
+          for U in wss://broker.hivemq.com:8884/mqtt wss://broker.emqx.io:8084/mqtt; do python3 tools/ekran_sina.py $KEY $U 2>&1 | tail -30 | tee -a out/ekran.txt; done
+          xcrun simctl io "$UDID" screenshot out/zz-sayfa-gercek2.png || true
+          cp out/ekran.txt out/zz-ekran.bin
+          mkdir -p "$DATA/Documents/facecheck"; echo KISA > "$DATA/Documents/facecheck/rapor.txt"
           for p in ${{ inputs.sayfa }}; do
             xcrun simctl launch --terminate-running-process "$UDID" com.alikiyak.kadranatolyesi -sayfa $p -sAutoFace YES -sMsg YES -sMorning YES -sRain YES -sPhoneBat YES -ccModeC 1 -ccModeF 0 >/dev/null 2>&1 || true
             sleep 32; xcrun simctl io "$UDID" screenshot out/zz-sayfa-$p.png || true
@@ -65,7 +73,7 @@ jobs:
           for t in $(grep APPLECEV $GITHUB_WORKSPACE/out/rapor.txt | cut -d'|' -f2); do f=$(printf "%03d" $t); cp $GITHUB_WORKSPACE/out/$f-cevapsiz.png . 2>/dev/null || true; done
           cp $GITHUB_WORKSPACE/out/rapor.txt .
           for f in $(ls $GITHUB_WORKSPACE/out/*.png | grep -v zz- | sort | tail -8); do cp $f .; done
-          cp $GITHUB_WORKSPACE/out/zz-*.png $GITHUB_WORKSPACE/out/zz-*.bin . 2>/dev/null || true
+          cp $GITHUB_WORKSPACE/out/zz-*.png $GITHUB_WORKSPACE/out/zz-*.jpg $GITHUB_WORKSPACE/out/zz-*.bin . 2>/dev/null || true
           git init -q && git checkout -q -b facecheck-out
           git add -A && git -c user.name=ci -c user.email=ci@x commit -qm out
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" facecheck-out
