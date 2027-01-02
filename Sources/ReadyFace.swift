@@ -123,7 +123,7 @@ extension FaceCheck {
             HideTimer.slim = 0
             let L = Renderer.layout(d, photo: photo), b = Renderer.bakeSet(L)
             let size = Renderer.buildFile(d, photo: photo).count, imgs = FaceBuilder.lastImageCount, L2 = Renderer.layout(d, photo: photo), st = LiveText.state(L2)
-            lines.append("YENİ|\(t)|\(FaceNumber.of(t) ?? 0)|\(name)|\(tag)|öğe=\(L.items.filter { $0.kind != 8 && !b.contains(ObjectIdentifier($0)) }.count)|bayt=\(size)|resim=\(imgs)|sayaç=\(st.timer)|ok=\(st.slots.contains("yon"))|düşen=\(Renderer.lastDropped.joined(separator: ","))|\(Renderer.lastSqueeze)|\(Renderer.lastBreakdown)|aynı=\(FaceSame.mark(L).look == FaceSame.mark(Renderer.layout(d, photo: photo)).look)")
+            lines.append("YENİ|\(t)|\(FaceNumber.of(t) ?? 0)|\(name)|\(tag)|öğe=\(L.items.filter { $0.kind != 8 && !b.contains(ObjectIdentifier($0)) }.count)|bayt=\(size)|resim=\(imgs)|sayaç=\(st.timer)|ok=\(st.slots.contains("yon"))|düşen=\(Renderer.lastDropped.joined(separator: ","))|\(Renderer.lastSqueeze)|aynı=\(FaceSame.mark(L).look == FaceSame.mark(Renderer.layout(d, photo: photo)).look)")
             HideTimer.slim = 0
             if let png = UIImage(cgImage: Renderer.compose(L).cgImage).pngData() { try? png.write(to: dir.appendingPathComponent("zz-yeni-\(t)-\(tag).png")) }
         }
@@ -134,7 +134,17 @@ extension FaceCheck {
         Timers.list = [MyTimer(name: "Çay", minutes: 12, icon: 0, color: 0)]
         let keep = StripAlert.enabled; StripAlert.enabled = StripAlert.listed; HideTimer.on = true
         let f = ISO8601DateFormatter()
-        var kisa: [String] = []; pcList(dir); pack18(&kisa, one); lines += kisa; lines.append("KISA|bitti"); if !lines.isEmpty { return }
+        var kisa: [String] = []
+        for g in Gallery.all where FaceNumber.of(g.template) != nil { autoreleasepool {
+            var d = Design(); d.template = g.template
+            HideTimer.slim = 0
+            let L = Renderer.layout(d, photo: nil), b = Renderer.bakeSet(L)
+            FaceBuilder.tam255 = 0; FaceBuilder.uzun = 0
+            let f = Renderer.build(L, d, kind: 1), n6 = L.items.filter { $0.kind == 6 }
+            let big = n6.map { $0.dw * $0.dh }.max() ?? 0, hr = n6.filter { $0.type == DataType.hour }, hh = hr.map { "\($0.dw)x\($0.dh)" }.joined(separator: "+"), live = L.items.filter { !b.contains(ObjectIdentifier($0)) }.reduce(0) { $0 + $1.imgs.reduce(0) { $0 + $1.w * $1.h } }
+            kisa.append("TARA|\(FaceNumber.of(g.template) ?? 0)|\(g.name)|bayt \(f.count)|resim \(FaceBuilder.lastImageCount)|255: \(FaceBuilder.tam255)|uzun \(FaceBuilder.uzun)|sayı \(big)|saat \(hh)|öğe \(L.items.filter { $0.kind != 8 && !b.contains(ObjectIdentifier($0)) }.count)|nokta \(live)")
+        } }
+        lines += kisa; lines.append("KISA|bitti"); if !lines.isEmpty { return }
         for (i, d) in ["2026-12-30T19:38:00Z", "2026-12-24T01:30:00Z", "2026-12-20T19:25:00Z", "2026-12-12T10:00:00Z", "2026-12-31T06:00:00Z"].enumerated() { MoonFace.testAt = f.date(from: d); one(MoonFace.name, "\(i)", nil) }
         MoonFace.testAt = nil
         for (i, s) in [ReadyFace.Score(move: 0.8, heart: 0.8, sleep: 0.8), ReadyFace.Score(move: 1, heart: 1, sleep: 1), ReadyFace.Score(move: 0.4, heart: 0.8, sleep: nil), ReadyFace.Score(move: 0, heart: 0.1, sleep: 0.2), ReadyFace.Score()].enumerated() { ReadyFace.test = s; one(ReadyFace.name, "\(i)", nil) }

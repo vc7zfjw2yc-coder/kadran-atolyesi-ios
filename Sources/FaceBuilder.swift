@@ -153,7 +153,10 @@ final class FaceBuilder {
         return o
     }
 
+    static var tam255 = 0, uzun = 0
     private static func writeRun(_ r: inout [UInt8], _ count: Int) {
+        if count % 255 == 0 { tam255 += 1 }
+        if count > 255 { uzun += 1 }
         var n = count
         if n < 255 {
             r.append(UInt8(n))
