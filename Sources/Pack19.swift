@@ -82,12 +82,12 @@ struct ThemePair: Identifiable {
 }
 
 /// Kilit ekranı resmi: temanın fotoğrafı, istenirse üstünde güncel hava ve gün
-@MainActor enum ThemeLock {
+enum ThemeLock {
     private static var ud: UserDefaults { .standard }
     static var on: Bool { get { ud.object(forKey: "ortakHava") as? Bool ?? true } set { ud.set(newValue, forKey: "ortakHava") } }
     private static var keep: WeatherFetcher?
     /// Hava 40 dakikadan eskiyse yenilenir; 14 saniyede gelmezse eldekiyle çizilir
-    static func fresh() async {
+    @MainActor static func fresh() async {
         if let at = ud.object(forKey: "xAt") as? Date, Date().timeIntervalSince(at) < 2400 { return }
         await withCheckedContinuation { (c: CheckedContinuation<Void, Never>) in
             var open = true
@@ -107,7 +107,7 @@ struct ThemePair: Identifiable {
         d.days = ThemeFace.days().map { ($0.0, $0.1, Int($0.2.replacingOccurrences(of: "°", with: "")) ?? 0) }
         return d
     }
-    static func image(_ t: ThemePair, _ d: ThemeData) -> UIImage {
+    @MainActor static func image(_ t: ThemePair, _ d: ThemeData) -> UIImage {
         let w = t.wall
         let v = ThemeCard(theme: t.id, alarm: "", data: d, lock: true).environment(\.locale, Locale(identifier: "tr_TR"))
         let r = ImageRenderer(content: v); r.scale = 1170 / 410
@@ -258,7 +258,7 @@ struct ThemePairPage: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(RoundedRectangle(cornerRadius: 20).fill(ContentView.cardFill))
     }
-    private func draw() {
+    @MainActor private func draw() {
         let t = ThemePair.current ?? ThemePair.all[3], i = wx ? ThemeLock.image(t, ThemeLock.data()) : t.wall
         lockPic = i.preparingThumbnail(of: CGSize(width: 585, height: 1266)) ?? i
     }
