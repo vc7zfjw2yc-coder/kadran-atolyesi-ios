@@ -52,22 +52,22 @@ struct ThemePair: Identifiable {
     // MARK: Kale gecesi kadranı
     static func fortFace() -> Renderer.Layout {
         let W = Renderer.W, H = Renderer.H, t = Templates.now(), white = UIColor.white, soft = Draw.rgb(225, 228, 238), bg = Bitmap(W, H)
-        if let u = Bundle.main.url(forResource: "sehir_kale_gece", withExtension: "jpg"), let im = UIImage(contentsOfFile: u.path)?.cgImage { bg.draw(im, CGRect(x: 0, y: 0, width: W, height: H)) }
+        bg.draw(PicFace.pic("kale_bg"), 0, 0)
         var L = Renderer.Layout(bg: bg)
         let hf = PackFace.sys(88, .semibold), hd = Draw.Digits(hf, white), gap = 22, x0 = 205 - (4 * hd.w + gap) / 2, base = 144
         L.items.append(hd.item(x0, base, DataType.hour, Align.left, t.h, pad2: true))
         L.items.append(hd.item(x0 + 2 * hd.w + gap, base, DataType.minute, Align.left, t.m, pad2: true))
         for q in [0.2, 0.74] as [CGFloat] { Draw.dot(bg.ctx, CGFloat(x0 + 2 * hd.w) + CGFloat(gap) / 2, CGFloat(base) - hf.capHeight * q, 5.2, 5.2, white) }
-        PackFace.day(&L, 23, 188, true, soft, .medium)
+        PackFace.day(&L, 23, 188, true, soft, .medium, first: true)
         // derece ve hava yazısı
-        let f = PackFace.sys(23, .medium), dd = Draw.Digits(f, soft), deg = Int(ceil(Renderer.advance(f, "°"))), it = dd.item(178 - deg, 224, Weather.typeTemp, Align.right, UserDefaults.standard.object(forKey: "cTemp") as? Int ?? 21)
+        let f = PackFace.sys(23, .medium), dd = Draw.Digits(f, soft), deg = Int(ceil(Renderer.advance(f, "°"))), it = dd.item(162 - deg, 224, Weather.typeTemp, Align.right, UserDefaults.standard.object(forKey: "cTemp") as? Int ?? 21)
         it.tag = "sabit_hava"
         L.items.append(it)
-        Renderer.drawText(bg, "°", f, CGFloat(178 - deg), 224, soft)
+        Renderer.drawText(bg, "°", f, CGFloat(162 - deg), 224, soft)
         let w = Int(ceil(GlassWx.words.values.map { Renderer.advance(f, $0) }.max() ?? 150)) + 4
         var both: [String: Bitmap] = [:]
         for (k, s) in GlassWx.words { let b = Bitmap(w, 34); Renderer.drawText(b, s, f, 2, 25, soft); both[k] = b }
-        L.items.append(Renderer.Item(5, GlassWx.live.compactMap { both[$0] }, 188, 224 - 25, type: Weather.typeIcon, sample: WxStamp.nowSlot))
+        L.items.append(Renderer.Item(5, GlassWx.live.compactMap { both[$0] }, 172, 224 - 25, type: Weather.typeIcon, sample: WxStamp.nowSlot))
         return L
     }
 }
